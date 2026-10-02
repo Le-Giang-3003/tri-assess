@@ -1,0 +1,76 @@
+# ============================================================
+# IDE / Editor
+# ============================================================
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json        # giữ gợi ý extension cho cả nhóm
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# ============================================================
+# .NET build output
+# ============================================================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+publish/
+*.pdb
+*.cache
+
+# Test & coverage
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+coverage*.info
+*.trx
+*.received.*                    # snapshot test diff
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+!packages/build/
+
+# ============================================================
+# Secrets — tuyệt đối không commit
+# ============================================================
+appsettings.Development.json
+appsettings.Production.json
+appsettings.*.Local.json
+!appsettings.Example.json       # file mẫu CÓ commit, xem ghi chú bên dưới
+*.pfx
+*.p12
+*.key
+secrets.json
+.env
+.env.*
+!.env.example
+
+# ============================================================
+# Frontend (React + Vite)
+# ============================================================
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/.vercel/
+frontend/coverage/
+*.local
+.eslintcache
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ============================================================
+# OS
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
