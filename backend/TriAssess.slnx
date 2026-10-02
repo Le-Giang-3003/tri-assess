@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TriAssess.Domain/TriAssess.Domain.csproj" />
+    <Project Path="src/TriAssess.Application/TriAssess.Application.csproj" />
+    <Project Path="src/TriAssess.Infrastructure/TriAssess.Infrastructure.csproj" />
+    <Project Path="src/TriAssess.Api/TriAssess.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+</Solution>
