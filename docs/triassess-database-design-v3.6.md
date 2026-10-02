@@ -1,16 +1,18 @@
-# TriAssess — Database Design (v3.5)
+# TriAssess — Database Design (v3.6)
 
 > Physical data model and data dictionary. DBMS: SQL Server · ORM: EF Core 8 · 62 tables in 11 modules.
 > Source of requirements: `triassess-functional-requirements.md` v2.2 (FR) and
 > `triassess-business-rules.md` v2.1 (BR). Every table states the requirements it serves.
 > v3 replaces numeric scoring with **claim-based triangulation** and adds the milestone model of the
 > supervisor's guide v1.3 (Review 1, Review 2, Committee 1.1). v3.1 aligns OGA and individual eligibility with the
-> SEP490 syllabus (ID 14065, decision 377/QĐ-ĐHFPT, 04/09/2026).
+> SEP490 syllabus (ID 14085, decision 377/QĐ-ĐHFPT, 04/09/2026).
 > v3.4 adds `ReviewSessions.CancellationReason` for `FR-SCH-12`, names the FR that owns each
 > status transition, and extends the §13 checklist to 32 rules.
-> **v3.5** replaces the sequential-GUID primary key with `int IDENTITY`: 56 tables change their
+> v3.5 replaces the sequential-GUID primary key with `int IDENTITY`: 56 tables change their
 > primary key, and 155 key columns across 58 tables change type. It also records that ids are
-> guessable, so the assignment check is the only barrier. See §15 for the change log.
+> guessable, so the assignment check is the only barrier.
+> **v3.6** corrects the syllabus citations only — no schema change, no seed-value change.
+> See §15 for the change log.
 
 ---
 
@@ -418,7 +420,7 @@ Business key: `Code`, `Version`
 | Version | int | NOT NULL | |
 | MilestoneType | nvarchar(30) | NOT NULL | ScopeReview · DesignReview · EligibilityCommittee |
 | Name | nvarchar(200) | NOT NULL | |
-| SourceDocument | nvarchar(300) | NULL | e.g. Syllabus SWP490 ID 4901, guide v1.3 |
+| SourceDocument | nvarchar(300) | NULL | e.g. Syllabus SEP490 ID 14085, guide v1.3 |
 | Status | nvarchar(30) | NOT NULL | Draft · Published · Archived |
 | PublishedAt | datetime2 | NULL | |
 | CreatedByUserId | int | NOT NULL, FK → Users | |
@@ -476,7 +478,7 @@ Business key: `ClaimDefinitionId`, `Standard`, `Reference`
 | --- | --- | --- | --- |
 | Id | int | PK | |
 | ClaimDefinitionId | int | NOT NULL, FK → ClaimDefinitions | |
-| Standard | nvarchar(50) | NOT NULL | e.g. ISO/IEC 25010, UML 2.5.1, Syllabus SWP490 |
+| Standard | nvarchar(50) | NOT NULL | e.g. ISO/IEC 25010, UML 2.5.1, Syllabus SEP490 |
 | Reference | nvarchar(100) | NOT NULL | Clause or section |
 | Note | nvarchar(500) | NULL | |
 
@@ -812,7 +814,9 @@ Business key: `TermId`, `ReportNo`
 | WeightPercent | decimal(5,2) | NOT NULL | *(app)* Sum per term = 100 |
 | MinPartScore | decimal(4,2) | NOT NULL, default 2 | Syllabus: "require grade ≥ 2 for each part" |
 
-Index: UNIQUE (TermId, ReportNo). Seed (syllabus ID 14065): Report 1 Project Introduction 4 · Report 2 Project Management Plan 8 · Report 3 Software Requirement 16 · Report 4 Software Design 18 · Report 5 Testing 18 · Report 6 User Guides 4 · Report 7 Implementation 32.
+Index: UNIQUE (TermId, ReportNo). Seed (syllabus ID 14085): Report 1 Project Introduction 4 · Report 2 Project Management Plan 8 · Report 3 Software Requirement 16 · Report 4 Software Design 18 · Report 5 Testing 18 · Report 6 User Guides 4 · Report 7 Implementation 32.
+
+The Report Weighting table in the OCR'd syllabus PDF labels the Testing row "Report 6"; the Course Schedule (sessions 12 and 14) shows that Testing is Report 5 and User Guides is Report 6, so the seed above reads it that way. The seven weights sum to 100 either way.
 
 ### OgaScores [audit]
 Process scores (OGA) of the 7 reports per student, entered by the supervisor. · Serves: FR-OBS-03, claims A3, B5, S1, BR-36
@@ -1242,6 +1246,7 @@ Open, carried from `triassess-functional-requirements.md` §8.3 — none of them
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v3.6 | 2026-10-02 | Citation fixes only; no schema change, no seed-value change, no checklist change. Syllabus ID corrected from 14065 to **14085** in the header and in the `OgaComponents` seed line, matching `Syllabus_SEP490_FPT.md`, `triassess-business-rules.md` §1 and `triassess-committee-1-1.md`. The `SWP490` examples in `AssessmentFrameworks.SourceDocument` and `ClaimStandardRefs.Standard` replaced with `SEP490 ID 14085`: SWP490 ID 4901 (decision 1341, 22/11/2021) is the 2021 syllabus that the Defense 1.1 guide cites as its own basis — see `triassess-committee-1-1.md` §12, which is the only place that code should still appear. Added a note that the OCR'd Report Weighting table mislabels Report 5 as "Report 6". ERD not regenerated: no column changed. |
 | v3.5 | 2026-10-02 | Primary keys changed from sequential GUID (`uniqueidentifier`) to `int IDENTITY`: 56 tables change their primary key, and 155 key columns across 58 tables change type; the four seeded lookups (`Roles`, `DailySlotTemplates`, `ArtifactTypes`, `MetricDefinitions`), `SystemSettings` and `AuditLogs` keep their keys, and `AuditLogs.EntityId` stays `nvarchar(64)` because composite keys remain. §0 drops the "safe to expose in URLs" rationale, adds the **Id exposure** row and the consequences paragraph (import and seed by business key, no raw ids in the research dataset). No FR, BR or NFR text changes and the §13 checklist is untouched: no rule depends on the key type. `NFR-05` already required the two authorization layers. Physical ERD regenerated. **The integer key is a team decision; `triassess-functional-requirements.md` §7 is updated in the same change.** |
 | v3.4 | 2026-10-01 | Added `ReviewSessions.CancellationReason` with its CHECK, required by `FR-SCH-12`. Named the FR that owns each transition of `AssessmentRounds.Status` and `ReviewSessions.Status`. Recorded the BR-31 visibility rule on `AiClaimResults`, `AiFindings` and `MetricValues`, and the BR-27 rule on `MilestoneDecisions`. Checklist in §13 goes from 27 to 32 rules and is now declared identical to `triassess-business-rules.md` §10. Source-of-requirements pointer moved from the retired `triassess-srs.md` to the six-file set. **The schema change and the four new checklist rows follow `triassess-functional-requirements.md` v2.1, which is still a team proposal awaiting the supervisor.** |
 | v3.3 | — | Baseline of the 62-table dictionary. |

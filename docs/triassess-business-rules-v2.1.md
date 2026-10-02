@@ -10,6 +10,10 @@
 > **Về phiên bản 2.1.** Không có BR mới. Ba quy tắc được **nói rõ hơn** (`BR-27`, `BR-31`, `BR-19`)
 > và checklist §10 đi từ 28 lên **32** dòng, theo `triassess-functional-requirements.md` v2.1.
 > Chỗ nào đổi được đánh dấu **`[v2.1]`** — tất cả là **đề xuất của nhóm, chờ GVHD duyệt**. Xem §14.
+>
+> **Đồng bộ:** khớp `triassess-functional-requirements.md` **v2.2** — v2.2 chỉ đổi §7 (quy ước
+> khoá chính sang `int IDENTITY`), không thêm bớt hay sửa FR nào, và checklist §10 giữ nguyên
+> 32 dòng.
 
 ---
 

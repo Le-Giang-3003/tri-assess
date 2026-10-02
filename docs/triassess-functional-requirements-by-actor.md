@@ -4,12 +4,17 @@
 | --- | --- |
 | Mã đề tài | FA26SE121 |
 | Tài liệu | Bảng tra cứu — FR phân theo actor |
-| Nguồn | `triassess-functional-requirements-v2.md` (v2.1 · 2026-10-01) · `triassess-actors-v2.md` (v2.1) |
-| Phạm vi | **92 FR** · 13 nhóm actor |
+| Đồng bộ với | `triassess-functional-requirements-v2.2.md` (v2.2 · 2026-10-02) · `triassess-actors-v2.1.md` (v2.1 · 2026-10-01) |
+| Phạm vi | **92 FR** · 12 nhóm actor |
 
 > **File này dùng để làm gì?** File FR gốc chia theo **module** (AUTH, EVD, …). File này chia lại
 > theo **người dùng trực tiếp** chức năng đó, để mỗi thành viên biết màn hình / API nào phục vụ ai,
 > và nên làm cái nào trước. Tiêu chí chấp nhận chi tiết vẫn xem ở file FR gốc.
+
+> **File này không có số phiên bản riêng** — nó là bảng dẫn xuất từ FR và actors. Mỗi lần hai file
+> nguồn bump version, chỉ cần cập nhật dòng **Đồng bộ với** ở trên và đối chiếu lại số lượng FR.
+> FR v2.2 không thêm bớt hay sửa FR nào (chỉ đổi §7 — quy ước khoá chính `int IDENTITY`), nên
+> toàn bộ nội dung dưới đây giữ nguyên so với lần đồng bộ với v2.1.
 
 ---
 
@@ -52,6 +57,8 @@ Mọi người dùng đã đăng nhập  →  mục 3 áp dụng cho TẤT CẢ 
 ---
 
 ## 2. Tổng quan số lượng
+
+**12 nhóm actor**, tương ứng mục 3 → mục 14.
 
 | Mục | Actor | 🔴 MUST | 🟡 SHOULD | 🟢 COULD | Tổng |
 | --- | --- | --- | --- | --- | --- |
@@ -334,7 +341,7 @@ Không có người bấm — job nền, Analytics Engine, AI Assessment Service
 | FR | Chức năng | Lưu ý riêng |
 | --- | --- | --- |
 | `FR-AUTH-02` | Cấp access token ngắn hạn, xoay vòng refresh token | |
-| `FR-FWK-06` | Seed sẵn khung đánh giá cho Review 1, Review 2, Hội đồng 1.1 | Database seeder |
+| `FR-FWK-06` | Seed sẵn khung đánh giá cho Review 1, Review 2, Hội đồng 1.1 | Database seeder. **Khung Review 1 và Review 2 chưa được định nghĩa ở bất kỳ tài liệu nào** — xem `triassess-database-design.md` §5 và §14 |
 | `FR-REG-09` | Tự chốt danh sách demo workflow khi quyết định Review 2 được công bố | |
 | `FR-EVD-05` | Niêm phong bộ minh chứng của mọi nhóm tại `LockAt` | Job mỗi 5 phút, idempotent |
 | `FR-OBS-08` | Sinh hồ sơ minh chứng cho hội đồng sau khi niêm phong | |
