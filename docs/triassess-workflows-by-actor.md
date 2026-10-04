@@ -4,7 +4,7 @@
 | --- | --- |
 | Mã đề tài | FA26SE121 |
 | Tài liệu | Bảng dẫn xuất — Workflow theo actor (**không có số phiên bản riêng**) |
-| Đồng bộ với | `triassess-functional-requirements-v2.2.md` (v2.2 · 2026-10-02) · `triassess-actors-v2.1.md` (v2.1) · `triassess-use-cases-v2.1.md` (v2.1) · `triassess-business-rules-v2.1.md` (v2.1) · `triassess-review-1-2.md` (v1.0) |
+| Đồng bộ với | `triassess-functional-requirements-v2.3.md` (v2.3 · 2026-10-04) · `triassess-actors-v2.2.md` (v2.2) · `triassess-use-cases-v2.2.md` (v2.2) · `triassess-business-rules-v2.2.md` (v2.2) · `triassess-review-1-2.md` (v1.1) |
 | Phạm vi | **92 FR** · 13 workflow · 11 pha của một kỳ |
 
 > **File này dùng để làm gì?** File FR chia theo **module**, file by-actor chia theo **ai được làm gì**.
@@ -692,9 +692,9 @@ Những chỗ dưới đây **không được hoà giải** ở các mục trên
 
 | # | Mâu thuẫn | File A nói | File B nói | Đang theo |
 | --- | --- | --- | --- | --- |
-| 1 | **Điểm danh có bắt buộc để đóng lượt không?** | `triassess-functional-requirements-v2.2.md` `FR-OBS-10`: *"Đóng yêu cầu **đã điểm danh** và đã khoá đánh giá"* — không phân biệt mốc | `triassess-review-1-2.md` §7 bước 2: ở Review 1/2 điểm danh là **"(tuỳ chọn)"** | **Theo file FR** (file FR làm chủ tiêu chí chấp nhận của `FR-OBS-10`). Nghĩa là ở Review 1/2 vẫn **phải** điểm danh mới đóng được lượt, dù không có nhận định C5 nào dùng tới. Cần chốt: nới điều kiện đóng theo `MilestoneType`, hay giữ nguyên và sửa câu "(tuỳ chọn)" ở file Review |
-| 2 | **Khung Review 1/2 đã tồn tại chưa?** | `triassess-review-1-2.md` v1.0 (2026-10-02) định nghĩa đủ `R1-01`…`R1-11` và `R2-01`…`R2-13` | `triassess-functional-requirements-by-actor.md` mục 14 vẫn ghi *"Khung Review 1 và Review 2 **chưa được định nghĩa ở bất kỳ tài liệu nào**"* | **Theo file Review 1/2** — nó mới hơn. Dòng trong file by-actor đã **lỗi thời**, phải sửa |
-| 3 | **Bộ tài liệu có 6 hay 7 file đánh số?** | `triassess-review-1-2.md` ghi *"7/7"* | FR v2.2, actors v2.1, use-cases v2.1, business-rules v2.1 đều còn ghi *"x/6"* | Thực tế là **7**. Bốn file kia còn ghi `/6` ở header — chỉ là header, không ảnh hưởng nội dung, nhưng nên sửa một lượt |
+| 1 | **Điểm danh có bắt buộc để đóng lượt không?** | `triassess-functional-requirements-v2.3.md` `FR-OBS-10`: *"Đóng yêu cầu **đã điểm danh** và đã khoá đánh giá"* — không phân biệt mốc | `triassess-review-1-2.md` §7 bước 2: ở Review 1/2 điểm danh là **"(tuỳ chọn)"** | **Theo file FR** (file FR làm chủ tiêu chí chấp nhận của `FR-OBS-10`). Nghĩa là ở Review 1/2 vẫn **phải** điểm danh mới đóng được lượt, dù không có nhận định C5 nào dùng tới. Cần chốt: nới điều kiện đóng theo `MilestoneType`, hay giữ nguyên và sửa câu "(tuỳ chọn)" ở file Review |
+| 2 | ~~**Khung Review 1/2 đã tồn tại chưa?**~~ **Đã đóng 2026-10-04** | `triassess-review-1-2.md` định nghĩa đủ `R1-01`…`R1-11` và `R2-01`…`R2-13` | — | Dòng lỗi thời ở `triassess-functional-requirements-by-actor.md` mục 14 **đã sửa**, cùng với hai câu tương ứng ở `triassess-database-design.md` §5 và §14 mục 4. Không còn mâu thuẫn |
+| 3 | ~~**Bộ tài liệu có 6 hay 7 file đánh số?**~~ **Đã đóng 2026-10-04** | `triassess-review-1-2.md` ghi *"7/7"* | FR, NFR, business-rules, actors, use-cases, committee-1-1 đều từng ghi *"x/6"* (sáu file, không phải bốn như dòng này ghi trước đây) | Thực tế là **7**. Cả sáu header **đã sửa** sang `x/7`. Các mục lịch sử cũ nói "bộ tài liệu 6 file" giữ nguyên — chúng mô tả đúng trạng thái lúc đó |
 
 ### 14.2 Lỗ hổng luồng chưa có FR nào phủ
 

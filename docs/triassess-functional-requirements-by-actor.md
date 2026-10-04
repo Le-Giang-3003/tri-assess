@@ -4,7 +4,7 @@
 | --- | --- |
 | Mã đề tài | FA26SE121 |
 | Tài liệu | Bảng tra cứu — FR phân theo actor |
-| Đồng bộ với | `triassess-functional-requirements-v2.2.md` (v2.2 · 2026-10-02) · `triassess-actors-v2.1.md` (v2.1 · 2026-10-01) |
+| Đồng bộ với | `triassess-functional-requirements-v2.3.md` (v2.3 · 2026-10-04) · `triassess-actors-v2.2.md` (v2.2 · 2026-10-04) |
 | Phạm vi | **92 FR** · 12 nhóm actor |
 
 > **File này dùng để làm gì?** File FR gốc chia theo **module** (AUTH, EVD, …). File này chia lại
@@ -341,7 +341,7 @@ Không có người bấm — job nền, Analytics Engine, AI Assessment Service
 | FR | Chức năng | Lưu ý riêng |
 | --- | --- | --- |
 | `FR-AUTH-02` | Cấp access token ngắn hạn, xoay vòng refresh token | |
-| `FR-FWK-06` | Seed sẵn khung đánh giá cho Review 1, Review 2, Hội đồng 1.1 | Database seeder. **Khung Review 1 và Review 2 chưa được định nghĩa ở bất kỳ tài liệu nào** — xem `triassess-database-design.md` §5 và §14 |
+| `FR-FWK-06` | Seed sẵn khung đánh giá cho Review 1, Review 2, Hội đồng 1.1 | Database seeder. Khung 1.1 ở `triassess-database-design.md` §5; khung Review 1 và Review 2 ở `triassess-review-1-2.md` §2–§5. Cả ba seed được; còn chờ GVHD duyệt bộ 11 + 13 nhận định |
 | `FR-REG-09` | Tự chốt danh sách demo workflow khi quyết định Review 2 được công bố | |
 | `FR-EVD-05` | Niêm phong bộ minh chứng của mọi nhóm tại `LockAt` | Job mỗi 5 phút, idempotent |
 | `FR-OBS-08` | Sinh hồ sơ minh chứng cho hội đồng sau khi niêm phong | |

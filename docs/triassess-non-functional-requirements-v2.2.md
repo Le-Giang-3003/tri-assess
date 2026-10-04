@@ -3,9 +3,14 @@
 | | |
 | --- | --- |
 | Mã đề tài | FA26SE121 |
-| Tài liệu | 2/6 — Non-Functional Requirements |
-| Phiên bản | 2.1 · 2026-10-01 |
+| Tài liệu | 2/7 — Non-Functional Requirements |
+| Phiên bản | 2.2 · 2026-10-04 |
+| Đồng bộ với | `triassess-functional-requirements-v2.3.md` (v2.3 · 2026-10-04) — v2.2 chỉ đổi §7 (quy ước khoá chính `int IDENTITY`) và tự tuyên bố file này không đổi; v2.3 chỉ đổi số thứ tự bộ tài liệu ở header |
 | Phạm vi | **28 NFR** theo ISO/IEC 25010 |
+
+> **Về phiên bản 2.2.** Bộ tài liệu đánh số đi từ 6 lên **7 file** khi `triassess-review-1-2.md`
+> ra đời (2026-10-02). Dòng `Tài liệu` ở header đổi `2/6` → `2/7`, và header có thêm dòng
+> `Đồng bộ với` vốn thiếu. Không NFR nào, không ngưỡng nào đổi.
 
 > **Về phiên bản 2.1.** Không có NFR mới và không NFR nào đổi ngưỡng. Hai sửa nhỏ: `NFR-17` trỏ
 > đúng mục chứa danh sách quy tắc *(app)* (§10 chứ không phải §6) và cập nhật số **28 → 32**;

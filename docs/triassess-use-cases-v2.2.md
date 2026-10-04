@@ -3,12 +3,17 @@
 | | |
 | --- | --- |
 | Mã đề tài | FA26SE121 |
-| Tài liệu | 5/6 — Use Case Model & Specifications |
-| Phiên bản | 2.1 · 2026-10-01 |
+| Tài liệu | 5/7 — Use Case Model & Specifications |
+| Phiên bản | 2.2 · 2026-10-04 |
 | Phạm vi | **31 use case** mức user-goal · **8 use case specification** |
 | Mức chi tiết | User-goal level (Cockburn, *Writing Effective Use Cases*, 2001) |
 
 > Tên use case, tên actor và cột Description viết **bằng tiếng Anh** để dán thẳng vào Report 3 §2.2. Phần giải thích viết tiếng Việt.
+
+> **Về phiên bản 2.2.** Bộ tài liệu đánh số đi từ 6 lên **7 file** khi `triassess-review-1-2.md`
+> ra đời (2026-10-02). Dòng `Tài liệu` ở header đổi `5/6` → `5/7`. Vẫn **31 ellipse**, vẫn 8 use
+> case specification — không use case nào đổi. Các mục lịch sử cũ nói "bộ tài liệu 6 file"
+> **giữ nguyên** — chúng mô tả đúng trạng thái lúc đó.
 
 > **Về phiên bản 2.1.** Vẫn **31 ellipse** — bốn FR mới của `triassess-functional-requirements.md` v2.1
 > (`FR-ACD-08`, `FR-SCH-12`, `FR-SCH-13`, `FR-OBS-10`) nằm gọn trong use case đã có. Thay đổi đáng kể

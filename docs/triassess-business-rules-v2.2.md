@@ -3,17 +3,17 @@
 | | |
 | --- | --- |
 | Mã đề tài | FA26SE121 |
-| Tài liệu | 3/6 — Business Rules |
-| Phiên bản | 2.1 · 2026-10-01 |
+| Tài liệu | 3/7 — Business Rules |
+| Phiên bản | 2.2 · 2026-10-04 |
 | Phạm vi | **42 BR** · **32 quy tắc *(app)* bắt buộc có unit test** |
 
 > **Về phiên bản 2.1.** Không có BR mới. Ba quy tắc được **nói rõ hơn** (`BR-27`, `BR-31`, `BR-19`)
 > và checklist §10 đi từ 28 lên **32** dòng, theo `triassess-functional-requirements.md` v2.1.
 > Chỗ nào đổi được đánh dấu **`[v2.1]`** — tất cả là **đề xuất của nhóm, chờ GVHD duyệt**. Xem §14.
 >
-> **Đồng bộ:** khớp `triassess-functional-requirements.md` **v2.2** — v2.2 chỉ đổi §7 (quy ước
-> khoá chính sang `int IDENTITY`), không thêm bớt hay sửa FR nào, và checklist §10 giữ nguyên
-> 32 dòng.
+> **Đồng bộ:** khớp `triassess-functional-requirements.md` **v2.3** — v2.2 chỉ đổi §7 (quy ước
+> khoá chính sang `int IDENTITY`) và v2.3 chỉ đổi số thứ tự bộ tài liệu ở header; không bản nào
+> thêm bớt hay sửa FR nào, và checklist §10 giữ nguyên 32 dòng.
 
 ---
 
@@ -281,7 +281,13 @@ Danh sách kiểm khi review PR. Mỗi dòng là một lỗi đã được dự 
 
 ## 14. Lịch sử thay đổi
 
-### 14.1 v2.1 · 2026-10-01
+### 14.1 v2.2 · 2026-10-04 — đồng bộ số thứ tự bộ tài liệu
+
+Bộ tài liệu đánh số đi từ 6 lên **7 file** khi `triassess-review-1-2.md` ra đời (2026-10-02).
+Dòng `Tài liệu` ở header đổi `x/6` → `x/7`. Không nội dung nào khác đổi.
+Các mục lịch sử cũ nói "bộ tài liệu 6 file" **giữ nguyên** — chúng mô tả đúng trạng thái lúc đó.
+
+### 14.2 v2.1 · 2026-10-01
 
 Đi kèm `triassess-functional-requirements.md` v2.1. **Không thêm BR mới** — bốn FR mới ở bản đó không sinh quy tắc nghiệp vụ mới, chúng chỉ lấp chỗ trống về *ai được làm gì*. Ba quy tắc được nói rõ hơn vì bản 2.0 để hở chỗ mà code chắc chắn làm sai:
 
@@ -295,6 +301,6 @@ Checklist §10 đi từ **28 → 32** dòng (thêm 29–32), và được tuyên
 
 **Trạng thái: đề xuất của nhóm, chưa được GVHD duyệt.** Việc còn mở nằm ở `triassess-functional-requirements.md` §8.3.
 
-### 14.2 v2.0 · 2026-10-01
+### 14.3 v2.0 · 2026-10-01
 
 Phiên bản đầu của bộ tài liệu 6 file, tách từ SRS: 42 BR · 28 quy tắc *(app)*.

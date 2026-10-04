@@ -21,6 +21,13 @@
 > Mỗi lần thêm/bớt bảng, cột khoá nghiệp vụ hoặc quan hệ, phải sửa hình bằng tay. Trước khi
 > nộp, đối chiếu: 52 bảng logical và 103 quan hệ (78 `||--o{`, 23 `|o--o{`, 2 `||--o|`).
 >
+> **Cập nhật 2026-10-04 — đối chiếu database design v3.6 và v3.7.** v3.6 chỉ sửa trích dẫn syllabus
+> (ID 14065 → **14085**, bỏ các ví dụ `SWP490`) và thêm ghi chú về bảng Report Weighting bị OCR nhầm
+> nhãn. v3.7 sửa §5 và §14 (khung Review 1 và Review 2 không còn thiếu), thêm đoạn giải thích
+> `ClaimSources.CheckKey` và một việc còn mở về hai rule key của khung 1.1.
+> **Không cột nào đổi, không bảng nào đổi ở cả hai bản**, nên khối physical ở §3 **cố ý không sinh
+> lại** và vẫn là bản sinh từ v3.5. Mức logical và conceptual không đổi, file `.drawio` không phải sửa.
+>
 > **Cập nhật 2026-10-02 — theo database design v3.5.** Khoá chính đổi từ `uniqueidentifier`
 > (GUID tuần tự) sang `int IDENTITY`: 56 bảng đổi khoá chính, 155 cột khoá trên 58 bảng đổi kiểu; `Roles`, `DailySlotTemplates`,
 > `ArtifactTypes`, `MetricDefinitions`, `SystemSettings` và `AuditLogs` giữ nguyên khoá. Khối
@@ -679,7 +686,7 @@ thì null). Cả hai bắt buộc có nhãn.
 Đủ 62 bảng với kiểu dữ liệu SQL Server. Độ chính xác của `decimal` được lược bỏ trong sơ đồ vì cú pháp
 Mermaid không cho phép dấu phẩy trong kiểu; số chính xác nằm ở `triassess-database-design.md`.
 
-Sinh lại từ **database design v3.5**.
+Sinh lại từ **database design v3.5**. Đã đối chiếu với **v3.6** và **v3.7**: không cột nào đổi, không sinh lại.
 
 ```mermaid
 %% TriAssess — Physical ERD (generated from triassess-database-design.md; SQL Server types,

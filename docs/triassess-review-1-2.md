@@ -4,7 +4,7 @@
 | --- | --- |
 | Mã đề tài | FA26SE121 |
 | Tài liệu | 7/7 — Review 1 & Review 2: bộ nhận định, ba trụ, biên bản |
-| Phiên bản | 1.0 · 2026-10-02 |
+| Phiên bản | 1.1 · 2026-10-04 |
 | Phạm vi | **11 nhận định `ScopeReview`** · **13 nhận định `DesignReview`** · không có mức trần, không có kết luận |
 
 > Tài liệu này lấp lỗ hổng mà `triassess-database-design.md` §5 và §14 nêu ra: `FR-FWK-06` yêu cầu
@@ -234,7 +234,7 @@ Lưu ý: `ActionItems.DueAt` ở Review 1/2 **không mặc định theo `Revisio
 | Giới hạn | Nói thế nào |
 | --- | --- |
 | **Căn cứ là tài liệu tham khảo, không phải quy định** | Nói thẳng ngay, đừng để hội đồng tự phát hiện. Xem §0. Đổi lại, sai ngưỡng ở đây **không gây hậu quả cho ai** vì không có mức trần |
-| **Nhiều nhận định là Level do con người chấm** | 15/24 nhận định chỉ có Internal + External. Đó là bản chất của việc đánh giá tài liệu thiết kế — không có cách đo tự động nào thay được |
+| **Nhiều nhận định do con người chấm cả hai nguồn** | 18/24 nhận định chỉ có Internal + External; trong đó 15 cái **cả hai nguồn đều ghi tay** (3 cái còn lại — `R1-10`, `R2-01`, `R2-09` — có Internal là nguồn dẫn xuất). Đó là bản chất của việc đánh giá tài liệu thiết kế — không có cách đo tự động nào thay được |
 | **Chỉ R2-05 có bằng chứng từ GitHub** | Nên triangulation ở hai mốc này **mỏng hơn hẳn** 1.1. Đừng trình bày như thể ba trụ hoạt động đầy đủ từ tuần 4 |
 | **R2-11 chồng lấn R2-06 và R2-10** | Có chủ ý, đã nêu ở §3.2; nếu GVHD muốn gọn thì bỏ R2-11 |
 | **Không demo ở Review 1/2** | Nên `BR-33` (use case chỉ tính hoàn thành khi demo đạt) không áp dụng ở hai mốc này |
@@ -255,6 +255,13 @@ Lưu ý: `ActionItems.DueAt` ở Review 1/2 **không mặc định theo `Revisio
 ---
 
 ## 10. Lịch sử thay đổi
+
+### 10.2 v1.1 · 2026-10-04
+
+Sửa một con số ở §8: "15/24 nhận định chỉ có Internal + External" → **18/24**, trong đó 15 cái cả
+hai nguồn đều ghi tay. Con số 15 cũ không tái tạo được từ bảng §2 và §3 vì nó đã lặng lẽ loại ba
+nhận định có Internal là nguồn dẫn xuất (`R1-10`, `R2-01`, `R2-09`). Không nhận định nào, nguồn
+nào, `CheckKey` nào đổi.
 
 ### 10.1 v1.0 · 2026-10-02
 

@@ -3,9 +3,14 @@
 | | |
 | --- | --- |
 | Mã đề tài | FA26SE121 |
-| Tài liệu | 4/6 — Actors & Authorization |
-| Phiên bản | 2.1 · 2026-10-01 |
+| Tài liệu | 4/7 — Actors & Authorization |
+| Phiên bản | 2.2 · 2026-10-04 |
 | Phạm vi | 4 role tài khoản · 6 vai trò theo phân công · 3 actor hệ thống · 5 secondary actor |
+
+> **Về phiên bản 2.2.** Bộ tài liệu đánh số đi từ 6 lên **7 file** khi `triassess-review-1-2.md`
+> ra đời (2026-10-02). Dòng `Tài liệu` ở header đổi `4/6` → `4/7`. Không actor nào, không ô nào
+> trong ma trận quyền đổi. Các mục lịch sử cũ nói "bộ tài liệu 6 file" **giữ nguyên** — chúng mô
+> tả đúng trạng thái lúc đó.
 
 > **Về phiên bản 2.1.** Việc còn mở số 2 (*ai mở và đóng lượt review*) **đã đóng** bằng `FR-OBS-10`.
 > Ma trận quyền §6 và §7 được sửa theo `BR-31` mở rộng: thành viên hội đồng **không** xem dashboard

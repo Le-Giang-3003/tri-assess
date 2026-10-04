@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Mã đề tài | FA26SE121 |
-| Tài liệu | 1/6 — Functional Requirements |
-| Phiên bản | 2.2 · 2026-10-02 |
+| Tài liệu | 1/7 — Functional Requirements |
+| Phiên bản | 2.3 · 2026-10-04 |
 | Phạm vi | **92 FR** · 12 module |
 
 > **Về phiên bản 2.2.** Không FR nào đổi nội dung và không thêm bớt FR — tổng vẫn **92 FR**.
@@ -386,6 +386,12 @@ Hai hạn chót: **Hội đồng 1.1 của chính nhóm ở tuần 14** (cần g
 ---
 
 ## 8. Lịch sử thay đổi
+
+### v2.3 · 2026-10-04 — đồng bộ số thứ tự bộ tài liệu
+
+Bộ tài liệu đánh số đi từ 6 lên **7 file** khi `triassess-review-1-2.md` ra đời (2026-10-02).
+Dòng `Tài liệu` ở header đổi `x/6` → `x/7`. Không nội dung nào khác đổi.
+Các mục lịch sử cũ nói "bộ tài liệu 6 file" **giữ nguyên** — chúng mô tả đúng trạng thái lúc đó.
 
 ### v2.2 · 2026-10-02 — đổi quy ước khoá chính sang `int IDENTITY`
 

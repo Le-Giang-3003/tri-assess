@@ -1,8 +1,8 @@
-# TriAssess — Database Design (v3.6)
+# TriAssess — Database Design (v3.7)
 
 > Physical data model and data dictionary. DBMS: SQL Server · ORM: EF Core 8 · 62 tables in 11 modules.
-> Source of requirements: `triassess-functional-requirements.md` v2.2 (FR) and
-> `triassess-business-rules.md` v2.1 (BR). Every table states the requirements it serves.
+> Source of requirements: `triassess-functional-requirements.md` v2.3 (FR) and
+> `triassess-business-rules.md` v2.2 (BR). Every table states the requirements it serves.
 > v3 replaces numeric scoring with **claim-based triangulation** and adds the milestone model of the
 > supervisor's guide v1.3 (Review 1, Review 2, Committee 1.1). v3.1 aligns OGA and individual eligibility with the
 > SEP490 syllabus (ID 14085, decision 377/QĐ-ĐHFPT, 04/09/2026).
@@ -11,7 +11,9 @@
 > v3.5 replaces the sequential-GUID primary key with `int IDENTITY`: 56 tables change their
 > primary key, and 155 key columns across 58 tables change type. It also records that ids are
 > guessable, so the assignment check is the only barrier.
-> **v3.6** corrects the syllabus citations only — no schema change, no seed-value change.
+> v3.6 corrects the syllabus citations only — no schema change, no seed-value change.
+> **v3.7** corrects §5 and §14 about the Review 1 and Review 2 seed frameworks, which exist, and
+> documents what `ClaimSources.CheckKey` resolves against — no schema change either.
 > See §15 for the change log.
 
 ---
@@ -465,10 +467,42 @@ Business key: `ClaimDefinitionId`, `Source`
 | Source | nvarchar(30) | PK | Internal · External · Industry |
 | IsRequired | bit | NOT NULL | Result stays Pending until a required source is recorded |
 | Origin | nvarchar(30) | NOT NULL | Manual (a person records a judgment) · Derived (computed from structured data or a tool) |
-| CheckKey | nvarchar(50) | NULL | For Derived: a rule key (e.g. `usecase.completion_ratio.demo`), a metric key, or an AI check key |
+| CheckKey | nvarchar(50) | NULL | For Derived: a rule key (e.g. `artifact.tags_present.review1`), a metric key, or an AI check key — see the note below this table |
 | PassThreshold | decimal(18,4) | NULL | Derived Level only: numeric value mapped to Pass at or beyond this |
 | FailThreshold | decimal(18,4) | NULL | Derived Level only: mapped to Fail at or beyond this |
 | InputHint | nvarchar(300) | NULL | What the person should look at when recording |
+
+**What `CheckKey` resolves against.** `FR-FWK-02` requires every `Derived` source to name a key that
+exists, and `FR-FWK-04` refuses to publish a framework whose keys do not. There is no catalog table:
+a key is valid when it is one of
+
+1. a **rule key** implemented in the derivation engine (`FR-TRI-01`) — the list below,
+2. a `MetricDefinitions.Key` (Analytics), or
+3. an AI check key implemented by `FR-AI-02`.
+
+Group 1 is deliberately code, not data: a key with no computation behind it would seed cleanly and
+then silently produce no observation. `NFR-21` is unaffected — it forbids hard-coding thresholds,
+ceilings, slot times, weights and council composition, not the set of computations that exist.
+
+Rule keys in use:
+
+| Key | Claim | Source tables |
+| --- | --- | --- |
+| `artifact.tags_present.review1` | R1-09 | `SubmissionArtifacts` |
+| `artifact.tags_present.review2` | R2-02 | `SubmissionArtifacts` |
+| `registration.version_reviewed` | R1-10 | `RegistrationFormVersions`, `RegistrationFormChanges` |
+| `registration.baseline_before_deadline` | R2-01 | `RegistrationFormVersions`, `Terms` |
+| `workflow.registration_valid` | R2-09 | `DemoWorkflows` |
+
+Definitions of the five keys above: `triassess-review-1-2.md` §5. They are the only rule keys any
+document names so far.
+
+**The Committee 1.1 framework still needs two.** Its `C1a` and `C3` claims each take an Industry
+observation from a sealed-artifact tag rule — `Report1`…`Report6` present for `C1a`, `Slide` and
+`DemoScript` present for `C3` — and §5 seeds those sources above. Both are described in prose only
+(`triassess-committee-1-1.md` §7 and §7.2); **neither has been given a key name in any document**,
+so `FR-FWK-04` has nothing to resolve for them and the 1.1 framework cannot be published as it
+stands. See §14 item 5.
 
 ### ClaimStandardRefs
 Anchors a claim to an industry standard or official document — the basis of the "industry standard" pillar and of RQ1. · Serves: FR-FWK-03
@@ -506,7 +540,22 @@ Business key: `ClaimDefinitionId`, `Standard`, `Reference`
 
 S1 and S2 come from the syllabus, not from the Defense 1.1 guide. The ceilings of the TC criteria follow the team's reading that a critical criterion below Pass forces RetakeDefense2 (`triassess-committee-1-1.md` §2.3) — configuration, not code.
 
-**Seed frameworks for Review 1 and Review 2 are not written anywhere in the current six-file set.** They used to live in the retired SRS Appendix D. Until they are rewritten, `FR-FWK-06` can only seed the Committee 1.1 framework. This blocks nothing before week 4, but it blocks the Review 1 pilot — see §14.
+### Seed: frameworks SE-REVIEW-1 v1 and SE-REVIEW-2 v1
+
+Both frameworks are defined in `triassess-review-1-2.md` v1.1 and are not repeated here:
+claims and sources in §2 and §3, the shared `ClaimDefinitions` configuration in §4, and the
+derived-source `CheckKey` values in §5. `FR-FWK-06` can seed all three frameworks.
+
+Two things in that document bind this schema:
+
+- All 24 claims carry `CeilingOnNotMet`, `CeilingOnNeedsRevision` and `CeilingOnFail` as NULL and
+  `IsCritical = 0` — ceilings exist only in an `EligibilityCommittee` framework (`FR-FWK-04`,
+  `BR-27`). `ConsequenceScope` stays at its `Team` default and is never read at these milestones.
+- The five new rule keys in `triassess-review-1-2.md` §5 must resolve under `ClaimSources.CheckKey`
+  before either framework can be published (`FR-FWK-02`, `FR-FWK-04`).
+
+Still open with the supervisor, carried from `triassess-review-1-2.md` §9: approval of the 11 + 13
+claims, and the `R2-05` threshold, which is shared with C4 above.
 
 ---
 ## 6. SCH — Scheduling
@@ -1229,16 +1278,19 @@ Each user's acknowledgement of a version of the data-processing notice; evidence
 
 ## 14. Open issues affecting the schema
 
-None blocking. Closed in v3.1: OGA is per student with syllabus weights (OgaComponents); any council member drafts the decision; no required tags per milestone; document versions restart per milestone; criteria ceilings as seeded in §5.
+Nothing here changes a column. Closed in v3.1: OGA is per student with syllabus weights (OgaComponents); any council member drafts the decision; no required tags per milestone; document versions restart per milestone; criteria ceilings as seeded in §5.
 
-Open, carried from `triassess-functional-requirements.md` §8.3 — none of them changes a column, but the first one changes **seed values**:
+Items 1–3 are carried from `triassess-functional-requirements.md` §8.3; items 4 and 5 were raised
+here. None of them changes a column. Item 1 changes **seed values**, and item 5 **blocks
+`FR-FWK-04` from publishing the Committee 1.1 framework**:
 
 | # | Item | Effect on this document |
 | --- | --- | --- |
 | 1 | Ceiling of claims **A1 and A2**: the syllabus says `RetakeDefense2`, the Defense 1.1 guide says `Redo`; §5 currently seeds `Redo` | Seed values in §5 only — **settle before the framework is seeded** |
 | 2 | Threshold-to-level mapping for TC2 and the other Industry metrics; tolerance of B1, B2 and C4 | `ClaimSources.PassThreshold` / `.FailThreshold` and `ClaimDefinitions.Tolerance` seed values |
 | 3 | Replacing a council member **while a session is `InProgress`** — `FR-SCH-13` deliberately does not cover it | No column today; a decision to support it would need one |
-| 4 | **Seed frameworks for Review 1 and Review 2 are missing** from the six-file set (they were in the retired SRS Appendix D) | No column change, but `FR-FWK-06` cannot seed them and the Review 1 pilot has no framework to attach to a milestone |
+| 4 | Review 1 and Review 2 frameworks — **closed** by `triassess-review-1-2.md` v1.0 (2026-10-02). What remains is the supervisor's approval of the 11 + 13 claims and the `R2-05` threshold | No column change. Seed values live in that document, referenced from §5; `FR-FWK-06` can seed all three frameworks |
+| 5 | **The two Committee 1.1 rule sources have no key name.** The sealed-artifact tag checks behind `C1a` (tags `Report1`…`Report6`) and `C3` (tags `Slide`, `DemoScript`) are described in prose in `triassess-committee-1-1.md` §7 and §7.2, but no document names a `CheckKey` for them | No column change. `FR-FWK-04` has nothing to resolve for those two sources, so the 1.1 framework cannot be published until the keys are named — see the `CheckKey` note in §5 |
 
 ---
 
@@ -1246,6 +1298,7 @@ Open, carried from `triassess-functional-requirements.md` §8.3 — none of them
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v3.7 | 2026-10-04 | §5 and §14 corrected: the Review 1 and Review 2 seed frameworks are no longer missing — `triassess-review-1-2.md` v1.0 (2026-10-02) defines all 24 claims, and §5 now points there instead of declaring them unwritten. Both stale statements had been telling readers that the Review 1 milestone could not be configured, which blocked phase 1 on paper after the blocker was already gone. §5 also gains the paragraph explaining what `ClaimSources.CheckKey` resolves against, with the five rule keys the two Review frameworks need (`FR-FWK-02`, `FR-FWK-04`) — documentation only, no catalog table, no schema change. The `ClaimSources.CheckKey` column comment now cites a key that exists instead of `usecase.completion_ratio.demo`, which no document defines. §14 item 4 closed; what remains there is the supervisor's approval of the 11 + 13 claims and the `R2-05` threshold. New §14 item 5: the Committee 1.1 rule sources behind `C1a` and `C3` have never been given a `CheckKey`, so that framework cannot pass `FR-FWK-04` as it stands. No column, no seed value, no checklist row changed; ERD not regenerated. |
 | v3.6 | 2026-10-02 | Citation fixes only; no schema change, no seed-value change, no checklist change. Syllabus ID corrected from 14065 to **14085** in the header and in the `OgaComponents` seed line, matching `Syllabus_SEP490_FPT.md`, `triassess-business-rules.md` §1 and `triassess-committee-1-1.md`. The `SWP490` examples in `AssessmentFrameworks.SourceDocument` and `ClaimStandardRefs.Standard` replaced with `SEP490 ID 14085`: SWP490 ID 4901 (decision 1341, 22/11/2021) is the 2021 syllabus that the Defense 1.1 guide cites as its own basis — see `triassess-committee-1-1.md` §12, which is the only place that code should still appear. Added a note that the OCR'd Report Weighting table mislabels Report 5 as "Report 6". ERD not regenerated: no column changed. |
 | v3.5 | 2026-10-02 | Primary keys changed from sequential GUID (`uniqueidentifier`) to `int IDENTITY`: 56 tables change their primary key, and 155 key columns across 58 tables change type; the four seeded lookups (`Roles`, `DailySlotTemplates`, `ArtifactTypes`, `MetricDefinitions`), `SystemSettings` and `AuditLogs` keep their keys, and `AuditLogs.EntityId` stays `nvarchar(64)` because composite keys remain. §0 drops the "safe to expose in URLs" rationale, adds the **Id exposure** row and the consequences paragraph (import and seed by business key, no raw ids in the research dataset). No FR, BR or NFR text changes and the §13 checklist is untouched: no rule depends on the key type. `NFR-05` already required the two authorization layers. Physical ERD regenerated. **The integer key is a team decision; `triassess-functional-requirements.md` §7 is updated in the same change.** |
 | v3.4 | 2026-10-01 | Added `ReviewSessions.CancellationReason` with its CHECK, required by `FR-SCH-12`. Named the FR that owns each transition of `AssessmentRounds.Status` and `ReviewSessions.Status`. Recorded the BR-31 visibility rule on `AiClaimResults`, `AiFindings` and `MetricValues`, and the BR-27 rule on `MilestoneDecisions`. Checklist in §13 goes from 27 to 32 rules and is now declared identical to `triassess-business-rules.md` §10. Source-of-requirements pointer moved from the retired `triassess-srs.md` to the six-file set. **The schema change and the four new checklist rows follow `triassess-functional-requirements.md` v2.1, which is still a team proposal awaiting the supervisor.** |

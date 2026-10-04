@@ -3,10 +3,15 @@
 | | |
 | --- | --- |
 | Mã đề tài | FA26SE121 |
-| Tài liệu | 6/6 — Committee 1.1: bộ nhận định, ba trụ, thuật toán, kết luận |
-| Phiên bản | 2.0 · 2026-10-01 |
+| Tài liệu | 6/7 — Committee 1.1: bộ nhận định, ba trụ, thuật toán, kết luận |
+| Phiên bản | 2.1 · 2026-10-04 |
 | Phạm vi | **25 nhận định** · 3 trụ · 4 kết luận |
 
+> **Về phiên bản 2.1.** Dòng `Tài liệu` đổi `6/6` → `6/7` (bộ tài liệu đánh số đi từ 6 lên 7 khi
+> `triassess-review-1-2.md` ra đời). Không nhận định nào, ngưỡng nào, mức trần nào đổi.
+> `triassess-database-design.md` §14 mục 5 ghi nhận một việc còn mở phát sinh từ file này: hai
+> nguồn quy tắc của `C1a` và `C3` (§7, §7.2) chưa được đặt tên `CheckKey` ở bất kỳ tài liệu nào.
+>
 > Tài liệu quan trọng nhất của bộ. Nó trả lời ba câu hỏi:
 > 1. Hội đồng 1.1 phải kiểm tra những gì, theo văn bản nào?
 > 2. Với từng thứ phải kiểm tra, ai cung cấp bằng chứng: con người, Analytics hay AI?
