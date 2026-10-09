@@ -1,0 +1,20 @@
+- ai vận hành hệ thống này
+- ko nộp doc thì có xếp lịch ko
+- 2 ng cùng note/comment real time
+- cần định nghĩa các tiêu chí cho từng phase, quy trình cho từng phase, chú ý sync dữ liệu giữa các rev.
+- khi đã chốt,  chú  ý  phân quyền
+- xuất báo cáo phân quyền
+-  bổ sung luồng final tăng tính hỗ trợ
+- hội đồng động
+- lịch sử tiêu  chí
+-  chú ý xếp lịch
+- phân tích dữ liệu đồ án tố nghiệp cần làm rõ, tiêu chí là gì, in-out.
+- xem lại tên: nền tảng hay hệ thống
+- chú ý analytic engine
+- không đề cập những tools chưa gặp/sử dụng vào slide.
+- bản chất industry là các tools, dựa trên nguồn nào để xác định (cần làm rõ industry standard)
+- slide "context" chỉ nhắc đến external, cần nhắc thêm về internal và industry standard
+- các tiêu chí hiện tại chỉ thể hiện ở khía cạnh external, cần cho cả các khía cạnh còn lại. Ví dụ nếu codebase không chính chủ thì người biết đầu là gvhd.
+- mục đích là phục vụ cho final, chứ không chỉ là 1.1 (cần xác định lại scope). Có thể là thầu luôn def 2. Nói chung là phải cho ra kết quả cuối cùng chứ không chỉ là nhận định.
+- Vẽ lại UC diagram
+- xác định lại PM (người triển khai là bên nào? PDT hay là trong nội bộ SE)
