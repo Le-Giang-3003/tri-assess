@@ -1,0 +1,40 @@
+namespace TriAssess.Domain.SystemConfig;
+
+/// <summary>
+/// Log thay đổi, CHỈ GHI THÊM (append-only), do EF Core interceptor viết.
+/// Bảng kỹ thuật — không có API ghi, chỉ có API tra cứu của Admin.
+/// </summary>
+/// <remarks>
+/// Phục vụ: FR-USR-03 · NFR-13 — MỌI thay đổi trên bảng nghiệp vụ phải vào đây.
+/// Có đường ghi dữ liệu đi vòng qua interceptor (raw SQL, ExecuteUpdate, bulk) là dấu hiệu
+/// đã làm sai NFR-13.
+/// </remarks>
+public class AuditLog
+{
+    public long Id { get; set; }
+
+    /// <summary><c>null</c> nghĩa là hành động của HỆ THỐNG (job nền, Analytics, AI).</summary>
+    public int? UserId { get; set; }
+
+    public string Action { get; set; } = null!;
+    public string EntityType { get; set; } = null!;
+
+    /// <summary>Kiểu chuỗi vì một số bảng dùng khoá phức hợp.</summary>
+    public string EntityId { get; set; } = null!;
+
+    public string? OldValues { get; set; }
+    public string? NewValues { get; set; }
+    public string? IpAddress { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>Giá trị cho <see cref="AuditLog.Action"/>.</summary>
+public static class AuditActions
+{
+    public const string Create = "Create";
+    public const string Update = "Update";
+    public const string Delete = "Delete";
+    public const string Login = "Login";
+    public const string Logout = "Logout";
+    public const string Export = "Export";
+}

@@ -1,9 +1,39 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TriAssess.Application\TriAssess.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <!-- PasswordHasher<T> — NFR-06 yêu cầu dùng thư viện, không tự cài thuật toán hash. -->
+    <PackageReference Include="Microsoft.AspNetCore.Identity" />
+
+    <!-- Kho tạm cho OAuth state và cache phiên bản privacy notice. -->
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
+
+    <!-- HttpClient có timeout và retry cho các lời gọi ra ngoài (NFR-10). -->
+    <PackageReference Include="Microsoft.Extensions.Http" />
+
+    <!-- ValidateDataAnnotations: báo lỗi cấu hình thiếu NGAY lúc khởi động, không phải lúc chạy. -->
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
+
+    <!-- Để DesignTimeDbContextFactory tự đọc appsettings mà không cần khởi động host của Api. -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+
+    <!-- Phát JWT. -->
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+
+    <!-- Xác thực id_token của Google — không tự cài việc kiểm JWKS. -->
+    <PackageReference Include="Google.Apis.Auth" />
+  </ItemGroup>
 
 </Project>

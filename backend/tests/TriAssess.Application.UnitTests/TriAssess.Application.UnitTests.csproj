@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TriAssess.Application\TriAssess.Application.csproj" />
+
+    <!--
+      Test của handler chạy trên ApplicationDbContext THẬT với SQLite in-memory, thay vì một
+      DbContext giả. Nhờ vậy các EF configuration — đặc biệt hai unique index có điều kiện của
+      GoogleSubjectId và GitHubUsername — cũng được kiểm, chứ không chỉ logic C#.
+    -->
+    <ProjectReference Include="..\..\src\TriAssess.Infrastructure\TriAssess.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="NSubstitute" />
+
+    <!-- SQLite in-memory để handler test được trên một database thật mà không cần SQL Server. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+  </ItemGroup>
+
+</Project>

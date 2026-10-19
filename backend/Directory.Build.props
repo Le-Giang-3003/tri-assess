@@ -1,0 +1,31 @@
+<Project>
+
+  <!-- Thuộc tính dùng chung cho mọi project. Giữ ngắn — chỉ những gì thật sự dùng chung. -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Warning là lỗi: nợ kỹ thuật không được tích lũy âm thầm (checklist PR mục 9). -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- Bắt buộc có XML doc trên public API của Application và Domain (CLAUDE.md §2.2). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!--
+      CS1591 = thiếu XML comment trên thành phần public.
+      CS1573 = đã document một param thì phải document MỌI param.
+
+      Tắt cả hai vì không phải mọi DTO đều cần doc, và document có chọn lọc là hợp lý:
+      ta giải thích param KHÓ HIỂU (ví dụ `rotatedFrom`) mà không phải viết một dòng
+      vô nghĩa cho `cancellationToken`.
+
+      Yêu cầu comment trên Command / Query / Handler (CLAUDE.md §2.2) được kiểm ở
+      CODE REVIEW, không bằng compiler — compiler không biết comment nào có nội dung.
+    -->
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+  </PropertyGroup>
+
+</Project>
