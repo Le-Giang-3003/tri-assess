@@ -62,7 +62,7 @@ https://{host}/api/v1
 
 ### 1.4 Envelope lỗi
 
-Mọi lỗi dùng **RFC 9457 Problem Details**, mở rộng `code`, `traceId` và `errors`.
+Mọi lỗi dùng **RFC 9457 Problem Details**, mở rộng `code`, `source`, `traceId` và `errors`.
 
 | Field | Kiểu | Nullable | Ý nghĩa |
 | --- | --- | --- | --- |
@@ -70,6 +70,7 @@ Mọi lỗi dùng **RFC 9457 Problem Details**, mở rộng `code`, `traceId` v�
 | `title` | `string` | — | Tiêu đề cho người đọc; đổi theo `Accept-Language` |
 | `status` | `int` | — | Trùng HTTP status |
 | `code` | `string` | — | **Hợp đồng cho frontend** — bắt theo field này |
+| `source` | `enum` | — | **Lỗi phát sinh ở tầng nào**: `Validation` · `Authentication` · `Authorization` · `BusinessRule` · `NotFound` · `Conflict` · `RateLimit` · `ExternalService` · `Unexpected` |
 | `detail` | `string` | ✔ | Giải thích cho người đọc |
 | `instance` | `string` | — | Path đã gọi |
 | `traceId` | `string` | — | Để tra log |
@@ -81,6 +82,7 @@ Mọi lỗi dùng **RFC 9457 Problem Details**, mở rộng `code`, `traceId` v�
   "title": "Tài khoản chưa được cấp quyền",
   "status": 403,
   "code": "ACCOUNT_NOT_PROVISIONED",
+  "source": "Authorization",
   "detail": "Email này không có trong danh sách đã import của kỳ nào.",
   "instance": "/api/v1/auth/google/callback",
   "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
@@ -96,6 +98,7 @@ Ví dụ lỗi validate:
   "title": "Dữ liệu không hợp lệ",
   "status": 400,
   "code": "VALIDATION_FAILED",
+  "source": "Validation",
   "detail": null,
   "instance": "/api/v1/auth/password",
   "traceId": "00-…",
@@ -543,6 +546,7 @@ Response của `423` có thêm field:
   "title": "Tài khoản tạm thời bị khoá",
   "status": 423,
   "code": "ACCOUNT_LOCKED",
+  "source": "Authorization",
   "detail": "Thử lại sau 15 phút.",
   "instance": "/api/v1/auth/login",
   "traceId": "00-…",
@@ -1045,6 +1049,10 @@ export interface ApiProblem {
   title: string;
   status: number;
   code: string;
+  /** Lỗi phát sinh ở tầng nào — xem §1.4 */
+  source:
+    | 'Validation' | 'Authentication' | 'Authorization' | 'BusinessRule'
+    | 'NotFound' | 'Conflict' | 'RateLimit' | 'ExternalService' | 'Unexpected';
   detail: string | null;
   instance: string;
   traceId: string;
@@ -1426,5 +1434,6 @@ Bốn mục dưới đây **chưa có giá trị** và phải được cấp tr�
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **1.2** | 2026-10-19 | Thêm field **`source`** vào envelope lỗi (§1.4, §3.12): nó nói lỗi phát sinh **ở tầng nào**, trong khi `code` nói **lỗi gì** — hai câu hỏi khác nhau mà trước đây người đọc phải tự suy từ mã lỗi. Là field thêm vào nên không tăng phiên bản API (§1.1). Đi kèm bản hiện thực backend của module AUTH. |
 | **1.1** | 2026-10-19 | **AUTH được viết đầy đủ input và output**: mỗi endpoint có bảng request (field · kiểu · bắt buộc · ràng buộc) và bảng response (field · kiểu · nullable · ý nghĩa), ví dụ JSON cho cả trường hợp sinh viên và giảng viên kiêm PM, bảng lỗi kèm cột *frontend nên làm gì*; thêm §3.1 ba object dùng chung, §3.12 **TypeScript interface**, §3.13 checklist frontend cho luồng đăng nhập, §6.5 biến cấu hình AUTH cần. **USR hạ xuống mức signature** (§4.1) cùng 10 module còn lại — sẽ chi tiết hoá ngay trước khi vào hiện thực. Thêm quy ước *field rỗng trả `null` chứ không bị bỏ khỏi JSON* (§1.3). |
 | 1.0 | 2026-10-19 | Phiên bản đầu, dựng trên `triassess-srs-v1.0.md`. 152 endpoint; AUTH và USR đầy đủ, 10 module còn lại mức signature. Quy ước RFC 9457 Problem Details, **ba mã 403 tương ứng ba lớp phân quyền**, phân trang, `If-Match` + `rowVersion`, `Idempotency-Key`, endpoint bất đồng bộ. Một SignalR hub cho `FR-OBS-11`. |

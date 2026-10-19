@@ -6,6 +6,7 @@
     <Project Path="src/TriAssess.Api/TriAssess.Api.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/TriAssess.Api.IntegrationTests/TriAssess.Api.IntegrationTests.csproj" />
     <Project Path="tests/TriAssess.Application.UnitTests/TriAssess.Application.UnitTests.csproj" />
   </Folder>
 </Solution>
