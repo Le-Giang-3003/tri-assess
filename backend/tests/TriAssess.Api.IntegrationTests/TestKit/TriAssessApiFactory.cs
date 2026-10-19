@@ -1,0 +1,223 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using TriAssess.Application.Common.Abstractions;
+using TriAssess.Domain.Identity;
+using TriAssess.Domain.SystemConfig;
+using TriAssess.Infrastructure.Persistence;
+
+namespace TriAssess.Api.IntegrationTests.TestKit;
+
+/// <summary>
+/// Dựng host thật của Api trên SQLite in-memory.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Test đi qua ĐÚNG pipeline của production — xác thực JWT, màn chặn BR-38, exception handler,
+/// MediatR behavior. Đó là điều kiện để nghiệm thu <c>NFR-05</c>, vốn yêu cầu test cả trường hợp
+/// được phép lẫn bị từ chối: một test gọi handler trực tiếp sẽ bỏ qua đúng phần phân quyền
+/// cần kiểm.
+/// </para>
+/// <para>
+/// Ba thứ bị thay so với production: provider database (SQLite thay SQL Server),
+/// <c>Database:AutoMigrate</c> bị tắt (migration của SQL Server không chạy được trên SQLite nên
+/// schema dựng bằng <c>EnsureCreated</c>), và các secret được đặt bằng giá trị cố định của test.
+/// </para>
+/// </remarks>
+public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
+{
+    /// <summary>Khoá ký cố định của test — đủ 32 ký tự để HS256 chấp nhận.</summary>
+    private const string TestSigningKey = "test-signing-key-for-integration-tests-only-32+";
+
+    private readonly SqliteConnection _connection;
+
+    public TriAssessApiFactory()
+    {
+        // Giữ connection mở suốt đời factory: SQLite in-memory xoá database ngay khi
+        // connection cuối cùng đóng lại.
+        _connection = new SqliteConnection("DataSource=:memory:");
+        _connection.Open();
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment(Environments.Staging);
+
+        builder.UseSetting("Database:AutoMigrate", "false");
+        builder.UseSetting("ConnectionStrings:Default", "DataSource=:memory:");
+        builder.UseSetting("Jwt:Issuer", "TriAssess.Tests");
+        builder.UseSetting("Jwt:Audience", "TriAssess.Tests");
+        builder.UseSetting("Jwt:SigningKey", TestSigningKey);
+        builder.UseSetting("Google:ClientId", "test-client-id.apps.googleusercontent.com");
+        builder.UseSetting("Google:ClientSecret", "test-client-secret");
+        builder.UseSetting("Google:AllowedRedirectUris:0", AllowedRedirectUri);
+        builder.UseSetting("Google:AllowedHostedDomain", string.Empty);
+        builder.UseSetting("Seed:FirstAdminEmail", string.Empty);
+        builder.UseSetting("Cors:AllowedOrigins:0", "http://localhost:5173");
+
+        builder.ConfigureServices(services =>
+        {
+            // Thay DbContextOptions bằng SQLite. Mọi phần đăng ký khác của AddInfrastructure —
+            // interceptor, service, HttpClient — được giữ nguyên.
+            services.RemoveAll<DbContextOptions<ApplicationDbContext>>();
+            services.RemoveAll<DbContextOptions>();
+
+            services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
+            {
+                options.UseSqlite(_connection);
+                options.AddInterceptors(
+                    serviceProvider.GetRequiredService<
+                        Infrastructure.Persistence.Interceptors.AuditableEntityInterceptor>(),
+                    serviceProvider.GetRequiredService<
+                        Infrastructure.Persistence.Interceptors.AuditLogInterceptor>());
+            });
+        });
+    }
+
+    /// <summary>Redirect URI duy nhất được cho phép trong test — dùng để kiểm cả nhánh bị từ chối.</summary>
+    public const string AllowedRedirectUri = "http://localhost:5173/auth/callback";
+
+    /// <summary>Phiên bản thông báo xử lý dữ liệu mà test seed.</summary>
+    public const string PrivacyNoticeVersion = "1.0-test";
+
+    /// <summary>
+    /// Dựng schema và seed dữ liệu tối thiểu. Gọi một lần trước test đầu tiên.
+    /// </summary>
+    public async Task InitializeAsync()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        // EnsureCreated áp cả HasData, nên bốn Role có sẵn sau lệnh này.
+        await db.Database.EnsureCreatedAsync();
+
+        var now = DateTime.UtcNow;
+
+        db.SystemSettings.AddRange(
+            new SystemSetting
+            {
+                Key = SystemSettingKeys.PrivacyNoticeVersion,
+                Value = PrivacyNoticeVersion,
+                IsRequired = true,
+                UpdatedAt = now,
+            },
+            new SystemSetting
+            {
+                Key = SystemSettingKeys.PrivacyNoticeText,
+                Value = "## Thông báo xử lý dữ liệu dùng cho test",
+                IsRequired = true,
+                UpdatedAt = now,
+            });
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Tạo một tài khoản để test, kèm role và tuỳ chọn mật khẩu.</summary>
+    public async Task<User> CreateUserAsync(
+        string email,
+        string? password = null,
+        bool isActive = true,
+        int roleId = RoleNames.Ids.Student,
+        bool acknowledgePrivacyNotice = false)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+        var now = DateTime.UtcNow;
+
+        var existing = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
+        if (existing is not null)
+        {
+            if (password is not null) existing.SetPassword(hasher.Hash(password), now);
+            existing.IsActive = isActive;
+            await db.SaveChangesAsync();
+            return existing;
+        }
+
+        var user = new User
+        {
+            Email = email,
+            FullName = email.Split('@')[0],
+            IsActive = isActive,
+        };
+
+        if (password is not null) user.SetPassword(hasher.Hash(password), now);
+
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+
+        db.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = roleId, AssignedAt = now });
+
+        if (acknowledgePrivacyNotice)
+        {
+            db.PrivacyNoticeAcknowledgements.Add(new PrivacyNoticeAcknowledgement
+            {
+                UserId = user.Id,
+                NoticeVersion = PrivacyNoticeVersion,
+                AcknowledgedAt = now,
+            });
+        }
+
+        await db.SaveChangesAsync();
+
+        return user;
+    }
+
+    /// <summary>
+    /// Phát access token THẬT cho một tài khoản, qua đúng <see cref="IJwtTokenService"/> mà
+    /// production dùng.
+    /// </summary>
+    /// <remarks>
+    /// Tạo kèm một <c>RefreshTokens</c> để claim <c>sid</c> trỏ tới bản ghi tồn tại — nếu không,
+    /// các endpoint phụ thuộc phiên hiện tại (đăng xuất, đổi mật khẩu) sẽ không tìm thấy gì.
+    /// </remarks>
+    public async Task<string> IssueAccessTokenAsync(int userId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var jwt = scope.ServiceProvider.GetRequiredService<IJwtTokenService>();
+        var tokens = scope.ServiceProvider.GetRequiredService<ISecureTokenService>();
+
+        var user = await db.Users.FirstAsync(u => u.Id == userId);
+        var roles = await db.UserRoles
+            .Where(ur => ur.UserId == userId)
+            .Select(ur => ur.Role.Name)
+            .ToListAsync();
+
+        var refreshToken = new RefreshToken
+        {
+            UserId = userId,
+            TokenHash = tokens.HashToken(tokens.GenerateToken()),
+            CreatedAt = DateTime.UtcNow,
+            ExpiresAt = DateTime.UtcNow.AddDays(7),
+        };
+
+        db.RefreshTokens.Add(refreshToken);
+        await db.SaveChangesAsync();
+
+        return jwt.CreateAccessToken(user.Id, user.Email, user.FullName, roles, refreshToken.Id).Value;
+    }
+
+    /// <summary>HttpClient đã gắn Bearer token của một tài khoản.</summary>
+    public async Task<HttpClient> CreateAuthenticatedClientAsync(int userId)
+    {
+        var client = CreateClient();
+        var token = await IssueAccessTokenAsync(userId);
+
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        return client;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing) _connection.Dispose();
+    }
+}

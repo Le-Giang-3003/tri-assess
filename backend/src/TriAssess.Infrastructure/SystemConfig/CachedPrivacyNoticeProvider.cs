@@ -31,16 +31,11 @@ public sealed class CachedPrivacyNoticeProvider(
             return cached;
         }
 
-        var keys = new[]
-        {
-            SystemSettingKeys.PrivacyNoticeVersion,
-            SystemSettingKeys.PrivacyNoticeText,
-            SystemSettingKeys.PrivacyNoticeEffectiveAt,
-        };
-
         var settings = await db.SystemSettings
             .AsNoTracking()
-            .Where(s => keys.Contains(s.Key))
+            .Where(s => s.Key == SystemSettingKeys.PrivacyNoticeVersion
+                     || s.Key == SystemSettingKeys.PrivacyNoticeText
+                     || s.Key == SystemSettingKeys.PrivacyNoticeEffectiveAt)
             .ToDictionaryAsync(s => s.Key, s => s.Value, cancellationToken);
 
         if (!settings.TryGetValue(SystemSettingKeys.PrivacyNoticeVersion, out var version)

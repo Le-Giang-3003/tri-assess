@@ -328,6 +328,38 @@ dotnet ef database update \
 **Phiên bản package khai ở `backend/Directory.Packages.props`**, không khai trong từng `.csproj`. Thêm hay nâng
 package thì sửa **một** file đó — cách này chặn việc bốn project dùng bốn phiên bản EF Core khác nhau.
 
+### 4.1 Hai bộ test
+
+| Project | Chạy cái gì | Phủ yêu cầu nào |
+| --- | --- | --- |
+| `tests/TriAssess.Application.UnitTests` | Logic Domain và handler, trên **SQLite in-memory** | `NFR-17` coverage Domain + Application · `NFR-06` lockout · quy tắc *(app)* |
+| `tests/TriAssess.Api.IntegrationTests` | **Host thật** qua `WebApplicationFactory`, cũng trên SQLite | `NFR-05` test cả case **allow** và **deny** · hợp đồng mã lỗi · màn chặn `BR-38` |
+
+**Dùng SQLite chứ không dùng provider InMemory của EF.** InMemory **không ép unique index** và không có
+ngữ nghĩa quan hệ, nên test sẽ xanh trong khi production đỏ. SQLite ép được, kể cả unique index **có điều
+kiện** của `GoogleSubjectId` và `GitHubUsername`.
+
+**Integration test cấu hình host bằng `builder.UseSetting(...)`, không bằng `ConfigureAppConfiguration`.**
+`Program.cs` đọc `builder.Configuration` **ngay lúc đăng ký service** (để báo thiếu `Jwt:SigningKey` sớm);
+với minimal hosting, callback `ConfigureAppConfiguration` chỉ chạy khi host được build — tức **sau** đoạn đó.
+
+```bash
+# Nếu đang `dotnet run` API thì file DLL bị lock và build cả solution sẽ lỗi MSB3027.
+# Dừng app, hoặc build riêng test project mà không rebuild dependency:
+dotnet build tests/TriAssess.Api.IntegrationTests --no-dependencies
+dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
+```
+
+### 4.2 Bẫy đã gặp — đừng đi lại vào
+
+| # | Bẫy | Dấu hiệu | Cách tránh |
+| --- | --- | --- | --- |
+| 1 | **`LangVersion` phải là `12.0`, đừng đổi về `latest`** | `array.Contains(x)` trong LINQ query của EF nổ **lúc chạy** với `ArgumentException: GenericArguments[1], 'System.ReadOnlySpan\`1[System.String]' … violates the constraint of type parameter 'TRet'`. **Build không có một cảnh báo nào**, và thông điệp lỗi không hề nhắc tới `Contains` | `latest` trên SDK 10 bật first-class span của C# 14, làm `Contains` bind sang `MemoryExtensions.Contains(ReadOnlySpan<T>, T)` thay vì `Enumerable.Contains`. Đã ghim ở `Directory.Build.props` và có test hồi quy `EfLinqLanguageVersionTests` |
+| 2 | **Stack trace trỏ sai dòng khi exe đã cũ** | Số dòng trong stack trace lấy từ PDB của bản **đã build**, không phải từ source hiện tại. Sửa code rồi vẫn thấy lỗi cũ | `dotnet build` lại rồi khởi động lại app trước khi kết luận. Lỗi ở mục 1 từng bị lần sai nguyên nhân vì điều này |
+| 3 | **Integration test cấu hình bằng `builder.UseSetting`, không bằng `ConfigureAppConfiguration`** | Host test ném `InvalidOperationException: Thiếu Jwt:SigningKey` dù đã khai trong `ConfigureAppConfiguration` | `Program.cs` đọc config ngay lúc đăng ký service; callback `ConfigureAppConfiguration` của minimal hosting chạy muộn hơn |
+| 4 | **Fake sinh giá trị theo bộ đếm phải dùng CHUNG trong một test** | `SqliteException: UNIQUE constraint failed: RefreshTokens.TokenHash` trong test có hai lần đăng nhập | Hai instance `FakeSecureTokenService` riêng đều sinh `token-0001`. Nâng fake lên field của test class |
+| 5 | **`PrivacyNoticeContent` không được đặt tên `PrivacyNotice`** | `CS0118: 'PrivacyNotice' is a namespace but is used like a type` | Trùng với namespace `TriAssess.Application.PrivacyNotice`. Đừng đặt tên type trùng tên namespace của module |
+
 ---
 
 ## 5. Checklist trước khi mở PR
@@ -353,9 +385,18 @@ package thì sửa **một** file đó — cách này chặn việc bốn projec
 
 | Module | Function | Trạng thái |
 | --- | --- | --- |
-| **AUTH** | 6 | **Đang hiện thực** — 9 endpoint, API doc §3 có input/output đầy đủ |
-| USR | 6 | Chưa; riêng `FR-USR-05` (privacy notice gate) làm cùng AUTH vì chặn luồng login |
+| **AUTH** | 6 | ✅ **Xong** — 9 endpoint, 75 test xanh (42 unit + 33 integration), migration `InitialAuthSchema` |
+| USR | 6 | Chỉ `FR-USR-05` (privacy notice: màn chặn + 2 endpoint) đã làm cùng AUTH vì nó chặn luồng login. 5 function còn lại chưa |
 | 10 module còn lại | 86 | Chưa — API doc §4 ở mức signature. **Chi tiết hoá theo khuôn §3 trước khi vào hiện thực** |
+
+**Chỗ cố tình để trống, đã biết trước:** `GET /auth/me` trả `assignments` là **ba mảng rỗng**, vì
+`TeamMembers`, `TeamSupervisors` và `CouncilMembers` thuộc module ACD và SCH chưa có. Hợp đồng API đã khai
+đủ field (api doc §3.10) nên frontend dựng được giao diện ngay và **không phải sửa** khi hai module kia lên —
+chỉ cần điền phần đọc dữ liệu trong `GetCurrentUserQueryHandler`.
+
+**Assignment guard (lớp 2 của `NFR-05`) chưa tồn tại** vì chưa có bảng phân công nào. Khi làm module ACD,
+việc đầu tiên là dựng `IAssignmentGuard` **một service duy nhất** nối ba bảng đó — `BR-02` và `BR-12` cũng
+dùng chính bộ dữ liệu ấy, viết lại ở từng handler là bảo đảm sẽ lệch nhau.
 
 **21 việc còn mở** ở SRS §5.3. Không việc nào chặn AUTH. Nếu phần bạn làm nằm trong danh sách đó, hỏi GVHD
 hoặc nhóm trưởng trước khi code.
