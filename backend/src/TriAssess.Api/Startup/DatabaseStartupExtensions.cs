@@ -7,24 +7,45 @@ namespace TriAssess.Api.Startup;
 public static class DatabaseStartupExtensions
 {
     /// <summary>
-    /// Áp migration và seed dữ liệu tối thiểu, CHỈ ở môi trường Development.
+    /// Tự động kiểm tra và áp dụng migration (nếu có migration chưa áp dụng) kèm seed dữ liệu tối thiểu.
+    /// Mặc định chạy ở môi trường Development hoặc khi cấu hình Database:AutoMigrate = true.
     /// </summary>
     /// <remarks>
-    /// Ở Staging và Production, migration được chạy có kiểm soát bằng
-    /// <c>dotnet ef database update</c> trong bước deploy. Tự migrate lúc khởi động ở đó là cách
-    /// dễ mất dữ liệu nhất khi nhiều instance cùng khởi động.
+    /// Ở Staging và Production, migration nên được chạy có kiểm soát bằng
+    /// <c>dotnet ef database update</c> trong pipeline deploy. Tự migrate lúc khởi động ở đó là cách
+    /// dễ mất dữ liệu hoặc xung đột khi nhiều instance cùng khởi động.
     /// </remarks>
     public static async Task ApplyMigrationsAndSeedAsync(this WebApplication app)
     {
-        if (!app.Environment.IsDevelopment()) return;
+        var autoMigrate = app.Configuration.GetValue<bool?>("Database:AutoMigrate")
+            ?? app.Environment.IsDevelopment();
+
+        if (!autoMigrate) return;
 
         using var scope = app.Services.CreateScope();
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<WebApplication>>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("TriAssess.DatabaseStartup");
 
         try
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            await db.Database.MigrateAsync();
+
+            var pendingMigrations = (await db.Database.GetPendingMigrationsAsync()).ToList();
+            if (pendingMigrations.Count > 0)
+            {
+                logger.LogInformation(
+                    "Phát hiện {Count} migration chưa được áp dụng: [{Migrations}]. Đang tiến hành migrate database...",
+                    pendingMigrations.Count,
+                    string.Join(", ", pendingMigrations));
+
+                await db.Database.MigrateAsync();
+
+                logger.LogInformation("Áp dụng migration thành công.");
+            }
+            else
+            {
+                logger.LogInformation("Cơ sở dữ liệu đã ở trạng thái mới nhất, không có migration nào cần áp dụng.");
+            }
 
             var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
             await seeder.SeedAsync();
