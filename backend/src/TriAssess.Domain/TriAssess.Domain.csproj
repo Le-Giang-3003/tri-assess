@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+  <!--
+    Domain KHÔNG tham chiếu package nào và KHÔNG tham chiếu project nào.
+    Nếu bạn cần thêm package vào đây, gần như chắc chắn thứ bạn đang viết thuộc tầng khác
+    (CLAUDE.md §2).
+  -->
 
 </Project>

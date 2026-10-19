@@ -1,0 +1,361 @@
+# TriAssess — Hướng dẫn cho người (và AI) viết code trong repo này
+
+> **Đọc file này trước khi viết dòng code đầu tiên.** Nó không phải tài liệu tham khảo để tra khi cần — nó là
+> điều kiện để code của bạn được merge.
+
+---
+
+## 0. BẮT BUỘC — ba việc phải làm trước khi code
+
+### 0.1 Đọc tài liệu của phần mình sắp làm
+
+**Không bao giờ hiện thực một module hay một function mới mà chưa đọc đặc tả của nó.** Code đoán theo tên
+function là nguồn lỗi lớn nhất của dự án này, vì nghiệp vụ đánh giá có nhiều quy tắc ngược trực giác
+(ví dụ: hội đồng **không được** chọn kết luận tốt hơn gợi ý; GVHD **không được** sửa đánh giá của mình sau
+khi niêm phong).
+
+| Sắp làm gì | Phải đọc |
+| --- | --- |
+| **Bất kỳ module hay function nào** | `docs/triassess-srs-v1.0.md` §3.2 — tìm đúng `FR-xxx-nn`, đọc **cả cột Tiêu chí chấp nhận** |
+| **Bất kỳ endpoint nào** | `docs/triassess-api-v1.0.md` — §3 nếu là AUTH (có input/output đầy đủ), §4 nếu là module khác (mức signature) |
+| Màn hình, phân quyền màn hình | SRS §3.1.1 (screen flow), §3.1.2 (screen descriptions), §3.1.3 (**Screen Authorization**) |
+| Phân quyền endpoint | SRS §2.1 + API doc §2 — **phân quyền hai lớp**, ba mã 403 khác nhau |
+| Quy tắc nghiệp vụ | SRS §2.3 (42 BR) — cột **Tầng** cho biết quy tắc đó sống ở Domain, Application hay Infrastructure |
+| Trạng thái của một entity | SRS §3.1.6 — **mọi chuyển trạng thái phải có một FR làm chủ** |
+| Bảng, cột, kiểu dữ liệu | `docs/triassess-database-design-v3.7.md` + SRS §3.2.14 (delta chưa áp vào v3.7) |
+| Ngưỡng hiệu năng, bảo mật, AI | SRS §3.3 (28 NFR) — mỗi NFR có **một con số** và **một cách kiểm chứng** |
+| Mô hình đánh giá, 5 mốc, claim | SRS §4 |
+
+**Ba thứ phải kiểm trước khi mở PR**, vì chúng ràng buộc **mọi** function:
+
+| NFR | Ràng buộc | Dấu hiệu đã làm sai |
+| --- | --- | --- |
+| `NFR-05` | Mọi endpoint kiểm **cả account role và phân công** | Controller chỉ có `[Authorize(Roles = "...")]` mà không gọi assignment guard |
+| `NFR-13` | Mọi thay đổi dữ liệu vào `AuditLogs` | Có đường ghi đi vòng qua EF interceptor (raw SQL, `ExecuteUpdate`, bulk) |
+| `NFR-21` | Không hard-code ngưỡng, mức trần, giờ slot, trọng số, thành phần hội đồng | Xuất hiện hằng số `0.75`, `20`, `"07:00"`, `0.32` trong code |
+
+### 0.2 Config môi trường của riêng mình
+
+**Lần đầu clone repo, chạy đúng hai bước này trước khi build:**
+
+```bash
+cd backend/src/TriAssess.Api
+cp appsettings.Example.json appsettings.Development.json
+# rồi mở appsettings.Development.json và điền các giá trị có dấu <...>
+```
+
+`appsettings.Development.json` **đã nằm trong `.gitignore`** nên mỗi người một bản, không đạp lên nhau và
+không ai phải sửa file của người khác. **Đừng bao giờ** sửa `appsettings.json` để nhét giá trị của máy mình
+vào — file đó được commit và chỉ chứa giá trị mặc định không bí mật.
+
+`appsettings.Example.json` ghi rõ từng field cần gì và lấy ở đâu. Field nào còn `<...>` là field bạn phải
+điền; field nào đã có giá trị là mặc định dùng được luôn.
+
+### 0.3 Kiểm `.gitignore` trước khi commit lần đầu
+
+```bash
+# phải in ra "ignored" cho cả bốn file
+git check-ignore -v \
+  backend/src/TriAssess.Api/appsettings.Development.json \
+  backend/src/TriAssess.Api/appsettings.Local.json \
+  .env \
+  secrets.json
+```
+
+Nếu một file bí mật **không** bị ignore, sửa `.gitignore` **trước**, không commit rồi sửa sau — lịch sử git
+giữ lại vĩnh viễn những gì đã commit.
+
+**Lưu ý về cú pháp `.gitignore`**: git **không** bỏ comment ở cuối dòng. Viết
+`!appsettings.Example.json   # file mẫu` thì cả phần comment trở thành một phần của pattern và dòng đó **vô
+hiệu**. Comment phải nằm trên **dòng riêng**.
+
+**Tuyệt đối không commit**: client secret của Google, connection string có mật khẩu, JWT signing key, API key
+của LLM, token của GitHub App, file `.pfx` / `.key`, hay dữ liệu thật của sinh viên.
+
+---
+
+## 1. Tài liệu của dự án
+
+| File | Nội dung | Khi nào đọc |
+| --- | --- | --- |
+| `docs/triassess-srs-v1.0.md` | **Nguồn duy nhất** của 98 function, 28 NFR, 44 màn hình, Screen Authorization, Conceptual ERD, mô hình 5 mốc | Trước mọi việc |
+| `docs/triassess-api-v1.0.md` | Hợp đồng API: 152 endpoint. AUTH có input/output đầy đủ; module khác mức signature | Trước khi viết controller |
+| `docs/triassess-database-design-v3.7.md` | 62 bảng, data dictionary. **Delta cho 5 mốc chưa áp** — xem SRS §3.2.14 | Trước khi thêm entity hay migration |
+| `docs/triassess-business-rules-v2.2.md` | 42 BR đầy đủ, checklist quy tắc *(app)* cần unit test | Khi gặp quy tắc nghiệp vụ |
+| `docs/triassess-actors-v2.2.md` | 4 role, 6 phân công, ma trận quyền | Khi làm phân quyền |
+| `docs/triassess-use-cases-v2.2.md` | 31 use case, 8 use case specification | Khi làm một luồng hoàn chỉnh |
+| `docs/triassess-committee-1-1.md`, `triassess-review-1-2.md` | Khung đánh giá: 25 + 11 + 13 nhận định | Khi làm module FWK, OBS, TRI |
+| `docs/triassess-workflows-by-actor.md` | 13 workflow theo actor, dòng thời gian một kỳ | Khi cần hiểu thứ tự các bước |
+| `FA26SE121_TRIASSESS_Capstone-Project-Register_v1.1_EN.md` *(thư mục cha)* | Phiếu đăng ký — **căn cứ cao nhất về phạm vi** | Khi tranh luận cái gì in/out of scope |
+
+**`docs/old/` — không đọc.** Đó là tài liệu dựng trên phiếu đăng ký cũ, nhiều chỗ đã sai (ví dụ: bản cũ nói
+hệ thống dừng ở Hội đồng 1.1 và **không có điểm số**; phiếu v1.1 thêm Council 1.2 có ma trận điểm).
+
+**Khi tài liệu nói khác nhau**, thứ tự ưu tiên: Syllabus SEP490 → phiếu đăng ký v1.1 → Hướng dẫn v1.3 của
+GVHD → SRS → API doc → các file còn lại. SRS §5.3 liệt kê **21 việc còn mở**; nếu phần bạn làm nằm trong đó,
+hỏi trước khi code.
+
+---
+
+## 2. Kiến trúc
+
+Clean Architecture bốn tầng. **Mũi tên phụ thuộc chỉ đi vào trong**, không bao giờ đi ra.
+
+```
+TriAssess.Api            →  TriAssess.Application  →  TriAssess.Domain
+TriAssess.Infrastructure →  TriAssess.Application  →  TriAssess.Domain
+```
+
+| Project | Chứa gì | KHÔNG được chứa |
+| --- | --- | --- |
+| **Domain** | Entity, enum, quy tắc nghiệp vụ thuần, hằng số nghiệp vụ | EF Core, ASP.NET, MediatR, DTO, bất kỳ package nào |
+| **Application** | Command, Query, Handler, Validator, DTO, interface ra ngoài (`IApplicationDbContext`, `IJwtTokenService`, …), exception nghiệp vụ | `DbContext` cụ thể, HTTP, `HttpContext`, SQL |
+| **Infrastructure** | `ApplicationDbContext`, EF configuration, migration, implementation của các interface ở Application, gọi dịch vụ ngoài | Logic nghiệp vụ, quyết định nghiệp vụ |
+| **Api** | Controller, middleware, filter, DI wiring, `appsettings` | Logic nghiệp vụ, truy vấn EF trực tiếp |
+
+**Domain không tham chiếu package nào.** Nếu bạn thấy mình cần thêm package vào `TriAssess.Domain.csproj`,
+gần như chắc chắn thứ bạn đang viết thuộc tầng khác.
+
+### 2.1 CQRS với MediatR
+
+Mỗi thao tác là **một Command hoặc một Query**, và sống trong **một file duy nhất** cùng với request,
+response DTO, validator và handler của nó — kiểu vertical slice.
+
+```
+Application/
+  Auth/
+    Common/
+      SessionIssuer.cs                   ← service dùng chung bởi 3 command đăng nhập
+      PasswordRules.cs                   ← chính sách mật khẩu NFR-06, dùng ở 2 chỗ
+    Commands/
+      SignInWithGoogleCommand.cs         ← command + validator + handler trong MỘT file
+      RefreshSessionCommand.cs
+      ...
+    Queries/
+      GetCurrentUserQuery.cs             ← query + response DTO + handler
+```
+
+**Vì sao một file chứ không ba.** Đọc một thao tác là đọc liền mạch *đầu vào → quy tắc validate →
+xử lý*, không phải nhảy giữa ba file. Mỗi file hiện khoảng 80–150 dòng, vẫn dễ đọc.
+**Tách ra file riêng khi** một file vượt ~200 dòng, hoặc khi response DTO được dùng ở nhiều thao tác —
+lúc đó DTO chuyển sang `Common/Models/` (ví dụ `AuthSessionDto` dùng bởi 3 command).
+
+| Quy tắc | Lý do |
+| --- | --- |
+| **Command** đổi dữ liệu và trả về cái vừa tạo hoặc `Unit` | Đọc tên là biết nó ghi |
+| **Query** không bao giờ đổi dữ liệu | Query có side effect là bug chờ nổ |
+| Một handler làm **một việc** | Handler 300 dòng là dấu hiệu nên tách command |
+| Handler **không gọi handler khác** | Dùng chung thì tách ra service ở Application hoặc method ở Domain |
+| Validator chỉ kiểm **hình dạng đầu vào** | Quy tắc cần truy vấn database thuộc handler (xem SRS §2.3 cột Tầng) |
+
+### 2.2 Bắt buộc có comment trên mỗi Command, Query và Handler
+
+**Không được bỏ.** Người đọc phải biết một function làm gì **mà không cần mở body của nó**.
+
+Khuôn tối thiểu:
+
+```csharp
+/// <summary>
+/// FR-AUTH-01 · Đổi authorization code của Google lấy phiên đăng nhập.
+/// Xác thực id_token, tra tài khoản theo GoogleSubjectId (lần đầu theo email rồi lưu sub),
+/// từ chối nếu chưa được import hoặc đã bị vô hiệu hoá, rồi phát access + refresh token.
+/// </summary>
+/// <remarks>
+/// Quy tắc: BR-15 (Google là đường chính) · BR-20 (chỉ tài khoản đã import và đang hoạt động).
+/// Lỗi: INVALID_STATE · GOOGLE_EXCHANGE_FAILED · ACCOUNT_NOT_PROVISIONED · ACCOUNT_INACTIVE.
+/// </remarks>
+```
+
+Nội dung bắt buộc của `<summary>`:
+
+1. **Mã FR** mà nó hiện thực — để truy vết về SRS
+2. **Một câu** nói nó làm gì, viết theo nghiệp vụ không theo kỹ thuật
+3. Các bước chính nếu handler có nhiều bước
+
+Nội dung bắt buộc của `<remarks>` khi có:
+
+4. **Mã BR** mà nó phải tuân thủ
+5. **Danh sách mã lỗi** nó có thể ném ra
+
+**Comment giải thích *vì sao*, không giải thích *cái gì*.** `// tăng i lên 1` là rác. `// BR-18: commit chỉ
+được lấy tại LockAt, không phải lúc Finalize — nếu chụp sớm thì minh chứng code và bản demo lệch nhau` là
+thứ cứu người đọc sau ba tháng.
+
+### 2.3 Tách bạch DTO và Entity — không được trộn
+
+| Loại | Ở đâu | Dùng để |
+| --- | --- | --- |
+| **Entity** | `Domain/` | Ánh xạ sang bảng database. **Không bao giờ** trả thẳng ra controller |
+| **Request DTO** | Cùng folder với command/query | Hình dạng đầu vào từ client |
+| **Response DTO** | Cùng folder, hoặc `Application/Common/Models/` nếu dùng ở nhiều chỗ | Hình dạng đầu ra tới client |
+
+**Ba điều cấm:**
+
+| Cấm | Vì sao |
+| --- | --- |
+| Trả `User` (entity) ra response | Rò rỉ `PasswordHash`, `FailedLoginCount`, `GoogleSubjectId`; và mọi lần đổi schema là một breaking change của API |
+| Nhận entity làm tham số của command | Client gửi được field mà nó không có quyền đổi |
+| Đặt `[JsonPropertyName]` hay attribute của ASP.NET lên entity | Trộn tầng; entity là của Domain, không biết gì về HTTP |
+
+Map bằng tay trong handler hoặc bằng extension method `ToDto()`. **Không dùng AutoMapper** — với dự án cỡ này
+nó làm việc map trở nên vô hình, và lỗi map chỉ lộ ra ở runtime.
+
+### 2.4 Phong cách code
+
+**Đơn giản ở chỗ chỉ cần đơn giản, phức tạp chỉ ở chỗ cần phức tạp.**
+
+| Chỗ nên đơn giản | Cách làm |
+| --- | --- |
+| Query đọc một bản ghi | `await _db.Users.FirstOrDefaultAsync(...)` rồi map. Không cần repository, không cần specification |
+| Validator | Vài dòng `RuleFor`. Không tự viết framework validate |
+| Map entity → DTO | Gán tay, hoặc một `ToDto()` extension |
+| Controller | Nhận request, gọi `_mediator.Send`, trả kết quả. **Không có `if` nghiệp vụ nào** |
+
+| Chỗ xứng đáng phức tạp | Vì sao |
+| --- | --- |
+| Assignment guard (`NFR-05`) | Phải nối ba bảng phân công; viết lại ở từng handler là bảo đảm sẽ lệch nhau |
+| Xoay vòng refresh token (`FR-AUTH-02`) | Phát hiện token dùng lại và thu hồi cả chuỗi là yêu cầu bảo mật thật |
+| Thuật toán TRI-2 (`FR-TRI-02`) | Lõi của đề tài; xứng đáng có kiểu riêng và test riêng |
+| Job niêm phong (`FR-EVD-05`) | Idempotent + khoá dòng; chỗ tranh chấp đồng thời nguy hiểm nhất hệ thống |
+
+**Không thêm abstraction cho một implementation.** `IUserRepository` chỉ gọi `DbSet<User>` là lớp vỏ rỗng —
+`IApplicationDbContext` đã đủ để test. Chỉ tạo interface khi (a) cần thay nhà cung cấp — `IJwtTokenService`,
+`IGoogleOAuthService`, `IEmailSender` — hoặc (b) cần fake trong test.
+
+---
+
+## 3. Xử lý lỗi — mã lỗi phải chuẩn xác
+
+Đây là chỗ dự án này **không** được làm cho qua. Response lỗi là hợp đồng với frontend.
+
+### 3.1 Một đường ra duy nhất
+
+Mọi lỗi đi qua `ExceptionHandlingMiddleware` và ra dưới dạng **RFC 9457 Problem Details**. **Không** controller
+nào tự `return BadRequest("…")`.
+
+```json
+{
+  "type":     "https://triassess.app/errors/account-not-provisioned",
+  "title":    "Tài khoản chưa được cấp quyền",
+  "status":   403,
+  "code":     "ACCOUNT_NOT_PROVISIONED",
+  "source":   "Authorization",
+  "detail":   "Email này không có trong danh sách đã import của kỳ nào.",
+  "instance": "/api/v1/auth/google/callback",
+  "traceId":  "00-4bf9…",
+  "errors":   null
+}
+```
+
+| Field | Vai trò |
+| --- | --- |
+| `code` | **Hợp đồng cho frontend.** FE bắt theo field này, không bắt theo `title` |
+| `source` | **Lỗi phát sinh ở đâu**: `Validation` · `Authentication` · `Authorization` · `BusinessRule` · `NotFound` · `Conflict` · `RateLimit` · `ExternalService` · `Unexpected` |
+| `title`, `detail` | Văn bản cho người đọc, có thể đổi theo `Accept-Language` |
+| `errors` | Chỉ có ở `VALIDATION_FAILED`: `{ "fieldName": ["thông điệp"] }` |
+
+### 3.2 Mỗi nguyên nhân một mã riêng
+
+**Không gộp nhiều nguyên nhân vào một mã chung chung.** Thông điệp phải nói đúng cái sai.
+
+| ❌ Sai | ✅ Đúng |
+| --- | --- |
+| `400 BAD_REQUEST` "Yêu cầu không hợp lệ" cho mọi thứ | `INVALID_STATE` · `GOOGLE_EXCHANGE_FAILED` · `REDIRECT_URI_NOT_ALLOWED` · `CURRENT_PASSWORD_REQUIRED` — mỗi cái một mã, một thông điệp |
+| `403 FORBIDDEN` cho mọi lỗi quyền | `FORBIDDEN_ROLE` (thiếu role) · `FORBIDDEN_ASSIGNMENT` (đúng role, sai phân công) · `FORBIDDEN_BEFORE_JUDGMENT_LOCK` (`BR-31`) · `PRIVACY_NOTICE_REQUIRED` · `ACCOUNT_INACTIVE` |
+| `"Dữ liệu không hợp lệ"` không nói field nào | `errors: { "newPassword": ["Mật khẩu phải có ít nhất 10 ký tự.", "Mật khẩu phải có cả chữ và số."] }` |
+
+**Ba mã 403 là bắt buộc phải tách**, vì chúng tương ứng đúng **ba lớp phân quyền** của `NFR-05` + `BR-31`, và
+`NFR-05` yêu cầu test phủ cả ba.
+
+### 3.3 Hai ngoại lệ — nơi lỗi *phải* mơ hồ
+
+Có đúng hai chỗ mà quy tắc trên bị **đảo lại có chủ ý**, vì đặc tả yêu cầu chống dò thông tin. Đừng "sửa" chúng.
+
+| Nơi | Luật | Vì sao |
+| --- | --- | --- |
+| `POST /auth/login` | Email không tồn tại · chưa đặt mật khẩu · mật khẩu sai · tài khoản bị vô hiệu hoá → **đều** trả `401 INVALID_CREDENTIALS`, cùng một `title` | `FR-AUTH-04`: *"thông báo lỗi không tiết lộ email có tồn tại hay không"* |
+| `POST /auth/password/reset` | Token không tồn tại · đã hết hạn · đã dùng → **đều** trả `400 RESET_TOKEN_INVALID` | Nói rõ "token đã dùng" cho biết token đó từng tồn tại |
+
+**Nhưng vẫn phải debug được**: handler ghi **lý do chính xác** vào log qua `InternalReason` của exception.
+`InternalReason` **không bao giờ** được serialize ra response.
+
+```csharp
+throw AppError.InvalidCredentials(internalReason: "PasswordMismatch");
+```
+
+### 3.4 Chọn exception nào
+
+| Exception | HTTP | Dùng khi |
+| --- | --- | --- |
+| `AppValidationException` | 400 | FluentValidation thất bại, hoặc body không parse được |
+| `BadRequestException` | 400 | Đầu vào hợp lệ về hình dạng nhưng không dùng được: token hết hạn, state sai |
+| `BusinessRuleException` | 400 | Vi phạm một `BR-xx`; **`detail` phải nêu mã quy tắc** |
+| `UnauthenticatedException` | 401 | Chưa xác thực hoặc thông tin xác thực sai |
+| `ForbiddenException` | 403 | Đã xác thực nhưng không đủ quyền — **chọn đúng một trong năm mã** ở §3.2 |
+| `NotFoundException` | 404 | Không tồn tại, **hoặc** người gọi không được phép biết nó tồn tại |
+| `ConflictException` | 409 | `rowVersion` lệch, hoặc trạng thái không cho phép |
+| `LockedException` | 423 | Tài khoản bị khoá tạm, hoặc dữ liệu đã niêm phong |
+| `RateLimitedException` | 429 | Vượt hạn mức |
+
+Exception **không** thuộc danh sách trên → middleware trả `500 INTERNAL_ERROR` với `source: "Unexpected"`,
+log full stack trace, và **không** để lộ thông điệp nội bộ ra response.
+
+### 3.5 Trả `404` chứ không `403` khi cần
+
+Id trong hệ thống này là **số tuần tự, đoán được**. Khi người gọi không được phép **biết** một tài nguyên tồn
+tại, trả `404 NOT_FOUND`. Trả `403` trong trường hợp đó là rò rỉ sự tồn tại của tài nguyên.
+
+---
+
+## 4. Lệnh hay dùng
+
+```bash
+cd backend
+
+dotnet build                                    # build cả solution
+dotnet test                                     # chạy toàn bộ test
+dotnet run --project src/TriAssess.Api          # chạy API, Swagger ở /swagger
+
+# EF Core — luôn chạy từ thư mục backend/
+dotnet ef migrations add <Tên> \
+  --project src/TriAssess.Infrastructure \
+  --startup-project src/TriAssess.Api
+dotnet ef database update \
+  --project src/TriAssess.Infrastructure \
+  --startup-project src/TriAssess.Api
+```
+
+**Phiên bản package khai ở `backend/Directory.Packages.props`**, không khai trong từng `.csproj`. Thêm hay nâng
+package thì sửa **một** file đó — cách này chặn việc bốn project dùng bốn phiên bản EF Core khác nhau.
+
+---
+
+## 5. Checklist trước khi mở PR
+
+| # | Việc |
+| --- | --- |
+| 1 | Đã đọc đúng `FR-xxx-nn` trong SRS §3.2 và endpoint tương ứng trong API doc? |
+| 2 | Mọi Command, Query và Handler có `<summary>` nêu **mã FR** và việc nó làm? |
+| 3 | Mọi endpoint có `[Authorize]` đúng role **và** gọi assignment guard? (`NFR-05`) |
+| 4 | Endpoint trả dữ liệu Industry có kiểm `JudgmentLockedAt`? (`BR-31`) |
+| 5 | Có test cho **cả case allow và case deny**, cho từng role? (`NFR-05`) |
+| 6 | Mỗi nguyên nhân lỗi có **mã riêng**, không gộp vào một mã chung? (§3.2) |
+| 7 | Không trả entity ra response, không nhận entity làm input? (§2.3) |
+| 8 | Không hard-code ngưỡng, giờ, trọng số? (`NFR-21`) |
+| 9 | `dotnet build` không warning, `dotnet test` xanh |
+| 10 | `git status` không có file bí mật nào; `appsettings.json` không chứa giá trị của máy mình |
+| 11 | Nếu thêm cột hay bảng: đã tạo migration, và đã ghi delta vào SRS §3.2.14 |
+| 12 | Nếu thêm hay đổi endpoint: đã cập nhật `docs/triassess-api-v1.0.md` |
+
+---
+
+## 6. Trạng thái hiện tại
+
+| Module | Function | Trạng thái |
+| --- | --- | --- |
+| **AUTH** | 6 | **Đang hiện thực** — 9 endpoint, API doc §3 có input/output đầy đủ |
+| USR | 6 | Chưa; riêng `FR-USR-05` (privacy notice gate) làm cùng AUTH vì chặn luồng login |
+| 10 module còn lại | 86 | Chưa — API doc §4 ở mức signature. **Chi tiết hoá theo khuôn §3 trước khi vào hiện thực** |
+
+**21 việc còn mở** ở SRS §5.3. Không việc nào chặn AUTH. Nếu phần bạn làm nằm trong danh sách đó, hỏi GVHD
+hoặc nhóm trưởng trước khi code.

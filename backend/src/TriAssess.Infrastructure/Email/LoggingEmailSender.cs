@@ -1,0 +1,37 @@
+using Microsoft.Extensions.Logging;
+using TriAssess.Application.Common.Abstractions;
+
+namespace TriAssess.Infrastructure.Email;
+
+/// <summary>
+/// Ghi email ra log thay vì gửi thật.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Dùng tạm cho giai đoạn này: FR-AUTH-05 ở độ ưu tiên <c>Should</c> và cấu hình SMTP của
+/// chương trình chưa có. Luồng nghiệp vụ vẫn đúng và test được — token vẫn được sinh, lưu hash
+/// và hết hạn sau 30 phút; chỉ việc chuyển phát là chưa thật.
+/// </para>
+/// <para>
+/// Khi có SMTP thì thêm một implementation mới của <see cref="IEmailSender"/> và đổi đăng ký
+/// trong DI. KHÔNG dùng lớp này ở Production: nó ghi LINK ĐẶT LẠI MẬT KHẨU vào log, và log
+/// không phải nơi an toàn để giữ thứ đó.
+/// </para>
+/// </remarks>
+public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : IEmailSender
+{
+    public Task SendPasswordResetAsync(
+        string toEmail,
+        string toFullName,
+        string resetLink,
+        TimeSpan validFor,
+        CancellationToken cancellationToken)
+    {
+        logger.LogWarning(
+            "[EMAIL CHƯA GỬI THẬT] Đặt lại mật khẩu cho {ToFullName} <{ToEmail}>. "
+            + "Hiệu lực {ValidForMinutes} phút. Link: {ResetLink}",
+            toFullName, toEmail, (int)validFor.TotalMinutes, resetLink);
+
+        return Task.CompletedTask;
+    }
+}

@@ -4,7 +4,8 @@
 .vs/
 .idea/
 .vscode/*
-!.vscode/extensions.json        # giữ gợi ý extension cho cả nhóm
+# giữ gợi ý extension cho cả nhóm
+!.vscode/extensions.json
 *.user
 *.suo
 *.userosscache
@@ -29,7 +30,8 @@ coverage*.json
 coverage*.xml
 coverage*.info
 *.trx
-*.received.*                    # snapshot test diff
+# snapshot test diff
+*.received.*
 
 # NuGet
 *.nupkg
@@ -41,10 +43,19 @@ packages/
 # ============================================================
 # Secrets — tuyệt đối không commit
 # ============================================================
+#
+# LƯU Ý CÚ PHÁP: git KHÔNG bỏ comment ở cuối dòng. Viết
+#   !appsettings.Example.json   # file mẫu
+# thì cả phần comment thành một phần của pattern và dòng đó VÔ HIỆU.
+# Comment phải nằm trên dòng riêng.
+#
 appsettings.Development.json
 appsettings.Production.json
+appsettings.Staging.json
+appsettings.Local.json
 appsettings.*.Local.json
-!appsettings.Example.json       # file mẫu CÓ commit, xem ghi chú bên dưới
+# file mẫu CÓ commit — mỗi người copy nó thành appsettings.Development.json
+!appsettings.Example.json
 *.pfx
 *.p12
 *.key
