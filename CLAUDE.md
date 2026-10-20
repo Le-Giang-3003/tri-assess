@@ -51,15 +51,43 @@ vào — file đó được commit và chỉ chứa giá trị mặc định kh�
 `appsettings.Example.json` ghi rõ từng field cần gì và lấy ở đâu. Field nào còn `<...>` là field bạn phải
 điền; field nào đã có giá trị là mặc định dùng được luôn.
 
+**Nếu bạn làm frontend thì thêm hai bước nữa:**
+
+```bash
+cd frontend
+cp .env.example .env.local
+# rồi mở .env.local và điền các giá trị có dấu <...>
+npm install
+```
+
+`.env.local` cũng **đã nằm trong `.gitignore`**, và `.env.example` theo đúng quy ước của
+`appsettings.Example.json`: `<...>` là phải điền, có giá trị là mặc định dùng được luôn.
+
+**Mọi biến `VITE_*` đi vào bundle JavaScript tải về máy người dùng** — ai mở DevTools cũng đọc được. Chỉ
+đặt ở đó giá trị công khai (URL, client ID, feature flag). Secret vẫn chỉ sống ở
+`appsettings.Development.json` (`NFR-08`).
+
+**Thêm một biến môi trường cho frontend là sửa ba chỗ**: `.env.example` → `src/vite-env.d.ts` →
+`src/config/env.ts`, rồi nhắc trong mô tả PR để mọi người copy lại `.env.example`. Thiếu chỗ nào cũng thành
+một kiểu lỗi khác nhau; `frontend/.env.example` giải thích từng kiểu.
+
 ### 0.3 Kiểm `.gitignore` trước khi commit lần đầu
 
 ```bash
-# phải in ra "ignored" cho cả bốn file
+# phải in ra "ignored" cho cả năm file
 git check-ignore -v \
   backend/src/TriAssess.Api/appsettings.Development.json \
   backend/src/TriAssess.Api/appsettings.Local.json \
+  frontend/.env.local \
   .env \
   secrets.json
+
+# và hai file MẪU thì phải KHÔNG bị ignore — in ra "1" cho cả hai.
+# Dùng `-q` chứ không `-v`: với `-v`, git in cả pattern PHỦ ĐỊNH đang khớp
+# (`!.env.example`) và exit 0, nhìn vào rất dễ tưởng là file đang bị ignore.
+for f in backend/src/TriAssess.Api/appsettings.Example.json frontend/.env.example; do
+  git check-ignore -q "$f"; echo "$f -> $?"   # 1 = KHÔNG ignore = đúng
+done
 ```
 
 Nếu một file bí mật **không** bị ignore, sửa `.gitignore` **trước**, không commit rồi sửa sau — lịch sử git

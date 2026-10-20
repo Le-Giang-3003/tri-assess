@@ -73,6 +73,11 @@ frontend/dist-ssr/
 frontend/.vite/
 frontend/.vercel/
 frontend/coverage/
+# Playwright: báo cáo HTML, trace, video, screenshot của lần chạy thất bại
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+frontend/.playwright/
 *.local
 .eslintcache
 npm-debug.log*

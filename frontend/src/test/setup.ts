@@ -1,0 +1,3 @@
+// Chạy trước mỗi file test (khai ở `test.setupFiles` của vite.config.ts).
+// Thêm matcher của jest-dom cho Vitest: toBeInTheDocument, toHaveAttribute, ...
+import '@testing-library/jest-dom/vitest';

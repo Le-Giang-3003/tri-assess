@@ -1,0 +1,8 @@
+dist
+coverage
+node_modules
+playwright-report
+test-results
+package-lock.json
+# Component sinh bởi shadcn CLI — để nguyên như upstream cho dễ so khi update.
+src/components/ui
