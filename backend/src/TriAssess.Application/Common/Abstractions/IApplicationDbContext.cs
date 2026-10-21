@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.SystemConfig;
 
@@ -25,10 +26,34 @@ public interface IApplicationDbContext
     DbSet<SystemSetting> SystemSettings { get; }
     DbSet<PrivacyNoticeAcknowledgement> PrivacyNoticeAcknowledgements { get; }
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<PrivacyNoticeVersion> PrivacyNoticeVersions { get; }
+
+    /// <summary>
+    /// Cần để bỏ các thay đổi đang chờ sau một lần <c>SaveChangesAsync</c> thất bại vì xung đột
+    /// đồng thời — nếu không, lần lưu kế tiếp sẽ ghi lại đúng những thay đổi vừa bị từ chối.
+    /// </summary>
+    ChangeTracker ChangeTracker { get; }
 
     /// <summary>
     /// Lưu thay đổi. Audit log và các cột <c>CreatedAt</c> / <c>UpdatedAt</c> do interceptor
     /// của Infrastructure tự xử lý, handler không gán tay (NFR-13).
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Chạy <paramref name="operation"/> trong MỘT transaction tường minh ở mức cô lập
+    /// <paramref name="isolationLevel"/> — cho thao tác <i>kiểm rồi ghi</i> mà ràng buộc database
+    /// không tự chặn được, ví dụ "luôn còn một Admin hoạt động" (CLAUDE.md §2.5).
+    /// </summary>
+    /// <remarks>
+    /// Một lần <c>SaveChangesAsync</c> đơn lẻ đã là một transaction — chỉ dùng hàm này khi lần
+    /// ĐỌC để kiểm cũng phải nằm trong transaction. Bị chọn làm nạn nhân deadlock (hai transaction
+    /// <c>Serializable</c> tranh nhau) thì <paramref name="operation"/> được CHẠY LẠI với change
+    /// tracker đã xoá sạch — nên operation phải tự đọc trong nó mọi entity nó sửa (CLAUDE.md bẫy #9).
+    /// Hết số lần thử lại thì ném <c>ConflictException</c> → <c>409 CONFLICT</c>.
+    /// </remarks>
+    Task<T> ExecuteInTransactionAsync<T>(
+        Func<CancellationToken, Task<T>> operation,
+        System.Data.IsolationLevel isolationLevel,
+        CancellationToken cancellationToken);
 }

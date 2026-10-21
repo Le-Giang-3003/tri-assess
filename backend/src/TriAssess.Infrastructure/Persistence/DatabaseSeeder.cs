@@ -29,14 +29,14 @@ public sealed class SeedOptions
 }
 
 /// <summary>
-/// Seed dữ liệu tối thiểu để hệ thống chạy được: tài khoản Admin đầu tiên và thông báo xử lý
-/// dữ liệu.
+/// Seed dữ liệu tối thiểu để hệ thống chạy được: tài khoản Admin đầu tiên, phiên bản 1 của thông
+/// báo xử lý dữ liệu, và khoá cấu hình <c>ai.enabled</c>.
 /// </summary>
 /// <remarks>
 /// <para>
 /// IDEMPOTENT: chạy lại nhiều lần không tạo trùng. Khớp dòng theo KHOÁ NGHIỆP VỤ (email, key)
 /// chứ không theo <c>Id</c> — EF Core không có <c>Id</c> trước <c>SaveChanges</c>, và id không
-/// bao giờ được khớp giữa các môi trường (FR v2.4 §7).
+/// bao giờ được khớp giữa các môi trường (Database Design v3.8 §0).
 /// </para>
 /// <para>
 /// Bốn <c>Roles</c> được seed bằng <c>HasData</c> trong migration vì chúng là lookup cố định.
@@ -60,56 +60,46 @@ public sealed class DatabaseSeeder(
     }
 
     /// <summary>
-    /// Seed thông báo xử lý dữ liệu nếu chưa có. Nội dung mặc định là BẢN NHÁP có đánh dấu rõ —
-    /// Admin phải thay bằng nội dung thật trước pilot, vì FR-USR-05 yêu cầu nêu đúng nhà cung cấp
-    /// LLM nào nhận tài liệu và mã nguồn.
+    /// Seed phiên bản 1 của thông báo xử lý dữ liệu nếu bảng còn trống, và khoá <c>ai.enabled</c>
+    /// nếu chưa có. Nội dung là BẢN NHÁP có đánh dấu rõ — Admin phải đăng phiên bản thật trước
+    /// pilot, vì FR-USR-05 yêu cầu nêu đúng nhà cung cấp LLM nào nhận tài liệu và mã nguồn.
     /// </summary>
     private async Task SeedPrivacyNoticeAsync(CancellationToken cancellationToken)
     {
-        var existing = await db.SystemSettings
-            .AnyAsync(s => s.Key == SystemSettingKeys.PrivacyNoticeVersion, cancellationToken);
-
-        if (existing) return;
-
         var now = clock.UtcNow;
 
-        db.SystemSettings.AddRange(
-            new SystemSetting
+        if (!await db.PrivacyNoticeVersions.AnyAsync(cancellationToken))
+        {
+            db.PrivacyNoticeVersions.Add(new PrivacyNoticeVersion
             {
-                Key = SystemSettingKeys.PrivacyNoticeVersion,
-                Value = "0.1-draft",
-                Description = "Phiên bản thông báo xử lý dữ liệu đang hiệu lực (FR-USR-05, BR-38).",
-                IsRequired = true,
-                UpdatedAt = now,
-            },
-            new SystemSetting
-            {
-                Key = SystemSettingKeys.PrivacyNoticeText,
-                Value = DraftPrivacyNoticeMarkdown,
-                Description = "Nội dung thông báo xử lý dữ liệu, định dạng Markdown.",
-                IsRequired = true,
-                UpdatedAt = now,
-            },
-            new SystemSetting
-            {
-                Key = SystemSettingKeys.PrivacyNoticeEffectiveAt,
-                Value = now.ToString("O"),
-                Description = "Thời điểm phiên bản thông báo hiện hành bắt đầu hiệu lực.",
-                IsRequired = false,
-                UpdatedAt = now,
-            },
-            new SystemSetting
+                Version = 1,
+                DataCollected = DraftDataCollected,
+                Purposes = DraftPurposes,
+                Retention = DraftRetention,
+                LlmDisclosure = DraftLlmDisclosure,
+                Contact = DraftContact,
+                ContentMarkdown = PrivacyNoticeVersion.ComposeMarkdown(
+                    DraftDataCollected, DraftPurposes, DraftRetention, DraftLlmDisclosure, DraftContact),
+                EffectiveAt = now,
+                PublishedAt = now,
+            });
+
+            logger.LogWarning(
+                "Đã seed thông báo xử lý dữ liệu phiên bản 1 (BẢN NHÁP). "
+                + "Admin phải đăng phiên bản thật trước pilot — FR-USR-05 yêu cầu nêu rõ nhà cung cấp LLM nào nhận dữ liệu.");
+        }
+
+        if (!await db.SystemSettings.AnyAsync(s => s.Key == SystemSettingKeys.AiEnabled, cancellationToken))
+        {
+            db.SystemSettings.Add(new SystemSetting
             {
                 Key = SystemSettingKeys.AiEnabled,
                 Value = "true",
-                Description = "Bật hoặc tắt AI Assessment Service theo kỳ (FR-AI-05, BR-34).",
+                Description = "Giá trị mặc định của Terms.AiEnabled khi tạo kỳ mới. Công tắc AI theo kỳ nằm ở Terms (FR-AI-05, BR-34).",
                 IsRequired = true,
                 UpdatedAt = now,
             });
-
-        logger.LogWarning(
-            "Đã seed thông báo xử lý dữ liệu BẢN NHÁP (0.1-draft). "
-            + "Admin phải soạn nội dung thật trước pilot — FR-USR-05 yêu cầu nêu rõ nhà cung cấp LLM nào nhận dữ liệu.");
+        }
     }
 
     /// <summary>
@@ -167,17 +157,18 @@ public sealed class DatabaseSeeder(
         logger.LogInformation("Đã seed tài khoản Admin đầu tiên: {Email}", email);
     }
 
-    private const string DraftPrivacyNoticeMarkdown = """
-        ## Thông báo xử lý dữ liệu — BẢN NHÁP
+    private const string DraftMarker = "[BẢN NHÁP do hệ thống seed — Admin phải thay trước pilot] ";
 
-        > **Đây là bản nháp do hệ thống seed.** Admin phải thay bằng nội dung thật trước pilot.
+    private const string DraftDataCollected = DraftMarker
+        + "Tài liệu nhóm nộp, mã nguồn và lịch sử commit, điểm quá trình, biên bản, nhận định của các nguồn đánh giá.";
 
-        Nội dung chính thức phải nêu đủ các mục mà FR-USR-05 yêu cầu:
+    private const string DraftPurposes = DraftMarker
+        + "Phục vụ quy trình đánh giá đồ án tốt nghiệp và nghiên cứu kèm theo (chỉ với người đồng ý).";
 
-        1. **Lưu những gì** — tài liệu nhóm nộp, mã nguồn, commit, điểm, biên bản, nhận định.
-        2. **Để làm gì** — phục vụ quy trình đánh giá đồ án tốt nghiệp và nghiên cứu kèm theo.
-        3. **Lưu bao lâu**.
-        4. **Tài liệu và mã nguồn được gửi cho nhà cung cấp LLM nào** — nêu đúng tên nhà cung cấp.
-        5. **Liên hệ ai** khi có thắc mắc hoặc muốn rút lại đồng ý.
-        """;
+    private const string DraftRetention = DraftMarker + "Chưa chốt — xem SRS §5.3 #28.";
+
+    private const string DraftLlmDisclosure = DraftMarker
+        + "Nêu đúng tên nhà cung cấp LLM nhận tài liệu và mã nguồn. Email và mã số sinh viên bị loại khỏi dữ liệu gửi đi (NFR-26).";
+
+    private const string DraftContact = DraftMarker + "Nêu người hoặc đơn vị liên hệ khi có thắc mắc hoặc muốn rút lại đồng ý.";
 }

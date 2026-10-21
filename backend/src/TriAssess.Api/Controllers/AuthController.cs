@@ -1,8 +1,10 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using TriAssess.Api.Authorization;
 using TriAssess.Api.Contracts;
+using TriAssess.Api.Startup;
 using TriAssess.Application.Auth.Commands;
 using TriAssess.Application.Auth.Queries;
 using TriAssess.Application.Common.Models;
@@ -91,7 +93,7 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// FR-AUTH-04 · Đăng nhập bằng email và mật khẩu dự phòng. Độ ưu tiên <c>Should</c>.
     /// </summary>
     /// <remarks>
-    /// Lỗi: VALIDATION_FAILED · INVALID_CREDENTIALS · ACCOUNT_LOCKED.
+    /// Lỗi: VALIDATION_FAILED · INVALID_CREDENTIALS · ACCOUNT_LOCKED · RATE_LIMITED (theo IP).
     /// <para>
     /// INVALID_CREDENTIALS gộp bốn nguyên nhân CÓ CHỦ Ý theo FR-AUTH-04 — frontend không được
     /// tự diễn giải thêm.
@@ -99,10 +101,12 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// </remarks>
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingSetup.LoginPolicy)]
     [ProducesResponseType<AuthSessionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status423Locked)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<AuthSessionDto>> Login(
         [FromBody] PasswordLoginRequest request,
         CancellationToken cancellationToken)
@@ -115,7 +119,7 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// FR-AUTH-03 · Đặt hoặc đổi mật khẩu dự phòng của chính người gọi. Độ ưu tiên <c>Should</c>.
     /// </summary>
     /// <remarks>
-    /// Lỗi: VALIDATION_FAILED · CURRENT_PASSWORD_REQUIRED · INVALID_CREDENTIALS.
+    /// Lỗi: VALIDATION_FAILED · CURRENT_PASSWORD_REQUIRED · INVALID_CREDENTIALS · ACCOUNT_INACTIVE.
     /// <para>Thành công thì thu hồi mọi phiên KHÁC, giữ lại phiên đang gọi.</para>
     /// </remarks>
     [HttpPost("password")]
@@ -137,10 +141,12 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// </summary>
     /// <remarks>
     /// LUÔN trả 202 bất kể email có tồn tại hay không — chống dò email, cùng lý do với
-    /// FR-AUTH-04. Lỗi: VALIDATION_FAILED · RATE_LIMITED.
+    /// FR-AUTH-04. Vượt hạn mức theo email cũng vẫn 202 (im lặng không gửi).
+    /// Lỗi: VALIDATION_FAILED · RATE_LIMITED (chỉ hạn mức theo IP).
     /// </remarks>
     [HttpPost("password/forgot")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingSetup.PasswordResetPolicy)]
     [ProducesResponseType<MessageResponse>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
@@ -178,11 +184,13 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// FR-AUTH-06 · Đăng xuất: thu hồi refresh token của phiên hiện tại, hoặc của mọi phiên.
     /// </summary>
     /// <remarks>
-    /// IDEMPOTENT — gọi lại khi token đã bị thu hồi vẫn trả 204.
+    /// IDEMPOTENT — gọi lại khi token đã bị thu hồi vẫn trả 204. Tài khoản vừa bị vô hiệu hoá
+    /// vẫn đăng xuất được, để thu hồi refresh token của chính mình.
     /// Lỗi: UNAUTHENTICATED · TOKEN_EXPIRED.
     /// </remarks>
     [HttpPost("logout")]
     [Authorize]
+    [AllowInactiveAccount]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Logout(
@@ -200,7 +208,7 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// </summary>
     /// <remarks>
     /// Đây là DỮ LIỆU ĐỂ VẼ GIAO DIỆN, không phải để phân quyền — backend vẫn kiểm đủ ba lớp ở
-    /// mọi endpoint (NFR-05). Lỗi: UNAUTHENTICATED · TOKEN_EXPIRED.
+    /// mọi endpoint (NFR-05). Lỗi: UNAUTHENTICATED · TOKEN_EXPIRED · ACCOUNT_INACTIVE.
     /// </remarks>
     [HttpGet("me")]
     [Authorize]

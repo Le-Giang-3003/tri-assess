@@ -37,6 +37,21 @@ public sealed class AuthOptions
     public int PasswordResetRequestsPerHourPerEmail { get; set; } = 5;
 
     /// <summary>
+    /// FR-AUTH-05 · Hạn mức <c>/auth/password/forgot</c> tính theo một IP trong một giờ (api doc §3.7).
+    /// </summary>
+    public int PasswordResetRequestsPerHourPerIp { get; set; } = 20;
+
+    /// <summary>
+    /// FR-AUTH-04 · Hạn mức <c>/auth/login</c> tính theo một IP trong một phút (api doc §3.5).
+    /// </summary>
+    /// <remarks>
+    /// Để rộng có chủ ý: cả campus có thể đi ra Internet qua MỘT địa chỉ NAT, nên một ngưỡng chặt
+    /// sẽ khoá cả trường trong tuần review. Chống dò mật khẩu của TỪNG tài khoản là việc của khoá
+    /// tạm (NFR-06); hạn mức này chỉ chặn việc rải thử trên nhiều tài khoản từ một máy.
+    /// </remarks>
+    public int LoginRequestsPerMinutePerIp { get; set; } = 30;
+
+    /// <summary>
     /// Khuôn link đặt lại mật khẩu gửi trong email. <c>{token}</c> được thay bằng token thật.
     /// Trỏ tới route của frontend, không phải endpoint của API.
     /// </summary>

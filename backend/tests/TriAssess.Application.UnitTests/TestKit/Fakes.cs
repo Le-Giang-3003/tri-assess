@@ -44,8 +44,17 @@ public sealed class FakePasswordHasher : IPasswordHasher
 
     public string Hash(string password) => Prefix + password;
 
-    public bool Verify(string hash, string password) =>
-        string.Equals(hash, Prefix + password, StringComparison.Ordinal);
+    /// <summary>
+    /// Chạy ngay trong lúc verify — chỗ để test chen một request song song vào GIỮA lúc handler đọc
+    /// tài khoản và lúc nó lưu (test tranh chấp đồng thời của NFR-06).
+    /// </summary>
+    public Action? OnVerify { get; set; }
+
+    public bool Verify(string hash, string password)
+    {
+        OnVerify?.Invoke();
+        return string.Equals(hash, Prefix + password, StringComparison.Ordinal);
+    }
 }
 
 /// <summary>Sinh token dự đoán được, để test tra được bản ghi theo hash.</summary>
@@ -76,22 +85,33 @@ public sealed class FakeJwtTokenService(IDateTimeProvider clock) : IJwtTokenServ
 /// <summary>Thông báo xử lý dữ liệu giả, với trạng thái xác nhận điều khiển được.</summary>
 public sealed class FakePrivacyNoticeProvider : IPrivacyNoticeProvider
 {
-    public PrivacyNoticeContent Notice { get; set; } = new("1.0", "## Thông báo thử", null);
+    public PrivacyNoticeContent Notice { get; set; } =
+        new(1, "## Thông báo thử", new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc));
+
+    /// <summary>Phiên bản chờ hiệu lực; <c>null</c> = không có.</summary>
+    public PrivacyNoticeContent? Upcoming { get; set; }
 
     /// <summary>Các cặp (userId, version) coi như đã xác nhận.</summary>
-    public HashSet<(int UserId, string Version)> Acknowledgements { get; } = [];
+    public HashSet<(int UserId, int Version)> Acknowledgements { get; } = [];
 
     public Task<PrivacyNoticeContent> GetCurrentAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Notice);
 
-    public Task<string?> GetLastAcknowledgedVersionAsync(int userId, CancellationToken cancellationToken) =>
+    public Task<PrivacyNoticeContent?> GetUpcomingAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Upcoming);
+
+    /// <summary>Người dùng nào đã đồng ý tham gia nghiên cứu ở bản xác nhận gần nhất.</summary>
+    public HashSet<int> ResearchConsents { get; } = [];
+
+    public Task<LastAcknowledgement?> GetLastAcknowledgementAsync(int userId, CancellationToken cancellationToken) =>
         Task.FromResult(Acknowledgements
             .Where(a => a.UserId == userId)
             .Select(a => a.Version)
             .OrderByDescending(v => v)
+            .Select(v => new LastAcknowledgement(v, ResearchConsents.Contains(userId)))
             .FirstOrDefault());
 
-    public Task<bool> HasAcknowledgedAsync(int userId, string version, CancellationToken cancellationToken) =>
+    public Task<bool> HasAcknowledgedAsync(int userId, int version, CancellationToken cancellationToken) =>
         Task.FromResult(Acknowledgements.Contains((userId, version)));
 
     public void InvalidateCache() { }
@@ -109,6 +129,37 @@ public sealed class FakeEmailSender : IEmailSender
         Sent.Add((toEmail, resetLink));
         return Task.CompletedTask;
     }
+}
+
+/// <summary>Google giả: đổi code nào cũng trả về <see cref="Identity"/> do test đặt.</summary>
+public sealed class FakeGoogleOAuthClient : IGoogleOAuthClient
+{
+    public GoogleIdentity Identity { get; set; } =
+        new("google-sub-1", "a@fpt.edu.vn", EmailVerified: true, "Người dùng thử", "fpt.edu.vn");
+
+    public bool IsRedirectUriAllowed(string redirectUri) => true;
+
+    public string BuildAuthorizationUrl(string redirectUri, string state, string codeChallenge) =>
+        $"https://google.test/auth?state={state}";
+
+    public Task<GoogleIdentity> ExchangeCodeAsync(
+        string code, string redirectUri, string codeVerifier, CancellationToken cancellationToken) =>
+        Task.FromResult(Identity);
+}
+
+/// <summary>Kho <c>state</c> trong một dictionary — đủ để kiểm "dùng một lần".</summary>
+public sealed class FakeOAuthStateStore : IOAuthStateStore
+{
+    private readonly Dictionary<string, OAuthStateEntry> _entries = [];
+
+    public DateTime Save(string state, OAuthStateEntry entry)
+    {
+        _entries[state] = entry;
+        return DateTime.UtcNow.AddMinutes(10);
+    }
+
+    public OAuthStateEntry? Consume(string state) =>
+        _entries.Remove(state, out var entry) ? entry : null;
 }
 
 /// <summary>Tiện ích dựng <see cref="IOptions{TOptions}"/> trong test.</summary>

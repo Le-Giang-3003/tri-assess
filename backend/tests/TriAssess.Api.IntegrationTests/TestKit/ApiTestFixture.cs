@@ -51,7 +51,7 @@ public sealed record ApiProblem
     [JsonPropertyName("traceId")] public string? TraceId { get; init; }
     [JsonPropertyName("errors")] public Dictionary<string, string[]>? Errors { get; init; }
     [JsonPropertyName("lockoutEndAt")] public DateTime? LockoutEndAt { get; init; }
-    [JsonPropertyName("currentVersion")] public string? CurrentVersion { get; init; }
+    [JsonPropertyName("currentVersion")] public int? CurrentVersion { get; init; }
 }
 
 /// <summary>Tiện ích đọc response trong test.</summary>

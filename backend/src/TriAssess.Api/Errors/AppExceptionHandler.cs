@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Errors;
 
 namespace TriAssess.Api.Errors;
@@ -24,6 +25,15 @@ internal sealed class AppExceptionHandler(ILogger<AppExceptionHandler> logger) :
         Exception exception,
         CancellationToken cancellationToken)
     {
+        // Xung đột đồng thời mà handler không tự xử lý (ví dụ hai request cùng thu hồi một token,
+        // hoặc rowVersion lệch ở các module sau) là lỗi CÓ NGHĨA — người gọi thử lại là được —
+        // nên ra `409 CONFLICT` theo api doc §1.5, không phải 500.
+        if (exception is DbUpdateConcurrencyException)
+        {
+            exception = new ConflictException(
+                "Dữ liệu vừa bị thay đổi bởi một thao tác khác. Hãy tải lại rồi thử lại.");
+        }
+
         if (exception is AppException appException)
         {
             LogAppException(httpContext, appException);

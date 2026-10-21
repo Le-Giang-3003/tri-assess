@@ -25,8 +25,8 @@ public sealed class RequestPasswordResetCommandValidator : AbstractValidator<Req
 
 /// <summary>
 /// FR-AUTH-05 · Sinh token đặt lại mật khẩu và gửi link qua email.
-/// Các bước: kiểm hạn mức theo email · tra tài khoản · chỉ gửi khi tài khoản tồn tại, đang hoạt
-/// động và ĐÃ CÓ mật khẩu · lưu SHA-256 của token với hạn 30 phút · gửi email.
+/// Các bước: tra tài khoản · chỉ gửi khi tài khoản tồn tại, đang hoạt động, ĐÃ CÓ mật khẩu và
+/// chưa vượt hạn mức theo email · lưu SHA-256 của token với hạn 30 phút · gửi email.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -41,7 +41,7 @@ public sealed class RequestPasswordResetCommandValidator : AbstractValidator<Req
 /// Token cũ chưa dùng của cùng tài khoản bị vô hiệu hoá trước khi phát token mới, để mỗi lần
 /// yêu cầu chỉ có đúng một link còn hiệu lực.
 /// </para>
-/// <para>Lỗi: VALIDATION_FAILED · RATE_LIMITED.</para>
+/// <para>Lỗi: VALIDATION_FAILED. Hạn mức theo email KHÔNG sinh lỗi — xem <c>HasExceededRateLimitAsync</c>.</para>
 /// </remarks>
 public sealed class RequestPasswordResetCommandHandler(
     IApplicationDbContext db,
@@ -70,7 +70,14 @@ public sealed class RequestPasswordResetCommandHandler(
             return;
         }
 
-        await EnsureWithinRateLimitAsync(user.Id, now, cancellationToken);
+        if (await HasExceededRateLimitAsync(user.Id, now, cancellationToken))
+        {
+            logger.LogWarning(
+                "FR-AUTH-05 bỏ qua yêu cầu đặt lại mật khẩu; lý do=RateLimitPerEmail, UserId={UserId}",
+                user.Id);
+            return;
+        }
+
         await InvalidateOutstandingTokensAsync(user.Id, now, cancellationToken);
 
         var tokenValue = secureTokenService.GenerateToken();
@@ -94,23 +101,23 @@ public sealed class RequestPasswordResetCommandHandler(
     }
 
     /// <summary>
-    /// FR-AUTH-05 · Chặn khi vượt <c>PasswordResetRequestsPerHourPerEmail</c> trong một giờ.
+    /// FR-AUTH-05 · Đã vượt <c>PasswordResetRequestsPerHourPerEmail</c> trong một giờ chưa.
     /// Đếm theo số token đã phát cho tài khoản, không theo IP — chống việc làm ngập hộp thư của
     /// một người cụ thể.
     /// </summary>
-    private async Task EnsureWithinRateLimitAsync(int userId, DateTime now, CancellationToken cancellationToken)
+    /// <remarks>
+    /// Vượt hạn mức thì IM LẶNG không gửi chứ KHÔNG trả <c>429</c>: bộ đếm này chỉ tồn tại cho
+    /// tài khoản có thật, nên <c>429</c> theo email sẽ cho kẻ dò biết email đó tồn tại — đúng thứ
+    /// mà việc luôn trả <c>202</c> đang che.
+    /// </remarks>
+    private async Task<bool> HasExceededRateLimitAsync(int userId, DateTime now, CancellationToken cancellationToken)
     {
         var since = now.AddHours(-1);
 
         var recentCount = await db.PasswordResetTokens
             .CountAsync(t => t.UserId == userId && t.CreatedAt >= since, cancellationToken);
 
-        if (recentCount >= _auth.PasswordResetRequestsPerHourPerEmail)
-        {
-            throw new RateLimitedException(
-                TimeSpan.FromHours(1),
-                $"Đã yêu cầu đặt lại mật khẩu {recentCount} lần trong một giờ. Thử lại sau.");
-        }
+        return recentCount >= _auth.PasswordResetRequestsPerHourPerEmail;
     }
 
     /// <summary>Vô hiệu hoá các token chưa dùng còn hiệu lực, để chỉ còn đúng một link dùng được.</summary>

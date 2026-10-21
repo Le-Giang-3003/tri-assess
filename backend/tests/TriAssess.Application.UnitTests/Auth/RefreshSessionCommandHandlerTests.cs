@@ -5,6 +5,7 @@ using TriAssess.Application.Auth.Common;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Identity;
+using TriAssess.Domain.SystemConfig;
 
 namespace TriAssess.Application.UnitTests.Auth;
 
@@ -27,7 +28,8 @@ public sealed class RefreshSessionCommandHandlerTests : IDisposable
         var authOptions = TestOptions.Auth();
 
         var sessionIssuer = new SessionIssuer(
-            _db.Context, new FakeJwtTokenService(_clock), _tokens, _privacyNotice, _clock, authOptions);
+            _db.Context, new FakeJwtTokenService(_clock), _tokens, _privacyNotice, _clock,
+            new FakeCurrentUser(), authOptions);
 
         return new RefreshSessionCommandHandler(
             _db.Context, _tokens, sessionIssuer, _clock,
@@ -151,6 +153,74 @@ public sealed class RefreshSessionCommandHandlerTests : IDisposable
         var exception = await act.Should().ThrowAsync<ForbiddenException>();
         exception.Which.Code.Should().Be(ErrorCodes.AccountInactive);
         exception.Which.StatusCode.Should().Be(403);
+    }
+
+    [Fact]
+    public async Task Hai_request_cung_xoay_mot_token_cung_luc_thi_ben_thua_bi_coi_la_dung_lai()
+    {
+        var user = _db.AddUser("a@fpt.edu.vn");
+        var rawToken = AddUsableToken(user.Id);
+
+        // Request A đã đọc token (lúc đó còn dùng được) và giữ bản đó trong change tracker...
+        var staleCopy = await _db.Context.RefreshTokens.SingleAsync(t => t.TokenHash == _tokens.HashToken(rawToken));
+
+        // ...thì request B xoay vòng xong cùng token đó và phát cho mình một token mới.
+        int winnerTokenId;
+        await using (var requestB = _db.CreateSecondContext())
+        {
+            var winnerToken = new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = _tokens.HashToken("token-cua-ben-thang"),
+                CreatedAt = _clock.UtcNow,
+                ExpiresAt = _clock.UtcNow.AddDays(7),
+            };
+            requestB.RefreshTokens.Add(winnerToken);
+            await requestB.SaveChangesAsync();
+
+            var token = await requestB.RefreshTokens.SingleAsync(t => t.Id == staleCopy.Id);
+            token.Revoke(_clock.UtcNow);
+            token.ReplacedByTokenId = winnerToken.Id;
+            await requestB.SaveChangesAsync();
+            winnerTokenId = winnerToken.Id;
+        }
+
+        // Request A đi tiếp với bản cũ: nó vẫn thấy token chưa xoay vòng.
+        staleCopy.IsRotated.Should().BeFalse("điều kiện của race: A không thấy thay đổi của B");
+
+        var act = () => CreateHandler().Handle(new RefreshSessionCommand(rawToken), default);
+
+        (await act.Should().ThrowAsync<UnauthenticatedException>())
+            .Which.Code.Should().Be(ErrorCodes.RefreshTokenReused);
+
+        var tokens = await _db.Context.RefreshTokens.AsNoTracking().ToListAsync();
+        tokens.Should().HaveCount(2, "token mới của A phải bị rollback, không được lưu");
+        tokens.Should().OnlyContain(t => t.IsRevoked, "cả token của bên thắng cũng bị thu hồi — thu hồi CẢ CHUỖI");
+        tokens.Single(t => t.Id == winnerTokenId).IsRevoked.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Refresh_khong_tinh_la_dang_nhap_nen_khong_go_khoa_tam_cua_duong_mat_khau()
+    {
+        // Kẻ dò mật khẩu vừa làm tài khoản bị khoá tạm, trong khi trình duyệt của chủ tài khoản
+        // vẫn refresh nền. Lần refresh đó KHÔNG được gỡ khoá — nếu gỡ, kẻ dò thử tiếp được ngay.
+        var user = _db.AddUser("a@fpt.edu.vn");
+        var lastLoginAt = _clock.UtcNow.AddHours(-2);
+        user.LastLoginAt = lastLoginAt;
+        user.FailedLoginCount = 3;
+        user.LockoutEndAt = _clock.UtcNow.AddMinutes(10);
+        await _db.Context.SaveChangesAsync();
+
+        var rawToken = AddUsableToken(user.Id);
+
+        await CreateHandler().Handle(new RefreshSessionCommand(rawToken), default);
+
+        var stored = await _db.Context.Users.AsNoTracking().SingleAsync(u => u.Id == user.Id);
+        stored.LockoutEndAt.Should().Be(user.LockoutEndAt);
+        stored.FailedLoginCount.Should().Be(3);
+        stored.LastLoginAt.Should().Be(lastLoginAt, "lastLoginAt là lần ĐĂNG NHẬP, không phải lần refresh");
+
+        _db.Context.AuditLogs.Should().NotContain(a => a.Action == AuditActions.Login);
     }
 
     public void Dispose() => _db.Dispose();

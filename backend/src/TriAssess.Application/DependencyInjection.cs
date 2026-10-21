@@ -47,6 +47,9 @@ public static class DependencyInjection
         // Dùng chung bởi ba command đăng nhập — không phải interface vì chỉ có một
         // implementation và không cần fake trong test (CLAUDE.md §2.4).
         services.AddScoped<SessionIssuer>();
+        services.AddScoped<AccountGate>();
+        services.AddScoped<Users.Common.UserDetailReader>();
+        services.AddScoped<PrivacyNotice.Common.PrivacyNoticeVersionReader>();
 
         return services;
     }

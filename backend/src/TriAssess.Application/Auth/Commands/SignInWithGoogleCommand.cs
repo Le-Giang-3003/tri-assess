@@ -129,6 +129,16 @@ public sealed class SignInWithGoogleCommandHandler(
             throw AuthErrors.AccountNotProvisioned(identity.Email);
         }
 
+        // Email khớp nhưng tài khoản đã gắn với MỘT `sub` KHÁC: đây đúng là trường hợp email được
+        // cấp lại cho người khác. Trả tài khoản cũ cho họ là để người mới thừa hưởng tài khoản cũ —
+        // thứ FR-AUTH-01 cấm. Coi như email này chưa được cấp quyền cho danh tính Google này.
+        if (user.IsGoogleLinked)
+        {
+            throw AuthErrors.AccountNotProvisioned(
+                identity.Email,
+                internalReason: $"EmailLinkedToDifferentGoogleSubject; UserId={user.Id}");
+        }
+
         EnsureActive(user);
 
         var isFirstSignIn = user.LinkGoogleSubject(identity.Subject);

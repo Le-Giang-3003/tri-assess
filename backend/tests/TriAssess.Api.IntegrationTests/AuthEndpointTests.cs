@@ -473,7 +473,7 @@ public sealed class AuthEndpointTests(ApiTestFixture fixture)
     private sealed record UserSummary(int Id, string Email, string FullName, bool IsFirstSignIn);
 
     private sealed record PrivacyNoticeState(
-        string CurrentVersion, string? AcknowledgedVersion, bool AcknowledgementRequired);
+        int CurrentVersion, int? AcknowledgedVersion, bool AcknowledgementRequired);
 
     private sealed record MessageResponseBody(string Message);
 }

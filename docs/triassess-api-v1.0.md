@@ -4,13 +4,13 @@
 | --- | --- |
 | Mã đề tài | FA26SE121 |
 | Tài liệu | API Document |
-| Phiên bản | 1.1 · 2026-10-19 |
+| Phiên bản | 1.4 · 2026-10-21 |
 | API version | `v1` |
-| Nguồn yêu cầu | `triassess-srs-v1.0.md` (98 function) · NFR v2.2 · Business Rules v2.2 · Database Design v3.7 |
+| Nguồn yêu cầu | `triassess-srs-v1.0.md` **bản 1.2** (98 function) · NFR v2.2 · Business Rules v2.2 · Database Design **v3.8** (`triassess-database-design-v3.8.md`) |
 | Stack | .NET 8 / ASP.NET Core · EF Core 8 · SQL Server · SignalR |
 | Mức chi tiết | **AUTH — module đang hiện thực: đầy đủ input và output.** Mỗi endpoint có bảng request (field · kiểu · bắt buộc · ràng buộc), bảng response (field · kiểu · nullable · ý nghĩa), ví dụ JSON, danh sách mã lỗi, và TypeScript interface ở §3.12<br>**11 module còn lại: mức signature** — method, path, phân quyền, FR nguồn, ràng buộc riêng |
 
-> **Vì sao chỉ AUTH được viết đầy đủ.** AUTH là module đang code. Mười một module còn lại còn vướng **12 việc chưa chốt với GVHD** (SRS §5.3), nên viết schema đầy đủ bây giờ là viết thứ sẽ phải sửa. Mức signature vẫn đủ để frontend dựng routing và sitemap. Mỗi module sẽ được chi tiết hoá **ngay trước khi vào hiện thực**.
+> **Vì sao chỉ AUTH được viết đầy đủ.** AUTH là module đang code. Mười một module còn lại còn vướng **các việc chưa chốt với GVHD** (SRS §5.3.1–5.3.2), nên viết schema đầy đủ bây giờ là viết thứ sẽ phải sửa. Mức signature vẫn đủ để frontend dựng routing và sitemap. Mỗi module sẽ được chi tiết hoá **ngay trước khi vào hiện thực**.
 
 > **Quy ước đọc.** `{...}` trong path là tham số. Mọi thời gian là **UTC**, ISO 8601 có hậu tố `Z`. Mọi `id` là **số nguyên dương**.
 
@@ -127,7 +127,7 @@ Ví dụ lỗi validate:
 | 403 | `PRIVACY_NOTICE_REQUIRED` | Chưa xác nhận phiên bản thông báo xử lý dữ liệu hiện hành (`BR-38`) |
 | 403 | `ACCOUNT_INACTIVE` | Tài khoản `IsActive = 0` (`BR-20`) |
 | 404 | `NOT_FOUND` | Tài nguyên không tồn tại **hoặc** người gọi không được phép biết nó tồn tại |
-| 409 | `CONFLICT` | `If-Match` / `rowVersion` lệch |
+| 409 | `CONFLICT` | `If-Match` / `rowVersion` lệch, hoặc hai request cùng ghi một bản ghi tại một thời điểm — tải lại rồi thử lại |
 | 409 | `STATE_CONFLICT` | Trạng thái hiện tại không cho phép thao tác; `detail` nêu trạng thái |
 | 413 | `PAYLOAD_TOO_LARGE` | File > 50 MB (`NFR-07`) |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Loại file không cho phép, hoặc **chữ ký file** không khớp phần mở rộng |
@@ -199,7 +199,10 @@ Request
    │
    ├─► [1] Access token hợp lệ?             ─ không ─►  401 UNAUTHENTICATED / TOKEN_EXPIRED
    │
-   ├─► [2] Đã xác nhận privacy notice?      ─ không ─►  403 PRIVACY_NOTICE_REQUIRED
+   ├─► [2a] Tài khoản còn hoạt động?        ─ không ─►  403 ACCOUNT_INACTIVE
+   │       (kiểm ở MỖI request, không chờ access token hết hạn; miễn trừ: /auth/logout)
+   │
+   ├─► [2b] Đã xác nhận privacy notice?     ─ không ─►  403 PRIVACY_NOTICE_REQUIRED
    │       (miễn trừ: /auth/* và /privacy-notice/*)
    │
    ├─► [3] Đủ account role?                 ─ không ─►  403 FORBIDDEN_ROLE
@@ -332,9 +335,11 @@ Ba object dưới đây xuất hiện trong nhiều response. Mô tả một l�
 
 | Field | Kiểu | Nullable | Ý nghĩa |
 | --- | --- | --- | --- |
-| `currentVersion` | `string` | — | Phiên bản thông báo hiện hành, ví dụ `"1.2"` |
-| `acknowledgedVersion` | `string` | ✔ | Phiên bản người gọi đã xác nhận; `null` nếu chưa bao giờ |
-| `acknowledgementRequired` | `bool` | — | `true` khi `acknowledgedVersion != currentVersion`. **`true` thì frontend phải đưa người dùng tới màn chặn `SCR-02`** — mọi endpoint khác sẽ trả `403 PRIVACY_NOTICE_REQUIRED` (`BR-38`) |
+| `currentVersion` | `int` | — | Phiên bản thông báo **hiện hành**, ví dụ `2`. Số nguyên tăng dần do server cấp |
+| `acknowledgedVersion` | `int` | ✔ | Phiên bản **gần nhất** người gọi đã xác nhận; `null` nếu chưa bao giờ. Có thể **lớn hơn** `currentVersion` nếu người gọi đã xác nhận trước phiên bản chờ |
+| `acknowledgementRequired` | `bool` | — | `true` khi người gọi **chưa xác nhận đúng phiên bản `currentVersion`** (không suy từ `acknowledgedVersion`, vì người gọi có thể đã xác nhận trước phiên bản chờ). **`true` thì frontend phải đưa người dùng tới màn chặn `SCR-02`** — mọi endpoint khác sẽ trả `403 PRIVACY_NOTICE_REQUIRED` (`BR-38`) |
+| `researchConsent` | `bool` | — | **`[SRS 1.1]`** Đồng ý cho dữ liệu dùng trong nghiên cứu, theo bản xác nhận **gần nhất**; `false` nếu chưa xác nhận bao giờ. **Không** ảnh hưởng màn chặn. Frontend dùng để điền sẵn ô chọn ở `SCR-02` và `SCR-04` (`FR-USR-05`) |
+| `upcoming` | `object` | ✔ | **`[SRS 1.2]`** Phiên bản **chờ hiệu lực**: `{ version: int, effectiveAt: datetime, acknowledged: bool }`; `null` nếu không có. `acknowledged = false` thì frontend **nhắc** (không chặn) và dẫn tới `SCR-02` để xác nhận trước giờ `effectiveAt`; nội dung đọc ở `GET /privacy-notice/current` |
 
 ---
 
@@ -421,9 +426,11 @@ GET /api/v1/auth/google/start?redirectUri=https%3A%2F%2Fapp.triassess.local%2Fau
     "isFirstSignIn": true
   },
   "privacyNotice": {
-    "currentVersion": "1.2",
+    "currentVersion": 2,
     "acknowledgedVersion": null,
-    "acknowledgementRequired": true
+    "acknowledgementRequired": true,
+    "researchConsent": false,
+    "upcoming": null
   }
 }
 ```
@@ -446,9 +453,11 @@ Ví dụ một giảng viên kiêm Program Manager, đã xác nhận notice:
     "isFirstSignIn": false
   },
   "privacyNotice": {
-    "currentVersion": "1.2",
-    "acknowledgedVersion": "1.2",
-    "acknowledgementRequired": false
+    "currentVersion": 2,
+    "acknowledgedVersion": 2,
+    "acknowledgementRequired": false,
+    "researchConsent": true,
+    "upcoming": null
   }
 }
 ```
@@ -459,8 +468,8 @@ Ví dụ một giảng viên kiêm Program Manager, đã xác nhận notice:
 | --- | --- | --- | --- |
 | 400 | `VALIDATION_FAILED` | Thiếu field | Hiện lỗi chung, cho bấm đăng nhập lại |
 | 400 | `INVALID_STATE` | `state` không tồn tại, đã dùng, hoặc đã quá 10 phút | Quay về `SCR-01`, bắt đầu lại từ `/auth/google/start` |
-| 400 | `GOOGLE_EXCHANGE_FAILED` | Google từ chối `code`, hoặc `id_token` không xác thực được | Như trên |
-| 403 | `ACCOUNT_NOT_PROVISIONED` | Email xác thực thành công nhưng **không có trong hệ thống** → *"Tài khoản chưa được cấp quyền"* (`BR-20`) | Hiện đúng thông điệp này kèm hướng dẫn liên hệ Program Manager |
+| 400 | `GOOGLE_EXCHANGE_FAILED` | Google từ chối `code`, `id_token` không xác thực được, hoặc Google báo email **chưa được xác minh** (`email_verified = false`) | Như trên |
+| 403 | `ACCOUNT_NOT_PROVISIONED` | Email xác thực thành công nhưng **không có trong hệ thống** → *"Tài khoản chưa được cấp quyền"* (`BR-20`). Cũng trả mã này khi email khớp một tài khoản **đã gắn với `GoogleSubjectId` khác** — email đã bị cấp lại cho người khác, người mới không được thừa hưởng tài khoản cũ. Và khi cấu hình `Google:AllowedHostedDomain` có giá trị mà tài khoản Google **không thuộc tên miền đó** (claim `hd`) | Hiện đúng thông điệp này kèm hướng dẫn liên hệ Program Manager |
 | 403 | `ACCOUNT_INACTIVE` | Tài khoản tồn tại nhưng `IsActive = 0` (`BR-20`) | Hiện *"Tài khoản đã bị vô hiệu hoá"* |
 
 **`ACCOUNT_NOT_PROVISIONED` được phép nói thẳng.** Google đã xác thực người này nên họ biết rõ email của chính mình — nói "chưa được cấp quyền" không rò rỉ gì. Điều này **khác** đường mật khẩu ở §3.5, nơi thông báo phải mơ hồ.
@@ -534,7 +543,7 @@ Hình dạng **giống** §3.3. Đăng nhập thành công **đặt lại `Faile
 | 400 | `VALIDATION_FAILED` | | `email` sai định dạng, `password` rỗng | `errors` |
 | 401 | `INVALID_CREDENTIALS` | *"Email hoặc mật khẩu không đúng"* | Email không tồn tại · tài khoản chưa đặt mật khẩu · mật khẩu sai · tài khoản `IsActive = 0` | — |
 | 423 | `ACCOUNT_LOCKED` | *"Tài khoản tạm thời bị khoá"* | Đã sai 5 lần | `lockoutEndAt` |
-| 429 | `RATE_LIMITED` | | Quá nhiều lần thử từ cùng IP | header `Retry-After` |
+| 429 | `RATE_LIMITED` | | Vượt **30 lần / phút / IP** (`Auth:LoginRequestsPerMinutePerIp`) | header `Retry-After` |
 
 **Một mã lỗi duy nhất cho bốn nguyên nhân khác nhau là có chủ ý.** `FR-AUTH-04` yêu cầu *"thông báo lỗi không tiết lộ email có tồn tại hay không"*. Đây là khác biệt duy nhất so với đường Google, và frontend **không được** tự diễn giải thêm.
 
@@ -560,6 +569,8 @@ Response của `423` có thêm field:
 | `lockoutEndAt` | `datetime` | Thời điểm hết khoá. Frontend đếm ngược và vô hiệu hoá nút đăng nhập tới mốc này |
 
 **Chống dò mật khẩu** (`NFR-06`): `Users.FailedLoginCount` tăng mỗi lần sai; đạt **5** thì đặt `LockoutEndAt = now + 15 phút` và trả `423`. Thời gian xử lý được giữ **gần như bằng nhau** cho mọi nhánh lỗi: khi email không tồn tại, vẫn chạy một phép verify hash giả để không rò rỉ qua độ trễ.
+
+**Đếm đúng cả khi gửi song song.** `FailedLoginCount` và `LockoutEndAt` là **concurrency token**: hai lần sai đồng thời không ghi đè mất nhau — bên thua đọc lại rồi đếm tiếp. Nếu không, kẻ dò chỉ cần gửi song song là bộ đếm không bao giờ tới 5. Hết số lần thử lại vẫn trả `401 INVALID_CREDENTIALS`, **không** trả `409`: email không tồn tại không bao giờ xung đột, nên `409` sẽ lộ email có thật. Đăng nhập đúng mà xung đột với một lần sai song song thì **đăng nhập thắng**.
 
 ---
 
@@ -599,6 +610,7 @@ Không có body.
 | 400 | `VALIDATION_FAILED` | `newPassword` không đạt chính sách, hoặc trùng `currentPassword` | `errors.newPassword` |
 | 400 | `CURRENT_PASSWORD_REQUIRED` | Tài khoản đã có mật khẩu nhưng không gửi `currentPassword` | — |
 | 401 | `UNAUTHENTICATED` / `TOKEN_EXPIRED` | Chưa đăng nhập | — |
+| 403 | `ACCOUNT_INACTIVE` | Tài khoản bị vô hiệu hoá sau khi phát access token | — |
 | 401 | `INVALID_CREDENTIALS` | `currentPassword` sai | — |
 
 Thông điệp validate đầy đủ mà frontend sẽ nhận:
@@ -646,14 +658,16 @@ Yêu cầu link đặt lại mật khẩu.
 
 **`202` được trả luôn luôn**, bất kể email có tồn tại, có mật khẩu, hay có đang hoạt động — cùng lý do chống dò email như §3.5. Frontend hiển thị đúng `message` này, **không** phân biệt trường hợp.
 
-Email chỉ **thực sự được gửi** khi tài khoản tồn tại, đang hoạt động, và **đã có mật khẩu** (`FR-AUTH-05`). `PasswordResetTokens` lưu **SHA-256** của token, `ExpiresAt = now + 30 phút`, dùng **một lần**.
+Email chỉ **thực sự được gửi** khi tài khoản tồn tại, đang hoạt động, **đã có mật khẩu** (`FR-AUTH-05`), và chưa vượt **5 lần / giờ / email**. `PasswordResetTokens` lưu **SHA-256** của token, `ExpiresAt = now + 30 phút`, dùng **một lần**.
+
+**Hạn mức theo email không sinh `429`** — vượt thì im lặng không gửi, vẫn trả `202`. Bộ đếm theo email chỉ tồn tại cho tài khoản có thật, nên `429` theo email sẽ cho biết email đó tồn tại.
 
 #### Lỗi
 
 | HTTP | `code` | Khi nào | Field phụ |
 | --- | --- | --- | --- |
 | 400 | `VALIDATION_FAILED` | `email` sai định dạng | `errors.email` |
-| 429 | `RATE_LIMITED` | Vượt **5 lần / giờ / email** hoặc **20 lần / giờ / IP** | header `Retry-After` |
+| 429 | `RATE_LIMITED` | Vượt **20 lần / giờ / IP** (`Auth:PasswordResetRequestsPerHourPerIp`) — áp như nhau cho mọi email nên không rò rỉ gì | header `Retry-After` |
 
 ---
 
@@ -718,7 +732,7 @@ Body:
 
 #### Response `204 No Content`
 
-Không có body. **Idempotent** — luôn thành công, kể cả khi token đã bị thu hồi trước đó.
+Không có body. **Idempotent** — luôn thành công, kể cả khi token đã bị thu hồi trước đó, và kể cả khi tài khoản vừa bị vô hiệu hoá (endpoint duy nhất được miễn kiểm `ACCOUNT_INACTIVE`).
 
 #### Lỗi
 
@@ -856,9 +870,11 @@ Ví dụ một sinh viên là leader:
     "councilMemberships": []
   },
   "privacyNotice": {
-    "currentVersion": "1.2",
-    "acknowledgedVersion": "1.2",
-    "acknowledgementRequired": false
+    "currentVersion": 2,
+    "acknowledgedVersion": 2,
+    "acknowledgementRequired": false,
+    "researchConsent": true,
+    "upcoming": null
   }
 }
 ```
@@ -905,9 +921,11 @@ Ví dụ một giảng viên **vừa là GVHD nhóm này, vừa là phản biệ
     ]
   },
   "privacyNotice": {
-    "currentVersion": "1.2",
-    "acknowledgedVersion": "1.1",
-    "acknowledgementRequired": true
+    "currentVersion": 2,
+    "acknowledgedVersion": 1,
+    "acknowledgementRequired": true,
+    "researchConsent": false,
+    "upcoming": null
   }
 }
 ```
@@ -917,6 +935,7 @@ Ví dụ một giảng viên **vừa là GVHD nhóm này, vừa là phản biệ
 | HTTP | `code` | Khi nào |
 | --- | --- | --- |
 | 401 | `UNAUTHENTICATED` / `TOKEN_EXPIRED` | Access token không hợp lệ |
+| 403 | `ACCOUNT_INACTIVE` | Tài khoản bị vô hiệu hoá sau khi phát access token |
 
 **`403 PRIVACY_NOTICE_REQUIRED` không áp cho endpoint này** — nếu áp thì người dùng không bao giờ biết mình cần xác nhận gì.
 
@@ -966,9 +985,12 @@ export type OutcomeMode = 'None' | 'ClaimCeiling' | 'ScoreMatrix';
 export type SessionStatus = 'Scheduled' | 'InProgress' | 'Completed' | 'Cancelled';
 
 export interface PrivacyNoticeState {
-  currentVersion: string;
-  acknowledgedVersion: string | null;
+  currentVersion: number;
+  acknowledgedVersion: number | null;
   acknowledgementRequired: boolean;
+  researchConsent: boolean;       // FR-USR-05 [v1.1], không ảnh hưởng màn chặn
+  /** Phiên bản chờ hiệu lực — nhắc, không chặn (SRS 1.2). */
+  upcoming: { version: number; effectiveAt: string; acknowledged: boolean } | null;
 }
 
 export interface UserSummary {
@@ -1101,44 +1123,488 @@ Mỗi dòng ghi **method, path, phân quyền ba lớp, FR nguồn, độ ưu ti
 
 **Dấu ⚠** = endpoint còn phụ thuộc một việc chưa chốt với GVHD (SRS §5.3); hình dạng có thể đổi.
 
-### 4.1 USR — Người dùng và hệ thống (6 function)
+### 4.1 USR — Người dùng và hệ thống *(đầy đủ input và output)*
 
-**Không có endpoint tạo người dùng** — tài khoản chỉ sinh ra từ import (`BR-06`, `BR-20`).
+Theo SRS 1.2 §3.2.2. **17 endpoint — ✅ đã hiện thực** (2026-10-21, `UsersController`, `AuditLogsController`, `MeController`, `PrivacyNoticeController`, `PrivacyNoticeAdminController`) + 6 endpoint của hai function lùi lại (§4.1.11). Ký hiệu, kiểu dữ liệu, envelope lỗi và phân trang theo §1.
 
-| Method | Path | Auth | FR | Pri | Ghi chú |
-| --- | --- | --- | --- | --- | --- |
-| `GET` | `/users` | `Admin` | `FR-USR-01` | Must | Lọc `q`, `role`, `isActive`, `termId` |
-| `GET` | `/users/{id}` | `Admin` | `FR-USR-01` | Must | Kèm `assignments` và `rowVersion` |
-| `PATCH` | `/users/{id}` | `Admin` | `FR-USR-01` | Must | `If-Match`. **Không sửa được email** — email là khoá nghiệp vụ của import |
-| `POST` | `/users/{id}/deactivate` | `Admin` | `FR-USR-01` | Must | Đặt `IsActive = 0` + **thu hồi mọi refresh token**; chặn khi là Admin cuối cùng |
-| `POST` | `/users/{id}/activate` | `Admin` | `FR-USR-01` | Must | |
-| `PUT` | `/users/{id}/roles` | `Admin` | `FR-USR-01` | Must | **Thay thế** cả tập role; `Lecturer` và `Student` không cùng tồn tại trên một tài khoản |
-| `GET` | `/audit-logs` | `Admin` | `FR-USR-03` | Must | Lọc `userId`, `entityType`, `entityId`, `action`, `fromAt`, `toAt`. **Append-only** — không có POST/PATCH/DELETE |
-| `PUT` | `/me/github-username` | `Student +self` | `FR-USR-04` | Must | **Duy nhất toàn hệ thống** → `409 GITHUB_USERNAME_TAKEN`; `423 LOCKED` sau khi niêm phong |
-| `GET` | `/privacy-notice/current` | `any` | `FR-USR-05` | Must | **Miễn trừ** khỏi chặn `BR-38`. Trả `contentMarkdown` + `acknowledgementRequired` |
-| `POST` | `/privacy-notice/acknowledge` | `any +self` | `FR-USR-05` | Must | **Miễn trừ** khỏi chặn `BR-38`. `400 NOTICE_VERSION_MISMATCH` khi xác nhận phiên bản cũ |
-| `PUT` | `/privacy-notice` | `Admin` | `FR-USR-05` | Must | Tăng phiên bản → **mọi người dùng phải xác nhận lại**; response kèm `affectedUserCount` |
-| `GET` | `/privacy-notice/acknowledgements` | `Admin` | `FR-USR-05` | Must | `acknowledged=false` trả về **những người đang bị chặn** |
-| `POST` | `/reports/permission` | `Admin` | **`FR-USR-06`** | Must | **Bất đồng bộ** `202`; `Idempotency-Key`. Kèm **4 loại kiểm tra xung đột** |
-| `GET` | `/reports/permission/{id}` | `Admin` | **`FR-USR-06`** | Must | Trạng thái + `summary` + danh sách `conflicts` |
-| `GET` | `/reports/permission/{id}/file` | `Admin` | **`FR-USR-06`** | Must | Xlsx 2 sheet (Assignments, Conflicts) hoặc Csv. Ghi `AuditLogs` `Action = Export` |
-| `GET` | `/settings` | `Admin` | `FR-USR-02` | Should | |
-| `GET` | `/settings/{key}` | `Admin` | `FR-USR-02` | Should | |
-| `PUT` | `/settings/{key}` | `Admin` | `FR-USR-02`, `FR-AI-05` | Should | `400 SECRET_NOT_ALLOWED` khi key hoặc value trông như secret (`NFR-08`) |
+**Không có endpoint tạo, sửa hồ sơ hay xoá người dùng.** Tài khoản và hồ sơ (họ tên, ngành, khoá, bộ môn) chỉ đến từ import (`FR-ACD-02`, `06`) và chỉ đổi khi import lại (`BR-06`, `BR-20`). Email, mã sinh viên, mã giảng viên không bao giờ đổi.
 
-**Bốn loại xung đột mà `FR-USR-06` phát hiện**: `SupervisorOnOwnCouncil` (`BR-02`, blocking) · `CouncilRoleCountMismatch` (blocking) · `TeamLeaderCardinality` (`BR-05`, blocking) · `InactiveUserWithActiveAssignment` (`BR-20`, warning).
+| Nhóm | Endpoint | Ai gọi | Function |
+| --- | --- | --- | --- |
+| Quản trị người dùng | §4.1.2–4.1.6 | `Admin` | `FR-USR-01`, `FR-USR-04` (gỡ username) |
+| Audit log | §4.1.7 | `Admin` | `FR-USR-03` |
+| Tài khoản của tôi | §4.1.8 | `Student +self` · `any +self` | `FR-USR-04`, `FR-USR-05` |
+| Thông báo xử lý dữ liệu | §4.1.9–4.1.10 | `any` · `Admin` | `FR-USR-05` |
 
-**Endpoint sẽ không bao giờ tồn tại**: `POST /users` (chỉ import) · `DELETE /users/{id}` (không xoá cứng) · `PUT /users/{id}/email` (khoá nghiệp vụ) · ghi vào `/audit-logs` (append-only) · bất kỳ endpoint cho `RefreshTokens` và `PasswordResetTokens` (bảng nội bộ).
+Mọi endpoint ở đây **đi qua màn chặn** `PRIVACY_NOTICE_REQUIRED` (§2.1), trừ hai endpoint `/privacy-notice/current` và `/privacy-notice/acknowledge`. Endpoint `Admin` gọi bởi người không có role `Admin` → `403 FORBIDDEN_ROLE`; vì role được kiểm **trước** khi tra dữ liệu, mã này không tiết lộ tài nguyên có tồn tại hay không.
+
+#### 4.1.1 Object dùng chung
+
+**`UserListItem`**
+
+| Field | Kiểu | Nullable | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `int` | — | |
+| `email` | `string` | — | |
+| `fullName` | `string` | — | |
+| `roles` | `string[]` | — | Tập con của `Admin`, `ProgramManager`, `Lecturer`, `Student`, sắp theo tên |
+| `isActive` | `bool` | — | |
+| `lastLoginAt` | `datetime` | ✔ | `null` = chưa đăng nhập lần nào |
+| `studentCode` | `string` | ✔ | `null` nếu không phải sinh viên |
+| `lecturerCode` | `string` | ✔ | `null` nếu không phải giảng viên |
+| `gitHubUsername` | `string` | ✔ | Chữ thường. `null` nếu không phải sinh viên hoặc chưa khai |
+
+**`UserRole`**
+
+| Field | Kiểu | Nullable | Ý nghĩa |
+| --- | --- | --- | --- |
+| `name` | `enum` | — | `Admin` · `ProgramManager` · `Lecturer` · `Student` |
+| `assignedAt` | `datetime` | — | |
+| `managedBy` | `enum` | — | `Import` — `Lecturer`, `Student`: chỉ import gán, **frontend khoá nút** · `Admin` — `Admin`, `ProgramManager`: ADM cấp và thu hồi được |
+
+**`Assignments`** — **cùng hình dạng** với `assignments` của `/auth/me` (§3.10): `{ teams[], supervisedTeams[], councilMemberships[] }`. **Hiện luôn là ba mảng rỗng** cho tới khi module ACD và SCH có dữ liệu — frontend dựng giao diện ngay, không phải sửa sau.
+
+**`UserDetail`**
+
+| Field | Kiểu | Nullable | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id`, `email`, `fullName`, `isActive`, `lastLoginAt` | | | Như `UserListItem` |
+| `roles` | `UserRole[]` | — | Sắp theo tên |
+| `student` | `object` | ✔ | `{ studentCode, major, cohort, gitHubUsername }` — `major`, `cohort`, `gitHubUsername` nullable |
+| `lecturer` | `object` | ✔ | `{ lecturerCode, department }` — `department` nullable |
+| `hasPassword` | `bool` | — | Có mật khẩu dự phòng |
+| `googleLinked` | `bool` | — | Đã đăng nhập Google ít nhất một lần |
+| `lockoutEndAt` | `datetime` | ✔ | Khác `null` và ở tương lai = đang bị khoá tạm (`NFR-06`) |
+| `privacyNotice` | `object` | — | `{ acknowledgedVersion: int \| null, acknowledgedAt: datetime \| null }` — bản xác nhận **gần nhất**. Không có lựa chọn nghiên cứu: đó là việc riêng của người dùng |
+| `assignments` | `Assignments` | — | Phân công còn hiệu lực |
+| `createdAt` | `datetime` | — | Lúc import tạo tài khoản |
+
+**`PagedResult<T>`** — envelope của §1.6: `{ items: T[], page, pageSize, totalItems, totalPages }`.
+
+#### 4.1.2 `GET /users`
+
+Tra cứu người dùng. **`Auth: Admin`** · FR: `FR-USR-01`, `FR-USR-04` · Pri: **Must** · `SCR-10`
+
+**Request — query**
+
+| Tham số | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `q` | `string` | — | ≤ 100 ký tự. Tìm **chứa** trong email, họ tên, mã sinh viên, mã giảng viên; không phân biệt hoa thường |
+| `role` | `enum` | — | `Admin` · `ProgramManager` · `Lecturer` · `Student` |
+| `isActive` | `bool` | — | Bỏ trống = cả hai |
+| `gitHubUsername` | `string` | — | **Khớp chính xác**, không phân biệt hoa thường — dùng khi xử lý username bị chiếm (§4.1.6) |
+| `page`, `pageSize` | `int` | — | Theo §1.6 |
+| `sort` | `string` | — | `email` *(mặc định)* · `fullName` · `lastLoginAt` · `createdAt`; thêm `-` phía trước để giảm dần |
+
+**Response `200 OK`** — `PagedResult<UserListItem>`
+
+```json
+{
+  "items": [
+    {
+      "id": 17,
+      "email": "gianglse184279@fpt.edu.vn",
+      "fullName": "Lê Giang",
+      "roles": ["Student"],
+      "isActive": true,
+      "lastLoginAt": "2026-10-19T02:58:11Z",
+      "studentCode": "SE184279",
+      "lecturerCode": null,
+      "gitHubUsername": "legiang-se184279"
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalItems": 1,
+  "totalPages": 1
+}
+```
+
+**Lỗi:** `400 VALIDATION_FAILED` (tham số sai, `sort` không thuộc danh sách) · `403 FORBIDDEN_ROLE`.
+
+#### 4.1.3 `GET /users/{id}`
+
+**`Auth: Admin`** · FR: `FR-USR-01` · Pri: **Must** · `SCR-11`
+
+**Response `200 OK`** — `UserDetail`
+
+```json
+{
+  "id": 3,
+  "email": "phuonglhk@fpt.edu.vn",
+  "fullName": "Lâm Hữu Khánh Phương",
+  "isActive": true,
+  "lastLoginAt": "2026-10-18T23:40:02Z",
+  "roles": [
+    { "name": "Lecturer", "assignedAt": "2026-09-01T02:00:00Z", "managedBy": "Import" },
+    { "name": "ProgramManager", "assignedAt": "2026-09-02T03:15:00Z", "managedBy": "Admin" }
+  ],
+  "student": null,
+  "lecturer": { "lecturerCode": "LEC0042", "department": "SE" },
+  "hasPassword": true,
+  "googleLinked": true,
+  "lockoutEndAt": null,
+  "privacyNotice": { "acknowledgedVersion": 2, "acknowledgedAt": "2026-10-01T01:00:00Z" },
+  "assignments": { "teams": [], "supervisedTeams": [], "councilMemberships": [] },
+  "createdAt": "2026-09-01T02:00:00Z"
+}
+```
+
+**Lỗi:** `403 FORBIDDEN_ROLE` · `404 NOT_FOUND`.
+
+#### 4.1.4 `PUT /users/{id}/roles/{role}` · `DELETE /users/{id}/roles/{role}`
+
+Cấp (`PUT`) hoặc thu hồi (`DELETE`) **một** role. **`Auth: Admin`** · FR: `FR-USR-01` · Pri: **Must** · `SCR-11`
+
+**Idempotent**: cấp role đã có, hoặc thu hồi role không có, vẫn `200` và không ghi gì. Không có body.
+
+| Tham số path | Ràng buộc |
+| --- | --- |
+| `role` | `Admin` · `ProgramManager`. `Lecturer`, `Student` → `400 ROLE_NOT_GRANTABLE` |
+
+**Response `200 OK`**
+
+| Field | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `userId` | `int` | |
+| `roles` | `UserRole[]` | Tập role **sau** thao tác |
+
+**Lỗi**
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | `role` không phải tên role |
+| 400 | `ROLE_NOT_GRANTABLE` | `role` là `Lecturer` hoặc `Student` — chỉ import gán |
+| 400 | `PROGRAM_MANAGER_REQUIRES_LECTURER` | Cấp `ProgramManager` cho tài khoản **không có hồ sơ giảng viên** |
+| 400 | `ADMIN_NOT_ALLOWED_FOR_STUDENT` | Cấp `Admin` cho tài khoản có role `Student` |
+| 409 | `LAST_ACTIVE_ADMIN` | Thu hồi `Admin` của **Admin cuối cùng đang hoạt động** — kể cả tự thu hồi của mình |
+| 403 | `FORBIDDEN_ROLE` | |
+| 404 | `NOT_FOUND` | |
+
+Kiểm "còn Admin khác" và ghi chạy trong **một transaction** `Serializable`: hai Admin thu hồi role của nhau cùng lúc thì một bên nhận `409 LAST_ACTIVE_ADMIN` hoặc `409 CONFLICT`, không bao giờ cả hai cùng thành công (CLAUDE.md §2.5).
+
+#### 4.1.5 `POST /users/{id}/deactivate` · `POST /users/{id}/activate`
+
+**`Auth: Admin`** · FR: `FR-USR-01` · Pri: **Must** · `SCR-11` · Không có body. **Idempotent.**
+
+Vô hiệu hoá: đặt `isActive = false` và **thu hồi mọi refresh token** của người đó — request kế tiếp của họ nhận `403 ACCOUNT_INACTIVE`, phiên tối đa còn sống tới hết hạn access token (≤ 15 phút) nhưng mọi endpoint đều kiểm `isActive` ở mỗi request (§2.1), nên thực tế bị chặn ngay. Kích hoạt lại: chỉ đặt `isActive = true`; người dùng đăng nhập lại từ đầu.
+
+**Response `200 OK`**
+
+| Field | Kiểu | Nullable | Ý nghĩa |
+| --- | --- | --- | --- |
+| `userId` | `int` | — | |
+| `isActive` | `bool` | — | Trạng thái **sau** thao tác |
+| `revokedSessionCount` | `int` | — | Số phiên vừa bị thu hồi. Luôn `0` ở `activate` và khi gọi lại |
+| `activeAssignments` | `Assignments` | — | Phân công **còn hiệu lực** của người này. Khác rỗng thì frontend nhắc ADM báo PM thay người (`FR-SCH-13`). Ở `activate` luôn rỗng |
+
+**Lỗi:** `409 LAST_ACTIVE_ADMIN` (vô hiệu hoá Admin cuối cùng đang hoạt động — cùng transaction như §4.1.4) · `403 FORBIDDEN_ROLE` · `404 NOT_FOUND`.
+
+#### 4.1.6 `POST /users/{id}/github-username/release`
+
+Gỡ GitHub username của một sinh viên khi username đó **bị người khác chiếm** — người bị chiếm mới khai được. **`Auth: Admin`** · FR: `FR-USR-04` · Pri: **Must** · `SCR-11`
+
+Quy trình gợi ý cho frontend: sinh viên báo username của mình bị chiếm → ADM gọi `GET /users?gitHubUsername=...` để tìm người đang giữ → gỡ → sinh viên khai lại ở §4.1.8.
+
+**Request — body**
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `reason` | `string` | ✔ | 1–500 ký tự, không chỉ khoảng trắng |
+
+**Response `200 OK`**
+
+| Field | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `userId` | `int` | |
+| `releasedGitHubUsername` | `string` | Username vừa gỡ |
+
+Ghi `AuditLogs` **hai dòng**: dòng `Update` tự động của bảng `Students`, và dòng `Action = GitHubUsernameReleased` có `newValues = { "gitHubUsername": "...", "reason": "..." }` — audit log tự động không giữ được lý do.
+
+**Lỗi:** `400 VALIDATION_FAILED` · `409 GITHUB_USERNAME_NOT_SET` (sinh viên chưa khai) · `403 FORBIDDEN_ROLE` · `404 NOT_FOUND` (không có tài khoản, hoặc không phải sinh viên).
+
+#### 4.1.7 `GET /audit-logs`
+
+**`Auth: Admin`** · FR: `FR-USR-03` · Pri: **Must** · `SCR-13` · **Chỉ đọc** — không có endpoint ghi, sửa, xoá.
+
+**Request — query**
+
+| Tham số | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `fromAt` | `datetime` | ✔ | |
+| `toAt` | `datetime` | ✔ | `> fromAt`; `toAt − fromAt ≤ 31 ngày` |
+| `userId` | `int` | — | Người thực hiện |
+| `entityType` | `string` | — | Tên entity, ví dụ `User`, `Student`, `UserRole`, `PrivacyNoticeAcknowledgement` |
+| `entityId` | `string` | — | **Cần** `entityType`. Khoá kép nối bằng `\|`, ví dụ `17\|2` cho `UserRole` |
+| `action` | `enum` | — | `Create` · `Update` · `Delete` · `Login` · `Export` · `GitHubUsernameReleased` |
+| `page`, `pageSize` | `int` | — | Theo §1.6. Luôn sắp **mới nhất trước**, không có `sort` |
+
+**Response `200 OK`** — `PagedResult<AuditLogItem>`
+
+| Field | Kiểu | Nullable | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `int` | — | Số tăng dần, **64-bit** (`bigint`) — vẫn nằm trong khoảng số nguyên an toàn của JavaScript |
+| `createdAt` | `datetime` | — | |
+| `action` | `string` | — | Như bộ lọc `action` |
+| `entityType` | `string` | — | |
+| `entityId` | `string` | — | |
+| `user` | `object` | ✔ | `{ id, email, fullName }` của người thực hiện; `null` = hệ thống (job, seed) hoặc người chưa đăng nhập |
+| `ipAddress` | `string` | ✔ | |
+| `oldValues` | `object` | ✔ | **Object JSON** cột → giá trị cũ. Chỉ các cột đã đổi; `null` ở `Create` |
+| `newValues` | `object` | ✔ | Như trên, giá trị mới; `null` ở `Delete` |
+
+Hash mật khẩu và hash token **không bao giờ** có trong `oldValues`/`newValues` — bị loại từ lúc ghi.
+
+```json
+{
+  "items": [
+    {
+      "id": 1042,
+      "createdAt": "2026-10-21T03:12:45Z",
+      "action": "Update",
+      "entityType": "User",
+      "entityId": "17",
+      "user": { "id": 1, "email": "admin@fpt.edu.vn", "fullName": "Quản trị" },
+      "ipAddress": "10.0.0.5",
+      "oldValues": { "IsActive": true },
+      "newValues": { "IsActive": false }
+    }
+  ],
+  "page": 1, "pageSize": 20, "totalItems": 1, "totalPages": 1
+}
+```
+
+**Lỗi:** `400 VALIDATION_FAILED` (thiếu `fromAt`/`toAt`, khoảng > 31 ngày, `entityId` thiếu `entityType`) · `403 FORBIDDEN_ROLE`.
+
+#### 4.1.8 Tài khoản của tôi
+
+**`PUT /me/github-username`** — **`Auth: Student +self`** · FR: `FR-USR-04` · Pri: **Must** · `SCR-04`
+
+| Field (body) | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `gitHubUsername` | `string` | ✔ | Luật GitHub: 1–39 ký tự; chỉ chữ, số, gạch nối; không bắt đầu hay kết thúc bằng gạch nối; không có hai gạch nối liền nhau. Không phân biệt hoa thường — server **lưu chữ thường** |
+
+**Response `200 OK`:** `{ "gitHubUsername": "legiang-se184279" }` — giá trị **đã lưu** (chữ thường).
+
+Đổi được **bất cứ lúc nào**; không có thao tác xoá về trống. Gửi lại đúng username đang giữ → `200`, không ghi gì.
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Sai luật đặt tên; `errors.gitHubUsername` nêu luật bị vi phạm |
+| 409 | `GITHUB_USERNAME_TAKEN` | Một sinh viên **khác** đang giữ username này. Response **không** nói là ai. Frontend hướng dẫn: *"Nếu đây là tài khoản GitHub của bạn, hãy báo Admin"* |
+| 403 | `FORBIDDEN_ROLE` | Không có role `Student` |
+
+Hai sinh viên khai cùng username cùng lúc: unique index của database chặn người thứ hai → `409 GITHUB_USERNAME_TAKEN`.
+
+**`PUT /me/research-consent`** — ✅ đã hiện thực. **`Auth: any +self`** · FR: `FR-USR-05` · Pri: **Must** · `SCR-04`
+
+| Field (body) | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `researchConsent` | `bool` | ✔ | `true` đồng ý, `false` rút lại |
+
+**Response `200 OK`:** `{ "version": 2, "researchConsent": false }` — cập nhật bản xác nhận **gần nhất** của người gọi (có thể là bản xác nhận trước của phiên bản chờ). Ghi `AuditLogs`. **Lỗi:** `400 VALIDATION_FAILED` (thiếu field) · `403 PRIVACY_NOTICE_REQUIRED` (chưa xác nhận phiên bản hiện hành).
+
+#### 4.1.9 Thông báo xử lý dữ liệu — phía người dùng
+
+**`GET /privacy-notice/current`** — ✅ đã hiện thực. **`Auth: any`**, **miễn trừ** màn chặn · FR: `FR-USR-05` · `SCR-02`
+
+| Field | Kiểu | Nullable | Ý nghĩa |
+| --- | --- | --- | --- |
+| `version` | `int` | — | Phiên bản **hiện hành** |
+| `effectiveAt` | `datetime` | — | Lúc nó bắt đầu hiệu lực |
+| `contentMarkdown` | `string` | — | Nội dung. Frontend render, không thêm bớt |
+| `acknowledgedVersion` | `int` | ✔ | Như `PrivacyNoticeState` (§3.1) |
+| `acknowledgementRequired` | `bool` | — | Như §3.1 |
+| `researchConsent` | `bool` | — | Như §3.1 |
+| `upcoming` | `object` | ✔ | Phiên bản **chờ hiệu lực**: `{ version, effectiveAt, contentMarkdown, acknowledged }`. `null` nếu không có. `acknowledged = false` thì frontend **nhắc** người dùng xác nhận trước giờ `effectiveAt` — không chặn |
+
+**`POST /privacy-notice/acknowledge`** — ✅ đã hiện thực. **`Auth: any +self`**, **miễn trừ** màn chặn · FR: `FR-USR-05`
+
+| Field (body) | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `version` | `int` | ✔ | Phiên bản **hiện hành** hoặc phiên bản **chờ** |
+| `researchConsent` | `bool` | — | Mặc định `false`; không ảnh hưởng màn chặn |
+
+**Response `201 Created`:** `{ "version": 3, "acknowledgedAt": "...", "researchConsent": true }`. **Idempotent**: xác nhận lại cùng phiên bản trả bản ghi cũ, **không** đổi `researchConsent` đã lưu (đổi ý dùng `PUT /me/research-consent`). **Lỗi:** `400 VALIDATION_FAILED` · `400 NOTICE_VERSION_MISMATCH` (không phải phiên bản hiện hành hay phiên bản chờ; response có `currentVersion`).
+
+#### 4.1.10 Thông báo xử lý dữ liệu — phía Admin
+
+**`PrivacyNoticeVersionSummary`**
+
+| Field | Kiểu | Nullable | Ý nghĩa |
+| --- | --- | --- | --- |
+| `version` | `int` | — | |
+| `status` | `enum` | — | `Current` · `Pending` *(chờ hiệu lực)* · `Superseded` *(đã bị phiên bản sau thay)* · `Withdrawn` *(rút trước khi hiệu lực)* |
+| `effectiveAt` | `datetime` | — | |
+| `publishedAt` | `datetime` | — | |
+| `publishedBy` | `object` | ✔ | `{ id, email, fullName }`; `null` với phiên bản seed lúc deploy |
+| `withdrawnAt` | `datetime` | ✔ | |
+| `acknowledgedCount` | `int` | — | Số tài khoản **đang hoạt động** đã xác nhận phiên bản này |
+
+**`PrivacyNoticeVersionDetail`** = `PrivacyNoticeVersionSummary` + `{ dataCollected, purposes, retention, llmDisclosure, contact, contentMarkdown }` (đều `string`, không null).
+
+**`GET /privacy-notice/versions`** — **`Auth: Admin`** · `SCR-14`. Response `200`: `PrivacyNoticeVersionSummary[]`, **mới nhất trước**. Không phân trang — mỗi kỳ chỉ vài phiên bản.
+
+**`GET /privacy-notice/versions/{version}`** — **`Auth: Admin`**. Response `200`: `PrivacyNoticeVersionDetail`. Lỗi `404 NOT_FOUND`.
+
+**`POST /privacy-notice/versions`** — đăng phiên bản mới. **`Auth: Admin`** · FR: `FR-USR-05` · Pri: **Must**
+
+| Field (body) | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `dataCollected` | `string` | ✔ | 1–2000 ký tự. **Mục 1** — lưu những dữ liệu gì |
+| `purposes` | `string` | ✔ | 1–2000. **Mục 2** — để làm gì |
+| `retention` | `string` | ✔ | 1–1000. **Mục 3** — lưu bao lâu |
+| `llmDisclosure` | `string` | ✔ | 1–2000. **Mục 4** — tài liệu và mã nguồn gửi cho nhà cung cấp LLM nào |
+| `contact` | `string` | ✔ | 1–500. **Mục 5** — liên hệ ai |
+| `effectiveAt` | `datetime` | — | Bỏ trống = **ngay lúc đăng**. Có giá trị thì không được sớm hơn lúc gửi quá 5 phút (dung sai lệch đồng hồ) |
+
+Mỗi mục là văn bản thuần, Markdown được phép. Server **tự cấp số phiên bản** (`max + 1`, trong transaction) và **ghép** `contentMarkdown` theo khuôn cố định: năm tiêu đề `## Dữ liệu được lưu` · `## Mục đích` · `## Thời hạn lưu` · `## Dữ liệu gửi cho nhà cung cấp AI` · `## Liên hệ`, mỗi tiêu đề kèm nội dung mục tương ứng.
+
+**Response `201 Created`** — `PrivacyNoticeVersionDetail`, `status` là `Current` (hiệu lực ngay) hoặc `Pending`. Hiệu lực ngay thì **mọi người dùng** phải xác nhận lại ở request kế tiếp.
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Thiếu mục, quá dài, `effectiveAt` ở quá khứ |
+| 409 | `PRIVACY_NOTICE_PENDING_EXISTS` | Đã có một phiên bản **chờ**. Rút nó trước rồi đăng lại |
+| 403 | `FORBIDDEN_ROLE` | |
+
+**`POST /privacy-notice/versions/{version}/withdraw`** — rút phiên bản **chờ**. **`Auth: Admin`**. Không có body. Response `200`: `PrivacyNoticeVersionDetail` với `status = Withdrawn`. Gọi lại trên phiên bản đã rút → `200`, không ghi gì. Số phiên bản đã rút **không bao giờ dùng lại**; bản xác nhận sớm của nó vẫn được giữ làm bằng chứng.
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 409 | `PRIVACY_NOTICE_ALREADY_EFFECTIVE` | Phiên bản đã hiệu lực (`Current` hoặc `Superseded`) — không rút được |
+| 404 | `NOT_FOUND` | |
+| 403 | `FORBIDDEN_ROLE` | |
+
+**`GET /privacy-notice/acknowledgements`** — ai đã / chưa xác nhận. **`Auth: Admin`** · `SCR-14`
+
+| Tham số | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `version` | `int` | — | Mặc định phiên bản **hiện hành** |
+| `acknowledged` | `bool` | — | Mặc định `false` — trả **những người đang bị chặn** |
+| `role` | `enum` | — | Lọc theo role |
+| `q` | `string` | — | Như §4.1.2 |
+| `page`, `pageSize` | `int` | — | §1.6; sắp theo email |
+
+Chỉ tính tài khoản **đang hoạt động**. Response `200`:
+
+| Field | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `version` | `int` | Phiên bản đang xem |
+| `acknowledgedCount` | `int` | Số đã xác nhận (không phụ thuộc bộ lọc `acknowledged`, `role`, `q`) |
+| `notAcknowledgedCount` | `int` | Số chưa xác nhận (như trên) |
+| `items` | `array` | `{ user: { id, email, fullName, roles }, acknowledgedAt: datetime \| null }` |
+| `page`, `pageSize`, `totalItems`, `totalPages` | `int` | Theo bộ lọc |
+
+**Lỗi:** `400 VALIDATION_FAILED` · `403 FORBIDDEN_ROLE` · `404 NOT_FOUND` (`version` không tồn tại).
+
+#### 4.1.11 Lùi lại — chưa chi tiết hoá
+
+| Function | Endpoint dự kiến | Làm khi |
+| --- | --- | --- |
+| `FR-USR-02` cấu hình (`Should`) | `GET /settings` · `GET /settings/{key}` · `PUT /settings/{key}` | Module AI — khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) |
+| `FR-USR-06` báo cáo phân quyền | `POST /reports/permission` · `GET /reports/permission/{id}` · `GET /reports/permission/{id}/file`; PM xem mục xung đột ở màn hình xếp lịch | Sau module ACD và SCH |
+
+**Endpoint đã bỏ so với API 1.3** — frontend **không** dựng: `PATCH /users/{id}` (hồ sơ chỉ đến từ import) · `PUT /users/{id}/roles` thay cả tập (thay bằng cấp/thu hồi từng role, §4.1.4) · `PUT /privacy-notice` (thay bằng §4.1.10). Và như trước: `POST /users`, `DELETE /users/{id}`, sửa email, mọi endpoint ghi vào audit log hay token.
+
+#### 4.1.12 TypeScript interface
+
+```ts
+export type RoleName = 'Admin' | 'ProgramManager' | 'Lecturer' | 'Student';
+export type GrantableRole = 'Admin' | 'ProgramManager';
+
+export interface PagedResult<T> {
+  items: T[]; page: number; pageSize: number; totalItems: number; totalPages: number;
+}
+
+export interface UserListItem {
+  id: number; email: string; fullName: string; roles: RoleName[]; isActive: boolean;
+  lastLoginAt: string | null; studentCode: string | null; lecturerCode: string | null;
+  gitHubUsername: string | null;
+}
+
+export interface UserRole { name: RoleName; assignedAt: string; managedBy: 'Import' | 'Admin'; }
+
+/** Cùng hình dạng với MeResponse['assignments'] (§3.12). Hiện luôn rỗng. */
+export type Assignments = MeResponse['assignments'];
+
+export interface UserDetail {
+  id: number; email: string; fullName: string; isActive: boolean; lastLoginAt: string | null;
+  roles: UserRole[];
+  student: { studentCode: string; major: string | null; cohort: string | null; gitHubUsername: string | null } | null;
+  lecturer: { lecturerCode: string; department: string | null } | null;
+  hasPassword: boolean; googleLinked: boolean; lockoutEndAt: string | null;
+  privacyNotice: { acknowledgedVersion: number | null; acknowledgedAt: string | null };
+  assignments: Assignments;
+  createdAt: string;
+}
+
+export interface UserRolesResponse { userId: number; roles: UserRole[]; }
+
+export interface UserActivationResponse {
+  userId: number; isActive: boolean; revokedSessionCount: number; activeAssignments: Assignments;
+}
+
+export interface GitHubUsernameReleaseResponse { userId: number; releasedGitHubUsername: string; }
+
+export type AuditAction = 'Create' | 'Update' | 'Delete' | 'Login' | 'Export' | 'GitHubUsernameReleased';
+
+export interface AuditLogItem {
+  id: number; createdAt: string; action: AuditAction; entityType: string; entityId: string;
+  user: { id: number; email: string; fullName: string } | null;
+  ipAddress: string | null;
+  oldValues: Record<string, unknown> | null;
+  newValues: Record<string, unknown> | null;
+}
+
+export interface CurrentPrivacyNotice {
+  version: number; effectiveAt: string; contentMarkdown: string;
+  acknowledgedVersion: number | null; acknowledgementRequired: boolean; researchConsent: boolean;
+  upcoming: { version: number; effectiveAt: string; contentMarkdown: string; acknowledged: boolean } | null;
+}
+
+export type PrivacyNoticeStatus = 'Current' | 'Pending' | 'Superseded' | 'Withdrawn';
+
+export interface PrivacyNoticeVersionSummary {
+  version: number; status: PrivacyNoticeStatus; effectiveAt: string; publishedAt: string;
+  publishedBy: { id: number; email: string; fullName: string } | null;
+  withdrawnAt: string | null; acknowledgedCount: number;
+}
+
+export interface PrivacyNoticeVersionDetail extends PrivacyNoticeVersionSummary {
+  dataCollected: string; purposes: string; retention: string; llmDisclosure: string; contact: string;
+  contentMarkdown: string;
+}
+
+export interface PublishPrivacyNoticeRequest {
+  dataCollected: string; purposes: string; retention: string; llmDisclosure: string; contact: string;
+  effectiveAt?: string | null;
+}
+
+export interface PrivacyNoticeAcknowledgementList extends PagedResult<{
+  user: { id: number; email: string; fullName: string; roles: RoleName[] };
+  acknowledgedAt: string | null;
+}> {
+  version: number; acknowledgedCount: number; notAcknowledgedCount: number;
+}
+
+export type UsrErrorCode =
+  | 'ROLE_NOT_GRANTABLE' | 'PROGRAM_MANAGER_REQUIRES_LECTURER' | 'ADMIN_NOT_ALLOWED_FOR_STUDENT'
+  | 'LAST_ACTIVE_ADMIN' | 'GITHUB_USERNAME_TAKEN' | 'GITHUB_USERNAME_NOT_SET'
+  | 'PRIVACY_NOTICE_PENDING_EXISTS' | 'PRIVACY_NOTICE_ALREADY_EFFECTIVE' | 'NOTICE_VERSION_MISMATCH';
+```
 
 ### 4.2 ACD — Thiết lập học vụ (9 function)
+
+**`[SRS 1.1]`** Kỳ học và các phần OGA là **cấu hình nghiệp vụ**, nên thuộc `ProgramManager`; `Admin` chỉ vận hành kỹ thuật (phiếu v1.1 §3.2c). Bật/tắt AI của kỳ vẫn ở `Admin` — xem §4.8.
 
 | Method | Path | Auth | FR | Pri | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
 | `GET` | `/terms` | `any` | `FR-ACD-01` | Must | |
-| `POST` | `/terms` | `Admin` | `FR-ACD-01` | Must | `EndDate > StartDate` |
-| `PATCH` | `/terms/{id}` | `Admin` | `FR-ACD-01` | Must | ⚠ Ai gia hạn `BaselineDeadline` — ADM hay PM (SRS §5.3 #7) |
-| `DELETE` | `/terms/{id}` | `Admin` | `FR-ACD-01` | Must | Chỉ khi kỳ **chưa có nhóm** |
-| `GET` · `PUT` | `/terms/{id}/oga-components` | `any` đọc · `Admin` ghi | `FR-ACD-07` | Must | **Tổng trọng số = 100**; `423 LOCKED` khi kỳ đã có điểm OGA đầu tiên |
+| `POST` | `/terms` | `ProgramManager` | `FR-ACD-01` | Must | `EndDate > StartDate`; `aiEnabled` khởi tạo từ setting `ai.enabled` |
+| `PATCH` | `/terms/{id}` | `ProgramManager` | `FR-ACD-01` | Must | Gồm đặt và gia hạn `BaselineDeadline` (SRS §5.3 #7 — đã chốt) |
+| `DELETE` | `/terms/{id}` | `ProgramManager` | `FR-ACD-01` | Must | Chỉ khi kỳ **chưa có nhóm** |
+| `GET` · `PUT` | `/terms/{id}/oga-components` | `any` đọc · `ProgramManager` ghi | `FR-ACD-07` | Must | **Tổng trọng số = 100**; `423 LOCKED` khi kỳ đã có điểm OGA đầu tiên |
 | `POST` | `/terms/{id}/imports/lecturers` | `Admin` \| `ProgramManager` | `FR-ACD-06` | Must | `multipart`; **bất đồng bộ** `202`; idempotent theo khoá nghiệp vụ |
 | `POST` | `/terms/{id}/imports/teams` | `ProgramManager` | `FR-ACD-02` | Must | Như trên; **báo lỗi theo dòng**, dòng hợp lệ vẫn import |
 | `GET` | `/import-batches/{id}` | `Admin` \| `ProgramManager` | `FR-ACD-02`, `06` | Must | Trạng thái + lỗi theo dòng |
@@ -1146,11 +1612,12 @@ Mỗi dòng ghi **method, path, phân quyền ba lớp, FR nguồn, độ ưu ti
 | `PATCH` | `/teams/{id}` | `ProgramManager` | `FR-ACD-03` | Should | Chỉ **trước** khi mốc đầu tiên mở đăng ký |
 | `PATCH` | `/teams/{id}/description` | `Student +leader(team)` | `FR-ACD-05` | Could | |
 | `GET` · `POST` | `/terms/{id}/rounds` | `any` đọc · `ProgramManager` ghi | `FR-ACD-04` | Must | `milestoneType` nhận **5 giá trị**; khai `outcomeMode`, và `sourceRoundId` cho `SecondDefense` |
-| `PATCH` | `/rounds/{id}` | `ProgramManager` | `FR-ACD-04` | Must | Chỉ khi `Draft`/`SlotRegistration`; khung phải `Published` **và cùng `MilestoneType`** |
+| `PATCH` | `/rounds/{id}` | `ProgramManager` | `FR-ACD-04` | Must | Chỉ khi `Draft`/`SlotRegistration`; khung phải `Published` **và cùng `MilestoneType`**; mốc `SecondDefense` **không có** `frameworkId` mà có `sourceRoundId` ⚠ (SRS §5.3 #23) |
 | `PUT` | `/rounds/{id}/council-roles` | `ProgramManager` | `FR-ACD-04` | Must | ⚠ Thành phần hội đồng Council 1.2 và Council 2 chưa chốt (SRS §5.3 #1) |
+| `GET` · `PUT` | `/rounds/{id}/required-artifact-types` | `any` đọc · `ProgramManager` ghi | `FR-ACD-04` `[v1.1]` | Must | **Tài liệu bắt buộc** của mốc: **thay thế** cả tập tag; chỉ tag đang hoạt động; sửa được khi mốc `Draft`/`SlotRegistration` ⚠ (SRS §5.3 #22) |
 | `POST` | `/rounds/{id}/transitions` | `ProgramManager` | `FR-ACD-08` | Must | `{to, reason}`. **Không nhảy cóc**; `409 STATE_CONFLICT` kèm danh sách mục còn thiếu |
 | `GET` | `/rounds/{id}/transitions/preflight` | `ProgramManager` | `FR-ACD-08` | Must | Kiểm trước điều kiện chuyển, **không** chuyển |
-| `POST` | `/terms/{targetTermId}/rounds/clone` | `ProgramManager` | **`FR-ACD-09`** | Must | `{sourceTermId, frameworkStrategy}`. Kỳ đích **phải chưa có mốc**; mốc mới về `Draft`, cột thời gian `null` |
+| `POST` | `/terms/{targetTermId}/rounds/clone` | `ProgramManager` | **`FR-ACD-09`** | Must | `{sourceTermId, frameworkStrategy}`. Kỳ đích **phải chưa có mốc**; mốc mới về `Draft`, cột thời gian `null`; clone cả `council-roles` và `required-artifact-types` |
 | `GET` | `/terms/{id}/rounds/clone-preview` | `ProgramManager` | **`FR-ACD-09`** | Must | Xem trước cái gì được clone và cái gì **không** |
 
 ### 4.3 REG — Phạm vi và truy vết (10 function)
@@ -1172,18 +1639,20 @@ Mỗi dòng ghi **method, path, phân quyền ba lớp, FR nguồn, độ ưu ti
 
 ### 4.4 FWK — Khung đánh giá (7 function)
 
+**`[SRS 1.1]`** Soạn, publish và tạo phiên bản khung là việc của **`ProgramManager`** (phiếu v1.1 §3.2c: *"author, publish and version frameworks; configure score components and matrix"*). `Admin` không còn quyền ở module này.
+
 | Method | Path | Auth | FR | Pri | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| `GET` · `POST` | `/frameworks` | `Admin`; `ProgramManager` chỉ đọc | `FR-FWK-01`, `04`, `05` | Must | Lọc `milestoneType`, `status` |
-| `GET` | `/frameworks/{id}` | `Admin`; `ProgramManager`, `+council` chỉ đọc | `FR-FWK-01` | Must | |
-| `GET` · `POST` · `PATCH` · `DELETE` | `/frameworks/{id}/claims` · `/claims/{claimId}` | `Admin` | `FR-FWK-01` | Must | Chỉ khi `Draft`; mã nhận định **duy nhất trong khung** |
-| `PUT` | `/claims/{claimId}/sources` | `Admin` | `FR-FWK-02` | Must | **Nhận định `Individual` không được có nguồn Industry AI** (`BR-22`) ⚠ `CheckKey` (SRS §5.3 #5) |
-| `PUT` | `/claims/{claimId}/standard-refs` | `Admin` | `FR-FWK-03` | Should | |
-| `GET` · `PUT` | `/frameworks/{id}/score-components` | `Admin` | `FR-FWK-01` `[v1.1]` | Must | Chỉ khung `DefenseCommittee`; **tổng `weightPercent` = 100** ⚠ (SRS §5.3 #3) |
-| `POST` | `/frameworks/{id}/publish` | `Admin` | `FR-FWK-04` | Must | Mọi nhận định có ≥ 1 nguồn; mức trần **chỉ** ở `EligibilityCommittee`. `Published` là **chỉ đọc** (`BR-21`) |
-| `GET` | `/frameworks/{id}/publish/preflight` | `Admin` | `FR-FWK-04` | Must | Liệt kê lý do chưa publish được |
-| `POST` | `/frameworks/{id}/versions` | `Admin` | `FR-FWK-05` | Must | Sao chép sâu; version + 1; về `Draft` |
-| `GET` | `/framework-codes/{code}/history` | `Admin` \| `ProgramManager` \| `+supervisor` \| `+council` | **`FR-FWK-07`** | Must | Mọi phiên bản + chuỗi `supersedesFrameworkId` |
+| `GET` · `POST` | `/frameworks` | `ProgramManager` | `FR-FWK-01`, `04`, `05` | Must | Lọc `milestoneType`, `status`. `milestoneType` của khung **không** nhận `SecondDefense` |
+| `GET` | `/frameworks/{id}` | `ProgramManager`; `+supervisor`, `+council` chỉ đọc | `FR-FWK-01` | Must | |
+| `GET` · `POST` · `PATCH` · `DELETE` | `/frameworks/{id}/claims` · `/claims/{claimId}` | `ProgramManager` | `FR-FWK-01` | Must | Chỉ khi `Draft`; mã nhận định **duy nhất trong khung** |
+| `PUT` | `/claims/{claimId}/sources` | `ProgramManager` | `FR-FWK-02` | Must | **Nhận định `Individual` không được có nguồn Industry AI** (`BR-22`) ⚠ `CheckKey` (SRS §5.3 #5) |
+| `PUT` | `/claims/{claimId}/standard-refs` | `ProgramManager` | `FR-FWK-03` | Should | ⚠ Độ ưu tiên so với sản phẩm bàn giao *standards reference register* (SRS §5.3 #25) |
+| `GET` · `PUT` | `/frameworks/{id}/score-components` | `ProgramManager` | `FR-FWK-01` `[v1.1]` | Must | Chỉ khung `DefenseCommittee`; **tổng `weightPercent` = 100** ⚠ (SRS §5.3 #3) |
+| `POST` | `/frameworks/{id}/publish` | `ProgramManager` | `FR-FWK-04` | Must | Mọi nhận định có ≥ 1 nguồn; mức trần **chỉ** ở `EligibilityCommittee`. `Published` là **chỉ đọc** (`BR-21`) |
+| `GET` | `/frameworks/{id}/publish/preflight` | `ProgramManager` | `FR-FWK-04` | Must | Liệt kê lý do chưa publish được |
+| `POST` | `/frameworks/{id}/versions` | `ProgramManager` | `FR-FWK-05` | Must | Sao chép sâu; version + 1; về `Draft` |
+| `GET` | `/framework-codes/{code}/history` | `ProgramManager` \| `+supervisor` \| `+council` | **`FR-FWK-07`** | Must | Mọi phiên bản + chuỗi `supersedesFrameworkId` |
 | `GET` | `/frameworks/{id}/diff?against={otherId}` | như trên | **`FR-FWK-07`** | Must | Nhận định thêm / bỏ / đổi, và **cột nào đổi** |
 | `GET` | `/frameworks/{id}/usages` | như trên | **`FR-FWK-07`** | Must | Mốc đã dùng + **quyết định đã công bố** dựa trên nó |
 
@@ -1198,7 +1667,7 @@ Mỗi dòng ghi **method, path, phân quyền ba lớp, FR nguồn, độ ưu ti
 | `GET` · `PUT` | `/rounds/{id}/my-availability` | `Lecturer +self` | `FR-SCH-03` | Must | **Không giới hạn** số slot (`BR-03`) |
 | `GET` · `PUT` | `/rounds/{id}/teams/{teamId}/availability` | `Student +leader(team)` | `FR-SCH-04` | Must | **Đúng `RequiredTeamSlots`, một transaction** (`BR-04`) |
 | `POST` · `GET` | `/rounds/{id}/schedule-runs` · `/schedule-runs/{id}` | `ProgramManager` | `FR-SCH-05` | Must | **Bất đồng bộ** `202`; ≤ **120 s** cho 60 nhóm / 40 GV (`NFR-02`); vô nghiệm thì **giải thích được** |
-| `POST` | `/schedule-runs/{id}/apply` | `ProgramManager` | `FR-SCH-06` | Must | Mỗi pha **một** lần chạy; **tính `LockAt`** và chuyển mốc sang `Submission` |
+| `POST` | `/schedule-runs/{id}/apply` | `ProgramManager` | `FR-SCH-06` | Must | Mỗi pha **một** lần chạy; **tính `LockAt`**. **`[SRS 1.1]`** Không chuyển trạng thái mốc |
 | `POST` · `PATCH` · `DELETE` | `/rounds/{id}/councils` · `/councils/{cId}` | `ProgramManager` | `FR-SCH-07` | Must | **Dùng chung validator** với `FR-SCH-05`, `12`, `13` |
 | `PUT` | `/review-sessions/{id}/slot` | `ProgramManager` | `FR-SCH-07`, `12` | Must | Xếp lại; **tính lại `LockAt`**; bộ đã `Sealed` **giữ nguyên** (`BR-19`) |
 | `POST` | `/review-sessions/{id}/cancel` | `ProgramManager` | `FR-SCH-12` | Must | **Bắt buộc `reason`**; `409` khi lượt `Completed` hoặc quyết định đã `Approved`/`Published` |
@@ -1206,7 +1675,7 @@ Mỗi dòng ghi **method, path, phân quyền ba lớp, FR nguồn, độ ưu ti
 | `GET` · `POST` · `PATCH` | `/rooms` · `/rooms/{id}` | `ProgramManager` | `FR-SCH-08` | Should | **Vô hiệu hoá, không xoá** |
 | `POST` | `/rounds/{id}/room-assignment-runs` | `ProgramManager` | `FR-SCH-09` | Should | Pha 2; một hội đồng một phòng mỗi slot |
 | `PUT` | `/council-slots/{id}/room` | `ProgramManager` | `FR-SCH-09` | Should | Gán thủ công |
-| `POST` | `/rounds/{id}/schedule/publish` | `ProgramManager` | `FR-SCH-10` | Must | Thông báo **mọi** thành viên hội đồng và **mọi** thành viên nhóm |
+| `POST` | `/rounds/{id}/schedule/publish` | `ProgramManager` | `FR-SCH-10` | Must | Thông báo **mọi** thành viên hội đồng và **mọi** thành viên nhóm. **`[SRS 1.1]`** Chuyển mốc `Scheduling → Submission` (mở cửa sổ nộp); `409 STATE_CONFLICT` khi chưa có lần chạy được áp dụng |
 | `GET` | `/me/schedule` | `any` | `FR-SCH-11` | Must | Vai trò, giờ, phòng, hội đồng |
 
 ### 4.6 EVD — Minh chứng (8 function)
@@ -1215,14 +1684,14 @@ Mỗi dòng ghi **method, path, phân quyền ba lớp, FR nguồn, độ ưu ti
 | --- | --- | --- | --- | --- | --- |
 | `GET` · `POST` · `PATCH` | `/artifact-types` | `Admin` | `FR-EVD-06` | Must | **Chỉ vô hiệu hoá** |
 | `GET` · `POST` | `/teams/{id}/repository` | `Student +leader(team)` | `FR-EVD-07` | Must | Kiểm quyền qua GitHub App; mỗi nhóm **một** repository hoạt động |
-| `GET` | `/rounds/{roundId}/teams/{teamId}/submission` | `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `ProgramManager` | `FR-EVD-02` | Must | **Hội đồng chỉ thấy bộ đã `Sealed`** (`BR-24`) |
+| `GET` | `/rounds/{roundId}/teams/{teamId}/submission` | `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `ProgramManager` | `FR-EVD-02` | Must | **Hội đồng chỉ thấy bộ đã `Sealed`** (`BR-24`). **`[v1.1]`** Trả kèm `missingRequiredTags` và, khi đã niêm phong, `isIncomplete` |
 | `POST` | `/rounds/{roundId}/teams/{teamId}/submission/artifacts` | `Student +leader(team)` | `FR-EVD-01` | Must | `multipart`; **một tag mỗi lần**; version = max + 1 **dưới khoá dòng** (`BR-17`); ≤ 50 MB + **chữ ký file** (`NFR-07`) |
 | `GET` | `/submissions/{id}/artifacts` | như `FR-EVD-02` | `FR-EVD-02` | Must | Lọc theo tag; nhãn Latest/Final |
 | `GET` | `/artifacts/{id}/file` | như trên | `FR-EVD-03` | Must | Tên `{ProjectCode}_{Milestone}_{Tag}_v{N}.{ext}`; **kiểm lại SHA-256** (`NFR-12`) |
-| `POST` | `/submissions/{id}/finalize` · `/unfinalize` | `Student +leader(team)` | `FR-EVD-04`, `08` | Must | Trước `LockAt`; **chỉ khoá tài liệu**, commit lấy lúc niêm phong |
+| `POST` | `/submissions/{id}/finalize` · `/unfinalize` | `Student +leader(team)` | `FR-EVD-04`, `08` | Must | Trước `LockAt`; **chỉ khoá tài liệu**, commit lấy lúc niêm phong. **`[v1.1]`** Thiếu tag bắt buộc **không chặn** finalize — response kèm `missingRequiredTags` để frontend cảnh báo |
 | `GET` | `/submissions/{id}/dossier` | `+council(session)` \| `+supervisor(team)` | `FR-OBS-08` | Must | Phần Industry **bị che** tới `JudgmentLockedAt` (`BR-31`) |
 
-`FR-EVD-05` (niêm phong) **không có endpoint người dùng** — job nền mỗi 5 phút, **idempotent**, lấy HEAD SHA nhánh mặc định; **lỗi GitHub không chặn niêm phong**.
+`FR-EVD-05` (niêm phong) **không có endpoint người dùng** — job nền mỗi 5 phút, **idempotent**, lấy HEAD SHA nhánh mặc định; **lỗi GitHub không chặn niêm phong**. **`[v1.1]`** Nhóm chưa nộp gì hoặc thiếu tag bắt buộc vẫn được niêm phong với `isIncomplete = true` và **vẫn giữ lượt review** — xếp lịch không phụ thuộc việc nộp (SRS `FR-SCH-05`).
 
 ### 4.7 OBS — Ghi nhận của các nguồn (11 function)
 
@@ -1252,7 +1721,7 @@ Mỗi dòng ghi **method, path, phân quyền ba lớp, FR nguồn, độ ưu ti
 | `GET` | `/ai-runs/{id}/claim-results` | `+supervisor(team)`; `+council(session) +judgment-locked` | `FR-AI-02` | Must | Mỗi kết quả có **lý do, độ tự tin, ≥ 1 vị trí minh chứng**, nhãn AI-generated (`NFR-15`) |
 | `GET` | `/ai-runs/{id}/findings` | như trên | `FR-AI-03` | Must | `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` cho hội đồng trước khi khoá |
 | `POST` | `/ai-findings/{id}/confirm` · `/dismiss` | `+supervisor(team)`; `+council(session) +judgment-locked` | `FR-AI-04` | Must | Ghi ai và lúc nào; nuôi `NFR-22` |
-| `GET` · `PUT` | `/terms/{id}/ai-settings` | `Admin` | `FR-AI-05` | Must | Tắt → quan sát Industry AI là `Unavailable`, **không phải lỗi** (`BR-34`) |
+| `GET` · `PUT` | `/terms/{id}/ai-settings` | `Admin` | `FR-AI-05` | Must | Lưu ở `Terms.AiEnabled` (DB v3.8). Tắt → quan sát Industry AI là `Unavailable`, **không phải lỗi** (`BR-34`) |
 
 ### 4.9 ANL — Analytics Engine (4 function)
 
@@ -1283,8 +1752,8 @@ Mỗi dòng ghi **method, path, phân quyền ba lớp, FR nguồn, độ ưu ti
 | `GET` · `PUT` | `/review-sessions/{id}/defense-scores` | `+council(session) +judgment-locked` | **`FR-TRI-13`** | Must | **Chỉ mốc `outcomeMode = ScoreMatrix`**; **mỗi người chỉ thấy và sửa điểm của chính mình**, `Chair` thấy cả ma trận ⚠ (SRS §5.3 #3) |
 | `GET` | `/review-sessions/{id}/defense-scores/aggregate` | `+chair(session)` \| `ProgramManager` | **`FR-TRI-13`** | Must | Trung bình **có trọng số** trên các thành phần đã có điểm; kèm `scoreFormulaVersion` |
 | `GET` | `/decisions/{id}/score-sheet` | `+council(session)` \| `ProgramManager`; nhóm sau `Published` | **`FR-TRI-13`** | Must | Sinh viên chỉ thấy **điểm của chính mình**, không thấy điểm từng thành viên hội đồng đã cho |
-| `GET` | `/rounds/{id}/carry-over-candidates` | `ProgramManager` | **`FR-TRI-14`** | Must | Nhóm và sinh viên phải vào Council 2, **lọc theo lý do** |
-| `POST` · `GET` | `/rounds/{targetRoundId}/carry-overs` | `ProgramManager`; `+council(session)` đọc | **`FR-TRI-14`** | Must | Nguồn phải là quyết định đã `Published`; `Pending` · `Scheduled` · `Resolved` · `Failed` |
+| `GET` | `/rounds/{id}/carry-over-candidates` | `ProgramManager` | **`FR-TRI-14`** | Must | Nhóm và sinh viên phải vào Council 2, **lọc theo lý do** ⚠ (SRS §5.3 #23) |
+| `POST` · `GET` | `/rounds/{targetRoundId}/carry-overs` | `ProgramManager`; `+council(session)` đọc | **`FR-TRI-14`** | Must | Nguồn phải là quyết định đã `Published`; `Pending` · `Scheduled` · `Resolved` · `Failed`. Tiêu chí của mỗi hạng mục đọc từ `frameworkId` của **quyết định nguồn** ⚠ (SRS §5.3 #23) |
 
 `FR-TRI-01`, `FR-TRI-02`, `FR-TRI-05`, `FR-TRI-10` chạy ở tầng trong: `01` và `02` là job tính lại khi dữ liệu gốc đổi, `05` là phép tính đọc, `10` là job tại `RevisionDueAt`.
 
@@ -1356,8 +1825,8 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | Module | Function | Endpoint | Mức chi tiết |
 | --- | --- | --- | --- |
 | **AUTH** | 6 | 9 | **Đầy đủ input/output** (§3) |
-| USR | 6 | 18 | Signature (§4.1) |
-| ACD | 9 | 21 | Signature (§4.2) |
+| USR | 6 | **23** | **Đầy đủ input/output** (§4.1) — 17 ✅ đã hiện thực + 6 lùi lại |
+| ACD | 9 | **23** | Signature (§4.2) |
 | REG | 10 | 14 | Signature (§4.3) |
 | FWK | 7 | 13 | Signature (§4.4) |
 | SCH | 13 | 19 | Signature (§4.5) |
@@ -1367,7 +1836,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | ANL | 4 | 5 | Signature (§4.9) |
 | TRI | 14 | 18 | Signature (§4.10) |
 | RPT | 5 | 5 | Signature (§4.11) |
-| **Tổng** | **98** | **152** | |
+| **Tổng** | **98** | **159** | |
 
 Endpoint nhiều hơn function vì một function thường cần cả đường đọc và đường ghi, và vì job bất đồng bộ cần thêm endpoint `GET` trạng thái.
 
@@ -1410,11 +1879,15 @@ Theo SRS §5.3; chỉ liệt kê những việc làm **đổi hình dạng endpo
 | 1 | Thành phần hội đồng và `ReviewerPolicy` của Council 1.2, Council 2 | `PUT /rounds/{id}/council-roles` |
 | 3 | Bộ `ScoreComponents` của `SE-DEFENSE-1.2` | `PUT /frameworks/{id}/score-components`, `PUT /review-sessions/{id}/defense-scores`, `GET /decisions/{id}/score-sheet` |
 | 5 | `CheckKey` cho C1a và C3 | `PUT /claims/{claimId}/sources` |
-| 7 | Ai gia hạn `BaselineDeadline` | `PATCH /terms/{id}` |
 | 9 | Điểm danh có bắt buộc để đóng lượt ở Review 1/2 | `POST /review-sessions/{id}/close` |
 | 10 | Thay thành viên hội đồng khi lượt `InProgress` | `PUT /councils/{id}/members/{memberId}` |
 | 11 | Ai xác nhận action item khi phản biện không còn | `POST /action-items/{id}/verify` |
 | 12 | Cách ẩn danh id trong bộ dữ liệu nghiên cứu | `POST /reports/research-dataset` |
+| 22 | Tag bắt buộc của từng mốc | `PUT /rounds/{id}/required-artifact-types` (chỉ giá trị seed, không đổi hình dạng) |
+| 23 | Council 2: nhiều mốc nguồn, `OutcomeMode`, nguồn `FR-TRI-10 = Failed` | `PATCH /rounds/{id}` (`sourceRoundId`), `GET /rounds/{id}/carry-over-candidates`, `POST /rounds/{targetRoundId}/carry-overs` |
+| 25 | Độ ưu tiên của `FR-FWK-03` | `PUT /claims/{claimId}/standard-refs` |
+
+Việc #7 (*ai gia hạn `BaselineDeadline`*) **đã chốt** ở SRS 1.1: Program Manager.
 
 ### 6.5 Cấu hình server mà AUTH cần
 
@@ -1422,7 +1895,8 @@ Bốn mục dưới đây **chưa có giá trị** và phải được cấp tr�
 
 | Biến | Dùng ở | Ghi chú |
 | --- | --- | --- |
-| `Google__ClientId`, `Google__ClientSecret` | §3.2, §3.3 | Từ Google Cloud project. Cần chốt có hạn chế `hd = fpt.edu.vn` hay không |
+| `Google__ClientId`, `Google__ClientSecret` | §3.2, §3.3 | Từ Google Cloud project |
+| `Google__AllowedHostedDomain` | §3.3 | Tuỳ chọn. Có giá trị (ví dụ `fpt.edu.vn`) thì chỉ nhận tài khoản Google thuộc tên miền đó, ngoài ra `403 ACCOUNT_NOT_PROVISIONED`. Để trống là không giới hạn — **cần chương trình chốt** trước pilot (SRS A1) |
 | `Google__AllowedRedirectUris` | §3.2 | Danh sách URL callback của frontend, cách nhau bằng dấu `;` |
 | `Jwt__Issuer`, `Jwt__Audience`, `Jwt__SigningKey` | mọi endpoint | `SigningKey` ≥ 32 byte |
 | `ConnectionStrings__Default` | toàn bộ | SQL Server |
@@ -1434,6 +1908,8 @@ Bốn mục dưới đây **chưa có giá trị** và phải được cấp tr�
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **1.4** | 2026-10-21 | **USR chi tiết hoá đầy đủ input/output** theo SRS 1.2 (§4.1): object dùng chung, request, response, ví dụ JSON, mã lỗi riêng, TypeScript interface. Bỏ `PATCH /users/{id}`, `PUT /users/{id}/roles` (thay cả tập), `PUT /privacy-notice`; thêm cấp/thu hồi từng role, gỡ GitHub username, quản lý phiên bản thông báo (đăng, rút, xem, ai chưa xác nhận); `FR-USR-02`, `06` ghi là lùi lại. **Thay đổi ở AUTH — phá vỡ tương thích**: `PrivacyNoticeState.currentVersion`, `acknowledgedVersion` đổi từ `string` sang `int`, và `version` ở `/privacy-notice/*` cũng vậy; thêm `upcoming`. Không tăng lên `v2` vì **chưa có client nào** dùng API — frontend còn là khung rỗng; từ khi frontend bắt đầu gọi API, quy tắc §1.1 áp dụng đầy đủ. Tổng **155 → 159** endpoint |
+| **1.3** | 2026-10-21 | Theo SRS 1.1 (rà lại theo phiếu v1.1 và biên bản Review 1). **Phân quyền**: `/terms` (ghi), `/terms/{id}/oga-components` (ghi) và **toàn bộ module FWK** chuyển từ `Admin` sang `ProgramManager` — phiếu v1.1 §3.2c giao Admin chỉ phần vận hành kỹ thuật; việc còn mở #7 đã chốt. **Thêm 3 endpoint**: `GET · PUT /rounds/{id}/required-artifact-types` (tài liệu bắt buộc của mốc), `PUT /me/research-consent` (đồng ý tham gia nghiên cứu, phiếu §3.3c); tổng **152 → 155**. `POST /privacy-notice/acknowledge` nhận thêm `researchConsent`; `PrivacyNoticeState` (§3.1, §3.12) thêm field `researchConsent` — **đã hiện thực cùng bản này**, migration `PrivacyNoticeResearchConsent`. **AUTH**: ghi rõ nhánh `Google:AllowedHostedDomain` và email chưa xác minh (§3.3, §6.5), và việc bộ đếm đăng nhập sai đếm đúng khi gửi song song (§3.5) — hợp đồng không đổi. `POST /rounds/{id}/schedule/publish` nay là chỗ chuyển mốc `Scheduling → Submission`; `apply` không chuyển nữa. **Ghi chú mới**: mốc `SecondDefense` không có `frameworkId`; submission trả `missingRequiredTags` và `isIncomplete`, finalize không bị chặn khi thiếu tag; nhóm chưa nộp vẫn giữ lượt; `ai-settings` lưu ở `Terms.AiEnabled`. §6.4 thêm việc còn mở #22, #23, #25. Header sửa lại cho khớp change log (header cũ ghi 1.1 trong khi đã có 1.2). **Module AUTH không đổi.** |
 | **1.2** | 2026-10-19 | Thêm field **`source`** vào envelope lỗi (§1.4, §3.12): nó nói lỗi phát sinh **ở tầng nào**, trong khi `code` nói **lỗi gì** — hai câu hỏi khác nhau mà trước đây người đọc phải tự suy từ mã lỗi. Là field thêm vào nên không tăng phiên bản API (§1.1). Đi kèm bản hiện thực backend của module AUTH. |
 | **1.1** | 2026-10-19 | **AUTH được viết đầy đủ input và output**: mỗi endpoint có bảng request (field · kiểu · bắt buộc · ràng buộc) và bảng response (field · kiểu · nullable · ý nghĩa), ví dụ JSON cho cả trường hợp sinh viên và giảng viên kiêm PM, bảng lỗi kèm cột *frontend nên làm gì*; thêm §3.1 ba object dùng chung, §3.12 **TypeScript interface**, §3.13 checklist frontend cho luồng đăng nhập, §6.5 biến cấu hình AUTH cần. **USR hạ xuống mức signature** (§4.1) cùng 10 module còn lại — sẽ chi tiết hoá ngay trước khi vào hiện thực. Thêm quy ước *field rỗng trả `null` chứ không bị bỏ khỏi JSON* (§1.3). |
 | 1.0 | 2026-10-19 | Phiên bản đầu, dựng trên `triassess-srs-v1.0.md`. 152 endpoint; AUTH và USR đầy đủ, 10 module còn lại mức signature. Quy ước RFC 9457 Problem Details, **ba mã 403 tương ứng ba lớp phân quyền**, phân trang, `If-Match` + `rowVersion`, `Idempotency-Key`, endpoint bất đồng bộ. Một SignalR hub cho `FR-OBS-11`. |
