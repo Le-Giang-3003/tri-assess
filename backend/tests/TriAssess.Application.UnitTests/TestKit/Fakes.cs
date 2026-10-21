@@ -85,13 +85,20 @@ public sealed class FakeJwtTokenService(IDateTimeProvider clock) : IJwtTokenServ
 /// <summary>Thông báo xử lý dữ liệu giả, với trạng thái xác nhận điều khiển được.</summary>
 public sealed class FakePrivacyNoticeProvider : IPrivacyNoticeProvider
 {
-    public PrivacyNoticeContent Notice { get; set; } = new("1.0", "## Thông báo thử", null);
+    public PrivacyNoticeContent Notice { get; set; } =
+        new(1, "## Thông báo thử", new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc));
+
+    /// <summary>Phiên bản chờ hiệu lực; <c>null</c> = không có.</summary>
+    public PrivacyNoticeContent? Upcoming { get; set; }
 
     /// <summary>Các cặp (userId, version) coi như đã xác nhận.</summary>
-    public HashSet<(int UserId, string Version)> Acknowledgements { get; } = [];
+    public HashSet<(int UserId, int Version)> Acknowledgements { get; } = [];
 
     public Task<PrivacyNoticeContent> GetCurrentAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Notice);
+
+    public Task<PrivacyNoticeContent?> GetUpcomingAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Upcoming);
 
     /// <summary>Người dùng nào đã đồng ý tham gia nghiên cứu ở bản xác nhận gần nhất.</summary>
     public HashSet<int> ResearchConsents { get; } = [];
@@ -104,7 +111,7 @@ public sealed class FakePrivacyNoticeProvider : IPrivacyNoticeProvider
             .Select(v => new LastAcknowledgement(v, ResearchConsents.Contains(userId)))
             .FirstOrDefault());
 
-    public Task<bool> HasAcknowledgedAsync(int userId, string version, CancellationToken cancellationToken) =>
+    public Task<bool> HasAcknowledgedAsync(int userId, int version, CancellationToken cancellationToken) =>
         Task.FromResult(Acknowledgements.Contains((userId, version)));
 
     public void InvalidateCache() { }

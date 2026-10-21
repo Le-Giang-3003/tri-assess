@@ -1,6 +1,9 @@
+using System.Data;
 using System.Reflection;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Application.Common.Errors;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.SystemConfig;
 
@@ -28,8 +31,65 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
     public DbSet<PrivacyNoticeAcknowledgement> PrivacyNoticeAcknowledgements => Set<PrivacyNoticeAcknowledgement>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<PrivacyNoticeVersion> PrivacyNoticeVersions => Set<PrivacyNoticeVersion>();
+
+    /// <inheritdoc />
+    public async Task<T> ExecuteInTransactionAsync<T>(
+        Func<CancellationToken, Task<T>> operation,
+        IsolationLevel isolationLevel,
+        CancellationToken cancellationToken)
+    {
+        // Production bật EnableRetryOnFailure: transaction do người dùng mở PHẢI chạy trong
+        // execution strategy, nếu không EF ném InvalidOperationException ngay lần đầu.
+        var strategy = Database.CreateExecutionStrategy();
+        var attempt = 0;
+
+        try
+        {
+            return await strategy.ExecuteAsync(async () =>
+            {
+                // Strategy coi deadlock (1205) là lỗi tạm thời và CHẠY LẠI operation. Lần chạy hỏng để
+                // lại entity đã Add/sửa (và AuditLog do interceptor thêm) trong change tracker: không
+                // xoá thì lần sau lưu cả chúng (trùng khoá), hoặc truy vấn trả lại entity đã sửa dở thay
+                // vì dòng thật trong DB. Vì vậy operation phải tự đọc mọi thứ nó ghi (CLAUDE.md bẫy #9).
+                if (attempt++ > 0) ChangeTracker.Clear();
+
+                await using var transaction = await Database.BeginTransactionAsync(isolationLevel, cancellationToken);
+                var result = await operation(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return result;
+            });
+        }
+        catch (Exception exception) when (IsDeadlockVictim(exception))
+        {
+            // Hai transaction Serializable cùng đọc rồi cùng ghi một vùng dữ liệu: SQL Server chọn một
+            // bên làm nạn nhân. Đó đúng là xung đột đồng thời mà transaction được mở ra để chặn —
+            // người gọi thử lại là được, nên ra 409 chứ không 500.
+            throw new ConflictException(
+                "Dữ liệu vừa bị một thao tác khác thay đổi cùng lúc. Hãy tải lại rồi thử lại.");
+        }
+    }
+
+    /// <summary>SQL Server lỗi 1205 — có thể nằm sâu trong <c>DbUpdateException</c>.</summary>
+    private static bool IsDeadlockVictim(Exception exception)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is SqlException { Number: 1205 }) return true;
+        }
+
+        return false;
+    }
 
     // SaveChangesAsync của DbContext đã khớp IApplicationDbContext nên không cần khai lại.
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // datetime2 không lưu Kind: đọc lên là Unspecified và System.Text.Json in ra KHÔNG có "Z", nên
+        // frontend hiểu nhầm thành giờ địa phương. Mọi thời gian trong DB là UTC (Database Design §0).
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        configurationBuilder.Properties<DateTime?>().HaveConversion<UtcDateTimeConverter>();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

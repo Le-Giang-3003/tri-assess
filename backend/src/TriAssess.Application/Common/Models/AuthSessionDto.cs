@@ -56,11 +56,16 @@ public sealed record UserSummaryDto
 /// </remarks>
 public sealed record PrivacyNoticeStateDto
 {
-    public required string CurrentVersion { get; init; }
+    /// <summary>Phiên bản hiện hành.</summary>
+    public required int CurrentVersion { get; init; }
 
-    /// <summary><c>null</c> nghĩa là chưa bao giờ xác nhận.</summary>
-    public required string? AcknowledgedVersion { get; init; }
+    /// <summary>
+    /// Phiên bản của bản xác nhận GẦN NHẤT; <c>null</c> nghĩa là chưa bao giờ xác nhận. Có thể lớn
+    /// hơn <see cref="CurrentVersion"/> nếu người dùng đã xác nhận trước phiên bản chờ.
+    /// </summary>
+    public required int? AcknowledgedVersion { get; init; }
 
+    /// <summary>Chưa xác nhận ĐÚNG phiên bản hiện hành — không suy từ <see cref="AcknowledgedVersion"/>.</summary>
     public required bool AcknowledgementRequired { get; init; }
 
     /// <summary>
@@ -68,4 +73,17 @@ public sealed record PrivacyNoticeStateDto
     /// chưa xác nhận bao giờ. KHÔNG ảnh hưởng màn chặn (FR-USR-05 [v1.1]).
     /// </summary>
     public required bool ResearchConsent { get; init; }
+
+    /// <summary>Phiên bản chờ hiệu lực — nhắc, không chặn (FR-USR-05, SRS 1.2). <c>null</c> nếu không có.</summary>
+    public required UpcomingPrivacyNoticeStateDto? Upcoming { get; init; }
+}
+
+/// <summary>Phiên bản thông báo chờ hiệu lực, ở dạng trạng thái (không có nội dung).</summary>
+public sealed record UpcomingPrivacyNoticeStateDto
+{
+    public required int Version { get; init; }
+    public required DateTime EffectiveAt { get; init; }
+
+    /// <summary>Người gọi đã xác nhận trước phiên bản này chưa.</summary>
+    public required bool Acknowledged { get; init; }
 }

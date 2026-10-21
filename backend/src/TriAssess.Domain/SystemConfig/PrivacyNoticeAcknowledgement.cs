@@ -20,7 +20,8 @@ namespace TriAssess.Domain.SystemConfig;
 public class PrivacyNoticeAcknowledgement
 {
     public int UserId { get; set; }
-    public string NoticeVersion { get; set; } = null!;
+    /// <summary>FK → <see cref="PrivacyNoticeVersion.Version"/>.</summary>
+    public int NoticeVersion { get; set; }
     public DateTime AcknowledgedAt { get; set; }
     public string? IpAddress { get; set; }
 
@@ -36,4 +37,5 @@ public class PrivacyNoticeAcknowledgement
     public bool ResearchConsent { get; set; }
 
     public User User { get; set; } = null!;
+    public PrivacyNoticeVersion Notice { get; set; } = null!;
 }

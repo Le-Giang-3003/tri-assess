@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TriAssess.Domain.Identity;
 using TriAssess.Domain.SystemConfig;
 
 namespace TriAssess.Infrastructure.Persistence.Configurations;
@@ -30,8 +31,13 @@ internal sealed class PrivacyNoticeAcknowledgementConfiguration
         builder.ToTable("PrivacyNoticeAcknowledgements");
         builder.HasKey(a => new { a.UserId, a.NoticeVersion });
 
-        builder.Property(a => a.NoticeVersion).HasMaxLength(20);
         builder.Property(a => a.IpAddress).HasMaxLength(45);
+
+        // Restrict: phiên bản đã có người xác nhận là bằng chứng, không bao giờ được xoá.
+        builder.HasOne(a => a.Notice)
+            .WithMany()
+            .HasForeignKey(a => a.NoticeVersion)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Default ở database để các dòng đã có trước migration thành "chưa đồng ý" — không suy
         // diễn sự đồng ý từ việc im lặng.
@@ -41,6 +47,45 @@ internal sealed class PrivacyNoticeAcknowledgementConfiguration
             .WithMany()
             .HasForeignKey(a => a.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+/// <summary>
+/// Bảng <c>PrivacyNoticeVersions</c> — mọi phiên bản thông báo xử lý dữ liệu (Database Design v3.8 §12.5).
+/// </summary>
+internal sealed class PrivacyNoticeVersionConfiguration : IEntityTypeConfiguration<PrivacyNoticeVersion>
+{
+    public void Configure(EntityTypeBuilder<PrivacyNoticeVersion> builder)
+    {
+        builder.ToTable("PrivacyNoticeVersions", t =>
+        {
+            t.HasCheckConstraint(
+                "CK_PrivacyNoticeVersions_Withdrawn",
+                "([WithdrawnAt] IS NULL AND [WithdrawnByUserId] IS NULL) OR ([WithdrawnAt] IS NOT NULL AND [WithdrawnByUserId] IS NOT NULL)");
+            t.HasCheckConstraint(
+                "CK_PrivacyNoticeVersions_WithdrawnBeforeEffective",
+                "[WithdrawnAt] IS NULL OR [WithdrawnAt] < [EffectiveAt]");
+        });
+
+        builder.HasKey(v => v.Version);
+
+        // Số phiên bản do handler cấp (max + 1 trong transaction), không để database tự sinh:
+        // PK là thứ chặn hai lần đăng song song cùng số (CLAUDE.md §2.5).
+        builder.Property(v => v.Version).ValueGeneratedNever();
+
+        builder.Property(v => v.DataCollected).HasMaxLength(2000).IsRequired();
+        builder.Property(v => v.Purposes).HasMaxLength(2000).IsRequired();
+        builder.Property(v => v.Retention).HasMaxLength(1000).IsRequired();
+        builder.Property(v => v.LlmDisclosure).HasMaxLength(2000).IsRequired();
+        builder.Property(v => v.Contact).HasMaxLength(500).IsRequired();
+        builder.Property(v => v.ContentMarkdown).IsRequired();
+
+        builder.HasIndex(v => v.EffectiveAt)
+            .HasFilter("[WithdrawnAt] IS NULL")
+            .HasDatabaseName("IX_PrivacyNoticeVersions_EffectiveAt");
+
+        builder.HasOne<User>().WithMany().HasForeignKey(v => v.PublishedByUserId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<User>().WithMany().HasForeignKey(v => v.WithdrawnByUserId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

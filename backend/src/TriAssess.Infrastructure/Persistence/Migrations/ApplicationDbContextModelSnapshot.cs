@@ -352,9 +352,8 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.Property<string>("NoticeVersion")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                    b.Property<int>("NoticeVersion")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("AcknowledgedAt")
                         .HasColumnType("datetime2");
@@ -370,7 +369,76 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
 
                     b.HasKey("UserId", "NoticeVersion");
 
+                    b.HasIndex("NoticeVersion");
+
                     b.ToTable("PrivacyNoticeAcknowledgements", (string)null);
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.SystemConfig.PrivacyNoticeVersion", b =>
+                {
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Contact")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ContentMarkdown")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DataCollected")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("EffectiveAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LlmDisclosure")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("PublishedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Purposes")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Retention")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("WithdrawnAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("WithdrawnByUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Version");
+
+                    b.HasIndex("EffectiveAt")
+                        .HasDatabaseName("IX_PrivacyNoticeVersions_EffectiveAt")
+                        .HasFilter("[WithdrawnAt] IS NULL");
+
+                    b.HasIndex("PublishedByUserId");
+
+                    b.HasIndex("WithdrawnByUserId");
+
+                    b.ToTable("PrivacyNoticeVersions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PrivacyNoticeVersions_Withdrawn", "([WithdrawnAt] IS NULL AND [WithdrawnByUserId] IS NULL) OR ([WithdrawnAt] IS NOT NULL AND [WithdrawnByUserId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_PrivacyNoticeVersions_WithdrawnBeforeEffective", "[WithdrawnAt] IS NULL OR [WithdrawnAt] < [EffectiveAt]");
+                        });
                 });
 
             modelBuilder.Entity("TriAssess.Domain.SystemConfig.SystemSetting", b =>
@@ -473,13 +541,34 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TriAssess.Domain.SystemConfig.PrivacyNoticeAcknowledgement", b =>
                 {
+                    b.HasOne("TriAssess.Domain.SystemConfig.PrivacyNoticeVersion", "Notice")
+                        .WithMany()
+                        .HasForeignKey("NoticeVersion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("TriAssess.Domain.Identity.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Notice");
+
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.SystemConfig.PrivacyNoticeVersion", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("WithdrawnByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("TriAssess.Domain.Identity.Role", b =>

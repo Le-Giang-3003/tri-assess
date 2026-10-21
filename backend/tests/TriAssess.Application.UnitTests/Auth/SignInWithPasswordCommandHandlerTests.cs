@@ -87,22 +87,22 @@ public sealed class SignInWithPasswordCommandHandlerTests : IDisposable
     public async Task Phien_moi_tra_ve_trang_thai_privacy_notice_de_frontend_biet_phai_chan()
     {
         var user = _db.AddUser("a@fpt.edu.vn", passwordHash: _hasher.Hash("MatKhau12345"));
-        _privacyNotice.Notice = new PrivacyNoticeContent("1.2", "nội dung", null);
+        _privacyNotice.Notice = new PrivacyNoticeContent(2, "nội dung", DateTime.UnixEpoch);
 
         var chuaXacNhan = await CreateHandler().Handle(
             new SignInWithPasswordCommand("a@fpt.edu.vn", "MatKhau12345"), default);
 
-        chuaXacNhan.PrivacyNotice.CurrentVersion.Should().Be("1.2");
+        chuaXacNhan.PrivacyNotice.CurrentVersion.Should().Be(2);
         chuaXacNhan.PrivacyNotice.AcknowledgedVersion.Should().BeNull();
         chuaXacNhan.PrivacyNotice.AcknowledgementRequired.Should().BeTrue();
 
-        _privacyNotice.Acknowledgements.Add((user.Id, "1.2"));
+        _privacyNotice.Acknowledgements.Add((user.Id, 2));
 
         var daXacNhan = await CreateHandler().Handle(
             new SignInWithPasswordCommand("a@fpt.edu.vn", "MatKhau12345"), default);
 
         daXacNhan.PrivacyNotice.AcknowledgementRequired.Should().BeFalse();
-        daXacNhan.PrivacyNotice.AcknowledgedVersion.Should().Be("1.2");
+        daXacNhan.PrivacyNotice.AcknowledgedVersion.Should().Be(2);
     }
 
     // ── Bốn nguyên nhân, MỘT mã lỗi (FR-AUTH-04) ──────────────────────────────

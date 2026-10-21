@@ -104,9 +104,35 @@ public static class ErrorCodes
 
     // ── USR (phần privacy notice, làm cùng AUTH vì chặn luồng login) ──────────────
 
-    /// <summary>400 · <c>version</c> gửi lên không phải phiên bản hiện hành.</summary>
+    /// <summary>400 · <c>version</c> gửi lên không phải phiên bản hiện hành, cũng không phải phiên bản chờ.</summary>
     public const string NoticeVersionMismatch = "NOTICE_VERSION_MISMATCH";
 
-    /// <summary>500 · Chưa cấu hình thông báo xử lý dữ liệu trong <c>SystemSettings</c>.</summary>
+    /// <summary>500 · Chưa có phiên bản thông báo xử lý dữ liệu nào đang hiệu lực.</summary>
     public const string PrivacyNoticeNotConfigured = "PRIVACY_NOTICE_NOT_CONFIGURED";
+
+    /// <summary>409 · Đã có một phiên bản thông báo chờ hiệu lực — rút nó trước rồi đăng lại.</summary>
+    public const string PrivacyNoticePendingExists = "PRIVACY_NOTICE_PENDING_EXISTS";
+
+    /// <summary>409 · Rút một phiên bản thông báo đã hiệu lực.</summary>
+    public const string PrivacyNoticeAlreadyEffective = "PRIVACY_NOTICE_ALREADY_EFFECTIVE";
+
+    // ── USR · Người dùng và role (FR-USR-01, FR-USR-04) ─────────────────────────
+
+    /// <summary>400 · Cấp hoặc thu hồi <c>Lecturer</c>/<c>Student</c> — hai role này chỉ import gán.</summary>
+    public const string RoleNotGrantable = "ROLE_NOT_GRANTABLE";
+
+    /// <summary>400 · Cấp <c>ProgramManager</c> cho tài khoản không có hồ sơ giảng viên.</summary>
+    public const string ProgramManagerRequiresLecturer = "PROGRAM_MANAGER_REQUIRES_LECTURER";
+
+    /// <summary>400 · Cấp <c>Admin</c> cho tài khoản có role <c>Student</c>.</summary>
+    public const string AdminNotAllowedForStudent = "ADMIN_NOT_ALLOWED_FOR_STUDENT";
+
+    /// <summary>409 · Thao tác làm hệ thống không còn Admin nào đang hoạt động.</summary>
+    public const string LastActiveAdmin = "LAST_ACTIVE_ADMIN";
+
+    /// <summary>409 · GitHub username đang do một sinh viên khác giữ. Không nói là ai.</summary>
+    public const string GitHubUsernameTaken = "GITHUB_USERNAME_TAKEN";
+
+    /// <summary>409 · Gỡ GitHub username của sinh viên chưa khai.</summary>
+    public const string GitHubUsernameNotSet = "GITHUB_USERNAME_NOT_SET";
 }

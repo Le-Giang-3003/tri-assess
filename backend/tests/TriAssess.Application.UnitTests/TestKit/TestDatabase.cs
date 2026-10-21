@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Domain.Identity;
+using TriAssess.Domain.SystemConfig;
 using TriAssess.Infrastructure.Persistence;
 
 namespace TriAssess.Application.UnitTests.TestKit;
@@ -77,6 +78,32 @@ public sealed class TestDatabase : IDisposable
         Context.SaveChanges();
 
         return user;
+    }
+
+    /// <summary>
+    /// Thêm một phiên bản thông báo xử lý dữ liệu. Cần trước khi thêm bản xác nhận: SQLite ép khoá
+    /// ngoại <c>PrivacyNoticeAcknowledgements.NoticeVersion</c>.
+    /// </summary>
+    public PrivacyNoticeVersion AddPrivacyNoticeVersion(int version, DateTime effectiveAt, DateTime? withdrawnAt = null, int? withdrawnByUserId = null)
+    {
+        var entity = new PrivacyNoticeVersion
+        {
+            Version = version,
+            DataCollected = "Mục 1",
+            Purposes = "Mục 2",
+            Retention = "Mục 3",
+            LlmDisclosure = "Mục 4",
+            Contact = "Mục 5",
+            ContentMarkdown = $"## Phiên bản {version}",
+            EffectiveAt = effectiveAt,
+            PublishedAt = effectiveAt,
+            WithdrawnAt = withdrawnAt,
+            WithdrawnByUserId = withdrawnByUserId,
+        };
+
+        Context.PrivacyNoticeVersions.Add(entity);
+        Context.SaveChanges();
+        return entity;
     }
 
     public void Dispose()

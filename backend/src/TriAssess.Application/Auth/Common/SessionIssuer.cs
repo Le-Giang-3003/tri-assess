@@ -178,12 +178,24 @@ public sealed class SessionIssuer(
         var lastAcknowledgement = await privacyNoticeProvider
             .GetLastAcknowledgementAsync(userId, cancellationToken);
 
+        // Phiên bản chờ: chỉ nhắc, không chặn — để người dùng xác nhận trước giờ chuyển (SRS 1.2).
+        var upcoming = await privacyNoticeProvider.GetUpcomingAsync(cancellationToken);
+
         return new PrivacyNoticeStateDto
         {
             CurrentVersion = notice.Version,
-            AcknowledgedVersion = hasAcknowledgedCurrent ? notice.Version : lastAcknowledgement?.Version,
+            AcknowledgedVersion = lastAcknowledgement?.Version,
             AcknowledgementRequired = !hasAcknowledgedCurrent,
             ResearchConsent = lastAcknowledgement?.ResearchConsent ?? false,
+            Upcoming = upcoming is null
+                ? null
+                : new UpcomingPrivacyNoticeStateDto
+                {
+                    Version = upcoming.Version,
+                    EffectiveAt = upcoming.EffectiveAtUtc,
+                    Acknowledged = await privacyNoticeProvider
+                        .HasAcknowledgedAsync(userId, upcoming.Version, cancellationToken),
+                },
         };
     }
 }

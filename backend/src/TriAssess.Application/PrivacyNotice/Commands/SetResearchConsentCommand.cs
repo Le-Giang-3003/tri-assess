@@ -18,7 +18,7 @@ public sealed record SetResearchConsentCommand(bool? ResearchConsent)
 public sealed record ResearchConsentResponse
 {
     /// <summary>Phiên bản thông báo của bản xác nhận vừa được cập nhật.</summary>
-    public required string Version { get; init; }
+    public required int Version { get; init; }
 
     public required bool ResearchConsent { get; init; }
 }
@@ -33,9 +33,8 @@ public sealed class SetResearchConsentCommandValidator : AbstractValidator<SetRe
 }
 
 /// <summary>
-/// FR-USR-05 [v1.1] · Cập nhật lựa chọn đồng ý nghiên cứu trên bản xác nhận của phiên bản thông
-/// báo HIỆN HÀNH. Các bước: đọc phiên bản hiện hành · tìm bản xác nhận của người gọi cho phiên
-/// bản đó · đặt <c>ResearchConsent</c> · lưu.
+/// FR-USR-05 [v1.1] · Cập nhật lựa chọn đồng ý nghiên cứu trên bản xác nhận GẦN NHẤT của người
+/// gọi. Các bước: tìm bản xác nhận mới nhất · đặt <c>ResearchConsent</c> · lưu.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -44,13 +43,13 @@ public sealed class SetResearchConsentCommandValidator : AbstractValidator<SetRe
 /// của BR-38.
 /// </para>
 /// <para>
-/// Chỉ cập nhật bản của phiên bản HIỆN HÀNH: đó là bản mới nhất mà bộ dữ liệu nghiên cứu
-/// (FR-RPT-05) đọc. Không sửa <c>NoticeVersion</c> hay <c>AcknowledgedAt</c> — phần đó là bằng
-/// chứng. Lần đổi được audit interceptor ghi vào <c>AuditLogs</c> (NFR-13).
+/// Cập nhật bản MỚI NHẤT — có thể là bản xác nhận trước của phiên bản chờ — vì đó đúng là bản mà
+/// bộ dữ liệu nghiên cứu (FR-RPT-05) đọc. Không sửa <c>NoticeVersion</c> hay <c>AcknowledgedAt</c>
+/// — phần đó là bằng chứng. Lần đổi được audit interceptor ghi vào <c>AuditLogs</c> (NFR-13).
 /// </para>
 /// <para>
-/// Endpoint KHÔNG được miễn trừ khỏi màn chặn, nên bình thường người gọi luôn có bản xác nhận
-/// hiện hành; nhánh không có chỉ xảy ra khi thông báo vừa lên phiên bản giữa hai lần kiểm.
+/// Endpoint KHÔNG được miễn trừ khỏi màn chặn, nên người gọi luôn có ít nhất một bản xác nhận;
+/// nhánh không có chỉ là phòng thủ.
 /// </para>
 /// <para>Lỗi: VALIDATION_FAILED · UNAUTHENTICATED · PRIVACY_NOTICE_REQUIRED.</para>
 /// </remarks>
@@ -65,17 +64,16 @@ public sealed class SetResearchConsentCommandHandler(
         CancellationToken cancellationToken)
     {
         var userId = currentUser.RequireUserId();
-        var notice = await privacyNoticeProvider.GetCurrentAsync(cancellationToken);
 
         var acknowledgement = await db.PrivacyNoticeAcknowledgements
-            .FirstOrDefaultAsync(
-                a => a.UserId == userId && a.NoticeVersion == notice.Version,
-                cancellationToken);
+            .Where(a => a.UserId == userId)
+            .OrderByDescending(a => a.AcknowledgedAt)
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (acknowledgement is null)
         {
-            var last = await privacyNoticeProvider.GetLastAcknowledgementAsync(userId, cancellationToken);
-            throw AuthErrors.PrivacyNoticeRequired(notice.Version, last?.Version);
+            var notice = await privacyNoticeProvider.GetCurrentAsync(cancellationToken);
+            throw AuthErrors.PrivacyNoticeRequired(notice.Version, acknowledgedVersion: null);
         }
 
         var consent = request.ResearchConsent!.Value;

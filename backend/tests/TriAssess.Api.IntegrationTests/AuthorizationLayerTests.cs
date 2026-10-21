@@ -125,7 +125,7 @@ public sealed class AuthorizationLayerTests(ApiTestFixture fixture)
 
         var response = await client.PostAsJsonAsync(
             "/api/v1/privacy-notice/acknowledge",
-            new { version = "0.1-phien-ban-cu" });
+            new { version = 999 });
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
@@ -269,9 +269,9 @@ public sealed class AuthorizationLayerTests(ApiTestFixture fixture)
     private sealed record MeResponse(PrivacyNoticeState PrivacyNotice, IReadOnlyList<string> Roles);
 
     private sealed record PrivacyNoticeState(
-        string CurrentVersion,
-        string? AcknowledgedVersion,
+        int CurrentVersion,
+        int? AcknowledgedVersion,
         bool AcknowledgementRequired);
 
-    private sealed record AcknowledgeResponse(string Version, DateTime AcknowledgedAt);
+    private sealed record AcknowledgeResponse(int Version, DateTime AcknowledgedAt);
 }

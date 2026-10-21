@@ -103,8 +103,8 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
     /// <summary>Redirect URI duy nhất được cho phép trong test — dùng để kiểm cả nhánh bị từ chối.</summary>
     public const string AllowedRedirectUri = "http://localhost:5173/auth/callback";
 
-    /// <summary>Phiên bản thông báo xử lý dữ liệu mà test seed.</summary>
-    public const string PrivacyNoticeVersion = "1.0-test";
+    /// <summary>Phiên bản thông báo xử lý dữ liệu mà test seed — hiệu lực từ trước khi test chạy.</summary>
+    public const int PrivacyNoticeVersion = 1;
 
     /// <summary>
     /// Dựng schema và seed dữ liệu tối thiểu. Gọi một lần trước test đầu tiên.
@@ -119,21 +119,18 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
 
         var now = DateTime.UtcNow;
 
-        db.SystemSettings.AddRange(
-            new SystemSetting
-            {
-                Key = SystemSettingKeys.PrivacyNoticeVersion,
-                Value = PrivacyNoticeVersion,
-                IsRequired = true,
-                UpdatedAt = now,
-            },
-            new SystemSetting
-            {
-                Key = SystemSettingKeys.PrivacyNoticeText,
-                Value = "## Thông báo xử lý dữ liệu dùng cho test",
-                IsRequired = true,
-                UpdatedAt = now,
-            });
+        db.PrivacyNoticeVersions.Add(new PrivacyNoticeVersion
+        {
+            Version = PrivacyNoticeVersion,
+            DataCollected = "Dữ liệu dùng cho test",
+            Purposes = "Chạy test",
+            Retention = "Tới khi test xong",
+            LlmDisclosure = "Không gửi đi đâu",
+            Contact = "Nhóm phát triển",
+            ContentMarkdown = "## Thông báo xử lý dữ liệu dùng cho test",
+            EffectiveAt = now.AddDays(-1),
+            PublishedAt = now.AddDays(-1),
+        });
 
         await db.SaveChangesAsync();
     }
@@ -187,6 +184,16 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         await db.SaveChangesAsync();
 
         return user;
+    }
+
+    /// <summary>Thêm hồ sơ sinh viên cho một tài khoản — cần cho các endpoint của FR-USR-04.</summary>
+    public async Task AddStudentProfileAsync(int userId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        db.Students.Add(new Student { UserId = userId, StudentCode = "SE" + userId.ToString("D6") });
+        await db.SaveChangesAsync();
     }
 
     /// <summary>

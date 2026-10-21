@@ -137,19 +137,19 @@ public static class AuthErrors
     // ── BR-38 · Thông báo xử lý dữ liệu ──────────────────────────────────────────
 
     /// <summary>403 · Chưa xác nhận phiên bản thông báo hiện hành — màn chặn của BR-38.</summary>
-    public static ForbiddenException PrivacyNoticeRequired(string currentVersion, string? acknowledgedVersion) => new(
+    public static ForbiddenException PrivacyNoticeRequired(int currentVersion, int? acknowledgedVersion) => new(
         ErrorCodes.PrivacyNoticeRequired,
         "Cần xác nhận thông báo xử lý dữ liệu",
         $"Bạn phải đọc và xác nhận thông báo xử lý dữ liệu phiên bản {currentVersion} trước khi dùng hệ thống.",
-        internalReason: $"Current={currentVersion}; Acknowledged={acknowledgedVersion ?? "(none)"}",
+        internalReason: $"Current={currentVersion}; Acknowledged={acknowledgedVersion?.ToString() ?? "(none)"}",
         extensions: new Dictionary<string, object?>
         {
             ["currentVersion"] = currentVersion,
             ["acknowledgedVersion"] = acknowledgedVersion,
         });
 
-    /// <summary>400 · Xác nhận một phiên bản không phải phiên bản hiện hành.</summary>
-    public static BadRequestException NoticeVersionMismatch(string submitted, string current) => new(
+    /// <summary>400 · Xác nhận một phiên bản không phải phiên bản hiện hành, cũng không phải phiên bản chờ.</summary>
+    public static BadRequestException NoticeVersionMismatch(int submitted, int current) => new(
         ErrorCodes.NoticeVersionMismatch,
         "Phiên bản thông báo không khớp",
         $"Bạn gửi phiên bản {submitted} nhưng phiên bản hiện hành là {current}. Hãy tải lại trang.",

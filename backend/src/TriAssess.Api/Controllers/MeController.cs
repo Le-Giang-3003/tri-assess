@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TriAssess.Api.Contracts;
 using TriAssess.Application.PrivacyNotice.Commands;
+using TriAssess.Application.Users.Commands;
+using TriAssess.Domain.Identity;
 
 namespace TriAssess.Api.Controllers;
 
@@ -34,5 +36,23 @@ public sealed class MeController(ISender sender) : ControllerBase
         CancellationToken cancellationToken)
     {
         return Ok(await sender.Send(new SetResearchConsentCommand(request.ResearchConsent), cancellationToken));
+    }
+
+    /// <summary>
+    /// FR-USR-04 · Sinh viên khai hoặc đổi GitHub username của mình. Server lưu chữ thường.
+    /// </summary>
+    /// <remarks>Lỗi: VALIDATION_FAILED · GITHUB_USERNAME_TAKEN · FORBIDDEN_ROLE · PRIVACY_NOTICE_REQUIRED.</remarks>
+    [HttpPut("github-username")]
+    [Authorize(Roles = RoleNames.Student)]
+    [ProducesResponseType<MyGitHubUsernameResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<MyGitHubUsernameResponse>> SetGitHubUsername(
+        [FromBody] SetGitHubUsernameRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new SetMyGitHubUsernameCommand(request.GitHubUsername ?? string.Empty);
+        return Ok(await sender.Send(command, cancellationToken));
     }
 }

@@ -90,7 +90,7 @@ public sealed class ResearchConsentEndpointTests(ApiTestFixture fixture)
         problem.Errors.Should().ContainKey("researchConsent");
     }
 
-    private sealed record ResearchConsentBody(string Version, bool ResearchConsent);
+    private sealed record ResearchConsentBody(int Version, bool ResearchConsent);
 
     private sealed record MeResponse(PrivacyNoticeState PrivacyNotice);
 

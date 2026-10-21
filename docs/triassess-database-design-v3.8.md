@@ -6,10 +6,10 @@
 | Tài liệu | Database Design — physical data model và data dictionary (nền cho Report 4) |
 | Phiên bản | **3.8** · 2026-10-21 |
 | DBMS · ORM | SQL Server · EF Core 8 (`net8.0`) |
-| Phạm vi | **69 bảng** · 11 nhóm |
+| Phạm vi | **70 bảng** · 11 nhóm |
 | Nguồn yêu cầu | `triassess-srs-v1.0.md` **bản 1.1** (98 function, 42 BR, 28 NFR) · `triassess-api-v1.0.md` **bản 1.3** · phiếu đăng ký v1.1 |
 | Kế thừa | `docs/old/triassess-database-design-v3.7.md` (62 bảng) + delta ở SRS §3.2.14 |
-| Đối chiếu code | Migration `InitialAuthSchema`, `RefreshTokenRevokedAtConcurrencyToken`, `PrivacyNoticeResearchConsent`, `UserLoginCountersConcurrencyTokens` — 10 bảng đã có thật trong database |
+| Đối chiếu code | Migration `InitialAuthSchema`, `RefreshTokenRevokedAtConcurrencyToken`, `PrivacyNoticeResearchConsent`, `UserLoginCountersConcurrencyTokens`, `PrivacyNoticeVersions` — **11 bảng** đã có thật trong database |
 | Quy ước ngôn ngữ | Giải thích tiếng Việt; tên bảng, cột, giá trị enum để **tiếng Anh** — trùng đúng tên trong code và trong Report |
 
 > **Đọc file này khi**: thêm entity, viết EF configuration, tạo migration, hoặc viết query cần biết khoá nghiệp vụ.
@@ -48,7 +48,7 @@
 
 ---
 
-## 1. Danh mục 69 bảng
+## 1. Danh mục 70 bảng
 
 | Nhóm | Module code (SRS §3.2) | Số bảng | Vai trò |
 | --- | --- | --- | --- |
@@ -62,12 +62,12 @@
 | 8 AI | AI | 3 | Lần chạy AI, kết quả AI theo nhận định, phát hiện của AI |
 | 9 ANL | ANL | 5 | Commit, pull request, snapshot, metric |
 | 10 TRI | TRI, RPT | **8** | Kết quả nhận định, quyết định, chữ ký, kết luận từng sinh viên, mục cần xử lý, điểm tổng hợp, chuyển Council 2, file sinh ra |
-| 11 SYS | USR, RPT | 4 | Audit log, thông báo, cấu hình, xác nhận thông báo xử lý dữ liệu |
-| | | **69** | |
+| 11 SYS | USR, RPT | **5** | Audit log, thông báo, cấu hình, phiên bản và xác nhận thông báo xử lý dữ liệu |
+| | | **70** | |
 
 | # | Bảng | Nhóm | Loại | Hiện thực | v3.8 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `Users` | IAM | nghiệp vụ [audit] | ✅ | ✏️ `RowVersion` |
+| 1 | `Users` | IAM | nghiệp vụ [audit] | ✅ | |
 | 2 | `Roles` | IAM | lookup | ✅ | |
 | 3 | `UserRoles` | IAM | nối | ✅ | |
 | 4 | `RefreshTokens` | IAM | [technical] | ✅ | |
@@ -135,7 +135,8 @@
 | 66 | `AuditLogs` | SYS | [technical] | ✅ | |
 | 67 | `Notifications` | SYS | [technical] | — | |
 | 68 | `SystemSettings` | SYS | [technical] | ✅ | *(code có thêm `IsRequired`)* |
-| 69 | `PrivacyNoticeAcknowledgements` | SYS | [technical] | ✅ | ✏️ `ResearchConsent` |
+| 69 | `PrivacyNoticeAcknowledgements` | SYS | [technical] | ✅ | ✏️ `ResearchConsent`; `NoticeVersion` thành `int` FK |
+| 70 | `PrivacyNoticeVersions` | SYS | [technical] | ✅ | 🆕 |
 
 ### Ý tưởng cốt lõi trong dữ liệu
 
@@ -181,9 +182,8 @@ Khoá nghiệp vụ: `Email`
 | LockoutEndAt | datetime2 | NULL, **concurrency token** | Khoá tạm 15 phút sau 5 lần sai |
 | IsActive | bit | NOT NULL, default 1 | Vô hiệu hoá thay vì xoá |
 | LastLoginAt | datetime2 | NULL | |
-| RowVersion | rowversion | NOT NULL | 🆕 **Chưa có trong migration** — thêm khi làm `PATCH /users/{id}` (`If-Match`, API §4.1) |
 
-*(app)* Không xoá được Admin cuối cùng đang hoạt động; vô hiệu hoá thì thu hồi mọi refresh token (`FR-USR-01`).
+*(app)* Luôn còn ít nhất một Admin đang hoạt động — kiểm và ghi trong **một transaction** (`FR-USR-01`); vô hiệu hoá thì thu hồi mọi refresh token. Hồ sơ (họ tên) chỉ đổi qua import lại — không có endpoint sửa, nên bảng này **không** cần `RowVersion`: cột đó sẽ đổi ở mỗi lần đăng nhập và làm mọi lần sửa của ADM nhận `409` vô cớ.
 
 ### 2.2 `Roles` ✅
 
@@ -250,7 +250,7 @@ Khoá nghiệp vụ: `StudentCode`
 | StudentCode | nvarchar(20) | NOT NULL, `UX_Students_StudentCode` | Ví dụ `SE184279` |
 | Major | nvarchar(50) | NULL | |
 | Cohort | nvarchar(10) | NULL | Ví dụ `K18` |
-| GitHubUsername | nvarchar(100) | NULL, `UX_Students_GitHubUsername` (lọc `IS NOT NULL`) | Quy commit và PR cho sinh viên; **duy nhất toàn hệ thống** (`FR-USR-04`) |
+| GitHubUsername | nvarchar(100) | NULL, `UX_Students_GitHubUsername` (lọc `IS NOT NULL`) | Quy commit và PR cho sinh viên; **duy nhất toàn hệ thống** (`FR-USR-04`). **Lưu chữ thường** — GitHub không phân biệt hoa thường, và nhờ vậy unique index ép trùng đúng trên cả SQL Server lẫn SQLite |
 
 *(app)* Không đổi `GitHubUsername` sau khi bộ minh chứng của nhóm đã niêm phong (`423 LOCKED`, API §4.1).
 
@@ -1491,12 +1491,11 @@ Khoá đang được code đọc (`SystemSettingKeys`) và seed bởi `DatabaseS
 
 | Key | Ý nghĩa |
 | --- | --- |
-| `privacy.notice_version` | Phiên bản thông báo xử lý dữ liệu hiện hành (`BR-38`); thiếu thì `500 PRIVACY_NOTICE_NOT_CONFIGURED` |
-| `privacy.notice_text` | Nội dung Markdown của thông báo |
-| `privacy.notice_effective_at` | Thời điểm phiên bản hiện hành có hiệu lực |
 | `ai.enabled` | **Giá trị mặc định** của `Terms.AiEnabled` khi tạo kỳ mới. Công tắc thật theo kỳ nằm ở `Terms` (v3.8) |
 
-Khoá dự kiến (chưa có trong code): `ai.model`, `ai.round_token_budget` (`NFR-27`).
+Khoá dự kiến (chưa có trong code): `ai.model`, `ai.round_token_budget` (`NFR-27`) — cùng `FR-USR-02`, lùi tới module AI.
+
+**v3.8 bỏ ba khoá `privacy.*`** (`notice_version`, `notice_text`, `notice_effective_at`): một khoá chỉ giữ được **một** phiên bản, nên nội dung cũ mất khi đăng phiên bản mới. Thay bằng bảng `PrivacyNoticeVersions` (§12.5).
 
 ### 12.4 `PrivacyNoticeAcknowledgements` [technical] ✅
 
@@ -1505,10 +1504,34 @@ Xác nhận của từng người với một phiên bản thông báo xử lý 
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
 | --- | --- | --- | --- |
 | UserId | int | PK, FK → `Users` (cascade) | |
-| NoticeVersion | nvarchar(20) | PK | Phiên bản đã xác nhận |
+| NoticeVersion | int | PK, FK → `PrivacyNoticeVersions` (restrict) | ✏️ Phiên bản đã xác nhận. v3.7 là `nvarchar(20)` tự do, không trỏ vào đâu. ✅ Migration `PrivacyNoticeVersions` — migration đó **xoá** bản xác nhận và ba khoá `privacy.*` cũ thay vì chuyển đổi (chỉ chấp nhận được vì hệ thống chưa deploy; xem comment `ACID tradeoff` trong migration) |
 | AcknowledgedAt | datetime2 | NOT NULL | |
 | IpAddress | nvarchar(45) | NULL | |
 | ResearchConsent | bit | NOT NULL, default 0 | 🆕 ✅ Migration `PrivacyNoticeResearchConsent`. Đồng ý cho dữ liệu dùng trong nghiên cứu (RQ2) — tuỳ chọn, **không** chặn việc dùng nền tảng; dòng có `AcknowledgedAt` mới nhất của người đó là hiệu lực; đổi ý thì sửa dòng đó (vết ở `AuditLogs`). Phục vụ `FR-USR-05`, `FR-RPT-05` |
+
+### 12.5 `PrivacyNoticeVersions` [technical] 🆕 ✅
+
+Mọi phiên bản của thông báo xử lý dữ liệu, lưu nguyên vẹn — bản xác nhận là bằng chứng người dùng đã được thông báo về **nội dung nào**, nên nội dung cũ không được mất. Thay ba khoá `privacy.*` của `SystemSettings`. · Phục vụ: `FR-USR-05`, `BR-38`
+Khoá nghiệp vụ: `Version`
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| Version | int | PK (không IDENTITY) | 1, 2, 3… — nền tảng cấp `max + 1` trong transaction; PK chặn hai lần đăng song song cùng số |
+| DataCollected | nvarchar(2000) | NOT NULL | Mục 1 — lưu những dữ liệu gì |
+| Purposes | nvarchar(2000) | NOT NULL | Mục 2 — để làm gì |
+| Retention | nvarchar(1000) | NOT NULL | Mục 3 — lưu bao lâu |
+| LlmDisclosure | nvarchar(2000) | NOT NULL | Mục 4 — tài liệu và mã nguồn được gửi cho nhà cung cấp LLM nào |
+| Contact | nvarchar(500) | NOT NULL | Mục 5 — liên hệ ai |
+| ContentMarkdown | nvarchar(max) | NOT NULL | Nội dung hiển thị, nền tảng ghép từ 5 mục; lưu lại để bản hiển thị không đổi khi khuôn ghép đổi |
+| EffectiveAt | datetime2 | NOT NULL | Bắt đầu hiệu lực; mặc định là lúc đăng |
+| PublishedAt | datetime2 | NOT NULL | |
+| PublishedByUserId | int | NULL, FK → `Users` | NULL với phiên bản seed lúc deploy |
+| WithdrawnAt | datetime2 | NULL | Rút lại khi **chưa** hiệu lực. Không xoá dòng: số phiên bản đã cấp không bao giờ dùng lại |
+| WithdrawnByUserId | int | NULL, FK → `Users` | |
+
+CHECK: `(WithdrawnAt IS NULL AND WithdrawnByUserId IS NULL) OR (WithdrawnAt IS NOT NULL AND WithdrawnByUserId IS NOT NULL)` · `WithdrawnAt IS NULL OR WithdrawnAt < EffectiveAt`.
+Index: (EffectiveAt) WHERE WithdrawnAt IS NULL.
+*(app)* **Phiên bản hiện hành** = phiên bản chưa rút có `EffectiveAt` muộn nhất mà **đã tới**. **Phiên bản chờ** = phiên bản chưa rút có `EffectiveAt` trong tương lai — tối đa **một**. Phiên bản mới phải có `EffectiveAt` **sau** phiên bản hiện hành. Đã hiệu lực thì không sửa, không rút. Người dùng xác nhận được phiên bản **hiện hành** hoặc phiên bản **chờ**; rút phiên bản chờ không xoá các bản xác nhận sớm của nó.
 
 ---
 
@@ -1528,6 +1551,7 @@ erDiagram
     RefreshTokens |o--o| RefreshTokens : "ReplacedByTokenId"
     Users ||--o{ PasswordResetTokens : ""
     Users ||--o{ PrivacyNoticeAcknowledgements : ""
+    PrivacyNoticeVersions ||--o{ PrivacyNoticeAcknowledgements : ""
     Terms ||--o{ Teams : ""
     Terms ||--o{ ImportBatches : ""
     ImportBatches |o--o{ Teams : ""
@@ -1672,7 +1696,7 @@ Giá trị trong database **trùng đúng** tên trạng thái trong state machi
 
 ### 14.2 Checklist quy tắc *(app)* — mỗi dòng một unit test
 
-**43 quy tắc** (32 của v3.7 + 11 của v3.8). Danh sách tiếng Việt có đánh số ở `triassess-business-rules` §10 phải giữ **giống hệt** danh sách này.
+**45 quy tắc** (32 của v3.7 + 13 của v3.8). Danh sách tiếng Việt có đánh số ở `triassess-business-rules` §10 phải giữ **giống hệt** danh sách này.
 
 | # | Quy tắc | Bảng |
 | --- | --- | --- |
@@ -1719,6 +1743,8 @@ Giá trị trong database **trùng đúng** tên trạng thái trong state machi
 | 41 | `FR-USR-06` Báo cáo phân quyền phát hiện vi phạm `BR-02` và sai số lượng vai so với `RoundCouncilRoles` | `TeamSupervisors`, `CouncilMembers`, `RoundCouncilRoles` |
 | 42 | `FR-EVD-05` Niêm phong đặt `IsIncomplete = 1` khi thiếu tag bắt buộc hoặc chưa có artifact; lượt review không bị huỷ vì thiếu tài liệu | `Submissions`, `SubmissionArtifacts`, `RoundRequiredArtifactTypes`, `ReviewSessions` |
 | 43 | `FR-RPT-05` Bộ dữ liệu nghiên cứu loại mọi dòng có người liên quan chưa đồng ý (`ResearchConsent` của bản xác nhận mới nhất) | `PrivacyNoticeAcknowledgements`, `ClaimObservations`, `GeneratedReports` |
+| 44 | `FR-USR-01` Luôn còn ít nhất một Admin đang hoạt động — kiểm và ghi trong **một transaction**; `Student`/`Lecturer` không cấp tay; `ProgramManager` cần hồ sơ giảng viên; `Admin` không cấp cho sinh viên | `UserRoles`, `Users`, `Lecturers` |
+| 45 | `FR-USR-05` Số phiên bản = max + 1 trong transaction; thời điểm hiệu lực tăng dần; tối đa một phiên bản chờ; chỉ rút được phiên bản chưa hiệu lực; phiên bản hiện hành = phiên bản chưa rút có `EffectiveAt` muộn nhất đã tới | `PrivacyNoticeVersions`, `PrivacyNoticeAcknowledgements` |
 
 ---
 
@@ -1734,7 +1760,7 @@ Mười bảng của AUTH/USR đã có migration. So với v3.7 và với file n
 | `Users.FailedLoginCount`, `Users.LockoutEndAt` | Concurrency token (migration `UserLoginCountersConcurrencyTokens`) | v3.7 không nói | Đã ghi ở §2.1 — sửa lỗi bộ đếm sai bị ghi đè khi đăng nhập song song (`NFR-06`) |
 | Tên index | `UX_*` (unique), `IX_*` | v3.7 không đặt tên | Theo tên trong code; bảng mới dùng cùng quy ước |
 | CHECK constraint | Chưa có trên 10 bảng đã migrate | v3.7 khai vài CHECK cho bảng chưa làm | Bảng mới phải khai CHECK trong EF configuration (`ToTable(t => t.HasCheckConstraint(...))`) |
-| `Users.RowVersion` | Chưa có | v3.8 thêm | Thêm migration khi làm `PATCH /users/{id}` |
+| `PrivacyNoticeVersions`; `PrivacyNoticeAcknowledgements.NoticeVersion` → `int` FK | ✅ Có (migration `PrivacyNoticeVersions`) | v3.8 (SRS 1.2) | Đã khớp. Index `IX_PrivacyNoticeAcknowledgements_NoticeVersion` do EF tạo cho FK — không có trong tài liệu nhưng cần cho truy vấn "ai đã xác nhận phiên bản N" |
 | `PrivacyNoticeAcknowledgements.ResearchConsent` | ✅ Có (migration `PrivacyNoticeResearchConsent`) | v3.8 thêm (phiếu v1.1 §3.3c) | Đã khớp — kèm `POST /privacy-notice/acknowledge` nhận `researchConsent` và `PUT /me/research-consent` |
 
 **Đề xuất chưa áp** (chờ GVHD, SRS §5.3 #27): bảng `CouncilMemberJudgments` lưu đánh giá **của từng thành viên** hội đồng (`InitialValue`, `Value`) để RQ2 tính được Krippendorff's α. Nếu được duyệt, tổng thành 70 bảng.
@@ -1745,5 +1771,6 @@ Mười bảng của AUTH/USR đã có migration. So với v3.7 và với file n
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **v3.8 (bổ sung theo SRS 1.2)** | 2026-10-21 | Chi tiết hoá module USR: thêm `PrivacyNoticeVersions` (**70 bảng**), `PrivacyNoticeAcknowledgements.NoticeVersion` thành `int` FK, bỏ ba khoá `privacy.*` của `SystemSettings`; **bỏ** `Users.RowVersion`; `Students.GitHubUsername` lưu chữ thường; checklist **45** |
 | **v3.8** | 2026-10-21 | **Áp delta SRS §3.2.14 (bản 1.1) lên v3.7**, viết lại bằng tiếng Việt theo quy ước của SRS và API doc. **7 bảng mới**: `ScoreComponents`, `DefenseScores`, `DefenseScoreAggregates`, `SessionMinuteEntries`, `MilestoneCarryOvers`, `TermClones` (6 bảng do 6 function thêm sau Review 1) và `RoundRequiredArtifactTypes` (phiếu v1.1: mỗi mốc khai *required documents*). **Cột mới / đổi**: `AssessmentRounds` 5 loại mốc + `OutcomeMode` + `SourceRoundId`, `FrameworkId` và `SlotRegistrationDeadline` thành NULL được; `AssessmentFrameworks` + `SupersedesFrameworkId`, `PassScoreThreshold`, `PublishedByUserId`; `MilestoneDecisions` + `FrameworkId`, `FrameworkVersion`, `RowVersion`; `DecisionStudentOutcomes` + `TotalScore`, `ScoreFormulaVersion`; `Terms.AiEnabled` (AI theo kỳ, `FR-AI-05`); `Submissions.IsIncomplete`; `RowVersion` cho `Users`, `ClaimObservations`; `GeneratedReports` thêm trạng thái job; `PrivacyNoticeAcknowledgements.ResearchConsent` (phiếu §3.3c: chỉ dữ liệu người đã đồng ý); `AssessmentRounds.Status` chuyển `Scheduling → Submission` khi **công bố lịch** (`FR-SCH-10`); `RegistrationFormVersions.ReturnComment` (nhận xét khi trả lại, `FR-REG-04`). **CHECK mới** suy từ tiêu chí chấp nhận đã có: lượt `Completed` phải đã khoá đánh giá (`FR-OBS-10`), chữ ký từ chối và mục bị từ chối phải có ghi chú (`FR-TRI-08`, `12`), kết quả `Resolved` phải có ghi chú (`FR-TRI-04`), Record of Changes phải có căn cứ (`FR-REG-02`). **UNIQUE** khai tường minh cho các khoá nghiệp vụ v3.7 chỉ nêu bằng chữ. **Đối chiếu code**: 10 bảng đã migrate được ghi đúng theo migration (§15). Checklist **32 → 43**. Tổng **62 → 69** bảng. |
 | v3.7 | 2026-10-04 | Xem `docs/old/triassess-database-design-v3.7.md` §15 |

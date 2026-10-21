@@ -27,17 +27,12 @@ public class SystemSetting
 /// Các khoá cấu hình mà code đọc theo tên. Khai hằng số ở đây để không rải chuỗi rời rạc
 /// khắp handler và seeder.
 /// </summary>
+/// <remarks>
+/// Thông báo xử lý dữ liệu KHÔNG còn ở đây (Database Design v3.8): một khoá chỉ giữ được một phiên
+/// bản, nên nội dung cũ mất khi đăng phiên bản mới — xem <see cref="PrivacyNoticeVersion"/>.
+/// </remarks>
 public static class SystemSettingKeys
 {
-    /// <summary>Phiên bản thông báo xử lý dữ liệu đang hiệu lực (FR-USR-05, BR-38).</summary>
-    public const string PrivacyNoticeVersion = "privacy.notice_version";
-
-    /// <summary>Nội dung thông báo xử lý dữ liệu, định dạng Markdown (FR-USR-05).</summary>
-    public const string PrivacyNoticeText = "privacy.notice_text";
-
-    /// <summary>Thời điểm phiên bản thông báo hiện hành bắt đầu hiệu lực.</summary>
-    public const string PrivacyNoticeEffectiveAt = "privacy.notice_effective_at";
-
     /// <summary>
     /// Giá trị MẶC ĐỊNH của <c>Terms.AiEnabled</c> khi tạo kỳ mới. Công tắc thật là theo kỳ
     /// (FR-AI-05, BR-34) và nằm ở bảng <c>Terms</c> — Database Design v3.8 §3.1.
