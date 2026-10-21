@@ -60,13 +60,7 @@ public sealed class RefreshSessionCommandHandler(
 
         if (token.IsRotated)
         {
-            await RevokeWholeChainAsync(token.UserId, cancellationToken);
-
-            logger.LogWarning(
-                "FR-AUTH-02 phát hiện refresh token dùng lại cho UserId={UserId}; đã thu hồi toàn bộ chuỗi",
-                token.UserId);
-
-            throw AuthErrors.RefreshTokenReused(token.UserId);
+            throw await RevokeChainForReuseAsync(token.UserId, "TokenAlreadyRotated", cancellationToken);
         }
 
         var now = clock.UtcNow;
@@ -82,8 +76,33 @@ public sealed class RefreshSessionCommandHandler(
             throw AuthErrors.AccountInactive(token.UserId);
         }
 
-        return await sessionIssuer.IssueAsync(
-            token.User, isFirstSignIn: false, rotatedFrom: token, cancellationToken);
+        try
+        {
+            return await sessionIssuer.IssueAsync(
+                token.User, isFirstSignIn: false, rotatedFrom: token, cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Một request khác đã xoay vòng hoặc thu hồi token này SAU lúc ta đọc nó: hai bên cùng
+            // dùng một token tại một thời điểm — đúng định nghĩa của dùng lại. Bỏ các thay đổi vừa
+            // bị từ chối (token mới chưa được lưu) rồi xử lý như token dùng lại.
+            db.ChangeTracker.Clear();
+            throw await RevokeChainForReuseAsync(token.UserId, "ConcurrentRotation", cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Thu hồi cả chuỗi, ghi cảnh báo, rồi trả về lỗi <c>REFRESH_TOKEN_REUSED</c> để chỗ gọi ném.
+    /// </summary>
+    private async Task<AppException> RevokeChainForReuseAsync(int userId, string reason, CancellationToken cancellationToken)
+    {
+        await RevokeWholeChainAsync(userId, cancellationToken);
+
+        logger.LogWarning(
+            "FR-AUTH-02 phát hiện refresh token dùng lại cho UserId={UserId} ({Reason}); đã thu hồi toàn bộ chuỗi",
+            userId, reason);
+
+        return AuthErrors.RefreshTokenReused(userId);
     }
 
     /// <summary>

@@ -39,6 +39,13 @@ public sealed class TestDatabase : IDisposable
     public ApplicationDbContext Context { get; }
 
     /// <summary>
+    /// Một context KHÁC trên cùng database — đóng vai một request chạy song song, để test tranh
+    /// chấp đồng thời. Người gọi chịu trách nhiệm dispose.
+    /// </summary>
+    public ApplicationDbContext CreateSecondContext() =>
+        new(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(_connection).Options);
+
+    /// <summary>
     /// Thêm một tài khoản kèm role. Trả về entity đã được lưu để test lấy <c>Id</c>.
     /// </summary>
     public User AddUser(

@@ -41,6 +41,7 @@ public sealed class PrivacyNoticeController(ISender sender) : ControllerBase
     /// </summary>
     /// <remarks>
     /// IDEMPOTENT — xác nhận lại phiên bản đã xác nhận trả về bản ghi cũ, không báo lỗi.
+    /// <c>researchConsent</c> là tuỳ chọn và không ảnh hưởng việc mở chặn (FR-USR-05 [v1.1]).
     /// Lỗi: VALIDATION_FAILED · UNAUTHENTICATED · NOTICE_VERSION_MISMATCH.
     /// </remarks>
     [HttpPost("acknowledge")]
@@ -51,7 +52,7 @@ public sealed class PrivacyNoticeController(ISender sender) : ControllerBase
         [FromBody] AcknowledgePrivacyNoticeRequest request,
         CancellationToken cancellationToken)
     {
-        var command = new AcknowledgePrivacyNoticeCommand(request.Version);
+        var command = new AcknowledgePrivacyNoticeCommand(request.Version, request.ResearchConsent ?? false);
         var result = await sender.Send(command, cancellationToken);
 
         return StatusCode(StatusCodes.Status201Created, result);

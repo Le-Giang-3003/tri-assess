@@ -64,12 +64,12 @@ public sealed class CachedPrivacyNoticeProvider(
         return notice;
     }
 
-    public Task<string?> GetLastAcknowledgedVersionAsync(int userId, CancellationToken cancellationToken) =>
+    public Task<LastAcknowledgement?> GetLastAcknowledgementAsync(int userId, CancellationToken cancellationToken) =>
         db.PrivacyNoticeAcknowledgements
             .AsNoTracking()
             .Where(a => a.UserId == userId)
             .OrderByDescending(a => a.AcknowledgedAt)
-            .Select(a => a.NoticeVersion)
+            .Select(a => new LastAcknowledgement(a.NoticeVersion, a.ResearchConsent))
             .FirstOrDefaultAsync(cancellationToken);
 
     public Task<bool> HasAcknowledgedAsync(int userId, string version, CancellationToken cancellationToken) =>

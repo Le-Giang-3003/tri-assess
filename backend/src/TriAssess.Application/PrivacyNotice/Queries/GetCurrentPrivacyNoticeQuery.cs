@@ -46,6 +46,7 @@ public sealed class GetCurrentPrivacyNoticeQueryHandler(
             ContentMarkdown = notice.ContentMarkdown,
             AcknowledgedVersion = state.AcknowledgedVersion,
             AcknowledgementRequired = state.AcknowledgementRequired,
+            ResearchConsent = state.ResearchConsent,
         };
     }
 }
@@ -65,4 +66,7 @@ public sealed record CurrentPrivacyNoticeDto
     public required string? AcknowledgedVersion { get; init; }
 
     public required bool AcknowledgementRequired { get; init; }
+
+    /// <summary>Lựa chọn đồng ý nghiên cứu hiện tại — để màn chặn và <c>SCR-04</c> điền sẵn.</summary>
+    public required bool ResearchConsent { get; init; }
 }

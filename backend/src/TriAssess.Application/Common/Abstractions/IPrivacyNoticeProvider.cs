@@ -19,13 +19,14 @@ public interface IPrivacyNoticeProvider
     Task<PrivacyNoticeContent> GetCurrentAsync(CancellationToken cancellationToken);
 
     /// <summary>
-    /// Phiên bản GẦN NHẤT mà người dùng đã xác nhận, hoặc <c>null</c> nếu chưa bao giờ.
+    /// Bản xác nhận GẦN NHẤT của người dùng — phiên bản và trạng thái đồng ý nghiên cứu —
+    /// hoặc <c>null</c> nếu chưa bao giờ xác nhận.
     /// </summary>
     /// <remarks>
-    /// Không cache: kết quả thay đổi ngay khi người dùng bấm xác nhận, và đây chỉ là một lần tra
-    /// theo khoá chính của <c>PrivacyNoticeAcknowledgements</c>.
+    /// Không cache: kết quả thay đổi ngay khi người dùng bấm xác nhận hoặc đổi ý về nghiên cứu,
+    /// và đây chỉ là một lần tra theo <c>UserId</c> của <c>PrivacyNoticeAcknowledgements</c>.
     /// </remarks>
-    Task<string?> GetLastAcknowledgedVersionAsync(int userId, CancellationToken cancellationToken);
+    Task<LastAcknowledgement?> GetLastAcknowledgementAsync(int userId, CancellationToken cancellationToken);
 
     /// <summary>Người dùng đã xác nhận ĐÚNG phiên bản <paramref name="version"/> hay chưa.</summary>
     Task<bool> HasAcknowledgedAsync(int userId, string version, CancellationToken cancellationToken);
@@ -39,3 +40,8 @@ public interface IPrivacyNoticeProvider
 /// <param name="ContentMarkdown">Nội dung, định dạng Markdown.</param>
 /// <param name="EffectiveAtUtc">Thời điểm bắt đầu hiệu lực; <c>null</c> nếu Admin không khai.</param>
 public sealed record PrivacyNoticeContent(string Version, string ContentMarkdown, DateTime? EffectiveAtUtc);
+
+/// <summary>Bản xác nhận gần nhất của một người dùng.</summary>
+/// <param name="Version">Phiên bản thông báo đã xác nhận.</param>
+/// <param name="ResearchConsent">Đồng ý tham gia nghiên cứu ở bản xác nhận này (FR-USR-05 [v1.1]).</param>
+public sealed record LastAcknowledgement(string Version, bool ResearchConsent);

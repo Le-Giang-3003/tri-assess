@@ -36,7 +36,7 @@ public sealed class SeedOptions
 /// <para>
 /// IDEMPOTENT: chạy lại nhiều lần không tạo trùng. Khớp dòng theo KHOÁ NGHIỆP VỤ (email, key)
 /// chứ không theo <c>Id</c> — EF Core không có <c>Id</c> trước <c>SaveChanges</c>, và id không
-/// bao giờ được khớp giữa các môi trường (FR v2.4 §7).
+/// bao giờ được khớp giữa các môi trường (Database Design v3.8 §0).
 /// </para>
 /// <para>
 /// Bốn <c>Roles</c> được seed bằng <c>HasData</c> trong migration vì chúng là lookup cố định.
@@ -102,7 +102,7 @@ public sealed class DatabaseSeeder(
             {
                 Key = SystemSettingKeys.AiEnabled,
                 Value = "true",
-                Description = "Bật hoặc tắt AI Assessment Service theo kỳ (FR-AI-05, BR-34).",
+                Description = "Giá trị mặc định của Terms.AiEnabled khi tạo kỳ mới. Công tắc AI theo kỳ nằm ở Terms (FR-AI-05, BR-34).",
                 IsRequired = true,
                 UpdatedAt = now,
             });

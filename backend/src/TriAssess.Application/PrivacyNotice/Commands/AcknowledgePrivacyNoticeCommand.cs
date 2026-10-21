@@ -9,7 +9,10 @@ namespace TriAssess.Application.PrivacyNotice.Commands;
 
 /// <summary>FR-USR-05 · Xác nhận đã đọc thông báo xử lý dữ liệu.</summary>
 /// <param name="Version">Phải là phiên bản ĐANG HIỆU LỰC.</param>
-public sealed record AcknowledgePrivacyNoticeCommand(string Version)
+/// <param name="ResearchConsent">
+/// Đồng ý tham gia nghiên cứu — tuỳ chọn, mặc định <c>false</c>, không ảnh hưởng màn chặn.
+/// </param>
+public sealed record AcknowledgePrivacyNoticeCommand(string Version, bool ResearchConsent = false)
     : IRequest<AcknowledgePrivacyNoticeResponse>;
 
 /// <summary>Response của <see cref="AcknowledgePrivacyNoticeCommand"/>.</summary>
@@ -17,6 +20,9 @@ public sealed record AcknowledgePrivacyNoticeResponse
 {
     public required string Version { get; init; }
     public required DateTime AcknowledgedAt { get; init; }
+
+    /// <summary>Lựa chọn nghiên cứu ĐANG LƯU — có thể khác giá trị vừa gửi nếu là lần xác nhận lại.</summary>
+    public required bool ResearchConsent { get; init; }
 }
 
 public sealed class AcknowledgePrivacyNoticeCommandValidator
@@ -46,8 +52,13 @@ public sealed class AcknowledgePrivacyNoticeCommandValidator
 /// về nội dung mới — làm mất đúng thứ bằng chứng mà BR-38 cần.
 /// </para>
 /// <para>
-/// IDEMPOTENT: xác nhận lại phiên bản đã xác nhận không báo lỗi, chỉ trả về bản ghi cũ. Bản ghi
-/// xác nhận KHÔNG xoá và KHÔNG sửa — nó là bằng chứng.
+/// IDEMPOTENT: xác nhận lại phiên bản đã xác nhận không báo lỗi, chỉ trả về bản ghi cũ — kể cả
+/// <c>ResearchConsent</c>. Bản ghi xác nhận KHÔNG xoá và KHÔNG sửa ở đây — nó là bằng chứng;
+/// đổi ý về nghiên cứu đi qua <c>SetResearchConsentCommand</c> để lần đổi được audit riêng.
+/// </para>
+/// <para>
+/// Phiên bản mới thì lựa chọn nghiên cứu được hỏi LẠI chứ không chép từ bản cũ: thông báo mới có
+/// thể đổi chính phần nói về nghiên cứu, nên sự đồng ý cũ không mặc nhiên còn giá trị.
 /// </para>
 /// <para>Lỗi: VALIDATION_FAILED · UNAUTHENTICATED · NOTICE_VERSION_MISMATCH.</para>
 /// </remarks>
@@ -81,6 +92,7 @@ public sealed class AcknowledgePrivacyNoticeCommandHandler(
             {
                 Version = existing.NoticeVersion,
                 AcknowledgedAt = existing.AcknowledgedAt,
+                ResearchConsent = existing.ResearchConsent,
             };
         }
 
@@ -92,6 +104,7 @@ public sealed class AcknowledgePrivacyNoticeCommandHandler(
             NoticeVersion = notice.Version,
             AcknowledgedAt = acknowledgedAt,
             IpAddress = currentUser.IpAddress,
+            ResearchConsent = request.ResearchConsent,
         });
 
         await db.SaveChangesAsync(cancellationToken);
@@ -100,6 +113,7 @@ public sealed class AcknowledgePrivacyNoticeCommandHandler(
         {
             Version = notice.Version,
             AcknowledgedAt = acknowledgedAt,
+            ResearchConsent = request.ResearchConsent,
         };
     }
 }

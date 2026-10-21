@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.SystemConfig;
 
@@ -30,5 +31,11 @@ public interface IApplicationDbContext
     /// Lưu thay đổi. Audit log và các cột <c>CreatedAt</c> / <c>UpdatedAt</c> do interceptor
     /// của Infrastructure tự xử lý, handler không gán tay (NFR-13).
     /// </summary>
+    /// <summary>
+    /// Cần để bỏ các thay đổi đang chờ sau một lần <c>SaveChangesAsync</c> thất bại vì xung đột
+    /// đồng thời — nếu không, lần lưu kế tiếp sẽ ghi lại đúng những thay đổi vừa bị từ chối.
+    /// </summary>
+    ChangeTracker ChangeTracker { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

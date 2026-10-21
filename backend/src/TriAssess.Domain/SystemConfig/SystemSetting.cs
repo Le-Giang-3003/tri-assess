@@ -38,6 +38,9 @@ public static class SystemSettingKeys
     /// <summary>Thời điểm phiên bản thông báo hiện hành bắt đầu hiệu lực.</summary>
     public const string PrivacyNoticeEffectiveAt = "privacy.notice_effective_at";
 
-    /// <summary>Bật hoặc tắt AI Assessment Service theo kỳ (FR-AI-05, BR-34).</summary>
+    /// <summary>
+    /// Giá trị MẶC ĐỊNH của <c>Terms.AiEnabled</c> khi tạo kỳ mới. Công tắc thật là theo kỳ
+    /// (FR-AI-05, BR-34) và nằm ở bảng <c>Terms</c> — Database Design v3.8 §3.1.
+    /// </summary>
     public const string AiEnabled = "ai.enabled";
 }

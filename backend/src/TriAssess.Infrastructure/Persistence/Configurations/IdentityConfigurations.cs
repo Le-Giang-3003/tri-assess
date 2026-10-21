@@ -19,6 +19,13 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.FailedLoginCount).HasDefaultValue(0);
         builder.Property(u => u.IsActive).HasDefaultValue(true);
 
+        // NFR-06: bộ đếm sai là đọc–tăng–ghi. Không có concurrency token thì N lần sai gửi SONG SONG
+        // cùng đọc giá trị cũ, cùng ghi "cũ + 1", và khoá tạm không bao giờ bật. Hai cột này biến lệnh
+        // ghi thành `UPDATE … WHERE FailedLoginCount = @cũ AND LockoutEndAt = @cũ`; bên thua nhận
+        // DbUpdateConcurrencyException, đọc lại rồi đếm tiếp (SignInWithPasswordCommandHandler).
+        builder.Property(u => u.FailedLoginCount).IsConcurrencyToken();
+        builder.Property(u => u.LockoutEndAt).IsConcurrencyToken();
+
         // Khoá nghiệp vụ.
         builder.HasIndex(u => u.Email).IsUnique().HasDatabaseName("UX_Users_Email");
 
@@ -44,7 +51,7 @@ internal sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
         builder.Property(r => r.Name).HasMaxLength(30).IsRequired();
         builder.HasIndex(r => r.Name).IsUnique().HasDatabaseName("UX_Roles_Name");
 
-        // HasData chỉ dùng cho lookup cố định (FR v2.4 §7).
+        // HasData chỉ dùng cho lookup cố định (Database Design v3.8 §0).
         builder.HasData(
             new Role { Id = RoleNames.Ids.Admin, Name = RoleNames.Admin },
             new Role { Id = RoleNames.Ids.ProgramManager, Name = RoleNames.ProgramManager },
@@ -85,6 +92,11 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
         builder.Property(t => t.TokenHash).HasColumnType("char(64)").IsRequired();
 
         builder.HasIndex(t => t.TokenHash).IsUnique().HasDatabaseName("UX_RefreshTokens_TokenHash");
+
+        // FR-AUTH-02: hai request xoay vòng CÙNG một token cùng lúc đều đọc thấy RevokedAt = null.
+        // Concurrency token biến lệnh thu hồi thành `UPDATE … WHERE RevokedAt IS NULL`, nên chỉ một
+        // bên thắng; bên kia nhận DbUpdateConcurrencyException và bị xử lý như token dùng lại.
+        builder.Property(t => t.RevokedAt).IsConcurrencyToken();
 
         // Dùng khi thu hồi cả chuỗi của một tài khoản (FR-AUTH-02).
         builder.HasIndex(t => new { t.UserId, t.RevokedAt }).HasDatabaseName("IX_RefreshTokens_UserId_RevokedAt");

@@ -37,11 +37,11 @@ public static class AuthErrors
     /// 403 · Google xác thực thành công nhưng email không có trong hệ thống (BR-20).
     /// Nói thẳng được: người dùng đã xác thực nên họ biết rõ email của chính mình.
     /// </summary>
-    public static ForbiddenException AccountNotProvisioned(string email) => new(
+    public static ForbiddenException AccountNotProvisioned(string email, string? internalReason = null) => new(
         ErrorCodes.AccountNotProvisioned,
         "Tài khoản chưa được cấp quyền",
         "Email này không có trong danh sách đã import của kỳ nào. Liên hệ Program Manager của chương trình.",
-        internalReason: $"Email={email}");
+        internalReason: internalReason is null ? $"Email={email}" : $"Email={email}; {internalReason}");
 
     /// <summary>403 · Tài khoản tồn tại nhưng đã bị vô hiệu hoá (BR-20).</summary>
     public static ForbiddenException AccountInactive(int userId) => new(

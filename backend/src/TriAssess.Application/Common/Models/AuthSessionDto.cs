@@ -62,4 +62,10 @@ public sealed record PrivacyNoticeStateDto
     public required string? AcknowledgedVersion { get; init; }
 
     public required bool AcknowledgementRequired { get; init; }
+
+    /// <summary>
+    /// Đồng ý cho dữ liệu được dùng trong nghiên cứu, theo bản xác nhận gần nhất; <c>false</c> nếu
+    /// chưa xác nhận bao giờ. KHÔNG ảnh hưởng màn chặn (FR-USR-05 [v1.1]).
+    /// </summary>
+    public required bool ResearchConsent { get; init; }
 }

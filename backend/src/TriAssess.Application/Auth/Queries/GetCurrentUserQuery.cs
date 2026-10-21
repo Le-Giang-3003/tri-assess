@@ -28,7 +28,10 @@ public sealed record GetCurrentUserQuery : IRequest<CurrentUserDto>;
 /// Endpoint này được MIỄN TRỪ khỏi màn chặn của BR-38 — nếu bị chặn thì người dùng không bao giờ
 /// biết mình cần xác nhận gì.
 /// </para>
-/// <para>Lỗi: UNAUTHENTICATED · TOKEN_EXPIRED.</para>
+/// <para>
+/// Lỗi: UNAUTHENTICATED · TOKEN_EXPIRED · ACCOUNT_INACTIVE (do <c>AccountGateMiddleware</c> trả
+/// trước khi vào handler — api doc §3.10).
+/// </para>
 /// </remarks>
 public sealed class GetCurrentUserQueryHandler(
     IApplicationDbContext db,

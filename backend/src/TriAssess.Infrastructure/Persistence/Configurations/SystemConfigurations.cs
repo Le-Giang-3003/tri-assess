@@ -33,6 +33,10 @@ internal sealed class PrivacyNoticeAcknowledgementConfiguration
         builder.Property(a => a.NoticeVersion).HasMaxLength(20);
         builder.Property(a => a.IpAddress).HasMaxLength(45);
 
+        // Default ở database để các dòng đã có trước migration thành "chưa đồng ý" — không suy
+        // diễn sự đồng ý từ việc im lặng.
+        builder.Property(a => a.ResearchConsent).HasDefaultValue(false);
+
         builder.HasOne(a => a.User)
             .WithMany()
             .HasForeignKey(a => a.UserId)

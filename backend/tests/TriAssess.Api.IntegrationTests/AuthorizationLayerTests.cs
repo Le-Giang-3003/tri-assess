@@ -158,7 +158,7 @@ public sealed class AuthorizationLayerTests(ApiTestFixture fixture)
     // ── Tài khoản bị vô hiệu hoá (BR-20) ──────────────────────────────────────
 
     [Fact]
-    public async Task Tai_khoan_vo_hieu_hoa_van_doc_duoc_me_nhung_khong_dang_nhap_lai_duoc()
+    public async Task Tai_khoan_vo_hieu_hoa_khong_dang_nhap_lai_duoc_bang_mat_khau()
     {
         var user = await Factory.CreateUserAsync(
             "inactive@fpt.edu.vn",
@@ -178,28 +178,90 @@ public sealed class AuthorizationLayerTests(ApiTestFixture fixture)
         (await response.ReadProblemAsync()).Code.Should().Be("INVALID_CREDENTIALS");
     }
 
-    // ── Role không đủ (lớp 3 của NFR-05) ──────────────────────────────────────
+    [Fact]
+    public async Task Tai_khoan_bi_vo_hieu_hoa_giua_phien_thi_mat_quyen_ngay_khong_cho_token_het_han()
+    {
+        // Access token sống 15 phút. Nếu chỉ kiểm IsActive lúc đăng nhập thì người vừa bị vô hiệu
+        // hoá vẫn dùng hệ thống được tới khi token hết hạn.
+        var user = await Factory.CreateUserAsync("deactivated-mid-session@fpt.edu.vn", acknowledgePrivacyNotice: true);
+        var client = await Factory.CreateAuthenticatedClientAsync(user.Id);
+
+        (await client.GetAsync("/api/v1/auth/me")).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        await Factory.CreateUserAsync("deactivated-mid-session@fpt.edu.vn", isActive: false);
+
+        var response = await client.GetAsync("/api/v1/auth/me");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        var problem = await response.ReadProblemAsync();
+        problem.Code.Should().Be("ACCOUNT_INACTIVE");
+        problem.Source.Should().Be("Authorization");
+    }
 
     [Fact]
-    public async Task Co_token_nhung_role_khong_du_thi_se_tra_403_FORBIDDEN_ROLE()
+    public async Task Tai_khoan_bi_vo_hieu_hoa_van_dang_xuat_duoc()
     {
-        // Module AUTH chưa có endpoint nào đòi role cụ thể, nên test này khoá lại HÀNH VI của
-        // pipeline: khi module USR thêm [Authorize(Roles = "Admin")], một tài khoản Student phải
-        // nhận đúng FORBIDDEN_ROLE chứ không phải 401 hay 404.
-        //
-        // Cách kiểm hiện tại: xác nhận sự kiện OnForbidden của JwtBearer đã được nối vào envelope
-        // lỗi, bằng cách gọi một endpoint đòi role trên host test.
-        var student = await Factory.CreateUserAsync(
-            "role-denied@fpt.edu.vn",
-            roleId: RoleNames.Ids.Student,
-            acknowledgePrivacyNotice: true);
+        // FR-AUTH-06: đăng xuất luôn thành công — và người vừa bị vô hiệu hoá vẫn cần thu hồi
+        // được refresh token của mình.
+        var user = await Factory.CreateUserAsync("deactivated-logout@fpt.edu.vn", acknowledgePrivacyNotice: true);
+        var client = await Factory.CreateAuthenticatedClientAsync(user.Id);
+        await Factory.CreateUserAsync("deactivated-logout@fpt.edu.vn", isActive: false);
 
+        var response = await client.PostAsync("/api/v1/auth/logout", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    // ── Thứ tự các lớp: [2] notice/active TRƯỚC [3] account role (api doc §2.1) ─
+
+    [Fact]
+    public async Task Thieu_role_va_chua_xac_nhan_notice_thi_bao_PRIVACY_NOTICE_REQUIRED_truoc()
+    {
+        // Frontend dựa vào mã này để đưa người dùng tới màn chặn SCR-02. Nếu kiểm role trước,
+        // họ nhận FORBIDDEN_ROLE và không bao giờ được dẫn tới chỗ cần xác nhận.
+        var student = await Factory.CreateUserAsync("order-notice-first@fpt.edu.vn", roleId: RoleNames.Ids.Student);
         var client = await Factory.CreateAuthenticatedClientAsync(student.Id);
 
-        // Endpoint không tồn tại trả 404, không phải 403 — khẳng định id/route không rò rỉ.
-        var response = await client.GetAsync("/api/v1/users");
-        response.StatusCode.Should().Be(HttpStatusCode.NotFound,
-            "module USR chưa hiện thực; khi có, test này phải đổi thành 403 FORBIDDEN_ROLE");
+        var response = await client.GetAsync("/api/v1/__probe/admin-only");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await response.ReadProblemAsync()).Code.Should().Be("PRIVACY_NOTICE_REQUIRED");
+    }
+
+    [Fact]
+    public async Task Da_xac_nhan_notice_nhung_thieu_role_thi_403_FORBIDDEN_ROLE()
+    {
+        var student = await Factory.CreateUserAsync(
+            "order-role-denied@fpt.edu.vn", roleId: RoleNames.Ids.Student, acknowledgePrivacyNotice: true);
+        var client = await Factory.CreateAuthenticatedClientAsync(student.Id);
+
+        var response = await client.GetAsync("/api/v1/__probe/admin-only");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        var problem = await response.ReadProblemAsync();
+        problem.Code.Should().Be("FORBIDDEN_ROLE");
+        problem.Source.Should().Be("Authorization");
+    }
+
+    [Fact]
+    public async Task Du_role_va_da_xac_nhan_notice_thi_vao_duoc_endpoint_gioi_han_role()
+    {
+        var admin = await Factory.CreateUserAsync(
+            "order-role-allowed@fpt.edu.vn", roleId: RoleNames.Ids.Admin, acknowledgePrivacyNotice: true);
+        var client = await Factory.CreateAuthenticatedClientAsync(admin.Id);
+
+        var response = await client.GetAsync("/api/v1/__probe/admin-only");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Khong_token_vao_endpoint_gioi_han_role_thi_401_khong_phai_403()
+    {
+        var response = await Factory.CreateClient().GetAsync("/api/v1/__probe/admin-only");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await response.ReadProblemAsync()).Code.Should().Be("UNAUTHENTICATED");
     }
 
     // ── DTO đọc response ──────────────────────────────────────────────────────

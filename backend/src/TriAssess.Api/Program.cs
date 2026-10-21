@@ -20,15 +20,12 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 // ── Xác thực và phân quyền ────────────────────────────────────────────────────
 builder.Services.AddTriAssessAuthentication(builder.Configuration);
 
-// ── MVC, màn chặn BR-38, và một đường ra duy nhất cho lỗi validate ────────────
-builder.Services.AddScoped<PrivacyNoticeGateFilter>();
+// ── Hạn mức theo IP cho /auth/login và /auth/password/forgot ──────────────────
+builder.Services.AddTriAssessRateLimiting();
 
+// ── MVC, và một đường ra duy nhất cho lỗi validate ───────────────────────────
 builder.Services
-    .AddControllers(options =>
-    {
-        // BR-38 áp cho MỌI endpoint; chỉ controller đánh [SkipPrivacyNoticeGate] được miễn.
-        options.Filters.AddService<PrivacyNoticeGateFilter>();
-    })
+    .AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
         // Lỗi model binding (JSON sai cú pháp, sai kiểu dữ liệu) đi qua cùng envelope RFC 9457
@@ -94,7 +91,12 @@ else
 
 app.UseHttpsRedirection();
 app.UseCors(frontendCorsPolicy);
+app.UseRateLimiter();
+
+// Thứ tự ba dòng dưới là thứ tự các lớp ở api doc §2.1 — đừng đảo:
+// [1] token hợp lệ → [2] tài khoản còn hoạt động + đã xác nhận notice (BR-20, BR-38) → [3] account role.
 app.UseAuthentication();
+app.UseMiddleware<AccountGateMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 

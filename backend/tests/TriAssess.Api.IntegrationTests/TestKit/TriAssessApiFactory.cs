@@ -35,9 +35,16 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
     private const string TestSigningKey = "test-signing-key-for-integration-tests-only-32+";
 
     private readonly SqliteConnection _connection;
+    private readonly IReadOnlyDictionary<string, string?> _settingOverrides;
 
-    public TriAssessApiFactory()
+    /// <param name="settingOverrides">
+    /// Cấu hình ghi đè lên mặc định của test — dùng khi một test cần host riêng với ngưỡng khác,
+    /// ví dụ hạ hạn mức theo IP xuống vài request để kiểm <c>429</c>.
+    /// </param>
+    public TriAssessApiFactory(IReadOnlyDictionary<string, string?>? settingOverrides = null)
     {
+        _settingOverrides = settingOverrides ?? new Dictionary<string, string?>();
+
         // Giữ connection mở suốt đời factory: SQLite in-memory xoá database ngay khi
         // connection cuối cùng đóng lại.
         _connection = new SqliteConnection("DataSource=:memory:");
@@ -60,8 +67,22 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:FirstAdminEmail", string.Empty);
         builder.UseSetting("Cors:AllowedOrigins:0", "http://localhost:5173");
 
+        // Mọi request của TestServer chung một "IP", và cả collection dùng chung một host — hạn mức
+        // thật sẽ làm test sau bị 429 vì test trước. Test về hạn mức dựng host riêng với ngưỡng thấp.
+        builder.UseSetting("Auth:LoginRequestsPerMinutePerIp", "100000");
+        builder.UseSetting("Auth:PasswordResetRequestsPerHourPerIp", "100000");
+
+        foreach (var (key, value) in _settingOverrides)
+        {
+            builder.UseSetting(key, value);
+        }
+
         builder.ConfigureServices(services =>
         {
+            // Nạp các controller CHỈ CÓ TRONG TEST (TestKit/ProbeController.cs) — endpoint giả để
+            // kiểm hành vi của pipeline phân quyền khi chưa module nào có endpoint thật cần đến.
+            services.AddControllers().AddApplicationPart(typeof(TriAssessApiFactory).Assembly);
+
             // Thay DbContextOptions bằng SQLite. Mọi phần đăng ký khác của AddInfrastructure —
             // interceptor, service, HttpClient — được giữ nguyên.
             services.RemoveAll<DbContextOptions<ApplicationDbContext>>();

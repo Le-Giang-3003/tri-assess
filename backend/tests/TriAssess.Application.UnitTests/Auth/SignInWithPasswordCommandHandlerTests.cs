@@ -43,6 +43,7 @@ public sealed class SignInWithPasswordCommandHandlerTests : IDisposable
             _tokens,
             _privacyNotice,
             _clock,
+            new FakeCurrentUser(),
             authOptions);
 
         return new SignInWithPasswordCommandHandler(

@@ -13,7 +13,8 @@ namespace TriAssess.Domain.SystemConfig;
 /// <para>
 /// Lưu theo từng phiên bản chứ không một cờ boolean: đây là bằng chứng rằng hệ thống được
 /// phép gửi tài liệu và mã nguồn cho nhà cung cấp LLM mà không phải xin phép lại từng nhóm.
-/// Bản ghi này KHÔNG xoá.
+/// Bản ghi này KHÔNG xoá. <see cref="NoticeVersion"/> và <see cref="AcknowledgedAt"/> không bao
+/// giờ sửa; chỉ <see cref="ResearchConsent"/> được đổi.
 /// </para>
 /// </remarks>
 public class PrivacyNoticeAcknowledgement
@@ -22,6 +23,17 @@ public class PrivacyNoticeAcknowledgement
     public string NoticeVersion { get; set; } = null!;
     public DateTime AcknowledgedAt { get; set; }
     public string? IpAddress { get; set; }
+
+    /// <summary>
+    /// Đồng ý cho dữ liệu của mình được dùng trong nghiên cứu (RQ2) — tách khỏi việc xác nhận
+    /// thông báo, KHÔNG bắt buộc và không chặn việc dùng hệ thống (FR-USR-05 [v1.1]).
+    /// </summary>
+    /// <remarks>
+    /// Bản xác nhận có <see cref="AcknowledgedAt"/> mới nhất của người đó là bản hiệu lực; bộ dữ
+    /// liệu nghiên cứu (FR-RPT-05) loại mọi dòng có người liên quan chưa đồng ý. Phiếu đăng ký
+    /// v1.1 §3.3c: "Data come from platform logs of consenting participants".
+    /// </remarks>
+    public bool ResearchConsent { get; set; }
 
     public User User { get; set; } = null!;
 }

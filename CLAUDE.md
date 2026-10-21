@@ -20,11 +20,12 @@ khi niêm phong).
 | **Bất kỳ endpoint nào** | `docs/triassess-api-v1.0.md` — §3 nếu là AUTH (có input/output đầy đủ), §4 nếu là module khác (mức signature) |
 | Màn hình, phân quyền màn hình | SRS §3.1.1 (screen flow), §3.1.2 (screen descriptions), §3.1.3 (**Screen Authorization**) |
 | Phân quyền endpoint | SRS §2.1 + API doc §2 — **phân quyền hai lớp**, ba mã 403 khác nhau |
-| Quy tắc nghiệp vụ | SRS §2.3 (42 BR) — cột **Tầng** cho biết quy tắc đó sống ở Domain, Application hay Infrastructure |
-| Trạng thái của một entity | SRS §3.1.6 — **mọi chuyển trạng thái phải có một FR làm chủ** |
-| Bảng, cột, kiểu dữ liệu | `docs/triassess-database-design-v3.7.md` + SRS §3.2.14 (delta chưa áp vào v3.7) |
+| Quy tắc nghiệp vụ | SRS §2.3 (42 BR) — cột **Tầng** cho biết quy tắc đó sống ở Domain, Application hay Infrastructure. Quy tắc *(app)* cần unit test: **43 dòng** ở `docs/triassess-database-design-v3.8.md` §14.2 |
+| Trạng thái của một entity | SRS §3.1.6 — **mọi chuyển trạng thái phải có một FR làm chủ** (bảng cột ↔ FR: DB doc §14.1) |
+| Bảng, cột, kiểu dữ liệu, khoá nghiệp vụ, index | `docs/triassess-database-design-v3.8.md` — **69 bảng**, đã áp delta SRS §3.2.14. Bảng có ✅ thì **migration là nguồn đúng**; bảng chưa hiện thực thì **file DB là nguồn đúng** |
 | Ngưỡng hiệu năng, bảo mật, AI | SRS §3.3 (28 NFR) — mỗi NFR có **một con số** và **một cách kiểm chứng** |
-| Mô hình đánh giá, 5 mốc, claim | SRS §4 |
+| Mô hình đánh giá, 5 mốc, claim | SRS §4 — quy trình chung của mọi mốc §4.1.1, chuỗi Fall 2026 §4.2, kết quả nối giữa các mốc §4.2.1 |
+| Function này thuộc iteration nào | SRS §5.1.5 (function → TP3/TP4/TP5 của phiếu) |
 
 **Ba thứ phải kiểm trước khi mở PR**, vì chúng ràng buộc **mọi** function:
 
@@ -106,22 +107,27 @@ của LLM, token của GitHub App, file `.pfx` / `.key`, hay dữ liệu thật 
 
 | File | Nội dung | Khi nào đọc |
 | --- | --- | --- |
-| `docs/triassess-srs-v1.0.md` | **Nguồn duy nhất** của 98 function, 28 NFR, 44 màn hình, Screen Authorization, Conceptual ERD, mô hình 5 mốc | Trước mọi việc |
-| `docs/triassess-api-v1.0.md` | Hợp đồng API: 152 endpoint. AUTH có input/output đầy đủ; module khác mức signature | Trước khi viết controller |
-| `docs/triassess-database-design-v3.7.md` | 62 bảng, data dictionary. **Delta cho 5 mốc chưa áp** — xem SRS §3.2.14 | Trước khi thêm entity hay migration |
-| `docs/triassess-business-rules-v2.2.md` | 42 BR đầy đủ, checklist quy tắc *(app)* cần unit test | Khi gặp quy tắc nghiệp vụ |
-| `docs/triassess-actors-v2.2.md` | 4 role, 6 phân công, ma trận quyền | Khi làm phân quyền |
-| `docs/triassess-use-cases-v2.2.md` | 31 use case, 8 use case specification | Khi làm một luồng hoàn chỉnh |
-| `docs/triassess-committee-1-1.md`, `triassess-review-1-2.md` | Khung đánh giá: 25 + 11 + 13 nhận định | Khi làm module FWK, OBS, TRI |
-| `docs/triassess-workflows-by-actor.md` | 13 workflow theo actor, dòng thời gian một kỳ | Khi cần hiểu thứ tự các bước |
-| `FA26SE121_TRIASSESS_Capstone-Project-Register_v1.1_EN.md` *(thư mục cha)* | Phiếu đăng ký — **căn cứ cao nhất về phạm vi** | Khi tranh luận cái gì in/out of scope |
+| `../FA26SE121_TRIASSESS_Capstone-Project-Register_v1.1_EN.md` *(thư mục cha)* | Phiếu đăng ký v1.1 — **mốc tham chiếu và căn cứ cao nhất về phạm vi**. SRS bản 1.1 đã được rà theo từng mục của phiếu | Khi tranh luận cái gì in/out of scope |
+| `docs/triassess-srs-v1.0.md` *(bản 1.1)* | **Nguồn duy nhất** của 98 function, 28 NFR, 44 màn hình, Screen Authorization, 29 use case, Conceptual ERD, mô hình 5 mốc | Trước mọi việc |
+| `docs/triassess-api-v1.0.md` *(bản 1.3)* | Hợp đồng API: **155 endpoint**. AUTH có input/output đầy đủ; module khác mức signature | Trước khi viết controller |
+| `docs/triassess-database-design-v3.8.md` | **69 bảng**, data dictionary, quan hệ, cột trạng thái ↔ FR, checklist **43** quy tắc *(app)*, chỗ lệch giữa tài liệu và migration (§15) | Trước khi thêm entity, EF configuration hay migration |
+| `docs/FA26SE121_TRIASSESS_Functional-Requirements_full_VI_v1.1.md` | Annex của phiếu: **bản xuất nguyên văn FR v2.4** (92 FR). **Không** có 6 FR thêm sau Review 1 và còn lệch actor — khi lệch, SRS §3.2 đúng | Không cần khi code |
+| `docs/notes/RV1_Notes.txt` | Biên bản Review 1 — lý do của mọi thay đổi `[v1.1]` | Khi cần biết *vì sao* một yêu cầu tồn tại |
 
-**`docs/old/` — không đọc.** Đó là tài liệu dựng trên phiếu đăng ký cũ, nhiều chỗ đã sai (ví dụ: bản cũ nói
-hệ thống dừng ở Hội đồng 1.1 và **không có điểm số**; phiếu v1.1 thêm Council 1.2 có ma trận điểm).
+**`docs/old/` — không dùng làm căn cứ.** Đó là tài liệu dựng trên phiếu đăng ký cũ, nhiều chỗ đã sai (ví dụ: bản cũ
+nói hệ thống dừng ở Hội đồng 1.1 và **không có điểm số**; phiếu v1.1 thêm Council 1.2 có ma trận điểm; bản cũ
+giao khung đánh giá cho Admin, phiếu v1.1 giao cho Program Manager). Nội dung của business rules, actors, use
+cases đã được gộp vào SRS. **Ngoại lệ duy nhất** — chưa có bản mới nên vẫn phải đọc, và **SRS thắng khi lệch**:
+
+| File trong `docs/old/` | Chỉ đọc phần | Khi nào |
+| --- | --- | --- |
+| `triassess-committee-1-1.md`, `triassess-review-1-2.md` | Ngưỡng, dung sai, bảng dẫn xuất, rule key của 11 + 13 + 25 nhận định (SRS §4.3 chỉ có danh mục) | Khi làm FWK seed, OBS, TRI |
+| `triassess-use-cases-v2.2.md` | 8 use case specification `UC-01`…`UC-08` (luồng chính, luồng ngoại lệ) | Khi làm một luồng hoàn chỉnh |
+| `triassess-database-design-v3.7.md` | Không đọc — v3.8 đã thay | — |
 
 **Khi tài liệu nói khác nhau**, thứ tự ưu tiên: Syllabus SEP490 → phiếu đăng ký v1.1 → Hướng dẫn v1.3 của
-GVHD → SRS → API doc → các file còn lại. SRS §5.3 liệt kê **21 việc còn mở**; nếu phần bạn làm nằm trong đó,
-hỏi trước khi code.
+GVHD → SRS → API doc → database design v3.8 → các file còn lại. SRS §5.3 liệt kê **26 việc còn mở** (#1–#27,
+#7 đã chốt); nếu phần bạn làm nằm trong đó, hỏi trước khi code.
 
 ---
 
@@ -387,6 +393,8 @@ dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
 | 3 | **Integration test cấu hình bằng `builder.UseSetting`, không bằng `ConfigureAppConfiguration`** | Host test ném `InvalidOperationException: Thiếu Jwt:SigningKey` dù đã khai trong `ConfigureAppConfiguration` | `Program.cs` đọc config ngay lúc đăng ký service; callback `ConfigureAppConfiguration` của minimal hosting chạy muộn hơn |
 | 4 | **Fake sinh giá trị theo bộ đếm phải dùng CHUNG trong một test** | `SqliteException: UNIQUE constraint failed: RefreshTokens.TokenHash` trong test có hai lần đăng nhập | Hai instance `FakeSecureTokenService` riêng đều sinh `token-0001`. Nâng fake lên field của test class |
 | 5 | **`PrivacyNoticeContent` không được đặt tên `PrivacyNotice`** | `CS0118: 'PrivacyNotice' is a namespace but is used like a type` | Trùng với namespace `TriAssess.Application.PrivacyNotice`. Đừng đặt tên type trùng tên namespace của module |
+| 6 | **Thử lại sau `DbUpdateConcurrencyException` phải `ChangeTracker.Clear()` rồi đọc lại**, không chỉ `Reload` | `AuditLogs` có hai dòng cho một thay đổi; dòng thừa mang giá trị cũ đã sai | `AuditLogInterceptor` thêm dòng audit vào ChangeTracker **trước** khi lưu; lần lưu hỏng để lại chúng ở trạng thái `Added`. Mẫu đúng: `RecordFailedAttemptAsync` trong `SignInWithPasswordCommand`, vòng thử lại trong `SessionIssuer.IssueAsync`, nhánh xung đột của `RefreshSessionCommand` |
+| 6 | **Mọi request của TestServer chung một "IP"** | Test gọi `/auth/login` nhận `429 RATE_LIMITED` khi chạy cả bộ, nhưng xanh khi chạy riêng | Host chung của collection đặt hạn mức theo IP rất cao. Test về hạn mức dựng host riêng: `new TriAssessApiFactory(new Dictionary<string, string?> { ["Auth:LoginRequestsPerMinutePerIp"] = "3" })` — xem `RateLimitingTests` |
 
 ---
 
@@ -404,7 +412,7 @@ dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
 | 8 | Không hard-code ngưỡng, giờ, trọng số? (`NFR-21`) |
 | 9 | `dotnet build` không warning, `dotnet test` xanh |
 | 10 | `git status` không có file bí mật nào; `appsettings.json` không chứa giá trị của máy mình |
-| 11 | Nếu thêm cột hay bảng: đã tạo migration, và đã ghi delta vào SRS §3.2.14 |
+| 11 | Nếu thêm cột hay bảng: đã tạo migration, đã cập nhật `docs/triassess-database-design-v3.8.md` (bảng cột, §1 cột **Hiện thực** thành ✅, §15 nếu lệch), và ghi delta vào SRS §3.2.14 nếu thay đổi do function kéo theo |
 | 12 | Nếu thêm hay đổi endpoint: đã cập nhật `docs/triassess-api-v1.0.md` |
 
 ---
@@ -413,8 +421,9 @@ dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
 
 | Module | Function | Trạng thái |
 | --- | --- | --- |
-| **AUTH** | 6 | ✅ **Xong** — 9 endpoint, 75 test xanh (42 unit + 33 integration), migration `InitialAuthSchema` |
-| USR | 6 | Chỉ `FR-USR-05` (privacy notice: màn chặn + 2 endpoint) đã làm cùng AUTH vì nó chặn luồng login. 5 function còn lại chưa |
+| **AUTH** | 6 | ✅ **Xong** — 9 endpoint, migration `InitialAuthSchema`, `RefreshTokenRevokedAtConcurrencyToken`, `UserLoginCountersConcurrencyTokens`. Đã rà lại theo SRS 1.1 và API doc 1.3 ngày 2026-10-21: bộ đếm đăng nhập sai nay đúng cả khi gửi song song (`NFR-06`) |
+| USR | 6 | Chỉ `FR-USR-05` đã làm cùng AUTH vì nó chặn luồng login: màn chặn + 3 endpoint (`/privacy-notice/current`, `/privacy-notice/acknowledge`, `PUT /me/research-consent`), gồm **đồng ý tham gia nghiên cứu** theo SRS 1.1 (migration `PrivacyNoticeResearchConsent`). 5 function còn lại chưa |
+| *Test* | — | **121 test xanh** (76 unit + 45 integration) |
 | 10 module còn lại | 86 | Chưa — API doc §4 ở mức signature. **Chi tiết hoá theo khuôn §3 trước khi vào hiện thực** |
 
 **Chỗ cố tình để trống, đã biết trước:** `GET /auth/me` trả `assignments` là **ba mảng rỗng**, vì
@@ -426,5 +435,25 @@ chỉ cần điền phần đọc dữ liệu trong `GetCurrentUserQueryHandler`
 việc đầu tiên là dựng `IAssignmentGuard` **một service duy nhất** nối ba bảng đó — `BR-02` và `BR-12` cũng
 dùng chính bộ dữ liệu ấy, viết lại ở từng handler là bảo đảm sẽ lệch nhau.
 
-**21 việc còn mở** ở SRS §5.3. Không việc nào chặn AUTH. Nếu phần bạn làm nằm trong danh sách đó, hỏi GVHD
-hoặc nhóm trưởng trước khi code.
+**Pipeline phân quyền đã khoá đúng thứ tự api doc §2.1** — `Program.cs`:
+`UseAuthentication` → `AccountGateMiddleware` (`ACCOUNT_INACTIVE`, `PRIVACY_NOTICE_REQUIRED`) → `UseAuthorization`
+(`FORBIDDEN_ROLE`). **Đừng đổi thành MVC filter**: `[Authorize(Roles)]` kiểm ở middleware nên filter nào cũng chạy
+sau nó. Endpoint mới chỉ cần `[Authorize(Roles = ...)]`; miễn trừ dùng `[SkipPrivacyNoticeGate]` hoặc
+`[AllowInactiveAccount]` (hiện chỉ `/auth/logout`). Muốn kiểm hành vi pipeline mà chưa có endpoint thật thì thêm
+action vào `tests/TriAssess.Api.IntegrationTests/TestKit/ProbeController.cs`.
+
+**Khi deploy sau reverse proxy khác máy**: phải bật `UseForwardedHeaders` với `KnownProxies` của proxy đó. Nếu
+không, hạn mức theo IP của `/auth/login` và `/auth/password/forgot` thấy mọi người dùng chung IP của proxy.
+
+**Tài liệu đã đổi sau khi AUTH xong — phần code chưa theo** (SRS 1.1, API 1.3, DB v3.8, ngày 2026-10-21). Đồng ý nghiên cứu (`FR-USR-05` [v1.1]) **đã** được đưa vào code; còn:
+
+| Chỗ | Tài liệu nói | Việc cần làm |
+| --- | --- | --- |
+| `Users.RowVersion` | `PATCH /users/{id}` dùng `If-Match` | Thêm khi làm `FR-USR-01` |
+| Phân quyền module FWK, `/terms`, OGA | `ProgramManager`, **không** còn `Admin` | Áp ngay khi viết các controller đó |
+
+Hai bảng đã migrate lệch v3.7 nhưng **code đúng**, đã ghi vào DB doc §15: `SystemSettings.IsRequired`; `AuditLogs.UserId`
+và `SystemSettings.UpdatedByUserId` không có FK.
+
+**26 việc còn mở** ở SRS §5.3 (#1–#27, #7 đã chốt). Không việc nào chặn AUTH. Nếu phần bạn làm nằm trong danh sách
+đó, hỏi GVHD hoặc nhóm trưởng trước khi code.
