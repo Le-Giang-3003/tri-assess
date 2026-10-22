@@ -42,8 +42,14 @@ public sealed record ResetPasswordRequest(string Token, string NewPassword);
 /// </param>
 public sealed record LogoutRequest(string? RefreshToken);
 
-/// <param name="Version">Phiên bản thông báo xử lý dữ liệu đang xác nhận.</param>
-public sealed record AcknowledgePrivacyNoticeRequest(string Version);
+/// <param name="Version">Phiên bản thông báo đang xác nhận — hiện hành hoặc phiên bản chờ.</param>
+/// <param name="ResearchConsent">
+/// Tuỳ chọn — đồng ý cho dữ liệu dùng trong nghiên cứu (FR-USR-05 [v1.1]). Bỏ trống là <c>false</c>.
+/// </param>
+public sealed record AcknowledgePrivacyNoticeRequest(int? Version, bool? ResearchConsent = null);
+
+/// <param name="ResearchConsent">Bắt buộc — <c>true</c> đồng ý, <c>false</c> rút lại.</param>
+public sealed record SetResearchConsentRequest(bool? ResearchConsent);
 
 /// <summary>Thông điệp trung tính, dùng cho các endpoint luôn trả thành công.</summary>
 /// <param name="Message">Nội dung để frontend hiển thị nguyên văn.</param>

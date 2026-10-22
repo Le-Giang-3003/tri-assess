@@ -35,9 +35,16 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
     private const string TestSigningKey = "test-signing-key-for-integration-tests-only-32+";
 
     private readonly SqliteConnection _connection;
+    private readonly IReadOnlyDictionary<string, string?> _settingOverrides;
 
-    public TriAssessApiFactory()
+    /// <param name="settingOverrides">
+    /// Cấu hình ghi đè lên mặc định của test — dùng khi một test cần host riêng với ngưỡng khác,
+    /// ví dụ hạ hạn mức theo IP xuống vài request để kiểm <c>429</c>.
+    /// </param>
+    public TriAssessApiFactory(IReadOnlyDictionary<string, string?>? settingOverrides = null)
     {
+        _settingOverrides = settingOverrides ?? new Dictionary<string, string?>();
+
         // Giữ connection mở suốt đời factory: SQLite in-memory xoá database ngay khi
         // connection cuối cùng đóng lại.
         _connection = new SqliteConnection("DataSource=:memory:");
@@ -60,8 +67,22 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:FirstAdminEmail", string.Empty);
         builder.UseSetting("Cors:AllowedOrigins:0", "http://localhost:5173");
 
+        // Mọi request của TestServer chung một "IP", và cả collection dùng chung một host — hạn mức
+        // thật sẽ làm test sau bị 429 vì test trước. Test về hạn mức dựng host riêng với ngưỡng thấp.
+        builder.UseSetting("Auth:LoginRequestsPerMinutePerIp", "100000");
+        builder.UseSetting("Auth:PasswordResetRequestsPerHourPerIp", "100000");
+
+        foreach (var (key, value) in _settingOverrides)
+        {
+            builder.UseSetting(key, value);
+        }
+
         builder.ConfigureServices(services =>
         {
+            // Nạp các controller CHỈ CÓ TRONG TEST (TestKit/ProbeController.cs) — endpoint giả để
+            // kiểm hành vi của pipeline phân quyền khi chưa module nào có endpoint thật cần đến.
+            services.AddControllers().AddApplicationPart(typeof(TriAssessApiFactory).Assembly);
+
             // Thay DbContextOptions bằng SQLite. Mọi phần đăng ký khác của AddInfrastructure —
             // interceptor, service, HttpClient — được giữ nguyên.
             services.RemoveAll<DbContextOptions<ApplicationDbContext>>();
@@ -82,8 +103,8 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
     /// <summary>Redirect URI duy nhất được cho phép trong test — dùng để kiểm cả nhánh bị từ chối.</summary>
     public const string AllowedRedirectUri = "http://localhost:5173/auth/callback";
 
-    /// <summary>Phiên bản thông báo xử lý dữ liệu mà test seed.</summary>
-    public const string PrivacyNoticeVersion = "1.0-test";
+    /// <summary>Phiên bản thông báo xử lý dữ liệu mà test seed — hiệu lực từ trước khi test chạy.</summary>
+    public const int PrivacyNoticeVersion = 1;
 
     /// <summary>
     /// Dựng schema và seed dữ liệu tối thiểu. Gọi một lần trước test đầu tiên.
@@ -98,21 +119,18 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
 
         var now = DateTime.UtcNow;
 
-        db.SystemSettings.AddRange(
-            new SystemSetting
-            {
-                Key = SystemSettingKeys.PrivacyNoticeVersion,
-                Value = PrivacyNoticeVersion,
-                IsRequired = true,
-                UpdatedAt = now,
-            },
-            new SystemSetting
-            {
-                Key = SystemSettingKeys.PrivacyNoticeText,
-                Value = "## Thông báo xử lý dữ liệu dùng cho test",
-                IsRequired = true,
-                UpdatedAt = now,
-            });
+        db.PrivacyNoticeVersions.Add(new PrivacyNoticeVersion
+        {
+            Version = PrivacyNoticeVersion,
+            DataCollected = "Dữ liệu dùng cho test",
+            Purposes = "Chạy test",
+            Retention = "Tới khi test xong",
+            LlmDisclosure = "Không gửi đi đâu",
+            Contact = "Nhóm phát triển",
+            ContentMarkdown = "## Thông báo xử lý dữ liệu dùng cho test",
+            EffectiveAt = now.AddDays(-1),
+            PublishedAt = now.AddDays(-1),
+        });
 
         await db.SaveChangesAsync();
     }
@@ -166,6 +184,16 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         await db.SaveChangesAsync();
 
         return user;
+    }
+
+    /// <summary>Thêm hồ sơ sinh viên cho một tài khoản — cần cho các endpoint của FR-USR-04.</summary>
+    public async Task AddStudentProfileAsync(int userId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        db.Students.Add(new Student { UserId = userId, StudentCode = "SE" + userId.ToString("D6") });
+        await db.SaveChangesAsync();
     }
 
     /// <summary>

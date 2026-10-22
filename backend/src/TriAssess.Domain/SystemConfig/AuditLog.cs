@@ -37,4 +37,10 @@ public static class AuditActions
     public const string Login = "Login";
     public const string Logout = "Logout";
     public const string Export = "Export";
+
+    /// <summary>
+    /// ADM gỡ GitHub username bị chiếm (FR-USR-04). Ghi tay kèm lý do — dòng <c>Update</c> tự động
+    /// của interceptor không có chỗ cho lý do.
+    /// </summary>
+    public const string GitHubUsernameReleased = "GitHubUsernameReleased";
 }

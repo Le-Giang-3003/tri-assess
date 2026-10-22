@@ -8,6 +8,7 @@ using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Common.Models;
 using TriAssess.Application.Common.Options;
+using TriAssess.Domain.Identity;
 
 namespace TriAssess.Application.Auth.Commands;
 
@@ -99,8 +100,7 @@ public sealed class SignInWithPasswordCommandHandler(
 
         if (!passwordHasher.Verify(user.PasswordHash!, request.Password))
         {
-            user.RegisterFailedLogin(now, _auth.MaxFailedLoginAttempts, TimeSpan.FromMinutes(_auth.LockoutMinutes));
-            await db.SaveChangesAsync(cancellationToken);
+            user = await RecordFailedAttemptAsync(user, now, cancellationToken);
 
             logger.LogInformation(
                 "FR-AUTH-04 đăng nhập mật khẩu sai cho UserId={UserId}; FailedLoginCount={Count}, LockoutEndAt={LockoutEndAt}",
@@ -123,4 +123,43 @@ public sealed class SignInWithPasswordCommandHandler(
 
         return await sessionIssuer.IssueAsync(user, isFirstSignIn: false, rotatedFrom: null, cancellationToken);
     }
+
+    /// <summary>
+    /// Ghi một lần sai vào bộ đếm. Xung đột với một lần sai song song thì đọc lại và đếm tiếp,
+    /// để MỌI lần sai đều được tính và khoá tạm bật đúng ở lần thứ <c>MaxFailedLoginAttempts</c>
+    /// (NFR-06). Trả về bản đọc mới nhất của tài khoản.
+    /// </summary>
+    /// <remarks>
+    /// Hết số lần thử thì vẫn trả <c>INVALID_CREDENTIALS</c>, KHÔNG để lỗi ra thành <c>409</c>:
+    /// email không tồn tại không bao giờ xung đột, nên một mã khác sẽ cho kẻ dò biết email này có
+    /// thật — đúng thứ FR-AUTH-04 cấm.
+    /// </remarks>
+    private async Task<User> RecordFailedAttemptAsync(User user, DateTime now, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; attempt <= MaxConcurrencyAttempts; attempt++)
+        {
+            // Một lần sai song song vừa bật khoá tạm: lần này không cần đếm thêm.
+            if (user.IsLockedOut(now)) return user;
+
+            user.RegisterFailedLogin(now, _auth.MaxFailedLoginAttempts, TimeSpan.FromMinutes(_auth.LockoutMinutes));
+
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+                return user;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Clear chứ không chỉ reload: audit interceptor đã thêm dòng log cho lần lưu hỏng,
+                // giữ lại thì lần lưu sau ghi audit trùng với giá trị cũ đã sai.
+                db.ChangeTracker.Clear();
+                user = await db.Users.FirstAsync(u => u.Id == user.Id, cancellationToken);
+            }
+        }
+
+        throw AuthErrors.InvalidCredentials("PasswordMismatch; FailedAttemptNotRecordedAfterConcurrencyRetries");
+    }
+
+    /// <summary>Đủ cho mọi tranh chấp thực tế; vượt nữa là dấu hiệu tấn công, đã có rate limit theo IP.</summary>
+    private const int MaxConcurrencyAttempts = 10;
 }
