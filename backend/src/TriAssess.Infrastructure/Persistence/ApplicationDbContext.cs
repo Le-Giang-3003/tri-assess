@@ -4,7 +4,11 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
+using TriAssess.Domain.Academic;
+using TriAssess.Domain.Evidence;
+using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
+using TriAssess.Domain.Observations;
 using TriAssess.Domain.SystemConfig;
 
 namespace TriAssess.Infrastructure.Persistence;
@@ -32,6 +36,23 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<PrivacyNoticeAcknowledgement> PrivacyNoticeAcknowledgements => Set<PrivacyNoticeAcknowledgement>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<PrivacyNoticeVersion> PrivacyNoticeVersions => Set<PrivacyNoticeVersion>();
+
+    // ── ACD — Thiết lập học vụ ────────────────────────────────────────────────
+    public DbSet<Term> Terms => Set<Term>();
+    public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
+    public DbSet<Team> Teams => Set<Team>();
+    public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
+    public DbSet<TeamSupervisor> TeamSupervisors => Set<TeamSupervisor>();
+    public DbSet<AssessmentRound> AssessmentRounds => Set<AssessmentRound>();
+    public DbSet<RoundCouncilRole> RoundCouncilRoles => Set<RoundCouncilRole>();
+    public DbSet<RoundRequiredArtifactType> RoundRequiredArtifactTypes => Set<RoundRequiredArtifactType>();
+    public DbSet<TermClone> TermClones => Set<TermClone>();
+
+    // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
+    public DbSet<AssessmentFramework> AssessmentFrameworks => Set<AssessmentFramework>();
+    public DbSet<ArtifactType> ArtifactTypes => Set<ArtifactType>();
+    public DbSet<OgaComponent> OgaComponents => Set<OgaComponent>();
+    public DbSet<OgaScore> OgaScores => Set<OgaScore>();
 
     /// <inheritdoc />
     public async Task<T> ExecuteInTransactionAsync<T>(

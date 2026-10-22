@@ -21,15 +21,15 @@ namespace TriAssess.Api.Controllers;
 [Route("api/v1/users")]
 [Authorize(Roles = RoleNames.Admin)]
 [Produces("application/json")]
-public sealed class UsersController(ISender sender) : ControllerBase
+public sealed class UsersController(ISender sender) : ApiControllerBase
 {
     /// <summary>FR-USR-01 · Tra cứu người dùng.</summary>
     /// <remarks>Lỗi: VALIDATION_FAILED · FORBIDDEN_ROLE.</remarks>
     [HttpGet]
-    [ProducesResponseType<PagedResult<UserListItemDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<UserListItemDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<PagedResult<UserListItemDto>>> List(
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<UserListItemDto>>>> List(
         [FromQuery] ListUsersRequest request,
         CancellationToken cancellationToken)
     {
@@ -37,18 +37,18 @@ public sealed class UsersController(ISender sender) : ControllerBase
             request.Q, request.Role, request.IsActive, request.GitHubUsername,
             request.Page, request.PageSize, request.Sort);
 
-        return Ok(await sender.Send(query, cancellationToken));
+        return PagedPayload(await sender.Send(query, cancellationToken));
     }
 
     /// <summary>FR-USR-01 · Chi tiết một tài khoản.</summary>
     /// <remarks>Lỗi: FORBIDDEN_ROLE · NOT_FOUND.</remarks>
     [HttpGet("{id:int}")]
-    [ProducesResponseType<UserDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<UserDetailDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<UserDetailDto>> Get(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<UserDetailDto>>> Get(int id, CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new GetUserDetailQuery(id), cancellationToken));
+        return Payload(await sender.Send(new GetUserDetailQuery(id), cancellationToken));
     }
 
     /// <summary>FR-USR-01 · Cấp một role (<c>Admin</c>, <c>ProgramManager</c>). Idempotent.</summary>
@@ -57,65 +57,65 @@ public sealed class UsersController(ISender sender) : ControllerBase
     /// ADMIN_NOT_ALLOWED_FOR_STUDENT · FORBIDDEN_ROLE · NOT_FOUND.
     /// </remarks>
     [HttpPut("{id:int}/roles/{role}")]
-    [ProducesResponseType<UserRolesResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<UserRolesResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<UserRolesResponse>> GrantRole(int id, string role, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<UserRolesResponse>>> GrantRole(int id, string role, CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new GrantRoleCommand(id, role), cancellationToken));
+        return Payload(await sender.Send(new GrantRoleCommand(id, role), cancellationToken));
     }
 
     /// <summary>FR-USR-01 · Thu hồi một role (<c>Admin</c>, <c>ProgramManager</c>). Idempotent.</summary>
     /// <remarks>Lỗi: VALIDATION_FAILED · ROLE_NOT_GRANTABLE · LAST_ACTIVE_ADMIN · CONFLICT · FORBIDDEN_ROLE · NOT_FOUND.</remarks>
     [HttpDelete("{id:int}/roles/{role}")]
-    [ProducesResponseType<UserRolesResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<UserRolesResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<UserRolesResponse>> RevokeRole(int id, string role, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<UserRolesResponse>>> RevokeRole(int id, string role, CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new RevokeRoleCommand(id, role), cancellationToken));
+        return Payload(await sender.Send(new RevokeRoleCommand(id, role), cancellationToken));
     }
 
     /// <summary>FR-USR-01 · Vô hiệu hoá tài khoản và thu hồi mọi phiên. Idempotent.</summary>
     /// <remarks>Lỗi: LAST_ACTIVE_ADMIN · CONFLICT · FORBIDDEN_ROLE · NOT_FOUND.</remarks>
     [HttpPost("{id:int}/deactivate")]
-    [ProducesResponseType<UserActivationResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<UserActivationResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<UserActivationResponse>> Deactivate(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<UserActivationResponse>>> Deactivate(int id, CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new SetUserActiveCommand(id, IsActive: false), cancellationToken));
+        return Payload(await sender.Send(new SetUserActiveCommand(id, IsActive: false), cancellationToken));
     }
 
     /// <summary>FR-USR-01 · Kích hoạt lại tài khoản. Idempotent.</summary>
     /// <remarks>Lỗi: FORBIDDEN_ROLE · NOT_FOUND.</remarks>
     [HttpPost("{id:int}/activate")]
-    [ProducesResponseType<UserActivationResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<UserActivationResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<UserActivationResponse>> Activate(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<UserActivationResponse>>> Activate(int id, CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new SetUserActiveCommand(id, IsActive: true), cancellationToken));
+        return Payload(await sender.Send(new SetUserActiveCommand(id, IsActive: true), cancellationToken));
     }
 
     /// <summary>FR-USR-04 · Gỡ GitHub username bị chiếm, kèm lý do bắt buộc.</summary>
     /// <remarks>Lỗi: VALIDATION_FAILED · GITHUB_USERNAME_NOT_SET · FORBIDDEN_ROLE · NOT_FOUND.</remarks>
     [HttpPost("{id:int}/github-username/release")]
-    [ProducesResponseType<GitHubUsernameReleaseResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<GitHubUsernameReleaseResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<GitHubUsernameReleaseResponse>> ReleaseGitHubUsername(
+    public async Task<ActionResult<ApiResponse<GitHubUsernameReleaseResponse>>> ReleaseGitHubUsername(
         int id,
         [FromBody] ReleaseGitHubUsernameRequest request,
         CancellationToken cancellationToken)
     {
         var command = new ReleaseGitHubUsernameCommand(id, request.Reason ?? string.Empty);
-        return Ok(await sender.Send(command, cancellationToken));
+        return Payload(await sender.Send(command, cancellationToken));
     }
 }

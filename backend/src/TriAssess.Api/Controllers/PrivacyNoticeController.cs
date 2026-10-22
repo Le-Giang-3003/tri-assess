@@ -21,19 +21,19 @@ namespace TriAssess.Api.Controllers;
 [SkipPrivacyNoticeGate]
 [Authorize]
 [Produces("application/json")]
-public sealed class PrivacyNoticeController(ISender sender) : ControllerBase
+public sealed class PrivacyNoticeController(ISender sender) : ApiControllerBase
 {
     /// <summary>
     /// FR-USR-05 · Thông báo đang hiệu lực, kèm trạng thái xác nhận của người gọi.
     /// </summary>
     /// <remarks>Lỗi: UNAUTHENTICATED · PRIVACY_NOTICE_NOT_CONFIGURED.</remarks>
     [HttpGet("current")]
-    [ProducesResponseType<CurrentPrivacyNoticeDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<CurrentPrivacyNoticeDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<CurrentPrivacyNoticeDto>> GetCurrent(
+    public async Task<ActionResult<ApiResponse<CurrentPrivacyNoticeDto>>> GetCurrent(
         CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new GetCurrentPrivacyNoticeQuery(), cancellationToken));
+        return Payload(await sender.Send(new GetCurrentPrivacyNoticeQuery(), cancellationToken));
     }
 
     /// <summary>
@@ -45,16 +45,16 @@ public sealed class PrivacyNoticeController(ISender sender) : ControllerBase
     /// Lỗi: VALIDATION_FAILED · UNAUTHENTICATED · NOTICE_VERSION_MISMATCH.
     /// </remarks>
     [HttpPost("acknowledge")]
-    [ProducesResponseType<AcknowledgePrivacyNoticeResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ApiResponse<AcknowledgePrivacyNoticeResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<AcknowledgePrivacyNoticeResponse>> Acknowledge(
+    public async Task<ActionResult<ApiResponse<AcknowledgePrivacyNoticeResponse>>> Acknowledge(
         [FromBody] AcknowledgePrivacyNoticeRequest request,
         CancellationToken cancellationToken)
     {
         var command = new AcknowledgePrivacyNoticeCommand(request.Version, request.ResearchConsent ?? false);
         var result = await sender.Send(command, cancellationToken);
 
-        return StatusCode(StatusCodes.Status201Created, result);
+        return CreatedPayload(result);
     }
 }

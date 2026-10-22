@@ -47,7 +47,10 @@ public sealed record UserActivationResponse
 /// </para>
 /// <para>Lỗi: LAST_ACTIVE_ADMIN · NOT_FOUND · CONFLICT.</para>
 /// </remarks>
-public sealed class SetUserActiveCommandHandler(IApplicationDbContext db, IDateTimeProvider clock)
+public sealed class SetUserActiveCommandHandler(
+    IApplicationDbContext db,
+    IDateTimeProvider clock,
+    IAssignmentGuard assignmentGuard)
     : IRequestHandler<SetUserActiveCommand, UserActivationResponse>
 {
     public async Task<UserActivationResponse> Handle(SetUserActiveCommand request, CancellationToken cancellationToken)
@@ -68,8 +71,9 @@ public sealed class SetUserActiveCommandHandler(IApplicationDbContext db, IDateT
             IsActive = request.IsActive,
             RevokedSessionCount = revokedSessionCount,
 
-            // Ba bảng phân công thuộc ACD và SCH, chưa có (api doc §4.1.5).
-            ActiveAssignments = AssignmentsDto.Empty,
+            // Khác rỗng thì ADM báo PM thay người (FR-SCH-13). Đọc SAU khi vô hiệu hoá có chủ ý:
+            // phân công KHÔNG bị xoá theo tài khoản, nên danh sách này chính là việc còn phải làm.
+            ActiveAssignments = await assignmentGuard.GetAssignmentsAsync(request.UserId, cancellationToken),
         };
     }
 

@@ -47,6 +47,15 @@ public static class ErrorCodes
     /// <summary>409 · Trạng thái hiện tại không cho phép thao tác này.</summary>
     public const string StateConflict = "STATE_CONFLICT";
 
+    /// <summary>413 · File vượt 50 MB (NFR-07).</summary>
+    public const string PayloadTooLarge = "PAYLOAD_TOO_LARGE";
+
+    /// <summary>415 · Loại file không cho phép, hoặc chữ ký file không khớp phần mở rộng.</summary>
+    public const string UnsupportedMediaType = "UNSUPPORTED_MEDIA_TYPE";
+
+    /// <summary>422 · Hợp lệ về hình dạng nhưng không xử lý được.</summary>
+    public const string Unprocessable = "UNPROCESSABLE";
+
     /// <summary>423 · Dữ liệu đã niêm phong hoặc mốc đã đóng — chỉ đọc.</summary>
     public const string Locked = "LOCKED";
 
@@ -135,4 +144,112 @@ public static class ErrorCodes
 
     /// <summary>409 · Gỡ GitHub username của sinh viên chưa khai.</summary>
     public const string GitHubUsernameNotSet = "GITHUB_USERNAME_NOT_SET";
+
+    // ── ACD · Kỳ học và các phần OGA (FR-ACD-01, FR-ACD-07) ─────────────────────
+
+    /// <summary>409 · Mã kỳ đã có. <c>Code</c> là khoá nghiệp vụ của <c>Terms</c>.</summary>
+    public const string TermCodeTaken = "TERM_CODE_TAKEN";
+
+    /// <summary>409 · Xoá một kỳ đã có nhóm — FR-ACD-01 chỉ cho xoá kỳ chưa có nhóm.</summary>
+    public const string TermHasTeams = "TERM_HAS_TEAMS";
+
+    /// <summary>400 · <c>baselineDeadline</c> rơi ngoài khoảng <c>startDate</c>…<c>endDate</c> của kỳ.</summary>
+    public const string BaselineDeadlineOutsideTerm = "BASELINE_DEADLINE_OUTSIDE_TERM";
+
+    /// <summary>400 · Tổng trọng số bảy phần OGA khác 100 (FR-ACD-07).</summary>
+    public const string OgaWeightSumInvalid = "OGA_WEIGHT_SUM_INVALID";
+
+    /// <summary>423 · Kỳ đã có điểm OGA đầu tiên nên cấu hình OGA bị khoá (FR-ACD-07).</summary>
+    public const string OgaComponentsLocked = "OGA_COMPONENTS_LOCKED";
+
+    // ── ACD · Import (FR-ACD-02, FR-ACD-06) ────────────────────────────────────
+
+    /// <summary>400 · Request <c>multipart</c> không có file nào.</summary>
+    public const string ImportFileRequired = "IMPORT_FILE_REQUIRED";
+
+    /// <summary>400 · File đọc được nhưng không có dòng dữ liệu nào.</summary>
+    public const string ImportFileEmpty = "IMPORT_FILE_EMPTY";
+
+    /// <summary>400 · File thiếu cột bắt buộc — thông điệp nêu rõ thiếu cột nào.</summary>
+    public const string ImportFileMissingColumns = "IMPORT_FILE_MISSING_COLUMNS";
+
+    // ── ACD · Nhóm (FR-ACD-03, FR-ACD-05) ─────────────────────────────────────
+
+    /// <summary>409 · Mã đề tài đã có trong kỳ. Khoá nghiệp vụ là (kỳ, mã đề tài).</summary>
+    public const string TeamProjectCodeTaken = "TEAM_PROJECT_CODE_TAKEN";
+
+    /// <summary>400 · Nhóm không có ĐÚNG MỘT leader (BR-05, FR-ACD-03).</summary>
+    public const string TeamLeaderRequired = "TEAM_LEADER_REQUIRED";
+
+    /// <summary>400 · Vượt trần 2 GVHD mỗi nhóm (BR-13).</summary>
+    public const string TeamTooManySupervisors = "TEAM_TOO_MANY_SUPERVISORS";
+
+    /// <summary>400 · Có GVHD nhưng không chỉ định ai là GVHD chính (BR-13).</summary>
+    public const string TeamPrimarySupervisorRequired = "TEAM_PRIMARY_SUPERVISOR_REQUIRED";
+
+    /// <summary>409 · Sinh viên đã thuộc một nhóm khác của cùng kỳ — một sinh viên một nhóm mỗi kỳ.</summary>
+    public const string StudentAlreadyInTeam = "STUDENT_ALREADY_IN_TEAM";
+
+    /// <summary>423 · Mốc đầu tiên của kỳ đã mở đăng ký nên thành phần nhóm bị khoá (api doc §4.2).</summary>
+    public const string TeamCompositionLocked = "TEAM_COMPOSITION_LOCKED";
+
+    // ── ACD · Cấu hình mốc (FR-ACD-04) ────────────────────────────────────────
+
+    /// <summary>409 · Kỳ đã có mốc ở thứ tự này. Khoá nghiệp vụ là (kỳ, thứ tự).</summary>
+    public const string RoundSequenceTaken = "ROUND_SEQUENCE_TAKEN";
+
+    /// <summary>400 · Khung được chọn chưa <c>Published</c> (FR-ACD-04, BR-21).</summary>
+    public const string FrameworkNotPublished = "FRAMEWORK_NOT_PUBLISHED";
+
+    /// <summary>400 · Khung được chọn thuộc một <c>MilestoneType</c> khác (FR-ACD-04).</summary>
+    public const string FrameworkMilestoneTypeMismatch = "FRAMEWORK_MILESTONE_TYPE_MISMATCH";
+
+    /// <summary>400 · Mốc <c>SecondDefense</c> gửi lên <c>frameworkId</c> — nó kế thừa từ mốc nguồn (SRS §4.1).</summary>
+    public const string FrameworkNotAllowedForSecondDefense = "FRAMEWORK_NOT_ALLOWED_FOR_SECOND_DEFENSE";
+
+    /// <summary>400 · Mốc <c>SecondDefense</c> thiếu <c>sourceRoundId</c>.</summary>
+    public const string SourceRoundRequired = "SOURCE_ROUND_REQUIRED";
+
+    /// <summary>400 · Mốc KHÔNG phải <c>SecondDefense</c> gửi lên <c>sourceRoundId</c>.</summary>
+    public const string SourceRoundNotAllowed = "SOURCE_ROUND_NOT_ALLOWED";
+
+    /// <summary>400 · Mốc nguồn thuộc kỳ khác — FR-ACD-08 yêu cầu CÙNG KỲ.</summary>
+    public const string SourceRoundNotInSameTerm = "SOURCE_ROUND_NOT_IN_SAME_TERM";
+
+    /// <summary>
+    /// 400 · Mốc nguồn không phải mốc binding. Mốc binding là mốc RA KẾT LUẬN, tức
+    /// <c>OutcomeMode ≠ None</c> (SRS §4.1) — Review 1 và Review 2 không làm nguồn được.
+    /// </summary>
+    public const string SourceRoundNotBinding = "SOURCE_ROUND_NOT_BINDING";
+
+    /// <summary>409 · Mốc không còn <c>Draft</c>/<c>SlotRegistration</c> nên cấu hình bị đóng (FR-ACD-04).</summary>
+    public const string RoundNotConfigurable = "ROUND_NOT_CONFIGURABLE";
+
+    /// <summary>400 · Tag tài liệu đang <c>IsActive = 0</c> — chỉ chọn tag đang hoạt động (FR-ACD-04).</summary>
+    public const string ArtifactTypeInactive = "ARTIFACT_TYPE_INACTIVE";
+
+    // ── ACD · Vòng đời mốc (FR-ACD-08) ────────────────────────────────────────
+
+    /// <summary>409 · Nhảy cóc, hoặc quay lui ở chỗ không được quay lui (FR-ACD-08).</summary>
+    public const string TransitionNotAllowed = "TRANSITION_NOT_ALLOWED";
+
+    /// <summary>
+    /// 409 · Bước đúng thứ tự nhưng chưa đủ điều kiện. Envelope kèm <c>blockers</c> —
+    /// FR-ACD-08 yêu cầu LIỆT KÊ các mục còn thiếu, không chỉ từ chối.
+    /// </summary>
+    public const string TransitionPreconditionsNotMet = "TRANSITION_PRECONDITIONS_NOT_MET";
+
+    /// <summary>423 · Mốc <c>Closed</c> là chỉ đọc (FR-ACD-08).</summary>
+    public const string RoundClosed = "ROUND_CLOSED";
+
+    // ── ACD · Clone chuỗi mốc (FR-ACD-09) ─────────────────────────────────────
+
+    /// <summary>409 · Kỳ đích đã có mốc — FR-ACD-09 chỉ clone vào kỳ chưa có mốc nào.</summary>
+    public const string TargetTermHasRounds = "TARGET_TERM_HAS_ROUNDS";
+
+    /// <summary>400 · Kỳ nguồn không có mốc nào để clone.</summary>
+    public const string SourceTermHasNoRounds = "SOURCE_TERM_HAS_NO_ROUNDS";
+
+    /// <summary>409 · Chiến lược <c>LatestPublished</c> nhưng không có phiên bản <c>Published</c> nào cùng loại mốc.</summary>
+    public const string FrameworkNoPublishedVersion = "FRAMEWORK_NO_PUBLISHED_VERSION";
 }

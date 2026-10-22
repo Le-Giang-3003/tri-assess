@@ -87,8 +87,16 @@ public sealed class BadRequestException(
 }
 
 /// <summary>400 · Vi phạm một quy tắc nghiệp vụ. <c>detail</c> phải nêu mã <c>BR-xx</c>.</summary>
-public sealed class BusinessRuleException(string detail, string? code = null, string? title = null)
-    : AppException(code ?? ErrorCodes.BusinessRuleViolated, title ?? "Vi phạm quy tắc nghiệp vụ", detail)
+public sealed class BusinessRuleException(
+    string detail,
+    string? code = null,
+    string? title = null,
+    IReadOnlyDictionary<string, object?>? extensions = null)
+    : AppException(
+        code ?? ErrorCodes.BusinessRuleViolated,
+        title ?? "Vi phạm quy tắc nghiệp vụ",
+        detail,
+        extensions: extensions)
 {
     public override int StatusCode => 400;
     public override ErrorSource ErrorSource => ErrorSource.BusinessRule;
@@ -142,8 +150,14 @@ public sealed class ConflictException(
     string detail,
     string? code = null,
     string? title = null,
-    IReadOnlyDictionary<string, object?>? extensions = null)
-    : AppException(code ?? ErrorCodes.Conflict, title ?? "Xung đột dữ liệu", detail, extensions: extensions)
+    IReadOnlyDictionary<string, object?>? extensions = null,
+    string? internalReason = null)
+    : AppException(
+        code ?? ErrorCodes.Conflict,
+        title ?? "Xung đột dữ liệu",
+        detail,
+        internalReason,
+        extensions: extensions)
 {
     public override int StatusCode => 409;
     public override ErrorSource ErrorSource => ErrorSource.Conflict;

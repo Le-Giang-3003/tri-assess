@@ -15,15 +15,15 @@ namespace TriAssess.Api.Controllers;
 [Route("api/v1/audit-logs")]
 [Authorize(Roles = RoleNames.Admin)]
 [Produces("application/json")]
-public sealed class AuditLogsController(ISender sender) : ControllerBase
+public sealed class AuditLogsController(ISender sender) : ApiControllerBase
 {
     /// <summary>FR-USR-03 · Lọc audit log trong một khoảng tối đa 31 ngày, mới nhất trước.</summary>
     /// <remarks>Lỗi: VALIDATION_FAILED · FORBIDDEN_ROLE.</remarks>
     [HttpGet]
-    [ProducesResponseType<PagedResult<AuditLogItemDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<AuditLogItemDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<PagedResult<AuditLogItemDto>>> List(
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<AuditLogItemDto>>>> List(
         [FromQuery] ListAuditLogsRequest request,
         CancellationToken cancellationToken)
     {
@@ -37,6 +37,6 @@ public sealed class AuditLogsController(ISender sender) : ControllerBase
             request.Page,
             request.PageSize);
 
-        return Ok(await sender.Send(query, cancellationToken));
+        return PagedPayload(await sender.Send(query, cancellationToken));
     }
 }

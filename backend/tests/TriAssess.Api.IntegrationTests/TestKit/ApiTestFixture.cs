@@ -54,6 +54,32 @@ public sealed record ApiProblem
     [JsonPropertyName("currentVersion")] public int? CurrentVersion { get; init; }
 }
 
+/// <summary>
+/// Envelope THÀNH CÔNG mà hệ thống trả về (api doc §1.4a). Cũng khai lại ở đây có chủ ý, cùng lý do
+/// với <see cref="ApiProblem"/>: test phải kiểm đúng cái frontend nhìn thấy.
+/// </summary>
+public sealed record ApiEnvelope<T>
+{
+    [JsonPropertyName("success")] public bool Success { get; init; }
+    [JsonPropertyName("data")] public T? Data { get; init; }
+    [JsonPropertyName("meta")] public ApiEnvelopeMeta? Meta { get; init; }
+}
+
+public sealed record ApiEnvelopeMeta
+{
+    [JsonPropertyName("traceId")] public string? TraceId { get; init; }
+    [JsonPropertyName("timestamp")] public DateTime Timestamp { get; init; }
+    [JsonPropertyName("pagination")] public ApiEnvelopePagination? Pagination { get; init; }
+}
+
+public sealed record ApiEnvelopePagination
+{
+    [JsonPropertyName("page")] public int Page { get; init; }
+    [JsonPropertyName("pageSize")] public int PageSize { get; init; }
+    [JsonPropertyName("totalItems")] public int TotalItems { get; init; }
+    [JsonPropertyName("totalPages")] public int TotalPages { get; init; }
+}
+
 /// <summary>Tiện ích đọc response trong test.</summary>
 public static class HttpResponseExtensions
 {
@@ -75,17 +101,41 @@ public static class HttpResponseExtensions
         return problem;
     }
 
-    /// <summary>Đọc body thành công.</summary>
-    public static async Task<T> ReadAsync<T>(this HttpResponseMessage response)
+    /// <summary>
+    /// Đọc phần <c>data</c> của envelope thành công, và kiểm luôn envelope đúng hình dạng
+    /// (api doc §1.4a) — nhờ vậy MỌI test thành công đều là một lần nghiệm thu envelope.
+    /// </summary>
+    public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
+        (await response.ReadEnvelopeAsync<T>()).Data!;
+
+    /// <summary>Đọc cả envelope — dùng khi test cần <c>meta.pagination</c> hoặc <c>meta.traceId</c>.</summary>
+    public static async Task<ApiEnvelope<T>> ReadEnvelopeAsync<T>(this HttpResponseMessage response)
     {
         response.IsSuccessStatusCode.Should().BeTrue(
             "mong đợi thành công nhưng nhận {0}: {1}",
             response.StatusCode,
             await response.Content.ReadAsStringAsync());
 
-        var value = await response.Content.ReadFromJsonAsync<T>(JsonOptions);
-        value.Should().NotBeNull();
+        var envelope = await response.Content.ReadFromJsonAsync<ApiEnvelope<T>>(JsonOptions);
 
-        return value!;
+        envelope.Should().NotBeNull("mọi response thành công có body phải dùng envelope {success, data, meta}");
+        envelope!.Success.Should().BeTrue("`success` của response thành công luôn là true");
+        envelope.Meta.Should().NotBeNull("envelope thành công luôn có `meta`");
+        envelope.Meta!.TraceId.Should().NotBeNullOrEmpty("cần traceId để đối chiếu log");
+        envelope.Data.Should().NotBeNull("`data` của response 2xx có body không bao giờ null");
+
+        return envelope;
+    }
+
+    /// <summary>Phần <c>meta.pagination</c> của một endpoint danh sách. Fail nếu thiếu.</summary>
+    public static async Task<(IReadOnlyList<T> Items, ApiEnvelopePagination Pagination)> ReadPageAsync<T>(
+        this HttpResponseMessage response)
+    {
+        var envelope = await response.ReadEnvelopeAsync<List<T>>();
+
+        envelope.Meta!.Pagination.Should().NotBeNull(
+            "endpoint danh sách phải trả phần đếm ở `meta.pagination` (api doc §1.6)");
+
+        return (envelope.Data!, envelope.Meta.Pagination!);
     }
 }

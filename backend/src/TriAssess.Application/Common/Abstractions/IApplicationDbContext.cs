@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using TriAssess.Domain.Academic;
+using TriAssess.Domain.Evidence;
+using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
+using TriAssess.Domain.Observations;
 using TriAssess.Domain.SystemConfig;
 
 namespace TriAssess.Application.Common.Abstractions;
@@ -27,6 +31,31 @@ public interface IApplicationDbContext
     DbSet<PrivacyNoticeAcknowledgement> PrivacyNoticeAcknowledgements { get; }
     DbSet<AuditLog> AuditLogs { get; }
     DbSet<PrivacyNoticeVersion> PrivacyNoticeVersions { get; }
+
+    // ── ACD — Thiết lập học vụ ────────────────────────────────────────────────
+    DbSet<Term> Terms { get; }
+    DbSet<ImportBatch> ImportBatches { get; }
+    DbSet<Team> Teams { get; }
+    DbSet<TeamMember> TeamMembers { get; }
+    DbSet<TeamSupervisor> TeamSupervisors { get; }
+    DbSet<AssessmentRound> AssessmentRounds { get; }
+    DbSet<RoundCouncilRole> RoundCouncilRoles { get; }
+    DbSet<RoundRequiredArtifactType> RoundRequiredArtifactTypes { get; }
+    DbSet<TermClone> TermClones { get; }
+
+    // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
+
+    /// <summary>FWK · Khung đánh giá. ACD chỉ ĐỌC để kiểm <c>Published</c> + cùng loại mốc (FR-ACD-04).</summary>
+    DbSet<AssessmentFramework> AssessmentFrameworks { get; }
+
+    /// <summary>EVD · Tag tài liệu. ACD chỉ ĐỌC để khai tài liệu bắt buộc của mốc (FR-ACD-04).</summary>
+    DbSet<ArtifactType> ArtifactTypes { get; }
+
+    /// <summary>OBS · Bảy phần OGA của một kỳ. Chủ sở hữu là PM qua FR-ACD-07.</summary>
+    DbSet<OgaComponent> OgaComponents { get; }
+
+    /// <summary>OBS · Điểm OGA. ACD chỉ ĐẾM, để biết đã khoá cấu hình OGA của kỳ chưa (FR-ACD-07).</summary>
+    DbSet<OgaScore> OgaScores { get; }
 
     /// <summary>
     /// Cần để bỏ các thay đổi đang chờ sau một lần <c>SaveChangesAsync</c> thất bại vì xung đột

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Infrastructure.Email;
 using TriAssess.Infrastructure.Identity;
+using TriAssess.Infrastructure.Imports;
 using TriAssess.Infrastructure.Persistence;
 using TriAssess.Infrastructure.Persistence.Interceptors;
 using TriAssess.Infrastructure.SystemConfig;
@@ -40,6 +41,10 @@ public static class DependencyInjection
 
         services.AddOptions<SeedOptions>()
             .Bind(configuration.GetSection(SeedOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddOptions<ImportStorageOptions>()
+            .Bind(configuration.GetSection(ImportStorageOptions.SectionName))
             .ValidateOnStart();
 
         // Thời gian và người gọi được các interceptor dùng, nên phải đăng ký trước DbContext.
@@ -80,6 +85,16 @@ public static class DependencyInjection
 
         // Chưa có SMTP: implementation hiện tại ghi ra log. KHÔNG dùng ở Production — xem lớp đó.
         services.AddScoped<IEmailSender, LoggingEmailSender>();
+
+        // ── Import danh sách (FR-ACD-02, FR-ACD-06) ───────────────────────────
+        services.AddSingleton<ISpreadsheetReader, SpreadsheetReader>();
+        services.AddSingleton<IImportFileStore, FileSystemImportFileStore>();
+
+        // Hàng đợi là Singleton (một kho việc duy nhất của tiến trình) và được đăng ký hai lần có
+        // chủ ý: một lần làm interface cho handler, một lần làm kiểu cụ thể cho worker đọc nó.
+        services.AddSingleton<BackgroundJobQueue>();
+        services.AddSingleton<IBackgroundJobQueue>(sp => sp.GetRequiredService<BackgroundJobQueue>());
+        services.AddHostedService<BackgroundJobWorker>();
 
         // HttpClient riêng cho Google, có timeout ngắn: NFR-10 yêu cầu mọi lời gọi ra ngoài
         // phải có timeout, và một lần đăng nhập không được treo chờ Google quá lâu.
