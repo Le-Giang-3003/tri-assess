@@ -11,6 +11,7 @@ using TriAssess.Domain.Academic;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
+using TriAssess.Domain.Registration;
 using TriAssess.Domain.SystemConfig;
 using TriAssess.Infrastructure.Persistence;
 
@@ -111,6 +112,11 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IImportFileStore>();
             services.AddSingleton<IImportFileStore, InMemoryImportFileStore>();
+
+            // REG (FR-REG-01, FR-REG-03): cùng lý do — file phiếu đăng ký nằm trong bộ nhớ, còn
+            // SHA-256 vẫn được tính thật để NFR-12 được nghiệm thu.
+            services.RemoveAll<IRegistrationFormStore>();
+            services.AddSingleton<IRegistrationFormStore, InMemoryRegistrationFormStore>();
         });
     }
 
@@ -357,6 +363,231 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         await db.SaveChangesAsync();
 
         return team;
+    }
+
+    // ── REG ──────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Đặt hạn chốt baseline của một kỳ — điều kiện của FR-REG-05. Dựng trực tiếp thay vì gọi
+    /// <c>PATCH /terms/{id}</c> để test của REG không phụ thuộc vào một endpoint của ACD.
+    /// </summary>
+    public async Task SetBaselineDeadlineAsync(int termId, DateTime baselineDeadline)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var term = await db.Terms.FirstAsync(t => t.Id == termId);
+        term.BaselineDeadline = baselineDeadline;
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Id của một tính năng theo mã, trong một phiên bản phiếu.</summary>
+    public async Task<int> GetFeatureIdAsync(int formVersionId, string code)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        return await db.RegisteredFeatures
+            .Where(f => f.FormVersionId == formVersionId && f.Code == code)
+            .Select(f => f.Id)
+            .FirstAsync();
+    }
+
+    /// <summary>Id của một use case theo mã, trong một nhóm.</summary>
+    public async Task<int> GetUseCaseIdAsync(int teamId, string code)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        return await db.UseCases
+            .Where(u => u.TeamId == teamId && u.Code == code)
+            .Select(u => u.Id)
+            .FirstAsync();
+    }
+
+    /// <summary>Phân công một giảng viên làm GVHD của một nhóm — lớp 2 của NFR-05 cho REG.</summary>
+    public async Task AddTeamSupervisorAsync(int teamId, int lecturerUserId, bool isPrimary = true)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        db.TeamSupervisors.Add(new TeamSupervisor
+        {
+            TeamId = teamId,
+            LecturerId = lecturerUserId,
+            IsPrimary = isPrimary,
+        });
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Thêm một thành viên nhóm KHÔNG phải leader — để test nhánh bị từ chối của BR-05.</summary>
+    public async Task AddTeamMemberAsync(int teamId, int studentUserId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        db.TeamMembers.Add(new TeamMember
+        {
+            TeamId = teamId,
+            StudentId = studentUserId,
+            IsLeader = false,
+            JoinedAt = DateTime.UtcNow,
+        });
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Thêm một phiên bản phiếu đăng ký kèm tính năng. Mặc định là bản v1.0 ở <c>Approved</c> —
+    /// trạng thái mà FR-REG-01 tạo ra, và tiền đề của mọi test FR-REG-02…05.
+    /// </summary>
+    public async Task<RegistrationFormVersion> CreateRegistrationVersionAsync(
+        int teamId,
+        int approvedByLecturerId,
+        int sequence = RegistrationVersionLabels.InitialSequence,
+        string? status = null,
+        params string[] featureCodes)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        status ??= sequence == RegistrationVersionLabels.InitialSequence
+            ? RegistrationVersionStatuses.Approved
+            : RegistrationVersionStatuses.Draft;
+
+        var isDraft = status == RegistrationVersionStatuses.Draft;
+        var isReviewed = status is RegistrationVersionStatuses.Approved
+            or RegistrationVersionStatuses.Baseline;
+        var now = DateTime.UtcNow;
+
+        var version = new RegistrationFormVersion
+        {
+            TeamId = teamId,
+            Sequence = sequence,
+            VersionLabel = sequence == RegistrationVersionLabels.InitialSequence
+                ? RegistrationVersionLabels.InitialLabel
+                : RegistrationVersionLabels.ForSequence(sequence),
+            Status = status,
+
+            // CHECK constraint đòi bản không-Draft phải có đủ file + SHA-256 + SubmittedAt.
+            FileName = isDraft ? null : "phieu.pdf",
+            StorageKey = isDraft ? null : "seed.pdf",
+            Sha256 = isDraft ? null : new string('a', 64),
+            SubmittedAt = isDraft ? null : now,
+            ApprovedAt = isReviewed ? now : null,
+            ApprovedByLecturerId = isReviewed ? approvedByLecturerId : null,
+            BaselineAt = status == RegistrationVersionStatuses.Baseline ? now : null,
+        };
+
+        foreach (var code in featureCodes)
+        {
+            version.Features.Add(new RegisteredFeature
+            {
+                Code = code,
+                Title = $"Tính năng {code}",
+                ActorName = "Student",
+                Priority = FeaturePriorities.Must,
+            });
+        }
+
+        db.RegistrationFormVersions.Add(version);
+        await db.SaveChangesAsync();
+
+        return version;
+    }
+
+    /// <summary>Thêm một use case vào sổ use case của một nhóm.</summary>
+    public async Task<UseCase> CreateUseCaseAsync(
+        int teamId,
+        string code,
+        int? featureId = null,
+        string teamStatus = UseCaseTeamStatuses.NotStarted,
+        string demoResult = UseCaseDemoResults.NotDemoed)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var useCase = new UseCase
+        {
+            TeamId = teamId,
+            Code = code,
+            Name = $"Use case {code}",
+            FeatureId = featureId,
+            RegisteredInReport3 = true,
+            TransactionCount = 3,
+            TeamStatus = teamStatus,
+            DemoResult = demoResult,
+        };
+
+        db.UseCases.Add(useCase);
+        await db.SaveChangesAsync();
+
+        return useCase;
+    }
+
+    /// <summary>Thêm một demo workflow kèm use case nó bao phủ.</summary>
+    public async Task<DemoWorkflow> CreateDemoWorkflowAsync(
+        int teamId,
+        string code,
+        bool hasExceptionBranch = false,
+        DateTime? frozenAt = null,
+        params int[] useCaseIds)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var workflow = new DemoWorkflow
+        {
+            TeamId = teamId,
+            Code = code,
+            Title = $"Workflow {code}",
+            Actors = "Student",
+            ExpectedResult = "Quan sát được kết quả",
+            HasExceptionBranch = hasExceptionBranch,
+            DurationMinutes = 10,
+            SortOrder = await db.DemoWorkflows.CountAsync(w => w.TeamId == teamId) + 1,
+            FrozenAt = frozenAt,
+        };
+
+        foreach (var useCaseId in useCaseIds)
+        {
+            workflow.UseCaseLinks.Add(new DemoWorkflowUseCase { UseCaseId = useCaseId });
+        }
+
+        db.DemoWorkflows.Add(workflow);
+        await db.SaveChangesAsync();
+
+        return workflow;
+    }
+
+    /// <summary>
+    /// Dựng body <c>multipart/form-data</c> của FR-REG-01: một file cộng danh sách tính năng theo
+    /// cú pháp form lồng của ASP.NET (<c>features[0].code</c>, …).
+    /// </summary>
+    public static MultipartFormDataContent RegistrationFormUpload(
+        string fileName = "phieu-dang-ky.pdf",
+        string content = "noi dung phieu dang ky",
+        params string[] featureCodes)
+    {
+        var file = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(content));
+        file.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue("application/pdf");
+
+        var form = new MultipartFormDataContent { { file, "file", fileName } };
+
+        for (var index = 0; index < featureCodes.Length; index++)
+        {
+            form.Add(new StringContent(featureCodes[index]), $"features[{index}].code");
+            form.Add(
+                new StringContent($"Tính năng {featureCodes[index]}"), $"features[{index}].title");
+            form.Add(new StringContent("Student"), $"features[{index}].actorName");
+            form.Add(new StringContent("Must"), $"features[{index}].priority");
+            form.Add(new StringContent("false"), $"features[{index}].isOutOfScope");
+        }
+
+        return form;
     }
 
     /// <summary>

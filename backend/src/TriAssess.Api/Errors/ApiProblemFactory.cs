@@ -33,12 +33,32 @@ internal static class ApiProblemFactory
         {
             foreach (var (key, value) in exception.Extensions)
             {
+                // Field phụ KHÔNG được ghi đè field chuẩn của RFC 9457. Đây là một lỗi thật đã
+                // xảy ra: một exception kèm `["status"] = "Scheduling"` làm `status` của envelope
+                // thành chuỗi thay vì số HTTP, nên client sinh từ OpenAPI không parse được
+                // response lỗi đó nữa. Tên field phụ phải khác — ví dụ `currentStatus`.
+                if (ReservedMembers.Contains(key))
+                {
+                    throw new InvalidOperationException(
+                        $"Mã lỗi {exception.Code} khai field phụ \"{key}\", trùng với field chuẩn "
+                        + "của RFC 9457. Đổi tên field đó (ví dụ \"currentStatus\").");
+                }
+
                 problem.Extensions[key] = value;
             }
         }
 
         return problem;
     }
+
+    /// <summary>
+    /// Field chuẩn của RFC 9457 cộng ba field cố định mà envelope này luôn có. Tên field phụ
+    /// trùng một trong số chúng sẽ phá hợp đồng lỗi, nên nó bị chặn thẳng.
+    /// </summary>
+    private static readonly HashSet<string> ReservedMembers = new(StringComparer.Ordinal)
+    {
+        "type", "title", "status", "detail", "instance", "code", "source", "traceId", "errors",
+    };
 
     /// <summary>
     /// Dựng Problem Details cho lỗi KHÔNG lường trước. Thông điệp nội bộ không bao giờ ra response —

@@ -65,6 +65,14 @@ public static class DependencyInjection
         services.AddScoped<Academic.Common.LecturerListImporter>();
         services.AddScoped<Academic.Common.TeamListImporter>();
 
+        // ── REG ───────────────────────────────────────────────────────────────
+        // Bốn service dùng chung bởi nhiều handler của REG, không phải interface vì mỗi thứ chỉ
+        // có một hiện thực và unit test dựng chúng trực tiếp với SQLite in-memory (CLAUDE.md §2.4).
+        services.AddScoped<Registration.Common.RegistrationAccess>();
+        services.AddScoped<Registration.Common.UseCaseEditWindow>();
+        services.AddScoped<Registration.Common.DemoWorkflowFreezeCheck>();
+        services.AddScoped<Registration.Common.TraceabilityMatrixBuilder>();
+
         return services;
     }
 }

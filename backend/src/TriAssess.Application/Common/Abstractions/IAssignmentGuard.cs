@@ -55,4 +55,15 @@ public interface IAssignmentGuard
     /// này (api doc §1.7).
     /// </remarks>
     Task EnsureTeamLeaderAsync(int userId, int teamId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Ném <c>403 FORBIDDEN_ASSIGNMENT</c> nếu người gọi không phải GVHD của nhóm.
+    /// </summary>
+    /// <remarks>
+    /// Dùng ở mọi thao tác mà đặc tả ghi <c>Lecturer +supervisor(team)</c> — duyệt phiên bản
+    /// phiếu (<c>FR-REG-04</c>), chốt baseline (<c>FR-REG-05</c>), xác nhận trạng thái use case
+    /// (<c>FR-REG-07</c>). Cùng lý do với <see cref="EnsureTeamLeaderAsync"/>: role
+    /// <c>Lecturer</c> là lớp 1, "GVHD của chính nhóm này" là lớp 2 (BR-01).
+    /// </remarks>
+    Task EnsureTeamSupervisorAsync(int userId, int teamId, CancellationToken cancellationToken);
 }

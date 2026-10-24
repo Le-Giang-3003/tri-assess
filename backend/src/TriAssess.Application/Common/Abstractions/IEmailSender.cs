@@ -17,4 +17,24 @@ public interface IEmailSender
         string resetLink,
         TimeSpan validFor,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// FR-REG-05 · Thông báo cho một thành viên nhóm rằng phiếu đăng ký đã được chốt baseline.
+    /// </summary>
+    /// <remarks>
+    /// Tiêu chí chấp nhận của FR-REG-05 có ba phần, và "thông báo cho nhóm" là một trong ba. Nó
+    /// nằm ở đây — chứ không chờ module RPT — vì từ lúc chốt baseline, phạm vi của nhóm đóng
+    /// lại: nhóm không tạo được phiên bản phiếu nào nữa (BR-25). Biết điều đó muộn là điều đắt
+    /// nhất có thể xảy ra với một nhóm đang định sửa phạm vi.
+    /// <para>
+    /// Hiện thực hiện tại ghi ra log (xem <c>LoggingEmailSender</c>). Khi FR-RPT-04 lên, thông
+    /// báo trong ứng dụng dùng chung dữ liệu này; hợp đồng ở đây không đổi.
+    /// </para>
+    /// </remarks>
+    Task SendRegistrationBaselineSetAsync(
+        string toEmail,
+        string toFullName,
+        string projectCode,
+        string versionLabel,
+        CancellationToken cancellationToken);
 }

@@ -85,12 +85,12 @@
 | 14 | `RoundCouncilRoles` | ACD | cấu hình | ✅ | |
 | 15 | `RoundRequiredArtifactTypes` | ACD | cấu hình | ✅ | 🆕 |
 | 16 | `TermClones` | ACD | [technical] | ✅ | 🆕 |
-| 17 | `RegistrationFormVersions` | REG | nghiệp vụ [audit] | — | |
-| 18 | `RegistrationFormChanges` | REG | nghiệp vụ | — | |
-| 19 | `RegisteredFeatures` | REG | nghiệp vụ [audit] | — | |
-| 20 | `UseCases` | REG | nghiệp vụ [audit] | — | |
-| 21 | `DemoWorkflows` | REG | nghiệp vụ [audit] | — | |
-| 22 | `DemoWorkflowUseCases` | REG | nối | — | |
+| 17 | `RegistrationFormVersions` | REG | nghiệp vụ [audit] | ✅ | |
+| 18 | `RegistrationFormChanges` | REG | nghiệp vụ | ✅ | |
+| 19 | `RegisteredFeatures` | REG | nghiệp vụ [audit] | ✅ | |
+| 20 | `UseCases` | REG | nghiệp vụ [audit] | ✅ | |
+| 21 | `DemoWorkflows` | REG | nghiệp vụ [audit] | ✅ | |
+| 22 | `DemoWorkflowUseCases` | REG | nối | ✅ | |
 | 23 | `AssessmentFrameworks` | FWK | nghiệp vụ [audit] | 🟡 | ✏️ `SupersedesFrameworkId`, `PassScoreThreshold`, `PublishedByUserId` |
 | 24 | `ClaimDefinitions` | FWK | nghiệp vụ [audit] | — | |
 | 25 | `ClaimSources` | FWK | cấu hình | — | |
@@ -1752,7 +1752,7 @@ Giá trị trong database **trùng đúng** tên trạng thái trong state machi
 
 ## 15. Lệch giữa tài liệu và code đã hiện thực
 
-Mười bảng của AUTH/USR và **13 bảng của đợt ACD** đã có migration. So với v3.7 và với file này:
+Mười bảng của AUTH/USR, **13 bảng của đợt ACD** và **6 bảng của đợt REG** đã có migration. So với v3.7 và với file này:
 
 | Chỗ | Code (migration) | Tài liệu | Xử lý |
 | --- | --- | --- | --- |
@@ -1770,6 +1770,13 @@ Mười bảng của AUTH/USR và **13 bảng của đợt ACD** đã có migrat
 | `ArtifactTypes` | Seed đúng **13 tag** của §7.1 bằng `HasData` trong migration | §7.1 | **Đã khớp.** Bộ tag bắt buộc **theo từng mốc** thì vẫn chờ chốt (SRS §5.3 #22), nên mốc mới KHÔNG tự có tag nào — PM khai bằng `PUT /rounds/{id}/required-artifact-types` |
 | `AuditLogs.Action` | Thêm `RoundTransitioned`, `TermRoundsCloned` | §12.1 chỉ liệt kê 6 giá trị + `GitHubUsernameReleased` | **Code đúng**: hai thao tác này cần ghi **lý do** và **danh sách điều kiện chưa kiểm được**, mà dòng `Update` tự động của interceptor chỉ thấy cột `Status` đổi (`FR-ACD-08`, `FR-ACD-09`) |
 
+| **Đợt REG** (migration `RegScopeAndTraceability`) | 6 bảng REG (§4.1–4.6) — **không** kéo thêm bảng của module khác | §4 | **Đã khớp.** Khác đợt ACD ở chỗ này: hai khoá ngoại đáng ra phải trỏ sang module chưa làm được **bỏ FK** thay vì migrate bảng đích sớm — xem dòng dưới |
+| FK của `RegistrationFormChanges.ReasonActionItemId` và `UseCases.AiRunId` | Có cột, **không khai FK** | §4.2 ghi FK → `ActionItems`; §4.4 ghi FK → `AiAssessmentRuns` | **Code đúng, có chủ ý — tạm thời.** `ActionItems` (TRI) trỏ tiếp tới `MilestoneDecisions`, `ClaimDefinitions` và `SubmissionArtifacts` của ba module khác, nên migrate nó sớm chỉ để có FK sẽ kéo theo năm bảng mà REG không dùng; `AiAssessmentRuns` thuộc AI. Thêm FK cùng hai module đó (`FR-TRI-07`, `FR-AI-01`) — CHECK `CK_RegistrationFormChanges_HasReason` vẫn chặn dòng không có căn cứ |
+| FK tới `Teams` của `RegistrationFormVersions`, `UseCases`, `DemoWorkflows` | `ON DELETE RESTRICT` | §4.1, §4.4, §4.5 chỉ ghi “FK → Teams” | **Code đúng, bắt buộc** vì hai lý do cộng lại: (1) §0 — không xoá cứng dữ liệu đánh giá, và phạm vi đã duyệt là căn cứ hội đồng đối chiếu; (2) `Cascade` ở đây cộng với `Cascade` của `RegisteredFeatures` và `SetNull` của `UseCases.FeatureId` tạo ra **nhiều đường cascade** cùng tới `Teams`, và SQL Server từ chối tạo bảng (lỗi 1785) — SQLite của test thì không, nên test sẽ xanh trong khi migration production đỏ |
+| CHECK mới của `RegistrationFormVersions` | `CK_..._SubmittedHasFile`, `CK_..._ReturnedHasComment`, `CK_..._ApprovedMetadata`, `CK_..._BaselineAt`, `CK_..._Sequence` | §4.1 chỉ nêu bằng chữ | **Code đúng** — suỹ trực tiếp từ tiêu chí chấp nhận của `FR-REG-03` (bắt buộc file + SHA-256) và `FR-REG-04` (trả lại bắt buộc có nhận xét). Viết dài dòng chứ không so hai biểu thức boolean với nhau: SQL Server không có kiểu boolean nên `(a = b) = (c IS NOT NULL)` là lỗi cú pháp ở đó, dù SQLite chấp nhận |
+| UNIQUE có điều kiện `UX_RegistrationFormVersions_TeamId_Baseline` | `WHERE [Status] = 'Baseline'` | §4.1 ghi “UNIQUE (TeamId) WHERE Status = 'Baseline'” | **Đã khớp.** Đây là thứ ép `BR-25` *mỗi nhóm một baseline* ở tầng database — `BR-13` cho mỗi nhóm hai GVHD nên hai người có thể cùng bấm chốt, và một lần kiểm trong code là không đủ |
+| `AuditLogs.Action` | Thêm `DemoWorkflowsFrozen`, `DemoWorkflowChangedAfterFreeze` | §12.1 | **Code đúng**: chốt danh sách là thao tác trên **cả tập** (interceptor chỉ ghi n dòng `Update` rời rạc), và sửa sau khi chốt cần **căn cứ** của người sửa — cả hai là tiêu chí chấp nhận của `FR-REG-09` |
+
 **Đề xuất chưa áp** (chờ GVHD, SRS §5.3 #27): bảng `CouncilMemberJudgments` lưu đánh giá **của từng thành viên** hội đồng (`InitialValue`, `Value`) để RQ2 tính được Krippendorff's α. Nếu được duyệt, tổng thành 70 bảng.
 
 ---
@@ -1778,6 +1785,7 @@ Mười bảng của AUTH/USR và **13 bảng của đợt ACD** đã có migrat
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **v3.8 (đối chiếu đợt REG)** | 2026-10-24 | Đánh dấu **Hiện thực** ✅ cho 6 bảng REG (`RegistrationFormVersions` … `DemoWorkflowUseCases`) — migration `RegScopeAndTraceability`. §15 thêm 6 dòng lệch của đợt này: hai cột **bỏ FK** vì bảng đích thuộc module chưa làm, ba FK tới `Teams` dùng `RESTRICT` (chống đa đường cascade của SQL Server), năm CHECK suỹ từ tiêu chí chấp nhận `FR-REG-03`/`04`, unique có điều kiện của baseline, và hai giá trị `AuditLogs.Action` mới. **Không đổi schema so với bản v3.8 đã khai** — đợt này chỉ hiện thực nó |
 | **v3.8 (đối chiếu đợt ACD)** | 2026-10-23 | Đánh dấu **Hiện thực** cho 9 bảng ACD (`Terms` … `TermClones`) và `OgaComponents`; thêm ký hiệu 🟡 cho `AssessmentFrameworks`, `ArtifactTypes`, `OgaScores` — bảng đã migrate nhưng module sở hữu chưa làm. §15 thêm 4 dòng lệch của đợt này: 4 bảng tạo sớm vì khoá ngoại, `CAST(... AS REAL)` trong CHECK của cột `decimal`, xác nhận seed 13 tag `ArtifactTypes` khớp §7.1, hai giá trị `AuditLogs.Action` mới. **Không đổi schema so với bản v3.8 đã khai** — đợt này chỉ hiện thực nó |
 | **v3.8 (bổ sung theo SRS 1.2)** | 2026-10-21 | Chi tiết hoá module USR: thêm `PrivacyNoticeVersions` (**70 bảng**), `PrivacyNoticeAcknowledgements.NoticeVersion` thành `int` FK, bỏ ba khoá `privacy.*` của `SystemSettings`; **bỏ** `Users.RowVersion`; `Students.GitHubUsername` lưu chữ thường; checklist **45** |
 | **v3.8** | 2026-10-21 | **Áp delta SRS §3.2.14 (bản 1.1) lên v3.7**, viết lại bằng tiếng Việt theo quy ước của SRS và API doc. **7 bảng mới**: `ScoreComponents`, `DefenseScores`, `DefenseScoreAggregates`, `SessionMinuteEntries`, `MilestoneCarryOvers`, `TermClones` (6 bảng do 6 function thêm sau Review 1) và `RoundRequiredArtifactTypes` (phiếu v1.1: mỗi mốc khai *required documents*). **Cột mới / đổi**: `AssessmentRounds` 5 loại mốc + `OutcomeMode` + `SourceRoundId`, `FrameworkId` và `SlotRegistrationDeadline` thành NULL được; `AssessmentFrameworks` + `SupersedesFrameworkId`, `PassScoreThreshold`, `PublishedByUserId`; `MilestoneDecisions` + `FrameworkId`, `FrameworkVersion`, `RowVersion`; `DecisionStudentOutcomes` + `TotalScore`, `ScoreFormulaVersion`; `Terms.AiEnabled` (AI theo kỳ, `FR-AI-05`); `Submissions.IsIncomplete`; `RowVersion` cho `Users`, `ClaimObservations`; `GeneratedReports` thêm trạng thái job; `PrivacyNoticeAcknowledgements.ResearchConsent` (phiếu §3.3c: chỉ dữ liệu người đã đồng ý); `AssessmentRounds.Status` chuyển `Scheduling → Submission` khi **công bố lịch** (`FR-SCH-10`); `RegistrationFormVersions.ReturnComment` (nhận xét khi trả lại, `FR-REG-04`). **CHECK mới** suy từ tiêu chí chấp nhận đã có: lượt `Completed` phải đã khoá đánh giá (`FR-OBS-10`), chữ ký từ chối và mục bị từ chối phải có ghi chú (`FR-TRI-08`, `12`), kết quả `Resolved` phải có ghi chú (`FR-TRI-04`), Record of Changes phải có căn cứ (`FR-REG-02`). **UNIQUE** khai tường minh cho các khoá nghiệp vụ v3.7 chỉ nêu bằng chữ. **Đối chiếu code**: 10 bảng đã migrate được ghi đúng theo migration (§15). Checklist **32 → 43**. Tổng **62 → 69** bảng. |

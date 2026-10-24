@@ -5,6 +5,7 @@ using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
+using TriAssess.Domain.Registration;
 using TriAssess.Domain.SystemConfig;
 
 namespace TriAssess.Application.Common.Abstractions;
@@ -42,6 +43,14 @@ public interface IApplicationDbContext
     DbSet<RoundCouncilRole> RoundCouncilRoles { get; }
     DbSet<RoundRequiredArtifactType> RoundRequiredArtifactTypes { get; }
     DbSet<TermClone> TermClones { get; }
+
+    // ── REG — Phạm vi và truy vết ─────────────────────────────────────────────
+    DbSet<RegistrationFormVersion> RegistrationFormVersions { get; }
+    DbSet<RegistrationFormChange> RegistrationFormChanges { get; }
+    DbSet<RegisteredFeature> RegisteredFeatures { get; }
+    DbSet<UseCase> UseCases { get; }
+    DbSet<DemoWorkflow> DemoWorkflows { get; }
+    DbSet<DemoWorkflowUseCase> DemoWorkflowUseCases { get; }
 
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
 

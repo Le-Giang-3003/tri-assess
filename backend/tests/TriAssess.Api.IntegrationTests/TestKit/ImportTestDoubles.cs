@@ -81,3 +81,41 @@ public sealed class InMemoryImportFileStore : IImportFileStore
             ? Task.FromResult<Stream>(new MemoryStream(content))
             : throw new FileNotFoundException($"Không có file import {storageKey}.");
 }
+
+/// <summary>
+/// Kho file phiếu đăng ký trong BỘ NHỚ — thay <c>FileSystemRegistrationFormStore</c> để test
+/// không ghi ra đĩa (FR-REG-01, FR-REG-03).
+/// </summary>
+/// <remarks>
+/// SHA-256 vẫn được tính THẬT: <c>NFR-12</c> nói mã băm phải khớp với file, nên một fake trả
+/// chuỗi dựng sẵn sẽ làm test xanh mà không nghiệm thu được điều đó. Phần được thay là việc ghi
+/// ra đĩa — thứ test không cần.
+/// </remarks>
+public sealed class InMemoryRegistrationFormStore : IRegistrationFormStore
+{
+    private readonly ConcurrentDictionary<string, byte[]> _files = new();
+
+    public async Task<StoredRegistrationForm> SaveAsync(
+        Stream content,
+        string fileName,
+        CancellationToken cancellationToken)
+    {
+        using var buffer = new MemoryStream();
+        if (content.CanSeek) content.Position = 0;
+        await content.CopyToAsync(buffer, cancellationToken);
+
+        var bytes = buffer.ToArray();
+        var storageKey = $"{Guid.NewGuid():N}{Path.GetExtension(fileName)}";
+        _files[storageKey] = bytes;
+
+        var hash = System.Security.Cryptography.SHA256.HashData(bytes);
+
+        return new StoredRegistrationForm(
+            storageKey, Convert.ToHexString(hash).ToLowerInvariant(), bytes.Length);
+    }
+
+    public Task<Stream> OpenAsync(string storageKey, CancellationToken cancellationToken) =>
+        _files.TryGetValue(storageKey, out var content)
+            ? Task.FromResult<Stream>(new MemoryStream(content))
+            : throw new FileNotFoundException($"Không có file phiếu đăng ký {storageKey}.");
+}

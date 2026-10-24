@@ -109,7 +109,7 @@ của LLM, token của GitHub App, file `.pfx` / `.key`, hay dữ liệu thật 
 | --- | --- | --- |
 | `../FA26SE121_TRIASSESS_Capstone-Project-Register_v1.1_EN.md` *(thư mục cha)* | Phiếu đăng ký v1.1 — **mốc tham chiếu và căn cứ cao nhất về phạm vi**. SRS bản 1.1 đã được rà theo từng mục của phiếu | Khi tranh luận cái gì in/out of scope |
 | `docs/triassess-srs-v1.0.md` *(bản 1.2)* | **Nguồn duy nhất** của 98 function, 28 NFR, 44 màn hình, Screen Authorization, 29 use case, Conceptual ERD, mô hình 5 mốc | Trước mọi việc |
-| `docs/triassess-api-v1.0.md` *(bản 1.5)* | Hợp đồng API: **163 endpoint**. **§1.4 envelope thành công `{success, data, meta}`** — đọc trước khi viết controller đầu tiên. AUTH (§3), USR (§4.1) và ACD (§4.2) đầy đủ; module khác mức signature | Trước khi viết controller |
+| `docs/triassess-api-v1.0.md` *(bản 1.6)* | Hợp đồng API: **169 endpoint**. **§1.4 envelope thành công `{success, data, meta}`** — đọc trước khi viết controller đầu tiên. AUTH (§3), USR (§4.1), ACD (§4.2) và REG (§4.3) đầy đủ; module khác mức signature | Trước khi viết controller |
 | `docs/triassess-database-design-v3.8.md` | **70 bảng**, data dictionary, quan hệ, cột trạng thái ↔ FR, checklist **45** quy tắc *(app)*, chỗ lệch giữa tài liệu và migration (§15) | Trước khi thêm entity, EF configuration hay migration |
 | `docs/FA26SE121_TRIASSESS_Functional-Requirements_full_VI_v1.1.md` | Annex của phiếu: **bản xuất nguyên văn FR v2.4** (92 FR). **Không** có 6 FR thêm sau Review 1 và còn lệch actor — khi lệch, SRS §3.2 đúng | Không cần khi code |
 | `docs/notes/RV1_Notes.txt` | Biên bản Review 1 — lý do của mọi thay đổi `[v1.1]` | Khi cần biết *vì sao* một yêu cầu tồn tại |
@@ -486,13 +486,18 @@ dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
 | **AUTH** | 6 | ✅ **Xong** — 9 endpoint, migration `InitialAuthSchema`, `RefreshTokenRevokedAtConcurrencyToken`, `UserLoginCountersConcurrencyTokens`. Đã rà lại theo SRS 1.1 và API doc 1.3 ngày 2026-10-21: bộ đếm đăng nhập sai nay đúng cả khi gửi song song (`NFR-06`) |
 | **USR** | 6 | ✅ **4/6 xong** — `FR-USR-01`, `03`, `04`, `05`: 17 endpoint (api doc §4.1, đầy đủ input/output), migration `PrivacyNoticeVersions`. `FR-USR-02` lùi tới module AI; `FR-USR-06` làm sau ACD và SCH (SRS 1.2 §3.2.2) |
 | **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (api doc §4.2), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate` |
-| *Test* | — | **391 test xanh** (283 unit + 108 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD chưa chạy E2E trên SQL Server thật** |
-| 9 module còn lại | 77 | Chưa — API doc §4 ở mức signature. **Chi tiết hoá theo khuôn §3 trước khi vào hiện thực** |
+| **REG** | 10 | ✅ **Xong** — `FR-REG-01`…`10`: 20 endpoint (api doc §4.3), migration `RegScopeAndTraceability` (6 bảng). Bổ sung `IAssignmentGuard.EnsureTeamSupervisorAsync` — lớp 2 cho mọi thao tác của GVHD |
+| *Test* | — | **504 test xanh** (369 unit + 135 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD và REG chưa chạy E2E trên SQL Server thật** |
+| 8 module còn lại | 67 | Chưa — API doc §4 ở mức signature. **Chi tiết hoá theo khuôn §3 trước khi vào hiện thực** |
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
 
 | FR / phần | Trạng thái | Làm khi | Căn cứ |
 | --- | --- | --- | --- |
+| `RegistrationFormChanges.ReasonActionItemId` chưa có FK và chưa kiểm mục đó có thật | Nhận và lưu, không kiểm | Cùng module TRI, khi có bảng `ActionItems` | api doc §4.3.2 · DB doc §15 |
+| Cửa sổ sửa sổ use case (`USE_CASES_LOCKED`) | **Không chặn** — `UseCaseEditWindow.FindSealedAtAsync` luôn trả `null` | Cùng `FR-EVD-05`; chỉ đổi thân hàm đó | SRS `FR-REG-06` · api doc §4.3.2 |
+| Chốt danh sách demo workflow tự động | Chỉ GVHD chốt bằng tay | `FR-TRI-06` gọi chính `FreezeDemoWorkflowsCommand` sau khi công bố quyết định Review 2 | SRS `FR-REG-09` |
+| Nhánh `+council(session)` khi đọc và khi chốt workflow | Chưa mở | Khi SCH có `CouncilMembers` — thêm một nhánh ở `RegistrationAccess` | api doc §4.3 |
 | `FR-USR-02` Quản lý cấu hình hệ thống (`Should`) | **Chưa làm** — chỉ có khoá `ai.enabled` do seeder tạo, chưa có endpoint | Cùng module AI, khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) | SRS 1.2 §3.2.2 · api doc §4.1.11 |
 | `FR-USR-06` Báo cáo phân quyền | **Chưa làm** | Sau ACD và SCH — 4/5 mục kiểm tra xung đột đọc bảng của hai module đó | SRS 1.2 §3.2.2 · api doc §4.1.11 |
 | `councilMemberships` trong `assignments` của `/auth/me`, `GET /users/{id}`, `POST /users/{id}/deactivate` | `teams` và `supervisedTeams` **đã có dữ liệu thật** (ACD); `councilMemberships` còn là mảng rỗng | Khi SCH có `CouncilMembers` — chỉ điền thêm trong `AssignmentGuard`, hợp đồng giữ nguyên | api doc §3.10, §4.1.1 |

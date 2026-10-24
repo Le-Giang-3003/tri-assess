@@ -4,11 +4,11 @@
 | --- | --- |
 | Mã đề tài | FA26SE121 |
 | Tài liệu | API Document |
-| Phiên bản | 1.5 · 2026-10-23 |
+| Phiên bản | 1.6 · 2026-10-24 |
 | API version | `v1` |
 | Nguồn yêu cầu | `triassess-srs-v1.0.md` **bản 1.2** (98 function) · NFR v2.2 · Business Rules v2.2 · Database Design **v3.8** (`triassess-database-design-v3.8.md`) |
 | Stack | .NET 8 / ASP.NET Core · EF Core 8 · SQL Server · SignalR |
-| Mức chi tiết | **AUTH — module đang hiện thực: đầy đủ input và output.** Mỗi endpoint có bảng request (field · kiểu · bắt buộc · ràng buộc), bảng response (field · kiểu · nullable · ý nghĩa), ví dụ JSON, danh sách mã lỗi, và TypeScript interface ở §3.12<br>**11 module còn lại: mức signature** — method, path, phân quyền, FR nguồn, ràng buộc riêng |
+| Mức chi tiết | **AUTH — module đang hiện thực: đầy đủ input và output.** Mỗi endpoint có bảng request (field · kiểu · bắt buộc · ràng buộc), bảng response (field · kiểu · nullable · ý nghĩa), ví dụ JSON, danh sách mã lỗi, và TypeScript interface ở §3.12<br>**10 module còn lại: mức signature** — method, path, phân quyền, FR nguồn, ràng buộc riêng |
 
 > **Vì sao chỉ AUTH được viết đầy đủ.** AUTH là module đang code. Mười một module còn lại còn vướng **các việc chưa chốt với GVHD** (SRS §5.3.1–5.3.2), nên viết schema đầy đủ bây giờ là viết thứ sẽ phải sửa. Mức signature vẫn đủ để frontend dựng routing và sitemap. Mỗi module sẽ được chi tiết hoá **ngay trước khi vào hiện thực**.
 
@@ -1191,7 +1191,7 @@ export type AuthErrorCode =
 
 ---
 
-## 4. Mười một module còn lại — mức signature
+## 4. Mười module còn lại — mức signature
 
 Mỗi dòng ghi **method, path, phân quyền ba lớp, FR nguồn, độ ưu tiên** và ràng buộc riêng. Đủ để frontend dựng routing, sitemap và lớp gọi API. **Request và response schema đầy đủ sẽ được viết ngay trước khi module đó vào hiện thực**, theo đúng khuôn §3.
 
@@ -1726,7 +1726,7 @@ Mỗi nguyên nhân một mã (§1.5 là mã **dùng chung**, bảng dưới là
 | 400 | `SOURCE_ROUND_NOT_ALLOWED` | Mốc khác `SecondDefense` gửi `sourceRoundId` |
 | 400 | `SOURCE_ROUND_NOT_IN_SAME_TERM` | Mốc nguồn thuộc kỳ khác |
 | 400 | `SOURCE_ROUND_NOT_BINDING` | Mốc nguồn có `OutcomeMode = None` nên không ra kết luận |
-| 409 | `ROUND_NOT_CONFIGURABLE` | Mốc không còn `Draft`/`SlotRegistration`; kèm `status` |
+| 409 | `ROUND_NOT_CONFIGURABLE` | Mốc không còn `Draft`/`SlotRegistration`; kèm `currentStatus` |
 | 423 | `ROUND_CLOSED` | Mốc `Closed` là **chỉ đọc** |
 | 400 | `ARTIFACT_TYPE_INACTIVE` | Tag tài liệu đang `IsActive = 0` |
 | 409 | `TRANSITION_NOT_ALLOWED` | Nhảy cóc, hoặc quay lui ngoài chỗ cho phép; kèm `from`, `to`, `allowedNext` |
@@ -1773,22 +1773,81 @@ Tên cột được so sau khi **bỏ khoảng trắng, gạch dưới, gạch n
 
 **`status = Completed` KHÔNG có nghĩa là mọi dòng đều vào được** — xem `succeededRows`, `failedRows`, `errors`. Luật thành phần nhóm (`BR-05`, `BR-13`) là luật của **cả nhóm**, nên nhóm vi phạm bị bỏ **cả nhóm** và lý do được ghi lên **từng dòng** của nhóm đó.
 
-### 4.3 REG — Phạm vi và truy vết (10 function)
+### 4.3 REG — Phạm vi và truy vết (10 function) *(module đã hiện thực)*
+
+Phiếu đăng ký là **gốc của chuỗi truy vết** mà hội đồng kiểm: tính năng → use case → demo workflow → kết quả demo (hướng dẫn v1.3 §01). Ba luật phân quyền cùng tồn tại trên một tập dữ liệu, và đừng trộn chúng:
+
+| Nhóm thao tác | Ai làm | Quy tắc |
+| --- | --- | --- |
+| **Đọc** | `+member(team)` \| `+supervisor(team)` \| `ProgramManager` \| `Admin` | Nội dung phiếu là dữ liệu riêng của nhóm → người ngoài nhận `403 FORBIDDEN_ASSIGNMENT` |
+| **Ghi của nhóm** | `Student +leader(team)` | `BR-05` — leader là người duy nhất ghi |
+| **Ghi của GVHD** | `Lecturer +supervisor(team)` | `BR-01` — GVHD là phân công, không phải role |
 
 | Method | Path | Auth | FR | Pri | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| `POST` | `/teams/{id}/registration-versions/v1` | `ProgramManager` \| `Lecturer +supervisor(team)` | `FR-REG-01` | Must | Tạo thẳng ở `Approved`; **không bao giờ sửa được** (`BR-25`) |
-| `GET` | `/teams/{id}/registration-versions` | `+member(team)` \| `+supervisor(team)` \| `ProgramManager` | `FR-REG-01`…`05` | Must | |
-| `POST` | `/teams/{id}/registration-versions` | `Student +leader(team)` | `FR-REG-02` | Must | Chép tính năng từ bản trước; **chặn khi đã có baseline** |
-| `PATCH` | `/registration-versions/{id}` | `Student +leader(team)` | `FR-REG-02` | Must | Chỉ khi `Draft`; mỗi dòng Record of Changes là A/M/D **gắn với một action item** |
-| `POST` | `/registration-versions/{id}/submit` | `Student +leader(team)` | `FR-REG-03` | Must | `multipart`; **bắt buộc có file**, lưu SHA-256 (`NFR-12`) |
-| `POST` | `/registration-versions/{id}/approve` · `/return` | `Lecturer +supervisor(team)` | `FR-REG-04` | Must | Trả lại **bắt buộc có nhận xét** |
-| `POST` | `/registration-versions/{id}/baseline` | `Lecturer +supervisor(team)` | `FR-REG-05` | Must | Chỉ **trước** `BaselineDeadline`; mỗi nhóm **một** baseline |
-| `GET` · `POST` · `PATCH` | `/teams/{id}/use-cases` · `/use-cases/{ucId}` | `Student +leader(team)` ghi | `FR-REG-06` | Must | Bỏ (`Dropped`) **chứ không xoá**; sửa tới khi niêm phong |
-| `POST` | `/teams/{id}/use-cases/confirm` | `Lecturer +supervisor(team)` | `FR-REG-07` | Must | **Đổi trạng thái sau đó thì xác nhận bị xoá** |
-| `GET` · `POST` · `PATCH` · `DELETE` | `/teams/{id}/demo-workflows` · `/demo-workflows/{wfId}` | `Student +leader(team)` | `FR-REG-08` | Must | **4–7 workflow**, ≥ 1 nhánh ngoại lệ, phủ main actor (`BR-26`) |
-| `POST` | `/teams/{id}/demo-workflows/freeze` | `SYS`; `+supervisor(team)` \| `+council(session)` | `FR-REG-09` | Must | Tự chạy khi quyết định Review 2 `Published` |
-| `GET` | `/teams/{id}/traceability-matrix` · `/export` | `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `ProgramManager` | `FR-REG-10` | Must | Xlsx |
+| `POST` | `/teams/{id}/registration-versions/v1` | `ProgramManager` \| `Lecturer +supervisor(team)` | `FR-REG-01` | Must | **`multipart`** — file **và** `features[n].*` trong cùng một lần gọi. Tạo thẳng ở `Approved`; **không bao giờ sửa được** (`BR-25`) |
+| `GET` | `/teams/{id}/registration-versions` | đọc | `FR-REG-01`…`05` | Must | Mới nhất trước. **Không phân trang** — chuỗi phiên bản của một nhóm có trần tự nhiên |
+| `GET` | `/registration-versions/{id}` | đọc | `FR-REG-01`…`05` | Must | **`[+]`** Thêm khi hiện thực — một phiên bản kèm tính năng và Record of Changes; phân quyền áp theo **nhóm** của phiên bản |
+| `POST` | `/teams/{id}/registration-versions` | `Student +leader(team)` | `FR-REG-02` | Must | Không nhận body. Chép tính năng từ bản trước; chặn khi đã có baseline, và khi đang có bản chưa chốt |
+| `PATCH` | `/registration-versions/{id}` | `Student +leader(team)` | `FR-REG-02` | Must | Chỉ khi `Draft`; `features` / `changes` gửi lên là **thay cả tập**. Mỗi dòng Record of Changes là A/M/D và phải có `reasonActionItemId` **hoặc** `reference` |
+| `POST` | `/registration-versions/{id}/submit` | `Student +leader(team)` | `FR-REG-03` | Must | `multipart`; **bắt buộc có file** (`.docx`/`.pdf`), lưu SHA-256 (`NFR-12`) |
+| `POST` | `/registration-versions/{id}/approve` · `/return` | `Lecturer +supervisor(team)` | `FR-REG-04` | Must | Trả lại **bắt buộc có nhận xét**; nó đưa phiên bản về `Draft` và **giữ** `submittedAt` |
+| `POST` | `/registration-versions/{id}/baseline` | `Lecturer +supervisor(team)` | `FR-REG-05` | Must | Chỉ **trước** `Terms.BaselineDeadline`; mỗi nhóm **một** baseline; thông báo cho **mọi** thành viên nhóm |
+| `GET` | `/teams/{id}/use-cases` | đọc | `FR-REG-06` | Must | Lọc `teamStatus`; `includeDropped=true` để lấy cả use case đã bỏ (mặc định che) |
+| `POST` | `/teams/{id}/use-cases` | `Student +leader(team)` | `FR-REG-06` | Must | `demoResult` và `aiCodeEvidence` **không nhận từ đây** — chúng là trụ External và Industry |
+| `PATCH` | `/use-cases/{id}` | `Student +leader(team)` | `FR-REG-06` | Must | `code` **không sửa được** (đã in trong Report 3). Bỏ (`Dropped`) chứ không xoá; đổi `teamStatus` thì **xoá** xác nhận của GVHD |
+| `POST` | `/teams/{id}/use-cases/confirm` | `Lecturer +supervisor(team)` | `FR-REG-07` | Must | `useCaseIds` rỗng = **hàng loạt**; use case `Dropped` bị **bỏ qua**, id lạ thì `404` |
+| `GET` | `/teams/{id}/demo-workflows` | đọc | `FR-REG-08`, `09` | Must | Trả kèm `frozenAt`, `freezeBlockers` (`BR-26` còn thiếu gì) và `uncoveredActors` (**cảnh báo**, không chặn) |
+| `POST` | `/teams/{id}/demo-workflows` | `Student +leader(team)` | `FR-REG-08` | Must | Trần **7** áp ngay; sàn **4** và "≥ 1 nhánh ngoại lệ" chỉ áp **lúc chốt**. Phải bao phủ ≥ 1 use case **của chính nhóm** |
+| `PATCH` | `/demo-workflows/{id}` | `Student +leader(team)` trước khi chốt · `Lecturer +supervisor(team)` sau khi chốt | `FR-REG-08`, `09` | Must | Sau khi chốt: leader nhận `423`, GVHD sửa được nhưng **bắt buộc** `changeNote`, và ghi chú đó vào `AuditLogs` |
+| `DELETE` | `/demo-workflows/{id}` | `Student +leader(team)` | `FR-REG-08` | Must | Chỉ **trước** khi chốt; `204`. Sau khi chốt thì không ai xoá được |
+| `POST` | `/teams/{id}/demo-workflows/freeze` | `Lecturer +supervisor(team)`; sau này `SYS` \| `+council(session)` | `FR-REG-09` | Must | Kiểm `BR-26` rồi đặt **một** `frozenAt` cho cả tập; ghi `AuditLogs` `DemoWorkflowsFrozen` |
+| `GET` | `/teams/{id}/traceability-matrix` | đọc | `FR-REG-10` | Must | "Hoàn thành" theo `BR-33` (**chỉ khi demo đạt**); chưa có baseline thì dựng trên bản mới nhất và `baselineVersionLabel = null` |
+| `GET` | `/teams/{id}/traceability-matrix/export` | đọc | `FR-REG-10` | Must | `.xlsx`, ba sheet. **KHÔNG dùng envelope** — nó trả về một tệp (§1.4) |
+
+#### 4.3.1 Mã lỗi riêng của REG
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 409 | `REGISTRATION_INITIAL_VERSION_EXISTS` | Nhóm đã có bản v1.0 |
+| 423 | `REGISTRATION_INITIAL_VERSION_IMMUTABLE` | Sửa bản v1.0 — **vĩnh viễn** không được (`BR-25`) |
+| 409 | `REGISTRATION_INITIAL_VERSION_MISSING` | Tạo phiên bản mới khi chưa có v1.0 để chép từ đó |
+| 409 | `REGISTRATION_BASELINE_EXISTS` | Tạo phiên bản sau baseline, hoặc chốt baseline lần hai; kèm `baselineVersionLabel` |
+| 409 | `REGISTRATION_VERSION_PENDING` | Nhóm đang có bản `Draft`/`Submitted`; kèm `versionLabel`, `currentStatus` |
+| 409 | `REGISTRATION_VERSION_NOT_DRAFT` | Sửa bản không còn `Draft` — **tạm thời**, GVHD trả lại là sửa được tiếp; kèm `currentStatus` |
+| 400 | `REGISTRATION_CHANGE_REASON_REQUIRED` | Một dòng Record of Changes thiếu cả `reasonActionItemId` và `reference`; kèm `sequence` |
+| 400 | `REGISTRATION_FILE_REQUIRED` | Request `multipart` không có file ở field `file` |
+| 409 | `REGISTRATION_VERSION_NOT_SUBMITTED` | Duyệt / trả lại một bản không ở `Submitted`; kèm `currentStatus` |
+| 400 | `REGISTRATION_RETURN_COMMENT_REQUIRED` | Trả lại mà không kèm nhận xét |
+| 409 | `REGISTRATION_VERSION_NOT_APPROVED` | Chốt baseline cho bản chưa `Approved`; kèm `currentStatus` |
+| 409 | `BASELINE_DEADLINE_NOT_SET` | Kỳ chưa đặt `BaselineDeadline` nên không có mốc nào để so; kèm `termCode` |
+| 400 | `BASELINE_DEADLINE_PASSED` | Đã quá hạn chốt baseline của kỳ; kèm `baselineDeadline` |
+| 409 | `USE_CASE_CODE_TAKEN` | Mã use case đã có trong nhóm |
+| 400 | `USE_CASE_FEATURE_NOT_IN_BASELINE` | Tính năng không thuộc bản baseline của nhóm; kèm `featureId` |
+| 400 | `USE_CASE_CHANGE_NOTE_REQUIRED` | Bỏ một use case mà không ghi chú lý do |
+| 423 | `USE_CASES_LOCKED` | Bộ minh chứng Hội đồng 1.1 đã niêm phong; kèm `sealedAt` |
+| 409 | `DEMO_WORKFLOW_CODE_TAKEN` | Mã workflow đã có trong nhóm |
+| 400 | `DEMO_WORKFLOW_LIMIT_REACHED` | Vượt trần 7 workflow (`BR-26`); kèm `current`, `maxWorkflows` |
+| 400 | `DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM` | Workflow bao phủ use case của nhóm khác; kèm `useCaseIds` |
+| 423 | `DEMO_WORKFLOWS_FROZEN` | Danh sách đã chốt nên leader không đổi được; kèm `frozenAt` |
+| 409 | `DEMO_WORKFLOWS_ALREADY_FROZEN` | Chốt lần hai; kèm `frozenAt` |
+| 400 | `DEMO_WORKFLOWS_NOT_READY_TO_FREEZE` | Chưa thoả `BR-26`; kèm `blockers` |
+| 400 | `DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED` | GVHD sửa workflow đã chốt mà không ghi chú |
+
+**Field phụ không bao giờ trùng tên field chuẩn của RFC 9457.** Vì vậy trạng thái hiện tại đi kèm lỗi có tên `currentStatus`, không phải `status` — tên `status` sẽ ghi đè mã HTTP trong envelope lỗi, và `ApiProblemFactory` chặn thẳng việc đó.
+
+#### 4.3.2 Phần của REG còn phụ thuộc module chưa hiện thực
+
+Ba chỗ dưới đây có **hợp đồng API đã đầy đủ** và chỉ chờ phần đọc dữ liệu; khi module tương ứng lên, không endpoint nào phải đổi.
+
+| Chỗ | Hiện tại | Cần gì | FR sẽ cấp |
+| --- | --- | --- | --- |
+| `RegistrationFormChanges.reasonActionItemId` | Nhận và lưu, **không kiểm** mục đó có thật | Bảng `ActionItems` | `FR-TRI-07` |
+| Cửa sổ sửa sổ use case (`USE_CASES_LOCKED`) | **Không chặn** — `UseCaseEditWindow.FindSealedAtAsync` luôn trả `null` | `Submissions.SealedAt` của mốc `EligibilityCommittee` | `FR-EVD-05` |
+| Chốt danh sách workflow | Chỉ GVHD chốt **bằng tay** | `MilestoneDecisions.Status = Published` của mốc `DesignReview` (Review 2) → gọi chính endpoint này | `FR-TRI-06` |
+| Nhánh `+council(session)` khi đọc và khi chốt | Chưa mở | `CouncilMembers`, `ReviewSessions` | `FR-SCH-07` |
+
+Cùng cách xử lý với `Deferred` của `FR-ACD-08` (§4.2.2): **không chặn, nhưng gom về một chỗ duy nhất** và nói rõ nó chưa kiểm được — coi là *đã niêm phong* thì không nhóm nào khai được use case nào, coi là *chưa* mà không ghi lại thì hệ thống lặng lẽ nói dối.
 
 ### 4.4 FWK — Khung đánh giá (7 function)
 
@@ -1980,7 +2039,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | **AUTH** | 6 | 9 | **Đầy đủ input/output** (§3) |
 | USR | 6 | **23** | **Đầy đủ input/output** (§4.1) — 17 ✅ đã hiện thực + 6 lùi lại |
 | ACD | 9 | **27** | **Đã hiện thực** (§4.2) — 27 ✅ |
-| REG | 10 | 14 | Signature (§4.3) |
+| REG | 10 | **20** | **Đã hiện thực** (§4.3) — 20 ✅ |
 | FWK | 7 | 13 | Signature (§4.4) |
 | SCH | 13 | 19 | Signature (§4.5) |
 | EVD | 8 | 9 | Signature (§4.6) |
@@ -1989,7 +2048,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | ANL | 4 | 5 | Signature (§4.9) |
 | TRI | 14 | 18 | Signature (§4.10) |
 | RPT | 5 | 5 | Signature (§4.11) |
-| **Tổng** | **98** | **163** | |
+| **Tổng** | **98** | **169** | |
 
 Endpoint nhiều hơn function vì một function thường cần cả đường đọc và đường ghi, và vì job bất đồng bộ cần thêm endpoint `GET` trạng thái.
 
@@ -2061,6 +2120,7 @@ Bốn mục dưới đây **chưa có giá trị** và phải được cấp tr�
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **1.6** | 2026-10-24 | **Module REG hiện thực xong** (§4.3): 20 endpoint — tổng **163 → 169**. Thêm `GET /registration-versions/{id}`, và tách `approve`/`return` thành hai endpoint riêng như đặc tả đã nêu. §4.3.1 bảng **25 mã lỗi riêng** của REG; §4.3.2 bốn chỗ còn phụ thuộc module chưa hiện thực (cùng cách xử lý `Deferred` của §4.2.2). `POST /teams/{id}/registration-versions/v1` là **`multipart`** — file và danh sách tính năng trong cùng một lần gọi, vì v1.0 không sửa được sau đó (`BR-25`). `GET /teams/{id}/traceability-matrix/export` **không dùng envelope** — nó trả về một tệp. **Sửa một lỗi hợp đồng đã có từ bản 1.5**: `ROUND_NOT_CONFIGURABLE` trước đây kèm field phụ tên `status`, trùng field chuẩn của RFC 9457 nên nó **ghi đè** mã HTTP trong envelope lỗi; field đó đổi thành `currentStatus`, và `ApiProblemFactory` nay chặn thẳng mọi field phụ trùng tên field chuẩn |
 | **1.5** | 2026-10-23 | **Envelope thành công cho toàn bộ API** (§1.4): mọi response 2xx có body trả `{success, data, meta}`; phần đếm của endpoint danh sách chuyển từ thân response sang `meta.pagination` (§1.6). Envelope lỗi RFC 9457 **không đổi**, nay ở §1.4b. Mọi object khai ở §3 và §4 là nội dung của `data`. §3.12 thêm `ApiResponse<T>`, `ApiMeta`, `Pagination`. **Phá vỡ tương thích** với AUTH và USR, nhưng frontend chưa gọi API nào nên không tăng lên `v2` (cùng lý do với bản 1.4). Enum C# thật nay ra JSON là **chuỗi PascalCase** theo §1.3. **Module ACD hiện thực xong** (§4.2): thêm `GET /terms/{id}`, `GET /rounds/{id}`, `GET /teams/{id}`, `GET /terms/{id}/imports` — tổng **159 → 163** endpoint; §4.2.1 bảng 30 mã lỗi riêng của ACD; §4.2.2 ba trạng thái điều kiện chuyển mốc `Passed`/`Failed`/**`Deferred`** và danh sách `key` đang chờ SCH, TRI; §4.2.3 cột của file import và lỗi theo dòng. `POST /rounds/{id}/transitions` trả `TRANSITION_NOT_ALLOWED` / `TRANSITION_PRECONDITIONS_NOT_MET` / `ROUND_CLOSED` thay cho `STATE_CONFLICT` chung. **`assignments` của `/auth/me`, `GET /users/{id}` và `POST /users/{id}/deactivate` nay có dữ liệu thật** cho `teams` và `supervisedTeams`; `councilMemberships` vẫn rỗng tới khi SCH lên — hợp đồng không đổi. |
 | **1.4** | 2026-10-21 | **USR chi tiết hoá đầy đủ input/output** theo SRS 1.2 (§4.1): object dùng chung, request, response, ví dụ JSON, mã lỗi riêng, TypeScript interface. Bỏ `PATCH /users/{id}`, `PUT /users/{id}/roles` (thay cả tập), `PUT /privacy-notice`; thêm cấp/thu hồi từng role, gỡ GitHub username, quản lý phiên bản thông báo (đăng, rút, xem, ai chưa xác nhận); `FR-USR-02`, `06` ghi là lùi lại. **Thay đổi ở AUTH — phá vỡ tương thích**: `PrivacyNoticeState.currentVersion`, `acknowledgedVersion` đổi từ `string` sang `int`, và `version` ở `/privacy-notice/*` cũng vậy; thêm `upcoming`. Không tăng lên `v2` vì **chưa có client nào** dùng API — frontend còn là khung rỗng; từ khi frontend bắt đầu gọi API, quy tắc §1.1 áp dụng đầy đủ. Tổng **155 → 159** endpoint |
 | **1.3** | 2026-10-21 | Theo SRS 1.1 (rà lại theo phiếu v1.1 và biên bản Review 1). **Phân quyền**: `/terms` (ghi), `/terms/{id}/oga-components` (ghi) và **toàn bộ module FWK** chuyển từ `Admin` sang `ProgramManager` — phiếu v1.1 §3.2c giao Admin chỉ phần vận hành kỹ thuật; việc còn mở #7 đã chốt. **Thêm 3 endpoint**: `GET · PUT /rounds/{id}/required-artifact-types` (tài liệu bắt buộc của mốc), `PUT /me/research-consent` (đồng ý tham gia nghiên cứu, phiếu §3.3c); tổng **152 → 155**. `POST /privacy-notice/acknowledge` nhận thêm `researchConsent`; `PrivacyNoticeState` (§3.1, §3.12) thêm field `researchConsent` — **đã hiện thực cùng bản này**, migration `PrivacyNoticeResearchConsent`. **AUTH**: ghi rõ nhánh `Google:AllowedHostedDomain` và email chưa xác minh (§3.3, §6.5), và việc bộ đếm đăng nhập sai đếm đúng khi gửi song song (§3.5) — hợp đồng không đổi. `POST /rounds/{id}/schedule/publish` nay là chỗ chuyển mốc `Scheduling → Submission`; `apply` không chuyển nữa. **Ghi chú mới**: mốc `SecondDefense` không có `frameworkId`; submission trả `missingRequiredTags` và `isIncomplete`, finalize không bị chặn khi thiếu tag; nhóm chưa nộp vẫn giữ lượt; `ai-settings` lưu ở `Terms.AiEnabled`. §6.4 thêm việc còn mở #22, #23, #25. Header sửa lại cho khớp change log (header cũ ghi 1.1 trong khi đã có 1.2). **Module AUTH không đổi.** |

@@ -129,6 +129,57 @@ public sealed class FakeEmailSender : IEmailSender
         Sent.Add((toEmail, resetLink));
         return Task.CompletedTask;
     }
+
+    /// <summary>Thư thông báo chốt baseline của FR-REG-05.</summary>
+    public List<(string Email, string ProjectCode, string VersionLabel)> BaselineNotices { get; } = [];
+
+    public Task SendRegistrationBaselineSetAsync(
+        string toEmail, string toFullName, string projectCode, string versionLabel,
+        CancellationToken cancellationToken)
+    {
+        BaselineNotices.Add((toEmail, projectCode, versionLabel));
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>
+/// Kho file phiếu đăng ký giả: giữ nội dung trong bộ nhớ và tính SHA-256 THẬT.
+/// </summary>
+/// <remarks>
+/// Băm vẫn là băm thật chứ không phải chuỗi dựng sẵn: <c>NFR-12</c> nói mã băm phải khớp với
+/// file, nên một fake trả chuỗi cố định sẽ làm test xanh mà không nghiệm thu được điều đó. Phần
+/// được thay là việc GHI RA ĐĨA — thứ test không cần.
+/// </remarks>
+public sealed class FakeRegistrationFormStore : IRegistrationFormStore
+{
+    private readonly Dictionary<string, byte[]> _files = [];
+    private int _counter;
+
+    /// <summary>Các khoá lưu trữ đã phát ra, theo thứ tự gọi.</summary>
+    public List<string> SavedKeys { get; } = [];
+
+    public async Task<StoredRegistrationForm> SaveAsync(
+        Stream content, string fileName, CancellationToken cancellationToken)
+    {
+        using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, cancellationToken);
+
+        var bytes = buffer.ToArray();
+        var storageKey = $"202610/form-{++_counter:D4}{Path.GetExtension(fileName)}";
+
+        _files[storageKey] = bytes;
+        SavedKeys.Add(storageKey);
+
+        var hash = System.Security.Cryptography.SHA256.HashData(bytes);
+
+        return new StoredRegistrationForm(
+            storageKey, Convert.ToHexString(hash).ToLowerInvariant(), bytes.Length);
+    }
+
+    public Task<Stream> OpenAsync(string storageKey, CancellationToken cancellationToken) =>
+        _files.TryGetValue(storageKey, out var bytes)
+            ? Task.FromResult<Stream>(new MemoryStream(bytes))
+            : throw new FileNotFoundException(storageKey);
 }
 
 /// <summary>Google giả: đổi code nào cũng trả về <see cref="Identity"/> do test đặt.</summary>
