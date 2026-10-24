@@ -34,6 +34,17 @@ internal sealed class AppExceptionHandler(ILogger<AppExceptionHandler> logger) :
                 "Dữ liệu vừa bị thay đổi bởi một thao tác khác. Hãy tải lại rồi thử lại.");
         }
 
+        // Vi phạm unique index là XUNG ĐỘT ĐỒNG THỜI, không phải lỗi hệ thống: handler đã kiểm
+        // "mã này chưa ai dùng" nhưng hai request song song cùng vượt qua lần kiểm đó và database
+        // từ chối một bên (CLAUDE.md §2.5). Thử lại là xong, nên ra 409 chứ không 500.
+        else if (exception is DbUpdateException dbUpdate
+                 && Infrastructure.Persistence.UniqueConstraintClassifier.IsUniqueViolation(dbUpdate))
+        {
+            exception = new ConflictException(
+                "Một thao tác khác vừa tạo bản ghi có cùng khoá nghiệp vụ. Hãy tải lại rồi thử lại.",
+                internalReason: dbUpdate.InnerException?.Message ?? dbUpdate.Message);
+        }
+
         if (exception is AppException appException)
         {
             LogAppException(httpContext, appException);

@@ -29,17 +29,8 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
 
     public ApplicationDbContext CreateDbContext(string[] args)
     {
-        // Đọc cấu hình của project Api nếu tìm được, để `database update` dùng đúng connection
-        // string mà người đó đã khai trong appsettings.Development.json.
-        var apiProjectPath = Path.Combine(
-            Directory.GetCurrentDirectory(), "..", "TriAssess.Api");
-
-        var basePath = Directory.Exists(apiProjectPath)
-            ? Path.GetFullPath(apiProjectPath)
-            : Directory.GetCurrentDirectory();
-
         var configuration = new ConfigurationBuilder()
-            .SetBasePath(basePath)
+            .SetBasePath(FindApiProjectDirectory() ?? Directory.GetCurrentDirectory())
             .AddJsonFile("appsettings.json", optional: true)
             .AddJsonFile("appsettings.Development.json", optional: true)
             .AddEnvironmentVariables()
@@ -53,5 +44,41 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
             .Options;
 
         return new ApplicationDbContext(options);
+    }
+
+    /// <summary>
+    /// Tìm thư mục project Api để đọc <c>appsettings.Development.json</c> của nó. Trả <c>null</c>
+    /// nếu không thấy.
+    /// </summary>
+    /// <remarks>
+    /// Phải TÌM NGƯỢC LÊN chứ không ghép đường dẫn tương đối: thư mục hiện tại lúc chạy design time
+    /// phụ thuộc chỗ người ta gọi lệnh. CLAUDE.md §4 bảo chạy <c>dotnet ef</c> từ <c>backend/</c>,
+    /// còn Package Manager Console của Visual Studio chạy từ thư mục solution. Cách ghép
+    /// <c>"../TriAssess.Api"</c> chỉ đúng với một trong hai, và khi sai thì nó im lặng rơi về
+    /// connection string dự phòng — tức <c>database update</c> ghi vào LocalDB thay vì server mà
+    /// người đó đã cấu hình. Đó là loại lỗi tốn cả buổi để lần ra.
+    /// </remarks>
+    private static string? FindApiProjectDirectory()
+    {
+        for (var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
+             directory is not null;
+             directory = directory.Parent)
+        {
+            foreach (var candidate in new[]
+                     {
+                         directory.FullName,
+                         Path.Combine(directory.FullName, "TriAssess.Api"),
+                         Path.Combine(directory.FullName, "src", "TriAssess.Api"),
+                         Path.Combine(directory.FullName, "backend", "src", "TriAssess.Api"),
+                     })
+            {
+                if (File.Exists(Path.Combine(candidate, "appsettings.json")))
+                {
+                    return candidate;
+                }
+            }
+        }
+
+        return null;
     }
 }

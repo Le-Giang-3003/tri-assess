@@ -20,22 +20,22 @@ namespace TriAssess.Api.Controllers;
 [Route("api/v1/me")]
 [Authorize]
 [Produces("application/json")]
-public sealed class MeController(ISender sender) : ControllerBase
+public sealed class MeController(ISender sender) : ApiControllerBase
 {
     /// <summary>
     /// FR-USR-05 [v1.1] · Đồng ý hoặc rút lại việc cho dữ liệu của mình dùng trong nghiên cứu.
     /// </summary>
     /// <remarks>Lỗi: VALIDATION_FAILED · UNAUTHENTICATED · PRIVACY_NOTICE_REQUIRED.</remarks>
     [HttpPut("research-consent")]
-    [ProducesResponseType<ResearchConsentResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<ResearchConsentResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<ResearchConsentResponse>> SetResearchConsent(
+    public async Task<ActionResult<ApiResponse<ResearchConsentResponse>>> SetResearchConsent(
         [FromBody] SetResearchConsentRequest request,
         CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new SetResearchConsentCommand(request.ResearchConsent), cancellationToken));
+        return Payload(await sender.Send(new SetResearchConsentCommand(request.ResearchConsent), cancellationToken));
     }
 
     /// <summary>
@@ -44,15 +44,15 @@ public sealed class MeController(ISender sender) : ControllerBase
     /// <remarks>Lỗi: VALIDATION_FAILED · GITHUB_USERNAME_TAKEN · FORBIDDEN_ROLE · PRIVACY_NOTICE_REQUIRED.</remarks>
     [HttpPut("github-username")]
     [Authorize(Roles = RoleNames.Student)]
-    [ProducesResponseType<MyGitHubUsernameResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<MyGitHubUsernameResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<MyGitHubUsernameResponse>> SetGitHubUsername(
+    public async Task<ActionResult<ApiResponse<MyGitHubUsernameResponse>>> SetGitHubUsername(
         [FromBody] SetGitHubUsernameRequest request,
         CancellationToken cancellationToken)
     {
         var command = new SetMyGitHubUsernameCommand(request.GitHubUsername ?? string.Empty);
-        return Ok(await sender.Send(command, cancellationToken));
+        return Payload(await sender.Send(command, cancellationToken));
     }
 }

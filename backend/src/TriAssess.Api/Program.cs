@@ -26,6 +26,15 @@ builder.Services.AddTriAssessRateLimiting();
 // ── MVC, và một đường ra duy nhất cho lỗi validate ───────────────────────────
 builder.Services
     .AddControllers()
+    .AddJsonOptions(options =>
+    {
+        // api doc §1.3: enum ra JSON là CHUỖI PascalCase, không phải số. Phần lớn "enum" của hệ
+        // thống là hằng số chuỗi của Domain nên không cần converter, nhưng enum C# thật thì có —
+        // ví dụ `status` của từng điều kiện chuyển trạng thái mốc (FR-ACD-08). Để mặc định thì
+        // frontend nhận `0`, `1`, `2` và mọi thứ sẽ lệch ngay khi ai đó thêm một giá trị vào giữa.
+        options.JsonSerializerOptions.Converters.Add(
+            new System.Text.Json.Serialization.JsonStringEnumConverter());
+    })
     .ConfigureApiBehaviorOptions(options =>
     {
         // Lỗi model binding (JSON sai cú pháp, sai kiểu dữ liệu) đi qua cùng envelope RFC 9457

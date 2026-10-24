@@ -34,6 +34,9 @@
 
     <!-- Xác thực id_token của Google — không tự cài việc kiểm JWKS. -->
     <PackageReference Include="Google.Apis.Auth" />
+
+    <!-- Đọc file Excel của hai endpoint import (FR-ACD-02, FR-ACD-06). -->
+    <PackageReference Include="ClosedXML" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TriAssess.Application.Academic.Common;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Application.Users.Commands;
@@ -19,9 +20,20 @@ public sealed class UserRoleAndActivationTests : IDisposable
     private readonly TestDatabase _db = new();
     private readonly FakeClock _clock = FakeClock.At(2026, 10, 21, 9);
 
-    private GrantRoleCommandHandler Grant() => new(_db.Context, new UserDetailReader(_db.Context), _clock);
-    private RevokeRoleCommandHandler Revoke() => new(_db.Context, new UserDetailReader(_db.Context));
-    private SetUserActiveCommandHandler SetActive() => new(_db.Context, _clock);
+    /// <summary>
+    /// Guard THẬT chứ không fake: nó chỉ đọc <c>TeamMembers</c> và <c>TeamSupervisors</c> trên
+    /// cùng SQLite in-memory, nên dùng bản thật rẻ hơn và còn kiểm luôn rằng <c>assignments</c>
+    /// của người chưa có nhóm nào là ba mảng rỗng.
+    /// </summary>
+    private AssignmentGuard Guard() => new(_db.Context);
+
+    private GrantRoleCommandHandler Grant() =>
+        new(_db.Context, new UserDetailReader(_db.Context, Guard()), _clock);
+
+    private RevokeRoleCommandHandler Revoke() =>
+        new(_db.Context, new UserDetailReader(_db.Context, Guard()));
+
+    private SetUserActiveCommandHandler SetActive() => new(_db.Context, _clock, Guard());
 
     private User AddLecturer(string email, int roleId = RoleNames.Ids.Lecturer)
     {

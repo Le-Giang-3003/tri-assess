@@ -4,7 +4,7 @@
 | --- | --- |
 | Mã đề tài | FA26SE121 |
 | Tài liệu | API Document |
-| Phiên bản | 1.4 · 2026-10-21 |
+| Phiên bản | 1.5 · 2026-10-23 |
 | API version | `v1` |
 | Nguồn yêu cầu | `triassess-srs-v1.0.md` **bản 1.2** (98 function) · NFR v2.2 · Business Rules v2.2 · Database Design **v3.8** (`triassess-database-design-v3.8.md`) |
 | Stack | .NET 8 / ASP.NET Core · EF Core 8 · SQL Server · SignalR |
@@ -60,7 +60,51 @@ https://{host}/api/v1
 
 **Field `null` vs vắng mặt.** Response **luôn trả đủ field** đã khai; field không có giá trị trả `null`, không bị bỏ khỏi JSON. Frontend không cần kiểm `undefined`.
 
-### 1.4 Envelope lỗi
+### 1.4 Envelope thành công
+
+**Mọi response thành công CÓ BODY** dùng một envelope duy nhất. Một hình dạng cho cả 12 module, để frontend viết đúng một lớp đọc response.
+
+| Field | Kiểu | Nullable | Ý nghĩa |
+| --- | --- | --- | --- |
+| `success` | `bool` | — | Luôn `true`. Response lỗi **không có** field này mà có `code` và `source` |
+| `data` | `any` | — | Phần thân — thứ endpoint thực sự trả. Với endpoint **danh sách** thì đây là **mảng `items`** |
+| `meta.traceId` | `string` | — | Cùng giá trị với `traceId` của envelope lỗi, để đối chiếu log |
+| `meta.timestamp` | `datetime` | — | Thời điểm server dựng response, UTC |
+| `meta.pagination` | `object` | ✔ | Chỉ có giá trị ở endpoint danh sách; `null` ở các endpoint khác. Field **luôn có mặt** (§1.3) |
+
+```json
+{
+  "success": true,
+  "data": { "id": 1, "code": "FA26", "name": "Fall 2026" },
+  "meta": {
+    "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+    "timestamp": "2026-10-23T02:11:00Z",
+    "pagination": null
+  }
+}
+```
+
+Endpoint danh sách — `data` là mảng, phần đếm ở `meta.pagination`:
+
+```json
+{
+  "success": true,
+  "data": [ { "id": 1, "code": "FA26" }, { "id": 2, "code": "SP27" } ],
+  "meta": {
+    "traceId": "00-…",
+    "timestamp": "2026-10-23T02:11:00Z",
+    "pagination": { "page": 1, "pageSize": 20, "totalItems": 2, "totalPages": 1 }
+  }
+}
+```
+
+**Ba điều cần nhớ.**
+
+1. **Mọi object được khai ở §3 và §4 của tài liệu này là nội dung của `data`**, không phải toàn bộ body. Ví dụ `AuthSession` ở §3.3 nằm ở `data`.
+2. **`204 No Content` không có body** nên không có envelope — đó là ngữ nghĩa của HTTP, không phải ngoại lệ.
+3. **Lỗi KHÔNG dùng envelope này** mà dùng RFC 9457 Problem Details (§1.4b). Hai hình dạng là **có chủ ý**: Problem Details là chuẩn có sẵn và `status` của HTTP đã nói "thành công hay không". `success` có mặt để frontend phân biệt hai envelope bằng **một** field, không phải bằng việc đoán theo status.
+
+### 1.4b Envelope lỗi
 
 Mọi lỗi dùng **RFC 9457 Problem Details**, mở rộng `code`, `source`, `traceId` và `errors`.
 
@@ -150,15 +194,17 @@ Query dùng chung cho mọi endpoint danh sách:
 | `sort` | `string` | tuỳ endpoint | `field` hoặc `-field` (giảm dần); nhiều field cách nhau bằng dấu phẩy |
 | `q` | `string` | — | Tìm toàn văn trong các field mà endpoint khai |
 
-Envelope response:
+Hình dạng response — trang hiện tại nằm ở `data`, phần đếm nằm ở `meta.pagination` (§1.4):
 
 | Field | Kiểu | Ý nghĩa |
 | --- | --- | --- |
-| `items` | `array` | Trang hiện tại |
-| `page` | `int` | 1-based |
-| `pageSize` | `int` | |
-| `totalItems` | `int` | Tổng sau khi lọc **và sau khi áp phân quyền** |
-| `totalPages` | `int` | |
+| `data` | `array` | Trang hiện tại |
+| `meta.pagination.page` | `int` | 1-based |
+| `meta.pagination.pageSize` | `int` | |
+| `meta.pagination.totalItems` | `int` | Tổng sau khi lọc **và sau khi áp phân quyền** |
+| `meta.pagination.totalPages` | `int` | |
+
+**Hai ngoại lệ có chủ ý, không phân trang** vì danh sách có trần tự nhiên theo nghiệp vụ: chuỗi mốc của một kỳ (`GET /terms/{id}/rounds` — 5 mốc ở Fall 2026, và màn hình chuỗi mốc cần cả chuỗi trong một lần gọi) và lỗi theo dòng của một lần import (`GET /import-batches/{id}` — PM cần xem hết một lần để sửa file rồi nạp lại).
 
 Danh sách **không bao giờ trả dữ liệu ngoài phạm vi của người gọi**. Lọc áp **tại chỗ sinh dữ liệu**; trả về rồi ẩn ở client là **defect** (`NFR-05`, `BR-31`).
 
@@ -1065,13 +1111,41 @@ export interface MeResponse {
   privacyNotice: PrivacyNoticeState;
 }
 
-/** RFC 9457 Problem Details, mở rộng theo §1.4 */
+/** Envelope của MỌI response thành công có body — §1.4 */
+export interface ApiResponse<T> {
+  success: true;
+  data: T;
+  meta: ApiMeta;
+}
+
+export interface ApiMeta {
+  /** Cùng giá trị với `traceId` của ApiProblem */
+  traceId: string;
+  timestamp: string;
+  /** Chỉ khác null ở endpoint danh sách */
+  pagination: Pagination | null;
+}
+
+export interface Pagination {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+}
+
+/**
+ * Mọi interface khai ở tài liệu này là nội dung của `data`, không phải toàn bộ body.
+ * Ví dụ: `GET /auth/me` trả `ApiResponse<MeResponse>`, còn
+ * `GET /terms` trả `ApiResponse<TermDto[]>` với phần đếm ở `meta.pagination`.
+ */
+
+/** RFC 9457 Problem Details, mở rộng theo §1.4b */
 export interface ApiProblem {
   type: string;
   title: string;
   status: number;
   code: string;
-  /** Lỗi phát sinh ở tầng nào — xem §1.4 */
+  /** Lỗi phát sinh ở tầng nào — xem §1.4b */
   source:
     | 'Validation' | 'Authentication' | 'Authorization' | 'BusinessRule'
     | 'NotFound' | 'Conflict' | 'RateLimit' | 'ExternalService' | 'Unexpected';
@@ -1594,13 +1668,14 @@ export type UsrErrorCode =
   | 'PRIVACY_NOTICE_PENDING_EXISTS' | 'PRIVACY_NOTICE_ALREADY_EFFECTIVE' | 'NOTICE_VERSION_MISMATCH';
 ```
 
-### 4.2 ACD — Thiết lập học vụ (9 function)
+### 4.2 ACD — Thiết lập học vụ (9 function) *(module đã hiện thực)*
 
 **`[SRS 1.1]`** Kỳ học và các phần OGA là **cấu hình nghiệp vụ**, nên thuộc `ProgramManager`; `Admin` chỉ vận hành kỹ thuật (phiếu v1.1 §3.2c). Bật/tắt AI của kỳ vẫn ở `Admin` — xem §4.8.
 
 | Method | Path | Auth | FR | Pri | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
 | `GET` | `/terms` | `any` | `FR-ACD-01` | Must | |
+| `GET` | `/terms/{id}` | `any` | `FR-ACD-01` | Must | **`[+]`** Thêm khi hiện thực — màn hình SCR-15 cần một kỳ theo id |
 | `POST` | `/terms` | `ProgramManager` | `FR-ACD-01` | Must | `EndDate > StartDate`; `aiEnabled` khởi tạo từ setting `ai.enabled` |
 | `PATCH` | `/terms/{id}` | `ProgramManager` | `FR-ACD-01` | Must | Gồm đặt và gia hạn `BaselineDeadline` (SRS §5.3 #7 — đã chốt) |
 | `DELETE` | `/terms/{id}` | `ProgramManager` | `FR-ACD-01` | Must | Chỉ khi kỳ **chưa có nhóm** |
@@ -1608,17 +1683,95 @@ export type UsrErrorCode =
 | `POST` | `/terms/{id}/imports/lecturers` | `Admin` \| `ProgramManager` | `FR-ACD-06` | Must | `multipart`; **bất đồng bộ** `202`; idempotent theo khoá nghiệp vụ |
 | `POST` | `/terms/{id}/imports/teams` | `ProgramManager` | `FR-ACD-02` | Must | Như trên; **báo lỗi theo dòng**, dòng hợp lệ vẫn import |
 | `GET` | `/import-batches/{id}` | `Admin` \| `ProgramManager` | `FR-ACD-02`, `06` | Must | Trạng thái + lỗi theo dòng |
+| `GET` | `/terms/{id}/imports` | `Admin` \| `ProgramManager` | `FR-ACD-02`, `06` | Must | **`[+]`** Thêm khi hiện thực — lịch sử import của kỳ cho SCR-20; mới nhất trước |
 | `GET` · `POST` | `/terms/{id}/teams` | `ProgramManager` | `FR-ACD-03` | Should | Đúng **1** leader; tối đa **2** GVHD (`BR-13`) |
+| `GET` | `/teams/{id}` | `any` | `FR-ACD-03` | Should | **`[+]`** Thêm khi hiện thực — một nhóm kèm thành viên và GVHD; thành viên nhóm và hội đồng đều cần đọc |
 | `PATCH` | `/teams/{id}` | `ProgramManager` | `FR-ACD-03` | Should | Chỉ **trước** khi mốc đầu tiên mở đăng ký |
 | `PATCH` | `/teams/{id}/description` | `Student +leader(team)` | `FR-ACD-05` | Could | |
 | `GET` · `POST` | `/terms/{id}/rounds` | `any` đọc · `ProgramManager` ghi | `FR-ACD-04` | Must | `milestoneType` nhận **5 giá trị**; khai `outcomeMode`, và `sourceRoundId` cho `SecondDefense` |
+| `GET` | `/rounds/{id}` | `any` | `FR-ACD-04` | Must | **`[+]`** Thêm khi hiện thực — một mốc kèm vai hội đồng, tài liệu bắt buộc và khung |
 | `PATCH` | `/rounds/{id}` | `ProgramManager` | `FR-ACD-04` | Must | Chỉ khi `Draft`/`SlotRegistration`; khung phải `Published` **và cùng `MilestoneType`**; mốc `SecondDefense` **không có** `frameworkId` mà có `sourceRoundId` ⚠ (SRS §5.3 #23) |
 | `PUT` | `/rounds/{id}/council-roles` | `ProgramManager` | `FR-ACD-04` | Must | ⚠ Thành phần hội đồng Council 1.2 và Council 2 chưa chốt (SRS §5.3 #1) |
 | `GET` · `PUT` | `/rounds/{id}/required-artifact-types` | `any` đọc · `ProgramManager` ghi | `FR-ACD-04` `[v1.1]` | Must | **Tài liệu bắt buộc** của mốc: **thay thế** cả tập tag; chỉ tag đang hoạt động; sửa được khi mốc `Draft`/`SlotRegistration` ⚠ (SRS §5.3 #22) |
-| `POST` | `/rounds/{id}/transitions` | `ProgramManager` | `FR-ACD-08` | Must | `{to, reason}`. **Không nhảy cóc**; `409 STATE_CONFLICT` kèm danh sách mục còn thiếu |
+| `POST` | `/rounds/{id}/transitions` | `ProgramManager` | `FR-ACD-08` | Must | `{to, reason}`. **Không nhảy cóc** → `409 TRANSITION_NOT_ALLOWED`; thiếu điều kiện → `409 TRANSITION_PRECONDITIONS_NOT_MET` kèm `blockers`; mốc `Closed` → `423 ROUND_CLOSED`. `reason` **bắt buộc** khi quay lui về `Draft` |
 | `GET` | `/rounds/{id}/transitions/preflight` | `ProgramManager` | `FR-ACD-08` | Must | Kiểm trước điều kiện chuyển, **không** chuyển |
 | `POST` | `/terms/{targetTermId}/rounds/clone` | `ProgramManager` | **`FR-ACD-09`** | Must | `{sourceTermId, frameworkStrategy}`. Kỳ đích **phải chưa có mốc**; mốc mới về `Draft`, cột thời gian `null`; clone cả `council-roles` và `required-artifact-types` |
 | `GET` | `/terms/{id}/rounds/clone-preview` | `ProgramManager` | **`FR-ACD-09`** | Must | Xem trước cái gì được clone và cái gì **không** |
+
+#### 4.2.1 Mã lỗi riêng của ACD
+
+Mỗi nguyên nhân một mã (§1.5 là mã **dùng chung**, bảng dưới là mã **của module này**).
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 409 | `TERM_CODE_TAKEN` | Mã kỳ đã có |
+| 409 | `TERM_HAS_TEAMS` | Xoá kỳ đã có nhóm |
+| 400 | `BASELINE_DEADLINE_OUTSIDE_TERM` | `baselineDeadline` rơi ngoài khoảng của kỳ |
+| 400 | `OGA_WEIGHT_SUM_INVALID` | Tổng trọng số OGA khác 100; kèm `actualSum` |
+| 423 | `OGA_COMPONENTS_LOCKED` | Kỳ đã có điểm OGA đầu tiên; kèm `ogaScoreCount` |
+| 400 | `IMPORT_FILE_REQUIRED` | `multipart` không có part nào tên `file` |
+| 400 | `IMPORT_FILE_EMPTY` | File đọc được nhưng không có dòng dữ liệu nào |
+| 400 | `IMPORT_FILE_MISSING_COLUMNS` | Dòng tiêu đề thiếu cột bắt buộc; kèm `missingColumns` |
+| 409 | `TEAM_PROJECT_CODE_TAKEN` | Mã đề tài đã có trong kỳ |
+| 400 | `TEAM_LEADER_REQUIRED` | Nhóm không có **đúng một** leader (`BR-05`); kèm `leaderCount` |
+| 400 | `TEAM_TOO_MANY_SUPERVISORS` | Vượt trần 2 GVHD (`BR-13`) |
+| 400 | `TEAM_PRIMARY_SUPERVISOR_REQUIRED` | Có GVHD nhưng không ai là GVHD chính |
+| 409 | `STUDENT_ALREADY_IN_TEAM` | Sinh viên đã thuộc nhóm khác **của cùng kỳ** |
+| 423 | `TEAM_COMPOSITION_LOCKED` | Mốc đầu tiên của kỳ đã mở đăng ký slot |
+| 409 | `ROUND_SEQUENCE_TAKEN` | Kỳ đã có mốc ở thứ tự này |
+| 400 | `FRAMEWORK_NOT_PUBLISHED` | Khung được chọn chưa `Published` (`BR-21`) |
+| 400 | `FRAMEWORK_MILESTONE_TYPE_MISMATCH` | Khung thuộc `MilestoneType` khác |
+| 400 | `FRAMEWORK_NOT_ALLOWED_FOR_SECOND_DEFENSE` | Mốc `SecondDefense` gửi `frameworkId` |
+| 400 | `SOURCE_ROUND_REQUIRED` | Mốc `SecondDefense` thiếu `sourceRoundId` |
+| 400 | `SOURCE_ROUND_NOT_ALLOWED` | Mốc khác `SecondDefense` gửi `sourceRoundId` |
+| 400 | `SOURCE_ROUND_NOT_IN_SAME_TERM` | Mốc nguồn thuộc kỳ khác |
+| 400 | `SOURCE_ROUND_NOT_BINDING` | Mốc nguồn có `OutcomeMode = None` nên không ra kết luận |
+| 409 | `ROUND_NOT_CONFIGURABLE` | Mốc không còn `Draft`/`SlotRegistration`; kèm `status` |
+| 423 | `ROUND_CLOSED` | Mốc `Closed` là **chỉ đọc** |
+| 400 | `ARTIFACT_TYPE_INACTIVE` | Tag tài liệu đang `IsActive = 0` |
+| 409 | `TRANSITION_NOT_ALLOWED` | Nhảy cóc, hoặc quay lui ngoài chỗ cho phép; kèm `from`, `to`, `allowedNext` |
+| 409 | `TRANSITION_PRECONDITIONS_NOT_MET` | Đúng thứ tự nhưng chưa đủ điều kiện; kèm `blockers` |
+| 409 | `TARGET_TERM_HAS_ROUNDS` | Kỳ đích đã có mốc; kèm `roundCount` |
+| 400 | `SOURCE_TERM_HAS_NO_ROUNDS` | Kỳ nguồn chưa có mốc nào |
+| 409 | `FRAMEWORK_NO_PUBLISHED_VERSION` | `LatestPublished` nhưng không có phiên bản `Published` nào cùng loại mốc |
+
+#### 4.2.2 Điều kiện chuyển trạng thái: `Passed` · `Failed` · `Deferred`
+
+`GET /rounds/{id}/transitions/preflight` trả về các bước đi được, mỗi bước kèm danh sách điều kiện. Mỗi điều kiện có `key` (khoá ổn định để frontend neo thông điệp), `description`, `status` và `detail`.
+
+| `status` | Nghĩa | Có chặn bước chuyển? |
+| --- | --- | --- |
+| `Passed` | Đã thoả | Không |
+| `Failed` | Chưa thoả | **Có** — nằm trong `blockers` của `409` |
+| `Deferred` | **Chưa kiểm được** vì dữ liệu thuộc module chưa hiện thực; `pendingFunction` nói FR nào sẽ cấp dữ liệu | **Không** |
+
+**Vì sao `Deferred` không chặn.** Một phần điều kiện của `FR-ACD-08` đọc bảng của SCH (`TimeSlots`, `TeamAvailabilities`, `LecturerAvailabilities`, `ReviewSessions`) và TRI (`MilestoneDecisions`). Coi chúng là *đạt* thì hệ thống lặng lẽ nói dối; coi chúng là *không đạt* thì không mốc nào đi được bước nào và cả pilot bị chặn. Nên chúng được trả về **nguyên hình** và lần chuyển ghi danh sách này vào `AuditLogs` (`Action = RoundTransitioned`), để sau này trả lời được câu *"mốc này đã chuyển khi điều kiện nào chưa kiểm được"*. Response của `POST /rounds/{id}/transitions` cũng trả `deferredChecks`.
+
+**Các `key` hiện đang `Deferred`**, và FR sẽ xoá chúng:
+
+| `key` | `pendingFunction` |
+| --- | --- |
+| `timeSlots.generated` | `FR-SCH-02` |
+| `teams.slotQuotaMet` | `FR-SCH-04` |
+| `lecturers.availabilityDeclared` | `FR-SCH-03` |
+| `availabilities.none` *(bước quay lui)* | `FR-SCH-03`, `FR-SCH-04` |
+| `schedule.published` | `FR-SCH-10` |
+| `reviewSessions.allCompletedOrCancelled` | `FR-SCH-11` |
+| `milestoneDecisions.allPublished` | `FR-TRI-07` |
+
+Khi SCH và TRI lên, mỗi mục chỉ cần đổi phần **đọc dữ liệu** thành `Passed`/`Failed`; `key` và hợp đồng API **không đổi**.
+
+#### 4.2.3 Cột của file import
+
+Tên cột được so sau khi **bỏ khoảng trắng, gạch dưới, gạch nối và hạ chữ thường**, nên `"Student Code"`, `"student_code"` và `"studentcode"` đều khớp. Nhận `.xlsx` và `.csv`.
+
+**`POST /terms/{id}/imports/lecturers`** — bắt buộc `email`, `lecturerCode`, `fullName`; tuỳ chọn `department`.
+
+**`POST /terms/{id}/imports/teams`** — **một dòng = một sinh viên**; các cột mức nhóm lặp lại ở mọi dòng của cùng một nhóm. Bắt buộc `projectCode`, `nameEn`, `studentEmail`, `studentCode`, `studentFullName`, `isLeader`; tuỳ chọn `nameVi`, `description`, `major`, `cohort`, `supervisorEmail`, `secondSupervisorEmail`. Cột `isLeader` nhận `true/false`, `1/0`, `yes/no`, `x`, `có/không`. **GVHD phải đã được import** bằng `FR-ACD-06` — file nhóm không tạo tài khoản giảng viên.
+
+**Lỗi theo dòng** (`errors[].code` ở `GET /import-batches/{id}`): `MISSING_VALUE` · `INVALID_VALUE` · `IDENTITY_MISMATCH` · `LECTURER_NOT_IMPORTED` · `STUDENT_IN_ANOTHER_TEAM` · `TEAM_COMPOSITION_INVALID` · `DUPLICATE_IN_FILE`. `rowNumber = 0` nghĩa là **lỗi của cả file**, không của dòng nào.
+
+**`status = Completed` KHÔNG có nghĩa là mọi dòng đều vào được** — xem `succeededRows`, `failedRows`, `errors`. Luật thành phần nhóm (`BR-05`, `BR-13`) là luật của **cả nhóm**, nên nhóm vi phạm bị bỏ **cả nhóm** và lý do được ghi lên **từng dòng** của nhóm đó.
 
 ### 4.3 REG — Phạm vi và truy vết (10 function)
 
@@ -1826,7 +1979,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | --- | --- | --- | --- |
 | **AUTH** | 6 | 9 | **Đầy đủ input/output** (§3) |
 | USR | 6 | **23** | **Đầy đủ input/output** (§4.1) — 17 ✅ đã hiện thực + 6 lùi lại |
-| ACD | 9 | **23** | Signature (§4.2) |
+| ACD | 9 | **27** | **Đã hiện thực** (§4.2) — 27 ✅ |
 | REG | 10 | 14 | Signature (§4.3) |
 | FWK | 7 | 13 | Signature (§4.4) |
 | SCH | 13 | 19 | Signature (§4.5) |
@@ -1836,7 +1989,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | ANL | 4 | 5 | Signature (§4.9) |
 | TRI | 14 | 18 | Signature (§4.10) |
 | RPT | 5 | 5 | Signature (§4.11) |
-| **Tổng** | **98** | **159** | |
+| **Tổng** | **98** | **163** | |
 
 Endpoint nhiều hơn function vì một function thường cần cả đường đọc và đường ghi, và vì job bất đồng bộ cần thêm endpoint `GET` trạng thái.
 
@@ -1908,6 +2061,7 @@ Bốn mục dưới đây **chưa có giá trị** và phải được cấp tr�
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **1.5** | 2026-10-23 | **Envelope thành công cho toàn bộ API** (§1.4): mọi response 2xx có body trả `{success, data, meta}`; phần đếm của endpoint danh sách chuyển từ thân response sang `meta.pagination` (§1.6). Envelope lỗi RFC 9457 **không đổi**, nay ở §1.4b. Mọi object khai ở §3 và §4 là nội dung của `data`. §3.12 thêm `ApiResponse<T>`, `ApiMeta`, `Pagination`. **Phá vỡ tương thích** với AUTH và USR, nhưng frontend chưa gọi API nào nên không tăng lên `v2` (cùng lý do với bản 1.4). Enum C# thật nay ra JSON là **chuỗi PascalCase** theo §1.3. **Module ACD hiện thực xong** (§4.2): thêm `GET /terms/{id}`, `GET /rounds/{id}`, `GET /teams/{id}`, `GET /terms/{id}/imports` — tổng **159 → 163** endpoint; §4.2.1 bảng 30 mã lỗi riêng của ACD; §4.2.2 ba trạng thái điều kiện chuyển mốc `Passed`/`Failed`/**`Deferred`** và danh sách `key` đang chờ SCH, TRI; §4.2.3 cột của file import và lỗi theo dòng. `POST /rounds/{id}/transitions` trả `TRANSITION_NOT_ALLOWED` / `TRANSITION_PRECONDITIONS_NOT_MET` / `ROUND_CLOSED` thay cho `STATE_CONFLICT` chung. **`assignments` của `/auth/me`, `GET /users/{id}` và `POST /users/{id}/deactivate` nay có dữ liệu thật** cho `teams` và `supervisedTeams`; `councilMemberships` vẫn rỗng tới khi SCH lên — hợp đồng không đổi. |
 | **1.4** | 2026-10-21 | **USR chi tiết hoá đầy đủ input/output** theo SRS 1.2 (§4.1): object dùng chung, request, response, ví dụ JSON, mã lỗi riêng, TypeScript interface. Bỏ `PATCH /users/{id}`, `PUT /users/{id}/roles` (thay cả tập), `PUT /privacy-notice`; thêm cấp/thu hồi từng role, gỡ GitHub username, quản lý phiên bản thông báo (đăng, rút, xem, ai chưa xác nhận); `FR-USR-02`, `06` ghi là lùi lại. **Thay đổi ở AUTH — phá vỡ tương thích**: `PrivacyNoticeState.currentVersion`, `acknowledgedVersion` đổi từ `string` sang `int`, và `version` ở `/privacy-notice/*` cũng vậy; thêm `upcoming`. Không tăng lên `v2` vì **chưa có client nào** dùng API — frontend còn là khung rỗng; từ khi frontend bắt đầu gọi API, quy tắc §1.1 áp dụng đầy đủ. Tổng **155 → 159** endpoint |
 | **1.3** | 2026-10-21 | Theo SRS 1.1 (rà lại theo phiếu v1.1 và biên bản Review 1). **Phân quyền**: `/terms` (ghi), `/terms/{id}/oga-components` (ghi) và **toàn bộ module FWK** chuyển từ `Admin` sang `ProgramManager` — phiếu v1.1 §3.2c giao Admin chỉ phần vận hành kỹ thuật; việc còn mở #7 đã chốt. **Thêm 3 endpoint**: `GET · PUT /rounds/{id}/required-artifact-types` (tài liệu bắt buộc của mốc), `PUT /me/research-consent` (đồng ý tham gia nghiên cứu, phiếu §3.3c); tổng **152 → 155**. `POST /privacy-notice/acknowledge` nhận thêm `researchConsent`; `PrivacyNoticeState` (§3.1, §3.12) thêm field `researchConsent` — **đã hiện thực cùng bản này**, migration `PrivacyNoticeResearchConsent`. **AUTH**: ghi rõ nhánh `Google:AllowedHostedDomain` và email chưa xác minh (§3.3, §6.5), và việc bộ đếm đăng nhập sai đếm đúng khi gửi song song (§3.5) — hợp đồng không đổi. `POST /rounds/{id}/schedule/publish` nay là chỗ chuyển mốc `Scheduling → Submission`; `apply` không chuyển nữa. **Ghi chú mới**: mốc `SecondDefense` không có `frameworkId`; submission trả `missingRequiredTags` và `isIncomplete`, finalize không bị chặn khi thiếu tag; nhóm chưa nộp vẫn giữ lượt; `ai-settings` lưu ở `Terms.AiEnabled`. §6.4 thêm việc còn mở #22, #23, #25. Header sửa lại cho khớp change log (header cũ ghi 1.1 trong khi đã có 1.2). **Module AUTH không đổi.** |
 | **1.2** | 2026-10-19 | Thêm field **`source`** vào envelope lỗi (§1.4, §3.12): nó nói lỗi phát sinh **ở tầng nào**, trong khi `code` nói **lỗi gì** — hai câu hỏi khác nhau mà trước đây người đọc phải tự suy từ mã lỗi. Là field thêm vào nên không tăng phiên bản API (§1.1). Đi kèm bản hiện thực backend của module AUTH. |

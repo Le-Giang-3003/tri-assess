@@ -51,6 +51,20 @@ public static class DependencyInjection
         services.AddScoped<Users.Common.UserDetailReader>();
         services.AddScoped<PrivacyNotice.Common.PrivacyNoticeVersionReader>();
 
+        // ── ACD ───────────────────────────────────────────────────────────────
+        // IAssignmentGuard là LỚP 2 của NFR-05 và dùng chung bởi mọi module sau. Có interface vì
+        // các module khác phải fake được nó trong unit test (CLAUDE.md §2.4 điều kiện (b)).
+        services.AddScoped<Common.Abstractions.IAssignmentGuard, Academic.Common.AssignmentGuard>();
+
+        services.AddScoped<Academic.Common.RoundTransitionPreflight>();
+
+        // Import (FR-ACD-02, FR-ACD-06). Processor được việc nền lấy ra từ scope riêng của nó, nên
+        // cả ba phải đăng ký — không phải interface vì mỗi thứ chỉ có một hiện thực và unit test
+        // dựng chúng trực tiếp với SQLite in-memory (CLAUDE.md §2.4).
+        services.AddScoped<Academic.Common.ImportBatchProcessor>();
+        services.AddScoped<Academic.Common.LecturerListImporter>();
+        services.AddScoped<Academic.Common.TeamListImporter>();
+
         return services;
     }
 }

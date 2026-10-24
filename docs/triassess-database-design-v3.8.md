@@ -65,6 +65,8 @@
 | 11 SYS | USR, RPT | **5** | Audit log, thông báo, cấu hình, phiên bản và xác nhận thông báo xử lý dữ liệu |
 | | | **70** | |
 
+**Cột Hiện thực**: ✅ = bảng và phần nghiệp vụ của nó đã có · 🟡 = **bảng đã migrate nhưng module sở hữu nó chưa làm** — bảng được tạo sớm vì một module khác cần nó làm khoá ngoại hoặc cần đọc nó; chưa có endpoint nào của module sở hữu. · — = chưa có.
+
 | # | Bảng | Nhóm | Loại | Hiện thực | v3.8 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `Users` | IAM | nghiệp vụ [audit] | ✅ | |
@@ -74,22 +76,22 @@
 | 5 | `PasswordResetTokens` | IAM | [technical] | ✅ | |
 | 6 | `Students` | IAM | nghiệp vụ [audit] | ✅ | |
 | 7 | `Lecturers` | IAM | nghiệp vụ [audit] | ✅ | |
-| 8 | `Terms` | ACD | nghiệp vụ [audit] | — | ✏️ `AiEnabled` |
-| 9 | `ImportBatches` | ACD | [technical] | — | |
-| 10 | `Teams` | ACD | nghiệp vụ [audit] | — | |
-| 11 | `TeamMembers` | ACD | nối | — | |
-| 12 | `TeamSupervisors` | ACD | nối | — | |
-| 13 | `AssessmentRounds` | ACD | nghiệp vụ [audit] | — | ✏️ 5 loại mốc, `OutcomeMode`, `SourceRoundId`, `FrameworkId` null được |
-| 14 | `RoundCouncilRoles` | ACD | cấu hình | — | |
-| 15 | `RoundRequiredArtifactTypes` | ACD | cấu hình | — | 🆕 |
-| 16 | `TermClones` | ACD | [technical] | — | 🆕 |
+| 8 | `Terms` | ACD | nghiệp vụ [audit] | ✅ | ✏️ `AiEnabled` |
+| 9 | `ImportBatches` | ACD | [technical] | ✅ | |
+| 10 | `Teams` | ACD | nghiệp vụ [audit] | ✅ | |
+| 11 | `TeamMembers` | ACD | nối | ✅ | |
+| 12 | `TeamSupervisors` | ACD | nối | ✅ | |
+| 13 | `AssessmentRounds` | ACD | nghiệp vụ [audit] | ✅ | ✏️ 5 loại mốc, `OutcomeMode`, `SourceRoundId`, `FrameworkId` null được |
+| 14 | `RoundCouncilRoles` | ACD | cấu hình | ✅ | |
+| 15 | `RoundRequiredArtifactTypes` | ACD | cấu hình | ✅ | 🆕 |
+| 16 | `TermClones` | ACD | [technical] | ✅ | 🆕 |
 | 17 | `RegistrationFormVersions` | REG | nghiệp vụ [audit] | — | |
 | 18 | `RegistrationFormChanges` | REG | nghiệp vụ | — | |
 | 19 | `RegisteredFeatures` | REG | nghiệp vụ [audit] | — | |
 | 20 | `UseCases` | REG | nghiệp vụ [audit] | — | |
 | 21 | `DemoWorkflows` | REG | nghiệp vụ [audit] | — | |
 | 22 | `DemoWorkflowUseCases` | REG | nối | — | |
-| 23 | `AssessmentFrameworks` | FWK | nghiệp vụ [audit] | — | ✏️ `SupersedesFrameworkId`, `PassScoreThreshold`, `PublishedByUserId` |
+| 23 | `AssessmentFrameworks` | FWK | nghiệp vụ [audit] | 🟡 | ✏️ `SupersedesFrameworkId`, `PassScoreThreshold`, `PublishedByUserId` |
 | 24 | `ClaimDefinitions` | FWK | nghiệp vụ [audit] | — | |
 | 25 | `ClaimSources` | FWK | cấu hình | — | |
 | 26 | `ClaimStandardRefs` | FWK | cấu hình | — | |
@@ -104,15 +106,15 @@
 | 35 | `CouncilMembers` | SCH | nối | — | |
 | 36 | `CouncilSlots` | SCH | nghiệp vụ [audit] | — | |
 | 37 | `ReviewSessions` | SCH | nghiệp vụ [audit] | — | |
-| 38 | `ArtifactTypes` | EVD | lookup [audit] | — | |
+| 38 | `ArtifactTypes` | EVD | lookup [audit] | 🟡 | |
 | 39 | `Submissions` | EVD | nghiệp vụ [audit] | — | ✏️ `IsIncomplete` |
 | 40 | `SubmissionArtifacts` | EVD | nghiệp vụ | — | |
 | 41 | `TeamRepositories` | EVD | nghiệp vụ [audit] | — | |
 | 42 | `ClaimObservations` | OBS | nghiệp vụ [audit] | — | ✏️ `RowVersion` |
 | 43 | `ContributionDeclarations` | OBS | nghiệp vụ [audit] | — | |
 | 44 | `DemoIssues` | OBS | nghiệp vụ [audit] | — | |
-| 45 | `OgaComponents` | OBS | cấu hình [audit] | — | |
-| 46 | `OgaScores` | OBS | nghiệp vụ [audit] | — | |
+| 45 | `OgaComponents` | OBS | cấu hình [audit] | ✅ | |
+| 46 | `OgaScores` | OBS | nghiệp vụ [audit] | 🟡 | |
 | 47 | `AttendanceRecords` | OBS | nghiệp vụ | — | |
 | 48 | `SessionMinuteEntries` | OBS | nghiệp vụ | — | 🆕 |
 | 49 | `DefenseScores` | OBS | nghiệp vụ [audit] | — | 🆕 |
@@ -1750,7 +1752,7 @@ Giá trị trong database **trùng đúng** tên trạng thái trong state machi
 
 ## 15. Lệch giữa tài liệu và code đã hiện thực
 
-Mười bảng của AUTH/USR đã có migration. So với v3.7 và với file này:
+Mười bảng của AUTH/USR và **13 bảng của đợt ACD** đã có migration. So với v3.7 và với file này:
 
 | Chỗ | Code (migration) | Tài liệu | Xử lý |
 | --- | --- | --- | --- |
@@ -1763,6 +1765,11 @@ Mười bảng của AUTH/USR đã có migration. So với v3.7 và với file n
 | `PrivacyNoticeVersions`; `PrivacyNoticeAcknowledgements.NoticeVersion` → `int` FK | ✅ Có (migration `PrivacyNoticeVersions`) | v3.8 (SRS 1.2) | Đã khớp. Index `IX_PrivacyNoticeAcknowledgements_NoticeVersion` do EF tạo cho FK — không có trong tài liệu nhưng cần cho truy vấn "ai đã xác nhận phiên bản N" |
 | `PrivacyNoticeAcknowledgements.ResearchConsent` | ✅ Có (migration `PrivacyNoticeResearchConsent`) | v3.8 thêm (phiếu v1.1 §3.3c) | Đã khớp — kèm `POST /privacy-notice/acknowledge` nhận `researchConsent` và `PUT /me/research-consent` |
 
+| **Đợt ACD** (migration `AcdAcademicSetup`) | 13 bảng: 9 bảng ACD (§3.1–3.9) **+ 4 bảng của module khác** — `AssessmentFrameworks` (FWK §5.1), `ArtifactTypes` (EVD §7.1), `OgaComponents` và `OgaScores` (OBS §8.4, §8.5) | Tài liệu xếp 4 bảng đó vào module khác | **Code đúng, có chủ ý**: `AssessmentRounds.FrameworkId` và `RoundRequiredArtifactTypes.ArtifactTypeCode` là khoá ngoại nên bảng đích phải tồn tại trước; `OgaComponents` là bảng của chính `FR-ACD-07`; `OgaScores` cần có để hiện thực được *"khoá cấu hình OGA khi kỳ đã có điểm đầu tiên"*. Bốn bảng này **chưa có endpoint nào** của module sở hữu — xem ký hiệu 🟡 ở §1 |
+| CHECK constraint trên cột `decimal` | `CAST([cột] AS REAL)` rồi mới so sánh — `CK_OgaComponents_WeightPercent`, `CK_OgaComponents_MinPartScore`, `CK_OgaScores_Score` | Tài liệu viết `BETWEEN 0 AND 10` trực tiếp | **Code đúng, bắt buộc**: SQL Server lưu `decimal` là số, nhưng SQLite (provider của test tích hợp) lưu nó là TEXT, và trong SQLite mọi TEXT đều **lớn hơn** mọi số — `'2' BETWEEN 0 AND 10` là FALSE. Không CAST thì constraint chặn đúng những dòng hợp lệ, và chỉ chặn ở test |
+| `ArtifactTypes` | Seed đúng **13 tag** của §7.1 bằng `HasData` trong migration | §7.1 | **Đã khớp.** Bộ tag bắt buộc **theo từng mốc** thì vẫn chờ chốt (SRS §5.3 #22), nên mốc mới KHÔNG tự có tag nào — PM khai bằng `PUT /rounds/{id}/required-artifact-types` |
+| `AuditLogs.Action` | Thêm `RoundTransitioned`, `TermRoundsCloned` | §12.1 chỉ liệt kê 6 giá trị + `GitHubUsernameReleased` | **Code đúng**: hai thao tác này cần ghi **lý do** và **danh sách điều kiện chưa kiểm được**, mà dòng `Update` tự động của interceptor chỉ thấy cột `Status` đổi (`FR-ACD-08`, `FR-ACD-09`) |
+
 **Đề xuất chưa áp** (chờ GVHD, SRS §5.3 #27): bảng `CouncilMemberJudgments` lưu đánh giá **của từng thành viên** hội đồng (`InitialValue`, `Value`) để RQ2 tính được Krippendorff's α. Nếu được duyệt, tổng thành 70 bảng.
 
 ---
@@ -1771,6 +1778,7 @@ Mười bảng của AUTH/USR đã có migration. So với v3.7 và với file n
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **v3.8 (đối chiếu đợt ACD)** | 2026-10-23 | Đánh dấu **Hiện thực** cho 9 bảng ACD (`Terms` … `TermClones`) và `OgaComponents`; thêm ký hiệu 🟡 cho `AssessmentFrameworks`, `ArtifactTypes`, `OgaScores` — bảng đã migrate nhưng module sở hữu chưa làm. §15 thêm 4 dòng lệch của đợt này: 4 bảng tạo sớm vì khoá ngoại, `CAST(... AS REAL)` trong CHECK của cột `decimal`, xác nhận seed 13 tag `ArtifactTypes` khớp §7.1, hai giá trị `AuditLogs.Action` mới. **Không đổi schema so với bản v3.8 đã khai** — đợt này chỉ hiện thực nó |
 | **v3.8 (bổ sung theo SRS 1.2)** | 2026-10-21 | Chi tiết hoá module USR: thêm `PrivacyNoticeVersions` (**70 bảng**), `PrivacyNoticeAcknowledgements.NoticeVersion` thành `int` FK, bỏ ba khoá `privacy.*` của `SystemSettings`; **bỏ** `Users.RowVersion`; `Students.GitHubUsername` lưu chữ thường; checklist **45** |
 | **v3.8** | 2026-10-21 | **Áp delta SRS §3.2.14 (bản 1.1) lên v3.7**, viết lại bằng tiếng Việt theo quy ước của SRS và API doc. **7 bảng mới**: `ScoreComponents`, `DefenseScores`, `DefenseScoreAggregates`, `SessionMinuteEntries`, `MilestoneCarryOvers`, `TermClones` (6 bảng do 6 function thêm sau Review 1) và `RoundRequiredArtifactTypes` (phiếu v1.1: mỗi mốc khai *required documents*). **Cột mới / đổi**: `AssessmentRounds` 5 loại mốc + `OutcomeMode` + `SourceRoundId`, `FrameworkId` và `SlotRegistrationDeadline` thành NULL được; `AssessmentFrameworks` + `SupersedesFrameworkId`, `PassScoreThreshold`, `PublishedByUserId`; `MilestoneDecisions` + `FrameworkId`, `FrameworkVersion`, `RowVersion`; `DecisionStudentOutcomes` + `TotalScore`, `ScoreFormulaVersion`; `Terms.AiEnabled` (AI theo kỳ, `FR-AI-05`); `Submissions.IsIncomplete`; `RowVersion` cho `Users`, `ClaimObservations`; `GeneratedReports` thêm trạng thái job; `PrivacyNoticeAcknowledgements.ResearchConsent` (phiếu §3.3c: chỉ dữ liệu người đã đồng ý); `AssessmentRounds.Status` chuyển `Scheduling → Submission` khi **công bố lịch** (`FR-SCH-10`); `RegistrationFormVersions.ReturnComment` (nhận xét khi trả lại, `FR-REG-04`). **CHECK mới** suy từ tiêu chí chấp nhận đã có: lượt `Completed` phải đã khoá đánh giá (`FR-OBS-10`), chữ ký từ chối và mục bị từ chối phải có ghi chú (`FR-TRI-08`, `12`), kết quả `Resolved` phải có ghi chú (`FR-TRI-04`), Record of Changes phải có căn cứ (`FR-REG-02`). **UNIQUE** khai tường minh cho các khoá nghiệp vụ v3.7 chỉ nêu bằng chữ. **Đối chiếu code**: 10 bảng đã migrate được ghi đúng theo migration (§15). Checklist **32 → 43**. Tổng **62 → 69** bảng. |
 | v3.7 | 2026-10-04 | Xem `docs/old/triassess-database-design-v3.7.md` §15 |

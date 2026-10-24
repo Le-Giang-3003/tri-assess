@@ -52,11 +52,12 @@ public sealed class UsrEndpointTests(ApiTestFixture fixture)
     {
         var admin = await ClientFor("usr-admin-list@fpt.edu.vn", RoleNames.Ids.Admin);
 
-        var page = await (await admin.GetAsync("/api/v1/users?q=usr-admin-list&sort=-email"))
-            .ReadAsync<JsonElement>();
+        var (items, pagination) = await (await admin.GetAsync("/api/v1/users?q=usr-admin-list&sort=-email"))
+            .ReadPageAsync<JsonElement>();
 
-        page.GetProperty("totalItems").GetInt32().Should().Be(1);
-        var item = page.GetProperty("items")[0];
+        pagination.TotalItems.Should().Be(1);
+        pagination.Page.Should().Be(1);
+        var item = items[0];
         item.GetProperty("email").GetString().Should().Be("usr-admin-list@fpt.edu.vn");
         item.GetProperty("roles")[0].GetString().Should().Be("Admin");
         item.TryGetProperty("studentCode", out var code).Should().BeTrue("field rỗng trả null chứ không bị bỏ (§1.3)");
@@ -177,11 +178,11 @@ public sealed class UsrEndpointTests(ApiTestFixture fixture)
 
         var from = DateTime.UtcNow.AddMinutes(-5).ToString("O");
         var to = DateTime.UtcNow.AddMinutes(5).ToString("O");
-        var page = await (await admin.GetAsync(
+        var (entries, _) = await (await admin.GetAsync(
                 $"/api/v1/audit-logs?fromAt={Uri.EscapeDataString(from)}&toAt={Uri.EscapeDataString(to)}&entityType=User&entityId={target.Id}&action=Update"))
-            .ReadAsync<JsonElement>();
+            .ReadPageAsync<JsonElement>();
 
-        var entry = page.GetProperty("items")[0];
+        var entry = entries[0];
         entry.GetProperty("newValues").ValueKind.Should().Be(JsonValueKind.Object);
         entry.GetProperty("newValues").GetProperty("IsActive").GetBoolean().Should().BeFalse();
         entry.GetProperty("user").GetProperty("email").GetString().Should().Be("usr-admin-audit2@fpt.edu.vn");
@@ -201,7 +202,7 @@ public sealed class UsrEndpointTests(ApiTestFixture fixture)
             llmDisclosure = "Nhà cung cấp X", contact = "Phòng SE", effectiveAt,
         });
         publish.StatusCode.Should().Be(HttpStatusCode.Created);
-        var pending = await publish.Content.ReadFromJsonAsync<JsonElement>(Json);
+        var pending = await publish.ReadAsync<JsonElement>();
         pending.GetProperty("status").GetString().Should().Be("Pending");
         var version = pending.GetProperty("version").GetInt32();
 

@@ -7,7 +7,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Domain.Academic;
+using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
+using TriAssess.Domain.Observations;
 using TriAssess.Domain.SystemConfig;
 using TriAssess.Infrastructure.Persistence;
 
@@ -97,6 +100,17 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
                     serviceProvider.GetRequiredService<
                         Infrastructure.Persistence.Interceptors.AuditLogInterceptor>());
             });
+
+            // Import (FR-ACD-02, FR-ACD-06): hàng đợi chạy NGAY và file nằm trong bộ nhớ, để test
+            // không phụ thuộc thời điểm và không ghi ra đĩa. ImportBatchProcessor, hai trình nhập
+            // và SpreadsheetReader vẫn là code thật — xem ImportTestDoubles.cs.
+            services.RemoveAll<IBackgroundJobQueue>();
+            services.AddSingleton<ImmediateBackgroundJobQueue>();
+            services.AddSingleton<IBackgroundJobQueue>(
+                sp => sp.GetRequiredService<ImmediateBackgroundJobQueue>());
+
+            services.RemoveAll<IImportFileStore>();
+            services.AddSingleton<IImportFileStore, InMemoryImportFileStore>();
         });
     }
 
@@ -194,6 +208,174 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
 
         db.Students.Add(new Student { UserId = userId, StudentCode = "SE" + userId.ToString("D6") });
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>Thêm hồ sơ giảng viên cho một tài khoản — cần cho phân công GVHD (FR-ACD-03).</summary>
+    public async Task AddLecturerProfileAsync(int userId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        db.Lecturers.Add(new Lecturer { UserId = userId, LecturerCode = "LEC" + userId.ToString("D4") });
+        await db.SaveChangesAsync();
+    }
+
+    // ── ACD ──────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Thêm một kỳ kèm bảy phần OGA của syllabus — giống hệ quả của <c>POST /terms</c>, nhưng
+    /// không đi qua HTTP nên test nào cần một kỳ sẵn có không phải tự dựng nó.
+    /// </summary>
+    public async Task<Term> CreateTermAsync(string code, string status = TermStatuses.Active)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var term = new Term
+        {
+            Code = code,
+            Name = $"Kỳ {code}",
+            StartDate = new DateOnly(2026, 9, 1),
+            EndDate = new DateOnly(2026, 12, 31),
+            Status = status,
+        };
+
+        foreach (var seed in OgaSyllabus.Seed)
+        {
+            term.OgaComponents.Add(new OgaComponent
+            {
+                ReportNo = seed.ReportNo,
+                Name = seed.Name,
+                WeightPercent = seed.WeightPercent,
+                MinPartScore = OgaSyllabus.DefaultMinPartScore,
+            });
+        }
+
+        db.Terms.Add(term);
+        await db.SaveChangesAsync();
+
+        return term;
+    }
+
+    /// <summary>
+    /// Thêm một khung đánh giá đã <c>Published</c> — trạng thái duy nhất gán được cho một mốc
+    /// (FR-ACD-04, BR-21). Module FWK chưa có endpoint nào, nên test seed thẳng vào database.
+    /// </summary>
+    public async Task<AssessmentFramework> CreateFrameworkAsync(
+        string milestoneType,
+        string? code = null,
+        int version = 1,
+        string status = FrameworkStatuses.Published)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var anyUserId = await db.Users.Select(u => u.Id).FirstAsync();
+
+        var framework = new AssessmentFramework
+        {
+            Code = code ?? $"SE-{milestoneType}-{Guid.NewGuid():N}"[..28],
+            Version = version,
+            MilestoneType = milestoneType,
+            Name = $"Khung {milestoneType}",
+            Status = status,
+            PublishedAt = status == FrameworkStatuses.Published ? DateTime.UtcNow : null,
+            PublishedByUserId = status == FrameworkStatuses.Published ? anyUserId : null,
+            CreatedByUserId = anyUserId,
+        };
+
+        db.AssessmentFrameworks.Add(framework);
+        await db.SaveChangesAsync();
+
+        return framework;
+    }
+
+    /// <summary>Thêm một mốc kèm vai hội đồng mặc định của loại mốc.</summary>
+    public async Task<AssessmentRound> CreateRoundAsync(
+        int termId,
+        string milestoneType = MilestoneTypes.ScopeReview,
+        int sequence = 1,
+        int? frameworkId = null,
+        string status = RoundStatuses.Draft,
+        DateTime? slotRegistrationDeadline = null)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var defaults = AcademicDefaults.ByMilestoneType[milestoneType];
+
+        var round = new AssessmentRound
+        {
+            TermId = termId,
+            MilestoneType = milestoneType,
+            OutcomeMode = defaults.OutcomeMode,
+            Name = $"{milestoneType} #{sequence}",
+            Sequence = sequence,
+            FrameworkId = frameworkId,
+            SlotRegistrationDeadline = slotRegistrationDeadline,
+            ReviewerPolicy = defaults.ReviewerPolicy,
+            Status = status,
+        };
+
+        foreach (var (councilRole, memberCount) in defaults.CouncilRoleCounts)
+        {
+            round.CouncilRoles.Add(new RoundCouncilRole
+            {
+                CouncilRole = councilRole,
+                MemberCount = memberCount,
+            });
+        }
+
+        db.AssessmentRounds.Add(round);
+        await db.SaveChangesAsync();
+
+        return round;
+    }
+
+    /// <summary>Thêm một nhóm kèm leader, để test lớp 2 của NFR-05 (FR-ACD-05).</summary>
+    public async Task<Team> CreateTeamAsync(int termId, string projectCode, int leaderStudentId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var team = new Team
+        {
+            TermId = termId,
+            ProjectCode = projectCode,
+            NameEn = $"Project {projectCode}",
+            Status = TeamStatuses.Active,
+        };
+
+        team.Members.Add(new TeamMember
+        {
+            StudentId = leaderStudentId,
+            IsLeader = true,
+            JoinedAt = DateTime.UtcNow,
+        });
+
+        db.Teams.Add(team);
+        await db.SaveChangesAsync();
+
+        return team;
+    }
+
+    /// <summary>
+    /// Chạy các việc nền đang chờ (hiện chỉ có xử lý import). Gọi sau khi endpoint trả <c>202</c>
+    /// và TRƯỚC khi poll trạng thái — xem <see cref="ImmediateBackgroundJobQueue"/>.
+    /// </summary>
+    public Task RunPendingJobsAsync() =>
+        Services.GetRequiredService<ImmediateBackgroundJobQueue>().RunPendingAsync();
+
+    /// <summary>
+    /// Dựng nội dung CSV để gửi qua <c>multipart/form-data</c> — endpoint import nhận cả
+    /// <c>.xlsx</c> và <c>.csv</c>, và CSV đọc được bằng mắt khi test đỏ.
+    /// </summary>
+    public static MultipartFormDataContent CsvUpload(string csv, string fileName = "danh-sach.csv")
+    {
+        var content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(csv));
+        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("text/csv");
+
+        return new MultipartFormDataContent { { content, "file", fileName } };
     }
 
     /// <summary>

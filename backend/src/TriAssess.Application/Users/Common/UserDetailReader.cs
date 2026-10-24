@@ -8,7 +8,7 @@ namespace TriAssess.Application.Users.Common;
 /// Đọc <see cref="UserDetailDto"/> và tập role — dùng chung bởi query chi tiết và hai command cấp/thu
 /// hồi role, để ba chỗ trả cùng một hình dạng.
 /// </summary>
-public sealed class UserDetailReader(IApplicationDbContext db)
+public sealed class UserDetailReader(IApplicationDbContext db, IAssignmentGuard assignmentGuard)
 {
     /// <summary><c>null</c> nếu không có tài khoản.</summary>
     public async Task<UserDetailDto?> ReadAsync(int userId, CancellationToken cancellationToken)
@@ -61,8 +61,9 @@ public sealed class UserDetailReader(IApplicationDbContext db)
                 AcknowledgedAt = lastAcknowledgement?.AcknowledgedAt,
             },
 
-            // Ba bảng phân công thuộc ACD và SCH, chưa có (api doc §4.1.1).
-            Assignments = AssignmentsDto.Empty,
+            // Cùng service với lớp 2 của NFR-05; `councilMemberships` còn rỗng tới khi SCH lên
+            // (api doc §4.1.1).
+            Assignments = await assignmentGuard.GetAssignmentsAsync(userId, cancellationToken),
             CreatedAt = user.CreatedAt,
         };
     }

@@ -43,4 +43,16 @@ public static class AuditActions
     /// của interceptor không có chỗ cho lý do.
     /// </summary>
     public const string GitHubUsernameReleased = "GitHubUsernameReleased";
+
+    /// <summary>
+    /// PM chuyển trạng thái một mốc (FR-ACD-08). Ghi tay kèm lý do và danh sách điều kiện chưa
+    /// kiểm được — dòng <c>Update</c> tự động của interceptor chỉ thấy cột <c>Status</c> đổi.
+    /// </summary>
+    public const string RoundTransitioned = "RoundTransitioned";
+
+    /// <summary>
+    /// PM clone chuỗi mốc của một kỳ sang kỳ mới (FR-ACD-09). Tiêu chí chấp nhận yêu cầu ghi lại
+    /// kỳ nguồn, kỳ đích, người thực hiện, thời điểm và danh sách mốc đã tạo.
+    /// </summary>
+    public const string TermRoundsCloned = "TermRoundsCloned";
 }

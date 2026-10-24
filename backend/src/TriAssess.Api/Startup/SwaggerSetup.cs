@@ -19,7 +19,9 @@ public static class SwaggerSetup
                 Version = "v1",
                 Description =
                     "Hợp đồng đầy đủ ở docs/triassess-api-v1.0.md. "
-                    + "Module đang hiện thực: AUTH (9 endpoint) và hai endpoint privacy notice của FR-USR-05.",
+                    + "Mọi response thành công có body dùng envelope {success, data, meta} (api doc §1.4); "
+                    + "lỗi dùng RFC 9457 Problem Details (§1.4b). "
+                    + "Module đã hiện thực: AUTH, USR (4/6 function) và ACD.",
             });
 
             var bearerScheme = new OpenApiSecurityScheme

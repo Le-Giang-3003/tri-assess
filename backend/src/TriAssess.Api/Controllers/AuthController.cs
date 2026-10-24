@@ -28,7 +28,7 @@ namespace TriAssess.Api.Controllers;
 [Route("api/v1/auth")]
 [SkipPrivacyNoticeGate]
 [Produces("application/json")]
-public sealed class AuthController(ISender sender) : ControllerBase
+public sealed class AuthController(ISender sender) : ApiControllerBase
 {
     /// <summary>
     /// FR-AUTH-01 · Bắt đầu đăng nhập Google: trả URL authorize và <c>state</c>.
@@ -36,14 +36,14 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// <remarks>Lỗi: VALIDATION_FAILED · REDIRECT_URI_NOT_ALLOWED.</remarks>
     [HttpGet("google/start")]
     [AllowAnonymous]
-    [ProducesResponseType<StartGoogleSignInResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<StartGoogleSignInResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<StartGoogleSignInResponse>> StartGoogleSignIn(
+    public async Task<ActionResult<ApiResponse<StartGoogleSignInResponse>>> StartGoogleSignIn(
         [FromQuery] string redirectUri,
         CancellationToken cancellationToken)
     {
         var result = await sender.Send(new StartGoogleSignInCommand(redirectUri), cancellationToken);
-        return Ok(result);
+        return Payload(result);
     }
 
     /// <summary>
@@ -55,15 +55,15 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// </remarks>
     [HttpPost("google/callback")]
     [AllowAnonymous]
-    [ProducesResponseType<AuthSessionDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<AuthSessionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<AuthSessionDto>> GoogleCallback(
+    public async Task<ActionResult<ApiResponse<AuthSessionDto>>> GoogleCallback(
         [FromBody] GoogleCallbackRequest request,
         CancellationToken cancellationToken)
     {
         var command = new SignInWithGoogleCommand(request.Code, request.State, request.RedirectUri);
-        return Ok(await sender.Send(command, cancellationToken));
+        return Payload(await sender.Send(command, cancellationToken));
     }
 
     /// <summary>
@@ -78,15 +78,15 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// </remarks>
     [HttpPost("refresh")]
     [AllowAnonymous]
-    [ProducesResponseType<AuthSessionDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<AuthSessionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<AuthSessionDto>> Refresh(
+    public async Task<ActionResult<ApiResponse<AuthSessionDto>>> Refresh(
         [FromBody] RefreshSessionRequest request,
         CancellationToken cancellationToken)
     {
         var command = new RefreshSessionCommand(request.RefreshToken);
-        return Ok(await sender.Send(command, cancellationToken));
+        return Payload(await sender.Send(command, cancellationToken));
     }
 
     /// <summary>
@@ -102,17 +102,17 @@ public sealed class AuthController(ISender sender) : ControllerBase
     [HttpPost("login")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingSetup.LoginPolicy)]
-    [ProducesResponseType<AuthSessionDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<AuthSessionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status423Locked)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
-    public async Task<ActionResult<AuthSessionDto>> Login(
+    public async Task<ActionResult<ApiResponse<AuthSessionDto>>> Login(
         [FromBody] PasswordLoginRequest request,
         CancellationToken cancellationToken)
     {
         var command = new SignInWithPasswordCommand(request.Email, request.Password);
-        return Ok(await sender.Send(command, cancellationToken));
+        return Payload(await sender.Send(command, cancellationToken));
     }
 
     /// <summary>
@@ -147,16 +147,16 @@ public sealed class AuthController(ISender sender) : ControllerBase
     [HttpPost("password/forgot")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingSetup.PasswordResetPolicy)]
-    [ProducesResponseType<MessageResponse>(StatusCodes.Status202Accepted)]
+    [ProducesResponseType<ApiResponse<MessageResponse>>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
-    public async Task<ActionResult<MessageResponse>> ForgotPassword(
+    public async Task<ActionResult<ApiResponse<MessageResponse>>> ForgotPassword(
         [FromBody] ForgotPasswordRequest request,
         CancellationToken cancellationToken)
     {
         await sender.Send(new RequestPasswordResetCommand(request.Email), cancellationToken);
 
-        return Accepted(new MessageResponse(
+        return AcceptedPayload(new MessageResponse(
             "Nếu email tồn tại và đã có mật khẩu, một liên kết đặt lại đã được gửi."));
     }
 
@@ -212,10 +212,10 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// </remarks>
     [HttpGet("me")]
     [Authorize]
-    [ProducesResponseType<CurrentUserDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<CurrentUserDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<CurrentUserDto>> Me(CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<CurrentUserDto>>> Me(CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new GetCurrentUserQuery(), cancellationToken));
+        return Payload(await sender.Send(new GetCurrentUserQuery(), cancellationToken));
     }
 }

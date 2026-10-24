@@ -21,38 +21,38 @@ namespace TriAssess.Api.Controllers;
 [Route("api/v1/privacy-notice")]
 [Authorize(Roles = RoleNames.Admin)]
 [Produces("application/json")]
-public sealed class PrivacyNoticeAdminController(ISender sender) : ControllerBase
+public sealed class PrivacyNoticeAdminController(ISender sender) : ApiControllerBase
 {
     /// <summary>FR-USR-05 · Mọi phiên bản, mới nhất trước.</summary>
     /// <remarks>Lỗi: FORBIDDEN_ROLE.</remarks>
     [HttpGet("versions")]
-    [ProducesResponseType<IReadOnlyList<PrivacyNoticeVersionSummaryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<PrivacyNoticeVersionSummaryDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<IReadOnlyList<PrivacyNoticeVersionSummaryDto>>> ListVersions(
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<PrivacyNoticeVersionSummaryDto>>>> ListVersions(
         CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new ListPrivacyNoticeVersionsQuery(), cancellationToken));
+        return Payload(await sender.Send(new ListPrivacyNoticeVersionsQuery(), cancellationToken));
     }
 
     /// <summary>FR-USR-05 · Một phiên bản kèm năm mục nội dung.</summary>
     /// <remarks>Lỗi: FORBIDDEN_ROLE · NOT_FOUND.</remarks>
     [HttpGet("versions/{version:int}")]
-    [ProducesResponseType<PrivacyNoticeVersionDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<PrivacyNoticeVersionDetailDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<PrivacyNoticeVersionDetailDto>> GetVersion(int version, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<PrivacyNoticeVersionDetailDto>>> GetVersion(int version, CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new GetPrivacyNoticeVersionQuery(version), cancellationToken));
+        return Payload(await sender.Send(new GetPrivacyNoticeVersionQuery(version), cancellationToken));
     }
 
     /// <summary>FR-USR-05 · Đăng phiên bản mới; số phiên bản do server cấp.</summary>
     /// <remarks>Lỗi: VALIDATION_FAILED · PRIVACY_NOTICE_PENDING_EXISTS · CONFLICT · FORBIDDEN_ROLE.</remarks>
     [HttpPost("versions")]
-    [ProducesResponseType<PrivacyNoticeVersionDetailDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ApiResponse<PrivacyNoticeVersionDetailDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<PrivacyNoticeVersionDetailDto>> Publish(
+    public async Task<ActionResult<ApiResponse<PrivacyNoticeVersionDetailDto>>> Publish(
         [FromBody] PublishPrivacyNoticeRequest request,
         CancellationToken cancellationToken)
     {
@@ -65,35 +65,50 @@ public sealed class PrivacyNoticeAdminController(ISender sender) : ControllerBas
             request.EffectiveAt?.UtcDateTime);
 
         var result = await sender.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetVersion), new { version = result.Version }, result);
+
+        return CreatedPayload(
+            Url.Action(nameof(GetVersion), new { version = result.Version }) ?? string.Empty,
+            result);
     }
 
     /// <summary>FR-USR-05 · Rút phiên bản chờ. Idempotent.</summary>
     /// <remarks>Lỗi: PRIVACY_NOTICE_ALREADY_EFFECTIVE · FORBIDDEN_ROLE · NOT_FOUND.</remarks>
     [HttpPost("versions/{version:int}/withdraw")]
-    [ProducesResponseType<PrivacyNoticeVersionDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<PrivacyNoticeVersionDetailDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<PrivacyNoticeVersionDetailDto>> Withdraw(int version, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<PrivacyNoticeVersionDetailDto>>> Withdraw(int version, CancellationToken cancellationToken)
     {
-        return Ok(await sender.Send(new WithdrawPrivacyNoticeVersionCommand(version), cancellationToken));
+        return Payload(await sender.Send(new WithdrawPrivacyNoticeVersionCommand(version), cancellationToken));
     }
 
     /// <summary>FR-USR-05 · Ai đã / chưa xác nhận một phiên bản (mặc định: hiện hành, chưa xác nhận).</summary>
     /// <remarks>Lỗi: VALIDATION_FAILED · FORBIDDEN_ROLE · NOT_FOUND.</remarks>
     [HttpGet("acknowledgements")]
-    [ProducesResponseType<PrivacyNoticeAcknowledgementListDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<PrivacyNoticeAcknowledgementPayload>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<PrivacyNoticeAcknowledgementListDto>> ListAcknowledgements(
+    public async Task<ActionResult<ApiResponse<PrivacyNoticeAcknowledgementPayload>>> ListAcknowledgements(
         [FromQuery] ListPrivacyNoticeAcknowledgementsRequest request,
         CancellationToken cancellationToken)
     {
         var query = new ListPrivacyNoticeAcknowledgementsQuery(
             request.Version, request.Acknowledged, request.Role, request.Q, request.Page, request.PageSize);
 
-        return Ok(await sender.Send(query, cancellationToken));
+        var result = await sender.Send(query, cancellationToken);
+
+        // Phần đếm của trang đi vào `meta.pagination` như mọi endpoint danh sách; ba field tổng hợp
+        // KHÔNG phụ thuộc bộ lọc nên chúng ở lại trong `data` (api doc §4.1.10).
+        var payload = new PrivacyNoticeAcknowledgementPayload
+        {
+            Version = result.Version,
+            AcknowledgedCount = result.AcknowledgedCount,
+            NotAcknowledgedCount = result.NotAcknowledgedCount,
+            Items = result.Items,
+        };
+
+        return PagedPayload(payload, result);
     }
 }

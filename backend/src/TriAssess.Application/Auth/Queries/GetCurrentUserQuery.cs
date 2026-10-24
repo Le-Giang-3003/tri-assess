@@ -36,7 +36,8 @@ public sealed record GetCurrentUserQuery : IRequest<CurrentUserDto>;
 public sealed class GetCurrentUserQueryHandler(
     IApplicationDbContext db,
     ICurrentUser currentUser,
-    SessionIssuer sessionIssuer)
+    SessionIssuer sessionIssuer,
+    IAssignmentGuard assignmentGuard)
     : IRequestHandler<GetCurrentUserQuery, CurrentUserDto>
 {
     public async Task<CurrentUserDto> Handle(
@@ -91,11 +92,11 @@ public sealed class GetCurrentUserQueryHandler(
                     Department = user.Lecturer.Department,
                 },
 
-            // Ba danh sách phân công đọc từ TeamMembers, TeamSupervisors và CouncilMembers —
-            // ba bảng thuộc module ACD và SCH, CHƯA được hiện thực. Trả mảng rỗng chứ không bỏ
-            // field: hợp đồng API đã khai chúng (api doc §3.10), nên frontend dựng được giao diện
-            // ngay và không phải sửa khi hai module kia lên.
-            Assignments = AssignmentsDto.Empty,
+            // Ba danh sách phân công đi qua IAssignmentGuard — CÙNG service với lớp 2 của NFR-05,
+            // nên thứ frontend thấy ở đây và thứ backend dùng để chặn không bao giờ lệch nhau.
+            // `councilMemberships` vẫn rỗng cho tới khi module SCH có CouncilMembers; hợp đồng API
+            // không đổi khi nó lên (api doc §3.10).
+            Assignments = await assignmentGuard.GetAssignmentsAsync(userId, cancellationToken),
 
             PrivacyNotice = privacyNotice,
         };
