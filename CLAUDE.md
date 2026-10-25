@@ -17,9 +17,9 @@ khi niêm phong).
 | Sắp làm gì | Phải đọc |
 | --- | --- |
 | **Bất kỳ module hay function nào** | `docs/triassess-srs-v1.0.md` §3.2 — tìm đúng `FR-xxx-nn`, đọc **cả cột Tiêu chí chấp nhận** |
-| **Bất kỳ endpoint nào** | `docs/triassess-api-v1.0.md` — §3 nếu là AUTH (có input/output đầy đủ), §4 nếu là module khác (mức signature) |
+| **Bất kỳ endpoint nào** | `docs/api/README.md` (quy ước chung) rồi `docs/api/<module>.md` của module đó. Module chưa hiện thực: endpoint dự kiến ở `docs/api/planned-endpoints.md` |
 | Màn hình, phân quyền màn hình | SRS §3.1.1 (screen flow), §3.1.2 (screen descriptions), §3.1.3 (**Screen Authorization**) |
-| Phân quyền endpoint | SRS §2.1 + API doc §2 — **phân quyền hai lớp**, ba mã 403 khác nhau |
+| Phân quyền endpoint | SRS §2.1 + `docs/api/README.md` §1.6 — **phân quyền hai lớp**, ba mã 403 khác nhau |
 | Quy tắc nghiệp vụ | SRS §2.3 (42 BR) — cột **Tầng** cho biết quy tắc đó sống ở Domain, Application hay Infrastructure. Quy tắc *(app)* cần unit test: **45 dòng** ở `docs/triassess-database-design-v3.8.md` §14.2 |
 | Trạng thái của một entity | SRS §3.1.6 — **mọi chuyển trạng thái phải có một FR làm chủ** (bảng cột ↔ FR: DB doc §14.1) |
 | Bảng, cột, kiểu dữ liệu, khoá nghiệp vụ, index | `docs/triassess-database-design-v3.8.md` — **70 bảng**, đã áp delta SRS §3.2.14. Bảng có ✅ thì **migration là nguồn đúng**; bảng chưa hiện thực thì **file DB là nguồn đúng** |
@@ -72,6 +72,12 @@ npm install
 `src/config/env.ts`, rồi nhắc trong mô tả PR để mọi người copy lại `.env.example`. Thiếu chỗ nào cũng thành
 một kiểu lỗi khác nhau; `frontend/.env.example` giải thích từng kiểu.
 
+**Gọi API thì đọc `docs/api/`**: `README.md` một lần (envelope, mã lỗi chung, phân trang, TypeScript dùng
+chung), rồi `docs/api/<module>.md` của module đang làm — mỗi endpoint ghi gửi gì, nhận gì, lỗi riêng và
+frontend nên làm gì, cuối file có TypeScript interface. File module còn trống nghĩa là backend **chưa có**
+endpoint đó; `planned-endpoints.md` chỉ là dự kiến, đừng code theo nó. Xem bảng *Mục lục module* ở
+`README.md` để biết phiên bản hiện tại, và cột *Frontend cần làm* trong lịch sử phiên bản khi doc đổi.
+
 ### 0.3 Kiểm `.gitignore` trước khi commit lần đầu
 
 ```bash
@@ -109,10 +115,14 @@ của LLM, token của GitHub App, file `.pfx` / `.key`, hay dữ liệu thật 
 | --- | --- | --- |
 | `../FA26SE121_TRIASSESS_Capstone-Project-Register_v1.1_EN.md` *(thư mục cha)* | Phiếu đăng ký v1.1 — **mốc tham chiếu và căn cứ cao nhất về phạm vi**. SRS bản 1.1 đã được rà theo từng mục của phiếu | Khi tranh luận cái gì in/out of scope |
 | `docs/triassess-srs-v1.0.md` *(bản 1.2)* | **Nguồn duy nhất** của 98 function, 28 NFR, 44 màn hình, Screen Authorization, 29 use case, Conceptual ERD, mô hình 5 mốc | Trước mọi việc |
-| `docs/triassess-api-v1.0.md` *(bản 1.5)* | Hợp đồng API: **163 endpoint**. **§1.4 envelope thành công `{success, data, meta}`** — đọc trước khi viết controller đầu tiên. AUTH (§3), USR (§4.1) và ACD (§4.2) đầy đủ; module khác mức signature | Trước khi viết controller |
+| `docs/api/` — `README.md` + một file mỗi module | Hợp đồng API cho frontend. **`README.md` §1.3 envelope thành công `{success, data, meta}`** — đọc trước khi viết controller đầu tiên; §2 quy tắc tăng phiên bản. AUTH, USR, ACD đầy đủ input/output; 9 module còn lại để trống, endpoint dự kiến ở `planned-endpoints.md` | Trước khi viết controller |
 | `docs/triassess-database-design-v3.8.md` | **70 bảng**, data dictionary, quan hệ, cột trạng thái ↔ FR, checklist **45** quy tắc *(app)*, chỗ lệch giữa tài liệu và migration (§15) | Trước khi thêm entity, EF configuration hay migration |
 | `docs/FA26SE121_TRIASSESS_Functional-Requirements_full_VI_v1.1.md` | Annex của phiếu: **bản xuất nguyên văn FR v2.4** (92 FR). **Không** có 6 FR thêm sau Review 1 và còn lệch actor — khi lệch, SRS §3.2 đúng | Không cần khi code |
 | `docs/notes/RV1_Notes.txt` | Biên bản Review 1 — lý do của mọi thay đổi `[v1.1]` | Khi cần biết *vì sao* một yêu cầu tồn tại |
+
+**API doc đã tách theo module** (2026-10-25) — `docs/triassess-api-v1.0.md` không còn. Comment trong code còn
+ghi `api doc §x` theo bản một-file cũ (ví dụ `api doc §4.2` = `docs/api/acd.md`); tra bảng ở `docs/api/README.md` §3.
+Viết comment mới thì ghi tên file, ví dụ `docs/api/acd.md`.
 
 **`docs/old/` — không dùng làm căn cứ.** Đó là tài liệu dựng trên phiếu đăng ký cũ, nhiều chỗ đã sai (ví dụ: bản cũ
 nói hệ thống dừng ở Hội đồng 1.1 và **không có điểm số**; phiếu v1.1 thêm Council 1.2 có ma trận điểm; bản cũ
@@ -280,7 +290,7 @@ chia lô để không giữ khoá quá lâu; gửi email sau khi đã commit. Kh
 
 ### 2.6 Envelope response thành công — một hình dạng cho cả 12 module
 
-Mọi response **thành công có body** ra dưới dạng `{ success, data, meta }` (api doc §1.4). Controller KHÔNG
+Mọi response **thành công có body** ra dưới dạng `{ success, data, meta }` (`docs/api/README.md` §1.3). Controller KHÔNG
 tự dựng envelope: nó kế thừa `ApiControllerBase` và trả qua đúng một trong năm hàm sau.
 
 | Hàm | Dùng cho | HTTP |
@@ -454,7 +464,7 @@ dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
 | 11 | **CHECK constraint trên cột `decimal` phải `CAST(... AS REAL)`** | Test SQLite đỏ với `CHECK constraint failed: CK_OgaComponents_MinPartScore` trên một giá trị **hợp lệ** (2 trong khoảng 0–10) | SQLite lưu `decimal` là TEXT, và trong SQLite mọi TEXT **lớn hơn** mọi số, nên `'2' BETWEEN 0 AND 10` là FALSE. Viết `CAST([cột] AS REAL) BETWEEN 0 AND 10` — đúng trên cả SQL Server lẫn SQLite. Đã áp cho `OgaComponents`, `OgaScores` |
 | 12 | **Khoá ngoại TỰ THAM CHIẾU trong một lần ghi phải gán NAVIGATION, không gán Id** | `CHECK constraint failed: CK_AssessmentRounds_FrameworkOrSourceRound` khi clone chuỗi mốc (`FR-ACD-09`) | Mốc đích chưa có `Id` trước `SaveChanges`, nên mẫu "ghi với `SourceRoundId = null` rồi sửa sau" bị CHECK từ chối ngay ở lệnh INSERT đầu. Gán `cloned.SourceRound = clonedBinding` để EF tự sắp thứ tự insert và tự điền khoá ngoại trong **cùng một** lần lưu |
 | 13 | **Test double của hàng đợi việc nền KHÔNG được chạy việc ngay trong request** | `dotnet test` **treo** (không đỏ) ở test import | Host test dùng **một** `SqliteConnection` cho cả host; chạy việc nền lồng trong request làm hai `DbContext` cùng mở trên một connection và chặn nhau. Production không có vấn đề đó vì việc chạy SAU request với connection riêng từ pool. `ImmediateBackgroundJobQueue` **giữ việc lại**; test gọi `Factory.RunPendingJobsAsync()` trước khi poll |
-| 14 | **Enum C# trong response ra JSON là SỐ nếu không đăng ký converter** | Test đọc `GetString()` trên field enum nhận `InvalidOperationException: ... target element has type 'Number'` | `Program.cs` đã `AddJsonOptions` với `JsonStringEnumConverter` (api doc §1.3). Đừng gỡ; và khi thêm enum mới vào DTO thì không cần làm gì thêm |
+| 14 | **Enum C# trong response ra JSON là SỐ nếu không đăng ký converter** | Test đọc `GetString()` trên field enum nhận `InvalidOperationException: ... target element has type 'Number'` | `Program.cs` đã `AddJsonOptions` với `JsonStringEnumConverter` (`docs/api/README.md` §1.2). Đừng gỡ; và khi thêm enum mới vào DTO thì không cần làm gì thêm |
 
 ---
 
@@ -474,7 +484,7 @@ dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
 | 9 | `dotnet build` không warning, `dotnet test` xanh |
 | 10 | `git status` không có file bí mật nào; `appsettings.json` không chứa giá trị của máy mình |
 | 11 | Nếu thêm cột hay bảng: đã tạo migration, đã cập nhật `docs/triassess-database-design-v3.8.md` (bảng cột, §1 cột **Hiện thực** thành ✅, §15 nếu lệch), và ghi delta vào SRS §3.2.14 nếu thay đổi do function kéo theo |
-| 12 | Nếu thêm hay đổi endpoint: đã cập nhật `docs/triassess-api-v1.0.md` |
+| 12 | Nếu thêm hay đổi endpoint: đã cập nhật `docs/api/<module>.md` **từ code**, tăng phiên bản đúng quy tắc (`docs/api/README.md` §2), thêm dòng *Lịch sử phiên bản* và sửa bảng *Mục lục module*? Module đầu tiên viết theo `docs/api/_template.md` |
 | 13 | Thao tác *kiểm rồi ghi* hoặc ghi nhiều bảng: đã có ràng buộc DB / concurrency token / transaction đủ chặt? Chỗ nào đánh đổi ACID đã ghi `// ACID tradeoff:` kèm lý do? (§2.5) |
 
 ---
@@ -484,18 +494,18 @@ dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
 | Module | Function | Trạng thái |
 | --- | --- | --- |
 | **AUTH** | 6 | ✅ **Xong** — 9 endpoint, migration `InitialAuthSchema`, `RefreshTokenRevokedAtConcurrencyToken`, `UserLoginCountersConcurrencyTokens`. Đã rà lại theo SRS 1.1 và API doc 1.3 ngày 2026-10-21: bộ đếm đăng nhập sai nay đúng cả khi gửi song song (`NFR-06`) |
-| **USR** | 6 | ✅ **4/6 xong** — `FR-USR-01`, `03`, `04`, `05`: 17 endpoint (api doc §4.1, đầy đủ input/output), migration `PrivacyNoticeVersions`. `FR-USR-02` lùi tới module AI; `FR-USR-06` làm sau ACD và SCH (SRS 1.2 §3.2.2) |
-| **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (api doc §4.2), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate` |
+| **USR** | 6 | ✅ **4/6 xong** — `FR-USR-01`, `03`, `04`, `05`: 17 endpoint (`docs/api/usr.md`), migration `PrivacyNoticeVersions`. `FR-USR-02` lùi tới module AI; `FR-USR-06` làm sau ACD và SCH (SRS 1.2 §3.2.2) |
+| **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (`docs/api/acd.md`), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate` |
 | *Test* | — | **391 test xanh** (283 unit + 108 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD chưa chạy E2E trên SQL Server thật** |
-| 9 module còn lại | 77 | Chưa — API doc §4 ở mức signature. **Chi tiết hoá theo khuôn §3 trước khi vào hiện thực** |
+| 9 module còn lại | 77 | Chưa — `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
 
 | FR / phần | Trạng thái | Làm khi | Căn cứ |
 | --- | --- | --- | --- |
-| `FR-USR-02` Quản lý cấu hình hệ thống (`Should`) | **Chưa làm** — chỉ có khoá `ai.enabled` do seeder tạo, chưa có endpoint | Cùng module AI, khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) | SRS 1.2 §3.2.2 · api doc §4.1.11 |
-| `FR-USR-06` Báo cáo phân quyền | **Chưa làm** | Sau ACD và SCH — 4/5 mục kiểm tra xung đột đọc bảng của hai module đó | SRS 1.2 §3.2.2 · api doc §4.1.11 |
-| `councilMemberships` trong `assignments` của `/auth/me`, `GET /users/{id}`, `POST /users/{id}/deactivate` | `teams` và `supervisedTeams` **đã có dữ liệu thật** (ACD); `councilMemberships` còn là mảng rỗng | Khi SCH có `CouncilMembers` — chỉ điền thêm trong `AssignmentGuard`, hợp đồng giữ nguyên | api doc §3.10, §4.1.1 |
+| `FR-USR-02` Quản lý cấu hình hệ thống (`Should`) | **Chưa làm** — chỉ có khoá `ai.enabled` do seeder tạo, chưa có endpoint | Cùng module AI, khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) | SRS 1.2 §3.2.2 · `docs/api/planned-endpoints.md` |
+| `FR-USR-06` Báo cáo phân quyền | **Chưa làm** | Sau ACD và SCH — 4/5 mục kiểm tra xung đột đọc bảng của hai module đó | SRS 1.2 §3.2.2 · `docs/api/planned-endpoints.md` |
+| `councilMemberships` trong `assignments` của `/auth/me`, `GET /users/{id}`, `POST /users/{id}/deactivate` | `teams` và `supervisedTeams` **đã có dữ liệu thật** (ACD); `councilMemberships` còn là mảng rỗng | Khi SCH có `CouncilMembers` — chỉ điền thêm trong `AssignmentGuard`, hợp đồng giữ nguyên | `docs/api/auth.md` (`Assignments`) |
 | Gửi email / thông báo khi gỡ GitHub username, khi đăng phiên bản thông báo mới | Chưa có — module RPT (`FR-RPT-04`) chưa làm | Cùng `FR-RPT-04` | SRS `FR-RPT-04` |
 | Xác minh GitHub username là của chính sinh viên | Chỉ tự khai + ADM gỡ khi bị chiếm | Cùng GitHub App (`FR-EVD-07`) | SRS §5.3 #29 |
 | Thời hạn lưu dữ liệu (audit log, bản xác nhận) | Chưa chốt, chưa có job dọn | Sau khi chốt nội dung thông báo phiên bản thật | SRS §5.3 #28 |
@@ -511,11 +521,11 @@ không bao giờ lệch. Khi SCH có `CouncilMembers`, chỉ điền thêm `GetA
 `FORBIDDEN_ASSIGNMENT`. Lấy nó làm mẫu cho mọi endpoint có phân công.
 
 **Điều kiện chuyển trạng thái mốc có ba kết quả, không hai**: `Passed` · `Failed` · **`Deferred`**
-(api doc §4.2.2). `Deferred` là điều kiện của `FR-ACD-08` mà dữ liệu thuộc SCH hoặc TRI chưa hiện thực — nó
+(`docs/api/acd.md`, *Vòng đời mốc*). `Deferred` là điều kiện của `FR-ACD-08` mà dữ liệu thuộc SCH hoặc TRI chưa hiện thực — nó
 **không chặn** bước chuyển, nhưng được trả về nguyên hình và ghi vào `AuditLogs`. Khi làm SCH và TRI, mỗi mục
 `Deferred` chỉ cần đổi phần đọc dữ liệu trong `RoundTransitionPreflight`; `key` và hợp đồng API không đổi.
 
-**Pipeline phân quyền đã khoá đúng thứ tự api doc §2.1** — `Program.cs`:
+**Pipeline phân quyền đã khoá đúng thứ tự `docs/api/README.md` §1.6** — `Program.cs`:
 `UseAuthentication` → `AccountGateMiddleware` (`ACCOUNT_INACTIVE`, `PRIVACY_NOTICE_REQUIRED`) → `UseAuthorization`
 (`FORBIDDEN_ROLE`). **Đừng đổi thành MVC filter**: `[Authorize(Roles)]` kiểm ở middleware nên filter nào cũng chạy
 sau nó. Endpoint mới chỉ cần `[Authorize(Roles = ...)]`; miễn trừ dùng `[SkipPrivacyNoticeGate]` hoặc

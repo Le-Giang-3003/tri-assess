@@ -8,7 +8,7 @@ namespace TriAssess.Application.Common.Errors;
 /// Quy tắc: MỖI NGUYÊN NHÂN MỘT MÃ RIÊNG. Không gộp nhiều nguyên nhân vào một mã chung chung
 /// (CLAUDE.md §3.2). Hai ngoại lệ có chủ ý ở §3.3 — <see cref="InvalidCredentials"/> và
 /// <see cref="ResetTokenInvalid"/> — gộp nhiều nguyên nhân vì đặc tả yêu cầu chống dò thông tin.
-/// <para>Danh sách này phải trùng với <c>docs/triassess-api-v1.0.md</c> §1.5 và §3.</para>
+/// <para>Danh sách này phải trùng với <c>docs/api/README.md</c> §1.4 và các file module trong <c>docs/api/</c>.</para>
 /// </remarks>
 public static class ErrorCodes
 {

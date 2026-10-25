@@ -13,7 +13,7 @@ namespace TriAssess.Api.Controllers;
 
 /// <summary>
 /// Module AUTH — 9 endpoint của FR-AUTH-01…06. Hợp đồng đầy đủ ở
-/// <c>docs/triassess-api-v1.0.md</c> §3.
+/// <c>docs/api/auth.md</c>.
 /// </summary>
 /// <remarks>
 /// Controller chỉ nhận request, gọi <c>IMediator</c> và trả kết quả. KHÔNG có <c>if</c> nghiệp vụ

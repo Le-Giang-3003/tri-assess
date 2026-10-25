@@ -104,7 +104,7 @@ Môn học khác · repository ngoài GitHub · tích hợp LMS · phát hiện 
 
 | Sản phẩm (phiếu) | Hiện thực bằng |
 | --- | --- |
-| Nền tảng: web app, RESTful API kèm OpenAPI, database kèm migration, môi trường demo đã deploy | `triassess-api-v1.0.md`, `triassess-database-design-v3.8.md`, `NFR-18`, `NFR-19`, `NFR-28` |
+| Nền tảng: web app, RESTful API kèm OpenAPI, database kèm migration, môi trường demo đã deploy | `api/`, `triassess-database-design-v3.8.md`, `NFR-18`, `NFR-19`, `NFR-28` |
 | **Gói cấu hình Fall 2026**: chuỗi 5 mốc · khung có phiên bản · **standards reference register** · **metric catalog** | Seed `AssessmentRounds` + `RoundCouncilRoles` + `RoundRequiredArtifactTypes` (§4.2) · `AssessmentFrameworks` + `ClaimDefinitions` + `ScoreComponents` (§4.3) · `ClaimStandardRefs` (`FR-FWK-03`) · `MetricDefinitions` (§3.2.10) |
 | Tài liệu: SRS, SDD, test plan và test report **truy vết FR → test**, user guide và administrator guide | Tài liệu này; cột *Tiêu chí chấp nhận* của §3.2 là đầu vào của test case |
 | Đầu ra nghiên cứu: bộ dữ liệu pilot ẩn danh kèm script phân tích (RQ2) | `FR-RPT-05`, §4.6 |

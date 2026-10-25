@@ -6,7 +6,7 @@ namespace TriAssess.Api.IntegrationTests;
 
 /// <summary>
 /// Hợp đồng HTTP của module AUTH: hình dạng response thành công, và mã lỗi đúng cho từng nguyên
-/// nhân — theo <c>docs/triassess-api-v1.0.md</c> §3.
+/// nhân — theo <c>docs/api/auth.md</c>.
 /// </summary>
 [Collection(ApiTestCollection.Name)]
 public sealed class AuthEndpointTests(ApiTestFixture fixture)

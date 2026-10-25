@@ -7,7 +7,7 @@
 | Phiên bản | **3.8** · 2026-10-21 |
 | DBMS · ORM | SQL Server · EF Core 8 (`net8.0`) |
 | Phạm vi | **70 bảng** · 11 nhóm |
-| Nguồn yêu cầu | `triassess-srs-v1.0.md` **bản 1.1** (98 function, 42 BR, 28 NFR) · `triassess-api-v1.0.md` **bản 1.3** · phiếu đăng ký v1.1 |
+| Nguồn yêu cầu | `triassess-srs-v1.0.md` **bản 1.1** (98 function, 42 BR, 28 NFR) · `api/` (trước là `triassess-api-v1.0.md` bản 1.3) · phiếu đăng ký v1.1 |
 | Kế thừa | `docs/old/triassess-database-design-v3.7.md` (62 bảng) + delta ở SRS §3.2.14 |
 | Đối chiếu code | Migration `InitialAuthSchema`, `RefreshTokenRevokedAtConcurrencyToken`, `PrivacyNoticeResearchConsent`, `UserLoginCountersConcurrencyTokens`, `PrivacyNoticeVersions` — **11 bảng** đã có thật trong database |
 | Quy ước ngôn ngữ | Giải thích tiếng Việt; tên bảng, cột, giá trị enum để **tiếng Anh** — trùng đúng tên trong code và trong Report |
