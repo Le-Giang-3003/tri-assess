@@ -9,7 +9,7 @@ namespace TriAssess.Api.Errors;
 /// tự tạo response lỗi.
 /// </summary>
 /// <remarks>
-/// Hình dạng envelope được khai ở <c>docs/triassess-api-v1.0.md</c> §1.4. Đổi ở đây thì phải
+/// Hình dạng envelope được khai ở <c>docs/api/README.md</c> §1.4. Đổi ở đây thì phải
 /// đổi cả tài liệu và cả <c>ApiProblem</c> trong TypeScript interface ở §3.12.
 /// </remarks>
 internal static class ApiProblemFactory

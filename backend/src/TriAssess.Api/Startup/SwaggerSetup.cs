@@ -18,7 +18,7 @@ public static class SwaggerSetup
                 Title = "TriAssess API",
                 Version = "v1",
                 Description =
-                    "Hợp đồng đầy đủ ở docs/triassess-api-v1.0.md. "
+                    "Hợp đồng đầy đủ ở docs/api/README.md. "
                     + "Mọi response thành công có body dùng envelope {success, data, meta} (api doc §1.4); "
                     + "lỗi dùng RFC 9457 Problem Details (§1.4b). "
                     + "Module đã hiện thực: AUTH, USR (4/6 function) và ACD.",

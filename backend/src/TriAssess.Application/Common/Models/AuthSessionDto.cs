@@ -4,7 +4,7 @@ namespace TriAssess.Application.Common.Models;
 /// Phiên đăng nhập trả về cho frontend. Response của FR-AUTH-01, FR-AUTH-02 và FR-AUTH-04 —
 /// ba endpoint khác nhau nhưng CÙNG hình dạng, nên DTO này nằm ở <c>Common/Models</c>.
 /// </summary>
-/// <remarks>Khớp <c>AuthSession</c> ở <c>docs/triassess-api-v1.0.md</c> §3.1.</remarks>
+/// <remarks>Khớp <c>AuthSession</c> ở <c>docs/api/auth.md</c>.</remarks>
 public sealed record AuthSessionDto
 {
     /// <summary>JWT. Frontend gửi ở header <c>Authorization: Bearer {accessToken}</c>.</summary>
