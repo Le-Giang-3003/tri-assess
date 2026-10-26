@@ -3,7 +3,8 @@
 | | |
 | --- | --- |
 | Phiên bản | **1.0.0** · 2026-10-26 |
-| Trạng thái | ✅ Đã hiện thực — 20 endpoint, `FR-REG-01`…`10` |
+| Trạng thái | ✅ Đã hiện thực — 20/20 endpoint |
+| FR | `FR-REG-01`…`10` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
 Phiếu đăng ký là **gốc của chuỗi truy vết** mà hội đồng kiểm: tính năng → use case → demo workflow →
@@ -252,6 +253,8 @@ Ba luật ảnh hưởng trực tiếp tới giao diện:
    phải bị khoá.
 3. **Sau khi có baseline, không tạo được phiên bản nào nữa.** Phạm vi đã đóng — ẩn nút tạo và nói rõ lý do.
 
+---
+
 ### `POST /teams/{id}/registration-versions/v1`
 
 **Quyền** `ProgramManager` hoặc `Lecturer +supervisor(team)` · `FR-REG-01` · **`multipart/form-data`**
@@ -300,6 +303,8 @@ Phải có **ít nhất một** tính năng.
 | 400 | `REGISTRATION_FILE_REQUIRED` | Không có file ở field `file` | Nhắc chọn file |
 | 409 | `REGISTRATION_INITIAL_VERSION_EXISTS` | Nhóm đã có phiếu gốc | Ẩn nút nạp; chuyển sang xem chuỗi phiên bản |
 
+---
+
 ### `GET /teams/{id}/registration-versions`
 
 **Quyền** `đọc` · `FR-REG-01`…`05` · *không phân trang*
@@ -307,9 +312,13 @@ Phải có **ít nhất một** tính năng.
 **Response `200`** — `RegistrationVersion[]`, **mới nhất trước** (`sequence` giảm dần). Dùng làm dòng thời
 gian của phiếu.
 
+---
+
 ### `GET /registration-versions/{id}`
 
 **Quyền** `đọc` · **Response `200`** — `RegistrationVersionDetail`
+
+---
 
 ### `POST /teams/{id}/registration-versions`
 
@@ -327,11 +336,13 @@ Tính năng được **chép từ phiên bản gần nhất**; Record of Changes
 | 409 | `REGISTRATION_BASELINE_EXISTS` | Nhóm đã chốt baseline | `baselineVersionLabel` | Ẩn nút; nói phạm vi đã đóng |
 | 409 | `REGISTRATION_VERSION_PENDING` | Đang có bản chưa chốt | `versionLabel`, `currentStatus` | Mở bản đó thay vì tạo mới |
 
+---
+
 ### `PATCH /registration-versions/{id}`
 
 **Quyền** `Student +leader(team)` · `FR-REG-02`. Chỉ khi `isEditable = true`.
 
-**Body** — field bỏ trống hoặc `null` = **không đổi**. Gửi `features` hoặc `changes` là **thay cả tập đó**.
+**Body** — field **không gửi hoặc `null` = không đổi**. Gửi `features` hoặc `changes` là **thay cả tập đó**.
 
 | Field | Kiểu | Bắt buộc | Ràng buộc |
 | --- | --- | --- | --- |
@@ -372,6 +383,8 @@ gắn vào tính năng đó vẫn giữ liên kết. Đổi `code` = bỏ tính 
 | 409 | `REGISTRATION_VERSION_NOT_DRAFT` | Bản không còn `Draft` | `currentStatus` | **Tạm thời** — GVHD trả lại thì sửa được tiếp. Tải lại và hiện trạng thái mới |
 | 400 | `REGISTRATION_CHANGE_REASON_REQUIRED` | Một dòng thiếu cả `reasonActionItemId` và `reference` | `sequence` | Tô đỏ **đúng dòng** `sequence` |
 
+---
+
 ### `POST /registration-versions/{id}/submit`
 
 **Quyền** `Student +leader(team)` · `FR-REG-03` · **`multipart/form-data`**
@@ -394,6 +407,8 @@ Server lưu `sha256` của file. Hiện nó cho nhóm để họ đối chiếu 
 | 423 | `REGISTRATION_INITIAL_VERSION_IMMUTABLE` | Đang gửi bản `1.0` | Ẩn nút |
 | 409 | `REGISTRATION_VERSION_NOT_DRAFT` | Bản không còn `Draft` | Tải lại |
 
+---
+
 ### `POST /registration-versions/{id}/approve`
 
 **Quyền** `Lecturer +supervisor(team)` · `FR-REG-04` · **không có body**
@@ -405,6 +420,8 @@ Server lưu `sha256` của file. Hiện nó cho nhóm để họ đối chiếu 
 | HTTP | `code` | Khi nào | Field phụ |
 | --- | --- | --- | --- |
 | 409 | `REGISTRATION_VERSION_NOT_SUBMITTED` | Bản không ở `Submitted` | `currentStatus` |
+
+---
 
 ### `POST /registration-versions/{id}/return`
 
@@ -429,6 +446,8 @@ Server lưu `sha256` của file. Hiện nó cho nhóm để họ đối chiếu 
 | --- | --- | --- | --- | --- |
 | 400 | `REGISTRATION_RETURN_COMMENT_REQUIRED` | `comment` rỗng | | Form phải bắt buộc ô nhận xét **trước khi** gửi |
 | 409 | `REGISTRATION_VERSION_NOT_SUBMITTED` | Bản không ở `Submitted` | `currentStatus` | Tải lại |
+
+---
 
 ### `POST /registration-versions/{id}/baseline`
 
@@ -456,13 +475,15 @@ bản phiếu nào nữa.
 Use case **không bao giờ bị xoá** — nó đã nằm trong Report 3 mà hội đồng đọc. Bỏ một use case là đổi
 `teamStatus` sang `Dropped` **kèm `changeNote`**.
 
+---
+
 ### `GET /teams/{id}/use-cases`
 
 **Quyền** `đọc` · `FR-REG-06` · *không phân trang*
 
 **Query**
 
-| Field | Kiểu | Bắt buộc | Ràng buộc |
+| Tham số | Kiểu | Bắt buộc | Ràng buộc |
 | --- | --- | --- | --- |
 | `teamStatus` | `UseCaseTeamStatus` | | Lọc theo trạng thái nhóm khai |
 | `includeDropped` | `bool` | | Mặc định `false` — **che** use case đã bỏ. Hồ sơ minh chứng thì gửi `true` |
@@ -470,6 +491,8 @@ Use case **không bao giờ bị xoá** — nó đã nằm trong Report 3 mà h�
 Gửi `teamStatus=Dropped` thì `includeDropped` bị bỏ qua.
 
 **Response `200`** — `UseCase[]`, sắp theo `code`
+
+---
 
 ### `POST /teams/{id}/use-cases`
 
@@ -504,19 +527,23 @@ Gửi `teamStatus=Dropped` thì `includeDropped` bị bỏ qua.
 | 400 | `USE_CASE_CHANGE_NOTE_REQUIRED` | `Dropped` mà không có `changeNote` | | Bắt buộc ô ghi chú khi chọn *Dropped* |
 | 423 | `USE_CASES_LOCKED` | Bộ minh chứng Hội đồng 1.1 đã niêm phong | `sealedAt` | Chuyển cả sổ sang chỉ đọc |
 
+---
+
 ### `PATCH /use-cases/{id}`
 
-**Quyền** `Student +leader(team)` · `FR-REG-06`. Field bỏ trống hoặc `null` = **không đổi**.
+**Quyền** `Student +leader(team)` · `FR-REG-06`
 
-| Field | Kiểu | Bắt buộc | Ràng buộc |
-| --- | --- | --- | --- |
-| `name` | `string` | | ≤ 300; không rỗng nếu gửi |
-| `featureId` | `int` | | Như khi tạo |
-| `clearFeature` | `bool` | | `true` để **gỡ** tính năng. Không gửi cùng `featureId` |
-| `registeredInReport3` | `bool` | | |
-| `transactionCount` | `int` | | `≥ 1` |
-| `teamStatus` | `UseCaseTeamStatus` | | |
-| `changeNote` | `string` | | ≤ 1000 |
+**Body** — field **không gửi hoặc `null` = không đổi**.
+
+| Field | Kiểu | Ràng buộc |
+| --- | --- | --- |
+| `name` | `string` | ≤ 300; không rỗng nếu gửi |
+| `featureId` | `int` | Như khi tạo |
+| `clearFeature` | `bool` | `true` để **gỡ** tính năng. Không gửi cùng `featureId` |
+| `registeredInReport3` | `bool` | |
+| `transactionCount` | `int` | `≥ 1` |
+| `teamStatus` | `UseCaseTeamStatus` | |
+| `changeNote` | `string` | ≤ 1000 |
 
 `code` **không** sửa được — nó đã in trong Report 3.
 
@@ -526,6 +553,8 @@ trạng thái là GVHD phải xác nhận lại.
 **Response `200`** — `UseCase`
 
 **Lỗi riêng** — như `POST` ở trên, trừ `USE_CASE_CODE_TAKEN`.
+
+---
 
 ### `POST /teams/{id}/use-cases/confirm`
 
@@ -571,6 +600,8 @@ Danh sách workflow là **hợp đồng demo**. Trước khi chốt nó là bả
 một workflow có nhánh ngoại lệ · mỗi workflow bao phủ ít nhất một use case. Trần `7` được áp **ngay khi
 tạo**; sàn `4` và nhánh ngoại lệ chỉ áp **lúc chốt** — nhóm phải tạo được cái thứ nhất trước khi có cái thứ tư.
 
+---
+
 ### `GET /teams/{id}/demo-workflows`
 
 **Quyền** `đọc` · `FR-REG-08`, `FR-REG-09` · *không phân trang*
@@ -596,6 +627,8 @@ tạo**; sàn `4` và nhánh ngoại lệ chỉ áp **lúc chốt** — nhóm ph
   "uncoveredActors": ["Council"]
 }
 ```
+
+---
 
 ### `POST /teams/{id}/demo-workflows`
 
@@ -627,26 +660,28 @@ tạo**; sàn `4` và nhánh ngoại lệ chỉ áp **lúc chốt** — nhóm ph
 | 400 | `DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM` | Có use case không thuộc nhóm | `useCaseIds` | Tải lại danh sách use case |
 | 423 | `DEMO_WORKFLOWS_FROZEN` | Danh sách đã chốt | `frozenAt` | Chuyển sang chỉ đọc |
 
+---
+
 ### `PATCH /demo-workflows/{id}`
 
 **Quyền** `Student +leader(team)` khi **chưa** chốt · `Lecturer +supervisor(team)` khi **đã** chốt ·
 `FR-REG-08`, `FR-REG-09`
 
-Field bỏ trống hoặc `null` = **không đổi**. `code` không sửa được.
+**Body** — field **không gửi hoặc `null` = không đổi**. `code` không sửa được.
 
-| Field | Kiểu | Bắt buộc | Ràng buộc |
-| --- | --- | --- | --- |
-| `title` | `string` | | ≤ 200; không rỗng nếu gửi |
-| `actors` | `string` | | ≤ 300; không rỗng nếu gửi |
-| `preconditions` | `string` | | ≤ 1000 |
-| `expectedResult` | `string` | | ≤ 1000; không rỗng nếu gửi |
-| `hasExceptionBranch` | `bool` | | |
-| `durationMinutes` | `int` | | `1..60` |
-| `presenterStudentId` | `int` | | |
-| `clearPresenter` | `bool` | | `true` để **gỡ** người demo. Không gửi cùng `presenterStudentId` |
-| `sortOrder` | `int` | | |
-| `useCaseIds[]` | `int[]` | | Gửi là **thay cả tập**; ≥ 1 phần tử; phải thuộc cùng nhóm |
-| `changeNote` | `string` | | ≤ 1000. **Bắt buộc khi danh sách đã chốt**; bỏ qua khi chưa chốt |
+| Field | Kiểu | Ràng buộc |
+| --- | --- | --- |
+| `title` | `string` | ≤ 200; không rỗng nếu gửi |
+| `actors` | `string` | ≤ 300; không rỗng nếu gửi |
+| `preconditions` | `string` | ≤ 1000 |
+| `expectedResult` | `string` | ≤ 1000; không rỗng nếu gửi |
+| `hasExceptionBranch` | `bool` | |
+| `durationMinutes` | `int` | `1..60` |
+| `presenterStudentId` | `int` | |
+| `clearPresenter` | `bool` | `true` để **gỡ** người demo. Không gửi cùng `presenterStudentId` |
+| `sortOrder` | `int` | |
+| `useCaseIds[]` | `int[]` | Gửi là **thay cả tập**; ≥ 1 phần tử; phải thuộc cùng nhóm |
+| `changeNote` | `string` | ≤ 1000. **Bắt buộc khi danh sách đã chốt**; bỏ qua khi chưa chốt |
 
 **Response `200`** — `DemoWorkflow`
 
@@ -658,6 +693,8 @@ Field bỏ trống hoặc `null` = **không đổi**. `code` không sửa đư�
 | 400 | `DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED` | GVHD sửa sau khi chốt mà không ghi chú | | Khi `frozenAt` có giá trị, form của GVHD phải **bắt buộc** ô ghi chú |
 | 400 | `DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM` | Use case không thuộc nhóm | `useCaseIds` | Tải lại |
 
+---
+
 ### `DELETE /demo-workflows/{id}`
 
 **Quyền** `Student +leader(team)` · `FR-REG-08` · **Response `204`**
@@ -667,9 +704,11 @@ Chỉ xoá được **trước** khi chốt. Sau khi chốt thì không ai xoá 
 
 **Lỗi riêng**
 
-| HTTP | `code` | Field phụ |
-| --- | --- | --- |
-| 423 | `DEMO_WORKFLOWS_FROZEN` | `frozenAt` |
+| HTTP | `code` | Khi nào | Field phụ |
+| --- | --- | --- | --- |
+| 423 | `DEMO_WORKFLOWS_FROZEN` | Danh sách đã chốt | `frozenAt` |
+
+---
 
 ### `POST /teams/{id}/demo-workflows/freeze`
 
@@ -694,6 +733,8 @@ Chỉ xoá được **trước** khi chốt. Sau khi chốt thì không ai xoá 
 ---
 
 ## Ma trận truy vết
+
+---
 
 ### `GET /teams/{id}/traceability-matrix`
 
@@ -741,6 +782,8 @@ số đáng hiện nổi bật cho GVHD và hội đồng.
 
 **Nhóm chưa có phiếu nào** thì `features` rỗng và `sourceVersionLabel` là `null` — hiện trạng thái rỗng,
 không coi là lỗi.
+
+---
 
 ### `GET /teams/{id}/traceability-matrix/export`
 
@@ -852,6 +895,19 @@ export interface TraceabilityMatrix {
   features: TraceabilityFeature[]; unlinkedUseCases: TraceabilityUseCase[];
   summary: TraceabilitySummary;
 }
+
+export type RegErrorCode =
+  | 'REGISTRATION_FILE_REQUIRED' | 'REGISTRATION_INITIAL_VERSION_EXISTS'
+  | 'REGISTRATION_INITIAL_VERSION_MISSING' | 'REGISTRATION_INITIAL_VERSION_IMMUTABLE'
+  | 'REGISTRATION_BASELINE_EXISTS' | 'REGISTRATION_VERSION_PENDING'
+  | 'REGISTRATION_VERSION_NOT_DRAFT' | 'REGISTRATION_VERSION_NOT_SUBMITTED'
+  | 'REGISTRATION_VERSION_NOT_APPROVED' | 'REGISTRATION_CHANGE_REASON_REQUIRED'
+  | 'REGISTRATION_RETURN_COMMENT_REQUIRED' | 'BASELINE_DEADLINE_NOT_SET' | 'BASELINE_DEADLINE_PASSED'
+  | 'USE_CASE_CODE_TAKEN' | 'USE_CASE_FEATURE_NOT_IN_BASELINE' | 'USE_CASE_CHANGE_NOTE_REQUIRED'
+  | 'USE_CASES_LOCKED'
+  | 'DEMO_WORKFLOW_CODE_TAKEN' | 'DEMO_WORKFLOW_LIMIT_REACHED' | 'DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM'
+  | 'DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED' | 'DEMO_WORKFLOWS_FROZEN' | 'DEMO_WORKFLOWS_ALREADY_FROZEN'
+  | 'DEMO_WORKFLOWS_NOT_READY_TO_FREEZE';
 ```
 
 ---
