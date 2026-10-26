@@ -6,7 +6,7 @@ namespace TriAssess.Application.Common.Errors;
 /// </summary>
 /// <remarks>
 /// Mỗi method dưới đây tương ứng ĐÚNG MỘT dòng trong bảng lỗi của
-/// <c>docs/triassess-api-v1.0.md</c> §3. Thêm lỗi mới thì thêm vào cả hai nơi.
+/// <c>docs/api/auth.md</c>. Thêm lỗi mới thì thêm vào cả hai nơi.
 /// </remarks>
 public static class AuthErrors
 {
