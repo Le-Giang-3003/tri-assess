@@ -55,4 +55,18 @@ public static class AuditActions
     /// kỳ nguồn, kỳ đích, người thực hiện, thời điểm và danh sách mốc đã tạo.
     /// </summary>
     public const string TermRoundsCloned = "TermRoundsCloned";
+
+    /// <summary>
+    /// GVHD hoặc phản biện sửa một demo workflow SAU khi danh sách đã chốt (FR-REG-09). Tiêu chí
+    /// chấp nhận yêu cầu ghi lại thay đổi đó, và dòng <c>Update</c> tự động của interceptor không
+    /// có chỗ cho CĂN CỨ của người sửa.
+    /// </summary>
+    public const string DemoWorkflowChangedAfterFreeze = "DemoWorkflowChangedAfterFreeze";
+
+    /// <summary>
+    /// Danh sách demo workflow của một nhóm được chốt (FR-REG-09). Ghi tay vì chốt là thao tác
+    /// trên CẢ TẬP: interceptor sẽ ghi n dòng <c>Update</c> rời rạc, không dòng nào nói rằng đó
+    /// là một lần chốt và danh sách gồm những workflow nào.
+    /// </summary>
+    public const string DemoWorkflowsFrozen = "DemoWorkflowsFrozen";
 }

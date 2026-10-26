@@ -9,6 +9,7 @@ using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
+using TriAssess.Domain.Registration;
 using TriAssess.Domain.SystemConfig;
 
 namespace TriAssess.Infrastructure.Persistence;
@@ -47,6 +48,14 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<RoundCouncilRole> RoundCouncilRoles => Set<RoundCouncilRole>();
     public DbSet<RoundRequiredArtifactType> RoundRequiredArtifactTypes => Set<RoundRequiredArtifactType>();
     public DbSet<TermClone> TermClones => Set<TermClone>();
+
+    // ── REG — Phạm vi và truy vết ─────────────────────────────────────────────
+    public DbSet<RegistrationFormVersion> RegistrationFormVersions => Set<RegistrationFormVersion>();
+    public DbSet<RegistrationFormChange> RegistrationFormChanges => Set<RegistrationFormChange>();
+    public DbSet<RegisteredFeature> RegisteredFeatures => Set<RegisteredFeature>();
+    public DbSet<UseCase> UseCases => Set<UseCase>();
+    public DbSet<DemoWorkflow> DemoWorkflows => Set<DemoWorkflow>();
+    public DbSet<DemoWorkflowUseCase> DemoWorkflowUseCases => Set<DemoWorkflowUseCase>();
 
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
     public DbSet<AssessmentFramework> AssessmentFrameworks => Set<AssessmentFramework>();

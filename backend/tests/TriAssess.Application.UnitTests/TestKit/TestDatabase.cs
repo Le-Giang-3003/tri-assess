@@ -4,6 +4,7 @@ using TriAssess.Domain.Academic;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
+using TriAssess.Domain.Registration;
 using TriAssess.Domain.SystemConfig;
 using TriAssess.Infrastructure.Persistence;
 
@@ -381,6 +382,157 @@ public sealed class TestDatabase : IDisposable
         Context.SaveChanges();
 
         return batch;
+    }
+
+    // ── REG ──────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Thêm một phiên bản phiếu đăng ký kèm tính năng. Mặc định là bản v1.0 ở <c>Approved</c> —
+    /// trạng thái mà FR-REG-01 tạo ra, và là tiền đề của mọi test FR-REG-02…05.
+    /// </summary>
+    /// <param name="featureCodes">
+    /// Mã của các tính năng được tạo. Mỗi tính năng lấy <c>ActorName</c> theo
+    /// <paramref name="actorName"/>, để test BR-26 (phủ main actor) điều khiển được.
+    /// </param>
+    public RegistrationFormVersion AddRegistrationVersion(
+        int teamId,
+        int sequence = RegistrationVersionLabels.InitialSequence,
+        string? status = null,
+        int? approvedByLecturerId = null,
+        string actorName = "Student",
+        params string[] featureCodes)
+    {
+        status ??= sequence == RegistrationVersionLabels.InitialSequence
+            ? RegistrationVersionStatuses.Approved
+            : RegistrationVersionStatuses.Draft;
+
+        var isReviewed = status is RegistrationVersionStatuses.Approved
+            or RegistrationVersionStatuses.Baseline;
+
+        var version = new RegistrationFormVersion
+        {
+            TeamId = teamId,
+            Sequence = sequence,
+            VersionLabel = sequence == RegistrationVersionLabels.InitialSequence
+                ? RegistrationVersionLabels.InitialLabel
+                : RegistrationVersionLabels.ForSequence(sequence),
+            Status = status,
+
+            // CHECK constraint của bảng đòi bản không-Draft phải có đủ file + SHA-256 +
+            // SubmittedAt, nên dữ liệu dựng sẵn cũng phải có — nếu không, SQLite từ chối ngay.
+            FileName = status == RegistrationVersionStatuses.Draft ? null : "phieu.pdf",
+            StorageKey = status == RegistrationVersionStatuses.Draft ? null : "202610/seed.pdf",
+            Sha256 = status == RegistrationVersionStatuses.Draft ? null : new string('a', 64),
+            SubmittedAt = status == RegistrationVersionStatuses.Draft ? null : Now,
+            ApprovedAt = isReviewed ? Now : null,
+            ApprovedByLecturerId = isReviewed
+                ? approvedByLecturerId ?? EnsureSeedLecturerId()
+                : null,
+            BaselineAt = status == RegistrationVersionStatuses.Baseline ? Now : null,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        foreach (var code in featureCodes)
+        {
+            version.Features.Add(new RegisteredFeature
+            {
+                Code = code,
+                Title = $"Tính năng {code}",
+                ActorName = actorName,
+                Priority = FeaturePriorities.Must,
+                CreatedAt = Now,
+                UpdatedAt = Now,
+            });
+        }
+
+        Context.RegistrationFormVersions.Add(version);
+        Context.SaveChanges();
+
+        return version;
+    }
+
+    /// <summary>Thêm một use case vào sổ use case của một nhóm.</summary>
+    public UseCase AddUseCase(
+        int teamId,
+        string code = "UC-01",
+        int? featureId = null,
+        string teamStatus = UseCaseTeamStatuses.NotStarted,
+        string demoResult = UseCaseDemoResults.NotDemoed,
+        int transactionCount = 3,
+        bool registeredInReport3 = true,
+        string? changeNote = null,
+        DateTime? supervisorConfirmedAt = null)
+    {
+        var useCase = new UseCase
+        {
+            TeamId = teamId,
+            Code = code,
+            Name = $"Use case {code}",
+            FeatureId = featureId,
+            RegisteredInReport3 = registeredInReport3,
+            TransactionCount = transactionCount,
+            TeamStatus = teamStatus,
+            ChangeNote = changeNote,
+            DemoResult = demoResult,
+            SupervisorConfirmedAt = supervisorConfirmedAt,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        Context.UseCases.Add(useCase);
+        Context.SaveChanges();
+
+        return useCase;
+    }
+
+    /// <summary>Thêm một demo workflow, kèm các use case nó bao phủ.</summary>
+    public DemoWorkflow AddDemoWorkflow(
+        int teamId,
+        string code = "WF01",
+        bool hasExceptionBranch = false,
+        DateTime? frozenAt = null,
+        string actors = "Student",
+        int durationMinutes = 10,
+        string demoResult = UseCaseDemoResults.NotDemoed,
+        params int[] useCaseIds)
+    {
+        var workflow = new DemoWorkflow
+        {
+            TeamId = teamId,
+            Code = code,
+            Title = $"Workflow {code}",
+            Actors = actors,
+            ExpectedResult = "Quan sát được kết quả",
+            HasExceptionBranch = hasExceptionBranch,
+            DurationMinutes = durationMinutes,
+            SortOrder = Context.DemoWorkflows.Count(w => w.TeamId == teamId) + 1,
+            FrozenAt = frozenAt,
+            DemoResult = demoResult,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        foreach (var useCaseId in useCaseIds)
+        {
+            workflow.UseCaseLinks.Add(new DemoWorkflowUseCase { UseCaseId = useCaseId });
+        }
+
+        Context.DemoWorkflows.Add(workflow);
+        Context.SaveChanges();
+
+        return workflow;
+    }
+
+    /// <summary>
+    /// Một giảng viên dùng làm người duyệt cho dữ liệu dựng sẵn. Cần vì CHECK constraint đòi bản
+    /// <c>Approved</c> phải có <c>ApprovedByLecturerId</c>, và SQLite ép khoá ngoại đó.
+    /// </summary>
+    private int EnsureSeedLecturerId()
+    {
+        var existing = Context.Lecturers.Select(l => l.UserId).FirstOrDefault();
+
+        return existing != 0 ? existing : AddLecturer("seed-approver@fpt.edu.vn").UserId;
     }
 
     /// <summary>Thêm một khoá cấu hình hệ thống.</summary>

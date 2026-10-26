@@ -183,7 +183,7 @@ public static class AcademicErrors
         $"Mốc đang ở trạng thái {status}. Cấu hình chỉ sửa được khi mốc còn Draft hoặc SlotRegistration (FR-ACD-04).",
         ErrorCodes.RoundNotConfigurable,
         "Mốc không còn sửa cấu hình được",
-        new Dictionary<string, object?> { ["status"] = status });
+        new Dictionary<string, object?> { ["currentStatus"] = status });
 
     /// <summary>400 · Chỉ chọn được tag đang hoạt động.</summary>
     public static BusinessRuleException ArtifactTypeInactive(IReadOnlyList<string> codes) => new(

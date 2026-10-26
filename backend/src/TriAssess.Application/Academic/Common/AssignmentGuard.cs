@@ -81,4 +81,15 @@ public sealed class AssignmentGuard(IApplicationDbContext db) : IAssignmentGuard
             "Chỉ leader của nhóm thực hiện các thao tác ghi của nhóm (BR-05).",
             internalReason: $"UserId={userId} không phải leader của TeamId={teamId}");
     }
+
+    public async Task EnsureTeamSupervisorAsync(int userId, int teamId, CancellationToken cancellationToken)
+    {
+        if (await IsTeamSupervisorAsync(userId, teamId, cancellationToken)) return;
+
+        throw new ForbiddenException(
+            ErrorCodes.ForbiddenAssignment,
+            "Chỉ GVHD của nhóm thực hiện được",
+            "Thao tác này dành cho giảng viên hướng dẫn của chính nhóm đó (BR-01).",
+            internalReason: $"UserId={userId} không phải GVHD của TeamId={teamId}");
+    }
 }

@@ -18,23 +18,6 @@
 
 **Endpoint đã bỏ so với API 1.3** — frontend **không** dựng: `PATCH /users/{id}` (hồ sơ chỉ đến từ import) · `PUT /users/{id}/roles` thay cả tập (thay bằng cấp/thu hồi từng role, usr.md) · `PUT /privacy-notice` (thay bằng `/privacy-notice/versions`, usr.md). Và như trước: `POST /users`, `DELETE /users/{id}`, sửa email, mọi endpoint ghi vào audit log hay token.
 
-## REG — Phạm vi và truy vết (10 function)
-
-| Method | Path | Auth | FR | Pri | Ghi chú |
-| --- | --- | --- | --- | --- | --- |
-| `POST` | `/teams/{id}/registration-versions/v1` | `ProgramManager` \| `Lecturer +supervisor(team)` | `FR-REG-01` | Must | Tạo thẳng ở `Approved`; **không bao giờ sửa được** (`BR-25`) |
-| `GET` | `/teams/{id}/registration-versions` | `+member(team)` \| `+supervisor(team)` \| `ProgramManager` | `FR-REG-01`…`05` | Must | |
-| `POST` | `/teams/{id}/registration-versions` | `Student +leader(team)` | `FR-REG-02` | Must | Chép tính năng từ bản trước; **chặn khi đã có baseline** |
-| `PATCH` | `/registration-versions/{id}` | `Student +leader(team)` | `FR-REG-02` | Must | Chỉ khi `Draft`; mỗi dòng Record of Changes là A/M/D **gắn với một action item** |
-| `POST` | `/registration-versions/{id}/submit` | `Student +leader(team)` | `FR-REG-03` | Must | `multipart`; **bắt buộc có file**, lưu SHA-256 (`NFR-12`) |
-| `POST` | `/registration-versions/{id}/approve` · `/return` | `Lecturer +supervisor(team)` | `FR-REG-04` | Must | Trả lại **bắt buộc có nhận xét** |
-| `POST` | `/registration-versions/{id}/baseline` | `Lecturer +supervisor(team)` | `FR-REG-05` | Must | Chỉ **trước** `BaselineDeadline`; mỗi nhóm **một** baseline |
-| `GET` · `POST` · `PATCH` | `/teams/{id}/use-cases` · `/use-cases/{ucId}` | `Student +leader(team)` ghi | `FR-REG-06` | Must | Bỏ (`Dropped`) **chứ không xoá**; sửa tới khi niêm phong |
-| `POST` | `/teams/{id}/use-cases/confirm` | `Lecturer +supervisor(team)` | `FR-REG-07` | Must | **Đổi trạng thái sau đó thì xác nhận bị xoá** |
-| `GET` · `POST` · `PATCH` · `DELETE` | `/teams/{id}/demo-workflows` · `/demo-workflows/{wfId}` | `Student +leader(team)` | `FR-REG-08` | Must | **4–7 workflow**, ≥ 1 nhánh ngoại lệ, phủ main actor (`BR-26`) |
-| `POST` | `/teams/{id}/demo-workflows/freeze` | `SYS`; `+supervisor(team)` \| `+council(session)` | `FR-REG-09` | Must | Tự chạy khi quyết định Review 2 `Published` |
-| `GET` | `/teams/{id}/traceability-matrix` · `/export` | `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `ProgramManager` | `FR-REG-10` | Must | Xlsx |
-
 ## FWK — Khung đánh giá (7 function)
 
 **`[SRS 1.1]`** Soạn, publish và tạo phiên bản khung là việc của **`ProgramManager`** (phiếu v1.1 §3.2c: *"author, publish and version frameworks; configure score components and matrix"*). `Admin` không còn quyền ở module này.

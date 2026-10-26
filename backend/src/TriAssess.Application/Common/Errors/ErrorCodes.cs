@@ -252,4 +252,85 @@ public static class ErrorCodes
 
     /// <summary>409 · Chiến lược <c>LatestPublished</c> nhưng không có phiên bản <c>Published</c> nào cùng loại mốc.</summary>
     public const string FrameworkNoPublishedVersion = "FRAMEWORK_NO_PUBLISHED_VERSION";
+
+    // ── REG · Phiên bản phiếu đăng ký (FR-REG-01…05) ──────────────────────────
+
+    /// <summary>409 · Nhóm đã có bản v1.0. Mỗi nhóm nạp phiếu gốc đúng một lần (FR-REG-01).</summary>
+    public const string RegistrationInitialVersionExists = "REGISTRATION_INITIAL_VERSION_EXISTS";
+
+    /// <summary>423 · Sửa bản v1.0 — nó KHÔNG BAO GIỜ sửa được (BR-25).</summary>
+    public const string RegistrationInitialVersionImmutable = "REGISTRATION_INITIAL_VERSION_IMMUTABLE";
+
+    /// <summary>409 · Nhóm chưa có bản v1.0 nên chưa có gì để tạo phiên bản mới từ đó (FR-REG-02).</summary>
+    public const string RegistrationInitialVersionMissing = "REGISTRATION_INITIAL_VERSION_MISSING";
+
+    /// <summary>409 · Nhóm đã có baseline nên KHÔNG tạo phiên bản mới nữa (BR-25).</summary>
+    public const string RegistrationBaselineExists = "REGISTRATION_BASELINE_EXISTS";
+
+    /// <summary>409 · Nhóm đang có một bản chưa chốt — sửa bản đó thay vì tạo thêm (FR-REG-02).</summary>
+    public const string RegistrationVersionPending = "REGISTRATION_VERSION_PENDING";
+
+    /// <summary>409 · Bản này không còn ở <c>Draft</c> nên không sửa được (FR-REG-02).</summary>
+    public const string RegistrationVersionNotDraft = "REGISTRATION_VERSION_NOT_DRAFT";
+
+    /// <summary>400 · Một dòng Record of Changes không có action item cũng không có căn cứ (FR-REG-02).</summary>
+    public const string RegistrationChangeReasonRequired = "REGISTRATION_CHANGE_REASON_REQUIRED";
+
+    /// <summary>400 · Request <c>multipart</c> gửi phiên bản phiếu không kèm file (FR-REG-03).</summary>
+    public const string RegistrationFileRequired = "REGISTRATION_FILE_REQUIRED";
+
+    /// <summary>409 · Duyệt hoặc trả lại một bản không ở <c>Submitted</c> (FR-REG-04).</summary>
+    public const string RegistrationVersionNotSubmitted = "REGISTRATION_VERSION_NOT_SUBMITTED";
+
+    /// <summary>400 · Trả lại mà không kèm nhận xét (FR-REG-04).</summary>
+    public const string RegistrationReturnCommentRequired = "REGISTRATION_RETURN_COMMENT_REQUIRED";
+
+    /// <summary>409 · Chốt baseline cho một bản chưa <c>Approved</c> (FR-REG-05).</summary>
+    public const string RegistrationVersionNotApproved = "REGISTRATION_VERSION_NOT_APPROVED";
+
+    /// <summary>409 · Kỳ chưa đặt <c>BaselineDeadline</c> nên chưa có mốc nào để so (FR-REG-05).</summary>
+    public const string BaselineDeadlineNotSet = "BASELINE_DEADLINE_NOT_SET";
+
+    /// <summary>400 · Đã quá hạn chốt baseline của kỳ (FR-REG-05, BR-25).</summary>
+    public const string BaselineDeadlinePassed = "BASELINE_DEADLINE_PASSED";
+
+    // ── REG · Sổ use case (FR-REG-06, 07) ─────────────────────────────────────
+
+    /// <summary>409 · Mã use case đã có trong nhóm. Khoá nghiệp vụ là (nhóm, mã).</summary>
+    public const string UseCaseCodeTaken = "USE_CASE_CODE_TAKEN";
+
+    /// <summary>400 · Gắn use case vào tính năng không thuộc bản baseline của nhóm (FR-REG-06).</summary>
+    public const string UseCaseFeatureNotInBaseline = "USE_CASE_FEATURE_NOT_IN_BASELINE";
+
+    /// <summary>400 · Bỏ một use case mà không ghi chú lý do (FR-REG-06).</summary>
+    public const string UseCaseChangeNoteRequired = "USE_CASE_CHANGE_NOTE_REQUIRED";
+
+    /// <summary>423 · Bộ minh chứng của Hội đồng 1.1 đã niêm phong nên sổ use case chỉ đọc (FR-REG-06).</summary>
+    public const string UseCasesLocked = "USE_CASES_LOCKED";
+
+    // ── REG · Demo workflow (FR-REG-08, 09) ───────────────────────────────────
+
+    /// <summary>409 · Mã workflow đã có trong nhóm.</summary>
+    public const string DemoWorkflowCodeTaken = "DEMO_WORKFLOW_CODE_TAKEN";
+
+    /// <summary>400 · Vượt trần số workflow mỗi nhóm (BR-26).</summary>
+    public const string DemoWorkflowLimitReached = "DEMO_WORKFLOW_LIMIT_REACHED";
+
+    /// <summary>400 · Workflow bao phủ một use case không thuộc nhóm đó (FR-REG-08).</summary>
+    public const string DemoWorkflowUseCaseNotInTeam = "DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM";
+
+    /// <summary>423 · Danh sách workflow đã chốt nên leader không đổi được nữa (FR-REG-09, BR-26).</summary>
+    public const string DemoWorkflowsFrozen = "DEMO_WORKFLOWS_FROZEN";
+
+    /// <summary>409 · Danh sách workflow đã chốt rồi — chốt lần hai không có nghĩa (FR-REG-09).</summary>
+    public const string DemoWorkflowsAlreadyFrozen = "DEMO_WORKFLOWS_ALREADY_FROZEN";
+
+    /// <summary>
+    /// 400 · Chốt danh sách không thoả BR-26. Envelope kèm <c>blockers</c> — nói rõ thiếu gì,
+    /// không chỉ từ chối.
+    /// </summary>
+    public const string DemoWorkflowsNotReadyToFreeze = "DEMO_WORKFLOWS_NOT_READY_TO_FREEZE";
+
+    /// <summary>400 · Sửa một workflow đã chốt mà không ghi chú lý do (FR-REG-09).</summary>
+    public const string DemoWorkflowChangeNoteRequired = "DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED";
 }

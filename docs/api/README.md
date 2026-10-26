@@ -23,7 +23,7 @@
 | AUTH — Xác thực | [auth.md](auth.md) | 1.0.0 | ✅ Đã hiện thực | 9 | 2026-10-25 |
 | USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.0.0 | ✅ Đã hiện thực (4/6 FR) | 17 | 2026-10-25 |
 | ACD — Thiết lập học vụ | [acd.md](acd.md) | 1.0.0 | ✅ Đã hiện thực | 27 | 2026-10-25 |
-| REG — Phạm vi và truy vết | [reg.md](reg.md) | — | ⬜ Chưa có | — | — |
+| REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.0.0 | ✅ Đã hiện thực | 20 | 2026-10-26 |
 | FWK — Khung đánh giá | [fwk.md](fwk.md) | — | ⬜ Chưa có | — | — |
 | SCH — Xếp lịch | [sch.md](sch.md) | — | ⬜ Chưa có | — | — |
 | EVD — Minh chứng | [evd.md](evd.md) | — | ⬜ Chưa có | — | — |
@@ -258,7 +258,8 @@ Code và tài liệu khác còn ghi `api doc §x` theo bản một-file cũ (`tr
 | §3, §3.x *(AUTH)* | [auth.md](auth.md) |
 | §4.1, §4.1.x *(USR)* | [usr.md](usr.md) |
 | §4.2, §4.2.x *(ACD)* | [acd.md](acd.md) |
-| §4.3–§4.11, §5 *(SignalR)*, §6 | [planned-endpoints.md](planned-endpoints.md) |
+| §4.3, §4.3.x *(REG)* | [reg.md](reg.md) |
+| §4.4–§4.11, §5 *(SignalR)*, §6 | [planned-endpoints.md](planned-endpoints.md) |
 
 ---
 

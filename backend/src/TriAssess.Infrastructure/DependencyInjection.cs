@@ -47,6 +47,10 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(ImportStorageOptions.SectionName))
             .ValidateOnStart();
 
+        services.AddOptions<Registration.RegistrationFormStorageOptions>()
+            .Bind(configuration.GetSection(Registration.RegistrationFormStorageOptions.SectionName))
+            .ValidateOnStart();
+
         // Thời gian và người gọi được các interceptor dùng, nên phải đăng ký trước DbContext.
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
 
@@ -89,6 +93,11 @@ public static class DependencyInjection
         // ── Import danh sách (FR-ACD-02, FR-ACD-06) ───────────────────────────
         services.AddSingleton<ISpreadsheetReader, SpreadsheetReader>();
         services.AddSingleton<IImportFileStore, FileSystemImportFileStore>();
+
+        // ── REG · Phiếu đăng ký và ma trận truy vết (FR-REG-03, FR-REG-10) ────
+        services.AddSingleton<IRegistrationFormStore, Registration.FileSystemRegistrationFormStore>();
+        services.AddSingleton<ITraceabilityMatrixExporter,
+            Registration.ClosedXmlTraceabilityMatrixExporter>();
 
         // Hàng đợi là Singleton (một kho việc duy nhất của tiến trình) và được đăng ký hai lần có
         // chủ ý: một lần làm interface cho handler, một lần làm kiểu cụ thể cho worker đọc nó.

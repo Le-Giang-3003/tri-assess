@@ -34,4 +34,21 @@ public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : IEm
 
         return Task.CompletedTask;
     }
+
+    public Task SendRegistrationBaselineSetAsync(
+        string toEmail,
+        string toFullName,
+        string projectCode,
+        string versionLabel,
+        CancellationToken cancellationToken)
+    {
+        // LogInformation, không LogWarning: khác với link đặt lại mật khẩu, thư này không chứa gì
+        // bí mật — nó chỉ nói rằng phạm vi của nhóm đã đóng.
+        logger.LogInformation(
+            "[EMAIL CHƯA GỬI THẬT] Phiếu đăng ký của nhóm {ProjectCode} đã được chốt baseline ở "
+            + "bản {VersionLabel}. Người nhận: {ToFullName} <{ToEmail}>",
+            projectCode, versionLabel, toFullName, toEmail);
+
+        return Task.CompletedTask;
+    }
 }
