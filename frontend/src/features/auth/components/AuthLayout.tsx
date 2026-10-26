@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { ThemeMenu } from '@/components/common/ThemeMenu';
 
+import { EvidenceTriangle } from './EvidenceTriangle';
+
 // Ba trụ bằng chứng — màu trụ chỉ xuất hiện ở đây dưới dạng vạch tuyến, luôn kèm tên.
 const PILLARS = [
   {
@@ -24,7 +26,7 @@ const PILLARS = [
 
 /**
  * Bố cục chung của các màn trước khi vào hệ thống (đăng nhập, callback Google, đặt lại mật khẩu):
- * bên trái nói TriAssess làm gì và ba trụ bằng chứng; bên phải là thao tác.
+ * bên trái nói TriAssess làm gì, tam giác hội tụ và ba trụ bằng chứng; bên phải là thao tác.
  * Trên màn hẹp thao tác lên trước để đăng nhập ở ngay đầu trang.
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
@@ -44,19 +46,25 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             </p>
           </div>
 
-          <ul className="grid gap-6 sm:grid-cols-3">
-            {PILLARS.map((pillar, i) => (
-              <li key={pillar.name}>
-                <span
-                  aria-hidden="true"
-                  className={`line-draw block h-1.5 w-full rounded-full ${pillar.line}`}
-                  style={{ animationDelay: `${i * 120}ms` }}
-                />
-                <p className="mt-3 font-semibold">{pillar.name}</p>
-                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{pillar.note}</p>
-              </li>
-            ))}
-          </ul>
+          {/* Tam giác hội tụ bên trái, danh sách trụ làm chú giải bên phải — cùng nhịp vẽ 0/120/240ms. */}
+          <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] sm:gap-10">
+            <EvidenceTriangle className="max-w-[17rem]" />
+            <ul className="space-y-5">
+              {PILLARS.map((pillar, i) => (
+                <li key={pillar.name}>
+                  <span
+                    aria-hidden="true"
+                    className={`line-draw block h-1.5 w-full rounded-full ${pillar.line}`}
+                    style={{ animationDelay: `${i * 120}ms` }}
+                  />
+                  <p className="mt-3 font-semibold">{pillar.name}</p>
+                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+                    {pillar.note}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <p className="text-muted-foreground text-sm">

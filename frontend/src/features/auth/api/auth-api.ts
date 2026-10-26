@@ -82,6 +82,46 @@ export function useMe() {
   });
 }
 
+/** FR-AUTH-03: đặt / đổi mật khẩu dự phòng. Các phiên khác bị đăng xuất, phiên này giữ nguyên. */
+export function useChangePassword() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { currentPassword?: string; newPassword: string }) =>
+      apiRequest<void>({ method: 'POST', url: '/auth/password', data: body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.me }),
+  });
+}
+
+// Hai endpoint dưới thuộc USR (docs/api/usr.md) nhưng chỉ SCR-04 dùng, nên sống cạnh `useMe`.
+
+/** FR-USR-04: sinh viên khai GitHub username — server lưu chữ thường. */
+export function useSetGitHubUsername() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (gitHubUsername: string) =>
+      apiRequest<{ gitHubUsername: string }>({
+        method: 'PUT',
+        url: '/me/github-username',
+        data: { gitHubUsername },
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.me }),
+  });
+}
+
+/** FR-USR-05: đổi ý đồng ý cho dùng dữ liệu nghiên cứu — không ảnh hưởng màn chặn. */
+export function useSetResearchConsent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (researchConsent: boolean) =>
+      apiRequest<{ version: number; researchConsent: boolean }>({
+        method: 'PUT',
+        url: '/me/research-consent',
+        data: { researchConsent },
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.me }),
+  });
+}
+
 /** FR-AUTH-06: thu hồi refresh token rồi xoá phiên — xoá phiên kể cả khi gọi API lỗi. */
 export function useSignOut() {
   const queryClient = useQueryClient();

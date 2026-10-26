@@ -12,15 +12,11 @@ import { ROUTES } from '@/constants/routes';
 
 import { useResetPassword } from '../api/auth-api';
 import { AuthLayout } from '../components/AuthLayout';
+import { newPasswordField, PASSWORD_HINT } from '../validation';
 
-// Chính sách NFR-06 (backend `PasswordRules`): ≥ 10 ký tự, có cả chữ và số.
 const schema = z
   .object({
-    newPassword: z
-      .string()
-      .min(10, 'Mật khẩu phải có ít nhất 10 ký tự.')
-      .regex(/\p{L}/u, 'Mật khẩu phải có cả chữ và số.')
-      .regex(/\d/, 'Mật khẩu phải có cả chữ và số.'),
+    newPassword: newPasswordField,
     confirm: z.string(),
   })
   .refine((v) => v.newPassword === v.confirm, {
@@ -95,7 +91,7 @@ export default function ResetPasswordPage() {
                 {...form.register('newPassword')}
               />
               <p id="new-password-hint" className="text-muted-foreground text-xs">
-                Ít nhất 10 ký tự, có cả chữ và số.
+                {PASSWORD_HINT}
               </p>
               {(errors.newPassword?.message ?? serverErrors?.[0]) && (
                 <p className="text-destructive text-xs">

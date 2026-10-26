@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 
 import { AppShell } from '@/app/layouts/AppShell';
 import { ROUTES } from '@/constants/routes';
+import AccountPage from '@/features/auth/pages/AccountPage';
 import GoogleCallbackPage from '@/features/auth/pages/GoogleCallbackPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage';
@@ -32,6 +33,11 @@ export const routes = [
         element: <AppShell />,
         children: [
           { path: ROUTES.home, element: <HomePage />, handle: { title: 'Bảng vận hành' } },
+          {
+            path: ROUTES.account,
+            element: <AccountPage />,
+            handle: { title: 'Tài khoản của tôi' },
+          },
           { path: '*', element: <NotFound />, handle: { title: 'Không tìm thấy' } },
         ],
       },

@@ -1,26 +1,12 @@
-import { Check, Monitor, Moon, Sun } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 
+import { THEME_OPTIONS as OPTIONS } from '@/constants/theme-options';
 import { cn } from '@/lib/utils';
 import { type ThemePreference, useTheme } from '@/stores/theme';
 
-const OPTIONS: Array<{ value: ThemePreference; label: string; Icon: typeof Sun }> = [
-  { value: 'system', label: 'Theo hệ thống', Icon: Monitor },
-  { value: 'light', label: 'Sáng', Icon: Sun },
-  { value: 'dark', label: 'Tối', Icon: Moon },
-];
-
-/**
- * Chọn giao diện sáng / tối / theo hệ thống. Nút luôn ghi chữ chế độ đang dùng;
- * `compact` chỉ ẩn chữ trên màn hẹp, tên vẫn có ở aria-label và tooltip.
- */
-export function ThemeMenu({
-  compact = false,
-  className,
-}: {
-  compact?: boolean;
-  className?: string;
-}) {
+/** Chọn giao diện sáng / tối / theo hệ thống. Nút luôn ghi chữ chế độ đang dùng. */
+export function ThemeMenu({ className }: { className?: string }) {
   const { preference, setPreference } = useTheme();
   const current = OPTIONS.find((o) => o.value === preference) ?? OPTIONS[0]!;
   const name = `Giao diện: ${current.label}`;
@@ -36,7 +22,7 @@ export function ThemeMenu({
         )}
       >
         <current.Icon className="size-4" aria-hidden="true" />
-        <span className={cn(compact && 'sr-only md:not-sr-only')}>{current.label}</span>
+        <span>{current.label}</span>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
@@ -55,7 +41,7 @@ export function ThemeMenu({
               <DropdownMenu.RadioItem
                 key={value}
                 value={value}
-                className="data-[highlighted]:bg-accent flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none"
+                className="data-[highlighted]:bg-accent focus-visible:outline-ring flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid"
               >
                 <Icon className="size-4" aria-hidden="true" />
                 <span className="flex-1">{label}</span>

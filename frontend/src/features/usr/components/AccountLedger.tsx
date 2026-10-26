@@ -73,13 +73,21 @@ export function AccountLedger() {
             <th scope="row" className="py-2.5 pr-3 text-left">
               Tổng tài khoản
             </th>
-            <td className="px-3 py-2.5 text-right">{data ? formatCount(data.total) : '—'}</td>
-            <td className="px-3 py-2.5 text-right">
-              {data ? formatCount(data.total - data.inactive) : '—'}
-            </td>
-            <td className="text-muted-foreground px-3 py-2.5 text-right">
-              {data ? formatCount(data.inactive) : '—'}
-            </td>
+            {data ? (
+              <>
+                <td className="px-3 py-2.5 text-right">{formatCount(data.total)}</td>
+                <td className="px-3 py-2.5 text-right">
+                  {formatCount(data.total - data.inactive)}
+                </td>
+                <td className="text-muted-foreground px-3 py-2.5 text-right">
+                  {formatCount(data.inactive)}
+                </td>
+              </>
+            ) : (
+              <td colSpan={3} className="py-2.5 pl-3">
+                <span className="bg-muted block h-3 w-full animate-pulse rounded" />
+              </td>
+            )}
           </tr>
         </tfoot>
       </table>
@@ -89,17 +97,24 @@ export function AccountLedger() {
         và Sinh viên chỉ đến từ import.
       </p>
 
-      {data && data.neverSignedIn.count > 0 && (
+      {data && (
         <p className="bg-muted flex gap-2.5 rounded-md px-3 py-2.5 text-sm">
           <UserRoundX className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>
-            <span className="figures font-semibold">
-              {data.neverSignedIn.capped ? '≥ ' : ''}
-              {formatCount(data.neverSignedIn.count)}
-            </span>{' '}
-            tài khoản đang hoạt động <span className="font-semibold">chưa đăng nhập lần nào</span> —
-            thường là tài khoản vừa import.
-          </span>
+          {data.neverSignedIn.count > 0 ? (
+            <span>
+              <span className="figures font-semibold">
+                {data.neverSignedIn.capped ? '≥ ' : ''}
+                {formatCount(data.neverSignedIn.count)}
+              </span>{' '}
+              tài khoản đang hoạt động <span className="font-semibold">chưa đăng nhập lần nào</span>{' '}
+              — thường là tài khoản vừa import.
+            </span>
+          ) : (
+            <span>
+              Không có tài khoản đang hoạt động nào{' '}
+              <span className="font-semibold">chưa đăng nhập lần nào</span>.
+            </span>
+          )}
         </p>
       )}
     </div>

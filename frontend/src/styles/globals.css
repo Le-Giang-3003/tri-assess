@@ -175,6 +175,44 @@
   }
 }
 
+/* Một nét icon cho cả hệ: lucide mặc định 2, hệ biển chỉ dẫn dùng 1.75. */
+.lucide {
+  stroke-width: 1.75;
+}
+
+/* Tooltip của thanh bên: mực đảo (nền chữ, chữ nền), cùng bo góc với hệ. */
+.tip {
+  z-index: 50;
+  max-width: 18rem;
+  border-radius: calc(var(--radius) * 0.8);
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+/* Một kiểu viền focus cho mọi thứ: Button/Input của shadcn mặc định vòng ring 3px mờ,
+   ghi đè về đúng viền 2px của :focus-visible (không sửa file CLI sinh ra). */
+[data-slot='button']:focus-visible,
+[data-slot='input']:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Tia ngắm của tam giác hội tụ (màn trước đăng nhập) — mặc định đã hiện đủ, animation chỉ phát lại nét vẽ. */
+.survey-ray {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: survey-ray 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes survey-ray {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
 /* Vạch tuyến của ba trụ kéo dài từ trái sang khi tải — mặc định đã hiện đủ. */
 .line-draw {
   transform-origin: left center;

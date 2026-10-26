@@ -7,7 +7,6 @@ import { formatDateTime, formatShortDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import { AccountLedger } from '../components/AccountLedger';
-import { AdminIndex } from '../components/AdminIndex';
 import { AuditLedger } from '../components/AuditLedger';
 import { NoticeStation } from '../components/NoticeStation';
 
@@ -78,9 +77,6 @@ export default function AdminDashboardPage() {
           className="xl:col-span-12"
         >
           <AuditLedger fromAt={range.fromAt} toAt={range.toAt} />
-        </Section>
-        <Section id="admin-index" title="Khu Admin" className="xl:col-span-12">
-          <AdminIndex />
         </Section>
       </div>
     </div>

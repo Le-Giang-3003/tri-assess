@@ -1,67 +1,168 @@
-import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
-import { Dialog } from 'radix-ui';
-import { useState } from 'react';
+import {
+  LayoutDashboard,
+  type LucideIcon,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from 'lucide-react';
+import { Dialog, Tooltip } from 'radix-ui';
+import { type ReactNode, useState } from 'react';
 import { NavLink, Outlet, useLocation, useMatches } from 'react-router';
 
-import { BrandLogo } from '@/components/common/BrandLogo';
-import { NamePlate } from '@/components/common/NamePlate';
-import { ThemeMenu } from '@/components/common/ThemeMenu';
+import { BrandLogo, BrandMark } from '@/components/common/BrandLogo';
 import { ADMIN_SHEETS, SHEET_STATUS_LABEL } from '@/constants/admin-sheets';
-import { ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
-import { useMe, useSignOut } from '@/features/auth/api/auth-api';
+import { useMe } from '@/features/auth/api/auth-api';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
+
+import { UserMenu } from './UserMenu';
+
+const COLLAPSED_KEY = 'triassess.sidebar-collapsed';
 
 const itemBase = 'flex items-center gap-3 rounded-md px-3 py-2 text-sm';
 const itemActive = 'bg-accent text-foreground font-medium';
 const itemIdle = 'text-muted-foreground hover:bg-accent hover:text-foreground';
 
-/** Điều hướng chính: mỗi mục là icon + tên; màn chưa dựng ghi rõ trạng thái bằng chữ. */
-function SideNav({ roles, onNavigate }: { roles: AccountRole[]; onNavigate?: () => void }) {
+/**
+ * Tooltip của thanh bên — chỉ gắn khi có nội dung (rail thu gọn, hoặc mô tả màn chưa dựng).
+ * Bọc span vì Slot của Radix không gộp được `className` dạng hàm của NavLink; focus bên trong
+ * vẫn nổi lên span nên tooltip mở được bằng bàn phím. `direct`: con có `className` chuỗi thì
+ * làm trigger luôn, để `aria-describedby` nằm đúng trên phần tử nhận focus.
+ */
+function Tip({
+  content,
+  direct = false,
+  children,
+}: {
+  content?: ReactNode;
+  direct?: boolean;
+  children: ReactNode;
+}) {
+  if (!content) return <>{children}</>;
   return (
-    <nav aria-label="Điều hướng chính" className="space-y-6 px-3">
+    <Tooltip.Root>
+      <Tooltip.Trigger asChild>
+        {direct ? children : <span className="block">{children}</span>}
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Content side="right" sideOffset={8} className="tip">
+          {content}
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
+}
+
+function NavItem({
+  to,
+  end,
+  icon: Icon,
+  label,
+  collapsed,
+  onNavigate,
+}: {
+  to: string;
+  end?: boolean;
+  icon: LucideIcon;
+  label: string;
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <Tip content={collapsed && label}>
       <NavLink
+        to={to}
+        end={end}
+        onClick={onNavigate}
+        className={({ isActive }) =>
+          cn(itemBase, isActive ? itemActive : itemIdle, collapsed && 'justify-center px-0')
+        }
+      >
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        <span className={cn('truncate', collapsed && 'sr-only')}>{label}</span>
+      </NavLink>
+    </Tip>
+  );
+}
+
+/**
+ * Điều hướng chính: mỗi mục là icon + tên. Thu gọn thì chỉ còn icon, tên ở tooltip và vẫn
+ * có cho trình đọc màn hình. Màn chưa dựng vẫn hiện, ghi rõ trạng thái bằng chữ.
+ */
+function SideNav({
+  roles,
+  collapsed = false,
+  onNavigate,
+}: {
+  roles: AccountRole[];
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <nav aria-label="Điều hướng chính" className={cn('space-y-6', collapsed ? 'px-2' : 'px-3')}>
+      <NavItem
         to={ROUTES.home}
         end
-        onClick={onNavigate}
-        className={({ isActive }) => cn(itemBase, isActive ? itemActive : itemIdle)}
-      >
-        <LayoutDashboard className="size-4 shrink-0" aria-hidden="true" />
-        Bảng vận hành
-      </NavLink>
+        icon={LayoutDashboard}
+        label="Bảng vận hành"
+        collapsed={collapsed}
+        onNavigate={onNavigate}
+      />
 
       {roles.includes('Admin') && (
         <div>
-          <p className="text-muted-foreground px-3 pb-2 text-xs font-medium">Khu Admin</p>
+          {collapsed ? (
+            <hr className="border-border mx-2 mb-3" />
+          ) : (
+            <p className="text-muted-foreground px-3 pb-2 text-xs font-medium">Khu Admin</p>
+          )}
           <ul className="space-y-0.5">
-            {ADMIN_SHEETS.map(({ screen, title, path, status, icon: Icon }) =>
-              status === 'ready' ? (
-                <li key={screen}>
-                  <NavLink
+            {ADMIN_SHEETS.map(({ screen, title, description, path, status, icon: Icon }) => (
+              <li key={screen}>
+                {status === 'ready' ? (
+                  <NavItem
                     to={path}
-                    onClick={onNavigate}
-                    className={({ isActive }) => cn(itemBase, isActive ? itemActive : itemIdle)}
+                    icon={Icon}
+                    label={title}
+                    collapsed={collapsed}
+                    onNavigate={onNavigate}
+                  />
+                ) : (
+                  <Tip
+                    direct
+                    content={
+                      <>
+                        <span className="block font-medium">
+                          {title} · {SHEET_STATUS_LABEL[status]}
+                        </span>
+                        <span className="block opacity-80">{description}</span>
+                      </>
+                    }
                   >
-                    <Icon className="size-4 shrink-0" aria-hidden="true" />
-                    {title}
-                  </NavLink>
-                </li>
-              ) : (
-                <li
-                  key={screen}
-                  aria-disabled="true"
-                  className={cn(itemBase, 'text-subtle cursor-not-allowed items-start')}
-                >
-                  <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="block truncate">{title}</span>
-                    <span className="block text-xs">{SHEET_STATUS_LABEL[status]}</span>
-                  </span>
-                </li>
-              ),
-            )}
+                    {/* Chưa mở được nhưng vẫn focus được để đọc tooltip bằng bàn phím. */}
+                    <span
+                      role="link"
+                      tabIndex={0}
+                      aria-disabled="true"
+                      className={cn(
+                        itemBase,
+                        'text-subtle cursor-default items-start',
+                        collapsed && 'justify-center px-0',
+                      )}
+                    >
+                      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                      <span className={cn('min-w-0', collapsed && 'sr-only')}>
+                        <span className="block truncate">{title}</span>
+                        <span className="block text-xs">{SHEET_STATUS_LABEL[status]}</span>
+                      </span>
+                    </span>
+                  </Tip>
+                )}
+              </li>
+            ))}
           </ul>
         </div>
       )}
@@ -69,23 +170,30 @@ function SideNav({ roles, onNavigate }: { roles: AccountRole[]; onNavigate?: () 
   );
 }
 
-/** Khung sau khi đăng nhập: header + điều hướng bên trái + nội dung. */
+/**
+ * Khung sau khi đăng nhập: thanh bên (thu/phóng bằng tay nắm ở mép, người dùng ở đáy) + nội dung.
+ * Dưới lg thanh bên thành ngăn kéo mở từ nút Menu.
+ */
 export function AppShell() {
   const session = useSession((s) => s.session);
   const me = useMe();
-  const signOut = useSignOut();
   const [navOpen, setNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === '1');
   const location = useLocation();
   const matches = useMatches();
   const title = (matches.at(-1)?.handle as { title?: string } | undefined)?.title ?? 'TriAssess';
-
-  const user = me.data?.user ?? session?.user;
   const roles = me.data?.roles ?? session?.user.roles ?? [];
-  const roleText = roles.map((r) => ROLE_LABEL[r]).join(', ');
+
+  const toggleCollapsed = () => {
+    setCollapsed(!collapsed);
+    localStorage.setItem(COLLAPSED_KEY, collapsed ? '0' : '1');
+  };
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const toggleLabel = collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên';
 
   return (
-    <Dialog.Root open={navOpen} onOpenChange={setNavOpen}>
-      <div className="flex min-h-svh flex-col">
+    <Tooltip.Provider delayDuration={200}>
+      <Dialog.Root open={navOpen} onOpenChange={setNavOpen}>
         <a
           href="#main"
           className="bg-primary text-primary-foreground sr-only z-50 rounded-md px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -93,73 +201,89 @@ export function AppShell() {
           Bỏ qua điều hướng
         </a>
 
-        <header className="border-border bg-background/95 sticky top-0 z-30 border-b backdrop-blur-sm">
-          <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
-            <Dialog.Trigger className="border-border hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm lg:hidden">
-              <Menu className="size-4" aria-hidden="true" />
-              Menu
-            </Dialog.Trigger>
-            <NavLink to={ROUTES.home} aria-label="TriAssess — Bảng vận hành" className="shrink-0">
-              <BrandLogo className="h-7" />
-            </NavLink>
-            <span aria-hidden="true" className="bg-border hidden h-6 w-px sm:block" />
-            <p className="text-muted-foreground hidden truncate text-sm sm:block">{title}</p>
-
-            <div className="ml-auto flex items-center gap-2 sm:gap-3">
-              {user && (
-                <div className="hidden text-right md:block">
-                  <NamePlate person={user} meta={roleText} />
-                </div>
+        <div className="flex min-h-svh">
+          <aside
+            className={cn(
+              'border-border bg-sidebar sticky top-0 z-20 hidden h-svh shrink-0 flex-col border-r transition-[width] duration-200 ease-out lg:flex',
+              collapsed ? 'w-16' : 'w-64',
+            )}
+          >
+            <div
+              className={cn(
+                'flex h-16 shrink-0 items-center',
+                collapsed ? 'justify-center' : 'px-6',
               )}
-              <ThemeMenu compact className="hidden sm:inline-flex" />
+            >
+              <NavLink to={ROUTES.home} aria-label="TriAssess — Bảng vận hành">
+                {collapsed ? <BrandMark className="size-7" /> : <BrandLogo className="h-7" />}
+              </NavLink>
+            </div>
+
+            <div className="flex-1 overflow-y-auto py-4">
+              <SideNav roles={roles} collapsed={collapsed} />
+            </div>
+
+            <div className={cn('border-border border-t py-3', collapsed ? 'px-2' : 'px-3')}>
+              <UserMenu collapsed={collapsed} />
+            </div>
+
+            {/* Tay nắm nhỏ trên mép phải, ngang hàng logo — không chiếm chỗ của điều hướng hay thanh người dùng. */}
+            <Tip direct content={toggleLabel}>
               <button
                 type="button"
-                onClick={() => signOut.mutate()}
-                disabled={signOut.isPending}
-                className="border-border hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm disabled:opacity-60"
+                onClick={toggleCollapsed}
+                aria-label={toggleLabel}
+                aria-expanded={!collapsed}
+                className="border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground absolute top-5 -right-3 grid size-6 place-items-center rounded-md border"
               >
-                <LogOut className="size-4" aria-hidden="true" />
-                Đăng xuất
+                <ToggleIcon className="size-3.5" aria-hidden="true" />
               </button>
-            </div>
-          </div>
-        </header>
-
-        <div className="flex flex-1">
-          <aside className="border-border bg-sidebar sticky top-16 hidden h-[calc(100svh-4rem)] w-64 shrink-0 overflow-y-auto border-r py-6 lg:block">
-            <SideNav roles={roles} />
+            </Tip>
           </aside>
 
-          {/* Radix Dialog lo phần bẫy focus, Esc để đóng và trả focus về nút mở. */}
-          <Dialog.Portal>
-            <Dialog.Overlay className="bg-foreground/30 fixed inset-0 z-40 lg:hidden" />
-            <Dialog.Content
-              aria-describedby={undefined}
-              className="border-border bg-background fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col gap-6 overflow-y-auto border-r py-4 lg:hidden"
-            >
-              <Dialog.Title className="sr-only">Điều hướng</Dialog.Title>
-              <div className="flex items-start justify-between gap-3 px-6">
-                {user && <NamePlate person={user} meta={roleText} />}
-                <Dialog.Close
-                  title="Đóng điều hướng"
-                  className="border-border hover:bg-accent grid size-9 shrink-0 place-items-center rounded-md border"
-                >
-                  <X className="size-4" aria-hidden="true" />
-                  <span className="sr-only">Đóng điều hướng</span>
-                </Dialog.Close>
-              </div>
-              <SideNav roles={roles} onNavigate={() => setNavOpen(false)} />
-              <div className="mt-auto px-6 sm:hidden">
-                <ThemeMenu />
-              </div>
-            </Dialog.Content>
-          </Dialog.Portal>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <header className="border-border bg-background/95 sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+              <Dialog.Trigger className="border-border hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+                <Menu className="size-4" aria-hidden="true" />
+                Menu
+              </Dialog.Trigger>
+              <NavLink to={ROUTES.home} aria-label="TriAssess — Bảng vận hành" className="shrink-0">
+                <BrandLogo className="h-6" />
+              </NavLink>
+              <span aria-hidden="true" className="bg-border hidden h-5 w-px sm:block" />
+              <p className="text-muted-foreground hidden truncate text-sm sm:block">{title}</p>
+            </header>
 
-          <main id="main" key={location.pathname} className="min-w-0 flex-1">
-            <Outlet />
-          </main>
+            <main id="main" key={location.pathname} className="min-w-0 flex-1">
+              <Outlet />
+            </main>
+          </div>
         </div>
-      </div>
-    </Dialog.Root>
+
+        {/* Radix Dialog lo phần bẫy focus, Esc để đóng và trả focus về nút mở. */}
+        <Dialog.Portal>
+          <Dialog.Overlay className="bg-foreground/30 fixed inset-0 z-40 lg:hidden" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="border-border bg-sidebar fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col border-r lg:hidden"
+          >
+            <Dialog.Title className="sr-only">Điều hướng</Dialog.Title>
+            <div className="flex h-14 shrink-0 items-center justify-between gap-3 pr-3 pl-6">
+              <BrandLogo className="h-6" />
+              <Dialog.Close className="border-border hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+                <X className="size-4" aria-hidden="true" />
+                Đóng
+              </Dialog.Close>
+            </div>
+            <div className="flex-1 overflow-y-auto py-4">
+              <SideNav roles={roles} onNavigate={() => setNavOpen(false)} />
+            </div>
+            <div className="border-border border-t px-3 py-3">
+              <UserMenu onNavigate={() => setNavOpen(false)} />
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </Tooltip.Provider>
   );
 }

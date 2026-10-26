@@ -20,7 +20,7 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={`${id}-title`} className={cn('min-w-0', className)}>
+    <section id={id} aria-labelledby={`${id}-title`} className={cn('min-w-0', className)}>
       <header className="border-foreground flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-2 pt-3">
         <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight">
           {title}

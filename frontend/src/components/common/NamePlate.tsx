@@ -15,8 +15,9 @@ export function NamePlate({
 }) {
   if (!person) {
     return (
-      <span className={cn('text-muted-foreground block min-w-0 text-sm italic', className)}>
-        Hệ thống
+      <span className={cn('text-muted-foreground block min-w-0', className)}>
+        <span className="block text-sm italic">Hệ thống</span>
+        {meta && <span className="figures block truncate text-xs">{meta}</span>}
       </span>
     );
   }

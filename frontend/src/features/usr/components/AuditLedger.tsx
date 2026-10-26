@@ -24,20 +24,19 @@ const SHOWN_FIELDS = 2;
 function short(value: unknown): string {
   const text =
     value === null || value === undefined
-      ? '∅'
+      ? '(trống)'
       : typeof value === 'string'
         ? value
         : JSON.stringify(value);
   return text.length > 28 ? `${text.slice(0, 27)}…` : text;
 }
 
-const hasChanges = (item: AuditLogItem) =>
-  Object.keys({ ...item.oldValues, ...item.newValues }).length > 0;
-
 /** Tóm tắt thay đổi: tối đa 2 trường "Tên: cũ → mới", phần còn lại đếm. */
 function ChangeSummary({ item }: { item: AuditLogItem }) {
   const fields = Object.keys({ ...item.oldValues, ...item.newValues });
-  if (fields.length === 0) return <span className="text-muted-foreground">—</span>;
+  if (fields.length === 0) {
+    return <span className="text-muted-foreground">Không có trường nào đổi</span>;
+  }
   return (
     <span className="block space-y-0.5">
       {fields.slice(0, SHOWN_FIELDS).map((field) => (
@@ -93,14 +92,11 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
                 {item.entityType} <span className="text-muted-foreground">#{item.entityId}</span>
               </span>
             </p>
-            <NamePlate person={item.user} meta={item.ipAddress ?? undefined} />
-            {/* Không có trường nào đổi thì bỏ hẳn dòng này — một dấu "—" trơ trọi đọc như nét kẻ. */}
-            {hasChanges(item) && (
-              <div className="text-[13px]">
-                <span className="text-muted-foreground text-xs">Thay đổi</span>
-                <ChangeSummary item={item} />
-              </div>
-            )}
+            <NamePlate person={item.user} meta={item.ipAddress ?? 'không có IP'} />
+            <div className="text-[13px]">
+              <span className="text-muted-foreground block text-xs">Thay đổi</span>
+              <ChangeSummary item={item} />
+            </div>
           </li>
         ))}
       </ol>
@@ -143,7 +139,7 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
                   {formatShortDateTime(item.createdAt)}
                 </td>
                 <td className="max-w-0 px-3 py-2.5">
-                  <NamePlate person={item.user} meta={item.ipAddress ?? undefined} />
+                  <NamePlate person={item.user} meta={item.ipAddress ?? 'không có IP'} />
                 </td>
                 <td className="px-3 py-2.5 whitespace-nowrap">
                   {ACTION_LABEL[item.action] ?? item.action}

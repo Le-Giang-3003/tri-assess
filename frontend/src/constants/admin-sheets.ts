@@ -1,5 +1,5 @@
 // Các màn của khu Admin (SRS §3.1.1, §3.1.3 cột ADM) và mức sẵn sàng hiện tại.
-// Khi dựng xong một màn: đổi `status` thành 'ready' — rail và chỉ mục trên dashboard tự mở link.
+// Khi dựng xong một màn: đổi `status` thành 'ready' — thanh bên tự mở link.
 
 import {
   FileUp,

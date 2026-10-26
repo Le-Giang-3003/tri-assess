@@ -5,5 +5,6 @@ export const ROUTES = {
   googleCallback: '/auth/callback',
   resetPassword: '/auth/reset-password',
   privacyNotice: '/privacy-notice',
+  account: '/account',
   home: '/',
 } as const;
