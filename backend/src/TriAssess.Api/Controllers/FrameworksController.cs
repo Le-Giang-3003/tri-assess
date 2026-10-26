@@ -31,6 +31,12 @@ namespace TriAssess.Api.Controllers;
 /// cấu hình toàn hệ thống, nên không có phân công nào để kiểm. Lớp 2 xuất hiện khi dữ liệu gắn với
 /// một nhóm hoặc một lượt cụ thể, như <c>PATCH /teams/{id}/description</c> của FR-ACD-05.
 /// </para>
+/// <para>
+/// <b>BR-31 cũng không áp ở đây</b>, dù module có nói tới trụ Industry. BR-31 chặn việc XEM MINH
+/// CHỨNG Industry của một nhóm trước khi lượt khoá đánh giá; <c>ClaimSources</c> chỉ khai
+/// <i>trụ nào xác minh nhận định này và đo bằng phép tính nào</i> — không có giá trị quan sát nào
+/// của nhóm nào trong đó. Lớp 3 sẽ xuất hiện ở OBS và TRI, nơi có <c>ClaimObservations</c> thật.
+/// </para>
 /// </remarks>
 [ApiController]
 [Route("api/v1/frameworks")]
