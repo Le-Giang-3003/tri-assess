@@ -43,11 +43,11 @@ export function GoogleSignInButton({
       disabled={pending}
       aria-busy={pending}
       className={cn(
-        'group bg-primary text-primary-foreground hover:bg-primary/90 flex h-12 w-full items-center gap-3 pr-4 pl-1.5 text-left text-[0.95rem] font-medium transition-[background-color,transform] active:translate-y-px disabled:cursor-progress disabled:opacity-80',
+        'group bg-primary text-primary-foreground hover:bg-primary/90 flex h-12 w-full items-center gap-3 rounded-md pr-4 pl-1.5 text-left text-[0.95rem] font-medium transition-[background-color,transform] active:translate-y-px disabled:cursor-progress disabled:opacity-80',
         className,
       )}
     >
-      <span className="grid size-9 place-items-center bg-white">
+      <span className="grid size-9 place-items-center rounded-[0.3rem] bg-white">
         {pending ? (
           <LoaderCircle className="size-[18px] animate-spin text-[#141a23]" aria-hidden="true" />
         ) : (

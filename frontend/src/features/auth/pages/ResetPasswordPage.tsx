@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { ROUTES } from '@/constants/routes';
 
 import { useResetPassword } from '../api/auth-api';
-import { AuthSheet } from '../components/AuthSheet';
+import { AuthLayout } from '../components/AuthLayout';
 
 // Chính sách NFR-06 (backend `PasswordRules`): ≥ 10 ký tự, có cả chữ và số.
 const schema = z
@@ -42,10 +42,10 @@ export default function ResetPasswordPage() {
   const serverErrors = reset.error?.problem.errors?.newPassword;
 
   return (
-    <AuthSheet misclosed={!!reset.error}>
-      <div className="mx-auto w-full max-w-sm space-y-6">
+    <AuthLayout>
+      <div className="space-y-6">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight">Đặt lại mật khẩu</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Đặt lại mật khẩu</h1>
           <p className="text-muted-foreground text-sm">
             Mật khẩu dự phòng — chỉ dùng khi không đăng nhập được bằng Google.
           </p>
@@ -53,20 +53,23 @@ export default function ResetPasswordPage() {
 
         {reset.isSuccess ? (
           <div className="space-y-4">
-            <div role="status" className="border-rule flex gap-2.5 border px-3 py-3 text-sm">
+            <div role="status" className="bg-muted flex gap-2.5 rounded-md px-3 py-3 text-sm">
               <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <p>Đã đặt mật khẩu mới. Mọi phiên đăng nhập cũ đã bị đăng xuất.</p>
             </div>
             <Link
               to={ROUTES.login}
               replace
-              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 w-full items-center justify-center text-sm font-medium"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 w-full items-center justify-center rounded-md text-sm font-medium"
             >
               Đăng nhập
             </Link>
           </div>
         ) : !token ? (
-          <div role="alert" className="border-destructive/40 space-y-2 border px-3 py-3 text-sm">
+          <div
+            role="alert"
+            className="border-destructive/40 space-y-2 rounded-md border px-3 py-3 text-sm"
+          >
             <p>Liên kết thiếu mã đặt lại. Hãy mở đúng liên kết trong email.</p>
             <Link to={ROUTES.login} className="underline">
               Về trang đăng nhập
@@ -86,7 +89,7 @@ export default function ResetPasswordPage() {
                 id="new-password"
                 type="password"
                 autoComplete="new-password"
-                className="bg-card h-10 rounded-none"
+                className="h-10"
                 aria-invalid={!!errors.newPassword || !!serverErrors}
                 aria-describedby="new-password-hint"
                 {...form.register('newPassword')}
@@ -106,7 +109,7 @@ export default function ResetPasswordPage() {
                 id="confirm-password"
                 type="password"
                 autoComplete="new-password"
-                className="bg-card h-10 rounded-none"
+                className="h-10"
                 aria-invalid={!!errors.confirm}
                 {...form.register('confirm')}
               />
@@ -124,17 +127,13 @@ export default function ResetPasswordPage() {
                 }}
               />
             )}
-            <Button
-              type="submit"
-              disabled={reset.isPending}
-              className="h-10 w-full rounded-none font-medium"
-            >
+            <Button type="submit" disabled={reset.isPending} className="h-10 w-full font-medium">
               {reset.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
               Đặt mật khẩu mới
             </Button>
           </form>
         )}
       </div>
-    </AuthSheet>
+    </AuthLayout>
   );
 }

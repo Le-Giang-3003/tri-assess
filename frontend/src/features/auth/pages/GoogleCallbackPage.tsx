@@ -8,7 +8,7 @@ import type { ApiError } from '@/lib/problem-details';
 import { useSession } from '@/stores/session';
 
 import { completeGoogleSignIn } from '../api/auth-api';
-import { AuthSheet } from '../components/AuthSheet';
+import { AuthLayout } from '../components/AuthLayout';
 import { useLandAfterSignIn } from '../hooks/useLandAfterSignIn';
 
 type Outcome =
@@ -42,11 +42,11 @@ export default function GoogleCallbackPage() {
   }, [cancelled, code, state, land]);
 
   return (
-    <AuthSheet misclosed={outcome.kind !== 'pending'}>
-      <div className="mx-auto w-full max-w-sm space-y-6">
+    <AuthLayout>
+      <div className="space-y-6">
         {outcome.kind === 'pending' ? (
           <div role="status" className="space-y-1.5">
-            <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight">
+            <h1 className="flex items-center gap-2.5 text-3xl font-semibold tracking-tight">
               <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
               Đang đăng nhập
             </h1>
@@ -56,7 +56,7 @@ export default function GoogleCallbackPage() {
           </div>
         ) : (
           <>
-            <h1 className="text-2xl font-semibold tracking-tight">Chưa đăng nhập được</h1>
+            <h1 className="text-3xl font-semibold tracking-tight">Chưa đăng nhập được</h1>
             {outcome.kind === 'cancelled' && (
               <p className="text-muted-foreground text-sm">
                 Google không trả về mã đăng nhập — có thể bạn đã huỷ ở bước chọn tài khoản.
@@ -85,13 +85,13 @@ export default function GoogleCallbackPage() {
             <Link
               to={ROUTES.login}
               replace
-              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 w-full items-center justify-center text-sm font-medium"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 w-full items-center justify-center rounded-md text-sm font-medium"
             >
               Về trang đăng nhập
             </Link>
           </>
         )}
       </div>
-    </AuthSheet>
+    </AuthLayout>
   );
 }

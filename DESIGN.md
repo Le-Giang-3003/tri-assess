@@ -1,293 +1,287 @@
 ---
 name: TriAssess
-description: Tờ đo tam giác — mỗi màn là một tờ bản đồ trắc địa; ba trụ bằng chứng là ba trạm cùng ngắm vào một nhận định.
+description: Hệ biển chỉ dẫn khuôn viên — mỗi màn đọc như biển chỉ dẫn của một trường đại học kiểu Swiss; ba trụ bằng chứng là ba tuyến màu.
 colors:
   ink-navy: "#141a23"
-  sheet: "#f7f9fb"
-  drafting-film: "#e8ecf1"
-  paper-white: "#ffffff"
-  muted-ink: "#4b5565"
-  subtle-ink: "#677283"
-  hairline-rule: "#c7d0da"
-  grid-line: "#e1e6ec"
-  input-stroke: "#aab5c2"
-  wash: "#eef1f5"
-  hover-wash: "#e7ebf0"
-  misclosure-red: "#b42318"
-  pillar-internal: "#0f766e"
-  pillar-external: "#6d3a95"
-  pillar-industry: "#a34a06"
-  ink-navy-dark: "#e7ebf0"
-  sheet-dark: "#10151d"
-  drafting-film-dark: "#0a0d13"
-  paper-dark: "#151b25"
-  muted-ink-dark: "#a6b0be"
-  subtle-ink-dark: "#8692a3"
-  hairline-rule-dark: "#2c3646"
-  grid-line-dark: "#19202c"
-  misclosure-red-dark: "#f2786d"
-  pillar-internal-dark: "#4fb8ab"
-  pillar-external-dark: "#bd94dc"
-  pillar-industry-dark: "#e5a65c"
+  sign-white: "#ffffff"
+  campus-grey: "#f4f5f7"
+  pale-wash: "#f1f3f6"
+  hover-wash: "#eef0f4"
+  muted-ink: "#525c6b"
+  subtle-ink: "#6b7483"
+  hairline: "#e2e5ea"
+  input-stroke: "#c6ccd5"
+  alert-red: "#b42318"
+  route-internal: "#0f766e"
+  route-external: "#6d3a95"
+  route-industry: "#a34a06"
+  ink-navy-dark: "#e8ebf0"
+  sign-dark: "#12161d"
+  campus-dark: "#0b0e13"
+  popover-dark: "#181d26"
+  pale-wash-dark: "#1b212b"
+  hover-wash-dark: "#1d2430"
+  muted-ink-dark: "#a3acb9"
+  subtle-ink-dark: "#8a94a3"
+  hairline-dark: "#262d38"
+  input-stroke-dark: "#3a4352"
+  alert-red-dark: "#f2786d"
+  route-internal-dark: "#4fb8ab"
+  route-external-dark: "#bd94dc"
+  route-industry-dark: "#e5a65c"
 typography:
+  display:
+    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "-0.025em"
   headline:
     fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.75rem"
+    fontSize: "1.875rem"
     fontWeight: 600
-    lineHeight: "2rem"
+    lineHeight: "2.25rem"
     letterSpacing: "-0.025em"
   title:
     fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.95rem"
+    fontSize: "1.25rem"
     fontWeight: 600
-    lineHeight: 1.25
+    lineHeight: "1.75rem"
     letterSpacing: "-0.025em"
   body:
     fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
-    lineHeight: 1.43
-  body-strong:
+    lineHeight: "1.25rem"
+  body-lead:
     fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 500
-    lineHeight: 1.43
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.625
   label:
     fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 500
-    lineHeight: 1.33
+    lineHeight: "1rem"
   figures:
     fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
-    fontFeature: "tabular-nums slashed-zero"
-  grid-label:
-    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "10px"
-    fontWeight: 400
-    lineHeight: 1
-    fontFeature: "tabular-nums slashed-zero"
-  station-label:
-    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 600
-    letterSpacing: "0.14em"
+    fontFeature: "'tnum' 1, 'zero' 1"
 rounded:
-  none: "0px"
+  sm: "0.225rem"
+  md: "0.3rem"
+  lg: "0.375rem"
+  full: "9999px"
 spacing:
-  neatline-gap: "3px"
-  frame-sm: "12px"
-  frame: "20px"
-  row: "10px"
-  inset-x: "16px"
-  sheet-x: "28px"
-  inset-gap-x: "24px"
-  inset-gap-y: "40px"
-  survey-cell: "48px"
+  section-rule-gap: "12px"
+  section-body-gap: "16px"
+  cell-y: "10px"
+  cell-x: "12px"
+  control-x: "12px"
+  grid-gutter: "40px"
+  section-stack: "48px"
+  page-x-mobile: "16px"
+  page-x-tablet: "32px"
+  page-x-desktop: "40px"
 components:
   button-primary:
     backgroundColor: "{colors.ink-navy}"
-    textColor: "{colors.sheet}"
-    rounded: "{rounded.none}"
+    textColor: "{colors.sign-white}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
     padding: "0 16px 0 6px"
     height: "48px"
-  button-secondary:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink-navy}"
-    rounded: "{rounded.none}"
-    height: "40px"
-  button-tool:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink-navy}"
-    rounded: "{rounded.none}"
-    padding: "0 12px"
-    height: "36px"
-  button-tool-hover:
-    backgroundColor: "{colors.hover-wash}"
-  input-field:
-    backgroundColor: "{colors.paper-white}"
-    textColor: "{colors.ink-navy}"
-    rounded: "{rounded.none}"
-    height: "40px"
-    padding: "4px 10px"
-  sheet-index-item:
-    backgroundColor: "transparent"
+  button-outline:
+    backgroundColor: "{colors.sign-white}"
     textColor: "{colors.ink-navy}"
     typography: "{typography.body}"
-    padding: "10px 12px"
-  sheet-index-item-open:
-    backgroundColor: "{colors.ink-navy}"
-    textColor: "{colors.sheet}"
-  inset:
-    backgroundColor: "{colors.sheet}"
-    rounded: "{rounded.none}"
-    padding: "12px 16px 16px"
-  theme-toggle-active:
-    backgroundColor: "{colors.ink-navy}"
-    textColor: "{colors.sheet}"
-    size: "28px"
+    rounded: "{rounded.lg}"
+    padding: "0 12px"
+    height: "36px"
+  button-outline-hover:
+    backgroundColor: "{colors.hover-wash}"
+  input:
+    backgroundColor: "{colors.sign-white}"
+    textColor: "{colors.ink-navy}"
+    rounded: "{rounded.lg}"
+    padding: "4px 10px"
+    height: "40px"
+  status-badge:
+    textColor: "{colors.muted-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.lg}"
+    padding: "2px 8px"
+  nav-item:
+    textColor: "{colors.muted-ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
+    padding: "8px 12px"
+  nav-item-active:
+    backgroundColor: "{colors.hover-wash}"
+    textColor: "{colors.ink-navy}"
+  route-line:
+    rounded: "{rounded.full}"
+    height: "6px"
+    width: "100%"
 ---
 
 # Design System: TriAssess
 
 ## Overview
 
-**Creative North Star: "Tờ đo tam giác"**
+**Creative North Star: "Hệ biển chỉ dẫn khuôn viên"**
 
-Mỗi màn hình là một tờ bản đồ trắc địa: tờ trắng xanh đặt trên nền phim vẽ lạnh, bao trong khung neatline có vạch lưới A–M / 1–8 ở mép. Ba trụ bằng chứng (Internal, External, Industry) là ba trạm đo cùng ngắm vào một nhận định; giao diện mượn ngôn ngữ của tờ đo ngoại nghiệp — nét kẻ tóc, ô inset có tiêu đề đặt trên nét khung, sổ ghi số thẳng cột, ký hiệu gạch chéo cho vùng chưa khảo sát — thay cho bố cục admin SaaS mặc định (thẻ KPI số to, sidebar xám, thẻ nổi có bóng).
+Mọi màn của TriAssess đọc như một tấm biển chỉ dẫn trong khuôn viên một trường đại học kiểu Swiss: mặt trắng, chữ mực navy căn trái trên lưới chặt, nhiều khoảng trắng, và ba trụ bằng chứng là ba tuyến màu. Người dùng là giảng viên, hội đồng, sinh viên và Admin vận hành một công cụ đánh giá; họ cần tìm đúng chỗ và đọc đúng con số, không cần được gây ấn tượng. Vì vậy hệ thống phẳng, thưa, và chỉ có một giọng nhấn: mực.
 
-Hệ thống ở chế độ Operate: mật độ vừa, đọc nhanh, phẳng hoàn toàn. Một mực navy duy nhất mang chữ và mọi hành động chính; màu khác chỉ xuất hiện khi nó *có nghĩa*: ba màu trụ cho ba trụ, đỏ cho lỗi và trạng thái bị chặn. Trạng thái được mã hoá bằng nét gạch và nhãn, không bao giờ chỉ bằng màu. Sáng và tối là hai bản in của cùng một tờ, mặc định theo hệ thống.
+Một khu nội dung luôn mở như đầu biển: vạch mực 2px kéo ngang hết khu, tiêu đề căn trái ngay dưới, ghi chú phạm vi nhỏ nằm cuối hàng bên phải. Bên trong khu là bảng và danh sách kẻ tóc, không có thẻ nổi, không có thẻ lồng thẻ. Màu chỉ xuất hiện khi mang nghĩa: teal, tím, cam là tuyến Internal, External, Industry; đỏ là lỗi hoặc người đang bị chặn. Mọi thứ khác là mực, xám và trắng.
 
-Chuyển động có một ngữ pháp duy nhất: nét vẽ. Tia ngắm vẽ vào khi tải (760ms), và khi đăng nhập lỗi điểm hội tụ lệch đi — sai số khép hiện trong chính sơ đồ — rồi trở lại. `prefers-reduced-motion` tắt mọi animation và transition.
+Thế giới này thay thế toàn bộ bản "Tờ đo tam giác" trước đó. Đã bị từ chối có chủ ý: dashboard SaaS mặc định (hàng thẻ KPI, thẻ lồng thẻ) và mọi kiểu hoá trang bản vẽ (khung viền bản đồ, nhãn lưới lộ, gạch chéo hoạ tiết, sơ đồ lưới trắc địa).
 
 **Key Characteristics:**
-- Khung neatline viền kép, nhãn ô lưới A–M / 1–8 ở mép (ẩn dưới `sm`).
-- Một mực hành động: navy `#141a23` (bản tối: `#e7ebf0`).
-- Ba màu trụ là ngôn ngữ cố định, chỉ dành cho ba trụ.
-- Trạng thái bằng nét gạch: gạch thưa / gạch kép.
-- Bảng là sổ đo: số tabular, dòng kẻ, không thẻ lồng thẻ.
-- Góc vuông, không bóng, không gradient trang trí.
+- Mặt trắng, nền phụ xám rất nhạt; chữ và một hành động chính bằng mực navy.
+- Mỗi khu mở bằng vạch mực 2px và tiêu đề căn trái.
+- Ba màu trụ chỉ là vạch tuyến 6px, luôn kèm tên trụ.
+- Trạng thái luôn là chữ; không mã hoá bằng màu hay hoạ tiết.
+- Icon lucide 16px luôn đi cùng chữ nhìn thấy được.
+- Phẳng: không bóng, trừ bóng mềm của menu thả xuống.
+- Sáng và tối theo hệ điều hành, có menu tay Sáng / Tối / Theo hệ thống.
 
 ## Colors
 
-Bảng màu lạnh, gần đơn sắc: nền phim xám xanh, tờ trắng xanh, mực navy; ba màu trụ lấy nguyên từ dấu logo.
+Bảng màu gần như đơn sắc: mực navy trên trắng, ba màu tuyến dành riêng cho ba trụ, một màu đỏ cho lỗi. Mọi màu có cặp sáng/tối, đổi qua lớp `.dark` trên `<html>`.
 
 ### Primary
-- **Mực navy** (`ink-navy`): chữ chính, viền neatline trong, nút hành động chính (Đăng nhập bằng Google), ô "tờ đang mở" của rail, nút đang chọn của ThemeToggle, vòng focus. Ở bản tối đảo thành `ink-navy-dark` — mực sáng trên tờ tối. Đây là màu hành động duy nhất của hệ.
+- **Mực navy** (`ink-navy`; tối: `ink-navy-dark`): chữ, nút hành động chính (đăng nhập Google), vạch mở khu 2px, vòng focus 2px. Ở chế độ tối mực đảo thành gần-trắng và nút chính thành nền sáng chữ tối.
 
-### Secondary — ba màu trụ
-- **Teal Internal** (`pillar-internal`; tối `pillar-internal-dark`): trụ Internal — nhóm khai, GVHD xác nhận.
-- **Tím External** (`pillar-external`; tối `pillar-external-dark`): trụ External — hội đồng quan sát trực tiếp.
-- **Cam đất Industry** (`pillar-industry`; tối `pillar-industry-dark`): trụ Industry — Analytics Engine, quy tắc, AI.
-
-Ba màu này xuất hiện ở dấu logo, tia ngắm và mốc trig của sơ đồ, nét chú giải trụ. Token `chart-1..3` trỏ đúng ba màu này nên biểu đồ cũng chỉ được dùng chúng cho dữ liệu theo trụ.
+### Secondary
+- **Tuyến Internal — teal** (`route-internal`): chỉ cho trụ Internal.
+- **Tuyến External — tím** (`route-external`): chỉ cho trụ External.
+- **Tuyến Industry — cam đất** (`route-industry`): chỉ cho trụ Industry.
 
 ### Tertiary
-- **Đỏ sai số khép** (`misclosure-red`; tối `misclosure-red-dark`): lỗi API (viền `ProblemNotice` 40% opacity, icon), lỗi field, ellipse sai số khi đăng nhập lỗi, nét gạch kép của người đang bị chặn. Không dùng để trang trí hay nhấn mạnh.
+- **Đỏ cảnh báo** (`alert-red`; tối: `alert-red-dark`): viền và icon của thông báo lỗi API, chữ lỗi của trường nhập, phần "đang bị chặn" của thanh tỉ lệ xác nhận thông báo.
 
 ### Neutral
-- **Phim vẽ** (`drafting-film`): nền `body` và thanh đầu tờ (95% + blur) — mặt bàn dưới tờ.
-- **Tờ** (`sheet`): mặt tờ trong neatline, rail, nền tiêu đề Inset (để che nét khung).
-- **Giấy trắng** (`paper-white`): nền ô nhập liệu, popover.
-- **Mực phụ** (`muted-ink`): chú thích, tiêu đề cột, guide words, email trong NamePlate.
-- **Mực nhạt** (`subtle-ink`): nhãn ô lưới, nét đứt của lưới tam giác, ô gạch ở rail.
-- **Nét kẻ tóc** (`hairline-rule`): mọi viền, dòng kẻ bảng, khung Inset, viền neatline ngoài.
-- **Lưới** (`grid-line`): ô lưới 48px của mặt sơ đồ.
-- **Viền nhập liệu** (`input-stroke`): viền ô input, đậm hơn nét kẻ để đạt tương phản điều khiển.
-- **Rửa nhạt** (`wash`) và **rửa hover** (`hover-wash`): khung skeleton, hộp thông tin, nền hover của nút công cụ và ô chỉ mục.
+- **Trắng biển** (`sign-white`; tối: `sign-dark`): nền trang, header, sidebar, cột đăng nhập.
+- **Xám khuôn viên** (`campus-grey`; tối: `campus-dark`): nền phụ, chỉ cho cột giới thiệu của màn trước đăng nhập.
+- **Nước xám nhạt** (`pale-wash`; tối: `pale-wash-dark`): nền ghi chú trong dòng (thông tin, "chưa đăng nhập lần nào"), khung skeleton, nền rãnh của thanh tỉ lệ.
+- **Nước hover** (`hover-wash`; tối: `hover-wash-dark`): hover của nút viền, mục điều hướng đang chọn, mục menu được trỏ.
+- **Mực nhạt** (`muted-ink`; tối: `muted-ink-dark`): chữ phụ, tiêu đề cột bảng, email trong bảng tên, nhãn trạng thái.
+- **Mực mờ** (`subtle-ink`; tối: `subtle-ink-dark`): mục điều hướng không bấm được (màn chưa dựng).
+- **Kẻ tóc** (`hairline`; tối: `hairline-dark`): mọi viền 1px, đường phân dòng bảng và danh sách.
+- **Viền ô nhập** (`input-stroke`; tối: `input-stroke-dark`): viền ô nhập, màu thanh cuộn.
+- **Popover tối** (`popover-dark`): nền menu thả xuống ở chế độ tối (ở chế độ sáng là trắng).
 
 ### Named Rules
-**The One Ink Rule.** Hành động chính luôn là mực navy đặc. Không có màu thương hiệu thứ hai cho nút, link hay trạng thái chọn; nhấn mạnh bằng độ đậm và nền mực, không bằng màu.
+**The One Ink Rule.** Hành động chính là mực navy đặc, mỗi màn tối đa một. Không có màu thương hiệu thứ hai cho nút, link hay mục đang chọn; nhấn bằng độ đậm và nền mực, không bằng màu.
 
-**The Pillar Color Rule.** Teal / tím / cam chỉ mang nghĩa Internal / External / Industry, luôn kèm tên trụ. Không dùng chúng cho trạng thái, danh mục khác, biểu đồ không theo trụ hay trang trí.
+**The Route Line Rule.** Teal, tím, cam chỉ xuất hiện dưới dạng vạch tuyến cao 6px, bo tròn hai đầu, nằm ngay trên tên trụ in đậm. Ngoại lệ duy nhất là ba mảnh của dấu logo TriAssess, vốn chính là ba trụ. Không dùng ba màu này cho trạng thái, danh mục khác, nền, chữ hay trang trí.
 
-**The Hatch-Not-Hue Rule.** Trạng thái mã hoá bằng nét gạch kèm nhãn chữ: gạch thưa (`hatch`, đường -45° 32% `currentColor`, bước 6px) = có API nhưng chưa có màn / không hoạt động / vô hiệu hoá; gạch kép (`hatch-dense`, chéo hai chiều bước 4px) = bị chặn / chưa có API. Màu chỉ là lớp thứ hai.
+**The Red Means Wrong Rule.** Đỏ chỉ cho lỗi và người đang bị chặn. Không dùng đỏ để trang trí hay nhấn mạnh.
 
 ## Typography
 
-**Display Font:** không có — hệ không dùng display face riêng.
-**Body Font:** Geist Variable (với `ui-sans-serif, system-ui, sans-serif`)
-**Label/Mono Font:** cùng Geist, bật `tabular-nums slashed-zero` cho số.
+**Display Font:** Geist Variable (với ui-sans-serif, system-ui, sans-serif)
+**Body Font:** Geist Variable (cùng họ)
 
-**Character:** Một họ sans hình học, trung tính như chữ in trên tờ bản đồ; thứ bậc đến từ độ đậm (500/600) và nét kẻ, không từ kích thước lớn.
+**Character:** Một họ grotesk duy nhất, như chữ trên biển chỉ dẫn: thứ bậc tạo bằng cỡ và độ đậm 600, khoảng chữ hơi siết ở tiêu đề, không bao giờ in hoa toàn bộ hay giãn chữ.
 
 ### Hierarchy
-- **Headline** (600, 1.5rem → 1.75rem từ `sm`, tracking -0.025em): tên tờ — "Bảng vận hành", "Đăng nhập". Một cái mỗi màn.
-- **Title** (600, 0.95rem, tracking -0.025em): tiêu đề Inset, đặt trên nét khung.
-- **Body** (400 / 500, 0.875rem): nội dung bảng, mô tả, rail. Ghi chú giới hạn khoảng 52ch.
-- **Label** (500, 0.75rem): tiêu đề cột bảng (mực phụ), guide words, mã lỗi + traceId, chú giải.
-- **Figures** (`.figures`): mọi số đếm, giờ, ngày, mã, id, IP, phiên bản — số thẳng cột, số 0 có gạch.
-- **Grid label** (10px, mực nhạt): nhãn ô lưới ở mép neatline.
-- **Station label** (13px, 600, chữ hoa, tracking 0.14em, màu trụ): chỉ dùng cho tên trạm trong sơ đồ lưới tam giác — chữ ghi trên bản đồ, không phải nhãn mục.
+- **Display** (600, 1.875rem → 2.25rem → 3rem theo sm/xl, line-height 1.1, -0.025em): câu tuyên bố ở cột giới thiệu màn trước đăng nhập; tối đa 20ch, `text-wrap: balance`.
+- **Headline** (600, 1.875rem, 2.25rem): tiêu đề trang (`h1`) như "Bảng vận hành", "Đăng nhập".
+- **Title** (600, 1.25rem, 1.75rem, -0.025em): tiêu đề khu (`h2`) ngay dưới vạch mực.
+- **Body** (400, 0.875rem, 1.25rem): chữ chính của bảng, danh sách, nút, điều hướng. Mô tả giới hạn 54–60ch.
+- **Body lead** (400, 1rem, 1.625): đoạn giới thiệu ở màn trước đăng nhập.
+- **Label** (500, 0.75rem, 1rem): tiêu đề cột bảng, nhãn nhóm điều hướng, ghi chú phạm vi của khu, nhãn trạng thái. Chữ thường, không giãn.
 
 ### Named Rules
-**The Ledger Figures Rule.** Số, giờ và mã luôn mang `.figures`; cột số căn phải. Một con số không thẳng cột là một con số chép sai sổ.
+**The Figures Rule.** Số, giờ, mã lỗi, traceId và khoảng thời gian luôn mang lớp `.figures` (`tabular-nums slashed-zero`); cột số căn phải.
 
-**The Weight-Not-Size Rule.** Không có chữ số khổng lồ kiểu KPI. Số quan trọng nhất trên dashboard (số người bị chặn) chỉ lên 1.125rem, 600 — nổi bằng độ đậm và câu đi kèm.
+**The Weight-Not-Size Rule.** Không có chữ số khổng lồ kiểu KPI. Con số quan trọng nhất của một khu (ví dụ số người bị chặn) chỉ lên cỡ Title, 600, và luôn đi kèm câu giải thích.
 
 ## Layout
 
-**Tờ trong khung neatline.** `SheetFrame` đặt tờ trên nền phim với lề 12px (20px từ `sm`); viền kép gồm nét tóc ngoài, khe 3px, nét mực 1.5px (80% opacity) trong. Nhãn ô lưới A–M (bỏ I) ở mép trên/dưới và 1–8 ở mép trái/phải, `aria-hidden`, ẩn dưới `sm`.
+Lưới 12 cột từ `xl` (1280px); dưới đó mọi khu xếp một cột. Màn trước đăng nhập chia 7/5 từ `lg` (1024px): trái là cột giới thiệu nền xám khuôn viên, phải là cột thao tác nền trắng với khối nội dung rộng tối đa 24rem; dưới `lg` khối đăng nhập lên đầu.
 
-**Đăng nhập (AuthSheet).** Lưới hai cột từ `lg`: mặt sơ đồ `1.35fr` (lưới 48px, sơ đồ tam giác, chú giải ba trụ) | ô tiêu đề kẻ ô `minmax(380px, 1fr)` (logo, thao tác, ghi chú + ThemeToggle). Dưới `lg` ô tiêu đề lên trước, sơ đồ xuống dưới và thu còn tối đa 240px cao để thao tác đăng nhập ở ngay đầu.
+Khung sau đăng nhập: header dính cao 64px (logo, gạch đứng 1px, tên trang, bảng tên người dùng từ `md`, menu giao diện, nút Đăng xuất có chữ); sidebar trắng 256px từ `lg`, dưới `lg` thành ngăn kéo trái rộng min(18rem, 85vw) mở bằng nút "Menu" có chữ. Vùng chính rộng tối đa 1400px, lề ngang 16/32/40px theo mobile/sm/lg, trên 32px dưới 64px.
 
-**Sau đăng nhập (AppShell).** Thanh đầu tờ cao 56px, sticky (dấu, tên tờ, NamePlate, ThemeToggle, Đăng xuất). Rail "sơ đồ phân mảnh tờ" rộng 240px, sticky, hiện từ `lg`; dưới `lg` là drawer Radix Dialog `min(18rem, 85vw)` từ trái với overlay mực 30%. Nội dung tờ: lưới 12 cột từ `xl` (Tài khoản 7 | Thông báo 5 | Nhật ký 12 | Khu Admin 12), một cột dưới `xl`; khoảng cách giữa Inset 24px ngang, 40px dọc.
-
-**Nhịp.** Dòng sổ 10px trên/dưới; Inset đệm 12/16/16px; tờ đệm 16px (28px từ `sm`). Dùng được từ 360px: nhật ký thay đổi chuyển từ bảng 5 cột sang danh sách hai tầng dưới `sm`; cột thanh tỉ lệ của sổ tài khoản ẩn dưới `sm`.
+Nhịp dọc: vạch mực → tiêu đề 12px, tiêu đề → nội dung 16px, giữa các khu 48px, giữa hai cột 40px. Ô bảng đệm 10px dọc, 12px ngang. Bảng nhiều cột dưới `sm` (640px) đổi thành danh sách hai tầng để vừa 360px.
 
 ## Elevation & Depth
 
-Hoàn toàn phẳng. Không có `box-shadow` nào trong mã đã ship. Chiều sâu chỉ có hai lớp: tờ (`sheet`) đặt trên phim (`drafting-film`), phân tách bằng nét kẻ. Lớp nổi duy nhất là drawer điều hướng trên mobile, tách bằng overlay mực 30% và viền tóc, không bằng bóng. Thanh đầu tờ dùng phim 95% + `backdrop-blur-sm` để nội dung cuộn qua vẫn đọc như mặt bàn.
+Hệ thống phẳng. Vùng được tách bằng kẻ tóc 1px, vạch mực 2px hoặc một nền xám nhạt, không bằng độ cao. Header dính dùng nền trắng 95% với `backdrop-blur-sm` để chữ cuộn qua không tranh nhau; đó là lớp phủ chức năng, không phải bóng.
+
+### Shadow Vocabulary
+- **Bóng menu thả xuống** (`box-shadow: 0 8px 24px -12px rgb(20 26 35 / 0.35)`): chỉ cho nội dung menu thả xuống (menu giao diện) để tách nó khỏi trang khi nó trôi trên nội dung.
 
 ### Named Rules
-**The Flat Sheet Rule.** Không bóng, không thẻ nổi. Một vùng được tách ra bằng nét kẻ tóc hoặc khung Inset, không bằng độ cao.
+**The Flat Sign Rule.** Không bóng, không thẻ nổi. Bóng duy nhất được phép là bóng mềm của menu thả xuống.
 
 ## Shapes
 
-Góc vuông tuyệt đối (`rounded.none`) trên mọi bề mặt đã ship: nút, input, Inset, rail, ThemeToggle, thanh tỉ lệ, ô chỉ mục. Hình học riêng của thế giới: viền neatline kép, mốc trig △ có chấm tâm (cũng là hình của dấu logo), tia ngắm nét tròn đầu 1.75px, nét đứt `2 6` cho cạnh chưa khép, ellipse sai số nét đứt `3 3`, thước tỉ lệ ô đen trắng xen kẽ. Ô gạch trạng thái là hình chữ nhật 16×10px (20×12px ở rail) có viền tóc.
+Góc bo nhỏ 6px (`--radius: 0.375rem`) cho nút, ô nhập, nhãn trạng thái, menu, mục điều hướng và ghi chú trong dòng; mục bên trong menu bo 0.225rem. Vạch tuyến trụ và thanh tỉ lệ bo tròn hai đầu. Vạch mở khu là nét thẳng 2px không bo. Viền luôn 1px kẻ tóc; đường chia trong danh sách là `divide-y` kẻ tóc.
 
 ## Components
 
 ### Buttons
-Hành động thẳng, vuông, đặc mực; không có nút màu thứ hai.
-- **Shape:** vuông (0px).
-- **Primary:** nền mực navy, chữ màu tờ, 0.95rem 500, cao 48px; ô trắng 36px chứa chữ G của Google ở trái, mũi tên phải trượt 2px khi hover. Hover: mực 90%. Active: dịch xuống 1px. Pending: spinner thay chữ G, chữ "Đang chuyển sang Google…".
-- **Secondary (outline):** nền trong suốt, viền mực 70%, cao 40px, full-width — đăng nhập bằng mật khẩu dự phòng.
-- **Tool:** viền tóc, nền trong suốt, cao 32–36px, icon 14–16px + chữ 0.875rem; hover rửa `hover-wash` — Tải lại, Đăng xuất, nút mở/đóng drawer.
-- **Text action:** chữ gạch chân (offset 0.2em) — "Thử lại", "Quên mật khẩu?" (gạch màu nét tóc, đổi mực khi hover).
-- **Focus:** viền ngoài 2px màu `ring` (mực), offset 2px, cho mọi phần tử.
+Biển hướng dẫn bấm được: phẳng, viền mảnh, luôn có chữ.
+- **Shape:** góc bo nhỏ (0.375rem).
+- **Primary:** nền mực navy, chữ trắng, cao 48px, rộng hết cột; bên trái là ô trắng 36px chứa chữ G của Google, bên phải mũi tên trượt 2px khi hover. Hover giảm còn 90% mực, nhấn lún 1px.
+- **Outline (mặc định cho mọi hành động phụ):** viền kẻ tóc, nền trong, cao 36px, đệm ngang 12px, icon 16px + chữ cách 8px; hover và trạng thái mở nền nước hover. Disabled mờ 60%.
+- **Text link:** chữ gạch chân lệch 2px, hover bỏ gạch ("Thử lại", "Quên mật khẩu").
+- **Focus:** viền ngoài 2px màu mực, lệch 2px (toàn cục).
 
-### Chips
-Không dùng chip. Trạng thái là ô gạch + nhãn chữ (xem Hatch-Not-Hue).
-
-### Cards / Containers — Inset
-- **Corner Style:** vuông.
-- **Background:** màu tờ, cùng mặt với tờ — không phải thẻ nổi.
-- **Shadow Strategy:** không (Flat Sheet Rule).
-- **Border:** 1px nét tóc. Tiêu đề (`title`) đặt *trên* nét khung, nền tờ che nét; guide words (`figures`, 0.75rem, mực phụ) ở đầu phải cũng nằm trên nét.
-- **Internal Padding:** 12px trên, 16px ngang và dưới.
+### Status Badge
+- **Style:** chữ 0.75rem màu mực nhạt, viền kẻ tóc 1px, nền trong, bo 0.375rem, đệm 2px × 8px, không xuống dòng.
+- **Ngữ nghĩa:** trạng thái luôn là chữ ("Chưa có màn hình", "Chưa có API"). Trong điều hướng, cùng nhãn đó nằm thành dòng chữ nhỏ thứ hai dưới tên mục và cả mục chuyển màu mực mờ.
 
 ### Inputs / Fields
-- **Style:** nền giấy trắng, viền 1px `input-stroke`, vuông, cao 40px; nhãn 0.875rem 500 phía trên.
-- **Focus:** viền đổi sang mực + quầng `ring` 50% (từ primitive shadcn) và viền ngoài 2px.
-- **Error:** `aria-invalid` đổi viền sang đỏ; thông điệp 0.75rem màu đỏ ngay dưới, nối bằng `aria-describedby`. Lỗi API dùng `ProblemNotice`: khung viền đỏ 40%, icon tròn cảnh báo, thông điệp + dòng `CODE · trace …` bằng `figures`.
+- **Style:** viền 1px màu viền ô nhập, nền trong, bo 0.375rem, cao 40px trong form đăng nhập.
+- **Focus:** viền đổi sang mực kèm vòng 3px mực 50%.
+- **Error:** viền đỏ cảnh báo, chữ lỗi 0.75rem đỏ ngay dưới, nối bằng `aria-describedby`.
 
-### Navigation — Sheet Index
-- **Style:** danh sách ô kẻ liền nhau (viền tóc, phân cách tóc), mỗi ô 0.875rem, đệm 10/12px.
-- **Open sheet:** ô tô đặc mực, chữ màu tờ, 600.
-- **Hover:** rửa `hover-wash`.
-- **Chưa dựng:** chữ mực phụ, `cursor-not-allowed`, `aria-disabled`, ô gạch (thưa = có API chưa có màn; kép = chưa có API) + chú giải hai dòng dưới danh sách.
-- **Mobile:** drawer Radix Dialog (bẫy focus, Esc đóng), có NamePlate và ThemeToggle.
+### Navigation
+- **Sidebar:** mục là icon 16px + nhãn, đệm 8px × 12px, bo 0.375rem; nghỉ ở mực nhạt, hover và đang chọn nền nước hover chữ mực, đang chọn đậm 500. Nhóm có nhãn nhóm chữ Label.
+- **Mục chưa dựng:** không bấm được (`aria-disabled`), màu mực mờ, con trỏ cấm, dòng trạng thái chữ bên dưới.
+- **Mobile:** ngăn kéo Radix Dialog từ trái, nền mờ mực 30%, nút đóng có `title` và chữ sr-only.
 
-### Ledger (sổ đo)
-Bảng của hệ: `figures` cho toàn bảng, tiêu đề cột 0.75rem mực phụ trên nét mực 70%, mỗi dòng kẻ nét tóc, dòng tổng 600 không kẻ. Thanh tỉ lệ cao 8px: phần hoạt động mực 75%, phần vô hiệu hoá gạch thưa có viền tóc. Thanh xác nhận thông báo: mực 75% + gạch kép đỏ 70% cho người bị chặn. Skeleton là thanh `wash` nhấp nháy.
+### Theme Menu
+- **Trigger:** nút viền cao 36px với icon chế độ hiện tại + chữ ("Theo hệ thống", "Sáng", "Tối"). Ở header, dưới `md` chữ chuyển thành sr-only và nút vẫn có `aria-label` + `title` "Giao diện: …".
+- **Nội dung:** menu thả xuống nền popover, viền kẻ tóc, bo 0.375rem, rộng tối thiểu 11rem, bóng menu thả xuống; nhãn "Giao diện", ba mục radio icon + chữ, dấu tích cho mục đang chọn.
+
+### Section (signature)
+Đầu biển chỉ dẫn. Vạch mực 2px kéo hết bề ngang khu, cách 12px là tiêu đề Title căn trái; ghi chú phạm vi (Label, `.figures`, mực nhạt) nằm cuối hàng, căn theo đường chân chữ. Nội dung bắt đầu sau 16px.
+
+### Route Line (signature)
+Vạch tuyến 6px, rộng hết cột, bo tròn hai đầu, màu trụ; dưới nó là tên trụ đậm và một dòng mô tả. Khi tải trang ba vạch kéo dài từ trái sang: `scaleX(0 → 1)` trong 600ms, `cubic-bezier(0.16, 1, 0.3, 1)`, trễ 0 / 120 / 240ms. Vạch đã hiện đủ ở trạng thái cuối; `prefers-reduced-motion` rút mọi animation và transition về 0.01ms.
 
 ### Name Plate
-Hình dạng cố định cho một người ở mọi màn: họ tên 0.875rem 500 trên, email (+ `· meta` bằng `figures`) 0.75rem mực phụ dưới, cắt chữ khi hẹp. Hệ thống/job hiện "Hệ thống" nghiêng, mực phụ.
+Hình dạng cố định của một người ở mọi màn: họ tên 0.875rem 500 trên, email (· role hoặc IP bằng `.figures`) 0.75rem mực nhạt dưới, cả hai cắt bằng dấu ba chấm. Hành động của hệ thống ghi "Hệ thống" nghiêng mực nhạt.
 
-### Survey Network (signature)
-Sơ đồ SVG của màn đăng nhập: ba mốc trig màu trụ có tên trạm và mô tả, tia ngắm hội tụ vào điểm "Nhận định" có chữ thập, cung góc, ellipse sai số và thước tỉ lệ ghi "không theo tỉ lệ". Khi tải, tia vẽ vào lần lượt (760ms, `cubic-bezier(0.16, 1, 0.3, 1)`, trễ 120/260/400ms). Khi đăng nhập lỗi (`misclosed`): ellipse nở 1.7× và đổi đỏ, tam giác sai số khép hiện ra (300ms ease-out).
+### Problem Notice
+Lỗi API trong dòng: viền đỏ 40%, bo 0.375rem, đệm 10px × 12px, icon vòng tròn cảnh báo đỏ 16px, thông điệp mực, dưới là mã lỗi và traceId bằng `.figures` mực nhạt, rồi hành động (thường là "Thử lại").
 
-### Admin Index
-Chỉ mục tờ dạng lưới ô liền nhau (1 → 2 cột từ `sm` → 3 cột từ `xl`), viền tóc chung. Ô sẵn sàng là link có mũi tên ↗ và hover rửa; ô chưa sẵn sàng không bấm được, mang ô gạch + nhãn trạng thái.
+### Ledger Table
+Bảng kẻ tóc ngang, không viền dọc, không nền sọc: tiêu đề cột Label mực nhạt có kẻ dưới, mỗi dòng kẻ dưới, dòng tổng đậm 600 không kẻ. Cột số căn phải bằng `.figures`. Skeleton là thanh nước xám nhạt cao 12px nhấp nháy.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** đặt mọi màn chính trong `SheetFrame`, và chia nội dung bằng `Inset` có tiêu đề trên nét khung.
-- **Do** dùng mực navy đặc cho đúng một hành động chính mỗi vùng; các nút còn lại là viền tóc hoặc chữ gạch chân.
-- **Do** dùng `.figures` cho mọi số, giờ, mã; căn phải cột số.
-- **Do** mã hoá trạng thái bằng `hatch` / `hatch-dense` kèm nhãn chữ (và `sr-only` khi ô gạch đứng một mình).
-- **Do** hiển thị lỗi API bằng `ProblemNotice` với `code` và `traceId`; lỗi đăng nhập còn hiện sai số khép trong sơ đồ.
-- **Do** thêm `rounded-none` khi dùng primitive của `components/ui` (shadcn CLI) — mặc định CLI là bo 4.8px.
-- **Do** kiểm từng màn ở 360px; bảng rộng chuyển sang danh sách hai tầng dưới `sm`.
+- **Do** mở mọi khu nội dung bằng vạch mực 2px và tiêu đề căn trái (thành phần Section).
+- **Do** dùng màu trụ chỉ cho vạch tuyến 6px ngay trên tên trụ, và cho dấu logo.
+- **Do** ghi trạng thái bằng chữ: nhãn viền kẻ tóc trong nội dung, dòng chữ thứ hai trong điều hướng.
+- **Do** đặt mọi icon lucide 16px cạnh chữ nhìn thấy được; nút chỉ-icon phải có chữ sr-only và `title`.
+- **Do** mang `.figures` cho mọi số, giờ, mã và căn phải cột số.
+- **Do** giữ một hành động mực đặc mỗi màn; hành động phụ là nút viền có chữ.
+- **Do** để giao diện theo hệ điều hành mặc định, kèm menu Sáng / Tối / Theo hệ thống có chữ.
+- **Do** đổi bảng nhiều cột thành danh sách hai tầng dưới 640px.
 
 ### Don't:
-- **Don't** dùng teal / tím / cam cho bất cứ thứ gì ngoài ba trụ Internal / External / Industry.
-- **Don't** dựng thẻ KPI số to, thẻ lồng thẻ hay sidebar xám kiểu admin SaaS mặc định.
-- **Don't** thêm `box-shadow`, gradient trang trí hay góc bo.
-- **Don't** đặt nhãn nhỏ chữ hoa (eyebrow / kicker) phía trên tiêu đề; chữ hoa giãn chỉ dành cho tên trạm trong sơ đồ.
-- **Don't** dùng viền màu một bên để đánh dấu trạng thái hay mức độ.
-- **Don't** truyền tải trạng thái chỉ bằng màu.
-- **Don't** sửa file trong `components/ui` ngoài bản vá có lý do (`input.tsx` thêm `forwardRef` cho React 18, có comment, bỏ khi lên React 19).
+- **Don't** dựng hàng thẻ KPI, thẻ lồng thẻ hay số khổng lồ.
+- **Don't** đổ bóng cho thẻ, nút hay khu; bóng chỉ thuộc về menu thả xuống.
+- **Don't** dùng teal, tím, cam cho trạng thái, danh mục, nền hay chữ.
+- **Don't** mã hoá trạng thái bằng màu hay hoạ tiết.
+- **Don't** để icon đứng một mình không có chữ.
+- **Don't** mang lại hoá trang bản vẽ kỹ thuật: khung viền bản đồ, nhãn lưới lộ, gạch chéo, sơ đồ lưới trắc địa.
+- **Don't** in hoa toàn bộ hay giãn chữ cho nhãn; nhãn là chữ thường 0.75rem.

@@ -1,7 +1,6 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 
 import { NamePlate } from '@/components/common/NamePlate';
-import { SheetFrame } from '@/components/common/SheetFrame';
 import { ROUTES } from '@/constants/routes';
 import { useSignOut } from '@/features/auth/api/auth-api';
 import AdminDashboardPage from '@/features/usr/pages/AdminDashboardPage';
@@ -42,26 +41,26 @@ export function HomePage() {
   const session = useSession((s) => s.session);
   if (session?.user.roles.includes('Admin')) return <AdminDashboardPage />;
   return (
-    <SheetFrame className="min-h-full" innerClassName="px-5 py-8 sm:px-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Trang chủ</h1>
+    <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-10">
+      <h1 className="text-3xl font-semibold tracking-tight">Trang chủ</h1>
       {session && <NamePlate person={session.user} className="mt-4" />}
       <p className="text-muted-foreground mt-6 max-w-[60ch] text-sm">
         Trang chủ cho vai trò của bạn chưa được dựng. Hiện mới có bảng vận hành của Admin.
       </p>
-    </SheetFrame>
+    </div>
   );
 }
 
 export function NotFound() {
   return (
-    <SheetFrame className="min-h-full" innerClassName="px-5 py-8 sm:px-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Không tìm thấy trang</h1>
+    <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-10">
+      <h1 className="text-3xl font-semibold tracking-tight">Không tìm thấy trang</h1>
       <p className="text-muted-foreground mt-2 text-sm">
         Đường dẫn này không có, hoặc màn hình chưa được dựng.
       </p>
-      <Link to={ROUTES.home} className="mt-6 inline-block text-sm underline">
+      <Link to={ROUTES.home} className="mt-6 inline-block text-sm underline underline-offset-2">
         Về bảng vận hành
       </Link>
-    </SheetFrame>
+    </div>
   );
 }

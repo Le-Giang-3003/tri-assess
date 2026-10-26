@@ -31,14 +31,22 @@ export function ProblemNotice({
   return (
     <div
       role="alert"
-      className={cn('border-destructive/40 flex gap-2.5 border px-3 py-2.5 text-sm', className)}
+      className={cn(
+        'border-destructive/40 flex gap-2.5 rounded-md border px-3 py-2.5 text-sm',
+        className,
+      )}
     >
       <CircleAlert className="text-destructive mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0 space-y-1">
         <p className="text-foreground">{message}</p>
         <p className="figures text-muted-foreground text-xs">
           {code}
-          {traceId && <> · trace {traceId}</>}
+          {traceId && (
+            <>
+              {' · '}
+              <span className="whitespace-nowrap">trace {traceId}</span>
+            </>
+          )}
         </p>
         {action}
       </div>

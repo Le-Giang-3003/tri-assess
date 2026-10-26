@@ -6,17 +6,16 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Thế giới "Tờ đo tam giác" (.impeccable/surfaces/…loginpage-tsx.md):
- * nền phim vẽ lạnh, tờ trắng xanh, mực navy của logo cho chữ và hành động duy nhất,
- * đường kẻ tóc xám xanh. Ba màu trụ CHỈ dùng cho Internal / External / Industry.
+ * Thế giới "Hệ biển chỉ dẫn khuôn viên" (.impeccable/surfaces/…loginpage-tsx.md):
+ * mặt trắng, chữ navy căn trái trên lưới, mỗi khu mở bằng một vạch mực 2px.
+ * Ba màu trụ CHỈ là vạch tuyến của Internal / External / Industry, luôn kèm tên.
  * Token của shadcn được map lại để component sinh bởi CLI tự theo thế giới này.
  */
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --color-film: var(--film);
+  --color-canvas: var(--canvas);
   --color-rule: var(--rule);
-  --color-grid: var(--grid);
   --color-subtle: var(--subtle);
   --color-internal: var(--pillar-internal);
   --color-external: var(--pillar-external);
@@ -62,27 +61,26 @@
 }
 
 :root {
-  --film: #e8ecf1;
-  --background: #f7f9fb;
+  --canvas: #f4f5f7;
+  --background: #ffffff;
   --foreground: #141a23;
   --card: #ffffff;
   --card-foreground: #141a23;
   --popover: #ffffff;
   --popover-foreground: #141a23;
   --primary: #141a23;
-  --primary-foreground: #f7f9fb;
-  --secondary: #eef1f5;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3f6;
   --secondary-foreground: #141a23;
-  --muted: #eef1f5;
-  --muted-foreground: #4b5565;
-  --subtle: #677283;
-  --accent: #e7ebf0;
+  --muted: #f1f3f6;
+  --muted-foreground: #525c6b;
+  --subtle: #6b7483;
+  --accent: #eef0f4;
   --accent-foreground: #141a23;
   --destructive: #b42318;
-  --border: #c7d0da;
-  --rule: #c7d0da;
-  --grid: #e1e6ec;
-  --input: #aab5c2;
+  --border: #e2e5ea;
+  --rule: #e2e5ea;
+  --input: #c6ccd5;
   --ring: #141a23;
   --pillar-internal: #0f766e;
   --pillar-external: #6d3a95;
@@ -90,59 +88,58 @@
   --chart-1: #0f766e;
   --chart-2: #6d3a95;
   --chart-3: #a34a06;
-  --chart-4: #4b5565;
+  --chart-4: #525c6b;
   --chart-5: #141a23;
-  --radius: 0.3rem;
-  --sidebar: #eef1f5;
+  --radius: 0.375rem;
+  --sidebar: #ffffff;
   --sidebar-foreground: #141a23;
   --sidebar-primary: #141a23;
-  --sidebar-primary-foreground: #f7f9fb;
-  --sidebar-accent: #e1e6ec;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef0f4;
   --sidebar-accent-foreground: #141a23;
-  --sidebar-border: #c7d0da;
+  --sidebar-border: #e2e5ea;
   --sidebar-ring: #141a23;
   color-scheme: light;
 }
 
 .dark {
-  --film: #0a0d13;
-  --background: #10151d;
-  --foreground: #e7ebf0;
-  --card: #151b25;
-  --card-foreground: #e7ebf0;
-  --popover: #151b25;
-  --popover-foreground: #e7ebf0;
-  --primary: #e7ebf0;
-  --primary-foreground: #10151d;
-  --secondary: #1b2230;
-  --secondary-foreground: #e7ebf0;
-  --muted: #1b2230;
-  --muted-foreground: #a6b0be;
-  --subtle: #8692a3;
-  --accent: #222b3a;
-  --accent-foreground: #e7ebf0;
+  --canvas: #0b0e13;
+  --background: #12161d;
+  --foreground: #e8ebf0;
+  --card: #12161d;
+  --card-foreground: #e8ebf0;
+  --popover: #181d26;
+  --popover-foreground: #e8ebf0;
+  --primary: #e8ebf0;
+  --primary-foreground: #12161d;
+  --secondary: #1b212b;
+  --secondary-foreground: #e8ebf0;
+  --muted: #1b212b;
+  --muted-foreground: #a3acb9;
+  --subtle: #8a94a3;
+  --accent: #1d2430;
+  --accent-foreground: #e8ebf0;
   --destructive: #f2786d;
-  --border: #2c3646;
-  --rule: #2c3646;
-  --grid: #19202c;
-  --input: #3d4859;
-  --ring: #e7ebf0;
+  --border: #262d38;
+  --rule: #262d38;
+  --input: #3a4352;
+  --ring: #e8ebf0;
   --pillar-internal: #4fb8ab;
   --pillar-external: #bd94dc;
   --pillar-industry: #e5a65c;
   --chart-1: #4fb8ab;
   --chart-2: #bd94dc;
   --chart-3: #e5a65c;
-  --chart-4: #a6b0be;
-  --chart-5: #e7ebf0;
-  --sidebar: #151b25;
-  --sidebar-foreground: #e7ebf0;
-  --sidebar-primary: #e7ebf0;
-  --sidebar-primary-foreground: #10151d;
-  --sidebar-accent: #222b3a;
-  --sidebar-accent-foreground: #e7ebf0;
-  --sidebar-border: #2c3646;
-  --sidebar-ring: #e7ebf0;
+  --chart-4: #a3acb9;
+  --chart-5: #e8ebf0;
+  --sidebar: #12161d;
+  --sidebar-foreground: #e8ebf0;
+  --sidebar-primary: #e8ebf0;
+  --sidebar-primary-foreground: #12161d;
+  --sidebar-accent: #1d2430;
+  --sidebar-accent-foreground: #e8ebf0;
+  --sidebar-border: #262d38;
+  --sidebar-ring: #e8ebf0;
   color-scheme: dark;
 }
 
@@ -153,10 +150,10 @@
   html {
     @apply font-sans;
     -webkit-font-smoothing: antialiased;
-    scrollbar-color: var(--rule) transparent;
+    scrollbar-color: var(--input) transparent;
   }
   body {
-    @apply bg-film text-foreground;
+    @apply bg-background text-foreground;
     caret-color: var(--foreground);
   }
   ::selection {
@@ -172,45 +169,20 @@
 }
 
 @layer utilities {
-  /* Số liệu, giờ, mã: luôn thẳng cột như sổ đo. */
+  /* Số liệu, giờ, mã: luôn thẳng cột. */
   .figures {
     font-variant-numeric: tabular-nums slashed-zero;
   }
-
-  /* Trạng thái mã hoá bằng nét gạch, không chỉ bằng màu:
-     gạch thưa = chưa có / không hoạt động; gạch kép = đang bị chặn. */
-  .hatch {
-    background-image: repeating-linear-gradient(
-      -45deg,
-      color-mix(in oklab, currentColor 32%, transparent) 0 1px,
-      transparent 1px 6px
-    );
-  }
-  .hatch-dense {
-    background-image:
-      repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 4px),
-      repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 4px);
-  }
-
-  /* Lưới mảnh của mặt tờ. */
-  .survey-grid {
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 48px 48px;
-    background-position: -1px -1px;
-  }
 }
 
-/* Tia ngắm vẽ từ trạm vào điểm nhận định — mặc định đã hiện đủ, animation chỉ phát lại nét vẽ. */
-.survey-ray {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: survey-ray 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+/* Vạch tuyến của ba trụ kéo dài từ trái sang khi tải — mặc định đã hiện đủ. */
+.line-draw {
+  transform-origin: left center;
+  animation: line-draw 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-@keyframes survey-ray {
+@keyframes line-draw {
   from {
-    stroke-dashoffset: 1;
+    transform: scaleX(0);
   }
 }
 

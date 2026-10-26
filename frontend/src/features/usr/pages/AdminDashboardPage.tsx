@@ -2,8 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 
-import { Inset } from '@/components/common/Inset';
-import { SheetFrame } from '@/components/common/SheetFrame';
+import { Section } from '@/components/common/Section';
 import { formatDateTime, formatShortDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -36,62 +35,54 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <SheetFrame className="min-h-full" innerClassName="px-4 pt-6 pb-8 sm:px-7 sm:pt-8">
-      <div className="border-foreground/70 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b pb-4">
+    <div className="mx-auto max-w-[1400px] px-4 pt-8 pb-16 sm:px-8 lg:px-10">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">Bảng vận hành</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <h1 className="text-3xl font-semibold tracking-tight">Bảng vận hành</h1>
+          <p className="text-muted-foreground mt-1.5 max-w-[60ch] text-sm">
             Tình trạng tài khoản, thông báo xử lý dữ liệu và thay đổi gần đây của nền tảng.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <p className="figures text-muted-foreground text-xs">
-            Số liệu lúc {formatDateTime(range.toAt)}
+          <p className="figures text-muted-foreground text-sm">
+            Cập nhật lúc {formatDateTime(range.toAt)}
           </p>
           <button
             type="button"
             onClick={() => void refresh()}
             disabled={refreshing}
-            className="border-rule hover:bg-accent inline-flex h-8 items-center gap-1.5 border px-2.5 text-sm disabled:opacity-60"
+            className="border-border hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm disabled:opacity-60"
           >
-            <RefreshCw
-              className={cn('size-3.5', refreshing && 'animate-spin')}
-              aria-hidden="true"
-            />
+            <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} aria-hidden="true" />
             Tải lại
           </button>
         </div>
       </div>
 
-      <div className="mt-9 grid grid-cols-1 gap-x-6 gap-y-10 xl:grid-cols-12">
-        <Inset id="accounts" title="Tài khoản" aside="theo role" className="xl:col-span-7">
+      <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+        <Section id="accounts" title="Tài khoản" aside="theo role" className="xl:col-span-7">
           <AccountLedger />
-        </Inset>
-        <Inset
+        </Section>
+        <Section
           id="notice"
           title="Thông báo xử lý dữ liệu"
           aside="chưa xác nhận thì bị chặn"
           className="xl:col-span-5"
         >
           <NoticeStation />
-        </Inset>
-        <Inset
+        </Section>
+        <Section
           id="audit"
-          title="Thay đổi 7 ngày gần nhất"
-          aside={`${formatShortDateTime(range.fromAt)} → ${formatShortDateTime(range.toAt)}`}
+          title="Hoạt động 7 ngày gần nhất"
+          aside={`${formatShortDateTime(range.fromAt)} – ${formatShortDateTime(range.toAt)}`}
           className="xl:col-span-12"
         >
           <AuditLedger fromAt={range.fromAt} toAt={range.toAt} />
-        </Inset>
-        <Inset
-          id="admin-index"
-          title="Khu Admin"
-          aside="các tờ quản trị"
-          className="xl:col-span-12"
-        >
+        </Section>
+        <Section id="admin-index" title="Khu Admin" className="xl:col-span-12">
           <AdminIndex />
-        </Inset>
+        </Section>
       </div>
-    </SheetFrame>
+    </div>
   );
 }

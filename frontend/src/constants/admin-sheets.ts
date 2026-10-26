@@ -1,6 +1,16 @@
 // Các màn của khu Admin (SRS §3.1.1, §3.1.3 cột ADM) và mức sẵn sàng hiện tại.
 // Khi dựng xong một màn: đổi `status` thành 'ready' — rail và chỉ mục trên dashboard tự mở link.
 
+import {
+  FileUp,
+  KeyRound,
+  type LucideIcon,
+  ScrollText,
+  ShieldCheck,
+  Tags,
+  Users,
+} from 'lucide-react';
+
 /**
  * - `ready`: đã có màn hình.
  * - `api-only`: backend đã có endpoint, frontend chưa dựng màn.
@@ -14,6 +24,8 @@ export interface AdminSheet {
   description: string;
   path: string;
   status: SheetStatus;
+  /** Icon luôn đi kèm `title`, không bao giờ đứng một mình. */
+  icon: LucideIcon;
 }
 
 export const ADMIN_SHEETS: AdminSheet[] = [
@@ -22,6 +34,7 @@ export const ADMIN_SHEETS: AdminSheet[] = [
     title: 'Người dùng & role',
     description: 'Tra cứu, vô hiệu hoá, cấp Admin / Program Manager, gỡ GitHub username bị chiếm.',
     path: '/admin/users',
+    icon: Users,
     status: 'api-only',
   },
   {
@@ -29,6 +42,7 @@ export const ADMIN_SHEETS: AdminSheet[] = [
     title: 'Audit log',
     description: 'Ai đổi gì, lúc nào — giá trị cũ và mới; mỗi lần tra tối đa 31 ngày.',
     path: '/admin/audit',
+    icon: ScrollText,
     status: 'api-only',
   },
   {
@@ -36,6 +50,7 @@ export const ADMIN_SHEETS: AdminSheet[] = [
     title: 'Thông báo xử lý dữ liệu',
     description: 'Đăng phiên bản mới, rút bản chờ, xem ai chưa xác nhận.',
     path: '/admin/settings',
+    icon: ShieldCheck,
     status: 'api-only',
   },
   {
@@ -43,6 +58,7 @@ export const ADMIN_SHEETS: AdminSheet[] = [
     title: 'Import giảng viên',
     description: 'Nạp danh sách giảng viên của kỳ từ file, xem kết quả từng lần import.',
     path: '/pm/imports',
+    icon: FileUp,
     status: 'api-only',
   },
   {
@@ -51,6 +67,7 @@ export const ADMIN_SHEETS: AdminSheet[] = [
     description:
       'Ai giữ role và phân công nào; kiểm xung đột như GVHD ngồi hội đồng của nhóm mình.',
     path: '/admin/permission-report',
+    icon: KeyRound,
     status: 'planned',
   },
   {
@@ -58,6 +75,7 @@ export const ADMIN_SHEETS: AdminSheet[] = [
     title: 'Tag tài liệu & khuôn slot',
     description: 'Danh mục tag minh chứng và khuôn giờ của slot hội đồng.',
     path: '/admin/catalogs',
+    icon: Tags,
     status: 'planned',
   },
 ];

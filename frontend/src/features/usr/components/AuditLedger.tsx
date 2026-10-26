@@ -31,6 +31,9 @@ function short(value: unknown): string {
   return text.length > 28 ? `${text.slice(0, 27)}…` : text;
 }
 
+const hasChanges = (item: AuditLogItem) =>
+  Object.keys({ ...item.oldValues, ...item.newValues }).length > 0;
+
 /** Tóm tắt thay đổi: tối đa 2 trường "Tên: cũ → mới", phần còn lại đếm. */
 function ChangeSummary({ item }: { item: AuditLogItem }) {
   const fields = Object.keys({ ...item.oldValues, ...item.newValues });
@@ -53,7 +56,7 @@ function ChangeSummary({ item }: { item: AuditLogItem }) {
   );
 }
 
-/** Nhật ký thay đổi gần đây — FR-USR-03, đọc như một trang sổ đo: mới nhất trước. */
+/** Nhật ký thay đổi gần đây — FR-USR-03, mới nhất trước. */
 export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) {
   const audit = useRecentAudit(fromAt, toAt);
 
@@ -71,12 +74,12 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
       {/* Dưới sm: mỗi thay đổi một dòng sổ hai tầng — bảng năm cột không vừa 360px (NFR-16). */}
       <ol
         aria-label="Thay đổi dữ liệu trong 7 ngày gần nhất"
-        className="divide-rule border-foreground/70 divide-y border-t sm:hidden"
+        className="divide-border border-border divide-y border-t sm:hidden"
       >
         {!audit.data &&
           Array.from({ length: 4 }, (_, i) => (
             <li key={i} className="py-3">
-              <span className="bg-muted block h-3 w-full animate-pulse" />
+              <span className="bg-muted block h-3 w-full animate-pulse rounded" />
             </li>
           ))}
         {audit.data?.items.map((item) => (
@@ -91,9 +94,13 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
               </span>
             </p>
             <NamePlate person={item.user} meta={item.ipAddress ?? undefined} />
-            <div className="text-[13px]">
-              <ChangeSummary item={item} />
-            </div>
+            {/* Không có trường nào đổi thì bỏ hẳn dòng này — một dấu "—" trơ trọi đọc như nét kẻ. */}
+            {hasChanges(item) && (
+              <div className="text-[13px]">
+                <span className="text-muted-foreground text-xs">Thay đổi</span>
+                <ChangeSummary item={item} />
+              </div>
+            )}
           </li>
         ))}
       </ol>
@@ -103,7 +110,7 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
             Thay đổi dữ liệu trong 7 ngày gần nhất, mới nhất trước
           </caption>
           <thead>
-            <tr className="border-foreground/70 text-muted-foreground border-b text-left text-xs">
+            <tr className="border-border text-muted-foreground border-b text-left text-xs">
               <th scope="col" className="w-28 py-2 pr-3 font-medium">
                 Thời điểm
               </th>
@@ -124,14 +131,14 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
           <tbody>
             {!audit.data &&
               Array.from({ length: 5 }, (_, i) => (
-                <tr key={i} className="border-rule border-b">
+                <tr key={i} className="border-border border-b">
                   <td colSpan={5} className="py-3">
-                    <span className="bg-muted block h-3 w-full animate-pulse" />
+                    <span className="bg-muted block h-3 w-full animate-pulse rounded" />
                   </td>
                 </tr>
               ))}
             {audit.data?.items.map((item) => (
-              <tr key={item.id} className="border-rule border-b align-top">
+              <tr key={item.id} className="border-border border-b align-top">
                 <td className="figures py-2.5 pr-3 whitespace-nowrap">
                   {formatShortDateTime(item.createdAt)}
                 </td>

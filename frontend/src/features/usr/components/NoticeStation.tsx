@@ -38,9 +38,9 @@ export function NoticeStation() {
   if (!versions.data || !ack) {
     return (
       <div className="space-y-3" aria-busy="true">
-        <span className="bg-muted block h-5 w-2/3 animate-pulse" />
-        <span className="bg-muted block h-3 w-full animate-pulse" />
-        <span className="bg-muted block h-16 w-full animate-pulse" />
+        <span className="bg-muted block h-5 w-2/3 animate-pulse rounded" />
+        <span className="bg-muted block h-3 w-full animate-pulse rounded" />
+        <span className="bg-muted block h-16 w-full animate-pulse rounded" />
       </div>
     );
   }
@@ -78,16 +78,16 @@ export function NoticeStation() {
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <p>
-            <span className="figures text-lg font-semibold">{formatCount(blocked)}</span>{' '}
+            <span className="figures text-xl font-semibold">{formatCount(blocked)}</span>{' '}
             {blocked > 0 ? `người chưa xác nhận v${ack.version}, đang bị chặn` : 'người bị chặn'}
           </p>
           <p className="figures text-muted-foreground shrink-0 text-xs">
             {formatCount(ack.acknowledgedCount)} / {formatCount(totalActive)} đã xác nhận
           </p>
         </div>
-        <div className="border-rule flex h-2.5 w-full border" aria-hidden="true">
-          <div className="bg-foreground/75 h-full" style={{ flexGrow: ack.acknowledgedCount }} />
-          <div className="hatch-dense text-destructive/70 h-full" style={{ flexGrow: blocked }} />
+        <div className="bg-muted flex h-2 w-full overflow-hidden rounded-full" aria-hidden="true">
+          <div className="bg-foreground h-full" style={{ flexGrow: ack.acknowledgedCount }} />
+          <div className="bg-destructive h-full" style={{ flexGrow: blocked }} />
         </div>
       </div>
 
@@ -96,7 +96,7 @@ export function NoticeStation() {
           <p className="text-muted-foreground pb-1.5 text-xs">
             {ack.items.length < blocked ? `${ack.items.length} người đầu theo email` : 'Danh sách'}
           </p>
-          <ul className="divide-rule border-rule divide-y border-y">
+          <ul className="divide-border border-border divide-y border-y">
             {ack.items.map((item) => (
               <li key={item.user.id} className="py-2">
                 <NamePlate

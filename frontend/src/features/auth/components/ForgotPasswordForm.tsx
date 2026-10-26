@@ -25,12 +25,12 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
         onClick={onBack}
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm"
       >
-        <ArrowLeft className="size-3.5" aria-hidden="true" />
+        <ArrowLeft className="size-4" aria-hidden="true" />
         Quay lại đăng nhập
       </button>
 
       {forgot.isSuccess ? (
-        <div role="status" className="border-rule flex gap-2.5 border px-3 py-3 text-sm">
+        <div role="status" className="bg-muted flex gap-2.5 rounded-md px-3 py-3 text-sm">
           <MailCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {/* Hiện đúng message của server — không cho biết email có tồn tại hay không. */}
           <p>{forgot.data.message} Liên kết có hiệu lực 30 phút và chỉ dùng được một lần.</p>
@@ -51,7 +51,7 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
               id="forgot-email"
               type="email"
               autoComplete="username"
-              className="bg-card h-10 rounded-none"
+              className="h-10"
               aria-invalid={!!form.formState.errors.email}
               aria-describedby={form.formState.errors.email ? 'forgot-email-error' : undefined}
               {...form.register('email')}
@@ -63,11 +63,7 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
             )}
           </div>
           {forgot.error && <ProblemNotice error={forgot.error} />}
-          <Button
-            type="submit"
-            disabled={forgot.isPending}
-            className="h-10 w-full rounded-none font-medium"
-          >
+          <Button type="submit" disabled={forgot.isPending} className="h-10 w-full font-medium">
             {forgot.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
             Gửi liên kết đặt lại
           </Button>

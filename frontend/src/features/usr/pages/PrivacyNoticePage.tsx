@@ -4,7 +4,6 @@ import { Navigate } from 'react-router';
 
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
-import { SheetFrame } from '@/components/common/SheetFrame';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { formatDate } from '@/lib/format';
@@ -30,13 +29,13 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
   const researchConsent = consent ?? data?.researchConsent ?? false;
 
   return (
-    <SheetFrame className="min-h-svh" innerClassName="mx-auto flex max-w-3xl flex-col">
-      <div className="border-rule flex items-center justify-between gap-4 border-b px-5 py-4 sm:px-8">
+    <div className="mx-auto flex min-h-svh max-w-3xl flex-col">
+      <div className="border-border flex items-center justify-between gap-4 border-b px-5 py-4 sm:px-8">
         <BrandLogo className="h-7" />
         <button
           type="button"
           onClick={onSignOut}
-          className="border-rule hover:bg-accent inline-flex h-9 items-center gap-2 border px-3 text-sm"
+          className="border-border hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
         >
           <LogOut className="size-4" aria-hidden="true" />
           Đăng xuất
@@ -44,7 +43,7 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
       </div>
 
       <div className="flex-1 px-5 py-8 sm:px-8">
-        <h1 className="text-2xl font-semibold tracking-tight">Thông báo xử lý dữ liệu</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Thông báo xử lý dữ liệu</h1>
         {data && (
           <p className="figures text-muted-foreground mt-1 text-sm">
             Phiên bản {data.version} · hiệu lực từ {formatDate(data.effectiveAt)}
@@ -55,14 +54,14 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
           bản mới, bạn sẽ được hỏi lại.
         </p>
 
-        <div className="border-rule mt-6 max-w-[70ch] border-t pt-6">
+        <div className="border-foreground mt-6 max-w-[70ch] border-t-2 pt-6">
           {notice.error && <ProblemNotice error={notice.error} />}
           {!data && !notice.error && (
             <div className="space-y-3" aria-busy="true">
               {Array.from({ length: 6 }, (_, i) => (
                 <span
                   key={i}
-                  className="bg-muted block h-3 animate-pulse"
+                  className="bg-muted block h-3 animate-pulse rounded"
                   style={{ width: `${90 - i * 8}%` }}
                 />
               ))}
@@ -73,7 +72,7 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
       </div>
 
       {data && (
-        <div className="border-rule space-y-4 border-t px-5 py-5 sm:px-8">
+        <div className="border-border space-y-4 border-t px-5 py-5 sm:px-8">
           <label className="flex max-w-[65ch] cursor-pointer gap-3 text-sm">
             <input
               type="checkbox"
@@ -101,7 +100,7 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
             />
           )}
           <Button
-            className="h-10 rounded-none px-5 font-medium"
+            className="h-10 px-5 font-medium"
             disabled={acknowledge.isPending}
             onClick={() =>
               acknowledge.mutate(
@@ -115,6 +114,6 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
           </Button>
         </div>
       )}
-    </SheetFrame>
+    </div>
   );
 }

@@ -32,11 +32,9 @@ function useSecondsUntil(until: string | null): number {
 /** FR-AUTH-04 — đăng nhập bằng mật khẩu dự phòng. */
 export function PasswordSignInForm({
   onSignedIn,
-  onFailed,
   onForgot,
 }: {
   onSignedIn: () => void;
-  onFailed: () => void;
   onForgot: () => void;
 }) {
   const signIn = usePasswordSignIn();
@@ -52,10 +50,7 @@ export function PasswordSignInForm({
   const submit = form.handleSubmit((values) =>
     signIn.mutate(values, {
       onSuccess: onSignedIn,
-      onError: () => {
-        form.resetField('password');
-        onFailed();
-      },
+      onError: () => form.resetField('password'),
     }),
   );
 
@@ -67,7 +62,7 @@ export function PasswordSignInForm({
           id="email"
           type="email"
           autoComplete="username"
-          className="bg-card h-10 rounded-none"
+          className="h-10"
           aria-invalid={!!form.formState.errors.email}
           aria-describedby={form.formState.errors.email ? 'email-error' : undefined}
           {...form.register('email')}
@@ -85,7 +80,7 @@ export function PasswordSignInForm({
           <button
             type="button"
             onClick={onForgot}
-            className="text-muted-foreground decoration-rule hover:text-foreground hover:decoration-foreground text-xs underline"
+            className="text-muted-foreground hover:text-foreground text-sm underline underline-offset-2"
           >
             Quên mật khẩu?
           </button>
@@ -94,7 +89,7 @@ export function PasswordSignInForm({
           id="password"
           type="password"
           autoComplete="current-password"
-          className="bg-card h-10 rounded-none"
+          className="h-10"
           aria-invalid={!!form.formState.errors.password}
           aria-describedby={form.formState.errors.password ? 'password-error' : undefined}
           {...form.register('password')}
@@ -123,7 +118,7 @@ export function PasswordSignInForm({
         type="submit"
         variant="outline"
         disabled={signIn.isPending || locked}
-        className="border-foreground/70 h-10 w-full rounded-none bg-transparent font-medium"
+        className="h-10 w-full font-medium"
       >
         {signIn.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
         Đăng nhập bằng mật khẩu

@@ -1,5 +1,5 @@
 import { ChevronDown, Info } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import type { ApiError } from '@/lib/problem-details';
@@ -7,14 +7,11 @@ import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 
 import { startGoogleSignIn } from '../api/auth-api';
-import { AuthSheet } from '../components/AuthSheet';
+import { AuthLayout } from '../components/AuthLayout';
 import { ForgotPasswordForm } from '../components/ForgotPasswordForm';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { PasswordSignInForm } from '../components/PasswordSignInForm';
 import { useLandAfterSignIn } from '../hooks/useLandAfterSignIn';
-
-/** Sai số khép hiện bao lâu trên sơ đồ sau một lần đăng nhập lỗi. */
-const MISCLOSURE_MS = 1600;
 
 /**
  * SCR-01 · Đăng nhập — FR-AUTH-01 (Google, đường chính), FR-AUTH-04 (mật khẩu dự phòng),
@@ -26,15 +23,6 @@ export default function LoginPage() {
   const [googlePending, setGooglePending] = useState(false);
   const [googleError, setGoogleError] = useState<ApiError | null>(null);
   const [mode, setMode] = useState<'closed' | 'password' | 'forgot'>('closed');
-  const [misclosed, setMisclosed] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  const showMisclosure = useCallback(() => {
-    window.clearTimeout(timer.current);
-    setMisclosed(true);
-    timer.current = window.setTimeout(() => setMisclosed(false), MISCLOSURE_MS);
-  }, []);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const signInWithGoogle = async () => {
     setGoogleError(null);
@@ -44,23 +32,19 @@ export default function LoginPage() {
     } catch (error) {
       setGoogleError(error as ApiError);
       setGooglePending(false);
-      showMisclosure();
     }
   };
 
   return (
-    <AuthSheet misclosed={misclosed}>
-      <div className="mx-auto w-full max-w-sm space-y-6">
+    <AuthLayout>
+      <div className="space-y-6">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight">Đăng nhập</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Đăng nhập</h1>
           <p className="text-muted-foreground text-sm">Dùng tài khoản Google của trường.</p>
         </div>
 
         {endedReason && (
-          <div
-            role="status"
-            className="border-rule bg-muted flex gap-2.5 border px-3 py-2.5 text-sm"
-          >
+          <div role="status" className="bg-muted flex gap-2.5 rounded-md px-3 py-2.5 text-sm">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <p>{endedReason}</p>
           </div>
@@ -81,7 +65,7 @@ export default function LoginPage() {
               />
             )}
 
-            <div className="border-rule border-t pt-4">
+            <div className="border-border border-t pt-4">
               <button
                 type="button"
                 aria-expanded={mode === 'password'}
@@ -100,17 +84,13 @@ export default function LoginPage() {
               </button>
               {mode === 'password' && (
                 <div id="password-sign-in" className="pt-4">
-                  <PasswordSignInForm
-                    onSignedIn={land}
-                    onFailed={showMisclosure}
-                    onForgot={() => setMode('forgot')}
-                  />
+                  <PasswordSignInForm onSignedIn={land} onForgot={() => setMode('forgot')} />
                 </div>
               )}
             </div>
           </>
         )}
       </div>
-    </AuthSheet>
+    </AuthLayout>
   );
 }
