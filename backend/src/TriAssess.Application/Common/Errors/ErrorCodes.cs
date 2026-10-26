@@ -333,4 +333,57 @@ public static class ErrorCodes
 
     /// <summary>400 · Sửa một workflow đã chốt mà không ghi chú lý do (FR-REG-09).</summary>
     public const string DemoWorkflowChangeNoteRequired = "DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED";
+
+    // ── FWK · Khung đánh giá (FR-FWK-01…05, 07) ───────────────────────────────
+
+    /// <summary>409 · Đã có khung mang cặp (<c>code</c>, <c>version</c>) này. Đó là khoá nghiệp vụ.</summary>
+    public const string FrameworkCodeVersionTaken = "FRAMEWORK_CODE_VERSION_TAKEN";
+
+    /// <summary>
+    /// 423 · Khung đã <c>Published</c> hoặc <c>Archived</c> nên CHỈ ĐỌC (BR-21). Muốn đổi thì tạo
+    /// phiên bản mới (FR-FWK-05).
+    /// </summary>
+    public const string FrameworkNotEditable = "FRAMEWORK_NOT_EDITABLE";
+
+    /// <summary>409 · Publish một khung không còn ở <c>Draft</c>.</summary>
+    public const string FrameworkAlreadyPublished = "FRAMEWORK_ALREADY_PUBLISHED";
+
+    /// <summary>
+    /// 400 · Khung chưa đủ điều kiện publish. Envelope kèm <c>blockers</c> — FR-FWK-04 yêu cầu
+    /// LIỆT KÊ lý do, không chỉ từ chối.
+    /// </summary>
+    public const string FrameworkNotReadyToPublish = "FRAMEWORK_NOT_READY_TO_PUBLISH";
+
+    /// <summary>409 · Mã khung này đã có một phiên bản <c>Draft</c> — sửa bản đó thay vì tạo thêm.</summary>
+    public const string FrameworkDraftVersionExists = "FRAMEWORK_DRAFT_VERSION_EXISTS";
+
+    /// <summary>400 · <c>passScoreThreshold</c> chỉ có nghĩa với khung <c>DefenseCommittee</c>.</summary>
+    public const string FrameworkPassScoreThresholdNotAllowed = "FRAMEWORK_PASS_SCORE_THRESHOLD_NOT_ALLOWED";
+
+    /// <summary>400 · So sánh một khung với chính nó.</summary>
+    public const string FrameworkDiffSameVersion = "FRAMEWORK_DIFF_SAME_VERSION";
+
+    /// <summary>400 · So sánh hai khung khác mã — FR-FWK-07 so các PHIÊN BẢN của cùng một mã.</summary>
+    public const string FrameworkDiffCodeMismatch = "FRAMEWORK_DIFF_CODE_MISMATCH";
+
+    /// <summary>409 · Mã nhận định đã có trong khung. Khoá nghiệp vụ là (khung, mã).</summary>
+    public const string ClaimCodeTaken = "CLAIM_CODE_TAKEN";
+
+    /// <summary>400 · Khai mức trần ở khung KHÔNG phải <c>EligibilityCommittee</c> (FR-FWK-04).</summary>
+    public const string ClaimCeilingNotAllowed = "CLAIM_CEILING_NOT_ALLOWED";
+
+    /// <summary>400 · Nguồn <c>Derived</c> không có <c>checkKey</c> (FR-FWK-02).</summary>
+    public const string ClaimSourceCheckKeyRequired = "CLAIM_SOURCE_CHECK_KEY_REQUIRED";
+
+    /// <summary>400 · <c>checkKey</c> không có trong danh mục quy tắc, metric hay kiểm tra AI (FR-FWK-02).</summary>
+    public const string ClaimSourceCheckKeyUnknown = "CLAIM_SOURCE_CHECK_KEY_UNKNOWN";
+
+    /// <summary>400 · Nguồn Industry AI cho nhận định <c>Individual</c> (BR-22).</summary>
+    public const string ClaimSourceAiNotAllowedForIndividual = "CLAIM_SOURCE_AI_NOT_ALLOWED_FOR_INDIVIDUAL";
+
+    /// <summary>400 · Khai thành phần điểm ở khung KHÔNG phải <c>DefenseCommittee</c> (FR-FWK-01 [v1.1]).</summary>
+    public const string ScoreComponentsNotAllowed = "SCORE_COMPONENTS_NOT_ALLOWED";
+
+    /// <summary>400 · Tổng <c>weightPercent</c> của một khung khác 100 (FR-FWK-01 [v1.1]).</summary>
+    public const string ScoreComponentWeightSumInvalid = "SCORE_COMPONENT_WEIGHT_SUM_INVALID";
 }

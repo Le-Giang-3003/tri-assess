@@ -682,6 +682,265 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Framework.ClaimDefinition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("CeilingOnFail")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("CeilingOnNeedsRevision")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("CeilingOnNotMet")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Comparator")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ConsequenceScope")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("FrameworkId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GuidanceForTeams")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsCritical")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Threshold")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("Tolerance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ValueType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FrameworkId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClaimDefinitions_FrameworkId_Code");
+
+                    b.ToTable("ClaimDefinitions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClaimDefinitions_Category", "[Category] IN ('Condition', 'Criterion')");
+
+                            t.HasCheckConstraint("CK_ClaimDefinitions_CeilingOnFail", "[CeilingOnFail] IS NULL OR [CeilingOnFail] IN ('Pass', 'PassWithRevisions', 'RetakeDefense2', 'Redo')");
+
+                            t.HasCheckConstraint("CK_ClaimDefinitions_CeilingOnNeedsRevision", "[CeilingOnNeedsRevision] IS NULL OR [CeilingOnNeedsRevision] IN ('Pass', 'PassWithRevisions', 'RetakeDefense2', 'Redo')");
+
+                            t.HasCheckConstraint("CK_ClaimDefinitions_CeilingOnNotMet", "[CeilingOnNotMet] IS NULL OR [CeilingOnNotMet] IN ('Pass', 'PassWithRevisions', 'RetakeDefense2', 'Redo')");
+
+                            t.HasCheckConstraint("CK_ClaimDefinitions_Comparator", "[Comparator] IS NULL OR [Comparator] IN ('Gte', 'Lte')");
+
+                            t.HasCheckConstraint("CK_ClaimDefinitions_ConsequenceScope", "[ConsequenceScope] IN ('Team', 'Student')");
+
+                            t.HasCheckConstraint("CK_ClaimDefinitions_Scope", "[Scope] IN ('Team', 'Individual')");
+
+                            t.HasCheckConstraint("CK_ClaimDefinitions_Tolerance", "CAST([Tolerance] AS REAL) >= 0");
+
+                            t.HasCheckConstraint("CK_ClaimDefinitions_ValueType", "[ValueType] IN ('Level', 'YesNo', 'Number')");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Framework.ClaimSource", b =>
+                {
+                    b.Property<int>("ClaimDefinitionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("CheckKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal?>("FailThreshold")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("InputHint")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal?>("PassThreshold")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("ClaimDefinitionId", "Source");
+
+                    b.ToTable("ClaimSources", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClaimSources_DerivedHasCheckKey", "[Origin] <> 'Derived' OR [CheckKey] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_ClaimSources_Origin", "[Origin] IN ('Manual', 'Derived')");
+
+                            t.HasCheckConstraint("CK_ClaimSources_Source", "[Source] IN ('Internal', 'External', 'Industry')");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Framework.ClaimStandardRef", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClaimDefinitionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Standard")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClaimDefinitionId", "Standard", "Reference")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClaimStandardRefs_ClaimDefinitionId_Standard_Reference");
+
+                    b.ToTable("ClaimStandardRefs", (string)null);
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Framework.ScoreComponent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FrameworkId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MaxScore")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal?>("PassFloor")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("ScoreScope")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("WeightPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FrameworkId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ScoreComponents_FrameworkId_Code");
+
+                    b.ToTable("ScoreComponents", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ScoreComponents_MaxScore", "CAST([MaxScore] AS REAL) > 0");
+
+                            t.HasCheckConstraint("CK_ScoreComponents_PassFloor", "[PassFloor] IS NULL OR CAST([PassFloor] AS REAL) <= CAST([MaxScore] AS REAL)");
+
+                            t.HasCheckConstraint("CK_ScoreComponents_ScoreScope", "[ScoreScope] IN ('Team', 'Individual')");
+
+                            t.HasCheckConstraint("CK_ScoreComponents_WeightPercent", "CAST([WeightPercent] AS REAL) > 0 AND CAST([WeightPercent] AS REAL) <= 100");
+                        });
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Identity.Lecturer", b =>
                 {
                     b.Property<int>("UserId")
@@ -1781,6 +2040,50 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("SupersedesFramework");
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Framework.ClaimDefinition", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Framework.AssessmentFramework", "Framework")
+                        .WithMany("Claims")
+                        .HasForeignKey("FrameworkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Framework");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Framework.ClaimSource", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Framework.ClaimDefinition", "ClaimDefinition")
+                        .WithMany("Sources")
+                        .HasForeignKey("ClaimDefinitionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ClaimDefinition");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Framework.ClaimStandardRef", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Framework.ClaimDefinition", "ClaimDefinition")
+                        .WithMany("StandardRefs")
+                        .HasForeignKey("ClaimDefinitionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ClaimDefinition");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Framework.ScoreComponent", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Framework.AssessmentFramework", "Framework")
+                        .WithMany("ScoreComponents")
+                        .HasForeignKey("FrameworkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Framework");
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Identity.Lecturer", b =>
                 {
                     b.HasOne("TriAssess.Domain.Identity.User", "User")
@@ -2037,6 +2340,20 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("Rounds");
 
                     b.Navigation("Teams");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Framework.AssessmentFramework", b =>
+                {
+                    b.Navigation("Claims");
+
+                    b.Navigation("ScoreComponents");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Framework.ClaimDefinition", b =>
+                {
+                    b.Navigation("Sources");
+
+                    b.Navigation("StandardRefs");
                 });
 
             modelBuilder.Entity("TriAssess.Domain.Identity.Role", b =>

@@ -193,6 +193,125 @@ public sealed class TestDatabase : IDisposable
         return framework;
     }
 
+    // ── FWK ──────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Thêm một nhận định vào một khung, kèm các trụ xác minh nó.
+    /// </summary>
+    /// <param name="sources">
+    /// Các trụ ghi TAY. Truyền rỗng để test nhánh "nhận định chưa có nguồn" của FR-FWK-04.
+    /// Nguồn dẫn xuất thì dùng <see cref="AddDerivedSource"/>.
+    /// </param>
+    public ClaimDefinition AddClaim(
+        int frameworkId,
+        string code = "TC1",
+        string valueType = ClaimValueTypes.Level,
+        string scope = ClaimScopes.Team,
+        string? category = null,
+        string? comparator = null,
+        decimal? threshold = null,
+        decimal tolerance = 0m,
+        bool isCritical = false,
+        string consequenceScope = ClaimConsequenceScopes.Team,
+        string? ceilingOnNotMet = null,
+        string? ceilingOnNeedsRevision = null,
+        string? ceilingOnFail = null,
+        int? sortOrder = null,
+        params string[] sources)
+    {
+        var claim = new ClaimDefinition
+        {
+            FrameworkId = frameworkId,
+            Code = code,
+            Category = category ?? (valueType == ClaimValueTypes.Level
+                ? ClaimCategories.Criterion
+                : ClaimCategories.Condition),
+            Title = $"Nhận định {code}",
+            ValueType = valueType,
+            Scope = scope,
+
+            // Nhận định YesNo và Number phải có toán tử + ngưỡng mới publish được (FR-FWK-04);
+            // mặc định điền sẵn để test nào không quan tâm tới luật đó không phải khai lại.
+            Comparator = comparator ?? (valueType == ClaimValueTypes.Level ? null : ClaimComparators.Gte),
+            Threshold = threshold ?? (valueType == ClaimValueTypes.Level ? null : 1m),
+            Tolerance = tolerance,
+            IsCritical = isCritical,
+            ConsequenceScope = consequenceScope,
+            CeilingOnNotMet = ceilingOnNotMet,
+            CeilingOnNeedsRevision = ceilingOnNeedsRevision,
+            CeilingOnFail = ceilingOnFail,
+            SortOrder = sortOrder ?? Context.ClaimDefinitions.Count(c => c.FrameworkId == frameworkId) + 1,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        foreach (var pillar in sources)
+        {
+            claim.Sources.Add(new ClaimSource
+            {
+                Source = pillar,
+                IsRequired = true,
+                Origin = ClaimSourceOrigins.Manual,
+            });
+        }
+
+        Context.ClaimDefinitions.Add(claim);
+        Context.SaveChanges();
+
+        return claim;
+    }
+
+    /// <summary>Thêm một nguồn DẪN XUẤT cho một nhận định đã có.</summary>
+    public ClaimSource AddDerivedSource(
+        int claimDefinitionId,
+        string pillar = ClaimSourcePillars.Industry,
+        string checkKey = FrameworkCheckKeys.MetricCommitShare,
+        bool isRequired = false)
+    {
+        var source = new ClaimSource
+        {
+            ClaimDefinitionId = claimDefinitionId,
+            Source = pillar,
+            IsRequired = isRequired,
+            Origin = ClaimSourceOrigins.Derived,
+            CheckKey = checkKey,
+        };
+
+        Context.ClaimSources.Add(source);
+        Context.SaveChanges();
+
+        return source;
+    }
+
+    /// <summary>Thêm một thành phần của ma trận điểm — chỉ khung <c>DefenseCommittee</c>.</summary>
+    public ScoreComponent AddScoreComponent(
+        int frameworkId,
+        string code = "SC1",
+        decimal maxScore = 10m,
+        decimal weightPercent = 100m,
+        string scoreScope = ScoreComponentScopes.Team,
+        decimal? passFloor = null)
+    {
+        var component = new ScoreComponent
+        {
+            FrameworkId = frameworkId,
+            Code = code,
+            Name = $"Thành phần {code}",
+            MaxScore = maxScore,
+            WeightPercent = weightPercent,
+            ScoreScope = scoreScope,
+            PassFloor = passFloor,
+            DisplayOrder = Context.ScoreComponents.Count(s => s.FrameworkId == frameworkId) + 1,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        Context.ScoreComponents.Add(component);
+        Context.SaveChanges();
+
+        return component;
+    }
+
     /// <summary>
     /// Thêm một mốc kèm vai hội đồng mặc định của loại mốc. Mốc <c>SecondDefense</c> thì truyền
     /// <paramref name="sourceRoundId"/> thay cho <paramref name="frameworkId"/>.

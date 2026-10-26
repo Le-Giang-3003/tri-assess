@@ -52,10 +52,27 @@ public interface IApplicationDbContext
     DbSet<DemoWorkflow> DemoWorkflows { get; }
     DbSet<DemoWorkflowUseCase> DemoWorkflowUseCases { get; }
 
-    // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
+    // ── FWK — Khung đánh giá ───────────────────────────────────────────────────
 
-    /// <summary>FWK · Khung đánh giá. ACD chỉ ĐỌC để kiểm <c>Published</c> + cùng loại mốc (FR-ACD-04).</summary>
+    /// <summary>
+    /// Khung đánh giá — phiên bản bất biến của bộ nhận định cho một loại mốc. ACD chỉ ĐỌC bảng
+    /// này để kiểm <c>Published</c> + cùng loại mốc (FR-ACD-04); chủ sở hữu là FWK.
+    /// </summary>
     DbSet<AssessmentFramework> AssessmentFrameworks { get; }
+
+    /// <summary>Bộ nhận định của một khung (FR-FWK-01).</summary>
+    DbSet<ClaimDefinition> ClaimDefinitions { get; }
+
+    /// <summary>Trụ nào xác minh một nhận định và trụ Industry đo nó thế nào (FR-FWK-02).</summary>
+    DbSet<ClaimSource> ClaimSources { get; }
+
+    /// <summary>Neo nhận định vào tiêu chuẩn — "standards reference register" (FR-FWK-03).</summary>
+    DbSet<ClaimStandardRef> ClaimStandardRefs { get; }
+
+    /// <summary>Ma trận điểm của khung <c>DefenseCommittee</c> (FR-FWK-01 [v1.1]).</summary>
+    DbSet<ScoreComponent> ScoreComponents { get; }
+
+    // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
 
     /// <summary>EVD · Tag tài liệu. ACD chỉ ĐỌC để khai tài liệu bắt buộc của mốc (FR-ACD-04).</summary>
     DbSet<ArtifactType> ArtifactTypes { get; }

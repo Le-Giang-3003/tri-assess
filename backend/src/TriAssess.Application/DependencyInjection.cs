@@ -73,6 +73,13 @@ public static class DependencyInjection
         services.AddScoped<Registration.Common.DemoWorkflowFreezeCheck>();
         services.AddScoped<Registration.Common.TraceabilityMatrixBuilder>();
 
+        // ── FWK ───────────────────────────────────────────────────────────────
+        // FrameworkEditGuard là cửa duy nhất mà tám command ghi của FWK đi qua để ép BR-21; viết
+        // lại lần kiểm đó ở từng handler là bảo đảm sẽ có một handler quên. FrameworkPublishPreflight
+        // dùng chung bởi endpoint preflight và command publish, nên hai bên không bao giờ lệch.
+        services.AddScoped<Frameworks.Common.FrameworkEditGuard>();
+        services.AddScoped<Frameworks.Common.FrameworkPublishPreflight>();
+
         return services;
     }
 }

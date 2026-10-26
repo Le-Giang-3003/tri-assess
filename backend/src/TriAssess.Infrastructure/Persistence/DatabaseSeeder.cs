@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.SystemConfig;
 
@@ -57,6 +58,143 @@ public sealed class DatabaseSeeder(
         await SeedPrivacyNoticeAsync(cancellationToken);
         await SeedFirstAdminAsync(cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
+
+        // Sau SaveChanges vì khung cần một Users.Id thật làm CreatedByUserId.
+        await SeedAssessmentFrameworksAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// FR-FWK-06 · Seed bộ khung đánh giá của Fall 2026: <c>SE-REVIEW-1 v1</c> ·
+    /// <c>SE-REVIEW-2 v1</c> · <c>SE-COMMITTEE-1.1 v1</c>, kèm nhận định, nguồn bằng chứng và neo
+    /// tiêu chuẩn (FR-FWK-01, 02, 03).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// IDEMPOTENT theo KHOÁ NGHIỆP VỤ <c>(Code, Version)</c>: khung đã có thì BỎ QUA HẲN, không
+    /// cập nhật. Cập nhật sẽ ghi đè những gì PM đã sửa, và với khung đã publish thì nó còn vi phạm
+    /// BR-21 — kết quả của một kỳ đã đóng không còn giải thích được bằng bộ ngưỡng đã dùng để ra nó.
+    /// </para>
+    /// <para>
+    /// Seed ra <c>Draft</c>, KHÔNG phải <c>Published</c>: bốn việc còn mở của SRS §5.3 (#2 mức
+    /// trần A1/A2 · #3 bộ thành phần điểm 1.2 · #4 ngưỡng và dung sai · #5 tên <c>CheckKey</c> của
+    /// C1a và C3) ăn thẳng vào dữ liệu của hai khung Council. Publish là cửa một chiều, nên seed ra
+    /// <c>Published</c> sẽ khoá cứng những con số chưa ai chốt — xem <see cref="FrameworkCatalog"/>.
+    /// PM tự publish khi GVHD đã chốt, và <c>GET /frameworks/{id}/publish/preflight</c> liệt kê
+    /// đúng những ô còn trống.
+    /// </para>
+    /// </remarks>
+    private async Task SeedAssessmentFrameworksAsync(CancellationToken cancellationToken)
+    {
+        var createdByUserId = await db.Users
+            .OrderBy(u => u.Id)
+            .Select(u => (int?)u.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (createdByUserId is null)
+        {
+            logger.LogWarning(
+                "Chưa có tài khoản nào nên không seed khung đánh giá (FR-FWK-06). "
+                + "Cấu hình Seed:FirstAdminEmail rồi khởi động lại — xem CLAUDE.md §0.2.");
+            return;
+        }
+
+        var seededCodes = new List<string>();
+
+        foreach (var seed in FrameworkCatalog.Seed)
+        {
+            var exists = await db.AssessmentFrameworks.AnyAsync(
+                f => f.Code == seed.Code && f.Version == FrameworkSeed.SeedVersion,
+                cancellationToken);
+
+            if (exists) continue;
+
+            db.AssessmentFrameworks.Add(ToEntity(seed, createdByUserId.Value));
+            seededCodes.Add($"{seed.Code} v{FrameworkSeed.SeedVersion}");
+        }
+
+        if (seededCodes.Count == 0) return;
+
+        // Cả ba khung và toàn bộ cây con trong MỘT SaveChangesAsync: EF tự sắp thứ tự insert và
+        // tự điền khoá ngoại, nên không có lúc nào tồn tại một khung chưa có nhận định.
+        await db.SaveChangesAsync(cancellationToken);
+
+        logger.LogWarning(
+            "Đã seed {Count} khung đánh giá ở trạng thái Draft: {Codes}. "
+            + "Program Manager phải rà ngưỡng và mức trần rồi tự publish — SRS §5.3 việc còn mở #2, #4, #5. "
+            + "Khung SE-DEFENSE-1.2 chưa seed vì bộ thành phần điểm chưa được chốt (#3).",
+            seededCodes.Count,
+            string.Join(", ", seededCodes));
+    }
+
+    /// <summary>Dựng cả cây entity của một khung từ bộ seed.</summary>
+    private static AssessmentFramework ToEntity(FrameworkSeed seed, int createdByUserId)
+    {
+        var framework = new AssessmentFramework
+        {
+            Code = seed.Code,
+            Version = FrameworkSeed.SeedVersion,
+            MilestoneType = seed.MilestoneType,
+            Name = seed.Name,
+            SourceDocument = seed.SourceDocument,
+            Status = FrameworkStatuses.Draft,
+            CreatedByUserId = createdByUserId,
+        };
+
+        var sortOrder = 0;
+
+        foreach (var claimSeed in seed.Claims)
+        {
+            var claim = new ClaimDefinition
+            {
+                Code = claimSeed.Code,
+                Category = claimSeed.Category,
+                Title = claimSeed.Title,
+                Description = claimSeed.Description,
+                GuidanceForTeams = claimSeed.GuidanceForTeams,
+                ValueType = claimSeed.ValueType,
+                Scope = claimSeed.Scope,
+                Comparator = claimSeed.Comparator,
+                Threshold = claimSeed.Threshold,
+                Tolerance = claimSeed.Tolerance,
+                IsCritical = claimSeed.IsCritical,
+                ConsequenceScope = claimSeed.ConsequenceScope,
+                CeilingOnNotMet = claimSeed.CeilingOnNotMet,
+                CeilingOnNeedsRevision = claimSeed.CeilingOnNeedsRevision,
+                CeilingOnFail = claimSeed.CeilingOnFail,
+
+                // Thứ tự trong bộ seed CHÍNH LÀ thứ tự hiển thị: nó theo đúng thứ tự của SRS §4.3,
+                // và người đọc hội đồng quen với dãy A1, A2, A3, B1… theo thứ tự đó.
+                SortOrder = ++sortOrder,
+            };
+
+            foreach (var sourceSeed in claimSeed.Sources)
+            {
+                claim.Sources.Add(new ClaimSource
+                {
+                    Source = sourceSeed.Source,
+                    IsRequired = sourceSeed.IsRequired,
+                    Origin = sourceSeed.Origin,
+                    CheckKey = sourceSeed.CheckKey,
+                    PassThreshold = sourceSeed.PassThreshold,
+                    FailThreshold = sourceSeed.FailThreshold,
+                    InputHint = sourceSeed.InputHint,
+                });
+            }
+
+            foreach (var refSeed in claimSeed.StandardRefs)
+            {
+                claim.StandardRefs.Add(new ClaimStandardRef
+                {
+                    Standard = refSeed.Standard,
+                    Reference = refSeed.Reference,
+                    Note = refSeed.Note,
+                });
+            }
+
+            framework.Claims.Add(claim);
+        }
+
+        return framework;
     }
 
     /// <summary>
