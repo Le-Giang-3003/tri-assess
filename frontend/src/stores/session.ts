@@ -1,0 +1,41 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import type { AuthSession } from '@/types/auth';
+
+interface SessionState {
+  session: AuthSession | null;
+  /** Lý do phiên vừa bị xoá — trang đăng nhập hiện lại cho người dùng. */
+  endedReason: string | null;
+  setSession: (session: AuthSession) => void;
+  clearSession: (reason?: string) => void;
+  consumeEndedReason: () => string | null;
+}
+
+/**
+ * Phiên đăng nhập (client state). Backend trả refresh token trong body chứ không đặt cookie,
+ * nên frontend buộc phải tự giữ nó.
+ *
+ * shortcut: lưu ở localStorage để F5 không đăng xuất — đọc được nếu trang bị XSS;
+ * chuyển sang cookie HttpOnly khi backend hỗ trợ.
+ */
+export const useSession = create<SessionState>()(
+  persist(
+    (set, get) => ({
+      session: null,
+      endedReason: null,
+      setSession: (session) => set({ session, endedReason: null }),
+      clearSession: (reason) => set({ session: null, endedReason: reason ?? null }),
+      consumeEndedReason: () => {
+        const reason = get().endedReason;
+        if (reason) set({ endedReason: null });
+        return reason;
+      },
+    }),
+    {
+      name: 'triassess.session',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ session: state.session }),
+    },
+  ),
+);
