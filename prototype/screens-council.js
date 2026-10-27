@@ -86,16 +86,25 @@ function tabMinutes() {
 }
 SUB['minute'] = (f) => { if (!f.get('text')) return; S.d.minutes.push({ at: '10:03', by: P().name, role: 'Chủ tịch', kind: f.get('kind'), text: esc(f.get('text')) }); done('Đã thêm vào biên bản.'); };
 
+// Đếm trạng thái 25 nhận định của FA26SE108; xung đột đã chốt giá trị cuối tính là "Đã xử lý". PM đọc cùng hàm này.
+function claimCounts() {
+  const c = { Consistent: 0, SingleSource: 0, Conflict: 0, Resolved: 0 };
+  S.d.claims.forEach((x) => { c[res()[x.code] ? 'Resolved' : x.status]++; });
+  return c;
+}
+const claimParts = (c) => [{ label: 'Đồng thuận', n: c.Consistent, tone: 't1' }, { label: 'Một nguồn', n: c.SingleSource, tone: 't3' }, { label: 'Đã xử lý', n: c.Resolved, tone: 't2' }, { label: 'Xung đột', n: c.Conflict, tone: 'bad' }];
+
 function tabMatrix() {
   const locked = isLocked();
+  const rv = S.ui.reveal; S.ui.reveal = false; // chỉ lần vẽ đầu sau khi khoá
   const ai = ui('aiRun', 'Succeeded');
-  const rows = S.d.claims.map((c) => {
+  const rows = S.d.claims.map((c, idx) => {
     const r = res()[c.code];
     let status = locked ? (r ? 'Resolved' : c.status) : null;
     const stTag = !locked ? `<span class="xs muted">tính sau khi khoá</span>` : status === 'Conflict' ? tag('Xung đột', 'alert') : status === 'Resolved' ? tag('Đã xử lý', 'strong') : tag(ST_LABEL[status]);
     const verdict = !locked ? '—' : r ? verdictOf(c.code, r.v)[0] : c.verdict || missing('—');
     const val = (x, derived) => (x ? `${esc(x)}${derived ? '' : ''}` : missing('—'));
-    const cells = [`<span class="figures m">${c.code}</span>${c.critical ? '<span class="meta">trọng yếu</span>' : ''}`, `${c.name}<span class="meta">${c.scope} · trần ${c.ceiling}</span>`, val(c.int), val(c.ext), locked ? val(c.ind) : (c.ind ? `<span class="xs muted">ẩn</span>` : missing('—')), stTag,
+    const cells = [`<span class="figures m">${c.code}</span>${c.critical ? '<span class="meta">trọng yếu</span>' : ''}`, `${c.name}<span class="meta">${c.scope} · trần ${c.ceiling}</span>`, val(c.int), val(c.ext), locked ? (rv && c.ind ? `<span class="reveal" style="--i:${idx}">${val(c.ind)}</span>` : val(c.ind)) : (c.ind ? `<span class="xs muted">ẩn</span>` : missing('—')), stTag,
       `${verdict}${r ? `<span class="meta">chốt ${esc(r.v)} · ${esc(r.note)}</span>` : ''}`];
     const out = [{ cls: status === 'Conflict' && S.ui.resolving === c.code ? 'sel' : '', cells: [...cells, locked && status === 'Conflict' ? btn('Xử lý', { v: 'sm', act: 'ui', arg: 'resolving|' + c.code }) : ''] }];
     if (locked && S.ui.resolving === c.code && !r) {
@@ -109,7 +118,8 @@ function tabMatrix() {
   const conflicts = S.d.claims.filter((c) => c.status === 'Conflict' && !res()[c.code]).length;
   return `<div class="stack" style="--gap:3rem">
     ${section('Ma trận triangulation', `${locked ? (conflicts ? problem(`Còn ${conflicts} xung đột ở nhận định bắt buộc. Đây là mốc binding — không gửi duyệt quyết định được tới khi xử lý hết (BR-32).`, 'TRIANGULATION_CONFLICTS_OPEN') : note('Không còn xung đột. Kết luận gợi ý đã tính xong ở tab Quyết định.', 'circle-check')) : gate('FORBIDDEN_BEFORE_JUDGMENT_LOCK', 'Cột Industry đang che', 'Hội đồng ghi đánh giá ban đầu độc lập trước. Khi Chủ tịch khoá đánh giá, giá trị External được chụp lại, cột Industry hiện ra và TRI-2 tính trạng thái từng nhận định.')}
-      <div class="mt4">${table([{ h: 'Mã', w: '3.5rem' }, 'Nhận định', { h: pillar('internal', 'nhóm + GVHD'), hl: 'Internal', w: '9rem' }, { h: pillar('external', 'hội đồng'), hl: 'External', w: '9rem' }, { h: pillar('industry', 'analytics · quy tắc · AI'), hl: 'Industry', w: '10rem' }, { h: 'Trạng thái', w: '7.5rem' }, { h: 'Phán định', w: '10rem' }, { h: 'Xử lý', sr: true, w: '4.5rem' }], rows, { caption: 'Ma trận triangulation 25 nhận định', min: '1000px' })}</div>
+      ${locked ? `<div class="mt4">${stackBar(claimParts(claimCounts()), { label: '25 nhận định' })}</div>` : ''}
+      <div class="mt6">${table([{ h: 'Mã', w: '3.5rem' }, 'Nhận định', { h: pillar('internal', 'nhóm + GVHD'), hl: 'Internal', w: '9rem' }, { h: pillar('external', 'hội đồng'), hl: 'External', w: '9rem' }, { h: pillar('industry', 'analytics · quy tắc · AI'), hl: 'Industry', w: '10rem' }, { h: 'Trạng thái', w: '7.5rem' }, { h: 'Phán định', w: '10rem' }, { h: 'Xử lý', sr: true, w: '4.5rem' }], rows, { caption: 'Ma trận triangulation 25 nhận định', min: '1000px' })}</div>
       <p class="xs muted mt3">Đồng thuận thì giá trị External được ưu tiên làm giá trị cuối. Ô ghi "dẫn xuất" do hệ thống tính từ OGA, điểm danh, baseline (FR-TRI-01). Thuật toán TRI-2 v1.</p>`, { aside: 'FR-TRI-01…04' })}
     ${section('AI Assessment', `${dl([['Lần chạy', `${fig('#27')} · kích hoạt 09:36 bởi Phạm Thị Lan`], ['Trạng thái', ai === 'Succeeded' ? tag('Xong', 'strong') : tag(ai === 'Running' ? 'Đang chạy' : 'Đang chờ')], ['Kiểm tra', fig('6 check · 41.200 token')]])}
       ${locked ? `<div class="mt4">${table(['Phát hiện', 'Nhận định', 'Độ tin cậy', 'Hội đồng'], S.d.aiFindings.map((f) => { const st = ui('ai-' + f.id, f.state); return [`${f.text}<span class="meta figures">${f.check}</span>`, fig(f.claim), f.conf, st === 'Chờ hội đồng' ? `<div class="row">${btn('Xác nhận', { v: 'sm', act: 'aiJudge', arg: f.id + '|Đã xác nhận' })}${btn('Bác bỏ', { v: 'sm', act: 'aiJudge', arg: f.id + '|Đã bác bỏ' })}</div>` : tag(st)]; }), { caption: 'Phát hiện của AI' })}</div><p class="xs muted mt3">AI chỉ là một nguồn bằng chứng của trụ Industry — không bao giờ ra quyết định. Xác nhận hay bác bỏ được ghi kèm tên người.</p>`
@@ -125,8 +135,12 @@ function tabScores() {
   const st = S.d.teams[0].members.map((m) => m[0]);
   const sc = { P1: 7.5, P2: 8, P4: 7 };
   const p3 = [8, 7, 6.5, 3.5, 7.5];
+  const totals = st.map((n, i) => ({ n, t: (sc.P1 * 20 + sc.P2 * 35 + p3[i] * 30 + sc.P4 * 15) / 100, floor: p3[i] < 4, p3: p3[i] }));
+  const chart = barRows(totals.map((x) => ({ label: x.n, name: x.n, v: x.t, disp: x.t.toFixed(2).replace('.', ','), tone: x.floor ? 'bad' : 't1',
+    tip: `${x.n}: tổng ${x.t.toFixed(2).replace('.', ',')} = P1 ${(sc.P1 * 0.2).toFixed(2)} + P2 ${(sc.P2 * 0.35).toFixed(2)} + P3 ${(x.p3 * 0.3).toFixed(2)} + P4 ${(sc.P4 * 0.15).toFixed(2)}${x.floor ? ' · P3 dưới sàn 4,0' : ''}`.replace(/(\d)\.(\d)/g, '$1,$2') })),
+    { max: 10, label: 'Tổng điểm theo sinh viên', mark: { v: 5, label: 'Ngưỡng tổng 5,0', short: 'ngưỡng 5,0' } });
   return `${note('Buổi này là Hội đồng 1.1 — ra kết quả bằng trần nhận định, không chấm điểm. Bên dưới là <span class="m">mẫu xem trước</span> tab Điểm của một buổi Hội đồng 1.2 (FA26SE101), mở ở cùng màn này.', 'info')}
-  <div class="mt6">${section('Bảng điểm · Hội đồng 1.2', `${table(['Sinh viên', ...comps.map(([c, n, w, s]) => ({ h: `${c} ${n}<span class="block" style="font-weight:400">${w}% · ${s}</span>`, hl: `${c} ${n}`, num: true })), { h: 'Tổng', num: true }, 'Kết quả'], st.map((n, i) => {
+  <div class="mt6">${section('Bảng điểm · Hội đồng 1.2', `${chart}<p class="xs muted mt2">Đỏ là trượt vì một thành phần dưới điểm sàn, dù tổng vượt ngưỡng.</p><div class="mt6"></div>${table(['Sinh viên', ...comps.map(([c, n, w, s]) => ({ h: `${c} ${n}<span class="block" style="font-weight:400">${w}% · ${s}</span>`, hl: `${c} ${n}`, num: true })), { h: 'Tổng', num: true }, 'Kết quả'], st.map((n, i) => {
     const tot = (sc.P1 * 20 + sc.P2 * 35 + p3[i] * 30 + sc.P4 * 15) / 100;
     const floor = p3[i] < 4;
     return [n, fig('7,5'), fig('8,0'), `<input class="input num ${floor ? 'bad' : ''}" value="${String(p3[i]).replace('.', ',')}" aria-label="Hỏi đáp ${n}">`, fig('7,0'), `<span class="figures b">${tot.toFixed(2).replace('.', ',')}</span>`, floor ? tag('Dưới sàn P3', 'alert') : tag('Đạt')];
@@ -188,5 +202,5 @@ route('/cnc/sessions/:id', { scr: 'SCR-42', title: 'Phiên hội đồng', who: 
       <div class="mt6 sticky-tabs">${tabs(T.map(([k, l, c]) => ({ label: l, href: `#/cnc/sessions/311?tab=${k}`, on: tab === k, cnt: c })), 'Tab của phiên hội đồng')}</div>
       <div class="mt6">${body}</div>` });
 });
-ACT['lockJudg'] = () => { S.ui.sess = 'locked'; S.ui.locked = true; done('Đã khoá đánh giá lúc 10:05. Cột Industry và kết quả AI đã hiện; có 4 xung đột cần xử lý ở tab Ma trận.'); };
+ACT['lockJudg'] = () => { S.ui.sess = 'locked'; S.ui.locked = true; S.ui.reveal = true; done('Đã khoá đánh giá lúc 10:05. Cột Industry và kết quả AI đã hiện; có 4 xung đột cần xử lý ở tab Ma trận.'); };
 ACT['closeSess'] = () => { S.ui.sess = 'closed'; done('Đã đóng lượt review.'); };

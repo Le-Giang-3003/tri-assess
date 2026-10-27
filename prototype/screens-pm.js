@@ -1,17 +1,29 @@
 // Khu Program Manager: kỳ & OGA, khung đánh giá, lịch sử tiêu chí, nhóm, chuỗi mốc, cấu hình mốc,
 // phòng, lượt xếp lịch, bảng lịch, tiến độ, xuất dữ liệu, chuyển sang Hội đồng 2.
 
+// Phân bố 6 nhóm theo từng chặng của mốc — cùng dữ liệu với bảng tiến độ bên dưới.
+function progressChart() {
+  const g = (label, n, tone, teams) => ({ label, n, tone, disp: `${n} nhóm · ${teams}` });
+  const row = (label, parts) => ({ label, name: label, parts, disp: '6 nhóm', legend: true });
+  return barRows([
+    row('Slot Hội đồng 1.2', [g('Đủ 3 slot', 3, 't1', '101, 104, 112'), g('Chưa đủ', 3, 't3', '108, 115, 119')]),
+    row('Minh chứng', [g('Đã niêm phong', 4, 't1', '101, 104, 108, 112'), g('Đã finalize', 1, 't2', '115'), g('Chưa nộp', 1, 'bad', '119')]),
+    row('Buổi', [g('Đã họp', 2, 't1', '104, 112'), g('Đang họp', 1, 't2', '108'), g('Đã xếp', 3, 't3', '101, 115, 119')]),
+    row('Quyết định', [g('Đã công bố', 1, 't1', '104'), g('Chờ duyệt', 1, 't2', '112'), g('Đang soạn', 1, 't3', '108'), g('Chưa có', 3, 't0', '101, 115, 119')]),
+  ], { max: 6, label: 'Phân bố 6 nhóm theo chặng của Hội đồng 1.1' });
+}
 function progressTable() {
+  const open108 = S.ui.locked ? claimCounts().Conflict : null; // chỉ biết sau khi hội đồng khoá đánh giá
   const rows = [
     ['FA26SE101', '3/3', 'Đã niêm phong', 'Đã xếp · 10:30 24/11', missing('Chưa có'), missing('—'), 0],
     ['FA26SE104', '3/3', 'Đã niêm phong', 'Đã họp 23/11', tag('Đã công bố', 'strong') + '<span class="meta">Đạt có chỉnh sửa</span>', '<span class="figures">01/12 · còn 7 ngày</span>', 0],
-    ['FA26SE108', '1/3', `Đã niêm phong <span class="meta danger">thiếu Report6</span>`, 'Đang họp · P.502', missing('Đang soạn'), missing('—'), 3],
+    ['FA26SE108', '1/3', `Đã niêm phong <span class="meta danger">thiếu Report6</span>`, 'Đang họp · P.502', missing('Đang soạn'), missing('—'), open108],
     ['FA26SE112', '3/3', 'Đã niêm phong', 'Đã họp 23/11', tag('Chờ duyệt'), missing('—'), 0],
     ['FA26SE115', '2/3', 'Đã finalize', 'Đã xếp · 13:00 25/11', missing('Chưa có'), missing('—'), 0],
     ['FA26SE119', '0/3', `<span class="danger">Chưa nộp</span>`, 'Đã xếp · 08:30 26/11', missing('Chưa có'), missing('—'), 0],
   ];
   return table(['Nhóm', { h: 'Slot HĐ 1.2', num: true }, 'Minh chứng HĐ 1.1', 'Buổi', 'Quyết định', 'Hạn chỉnh sửa', { h: 'Xung đột mở', num: true }],
-    rows.map((r) => [`<span class="figures m">${r[0]}</span>`, ...r.slice(1, 6), r[6] ? `<span class="danger figures">${r[6]}</span>` : fig('0')]), { caption: 'Tiến độ theo nhóm' });
+    rows.map((r) => [`<span class="figures m">${r[0]}</span>`, ...r.slice(1, 6), r[6] === null ? missing('chưa khoá') : r[6] ? `<span class="danger figures">${r[6]}</span>` : fig('0')]), { caption: 'Tiến độ theo nhóm' });
 }
 
 route('/pm/terms', { scr: 'SCR-15', title: 'Kỳ học & OGA', who: ['pm'] }, () => {
@@ -192,13 +204,24 @@ route('/pm/schedule/board', { scr: 'SCR-26', title: 'Bảng lịch', who: ['pm']
 });
 
 /* ---------------- tiến độ, xuất, chuyển ---------------- */
+function claimStatusPm() {
+  const c8 = S.ui.locked ? claimCounts() : null;
+  const data = [['FA26SE104', { Consistent: 13, SingleSource: 9, Conflict: 0, Resolved: 3 }], ['FA26SE112', { Consistent: 12, SingleSource: 11, Conflict: 0, Resolved: 2 }], ['FA26SE108', c8], ['FA26SE101', null]];
+  const wait = (code) => [{ label: 'Chờ khoá đánh giá', n: 25, tone: 't0', disp: code === 'FA26SE108' ? 'đang họp, chưa khoá' : 'chưa tới buổi' }];
+  const keys = [...claimParts({}).map((p) => ({ label: p.label, tone: p.tone })), { label: 'Chờ khoá đánh giá', tone: 't0' }];
+  return `${legend(keys, { counts: false })}
+    <div class="mt4">${barRows(data.map(([code, c]) => ({ label: fig(code), name: code, parts: c ? claimParts(c) : wait(code), disp: c ? (c.Conflict ? `<span class="danger">${c.Conflict} xung đột</span>` : 'hết xung đột') : 'chờ' })), { max: 25, label: 'Trạng thái 25 nhận định theo nhóm' })}</div>
+    <div class="mt6">${table(['Nhóm', { h: 'Đồng thuận', num: true }, { h: 'Một nguồn', num: true }, { h: 'Xung đột', num: true }, { h: 'Đã xử lý', num: true }, { h: 'Chờ', num: true }],
+      data.map(([code, c]) => [fig(code), ...(c ? [c.Consistent, c.SingleSource, c.Conflict ? `<span class="danger">${c.Conflict}</span>` : 0, c.Resolved, 0] : ['—', '—', '—', '—', 25])]), { caption: 'Ma trận theo nhóm' })}</div>
+    <p class="xs muted mt2">Dòng FA26SE108 cập nhật ngay khi hội đồng khoá đánh giá và chốt xung đột — đổi vai sang Hội đồng để thử. PM chỉ xem; xử lý xung đột là việc của hội đồng.</p>`;
+}
+
 route('/pm/progress', { scr: 'SCR-27', title: 'Tiến độ mốc', who: ['pm'] }, () => page({
   title: 'Tiến độ mốc', scr: 'SCR-27', desc: 'Hội đồng 1.1 · từng nhóm đi tới đâu trong quy trình, xung đột còn mở và hạn chỉnh sửa sau quyết định.',
   actions: select(['Hội đồng 1.1', 'Review 2', 'Review 1'], 'Hội đồng 1.1', { aria: 'Mốc' }),
   body: `<div class="grid">
-    ${section('Theo nhóm', progressTable(), { cls: 'c12', aside: 'FR-RPT-01' })}
-    ${section('Trạng thái nhận định', table(['Nhóm', { h: 'Đồng thuận', num: true }, { h: 'Một nguồn', num: true }, { h: 'Xung đột', num: true }, { h: 'Đã xử lý', num: true }, { h: 'Chờ', num: true }], [
-      [fig('FA26SE104'), 13, 9, 0, 3, 0], [fig('FA26SE108'), 10, 12, `<span class="danger">3</span>`, 0, 0], [fig('FA26SE112'), 12, 11, 0, 2, 0], [fig('FA26SE101'), '—', '—', '—', '—', 25]].map((r) => r.map((x, i) => (i === 0 ? x : typeof x === 'number' ? x : x))), { caption: 'Ma trận theo nhóm' }) + `<p class="xs muted mt2">PM chỉ xem ma trận; xử lý xung đột là việc của hội đồng.</p>`, { cls: 'c7', aside: 'FR-TRI-03' })}
+    ${section('Theo nhóm', progressChart() + '<div class="mt6"></div>' + progressTable(), { cls: 'c12', aside: 'FR-RPT-01' })}
+    ${section('Trạng thái nhận định', claimStatusPm(), { cls: 'c7', aside: 'FR-TRI-03' })}
     ${section('Hạn chỉnh sửa', table(['Nhóm', 'Kết luận', 'Hạn', 'Tình trạng'], [[fig('FA26SE104'), 'Đạt có chỉnh sửa', fig('23:59 01/12/2026'), `2/3 mục đã xác nhận<span class="meta">còn 7 ngày</span>`]], { caption: 'Hạn chỉnh sửa' }) + `<p class="xs muted mt2">Quá hạn mà chưa đủ mục được xác nhận thì kết luận chuyển thành Redo và nhóm không vào Hội đồng 1.2.</p>`, { cls: 'c5', aside: 'FR-TRI-10' })}
     ${section('Cảnh báo sớm từ Analytics', `<ul class="list tight"><li>${fig('FA26SE112')} không có commit 9 ngày</li><li>${fig('FA26SE108')} Cao Minh Trí: commit_share 3% so với khai 16%</li><li>${fig('FA26SE119')} chưa đăng ký repository</li></ul>`, { cls: 'c12', aside: 'FR-ANL-03, 04' })}
     </div>`,

@@ -107,7 +107,11 @@ route('/team/traceability', { scr: 'SCR-55', title: 'Ma trận truy vết', who:
     });
   });
   const orphan = S.d.useCases.filter((u) => !u[2]);
+  const live = S.d.useCases.filter((u) => u[4] !== 'Đã bỏ'), inWf = new Set(S.d.workflows.flatMap((w) => w.ucs));
+  const fWithUc = S.d.features.filter((f) => live.some((u) => u[2] === f.code)).length;
+  const cov = (label, k, n) => ({ label, name: label, v: Math.round((k / n) * 100), disp: `${k}/${n}`, tone: k < n ? 't2' : 't1', tip: `${label}: ${k}/${n} (${Math.round((k / n) * 100)}%)` });
   return tpage(o, `<div class="grid">
+    ${section('Độ phủ', barRows([cov('Tính năng có use case', fWithUc, S.d.features.length), cov('Use case gắn tính năng', live.filter((u) => u[2]).length, live.length), cov('Use case thuộc demo workflow', live.filter((u) => inWf.has(u[0])).length, live.length), cov('Use case demo đạt', live.filter((u) => u[6] === 'Đạt').length, live.length)], { max: 100, label: 'Độ phủ truy vết' }) + `<p class="xs muted mt2">Không có ngưỡng chung — độ phủ giúp thấy lỗ hổng trước khi hội đồng thấy.</p>`, { cls: 'c12', aside: 'baseline v1.2' })}
     ${section('Lỗ hổng', `<ul class="list tight"><li class="row between"><span>${fig('F-07')} Theo dõi chuyến theo thời gian thực — không còn use case nào</span>${tag('Tính năng trống', 'alert')}</li>${orphan.map((u) => `<li class="row between"><span>${fig(u[0])} ${u[1]} — chưa gắn tính năng</span>${tag('Chưa gắn', 'alert')}</li>`).join('')}<li class="row between"><span>${fig('UC-06')} Gợi ý chuyến phù hợp — nhóm khai xong, demo không đạt</span>${tag('Demo mâu thuẫn', 'alert')}</li></ul>`, { cls: 'c12', aside: '3 lỗ hổng' })}
     ${section('Ma trận', table(['Tính năng', 'Use case', 'Workflow', 'Demo HĐ 1.1'], rows, { caption: 'Ma trận truy vết', min: '760px' }), { cls: 'c12', aside: 'FR-REG-10' })}
     </div>`);

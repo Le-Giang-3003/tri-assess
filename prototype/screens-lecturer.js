@@ -74,9 +74,16 @@ route('/sup/teams/:id/registration', { scr: 'SCR-33', title: 'Phiếu & baseline
 ACT['regApprove'] = () => { S.ui.regApproved = true; done('Đã duyệt v1.2. Có thể chốt baseline.'); };
 ACT['regBaseline'] = () => { S.ui.regSc = 'now'; S.ui.regApproved = false; done('Đã chốt baseline v1.2. Phạm vi của nhóm đã đóng.'); };
 
+// Ba nguồn nói gì về mức hoàn thành, so với ngưỡng B1 — cùng dữ liệu với sổ bên dưới.
+function ucChart() {
+  const live = S.d.useCases.filter((u) => u[4] !== 'Đã bỏ'), n = live.length;
+  const row = (p, note, k) => ({ label: pillar(p, note), name: PILLAR_NAME[p], v: Math.round((k / n) * 100), disp: `${k}/${n}`, tone: k / n < 0.75 ? 'bad' : 't1', tip: `${PILLAR_NAME[p]} · ${note}: ${k}/${n} use case (${Math.round((k / n) * 100)}%)` });
+  return barRows([row('internal', 'nhóm khai xong', live.filter((u) => u[4] === 'Đã xong').length), row('external', 'hội đồng demo đạt', live.filter((u) => u[6] === 'Đạt').length), row('industry', 'AI thấy trong code', live.filter((u) => u[7] === 'Thấy trong code').length)],
+    { max: 100, label: 'Tỉ lệ use case hoàn thành theo ba nguồn', mark: { v: 75, label: 'Ngưỡng B1: hoàn thành ≥ 75% use case đăng ký', short: 'B1 ≥ 75%' } });
+}
 function ucLedger(o = {}) {
   const ucs = S.d.useCases.filter((u) => o.dropped || u[4] !== 'Đã bỏ');
-  return table([...(o.confirm ? [{ h: 'Chọn', sr: true, w: '2rem' }] : []), 'Use case', { h: 'Tính năng', w: '6rem' }, { h: 'Trans.', num: true, w: '4rem' },
+  return ucChart() + '<div class="mt6"></div>' + table([...(o.confirm ? [{ h: 'Chọn', sr: true, w: '2rem' }] : []), 'Use case', { h: 'Tính năng', w: '6rem' }, { h: 'Trans.', num: true, w: '4rem' },
     { h: pillar('internal', 'nhóm khai'), hl: 'Internal · nhóm khai', w: '11rem' }, { h: pillar('external', 'hội đồng demo'), hl: 'External · hội đồng demo', w: '9rem' }, { h: pillar('industry', 'đọc code'), hl: 'Industry · đọc code', w: '9rem' }, { h: 'Kết luận', w: '10rem' }, ...(o.edit ? [{ h: 'Sửa', sr: true, w: '3rem' }] : [])],
   ucs.map((u) => {
     const [code, name, ft, tr, st, conf, demo, ai, why] = u;
@@ -96,8 +103,12 @@ function wfTable() {
 function wfChecks() {
   return `<ul class="list tight">${[['Đạt', '4–7 workflow', '5 workflow'], ['Đạt', 'Có ít nhất một nhánh ngoại lệ', 'WF-03, WF-05'], ['Đạt', 'Phủ mọi main actor', 'Hành khách, Tài xế, Quản trị'], ['Đạt', 'Tổng 12–18 phút', '14 phút']].map(([s, d, det]) => `<li style="display:grid;grid-template-columns:5rem minmax(0,1fr);gap:1rem"><span>${tag(s)}</span><span>${d}<span class="block xs muted">${det}</span></span></li>`).join('')}</ul>`;
 }
+function contribChart() {
+  return dumbbell(S.d.contributions.map((c) => ({ label: c.name, name: c.name, a: c.declared, b: c.commit })),
+    { max: 40, tol: 5, unit: '%', ticks: [0, 10, 20, 30, 40], aLabel: 'Nhóm khai', bLabel: 'commit_share đo được', label: 'Phần đóng góp nhóm khai so với commit_share' });
+}
 function contribTable(o = {}) {
-  return table(['Sinh viên', { h: 'Nhóm khai %', num: true }, { h: pillar('industry', 'commit_share'), hl: 'Industry · commit_share', num: true, w: '9rem' }, { h: 'Chênh', num: true }],
+  return (o.hideInd ? '' : contribChart() + `<p class="xs muted mt2">Đỏ là chênh quá dung sai C4 (≤ 5 điểm %).</p><div class="mt6"></div>`) + table(['Sinh viên', { h: 'Nhóm khai %', num: true }, { h: pillar('industry', 'commit_share'), hl: 'Industry · commit_share', num: true, w: '9rem' }, { h: 'Chênh', num: true }],
     [...S.d.contributions.map((c) => { const diff = Math.abs(c.declared - c.commit); return [np(c.name, c.role), o.edit ? `<input class="input num" value="${c.declared}" aria-label="% của ${c.name}">` : fig(c.declared), o.hideInd ? missing('ẩn') : fig(c.commit + '%'), o.hideInd ? '—' : diff > 5 ? `<span class="danger figures">${diff}</span>` : fig(diff)]; }), { cls: 'total', cells: ['Tổng', fig('100'), o.hideInd ? '' : fig('100%'), ''] }], { caption: 'Bảng đóng góp tuần 1–8', stack: false });
 }
 
@@ -124,7 +135,8 @@ route('/sup/teams/:id/internal', { scr: 'SCR-35', title: 'Internal & OGA', who: 
     <div class="grid mt6">
     ${section('Đánh giá Internal', table([{ h: 'Mã', w: '3.5rem' }, 'Nhận định', 'Giá trị', 'Ghi chú'], ints.map((c) => [fig(c.code), c.name, c.type === 'Level' ? radios('int-' + c.code, ['Đạt', 'Cần sửa', 'Không đạt'], c.int, { dis: ro, aria: c.code }) : `<input class="input" style="width:12rem" value="${c.int}" ${ro ? 'disabled' : ''} aria-label="${c.code}">`, `<input class="input" ${ro ? 'disabled' : ''} placeholder="Tuỳ chọn" aria-label="Ghi chú ${c.code}">`]), { caption: 'Đánh giá Internal' })
       + (ro ? '' : `<div class="row mt4">${btn('Lưu đánh giá', { act: 'sim', arg: 'Đã lưu đánh giá Internal. Sửa được tới khi niêm phong.' })}<span class="xs muted">Niêm phong dự kiến 08:00 24/11/2026.</span></div>`), { cls: 'c12', aside: `FR-OBS-01 · ${ints.length} nhận định có nguồn Internal` })}
-    ${section('Điểm OGA', table(['Sinh viên', ...S.d.oga.map((o) => ({ h: o.code, num: true })), { h: 'Hiện tại', num: true }], Object.entries(S.d.ogaScores).map(([n, sc2]) => {
+    ${section('Điểm OGA', barRows(Object.entries(S.d.ogaScores).map(([n, v]) => { const a = v.slice(0, 6).reduce((x, y) => x + y, 0) / 6; return { label: n, name: n, v: a, disp: a.toFixed(1).replace('.', ','), tone: a < 5 ? 'bad' : 't1', tip: `${n}: OGA hiện tại ${a.toFixed(2).replace('.', ',')} · thấp nhất R${v.indexOf(Math.min(...v.slice(0, 6))) + 1} = ${String(Math.min(...v.slice(0, 6))).replace('.', ',')}` }; }),
+      { max: 10, label: 'OGA hiện tại theo sinh viên', mark: { v: 5, label: 'Ngưỡng S1: OGA hiện tại ≥ 5', short: 'S1 ≥ 5' } }) + '<div class="mt6"></div>' + table(['Sinh viên', ...S.d.oga.map((o) => ({ h: o.code, num: true })), { h: 'Hiện tại', num: true }], Object.entries(S.d.ogaScores).map(([n, sc2]) => {
       const avg = sc2.slice(0, 6).reduce((a, b) => a + b, 0) / 6;
       return [n, ...sc2.map((v, i) => (i === 6 ? `<input class="input num" placeholder="—" aria-label="${n} R7">` : `<input class="input num" value="${String(v).replace('.', ',')}" ${ro ? 'disabled' : ''} aria-label="${n} R${i + 1}">`)), avg < 5 ? `<span class="danger figures">${avg.toFixed(1).replace('.', ',')}</span>` : fig(avg.toFixed(1).replace('.', ','))];
     }), { caption: 'Điểm OGA', stack: false, min: '760px' }) + `<div class="row mt4">${btn('Lưu OGA', { act: 'sim', arg: 'Đã lưu OGA. Điều kiện cá nhân được tính lại.' })}<span class="xs muted">R1–R6 khoá cùng niêm phong Hội đồng 1.1; R7 nhập được tới Hội đồng 1.2. Đổi OGA thì điều kiện A3, B5, S1 tính lại.</span></div>`, { cls: 'c12', aside: 'FR-OBS-03 · thang 10' })}
@@ -134,9 +146,9 @@ route('/sup/teams/:id/internal', { scr: 'SCR-35', title: 'Internal & OGA', who: 
 function analytics(o = {}) {
   const weeks = S.d.commitsByWeek.map((_, i) => 'T' + (i + 1));
   return `<div class="grid">
-    ${section('Commit theo tuần', colsChart(S.d.commitsByWeek, weeks, 'Số commit mỗi tuần, tuần 1 tới 12') + `<p class="xs muted mt2">Tuần 12 đang chạy (cột nhạt). Snapshot lúc niêm phong: ${fig('a41c9e2')} · ${fig('357 commit')} · ${fig('58 PR')}.</p>`, { cls: 'c7', aside: 'FR-ANL-03' })}
-    ${section('Pull request', dl([['Đã merge', fig('51')], ['Đang mở', fig('4')], ['Đóng không merge', fig('3')], ['Thời gian review trung vị', fig('6,5 giờ')], ['PR không có review', fig('9 / 58')]]), { cls: 'c5' })}
-    ${section('Đóng góp theo sinh viên', table(['Sinh viên', 'GitHub', { h: 'Commit', num: true }, 'commit_share', { h: 'Dòng thêm', num: true }], S.d.contributions.map((c) => [c.name, c.name === 'Cao Minh Trí' ? `<span class="danger">chưa khai</span>` : fig(S.d.users.find((u) => u.name === c.name)?.gh || '—'), Math.round(357 * c.commit / 100), hbar(c.commit, c.commit + '%', c.commit < 5), fig((c.commit * 412).toLocaleString('vi-VN'))]), { caption: 'Đóng góp theo sinh viên' }) + `<p class="xs muted mt2">Commit không khớp GitHub username nào được gom vào "chưa xác định" (12 commit). Đây là số đo, không phải đánh giá — con người quyết định.</p>`, { cls: 'c7' })}
+    ${section('Commit theo tuần', colsChart(S.d.commitsByWeek, weeks, 'Số commit mỗi tuần, tuần 1 tới 12', { unit: 'commit', ref: true }) + `<p class="xs muted mt2">Tuần 12 đang chạy (cột nhạt). Snapshot lúc niêm phong: ${fig('a41c9e2')} · ${fig('357 commit')} · ${fig('58 PR')}.</p>`, { cls: 'c7', aside: 'FR-ANL-03' })}
+    ${section('Pull request', colsChart(S.d.prsByWeek, weeks, 'Số PR mỗi tuần, tuần 1 tới 12', { unit: 'PR' }) + '<div class="mt4"></div>' + dl([['Đã merge', fig('51')], ['Đang mở', fig('4')], ['Đóng không merge', fig('3')], ['Thời gian review trung vị', fig('6,5 giờ')], ['PR không có review', fig('9 / 58')]]), { cls: 'c5' })}
+    ${section('Đóng góp theo sinh viên', contribChart() + '<div class="mt6"></div>' + table(['Sinh viên', 'GitHub', { h: 'Commit', num: true }, 'commit_share', { h: 'Dòng thêm', num: true }], S.d.contributions.map((c) => [c.name, c.name === 'Cao Minh Trí' ? `<span class="danger">chưa khai</span>` : fig(S.d.users.find((u) => u.name === c.name)?.gh || '—'), Math.round(357 * c.commit / 100), hbar(c.commit, c.commit + '%', c.commit < 5), fig((c.commit * 412).toLocaleString('vi-VN'))]), { caption: 'Đóng góp theo sinh viên' }) + `<p class="xs muted mt2">Commit không khớp GitHub username nào được gom vào "chưa xác định" (12 commit). Đây là số đo, không phải đánh giá — con người quyết định.</p>`, { cls: 'c7' })}
     ${section('Cảnh báo sớm', `<ul class="list">${[['Cao Minh Trí: commit_share 3% so với khai 16%', 'phát hiện 22/11/2026 · trước Hội đồng 1.1'], ['Tuần 12 giảm 34% so với trung bình 3 tuần trước', 'phát hiện 23/11/2026'], ['4 PR mở quá 5 ngày', 'phát hiện 24/11/2026']].map(([t, m]) => `<li><span class="block">${t}</span><span class="block xs muted">${m}</span></li>`).join('')}</ul>${o.cfg ? `<div class="mt4">${btn('Chỉnh ngưỡng cảnh báo', { v: 'sm', act: 'sim', arg: 'Ngưỡng cảnh báo do PM cấu hình theo mốc (mô phỏng).' })}</div>` : ''}`, { cls: 'c5', aside: 'FR-ANL-04' })}
   </div>`;
 }

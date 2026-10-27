@@ -271,7 +271,7 @@ route('/', { scr: 'SCR-03', title: 'Bảng vận hành' }, ({ p }) => {
     return page({ ...head('Tình trạng tài khoản, thông báo xử lý dữ liệu và thay đổi gần đây của nền tảng.'), body: `<div class="grid">
       ${section('Tài khoản', table(['Role', { h: 'Hoạt động', num: true }, { h: 'Vô hiệu hoá', num: true }, { h: 'Chưa đăng nhập', num: true }], [...roles.map(([r, n]) => [r, n, r === 'Lecturer' ? 1 : 0, r === 'Lecturer' ? 1 : r === 'Student' ? 2 : 0]), { cls: 'total', cells: ['Tổng', 39, 1, 3] }], { caption: 'Tài khoản theo role' }), { cls: 'c7', aside: 'theo role' })}
       ${section('Thông báo xử lý dữ liệu', `<p class="b" style="font-size:1.25rem">${pv.total - pv.confirmed} người đang bị chặn</p><p class="muted mt1">chưa xác nhận v${pv.version}, hiệu lực ${pv.effective}</p><div class="mt4">${ratio([{ pct: (pv.confirmed / pv.total) * 100, label: `${pv.confirmed} đã xác nhận` }, { pct: ((pv.total - pv.confirmed) / pv.total) * 100, cls: 'bad', label: 'đang bị chặn' }])}</div><p class="xs muted figures mt2">${pv.confirmed}/${pv.total} đã xác nhận · bản nháp v${d.privacy.draft.version} chờ đăng</p><div class="mt4">${btn('Xem ai chưa xác nhận', { href: '#/admin/settings', v: 'sm' })}</div>`, { cls: 'c5', aside: 'chưa xác nhận thì bị chặn' })}
-      ${section('Hoạt động 7 ngày gần nhất', auditTable(d.audit.slice(0, 6)), { cls: 'c12', aside: '17/11 – 24/11/2026' })}</div>` });
+      ${section('Hoạt động 7 ngày gần nhất', `<div style="max-width:40rem">${colsChart([14, 22, 9, 3, 2, 31, 18], ['18/11', '19/11', '20/11', '21/11', '22/11', '23/11', '24/11'], 'Số sự kiện audit mỗi ngày', { unit: 'sự kiện' })}<p class="xs muted mt2">Cao nhất 23/11: import sinh viên và niêm phong minh chứng Hội đồng 1.1. Cột nhạt là hôm nay, đang chạy.</p></div><div class="mt6">${auditTable(d.audit.slice(0, 6))}</div>`, { cls: 'c12', aside: '18/11 – 24/11/2026' })}</div>` });
   }
   if (p === 'pm') {
     const m = d.milestones[2];
@@ -284,7 +284,7 @@ route('/', { scr: 'SCR-03', title: 'Bảng vận hành' }, ({ p }) => {
         ['FA26SE104 hạn chỉnh sửa còn 7 ngày', 'Quyết định Hội đồng 1.1: Đạt có chỉnh sửa · hạn 23:59 01/12/2026', '#/pm/progress'],
       ]), { cls: 'c7' })}
       ${section('Hôm nay', sessionsList(d.sessions.filter((s) => s.date === '24/11/2026').map((s) => ({ ...s, myRole: null })), false), { cls: 'c5', aside: '24/11/2026' })}
-      ${section('Tiến độ Hội đồng 1.1', progressTable(), { cls: 'c12', aside: '6 nhóm' })}</div>` });
+      ${section('Tiến độ Hội đồng 1.1', progressChart() + '<div class="mt6"></div>' + progressTable(), { cls: 'c12', aside: '6 nhóm' })}</div>` });
   }
   if (p === 'sup') {
     return page({ ...head('Việc của bạn với ba nhóm hướng dẫn và các buổi được xếp.'), body: `<div class="grid">

@@ -20,6 +20,10 @@
   --industry: #a34a06;
   --radius: 0.375rem;
   --menu-shadow: 0 8px 24px -12px rgb(20 26 35 / 0.35);
+  /* thang mực của biểu đồ — tự theo --foreground/--background nên đổi cùng theme */
+  --chart-2: color-mix(in oklab, var(--foreground) 58%, var(--background));
+  --chart-3: color-mix(in oklab, var(--foreground) 28%, var(--background));
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -260,8 +264,9 @@ svg.lucide { stroke-width: 1.75; width: 1rem; height: 1rem; flex-shrink: 0; }
 .section { min-width: 0; }
 .section > header {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem;
-  border-top: 2px solid var(--foreground); padding-top: 0.75rem;
+  position: relative; padding-top: 0.75rem;
 }
+.section > header::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--foreground); transform-origin: left center; }
 .section > header h2 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.025em; }
 .section > header .aside { font-size: 0.75rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums slashed-zero; }
 .section > .body { padding-top: 1rem; }
@@ -513,6 +518,92 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 h1[tabindex="-1"]:focus { outline: none; }
 .timer { font-variant-numeric: tabular-nums slashed-zero; }
 
+/* ---------- biểu đồ ---------- */
+.t1 { background: var(--foreground); } .t2 { background: var(--chart-2); } .t3 { background: var(--chart-3); }
+.t0 { background: var(--muted); box-shadow: inset 0 0 0 1px var(--border); } .mk.bad, .sw.bad { background: var(--destructive); }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.625rem; font-size: 0.75rem; color: var(--muted-foreground); }
+.legend li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.legend .sw { width: 0.625rem; height: 0.625rem; border-radius: 2px; flex: none; }
+.legend .sw.dot, .legend .sw.dot-o { border-radius: 50%; width: 0.6875rem; height: 0.6875rem; background: var(--foreground); }
+.legend .sw.dot-o { background: var(--background); box-shadow: inset 0 0 0 2px var(--foreground); }
+.sbar, .bfill { display: flex; gap: 2px; height: 0.75rem; }
+.sbar { border-radius: 4px; overflow: hidden; }
+.sbar > .mk, .bfill > .mk { display: block; height: 100%; min-width: 3px; }
+.bfill > .mk:first-child { border-radius: 4px 0 0 4px; } .bfill > .mk:last-child { border-radius: 0 4px 4px 0; }
+.bfill > .mk:only-child { border-radius: 0 4px 4px 0; }
+.brows { display: grid; gap: 0.625rem; }
+.brow { display: grid; grid-template-columns: minmax(6rem, 11rem) minmax(0, 1fr) 4.5rem; align-items: center; gap: 0.75rem; }
+.brow .bl { min-width: 0; font-size: 0.8125rem; }
+.brow .bv { text-align: right; font-size: 0.8125rem; }
+.brow .bleg { grid-column: 2 / -1; margin-top: -0.375rem; }
+.brow .bleg .legend { margin-top: 0; }
+.btrack { position: relative; height: 0.75rem; border-radius: 4px; background: var(--muted); }
+.btrack.bare { background: none; }
+/* vạch ngưỡng: mực, viền nền 1.5px để vẫn đọc được khi nằm trên thanh mực */
+.btrack .mark { position: absolute; z-index: 1; top: -0.375rem; bottom: -0.375rem; width: 2px; margin-left: -1px; background: var(--foreground); box-shadow: 0 0 0 1.5px var(--background); }
+.brow.axis .btrack { height: 1rem; }
+.mlabel, .ticks > span { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.6875rem; color: var(--muted-foreground); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ticks > span:first-child { transform: none; } .ticks > span:last-child { transform: translateX(-100%); }
+.dumb { display: grid; gap: 0.75rem; }
+.dumb .legend { margin: 0 0 0.25rem; }
+.dumb .btrack::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--border); }
+.dumb .dl { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--foreground); transform-origin: left center; }
+.dumb .dl.bad { background: var(--destructive); }
+.dumb .btrack .dot { position: absolute; top: 50%; width: 0.75rem; height: 0.75rem; margin: -0.375rem 0 0 -0.375rem; border-radius: 50%; background: var(--foreground); box-shadow: 0 0 0 2px var(--background); }
+.dumb .btrack .dot.o { background: var(--background); box-shadow: inset 0 0 0 2px var(--foreground), 0 0 0 2px var(--background); }
+.cols-chart { position: relative; }
+.cols-chart .ref { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--muted-foreground); z-index: 1; }
+.cols-chart .ref > span { position: absolute; right: 0; top: -1.125rem; font-size: 0.6875rem; color: var(--muted-foreground); background: var(--background); padding-left: 0.25rem; }
+/* hover: mark được trỏ giữ nguyên, các mark cùng biểu đồ lùi lại */
+.mk, .dot { transition: opacity 150ms ease-out; cursor: default; }
+.chart:hover .mk, .chart:hover .dot { opacity: 0.45; }
+.chart .mk:hover, .chart .dot:hover { opacity: 1; }
+.tt {
+  position: fixed; z-index: 120; pointer-events: none; transform: translate(-50%, calc(-100% - 8px));
+  max-width: 18rem; padding: 0.25rem 0.5rem; border-radius: calc(var(--radius) * 0.8);
+  background: var(--foreground); color: var(--background); font-size: 0.75rem; line-height: 1rem; font-variant-numeric: tabular-nums;
+  animation: tt-in 120ms ease-out;
+}
+@keyframes tt-in { from { opacity: 0; } }
+@media (max-width: 639px) { .brow { grid-template-columns: minmax(0, 1fr) 4rem; } .brow .bl { grid-column: 1 / -1; } .brow .btrack { grid-column: 1; } .brow .bleg { grid-column: 1 / -1; } .brow.axis > div:first-child { display: none; } }
+
+/* ---------- chuyển động ----------
+ * Một khoảnh khắc chính: khi vào màn, vạch mực mở khu và vạch bậc vòng đời kéo từ trái sang như vạch tuyến,
+ * mark biểu đồ mọc từ đường gốc. Còn lại là phản hồi nhanh 120–200ms cho hover, menu, ngăn kéo, xác nhận. */
+.btn, .nav-item, .tabs a, .tabs button, .slot, .menu .it, .chip-link, .sb-toggle, .user-trigger, .protobar a, .protobar .seg button,
+.scenario button, .disclose, .back, .ledger td, .link, a.plain, .input, .select, .textarea {
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, text-decoration-color 150ms ease-out;
+}
+.btn:not(:disabled):active, .slot:not(:disabled):active { transform: translateY(1px); }
+.disclose svg.lucide { transition: transform 200ms var(--ease); }
+[data-enter] .section > header::before { animation: draw-x 560ms var(--ease) both; }
+[data-enter] .ladder li > .bar { transform-origin: left center; animation: draw-x 480ms var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+[data-enter] .sbar, [data-enter] .bfill, [data-enter] .ratio, [data-enter] .hbar .trk > span { animation: wipe 700ms var(--ease) both; animation-delay: 120ms; }
+[data-enter] .cols-chart .col { transform-origin: bottom; animation: grow-y 620ms var(--ease) both; animation-delay: calc(80ms + var(--i, 0) * 35ms); }
+[data-enter] .dumb .dl { animation: draw-x 520ms var(--ease) both; animation-delay: calc(200ms + var(--i, 0) * 60ms); }
+[data-enter] .dumb .btrack .dot { animation: fade 300ms ease-out both; animation-delay: calc(120ms + var(--i, 0) * 60ms); }
+@keyframes draw-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes fade { from { opacity: 0; } }
+/* phản hồi tại chỗ */
+.menu { animation: pop 150ms var(--ease); transform-origin: bottom left; }
+@keyframes pop { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+.drawer { animation: slide-in 260ms var(--ease); }
+.drawer-bg { animation: fade 200ms ease-out; }
+@keyframes slide-in { from { transform: translateX(-100%); } }
+.iconfirm { animation: unfold 220ms var(--ease); }
+@keyframes unfold { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+.flash { animation: settle 320ms var(--ease); }
+@keyframes settle { from { opacity: 0; transform: translateY(-6px); } }
+.collapsed .nav-item:hover::after, .collapsed .nav-item:focus-visible::after { animation: fade 120ms ease-out; }
+/* BR-31: lúc Chủ tịch khoá đánh giá, giá trị Industry hiện ra từ mờ sang rõ — đúng nghĩa "đã che, nay mở" */
+.reveal { display: inline-block; animation: reveal 640ms var(--ease) both; animation-delay: calc(var(--i, 0) * 30ms); }
+@keyframes reveal { from { opacity: 0; filter: blur(6px); } }
+/* bề mặt trình duyệt */
+::selection { background: var(--foreground); color: var(--background); }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--foreground); }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
