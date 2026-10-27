@@ -1,0 +1,165 @@
+import { createBrowserRouter } from 'react-router';
+
+import { AppShell } from '@/app/layouts/AppShell';
+import { ROUTES } from '@/constants/routes';
+import ImportsPage from '@/features/acd/pages/ImportsPage';
+import MilestonePage from '@/features/acd/pages/MilestonePage';
+import MilestonesPage from '@/features/acd/pages/MilestonesPage';
+import TeamDetailPage from '@/features/acd/pages/TeamDetailPage';
+import TeamsPage from '@/features/acd/pages/TeamsPage';
+import TermsPage from '@/features/acd/pages/TermsPage';
+import AccountPage from '@/features/auth/pages/AccountPage';
+import GoogleCallbackPage from '@/features/auth/pages/GoogleCallbackPage';
+import LoginPage from '@/features/auth/pages/LoginPage';
+import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage';
+import SupervisedTeamsPage from '@/features/reg/pages/SupervisedTeamsPage';
+import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
+import AuditPage from '@/features/usr/pages/AuditPage';
+import SettingsPage from '@/features/usr/pages/SettingsPage';
+import UserDetailPage from '@/features/usr/pages/UserDetailPage';
+import UsersPage from '@/features/usr/pages/UsersPage';
+
+import {
+  GuestOnly,
+  HomePage,
+  NotFound,
+  PrivacyNoticeRoute,
+  RequireRole,
+  RequireSession,
+} from './route-elements';
+
+export const routes = [
+  {
+    element: <GuestOnly />,
+    children: [
+      { path: ROUTES.login, element: <LoginPage /> },
+      { path: ROUTES.resetPassword, element: <ResetPasswordPage /> },
+    ],
+  },
+  // Callback không nằm trong GuestOnly: phiên vừa được ghi ngay trong trang này.
+  { path: ROUTES.googleCallback, element: <GoogleCallbackPage /> },
+  {
+    element: <RequireSession />,
+    children: [
+      { path: ROUTES.privacyNotice, element: <PrivacyNoticeRoute /> },
+      {
+        element: <AppShell />,
+        children: [
+          { path: ROUTES.home, element: <HomePage />, handle: { title: 'Bảng vận hành' } },
+          {
+            path: ROUTES.account,
+            element: <AccountPage />,
+            handle: { title: 'Tài khoản của tôi' },
+          },
+          // Lớp 1 của SRS §3.1.3 ở phía client — chỉ để không mở màn chắc chắn bị 403; server vẫn kiểm.
+          {
+            element: <RequireRole roles={['Admin']} />,
+            children: [
+              { path: ROUTES.adminUsers, element: <UsersPage />, handle: { title: 'Người dùng' } },
+              {
+                path: '/admin/users/:id',
+                element: <UserDetailPage />,
+                handle: { title: 'Chi tiết người dùng' },
+              },
+              {
+                path: ROUTES.adminAudit,
+                element: <AuditPage />,
+                handle: { title: 'Nhật ký thao tác' },
+              },
+              {
+                path: ROUTES.adminSettings,
+                element: <SettingsPage />,
+                handle: { title: 'Thông báo quyền riêng tư' },
+              },
+            ],
+          },
+          {
+            element: <RequireRole roles={['Admin', 'ProgramManager']} />,
+            children: [
+              {
+                path: ROUTES.pmImports,
+                element: <ImportsPage />,
+                handle: { title: 'Import danh sách' },
+              },
+            ],
+          },
+          {
+            element: <RequireRole roles={['ProgramManager']} />,
+            children: [
+              { path: ROUTES.pmTerms, element: <TermsPage />, handle: { title: 'Kỳ học & OGA' } },
+              { path: ROUTES.pmTeams, element: <TeamsPage />, handle: { title: 'Nhóm' } },
+              {
+                path: '/pm/teams/:id',
+                element: <TeamDetailPage />,
+                handle: { title: 'Chi tiết nhóm' },
+              },
+              {
+                path: ROUTES.pmMilestones,
+                element: <MilestonesPage />,
+                handle: { title: 'Chuỗi mốc' },
+              },
+              {
+                path: '/pm/milestones/:id',
+                element: <MilestonePage />,
+                handle: { title: 'Cấu hình mốc' },
+              },
+            ],
+          },
+          {
+            element: <RequireRole roles={['Lecturer']} />,
+            children: [
+              {
+                path: ROUTES.supTeams,
+                element: <SupervisedTeamsPage />,
+                handle: { title: 'Nhóm hướng dẫn' },
+              },
+            ],
+          },
+          {
+            element: <RequireRole roles={['Lecturer', 'ProgramManager']} />,
+            children: [
+              {
+                path: '/sup/teams/:teamId/registration',
+                element: <SupervisorTeamPage screen="registration" />,
+                handle: { title: 'Phiếu đăng ký' },
+              },
+              {
+                path: '/sup/teams/:teamId/declarations',
+                element: <SupervisorTeamPage screen="declarations" />,
+                handle: { title: 'Use case & demo' },
+              },
+              {
+                path: '/sup/teams/:teamId/traceability',
+                element: <SupervisorTeamPage screen="traceability" />,
+                handle: { title: 'Ma trận truy vết' },
+              },
+            ],
+          },
+          {
+            element: <RequireRole roles={['Student']} />,
+            children: [
+              {
+                path: ROUTES.teamRegistration,
+                element: <MyTeamPage screen="registration" />,
+                handle: { title: 'Phiếu đăng ký' },
+              },
+              {
+                path: ROUTES.teamDeclarations,
+                element: <MyTeamPage screen="declarations" />,
+                handle: { title: 'Use case & demo' },
+              },
+              {
+                path: ROUTES.teamTraceability,
+                element: <MyTeamPage screen="traceability" />,
+                handle: { title: 'Ma trận truy vết' },
+              },
+            ],
+          },
+          { path: '*', element: <NotFound />, handle: { title: 'Không tìm thấy' } },
+        ],
+      },
+    ],
+  },
+];
+
+export const router = createBrowserRouter(routes);

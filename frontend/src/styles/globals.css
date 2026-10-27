@@ -5,9 +5,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Thế giới "Hệ biển chỉ dẫn khuôn viên" (.impeccable/surfaces/…loginpage-tsx.md):
+ * mặt trắng, chữ navy căn trái trên lưới, mỗi khu mở bằng một vạch mực 2px.
+ * Ba màu trụ CHỈ là vạch tuyến của Internal / External / Industry, luôn kèm tên.
+ * Token của shadcn được map lại để component sinh bởi CLI tự theo thế giới này.
+ */
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-rule: var(--rule);
+  --color-subtle: var(--subtle);
+  --color-internal: var(--pillar-internal);
+  --color-external: var(--pillar-external);
+  --color-industry: var(--pillar-industry);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,82 +61,174 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --canvas: #f4f5f7;
+  --background: #ffffff;
+  --foreground: #141a23;
+  --card: #ffffff;
+  --card-foreground: #141a23;
+  --popover: #ffffff;
+  --popover-foreground: #141a23;
+  --primary: #141a23;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3f6;
+  --secondary-foreground: #141a23;
+  --muted: #f1f3f6;
+  --muted-foreground: #525c6b;
+  --subtle: #6b7483;
+  --accent: #eef0f4;
+  --accent-foreground: #141a23;
+  --destructive: #b42318;
+  --border: #e2e5ea;
+  --rule: #e2e5ea;
+  --input: #c6ccd5;
+  --ring: #141a23;
+  --pillar-internal: #0f766e;
+  --pillar-external: #6d3a95;
+  --pillar-industry: #a34a06;
+  --chart-1: #0f766e;
+  --chart-2: #6d3a95;
+  --chart-3: #a34a06;
+  --chart-4: #525c6b;
+  --chart-5: #141a23;
+  --radius: 0.375rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #141a23;
+  --sidebar-primary: #141a23;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef0f4;
+  --sidebar-accent-foreground: #141a23;
+  --sidebar-border: #e2e5ea;
+  --sidebar-ring: #141a23;
+  color-scheme: light;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --canvas: #0b0e13;
+  --background: #12161d;
+  --foreground: #e8ebf0;
+  --card: #12161d;
+  --card-foreground: #e8ebf0;
+  --popover: #181d26;
+  --popover-foreground: #e8ebf0;
+  --primary: #e8ebf0;
+  --primary-foreground: #12161d;
+  --secondary: #1b212b;
+  --secondary-foreground: #e8ebf0;
+  --muted: #1b212b;
+  --muted-foreground: #a3acb9;
+  --subtle: #8a94a3;
+  --accent: #1d2430;
+  --accent-foreground: #e8ebf0;
+  --destructive: #f2786d;
+  --border: #262d38;
+  --rule: #262d38;
+  --input: #3a4352;
+  --ring: #e8ebf0;
+  --pillar-internal: #4fb8ab;
+  --pillar-external: #bd94dc;
+  --pillar-industry: #e5a65c;
+  --chart-1: #4fb8ab;
+  --chart-2: #bd94dc;
+  --chart-3: #e5a65c;
+  --chart-4: #a3acb9;
+  --chart-5: #e8ebf0;
+  --sidebar: #12161d;
+  --sidebar-foreground: #e8ebf0;
+  --sidebar-primary: #e8ebf0;
+  --sidebar-primary-foreground: #12161d;
+  --sidebar-accent: #1d2430;
+  --sidebar-accent-foreground: #e8ebf0;
+  --sidebar-border: #262d38;
+  --sidebar-ring: #e8ebf0;
+  color-scheme: dark;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--input) transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    caret-color: var(--foreground);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--foreground) 16%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+}
+
+@layer utilities {
+  /* Số liệu, giờ, mã: luôn thẳng cột. */
+  .figures {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+}
+
+/* Một nét icon cho cả hệ: lucide mặc định 2, hệ biển chỉ dẫn dùng 1.75. */
+.lucide {
+  stroke-width: 1.75;
+}
+
+/* Tooltip của thanh bên: mực đảo (nền chữ, chữ nền), cùng bo góc với hệ. */
+.tip {
+  z-index: 50;
+  max-width: 18rem;
+  border-radius: calc(var(--radius) * 0.8);
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+/* Một kiểu viền focus cho mọi thứ: Button/Input của shadcn mặc định vòng ring 3px mờ,
+   ghi đè về đúng viền 2px của :focus-visible (không sửa file CLI sinh ra). */
+[data-slot='button']:focus-visible,
+[data-slot='input']:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Tia ngắm của tam giác hội tụ (màn trước đăng nhập) — mặc định đã hiện đủ, animation chỉ phát lại nét vẽ. */
+.survey-ray {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: survey-ray 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes survey-ray {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Vạch tuyến của ba trụ kéo dài từ trái sang khi tải — mặc định đã hiện đủ. */
+.line-draw {
+  transform-origin: left center;
+  animation: line-draw 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes line-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

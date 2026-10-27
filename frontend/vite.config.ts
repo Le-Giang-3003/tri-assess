@@ -41,6 +41,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // `.env.local` không được nạp ở mode test; `config/env.ts` cần biến này lúc import.
+    env: { VITE_API_BASE_URL: 'http://localhost:7001/api/v1' },
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
 
     // `e2e/` là của Playwright, không phải Vitest. Để lẫn thì Vitest sẽ nạp

@@ -1,0 +1,122 @@
+// Type của module USR — docs/api/usr.md (TypeScript).
+
+import type { AccountRole, Assignments } from '@/types/auth';
+
+export interface UserReference {
+  id: number;
+  email: string;
+  fullName: string;
+}
+
+export interface UserListItem {
+  id: number;
+  email: string;
+  fullName: string;
+  roles: AccountRole[];
+  isActive: boolean;
+  lastLoginAt: string | null;
+  studentCode: string | null;
+  lecturerCode: string | null;
+  gitHubUsername: string | null;
+}
+
+export interface UserRole {
+  name: AccountRole;
+  assignedAt: string;
+  managedBy: 'Import' | 'Admin';
+}
+
+export interface UserDetail {
+  id: number;
+  email: string;
+  fullName: string;
+  isActive: boolean;
+  lastLoginAt: string | null;
+  roles: UserRole[];
+  student: {
+    studentCode: string;
+    major: string | null;
+    cohort: string | null;
+    gitHubUsername: string | null;
+  } | null;
+  lecturer: { lecturerCode: string; department: string | null } | null;
+  hasPassword: boolean;
+  googleLinked: boolean;
+  lockoutEndAt: string | null;
+  privacyNotice: { acknowledgedVersion: number | null; acknowledgedAt: string | null };
+  assignments: Assignments;
+  createdAt: string;
+}
+
+export interface UserRoles {
+  userId: number;
+  roles: UserRole[];
+}
+
+export interface UserActivation {
+  userId: number;
+  isActive: boolean;
+  revokedSessionCount: number;
+  activeAssignments: Assignments;
+}
+
+export interface AuditLogItem {
+  id: number;
+  createdAt: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  user: UserReference | null;
+  ipAddress: string | null;
+  oldValues: Record<string, unknown> | null;
+  newValues: Record<string, unknown> | null;
+}
+
+export interface CurrentPrivacyNotice {
+  version: number;
+  effectiveAt: string;
+  contentMarkdown: string;
+  acknowledgedVersion: number | null;
+  acknowledgementRequired: boolean;
+  researchConsent: boolean;
+  upcoming: {
+    version: number;
+    effectiveAt: string;
+    contentMarkdown: string;
+    acknowledged: boolean;
+  } | null;
+}
+
+export interface PrivacyNoticeAcknowledgement {
+  version: number;
+  acknowledgedAt: string;
+  researchConsent: boolean;
+}
+
+export type PrivacyNoticeStatus = 'Current' | 'Pending' | 'Superseded' | 'Withdrawn';
+
+export interface PrivacyNoticeVersionSummary {
+  version: number;
+  status: PrivacyNoticeStatus;
+  effectiveAt: string;
+  publishedAt: string;
+  publishedBy: UserReference | null;
+  withdrawnAt: string | null;
+  acknowledgedCount: number;
+}
+
+export interface PrivacyNoticeVersionDetail extends PrivacyNoticeVersionSummary {
+  dataCollected: string;
+  purposes: string;
+  retention: string;
+  llmDisclosure: string;
+  contact: string;
+  contentMarkdown: string;
+}
+
+export interface PrivacyNoticeAcknowledgementList {
+  version: number;
+  acknowledgedCount: number;
+  notAcknowledgedCount: number;
+  items: Array<{ user: UserReference & { roles: AccountRole[] }; acknowledgedAt: string | null }>;
+}
