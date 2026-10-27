@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiPaged, apiRequest } from '@/lib/api-client';
+import { apiPaged, apiRequest, apiWithPagination } from '@/lib/api-client';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
 
@@ -9,15 +9,52 @@ import type {
   CurrentPrivacyNotice,
   PrivacyNoticeAcknowledgement,
   PrivacyNoticeAcknowledgementList,
+  PrivacyNoticeVersionDetail,
   PrivacyNoticeVersionSummary,
+  UserActivation,
+  UserDetail,
   UserListItem,
+  UserRoles,
 } from '../types';
+
+export interface UserQuery {
+  q?: string;
+  role?: AccountRole;
+  isActive?: boolean;
+  gitHubUsername?: string;
+  sort?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AuditQuery {
+  fromAt: string;
+  toAt: string;
+  userId?: number;
+  entityType?: string;
+  entityId?: string;
+  action?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AckQuery {
+  version?: number;
+  acknowledged?: boolean;
+  role?: AccountRole;
+  q?: string;
+  page?: number;
+  pageSize?: number;
+}
 
 export const usrKeys = {
   accountCounts: ['usr', 'account-counts'] as const,
-  auditRecent: (fromAt: string) => ['usr', 'audit', fromAt] as const,
+  users: (params: UserQuery) => ['usr', 'users', params] as const,
+  user: (id: number) => ['usr', 'users', id] as const,
+  audit: (params: AuditQuery) => ['usr', 'audit', params] as const,
   noticeVersions: ['usr', 'privacy-notice', 'versions'] as const,
-  noticeAcks: ['usr', 'privacy-notice', 'acks'] as const,
+  noticeVersion: (version: number) => ['usr', 'privacy-notice', 'versions', version] as const,
+  noticeAcks: (params: AckQuery) => ['usr', 'privacy-notice', 'acks', params] as const,
   noticeCurrent: ['usr', 'privacy-notice', 'current'] as const,
 };
 
@@ -77,11 +114,12 @@ export function useAccountCounts() {
   });
 }
 
-/** Hoạt động gần đây — FR-USR-03. API bắt buộc khoảng thời gian (tối đa 31 ngày). */
-export function useRecentAudit(fromAt: string, toAt: string, pageSize = 12) {
+/** Nhật ký thay đổi — FR-USR-03. API bắt buộc khoảng thời gian (tối đa 31 ngày), mới nhất trước. */
+export function useAuditLogs(params: AuditQuery) {
   return useQuery({
-    queryKey: usrKeys.auditRecent(fromAt),
-    queryFn: () => apiPaged<AuditLogItem>('/audit-logs', { fromAt, toAt, page: 1, pageSize }),
+    queryKey: usrKeys.audit(params),
+    queryFn: () => apiPaged<AuditLogItem>('/audit-logs', params),
+    placeholderData: (previous) => previous,
   });
 }
 
@@ -94,16 +132,16 @@ export function usePrivacyNoticeVersions() {
   });
 }
 
-/** Số người đã / chưa xác nhận phiên bản hiện hành (chưa xác nhận = đang bị chặn, BR-38). */
-export function usePrivacyNoticeAcknowledgements() {
+/** Ai đã / chưa xác nhận một phiên bản (mặc định: chưa xác nhận bản hiện hành = đang bị chặn, BR-38). */
+export function usePrivacyNoticeAcknowledgements(params: AckQuery = { page: 1, pageSize: 5 }) {
   return useQuery({
-    queryKey: usrKeys.noticeAcks,
+    queryKey: usrKeys.noticeAcks(params),
     queryFn: () =>
-      apiRequest<PrivacyNoticeAcknowledgementList>({
-        method: 'GET',
-        url: '/privacy-notice/acknowledgements',
-        params: { page: 1, pageSize: 5 },
-      }),
+      apiWithPagination<PrivacyNoticeAcknowledgementList>(
+        '/privacy-notice/acknowledgements',
+        params,
+      ),
+    placeholderData: (previous) => previous,
   });
 }
 
@@ -151,5 +189,122 @@ export function useAcknowledgePrivacyNotice() {
       }
       await queryClient.invalidateQueries({ queryKey: ['auth'] });
     },
+  });
+}
+
+/** SCR-10 · Tra cứu người dùng — FR-USR-01, FR-USR-04 (tìm ai giữ một GitHub username). */
+export function useUsers(params: UserQuery) {
+  return useQuery({
+    queryKey: usrKeys.users(params),
+    queryFn: () => apiPaged<UserListItem>('/users', params),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** SCR-11 · Chi tiết một người — FR-USR-01. */
+export function useUser(id: number) {
+  return useQuery({
+    queryKey: usrKeys.user(id),
+    queryFn: () => apiRequest<UserDetail>({ method: 'GET', url: `/users/${id}` }),
+  });
+}
+
+/** Mọi thao tác Admin trên một người đổi cả chi tiết, danh sách, số liệu dashboard và audit. */
+function useInvalidateUsers() {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['usr', 'users'] }),
+      queryClient.invalidateQueries({ queryKey: usrKeys.accountCounts }),
+      queryClient.invalidateQueries({ queryKey: ['usr', 'audit'] }),
+    ]);
+}
+
+/** Cấp / thu hồi một role Admin hoặc ProgramManager — Lecturer, Student chỉ đến từ import. */
+export function useSetUserRole(userId: number) {
+  const invalidate = useInvalidateUsers();
+  return useMutation({
+    mutationFn: ({ role, grant }: { role: AccountRole; grant: boolean }) =>
+      apiRequest<UserRoles>({
+        method: grant ? 'PUT' : 'DELETE',
+        url: `/users/${userId}/roles/${role}`,
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+/** Vô hiệu hoá (đăng xuất mọi phiên) hoặc kích hoạt lại một tài khoản. */
+export function useSetUserActive(userId: number) {
+  const invalidate = useInvalidateUsers();
+  return useMutation({
+    mutationFn: (active: boolean) =>
+      apiRequest<UserActivation>({
+        method: 'POST',
+        url: `/users/${userId}/${active ? 'activate' : 'deactivate'}`,
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+/** FR-USR-04 · Gỡ GitHub username bị chiếm, bắt buộc lý do. */
+export function useReleaseGitHubUsername(userId: number) {
+  const invalidate = useInvalidateUsers();
+  return useMutation({
+    mutationFn: (reason: string) =>
+      apiRequest<{ userId: number; releasedGitHubUsername: string }>({
+        method: 'POST',
+        url: `/users/${userId}/github-username/release`,
+        data: { reason },
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+/** SCR-14 · Nội dung đầy đủ của một phiên bản thông báo. */
+export function usePrivacyNoticeVersion(version: number | null) {
+  return useQuery({
+    queryKey: usrKeys.noticeVersion(version ?? 0),
+    queryFn: () =>
+      apiRequest<PrivacyNoticeVersionDetail>({
+        method: 'GET',
+        url: `/privacy-notice/versions/${version}`,
+      }),
+    enabled: version !== null,
+  });
+}
+
+export interface PublishNoticeBody {
+  dataCollected: string;
+  purposes: string;
+  retention: string;
+  llmDisclosure: string;
+  contact: string;
+  effectiveAt?: string;
+}
+
+/** Đăng phiên bản mới: hiệu lực ngay thì mọi người dùng bị chặn tới khi xác nhận lại (BR-38). */
+export function usePublishPrivacyNotice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: PublishNoticeBody) =>
+      apiRequest<PrivacyNoticeVersionDetail>({
+        method: 'POST',
+        url: '/privacy-notice/versions',
+        data: body,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['usr', 'privacy-notice'] }),
+  });
+}
+
+/** Rút một phiên bản còn chờ hiệu lực. */
+export function useWithdrawPrivacyNotice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (version: number) =>
+      apiRequest<PrivacyNoticeVersionDetail>({
+        method: 'POST',
+        url: `/privacy-notice/versions/${version}/withdraw`,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['usr', 'privacy-notice'] }),
   });
 }

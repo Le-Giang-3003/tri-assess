@@ -1,6 +1,6 @@
-// Type của module USR — docs/api/usr.md (TypeScript). Chỉ phần màn hình đang dùng.
+// Type của module USR — docs/api/usr.md (TypeScript).
 
-import type { AccountRole } from '@/types/auth';
+import type { AccountRole, Assignments } from '@/types/auth';
 
 export interface UserReference {
   id: number;
@@ -18,6 +18,46 @@ export interface UserListItem {
   studentCode: string | null;
   lecturerCode: string | null;
   gitHubUsername: string | null;
+}
+
+export interface UserRole {
+  name: AccountRole;
+  assignedAt: string;
+  managedBy: 'Import' | 'Admin';
+}
+
+export interface UserDetail {
+  id: number;
+  email: string;
+  fullName: string;
+  isActive: boolean;
+  lastLoginAt: string | null;
+  roles: UserRole[];
+  student: {
+    studentCode: string;
+    major: string | null;
+    cohort: string | null;
+    gitHubUsername: string | null;
+  } | null;
+  lecturer: { lecturerCode: string; department: string | null } | null;
+  hasPassword: boolean;
+  googleLinked: boolean;
+  lockoutEndAt: string | null;
+  privacyNotice: { acknowledgedVersion: number | null; acknowledgedAt: string | null };
+  assignments: Assignments;
+  createdAt: string;
+}
+
+export interface UserRoles {
+  userId: number;
+  roles: UserRole[];
+}
+
+export interface UserActivation {
+  userId: number;
+  isActive: boolean;
+  revokedSessionCount: number;
+  activeAssignments: Assignments;
 }
 
 export interface AuditLogItem {
@@ -63,6 +103,15 @@ export interface PrivacyNoticeVersionSummary {
   publishedBy: UserReference | null;
   withdrawnAt: string | null;
   acknowledgedCount: number;
+}
+
+export interface PrivacyNoticeVersionDetail extends PrivacyNoticeVersionSummary {
+  dataCollected: string;
+  purposes: string;
+  retention: string;
+  llmDisclosure: string;
+  contact: string;
+  contentMarkdown: string;
 }
 
 export interface PrivacyNoticeAcknowledgementList {

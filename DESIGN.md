@@ -270,6 +270,21 @@ Lỗi API trong dòng: viền đỏ 40%, bo 0.375rem, đệm 10px × 12px, icon 
 ### Ledger Table
 Bảng kẻ tóc ngang, không viền dọc, không nền sọc: tiêu đề cột Label mực nhạt có kẻ dưới, mỗi dòng kẻ dưới, dòng tổng đậm 600 không kẻ. Cột số căn phải bằng `.figures`. Skeleton là thanh nước xám nhạt cao 12px nhấp nháy.
 
+### Status Tag
+Trạng thái luôn là chữ trong khung kẻ tóc bo 0.375rem, Label 500. Ba giọng: trung tính (viền tóc, mực nhạt), `strong` (mực đặc, chữ trắng — trạng thái người xem cần chú ý như "Hoàn thành", "Baseline"), `alert` (viền đỏ 50%, chữ đỏ — chỉ cho lỗi hoặc mâu thuẫn như "Demo mâu thuẫn", "Chưa gắn").
+
+### Inline Confirm
+Hành động khó đảo ngược không mở hộp thoại: bấm lần đầu, nút nở thành khung kẻ tóc chứa một câu nói rõ hậu quả (tối đa 64ch), ô nhập lý do nếu cần, nút xác nhận mực đặc và Huỷ. Lỗi giữ khung mở để thử lại.
+
+### Lifecycle Ladder
+Vòng đời mốc là một hàng bậc nối bằng vạch mực: bậc đã qua và bậc hiện tại có vạch mực đặc, bậc hiện tại chữ đậm; bậc chưa tới vạch tóc, chữ mực nhạt — "bạn đang ở đây" của biển chỉ dẫn.
+
+### Pillar Label
+Cột dữ liệu thuộc một trụ (bảng use case: nhóm khai / hội đồng demo / đọc code) mở bằng vạch tuyến 6px màu trụ trên tên trụ, kèm ghi chú nguồn mực nhạt. Màu trụ chỉ ở vạch, không bao giờ tô ô dữ liệu.
+
+### Team Tabs
+Ba màn của một nhóm (phiếu · use case & demo · truy vết) là hàng tab chữ trên kẻ tóc; tab đang mở gạch chân mực 2px và chữ 500. Cuộn ngang được dưới 640px, không xuống dòng.
+
 ## Do's and Don'ts
 
 ### Do:

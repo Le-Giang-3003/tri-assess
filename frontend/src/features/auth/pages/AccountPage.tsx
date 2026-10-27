@@ -1,18 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleCheck, LoaderCircle } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router';
 import { z } from 'zod';
 
+import { Missing, Row } from '@/components/common/DataList';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ROLE_LABEL } from '@/constants/roles';
+import { COUNCIL_ROLE_LABEL, ROLE_LABEL } from '@/constants/roles';
 import { formatDateTime } from '@/lib/format';
-import type { CouncilRole, Me } from '@/types/auth';
+import type { Me } from '@/types/auth';
 
 import {
   useChangePassword,
@@ -22,26 +23,6 @@ import {
 } from '../api/auth-api';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { gitHubUsernameField } from '../validation';
-
-const COUNCIL_ROLE_LABEL: Record<CouncilRole, string> = {
-  Chair: 'Chủ tịch',
-  Reviewer: 'Phản biện',
-  Secretary: 'Thư ký',
-};
-
-/** Giá trị trống vẫn hiện thành chữ — người xem biết là "không có", không phải "chưa tải". */
-function Missing({ children = 'Chưa có' }: { children?: ReactNode }) {
-  return <span className="text-muted-foreground">{children}</span>;
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="border-border grid grid-cols-1 gap-x-6 gap-y-0.5 border-b py-2.5 sm:grid-cols-[11rem_1fr]">
-      <dt className="text-muted-foreground text-sm">{label}</dt>
-      <dd className="min-w-0 text-sm break-words">{children}</dd>
-    </div>
-  );
-}
 
 function Profile({ me }: { me: Me }) {
   const { user, student, lecturer, privacyNotice } = me;

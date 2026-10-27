@@ -49,3 +49,10 @@ export const formatDate = (value: DateInput) => dateOnly.format(new Date(value))
 export const formatTime = (value: DateInput) => time.format(new Date(value));
 
 export const formatCount = (value: number) => value.toLocaleString('vi-VN');
+
+/** ISO (UTC) → giá trị ô `datetime-local` theo giờ Việt Nam: `2026-10-26T18:40`. */
+export const toVnInput = (iso: string | null | undefined) =>
+  iso ? new Date(Date.parse(iso) + 7 * 3_600_000).toISOString().slice(0, 16) : '';
+/** Giá trị ô `datetime-local` (giờ Việt Nam) → ISO UTC; rỗng → `undefined`. */
+export const fromVnInput = (value: string) =>
+  value ? new Date(`${value}:00+07:00`).toISOString() : undefined;

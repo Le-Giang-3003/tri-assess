@@ -1,63 +1,67 @@
 import { NamePlate } from '@/components/common/NamePlate';
-import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { Pager } from '@/components/common/Pager';
+import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { formatShortDateTime } from '@/lib/format';
 
-import { useRecentAudit } from '../api/usr-api';
+import { type AuditQuery, useAuditLogs } from '../api/usr-api';
+import { ACTION_LABEL } from '../labels';
 import type { AuditLogItem } from '../types';
-import { RetryButton } from './AccountLedger';
 
-// docs/api/usr.md — `action` gồm 6 giá trị lọc được và 3 giá trị chỉ xuất hiện trong kết quả.
-const ACTION_LABEL: Record<string, string> = {
-  Create: 'Tạo',
-  Update: 'Sửa',
-  Delete: 'Xoá',
-  Login: 'Đăng nhập',
-  Logout: 'Đăng xuất',
-  Export: 'Xuất file',
-  GitHubUsernameReleased: 'Gỡ GitHub username',
-  RoundTransitioned: 'Chuyển trạng thái mốc',
-  TermRoundsCloned: 'Clone chuỗi mốc',
-};
-
-const SHOWN_FIELDS = 2;
-
-function short(value: unknown): string {
+function short(value: unknown, max: number): string {
   const text =
     value === null || value === undefined
       ? '(trống)'
       : typeof value === 'string'
         ? value
         : JSON.stringify(value);
-  return text.length > 28 ? `${text.slice(0, 27)}…` : text;
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
-/** Tóm tắt thay đổi: tối đa 2 trường "Tên: cũ → mới", phần còn lại đếm. */
-function ChangeSummary({ item }: { item: AuditLogItem }) {
+/** Tóm tắt thay đổi: tối đa `limit` trường "Tên: cũ → mới", phần còn lại đếm. */
+function ChangeSummary({ item, limit }: { item: AuditLogItem; limit: number }) {
+  const max = limit > 2 ? 80 : 28;
   const fields = Object.keys({ ...item.oldValues, ...item.newValues });
   if (fields.length === 0) {
     return <span className="text-muted-foreground">Không có trường nào đổi</span>;
   }
   return (
     <span className="block space-y-0.5">
-      {fields.slice(0, SHOWN_FIELDS).map((field) => (
-        <span key={field} className="block truncate">
+      {fields.slice(0, limit).map((field) => (
+        <span key={field} className={limit > 2 ? 'block break-words' : 'block truncate'}>
           <span className="text-muted-foreground">{field}:</span>{' '}
-          {item.oldValues && <span className="figures">{short(item.oldValues[field])} → </span>}
-          <span className="figures">{short(item.newValues?.[field])}</span>
+          {item.oldValues && (
+            <span className="figures">{short(item.oldValues[field], max)} → </span>
+          )}
+          <span className="figures">{short(item.newValues?.[field], max)}</span>
         </span>
       ))}
-      {fields.length > SHOWN_FIELDS && (
+      {fields.length > limit && (
         <span className="text-muted-foreground block text-xs">
-          +{fields.length - SHOWN_FIELDS} trường khác
+          +{fields.length - limit} trường khác
         </span>
       )}
     </span>
   );
 }
 
-/** Nhật ký thay đổi gần đây — FR-USR-03, mới nhất trước. */
-export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) {
-  const audit = useRecentAudit(fromAt, toAt);
+/**
+ * Nhật ký thay đổi — FR-USR-03, mới nhất trước. Dashboard dùng một trang ngắn; SCR-13 truyền
+ * `onPage` để phân trang và `fieldLimit` lớn để thấy đủ giá trị cũ / mới.
+ */
+export function AuditLedger({
+  params,
+  caption,
+  empty,
+  fieldLimit = 2,
+  onPage,
+}: {
+  params: AuditQuery;
+  caption: string;
+  empty: string;
+  fieldLimit?: number;
+  onPage?: (page: number) => void;
+}) {
+  const audit = useAuditLogs(params);
 
   if (audit.error) {
     return (
@@ -71,10 +75,7 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
   return (
     <>
       {/* Dưới sm: mỗi thay đổi một dòng sổ hai tầng — bảng năm cột không vừa 360px (NFR-16). */}
-      <ol
-        aria-label="Thay đổi dữ liệu trong 7 ngày gần nhất"
-        className="divide-border border-border divide-y border-t sm:hidden"
-      >
+      <ol aria-label={caption} className="divide-border border-border divide-y border-t sm:hidden">
         {!audit.data &&
           Array.from({ length: 4 }, (_, i) => (
             <li key={i} className="py-3">
@@ -95,16 +96,14 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
             <NamePlate person={item.user} meta={item.ipAddress ?? 'không có IP'} />
             <div className="text-[13px]">
               <span className="text-muted-foreground block text-xs">Thay đổi</span>
-              <ChangeSummary item={item} />
+              <ChangeSummary item={item} limit={fieldLimit} />
             </div>
           </li>
         ))}
       </ol>
       <div className="-mx-4 hidden overflow-x-auto px-4 sm:block">
         <table className="w-full min-w-[640px] text-sm">
-          <caption className="sr-only">
-            Thay đổi dữ liệu trong 7 ngày gần nhất, mới nhất trước
-          </caption>
+          <caption className="sr-only">{caption}, mới nhất trước</caption>
           <thead>
             <tr className="border-border text-muted-foreground border-b text-left text-xs">
               <th scope="col" className="w-28 py-2 pr-3 font-medium">
@@ -148,7 +147,7 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
                   {item.entityType} <span className="text-muted-foreground">#{item.entityId}</span>
                 </td>
                 <td className="max-w-0 py-2.5 pl-3 text-[13px]">
-                  <ChangeSummary item={item} />
+                  <ChangeSummary item={item} limit={fieldLimit} />
                 </td>
               </tr>
             ))}
@@ -156,10 +155,10 @@ export function AuditLedger({ fromAt, toAt }: { fromAt: string; toAt: string }) 
         </table>
       </div>
       {audit.data?.items.length === 0 && (
-        <p className="text-muted-foreground py-6 text-sm">
-          Không có thay đổi nào trong 7 ngày qua. Mọi thao tác ghi dữ liệu — import, cấp role, vô
-          hiệu hoá — sẽ hiện ở đây kèm giá trị cũ và mới.
-        </p>
+        <p className="text-muted-foreground py-6 text-sm">{empty}</p>
+      )}
+      {onPage && audit.data && audit.data.pagination.totalItems > 0 && (
+        <Pager pagination={audit.data.pagination} onPage={onPage} />
       )}
     </>
   );

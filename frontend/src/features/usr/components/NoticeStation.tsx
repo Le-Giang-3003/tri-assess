@@ -1,10 +1,9 @@
 import { NamePlate } from '@/components/common/NamePlate';
-import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { ROLE_LABEL } from '@/constants/roles';
 import { formatCount, formatDate, formatDateTime } from '@/lib/format';
 
 import { usePrivacyNoticeAcknowledgements, usePrivacyNoticeVersions } from '../api/usr-api';
-import { RetryButton } from './AccountLedger';
 
 /**
  * Trạm thông báo xử lý dữ liệu — FR-USR-05 phía Admin. Người chưa xác nhận phiên bản
@@ -33,7 +32,7 @@ export function NoticeStation() {
 
   const current = versions.data?.find((v) => v.status === 'Current');
   const pending = versions.data?.find((v) => v.status === 'Pending');
-  const ack = acks.data;
+  const ack = acks.data?.data;
 
   if (!versions.data || !ack) {
     return (

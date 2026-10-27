@@ -1,6 +1,6 @@
 import { UserRoundX } from 'lucide-react';
 
-import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { ROLE_LABEL } from '@/constants/roles';
 import { formatCount } from '@/lib/format';
 
@@ -118,17 +118,5 @@ export function AccountLedger() {
         </p>
       )}
     </div>
-  );
-}
-
-export function RetryButton({ onRetry }: { onRetry: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onRetry}
-      className="text-sm underline underline-offset-2 hover:no-underline"
-    >
-      Thử lại
-    </button>
   );
 }

@@ -1,0 +1,97 @@
+import type { ReactNode } from 'react';
+import { useParams } from 'react-router';
+
+import { Page, Skeleton } from '@/components/common/Page';
+import { ROUTES } from '@/constants/routes';
+import { useTeam } from '@/features/acd/api/acd-api';
+
+import { useMyTeam, useTeamAccess } from '../api/reg-api';
+import { DeclarationsScreen } from '../components/DeclarationsScreen';
+import { RegistrationScreen } from '../components/RegistrationScreen';
+import { TeamTabs } from '../components/TeamTabs';
+import { TraceabilityScreen } from '../components/TraceabilityScreen';
+import { TEAM_SCREEN_TITLE, type TeamScreen } from '../labels';
+
+const DESCRIPTION: Record<TeamScreen, string> = {
+  registration:
+    'Phạm vi đã đăng ký qua từng phiên bản phiếu. Baseline là bản cuối — mọi đánh giá đối chiếu với nó.',
+  declarations: 'Nhóm khai, GVHD xác nhận, hội đồng demo kiểm — ba nguồn đặt cạnh nhau, không gộp.',
+  traceability:
+    'Mỗi tính năng của phiếu được chứng minh bằng use case nào, và use case đó được demo bằng workflow nào.',
+};
+
+function Screen({ screen, teamId }: { screen: TeamScreen; teamId: number }) {
+  if (screen === 'registration') return <RegistrationScreen teamId={teamId} />;
+  if (screen === 'declarations') return <DeclarationsScreen teamId={teamId} />;
+  return <TraceabilityScreen teamId={teamId} />;
+}
+
+function Frame({
+  screen,
+  code,
+  back,
+  tabs,
+  children,
+}: {
+  screen: TeamScreen;
+  code?: string;
+  back?: { to: string; label: string };
+  tabs: Record<TeamScreen, string>;
+  children: ReactNode;
+}) {
+  return (
+    <Page
+      title={code ? `${TEAM_SCREEN_TITLE[screen]} · ${code}` : TEAM_SCREEN_TITLE[screen]}
+      description={DESCRIPTION[screen]}
+      back={back}
+    >
+      <TeamTabs paths={tabs} />
+      {children}
+    </Page>
+  );
+}
+
+/** SCR-33, SCR-34 và SCR-55 (👁) của GVHD — `/sup/teams/:teamId/*`. PM mở cùng đường này từ màn Nhóm. */
+export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
+  const teamId = Number(useParams().teamId);
+  const team = useTeam(teamId);
+  const access = useTeamAccess(teamId);
+  const back =
+    access.isPm && !access.isSupervisor
+      ? { to: ROUTES.pmTeam(teamId), label: 'Chi tiết nhóm' }
+      : { to: ROUTES.supTeams, label: 'Nhóm hướng dẫn' };
+  const tabs = {
+    registration: ROUTES.supRegistration(teamId),
+    declarations: ROUTES.supDeclarations(teamId),
+    traceability: ROUTES.supTraceability(teamId),
+  };
+  return (
+    <Frame screen={screen} code={team.data?.projectCode} back={back} tabs={tabs}>
+      <Screen screen={screen} teamId={teamId} />
+    </Frame>
+  );
+}
+
+const MY_TABS = {
+  registration: ROUTES.teamRegistration,
+  declarations: ROUTES.teamDeclarations,
+  traceability: ROUTES.teamTraceability,
+};
+
+/** SCR-50, SCR-51, SCR-55 của sinh viên — nhóm lấy từ `/auth/me`. */
+export function MyTeamPage({ screen }: { screen: TeamScreen }) {
+  const { me, team } = useMyTeam();
+  return (
+    <Frame screen={screen} code={team?.projectCode} tabs={MY_TABS}>
+      {me.isPending ? (
+        <Skeleton rows={6} />
+      ) : team ? (
+        <Screen screen={screen} teamId={team.teamId} />
+      ) : (
+        <p className="text-muted-foreground border-border border-t py-6 text-sm">
+          Bạn chưa thuộc nhóm nào. Program Manager xếp nhóm khi import danh sách của kỳ.
+        </p>
+      )}
+    </Frame>
+  );
+}

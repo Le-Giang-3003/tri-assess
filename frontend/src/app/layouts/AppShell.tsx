@@ -11,7 +11,7 @@ import { type ReactNode, useState } from 'react';
 import { NavLink, Outlet, useLocation, useMatches } from 'react-router';
 
 import { BrandLogo, BrandMark } from '@/components/common/BrandLogo';
-import { ADMIN_SHEETS, SHEET_STATUS_LABEL } from '@/constants/admin-sheets';
+import { SHEET_STATUS_LABEL, visibleGroups } from '@/constants/nav';
 import { ROUTES } from '@/constants/routes';
 import { useMe } from '@/features/auth/api/auth-api';
 import { cn } from '@/lib/utils';
@@ -89,8 +89,8 @@ function NavItem({
 }
 
 /**
- * Điều hướng chính: mỗi mục là icon + tên. Thu gọn thì chỉ còn icon, tên ở tooltip và vẫn
- * có cho trình đọc màn hình. Màn chưa dựng vẫn hiện, ghi rõ trạng thái bằng chữ.
+ * Điều hướng chính: mỗi khu theo role (NAV_GROUPS), mỗi mục là icon + tên. Thu gọn thì chỉ còn
+ * icon, tên ở tooltip và vẫn có cho trình đọc màn hình. Màn chưa dựng vẫn hiện, ghi rõ trạng thái bằng chữ.
  */
 function SideNav({
   roles,
@@ -112,15 +112,15 @@ function SideNav({
         onNavigate={onNavigate}
       />
 
-      {roles.includes('Admin') && (
-        <div>
+      {visibleGroups(roles).map((group) => (
+        <div key={group.label}>
           {collapsed ? (
             <hr className="border-border mx-2 mb-3" />
           ) : (
-            <p className="text-muted-foreground px-3 pb-2 text-xs font-medium">Khu Admin</p>
+            <p className="text-muted-foreground px-3 pb-2 text-xs font-medium">{group.label}</p>
           )}
           <ul className="space-y-0.5">
-            {ADMIN_SHEETS.map(({ screen, title, description, path, status, icon: Icon }) => (
+            {group.sheets.map(({ screen, title, description, path, status, icon: Icon }) => (
               <li key={screen}>
                 {status === 'ready' ? (
                   <NavItem
@@ -165,7 +165,7 @@ function SideNav({
             ))}
           </ul>
         </div>
-      )}
+      ))}
     </nav>
   );
 }

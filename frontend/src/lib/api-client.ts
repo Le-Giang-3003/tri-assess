@@ -137,10 +137,33 @@ export async function apiRequest<T>(config: AxiosRequestConfig): Promise<T> {
 
 /** Gọi endpoint danh sách có phân trang; phần đếm nằm ở `meta.pagination` (README §1.5). */
 export async function apiPaged<T>(url: string, params?: object): Promise<Paged<T>> {
-  const response = await http.get<ApiResponse<T[]>>(url, { params });
+  const { data, pagination } = await apiWithPagination<T[]>(url, params);
+  return { items: data, pagination };
+}
+
+/** Như `apiPaged` nhưng `data` là object — ví dụ `GET /privacy-notice/acknowledgements`. */
+export async function apiWithPagination<T>(url: string, params?: object) {
+  const response = await http.get<ApiResponse<T>>(url, { params });
   const { data, meta } = response.data;
   if (!meta.pagination) throw new Error(`${url} không trả meta.pagination`);
-  return { items: data, pagination: meta.pagination };
+  return { data, pagination: meta.pagination };
+}
+
+/**
+ * Tải file (không có envelope) rồi cho trình duyệt lưu, tên lấy từ `Content-Disposition`.
+ * shortcut: lỗi trả về dạng Blob nên mất `code` của Problem Details; đọc Blob thành JSON khi cần mã lỗi riêng.
+ */
+export async function apiDownload(url: string, fallbackName: string): Promise<void> {
+  const response = await http.get<Blob>(url, { responseType: 'blob' });
+  const disposition = String(response.headers['content-disposition'] ?? '');
+  const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1];
+  const href = URL.createObjectURL(response.data);
+  const link = Object.assign(document.createElement('a'), {
+    href,
+    download: name ? decodeURIComponent(name) : fallbackName,
+  });
+  link.click();
+  URL.revokeObjectURL(href);
 }
 
 /** Endpoint công khai (đăng nhập, quên mật khẩu): không gắn token, không tự refresh. */

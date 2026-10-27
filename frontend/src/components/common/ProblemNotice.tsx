@@ -53,3 +53,16 @@ export function ProblemNotice({
     </div>
   );
 }
+
+/** Hành động kèm theo một lỗi đọc dữ liệu. */
+export function RetryButton({ onRetry }: { onRetry: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onRetry}
+      className="text-sm underline underline-offset-2 hover:no-underline"
+    >
+      Thử lại
+    </button>
+  );
+}

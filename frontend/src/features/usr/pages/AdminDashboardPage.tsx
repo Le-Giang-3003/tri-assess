@@ -76,7 +76,11 @@ export default function AdminDashboardPage() {
           aside={`${formatShortDateTime(range.fromAt)} – ${formatShortDateTime(range.toAt)}`}
           className="xl:col-span-12"
         >
-          <AuditLedger fromAt={range.fromAt} toAt={range.toAt} />
+          <AuditLedger
+            params={{ ...range, page: 1, pageSize: 12 }}
+            caption="Thay đổi dữ liệu trong 7 ngày gần nhất"
+            empty="Không có thay đổi nào trong 7 ngày qua. Mọi thao tác ghi dữ liệu — import, cấp role, vô hiệu hoá — sẽ hiện ở đây kèm giá trị cũ và mới."
+          />
         </Section>
       </div>
     </div>
