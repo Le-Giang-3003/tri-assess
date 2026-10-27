@@ -91,11 +91,11 @@
 | 20 | `UseCases` | REG | nghiệp vụ [audit] | ✅ | |
 | 21 | `DemoWorkflows` | REG | nghiệp vụ [audit] | ✅ | |
 | 22 | `DemoWorkflowUseCases` | REG | nối | ✅ | |
-| 23 | `AssessmentFrameworks` | FWK | nghiệp vụ [audit] | 🟡 | ✏️ `SupersedesFrameworkId`, `PassScoreThreshold`, `PublishedByUserId` |
-| 24 | `ClaimDefinitions` | FWK | nghiệp vụ [audit] | — | |
-| 25 | `ClaimSources` | FWK | cấu hình | — | |
-| 26 | `ClaimStandardRefs` | FWK | cấu hình | — | |
-| 27 | `ScoreComponents` | FWK | cấu hình [audit] | — | 🆕 |
+| 23 | `AssessmentFrameworks` | FWK | nghiệp vụ [audit] | ✅ | ✏️ `SupersedesFrameworkId`, `PassScoreThreshold`, `PublishedByUserId` |
+| 24 | `ClaimDefinitions` | FWK | nghiệp vụ [audit] | ✅ | |
+| 25 | `ClaimSources` | FWK | cấu hình | ✅ | |
+| 26 | `ClaimStandardRefs` | FWK | cấu hình | ✅ | |
+| 27 | `ScoreComponents` | FWK | cấu hình [audit] | ✅ | 🆕 |
 | 28 | `DailySlotTemplates` | SCH | [technical] lookup | — | |
 | 29 | `TimeSlots` | SCH | nghiệp vụ | — | |
 | 30 | `Rooms` | SCH | nghiệp vụ [audit] | — | |
@@ -1752,7 +1752,7 @@ Giá trị trong database **trùng đúng** tên trạng thái trong state machi
 
 ## 15. Lệch giữa tài liệu và code đã hiện thực
 
-Mười bảng của AUTH/USR, **13 bảng của đợt ACD** và **6 bảng của đợt REG** đã có migration. So với v3.7 và với file này:
+Mười bảng của AUTH/USR, **13 bảng của đợt ACD**, **6 bảng của đợt REG** và **4 bảng của đợt FWK** đã có migration. So với v3.7 và với file này:
 
 | Chỗ | Code (migration) | Tài liệu | Xử lý |
 | --- | --- | --- | --- |
@@ -1765,9 +1765,14 @@ Mười bảng của AUTH/USR, **13 bảng của đợt ACD** và **6 bảng c�
 | `PrivacyNoticeVersions`; `PrivacyNoticeAcknowledgements.NoticeVersion` → `int` FK | ✅ Có (migration `PrivacyNoticeVersions`) | v3.8 (SRS 1.2) | Đã khớp. Index `IX_PrivacyNoticeAcknowledgements_NoticeVersion` do EF tạo cho FK — không có trong tài liệu nhưng cần cho truy vấn "ai đã xác nhận phiên bản N" |
 | `PrivacyNoticeAcknowledgements.ResearchConsent` | ✅ Có (migration `PrivacyNoticeResearchConsent`) | v3.8 thêm (phiếu v1.1 §3.3c) | Đã khớp — kèm `POST /privacy-notice/acknowledge` nhận `researchConsent` và `PUT /me/research-consent` |
 
-| **Đợt ACD** (migration `AcdAcademicSetup`) | 13 bảng: 9 bảng ACD (§3.1–3.9) **+ 4 bảng của module khác** — `AssessmentFrameworks` (FWK §5.1), `ArtifactTypes` (EVD §7.1), `OgaComponents` và `OgaScores` (OBS §8.4, §8.5) | Tài liệu xếp 4 bảng đó vào module khác | **Code đúng, có chủ ý**: `AssessmentRounds.FrameworkId` và `RoundRequiredArtifactTypes.ArtifactTypeCode` là khoá ngoại nên bảng đích phải tồn tại trước; `OgaComponents` là bảng của chính `FR-ACD-07`; `OgaScores` cần có để hiện thực được *"khoá cấu hình OGA khi kỳ đã có điểm đầu tiên"*. Bốn bảng này **chưa có endpoint nào** của module sở hữu — xem ký hiệu 🟡 ở §1 |
-| CHECK constraint trên cột `decimal` | `CAST([cột] AS REAL)` rồi mới so sánh — `CK_OgaComponents_WeightPercent`, `CK_OgaComponents_MinPartScore`, `CK_OgaScores_Score` | Tài liệu viết `BETWEEN 0 AND 10` trực tiếp | **Code đúng, bắt buộc**: SQL Server lưu `decimal` là số, nhưng SQLite (provider của test tích hợp) lưu nó là TEXT, và trong SQLite mọi TEXT đều **lớn hơn** mọi số — `'2' BETWEEN 0 AND 10` là FALSE. Không CAST thì constraint chặn đúng những dòng hợp lệ, và chỉ chặn ở test |
+| **Đợt ACD** (migration `AcdAcademicSetup`) | 13 bảng: 9 bảng ACD (§3.1–3.9) **+ 4 bảng của module khác** — `AssessmentFrameworks` (FWK §5.1), `ArtifactTypes` (EVD §7.1), `OgaComponents` và `OgaScores` (OBS §8.4, §8.5) | Tài liệu xếp 4 bảng đó vào module khác | **Code đúng, có chủ ý**: `AssessmentRounds.FrameworkId` và `RoundRequiredArtifactTypes.ArtifactTypeCode` là khoá ngoại nên bảng đích phải tồn tại trước; `OgaComponents` là bảng của chính `FR-ACD-07`; `OgaScores` cần có để hiện thực được *"khoá cấu hình OGA khi kỳ đã có điểm đầu tiên"*. Sau đợt FWK thì `AssessmentFrameworks` đã có endpoint của module sở hữu (§1 đổi 🟡 → ✅); `ArtifactTypes` và `OgaScores` vẫn còn 🟡 |
+| CHECK constraint trên cột `decimal` | `CAST([cột] AS REAL)` rồi mới so sánh — `CK_OgaComponents_WeightPercent`, `CK_OgaComponents_MinPartScore`, `CK_OgaScores_Score`, và cả nhóm `CK_ClaimDefinitions_Tolerance`, `CK_ScoreComponents_*` của đợt FWK | Tài liệu viết `BETWEEN 0 AND 10` trực tiếp | **Code đúng, bắt buộc**: SQL Server lưu `decimal` là số, nhưng SQLite (provider của test tích hợp) lưu nó là TEXT, và trong SQLite mọi TEXT đều **lớn hơn** mọi số — `'2' BETWEEN 0 AND 10` là FALSE. Không CAST thì constraint chặn đúng những dòng hợp lệ, và chỉ chặn ở test |
 | `ArtifactTypes` | Seed đúng **13 tag** của §7.1 bằng `HasData` trong migration | §7.1 | **Đã khớp.** Bộ tag bắt buộc **theo từng mốc** thì vẫn chờ chốt (SRS §5.3 #22), nên mốc mới KHÔNG tự có tag nào — PM khai bằng `PUT /rounds/{id}/required-artifact-types` |
+| **Đợt FWK** (migration `FwkClaimCatalog`) | 4 bảng: `ClaimDefinitions` (§5.2), `ClaimSources` (§5.3), `ClaimStandardRefs` (§5.4), `ScoreComponents` (§5.5). `AssessmentFrameworks` không đổi schema — chỉ chuyển EF configuration của nó sang `FrameworkConfigurations.cs` của module sở hữu | §5 | **Đã khớp §5.** Không đổi cột nào của `AssessmentFrameworks` so với lúc migrate ở đợt ACD |
+| `ClaimSources` | Khoá chính GHÉP `(ClaimDefinitionId, Source)`, không có cột `Id` | §5.3 ghi `ClaimDefinitionId` và `Source` là PK | **Đã khớp.** Khoá ghép CHÍNH LÀ khoá nghiệp vụ, nên không cần cột `Id` riêng — đây là ngoại lệ có chủ ý với quy ước "khoá chính `int IDENTITY`" của §0 |
+| `ClaimSources.CheckKey` | CHECK `CK_ClaimSources_DerivedHasCheckKey`: `Origin <> 'Derived' OR CheckKey IS NOT NULL` | §5.3 chỉ nêu bằng chữ | **Code chặt hơn tài liệu, có chủ ý**: nguồn `Derived` không có `CheckKey` sẽ không bao giờ sinh quan sát nào, và nhận định đứng ở `Pending` mà không ai biết tại sao |
+| Danh mục `CheckKey` | Hằng số `FrameworkCheckKeys` ở Domain (15 rule key + 6 metric key + 6 AI check key) | §5.3 nói "không có bảng danh mục" | **Code đúng, có chủ ý.** Khi có `MetricDefinitions` (ANL) và bộ AI check key (`FR-AI-02`), chỉ `IsKnown` tra thêm hai nguồn đó; mã lỗi `CLAIM_SOURCE_CHECK_KEY_UNKNOWN` không đổi ⚠ hai key của `C1a` và `C3` còn là đề xuất (SRS §5.3 #5) |
+| Xoá nhận định và nguồn | FK `ClaimDefinitions → AssessmentFrameworks`, `ClaimSources → ClaimDefinitions`, `ClaimStandardRefs → ClaimDefinitions`, `ScoreComponents → AssessmentFrameworks` đều `ON DELETE CASCADE` | Tài liệu không nói hành vi xoá | **Code đúng, có chủ ý**: bốn bảng này không sống ngoài khung của chúng, và `BR-21` chặn mọi đường xoá trước khi tới được dòng đã publish — nên không có đường nào xoá mất một nhận định mà `ClaimResults` đang trỏ tới |
 | `AuditLogs.Action` | Thêm `RoundTransitioned`, `TermRoundsCloned` | §12.1 chỉ liệt kê 6 giá trị + `GitHubUsernameReleased` | **Code đúng**: hai thao tác này cần ghi **lý do** và **danh sách điều kiện chưa kiểm được**, mà dòng `Update` tự động của interceptor chỉ thấy cột `Status` đổi (`FR-ACD-08`, `FR-ACD-09`) |
 
 | **Đợt REG** (migration `RegScopeAndTraceability`) | 6 bảng REG (§4.1–4.6) — **không** kéo thêm bảng của module khác | §4 | **Đã khớp.** Khác đợt ACD ở chỗ này: hai khoá ngoại đáng ra phải trỏ sang module chưa làm được **bỏ FK** thay vì migrate bảng đích sớm — xem dòng dưới |
@@ -1785,6 +1790,7 @@ Mười bảng của AUTH/USR, **13 bảng của đợt ACD** và **6 bảng c�
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **v3.8 (đối chiếu đợt FWK)** | 2026-10-26 | Đánh dấu **Hiện thực** ✅ cho 4 bảng FWK (`ClaimDefinitions`, `ClaimSources`, `ClaimStandardRefs`, `ScoreComponents`) — migration `FwkClaimCatalog` — và đổi `AssessmentFrameworks` từ 🟡 sang ✅ vì module sở hữu nó nay đã có endpoint. §15 thêm 5 dòng lệch của đợt này: khoá chính GHÉP của `ClaimSources`, CHECK `CK_ClaimSources_DerivedHasCheckKey`, danh mục `CheckKey` là hằng số ở Domain chứ không phải bảng, bốn FK `ON DELETE CASCADE`, và `CAST(... AS REAL)` áp thêm cho CHECK của `Tolerance` và của `ScoreComponents`. **Không đổi schema so với bản v3.8 đã khai** — đợt này chỉ hiện thực nó |
 | **v3.8 (đối chiếu đợt REG)** | 2026-10-24 | Đánh dấu **Hiện thực** ✅ cho 6 bảng REG (`RegistrationFormVersions` … `DemoWorkflowUseCases`) — migration `RegScopeAndTraceability`. §15 thêm 6 dòng lệch của đợt này: hai cột **bỏ FK** vì bảng đích thuộc module chưa làm, ba FK tới `Teams` dùng `RESTRICT` (chống đa đường cascade của SQL Server), năm CHECK suỹ từ tiêu chí chấp nhận `FR-REG-03`/`04`, unique có điều kiện của baseline, và hai giá trị `AuditLogs.Action` mới. **Không đổi schema so với bản v3.8 đã khai** — đợt này chỉ hiện thực nó |
 | **v3.8 (đối chiếu đợt ACD)** | 2026-10-23 | Đánh dấu **Hiện thực** cho 9 bảng ACD (`Terms` … `TermClones`) và `OgaComponents`; thêm ký hiệu 🟡 cho `AssessmentFrameworks`, `ArtifactTypes`, `OgaScores` — bảng đã migrate nhưng module sở hữu chưa làm. §15 thêm 4 dòng lệch của đợt này: 4 bảng tạo sớm vì khoá ngoại, `CAST(... AS REAL)` trong CHECK của cột `decimal`, xác nhận seed 13 tag `ArtifactTypes` khớp §7.1, hai giá trị `AuditLogs.Action` mới. **Không đổi schema so với bản v3.8 đã khai** — đợt này chỉ hiện thực nó |
 | **v3.8 (bổ sung theo SRS 1.2)** | 2026-10-21 | Chi tiết hoá module USR: thêm `PrivacyNoticeVersions` (**70 bảng**), `PrivacyNoticeAcknowledgements.NoticeVersion` thành `int` FK, bỏ ba khoá `privacy.*` của `SystemSettings`; **bỏ** `Users.RowVersion`; `Students.GitHubUsername` lưu chữ thường; checklist **45** |

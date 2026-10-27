@@ -2,67 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Evidence;
-using TriAssess.Domain.Framework;
 using TriAssess.Domain.Observations;
 
 namespace TriAssess.Infrastructure.Persistence.Configurations;
-
-/// <summary>
-/// Bảng <c>AssessmentFrameworks</c> — Database Design §5.1. Thuộc module FWK, tạo cùng ACD vì
-/// <c>AssessmentRounds.FrameworkId</c> trỏ tới nó (xem ghi chú của <see cref="AssessmentFramework"/>).
-/// </summary>
-internal sealed class AssessmentFrameworkConfiguration : IEntityTypeConfiguration<AssessmentFramework>
-{
-    public void Configure(EntityTypeBuilder<AssessmentFramework> builder)
-    {
-        builder.ToTable("AssessmentFrameworks", t =>
-        {
-            t.HasCheckConstraint("CK_AssessmentFrameworks_Version", "[Version] >= 1");
-
-            t.HasCheckConstraint(
-                "CK_AssessmentFrameworks_MilestoneType",
-                EnumCheck.In("MilestoneType", MilestoneTypes.WithOwnFramework));
-
-            t.HasCheckConstraint(
-                "CK_AssessmentFrameworks_Status", EnumCheck.In("Status", FrameworkStatuses.All));
-
-            // FR-FWK-07 liệt kê người publish và thời điểm publish của từng phiên bản, nên một
-            // khung đã Published mà thiếu hai cột đó là dòng dữ liệu vô dụng.
-            t.HasCheckConstraint(
-                "CK_AssessmentFrameworks_PublishedMetadata",
-                $"[Status] <> '{FrameworkStatuses.Published}'"
-                + " OR ([PublishedAt] IS NOT NULL AND [PublishedByUserId] IS NOT NULL)");
-
-            // Ngưỡng điểm tổng chỉ có nghĩa với khung ra kết quả bằng ma trận điểm.
-            t.HasCheckConstraint(
-                "CK_AssessmentFrameworks_PassScoreThreshold",
-                $"[MilestoneType] = '{MilestoneTypes.DefenseCommittee}' OR [PassScoreThreshold] IS NULL");
-        });
-
-        builder.HasKey(x => x.Id);
-
-        builder.Property(x => x.Code).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.MilestoneType).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.SourceDocument).HasMaxLength(300);
-        builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.PassScoreThreshold).HasPrecision(18, 4);
-
-        // Khoá nghiệp vụ.
-        builder.HasIndex(x => new { x.Code, x.Version })
-            .IsUnique()
-            .HasDatabaseName("UX_AssessmentFrameworks_Code_Version");
-
-        // FR-ACD-09 chiến lược LatestPublished: tìm phiên bản mới nhất đã Published của một loại mốc.
-        builder.HasIndex(x => new { x.MilestoneType, x.Status, x.Version })
-            .HasDatabaseName("IX_AssessmentFrameworks_MilestoneType_Status_Version");
-
-        builder.HasOne(x => x.SupersedesFramework)
-            .WithMany()
-            .HasForeignKey(x => x.SupersedesFrameworkId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
 
 /// <summary>
 /// Bảng <c>ArtifactTypes</c> — Database Design §7.1. Thuộc module EVD, tạo cùng ACD vì

@@ -57,8 +57,14 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<DemoWorkflow> DemoWorkflows => Set<DemoWorkflow>();
     public DbSet<DemoWorkflowUseCase> DemoWorkflowUseCases => Set<DemoWorkflowUseCase>();
 
-    // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
+    // ── FWK — Khung đánh giá ───────────────────────────────────────────────────
     public DbSet<AssessmentFramework> AssessmentFrameworks => Set<AssessmentFramework>();
+    public DbSet<ClaimDefinition> ClaimDefinitions => Set<ClaimDefinition>();
+    public DbSet<ClaimSource> ClaimSources => Set<ClaimSource>();
+    public DbSet<ClaimStandardRef> ClaimStandardRefs => Set<ClaimStandardRef>();
+    public DbSet<ScoreComponent> ScoreComponents => Set<ScoreComponent>();
+
+    // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
     public DbSet<ArtifactType> ArtifactTypes => Set<ArtifactType>();
     public DbSet<OgaComponent> OgaComponents => Set<OgaComponent>();
     public DbSet<OgaScore> OgaScores => Set<OgaScore>();

@@ -18,27 +18,6 @@
 
 **Endpoint đã bỏ so với API 1.3** — frontend **không** dựng: `PATCH /users/{id}` (hồ sơ chỉ đến từ import) · `PUT /users/{id}/roles` thay cả tập (thay bằng cấp/thu hồi từng role, usr.md) · `PUT /privacy-notice` (thay bằng `/privacy-notice/versions`, usr.md). Và như trước: `POST /users`, `DELETE /users/{id}`, sửa email, mọi endpoint ghi vào audit log hay token.
 
-## FWK — Khung đánh giá (7 function)
-
-**`[SRS 1.1]`** Soạn, publish và tạo phiên bản khung là việc của **`ProgramManager`** (phiếu v1.1 §3.2c: *"author, publish and version frameworks; configure score components and matrix"*). `Admin` không còn quyền ở module này.
-
-| Method | Path | Auth | FR | Pri | Ghi chú |
-| --- | --- | --- | --- | --- | --- |
-| `GET` · `POST` | `/frameworks` | `ProgramManager` | `FR-FWK-01`, `04`, `05` | Must | Lọc `milestoneType`, `status`. `milestoneType` của khung **không** nhận `SecondDefense` |
-| `GET` | `/frameworks/{id}` | `ProgramManager`; `+supervisor`, `+council` chỉ đọc | `FR-FWK-01` | Must | |
-| `GET` · `POST` · `PATCH` · `DELETE` | `/frameworks/{id}/claims` · `/claims/{claimId}` | `ProgramManager` | `FR-FWK-01` | Must | Chỉ khi `Draft`; mã nhận định **duy nhất trong khung** |
-| `PUT` | `/claims/{claimId}/sources` | `ProgramManager` | `FR-FWK-02` | Must | **Nhận định `Individual` không được có nguồn Industry AI** (`BR-22`) ⚠ `CheckKey` (SRS §5.3 #5) |
-| `PUT` | `/claims/{claimId}/standard-refs` | `ProgramManager` | `FR-FWK-03` | Should | ⚠ Độ ưu tiên so với sản phẩm bàn giao *standards reference register* (SRS §5.3 #25) |
-| `GET` · `PUT` | `/frameworks/{id}/score-components` | `ProgramManager` | `FR-FWK-01` `[v1.1]` | Must | Chỉ khung `DefenseCommittee`; **tổng `weightPercent` = 100** ⚠ (SRS §5.3 #3) |
-| `POST` | `/frameworks/{id}/publish` | `ProgramManager` | `FR-FWK-04` | Must | Mọi nhận định có ≥ 1 nguồn; mức trần **chỉ** ở `EligibilityCommittee`. `Published` là **chỉ đọc** (`BR-21`) |
-| `GET` | `/frameworks/{id}/publish/preflight` | `ProgramManager` | `FR-FWK-04` | Must | Liệt kê lý do chưa publish được |
-| `POST` | `/frameworks/{id}/versions` | `ProgramManager` | `FR-FWK-05` | Must | Sao chép sâu; version + 1; về `Draft` |
-| `GET` | `/framework-codes/{code}/history` | `ProgramManager` \| `+supervisor` \| `+council` | **`FR-FWK-07`** | Must | Mọi phiên bản + chuỗi `supersedesFrameworkId` |
-| `GET` | `/frameworks/{id}/diff?against={otherId}` | như trên | **`FR-FWK-07`** | Must | Nhận định thêm / bỏ / đổi, và **cột nào đổi** |
-| `GET` | `/frameworks/{id}/usages` | như trên | **`FR-FWK-07`** | Must | Mốc đã dùng + **quyết định đã công bố** dựa trên nó |
-
-`FR-FWK-06` (seed khung) **không có endpoint** — chạy bằng database seeder lúc deploy.
-
 ## SCH — Xếp lịch (13 function)
 
 | Method | Path | Auth | FR | Pri | Ghi chú |
@@ -213,14 +192,14 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | # | Việc | Endpoint bị ảnh hưởng |
 | --- | --- | --- |
 | 1 | Thành phần hội đồng và `ReviewerPolicy` của Council 1.2, Council 2 | `PUT /rounds/{id}/council-roles` |
-| 3 | Bộ `ScoreComponents` của `SE-DEFENSE-1.2` | `PUT /frameworks/{id}/score-components`, `PUT /review-sessions/{id}/defense-scores`, `GET /decisions/{id}/score-sheet` |
-| 5 | `CheckKey` cho C1a và C3 | `PUT /claims/{claimId}/sources` |
+| 3 | Bộ `ScoreComponents` của `SE-DEFENSE-1.2` | `PUT /frameworks/{id}/score-components` *(đã hiện thực — [fwk.md](fwk.md))*, `PUT /review-sessions/{id}/defense-scores`, `GET /decisions/{id}/score-sheet` |
+| 5 | `CheckKey` cho C1a và C3 | `PUT /claims/{claimId}/sources` *(đã hiện thực — [fwk.md](fwk.md); đang dùng tên key do nhóm đề xuất)* |
 | 9 | Điểm danh có bắt buộc để đóng lượt ở Review 1/2 | `POST /review-sessions/{id}/close` |
 | 10 | Thay thành viên hội đồng khi lượt `InProgress` | `PUT /councils/{id}/members/{memberId}` |
 | 11 | Ai xác nhận action item khi phản biện không còn | `POST /action-items/{id}/verify` |
 | 12 | Cách ẩn danh id trong bộ dữ liệu nghiên cứu | `POST /reports/research-dataset` |
 | 22 | Tag bắt buộc của từng mốc | `PUT /rounds/{id}/required-artifact-types` (chỉ giá trị seed, không đổi hình dạng) |
 | 23 | Council 2: nhiều mốc nguồn, `OutcomeMode`, nguồn `FR-TRI-10 = Failed` | `PATCH /rounds/{id}` (`sourceRoundId`), `GET /rounds/{id}/carry-over-candidates`, `POST /rounds/{targetRoundId}/carry-overs` |
-| 25 | Độ ưu tiên của `FR-FWK-03` | `PUT /claims/{claimId}/standard-refs` |
+| 25 | Độ ưu tiên của `FR-FWK-03` | `PUT /claims/{claimId}/standard-refs` *(đã hiện thực đầy đủ — [fwk.md](fwk.md))* |
 
 Việc #7 (*ai gia hạn `BaselineDeadline`*) **đã chốt** ở SRS 1.1: Program Manager.

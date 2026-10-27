@@ -178,8 +178,9 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | **USR** | 6 | ✅ **4/6 xong** — `FR-USR-01`, `03`, `04`, `05`: 17 endpoint (`docs/api/usr.md`), migration `PrivacyNoticeVersions`. `FR-USR-02` lùi tới module AI; `FR-USR-06` làm sau ACD và SCH (SRS 1.2 §3.2.2) |
 | **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (`docs/api/acd.md`), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate` |
 | **REG** | 10 | ✅ **Xong** — `FR-REG-01`…`10`: 20 endpoint (`docs/api/reg.md`), migration `RegScopeAndTraceability` (6 bảng). Bổ sung `IAssignmentGuard.EnsureTeamSupervisorAsync` — lớp 2 cho mọi thao tác của GVHD |
-| *Test* | — | **504 test xanh** (369 unit + 135 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD và REG chưa chạy E2E trên SQL Server thật** |
-| 8 module còn lại | 67 | Chưa — `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
+| **FWK** | 7 | ✅ **Xong** — `FR-FWK-01`…`07`: 17 endpoint (`docs/api/fwk.md`), migration `FwkClaimCatalog` (4 bảng). `FR-FWK-06` là **seeder**, không có endpoint: nạp 3 khung của Fall 2026 ở trạng thái `Draft` |
+| *Test* | — | **669 test xanh** (498 unit + 171 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG và FWK chưa chạy E2E trên SQL Server thật** |
+| 7 module còn lại | 60 | Chưa — `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
 
@@ -195,12 +196,26 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | Gửi email / thông báo khi gỡ GitHub username, khi đăng phiên bản thông báo mới | Chưa có — module RPT (`FR-RPT-04`) chưa làm | Cùng `FR-RPT-04` | SRS `FR-RPT-04` |
 | Xác minh GitHub username là của chính sinh viên | Chỉ tự khai + ADM gỡ khi bị chiếm | Cùng GitHub App (`FR-EVD-07`) | SRS §5.3 #29 |
 | Thời hạn lưu dữ liệu (audit log, bản xác nhận) | Chưa chốt, chưa có job dọn | Sau khi chốt nội dung thông báo phiên bản thật | SRS §5.3 #28 |
+| Khung seed của FWK đứng ở `Draft`, chưa khung nào `Published` | Seeder nạp `SE-REVIEW-1 v1` (12 nhận định), `SE-REVIEW-2 v1` (13), `SE-COMMITTEE-1.1 v1` (25) nhưng **không publish** | Khi GVHD chốt SRS §5.3 #2 (mức trần A1/A2), #4 (ngưỡng R2-05, C4, TC2), #5 (tên `CheckKey` của C1a, C3) — rồi PM sửa qua API và tự publish | `docs/api/fwk.md` · `FrameworkCatalog` |
+| Khung `SE-DEFENSE-1.2` **chưa được seed** | Không có dòng nào; khung `DefenseCommittee` rỗng không publish được | Khi GVHD chốt bộ thành phần điểm (SRS §5.3 #3) — PM tạo qua `POST /frameworks` rồi `PUT .../score-components` | SRS §4.3.4 |
+| `decisions` của `GET /frameworks/{id}/usages` | **Luôn rỗng**, kèm `decisionsNotAvailableYet = true` | Cùng `FR-TRI-06`, khi có bảng `MilestoneDecisions` — chỉ đổi phần đọc dữ liệu, hợp đồng API giữ nguyên | `docs/api/fwk.md` · SRS `FR-FWK-07` |
+| Danh mục `CheckKey` tra bằng hằng số, chưa tra bảng | `FrameworkCheckKeys.IsKnown` so với 15 rule key + 6 metric key + 6 AI check key khai trong code | Khi ANL có `MetricDefinitions` và AI có bộ check key của `FR-AI-02` — chỉ nới `IsKnown`, mã lỗi không đổi | DB doc §5.3 · `docs/api/fwk.md` |
+| Trạng thái `Archived` của khung | Có trong enum và CHECK, **chưa có endpoint** nào đặt nó | Khi cần ngưng dùng một khung cho mốc mới mà vẫn giữ quyết định cũ trỏ về được | DB doc §5.1 |
 
 **Assignment guard (lớp 2 của `NFR-05`) đã có**: `IAssignmentGuard` ở
 `Application/Common/Abstractions`, hiện thực `Academic/Common/AssignmentGuard.cs`. **MỘT service duy nhất** cho
 cả hệ thống — `BR-02`, `BR-05` và `BR-12` đọc cùng bộ dữ liệu, viết lại ở từng handler là bảo đảm sẽ lệch
 nhau. Nó cũng là nguồn của `assignments` ở `/auth/me`, nên thứ frontend thấy và thứ backend dùng để chặn
 không bao giờ lệch. Khi SCH có `CouncilMembers`, chỉ điền thêm `GetAssignmentsAsync` — đừng viết guard thứ hai.
+
+**FWK không có lớp 2 của `NFR-05`** — và đó là đúng, không phải thiếu: một khung đánh giá là cấu hình toàn
+hệ thống, không thuộc nhóm hay mốc nào, nên không có phân công nào để kiểm. Thay vào đó module có
+`FrameworkEditGuard` ở `Application/Frameworks/Common`: **cửa duy nhất** mà tám command ghi đi qua để ép
+`BR-21` (khung đã `Published` hoặc `Archived` là chỉ đọc). Thêm command ghi mới thì gọi
+`LoadEditableAsync` / `LoadEditableClaimAsync`, **đừng tự kiểm `Status`** — một chỗ quên là một chỗ sửa được
+khung đã publish, tức là kết quả của một kỳ đã đóng không còn giải thích được bằng bộ ngưỡng đã dùng.
+Tương tự, `FrameworkPublishPreflight` dùng chung bởi endpoint preflight và command publish, nên hai bên
+không bao giờ lệch.
 
 **Endpoint đầu tiên dùng lớp 2** là `PATCH /teams/{id}/description` (`FR-ACD-05`): role `Student` là lớp 1,
 "phải là leader của chính nhóm này" là lớp 2, hai mã lỗi khác nhau `FORBIDDEN_ROLE` và
@@ -221,11 +236,10 @@ action vào `tests/TriAssess.Api.IntegrationTests/TestKit/ProbeController.cs`.
 **Khi deploy sau reverse proxy khác máy**: phải bật `UseForwardedHeaders` với `KnownProxies` của proxy đó. Nếu
 không, hạn mức theo IP của `/auth/login` và `/auth/password/forgot` thấy mọi người dùng chung IP của proxy.
 
-**Tài liệu đã đổi sau khi AUTH xong — phần code chưa theo** (SRS 1.1, API 1.3, DB v3.8, ngày 2026-10-21). Đồng ý nghiên cứu (`FR-USR-05` [v1.1]) **đã** được đưa vào code; còn:
-
-| Chỗ | Tài liệu nói | Việc cần làm |
-| --- | --- | --- |
-| Phân quyền module FWK | `ProgramManager`, **không** còn `Admin` | Áp ngay khi viết controller của FWK. `/terms` và OGA **đã áp** (ACD) |
+**Tài liệu đã đổi sau khi AUTH xong — phần code chưa theo** (SRS 1.1, API 1.3, DB v3.8, ngày 2026-10-21):
+**không còn chỗ nào**. Đồng ý nghiên cứu (`FR-USR-05` [v1.1]) đã vào code từ đợt USR, và việc cuối cùng của
+bảng này — phân quyền module FWK là `ProgramManager` chứ không còn `Admin` — đã được áp khi hiện thực FWK
+(`FrameworksController`, `ClaimsController`).
 
 Hai bảng đã migrate lệch v3.7 nhưng **code đúng**, đã ghi vào DB doc §15: `SystemSettings.IsRequired`; `AuditLogs.UserId`
 và `SystemSettings.UpdatedByUserId` không có FK.
@@ -237,7 +251,7 @@ bắt buộc theo mốc (mốc mới **không** tự có tag nào; PM khai bằn
 **#23** `SourceRoundId` của Council 2 hiện trỏ **một** mốc nguồn trong khi Council 2 nhận hạng mục từ **hai**
 mốc. Nếu phần bạn làm nằm trong danh sách đó, hỏi GVHD hoặc nhóm trưởng trước khi code.
 
-**Bốn bảng của module khác đã được migrate sớm** vì ACD cần chúng làm khoá ngoại hoặc cần đọc:
-`AssessmentFrameworks` (FWK), `ArtifactTypes` (EVD), `OgaScores` (OBS) — chúng **chưa có endpoint nào**, đánh
-dấu 🟡 ở DB doc §1. Khi làm ba module đó, **đừng tạo lại bảng**: thêm cột và endpoint lên bảng đã có.
-`OgaComponents` thì thuộc chính `FR-ACD-07` nên đã xong hẳn.
+**Hai bảng của module khác vẫn còn migrate sớm mà chưa có endpoint**, đánh dấu 🟡 ở DB doc §1:
+`ArtifactTypes` (EVD) và `OgaScores` (OBS). Khi làm hai module đó, **đừng tạo lại bảng**: thêm cột và
+endpoint lên bảng đã có. `OgaComponents` thuộc chính `FR-ACD-07` nên đã xong hẳn, và
+`AssessmentFrameworks` nay đã có chủ sở hữu hiện thực (FWK) nên không còn 🟡.
