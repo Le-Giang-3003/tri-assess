@@ -80,15 +80,15 @@ export function SourcesEditor({
                   </fieldset>
                   {derived && (
                     <Field
-                      label="checkKey"
+                      label="Khoá đo"
                       hint={
                         scope === 'Individual'
-                          ? 'Bắt buộc với nguồn dẫn xuất. Nhận định chấm từng sinh viên không dùng key AI (ai.*) — metric vẫn được.'
+                          ? 'Bắt buộc với nguồn dẫn xuất. Nhận định chấm từng sinh viên không dùng khoá AI (ai.*) — metric vẫn được.'
                           : 'Bắt buộc với nguồn dẫn xuất — quy tắc, metric hoặc kiểm tra AI mà hệ thống biết tính.'
                       }
                       error={
                         aiOnIndividual
-                          ? 'Key AI không dùng được cho nhận định chấm từng sinh viên (BR-22).'
+                          ? 'Khoá AI không dùng được cho nhận định chấm từng sinh viên.'
                           : undefined
                       }
                     >

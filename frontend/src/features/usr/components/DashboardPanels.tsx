@@ -60,7 +60,7 @@ function BlockedByNotice() {
     <AttentionItem
       to={ROUTES.adminSettings}
       text={`${n} người đang bị chặn vì chưa xác nhận thông báo v${version}`}
-      why="Họ không mở được trang nào khác cho tới khi xác nhận (BR-38). Danh sách tên ở màn Thông báo xử lý dữ liệu."
+      why="Họ không mở được trang nào khác cho tới khi xác nhận. Danh sách tên ở màn Thông báo xử lý dữ liệu."
     />
   );
 }

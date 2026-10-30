@@ -11,7 +11,19 @@ export const Select = forwardRef<HTMLSelectElement, ComponentProps<'select'>>(fu
   { className, ...props },
   ref,
 ) {
-  return <select ref={ref} className={cn(control, 'h-9 pr-8', className)} {...props} />;
+  // Danh sách option do trình duyệt vẽ, nền trong suốt của ô chọn không áp được lên nó: chữ sáng của chế độ
+  // tối rơi vào nền trắng nên bạc màu. Đặt nền và chữ riêng cho từng option từ token của popover.
+  return (
+    <select
+      ref={ref}
+      className={cn(
+        control,
+        'h-9 pr-8 [&_option]:bg-popover [&_option]:text-popover-foreground',
+        className,
+      )}
+      {...props}
+    />
+  );
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, ComponentProps<'textarea'>>(

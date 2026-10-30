@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 
 import { Note } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
@@ -93,21 +93,35 @@ function CeilingSelect({
   );
 }
 
+/** "Chưa lưu" / "Đã lưu." cạnh nút lưu của một khối. */
+function SaveState({ dirty, saved }: { dirty: boolean; saved: boolean }) {
+  return (
+    <span role="status" className="text-muted-foreground text-xs">
+      {dirty ? 'Chưa lưu' : saved ? 'Đã lưu.' : null}
+    </span>
+  );
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 /**
  * Thêm / sửa một nhận định — FR-FWK-01, 02, 03. Định nghĩa, nguồn và neo tiêu chuẩn là ba lần
  * lưu riêng vì API tách ba endpoint: sửa một ngưỡng không được vô tình xoá cả tập nguồn. Chỉ khi
- * tạo mới thì nguồn đi cùng định nghĩa.
+ * tạo mới thì nguồn đi cùng định nghĩa. `onDirtyChange` báo lên trang còn thay đổi chưa lưu để
+ * trang chặn việc rời đi.
  */
 export function ClaimEditor({
   framework,
   claim,
   onClose,
   onCreated,
+  onDirtyChange,
 }: {
   framework: Framework;
   claim?: Claim;
   onClose: () => void;
   onCreated?: (code: string) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const editable = framework.isEditable;
   const create = useCreateClaim(framework.id);
@@ -120,6 +134,32 @@ export function ClaimEditor({
   const [sources, setSources] = useState(() => sourceDrafts(claim?.sources));
   const [knownKeys, setKnownKeys] = useState<string[]>([]);
   const set = (patch: Partial<ClaimDraft>) => setDraft({ ...draft, ...patch });
+
+  // So sau khi chuẩn hoá thành body gửi đi, nên ô bỏ trống / khoảng trắng thừa không tính là sửa.
+  const ceilingsOn = framework.allowsClaimCeilings;
+  const definitionDirty = !same(
+    toClaimRequest(draft, ceilingsOn),
+    toClaimRequest(claimDraft(claim), ceilingsOn),
+  );
+  const sourcesDirty = !same(
+    toSourceRequests(sources, draft.valueType),
+    toSourceRequests(sourceDrafts(claim?.sources), draft.valueType),
+  );
+  const dirty = editable && (definitionDirty || sourcesDirty);
+  const unsaved = claim
+    ? [definitionDirty && 'định nghĩa', sourcesDirty && 'nguồn'].filter(Boolean).join(' và ')
+    : 'nhận định mới';
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
+
+  /** Rời editor có chủ đích (đã lưu, đã xoá, đã bỏ thay đổi) — trang không chặn nữa. */
+  const leave = (then: () => void) => {
+    onDirtyChange?.(false);
+    then();
+  };
 
   const level = draft.valueType === 'Level';
   const suggestions = checkKeySuggestions(
@@ -140,7 +180,7 @@ export function ClaimEditor({
     }
     void create
       .mutateAsync({ ...body, sources: toSourceRequests(sources, draft.valueType) })
-      .then((c) => onCreated?.(c.code), rememberKnownKeys);
+      .then((c) => leave(() => onCreated?.(c.code)), rememberKnownKeys);
   };
 
   const err = (name: string) => fieldError(definition.error, name);
@@ -415,8 +455,11 @@ export function ClaimEditor({
               >
                 {claim ? 'Lưu định nghĩa' : 'Thêm nhận định'}
               </Button>
-              {claim && update.isSuccess && !update.isPending && (
-                <span className="text-muted-foreground text-xs">Đã lưu.</span>
+              {claim && (
+                <SaveState
+                  dirty={definitionDirty}
+                  saved={update.isSuccess && !update.isPending}
+                />
               )}
             </div>
           )}
@@ -449,9 +492,10 @@ export function ClaimEditor({
                 >
                   Lưu nguồn
                 </Button>
-                {saveSources.isSuccess && !saveSources.isPending && (
-                  <span className="text-muted-foreground text-xs">Đã lưu.</span>
-                )}
+                <SaveState
+                  dirty={sourcesDirty}
+                  saved={saveSources.isSuccess && !saveSources.isPending}
+                />
               </div>
             )}
           </Block>
@@ -467,9 +511,18 @@ export function ClaimEditor({
       </fieldset>
 
       <div className="border-border flex flex-wrap items-start gap-2 border-t pt-4">
-        <Button type="button" variant="outline" onClick={onClose} className="h-9 px-3">
-          Đóng
-        </Button>
+        {dirty ? (
+          <InlineConfirm
+            label="Đóng"
+            confirmLabel="Bỏ thay đổi và đóng"
+            consequence={`Còn ${unsaved} chưa lưu. Đóng bây giờ sẽ bỏ các thay đổi đó.`}
+            onConfirm={() => leave(onClose)}
+          />
+        ) : (
+          <Button type="button" variant="outline" onClick={onClose} className="h-9 px-3">
+            Đóng
+          </Button>
+        )}
         {claim && editable && (
           <InlineConfirm
             label={
@@ -481,7 +534,7 @@ export function ClaimEditor({
             confirmLabel={`Xoá ${claim.code}`}
             consequence={`Xoá ${claim.code} cùng toàn bộ nguồn và neo tiêu chuẩn của nó. Chỉ làm được khi khung còn Nháp.`}
             pending={remove.isPending}
-            onConfirm={() => remove.mutateAsync(claim.id).then(onClose)}
+            onConfirm={() => remove.mutateAsync(claim.id).then(() => leave(onClose))}
             className="ml-auto"
           />
         )}

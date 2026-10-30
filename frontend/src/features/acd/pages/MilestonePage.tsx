@@ -459,7 +459,7 @@ function RequiredArtifacts({ roundId }: { roundId: number }) {
           <div className="space-y-4">
             {t.available.length === 0 ? (
               <p className="text-muted-foreground text-sm">
-                Chưa có tag tài liệu nào đang hoạt động. Danh mục tag (SCR-16) chưa có màn hình.
+                Chưa có tag tài liệu nào đang hoạt động. Màn quản lý danh mục tag chưa mở.
               </p>
             ) : (
               <fieldset

@@ -223,7 +223,7 @@ export const NAV_GROUPS: NavGroup[] = [
 export const SHEET_STATUS_LABEL: Record<SheetStatus, string> = {
   ready: 'Mở',
   'api-only': 'Chưa có màn hình',
-  planned: 'Chưa có API',
+  planned: 'Sắp có',
 };
 
 /** Các khu người dùng thấy; một màn chung hai khu (SCR-20) chỉ hiện ở khu đầu tiên. */

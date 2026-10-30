@@ -120,7 +120,7 @@ const DIFF_COLUMN_LABEL: Record<string, string> = {
   standardRefs: 'Neo tiêu chuẩn',
   isRequired: 'bắt buộc',
   origin: 'cách lấy',
-  checkKey: 'checkKey',
+  checkKey: 'Khoá đo',
   passThreshold: 'ngưỡng Đạt',
   failThreshold: 'ngưỡng Không đạt',
   inputHint: 'gợi ý cho người ghi',
@@ -157,16 +157,16 @@ export function diffFieldLabel(field: string): string | null {
 
 export const FWK_MESSAGES: Record<string, string> = {
   FRAMEWORK_NOT_EDITABLE:
-    'Khung đã publish nên chỉ đọc (BR-21). Muốn đổi tiêu chí, tạo phiên bản mới.',
+    'Khung đã publish nên chỉ đọc. Muốn đổi tiêu chí, tạo phiên bản mới.',
   FRAMEWORK_CODE_VERSION_TAKEN: 'Mã khung này đã có. Mở khung đó và tạo phiên bản mới.',
   FRAMEWORK_PASS_SCORE_THRESHOLD_NOT_ALLOWED: 'Chỉ khung Hội đồng bảo vệ có ngưỡng điểm tổng.',
   CLAIM_CODE_TAKEN: 'Mã nhận định này đã có trong khung.',
   CLAIM_CEILING_NOT_ALLOWED: 'Chỉ khung Hội đồng xét điều kiện khai được mức trần.',
-  CLAIM_SOURCE_CHECK_KEY_REQUIRED: 'Nguồn dẫn xuất phải có checkKey.',
+  CLAIM_SOURCE_CHECK_KEY_REQUIRED: 'Nguồn dẫn xuất phải có khoá đo.',
   CLAIM_SOURCE_CHECK_KEY_UNKNOWN:
-    'checkKey này không có trong danh mục của hệ thống — chọn một key trong danh sách gợi ý.',
+    'Khoá đo này không có trong danh mục của hệ thống — chọn một khoá trong danh sách gợi ý.',
   CLAIM_SOURCE_AI_NOT_ALLOWED_FOR_INDIVIDUAL:
-    'Nhận định chấm từng sinh viên không được dùng nguồn AI (BR-22). Gỡ nguồn AI trước, hoặc dùng metric.',
+    'Nhận định chấm từng sinh viên không được dùng nguồn AI. Gỡ nguồn AI trước, hoặc dùng metric.',
   SCORE_COMPONENTS_NOT_ALLOWED: 'Chỉ khung Hội đồng bảo vệ có ma trận điểm.',
   SCORE_COMPONENT_WEIGHT_SUM_INVALID: 'Tổng trọng số phải bằng 100.',
   FRAMEWORK_NOT_READY_TO_PUBLISH: 'Khung còn việc chưa xong — xem danh sách bên dưới.',

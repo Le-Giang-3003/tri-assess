@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react';
+import { Eye, Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Missing, StatusTag } from '@/components/common/DataList';
@@ -59,7 +59,7 @@ function SourceCell({ claim, pillar }: { claim: Claim; pillar: ClaimSourcePillar
             {s.checkKey}
           </span>
         ) : (
-          <StatusTag tone="alert">thiếu checkKey</StatusTag>
+          <StatusTag tone="alert">thiếu khoá đo</StatusTag>
         ))}
     </span>
   );
@@ -111,7 +111,7 @@ function EditButton({
       onClick={onToggle}
       className="h-8 px-2"
     >
-      <Pencil aria-hidden="true" />
+      {editable ? <Pencil aria-hidden="true" /> : <Eye aria-hidden="true" />}
       <span className="sr-only">
         {editable ? 'Sửa' : 'Xem'} {claim.code}
       </span>
@@ -180,10 +180,15 @@ export function ClaimLedger({
   }
 
   const columns = ceilings ? 9 : 8;
+  // Cột sửa dính mép phải: bảng rộng hơn khung ở laptop 1100–1366px, mà đây là lối duy nhất vào
+  // editor. Nền đặc (pha sẵn màu hover của dòng) để chữ cuộn qua bên dưới không lộ ra.
+  // Không có lề phải trong khung cuộn: lề đó nằm ngoài vùng dính, chữ cuộn qua sẽ lộ ra. `pr-1` chừa
+  // chỗ cho vòng focus của nút.
+  const stickyCell = 'bg-background sticky right-0 pr-1';
   // `@container`: form đang mở rộng đúng bằng khung cuộn và dính mép trái, nên vẫn đọc trọn khi
   // bảng rộng hơn màn hình và đang cuộn ngang.
   return (
-    <div className="@container -mx-4 overflow-x-auto px-4">
+    <div className="@container -ml-4 overflow-x-auto pl-4">
       <table className={cn('w-full text-sm', ceilings ? 'min-w-[1060px]' : 'min-w-[900px]')}>
         <caption className="sr-only">
           Nhận định của khung, ba nguồn bằng chứng mỗi nhận định
@@ -212,7 +217,7 @@ export function ClaimLedger({
                 Mức trần
               </th>
             )}
-            <th scope="col" className="w-12 py-2">
+            <th scope="col" className={cn('w-12 py-2', stickyCell)}>
               <span className="sr-only">{framework.isEditable ? 'Sửa' : 'Xem'}</span>
             </th>
           </tr>
@@ -225,7 +230,7 @@ export function ClaimLedger({
                 key={c.id}
                 id={`claim-${c.code}`}
                 className={cn(
-                  'border-border scroll-mt-8 border-b align-top',
+                  'group border-border scroll-mt-8 border-b align-top',
                   open ? 'bg-accent/60' : 'hover:bg-accent/60',
                 )}
               >
@@ -252,7 +257,15 @@ export function ClaimLedger({
                     <Ceilings claim={c} />
                   </td>
                 )}
-                <td className="py-1.5 text-right">
+                <td
+                  className={cn(
+                    'py-1.5 text-right',
+                    stickyCell,
+                    open
+                      ? 'bg-[color-mix(in_oklab,var(--accent)_60%,var(--background))]'
+                      : 'group-hover:bg-[color-mix(in_oklab,var(--accent)_60%,var(--background))]',
+                  )}
+                >
                   <EditButton
                     claim={c}
                     open={open}

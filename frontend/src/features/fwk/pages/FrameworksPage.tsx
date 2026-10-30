@@ -246,10 +246,19 @@ export default function FrameworksPage() {
         onSubmit={apply}
         role="search"
         aria-label="Lọc khung đánh giá"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))_minmax(0,1.5fr)_auto] xl:items-end"
       >
-        <Field label="Tìm" hint="Mã hoặc tên khung">
-          {(a) => <Input {...a} name="q" defaultValue={query.q} maxLength={100} className="h-9" />}
+        <Field label="Tìm" className="sm:col-span-3 xl:col-span-1">
+          {(a) => (
+            <Input
+              {...a}
+              name="q"
+              defaultValue={query.q}
+              maxLength={100}
+              placeholder="Mã hoặc tên khung"
+              className="h-9"
+            />
+          )}
         </Field>
         <Field label="Loại mốc">
           {(a) => (
@@ -286,7 +295,7 @@ export default function FrameworksPage() {
             </Select>
           )}
         </Field>
-        <Button type="submit" variant="outline" className="h-9 px-3 lg:mb-[1.375rem]">
+        <Button type="submit" variant="outline" className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1">
           <Search aria-hidden="true" />
           Lọc
         </Button>
@@ -302,7 +311,7 @@ export default function FrameworksPage() {
                 </p>
               ) : (
                 <Note>
-                  Chưa có khung nào. Lúc deploy, seeder nạp ba khung Nháp của Fall 2026 (Review 1,
+                  Chưa có khung nào. Hệ thống thường có sẵn ba khung Nháp của Fall 2026 (Review 1,
                   Review 2, Hội đồng 1.1); khung Hội đồng bảo vệ thì tạo bằng nút &ldquo;Tạo
                   khung&rdquo;.
                 </Note>

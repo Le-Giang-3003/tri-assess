@@ -7,7 +7,7 @@ import {
   X,
 } from 'lucide-react';
 import { Dialog, Tooltip } from 'radix-ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useMatches } from 'react-router';
 
 import { BrandLogo, BrandMark } from '@/components/common/BrandLogo';
@@ -183,6 +183,22 @@ export function AppShell() {
   const matches = useMatches();
   const title = (matches.at(-1)?.handle as { title?: string } | undefined)?.title ?? 'TriAssess';
   const roles = me.data?.roles ?? session?.user.roles ?? [];
+  const mainRef = useRef<HTMLElement>(null);
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    document.title = title === 'TriAssess' ? title : `${title} · TriAssess`;
+  }, [title]);
+
+  // Đổi trang thì đưa focus vào tiêu đề mới để trình đọc màn hình báo trang đã đổi; lần tải đầu thì
+  // để yên cho link "Bỏ qua điều hướng".
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    (mainRef.current?.querySelector<HTMLElement>('h1') ?? mainRef.current)?.focus();
+  }, [location.pathname]);
 
   const toggleCollapsed = () => {
     setCollapsed(!collapsed);
@@ -254,7 +270,13 @@ export function AppShell() {
               <p className="text-muted-foreground hidden truncate text-sm sm:block">{title}</p>
             </header>
 
-            <main id="main" key={location.pathname} className="min-w-0 flex-1">
+            <main
+              id="main"
+              ref={mainRef}
+              key={location.pathname}
+              tabIndex={-1}
+              className="min-w-0 flex-1 outline-none"
+            >
               <Outlet />
             </main>
           </div>

@@ -1,6 +1,13 @@
 import { CircleCheck, History, Lock, Plus } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
-import { Link, useLocation, useParams, useSearchParams } from 'react-router';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import {
+  Link,
+  useBeforeUnload,
+  useBlocker,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 
 import { Missing, Note, Row } from '@/components/common/DataList';
 import { Field } from '@/components/common/Field';
@@ -143,6 +150,22 @@ function Claims({ framework }: { framework: Framework }) {
   const claims = useClaims(framework.id);
   const [params, setParams] = useSearchParams();
   const [adding, setAdding] = useState(false);
+
+  // Editor nào còn thay đổi chưa lưu (khoá: 'new' hoặc id nhận định). Một Map sống suốt trang chứ
+  // không phải state: blocker đọc nó đúng lúc điều hướng, kể cả ngay sau khi editor vừa báo "đã lưu",
+  // và báo cáo không làm trang vẽ lại.
+  const [dirty] = useState(() => new Map<string, boolean>());
+  const reportDirty = (key: string) => (d: boolean) => void dirty.set(key, d);
+  const anyDirty = () => [...dirty.values()].some(Boolean);
+  const blocker = useBlocker(anyDirty);
+  useBeforeUnload((e) => {
+    if (anyDirty()) e.preventDefault();
+  });
+  const blockedRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (blocker.state === 'blocked') blockedRef.current?.focus();
+  }, [blocker.state]);
+
   const openCode = params.get('claim');
   const open = (code: string | null) => {
     const next = new URLSearchParams(params);
@@ -159,6 +182,30 @@ function Claims({ framework }: { framework: Framework }) {
       className="xl:col-span-12"
     >
       <div className="space-y-4">
+        {blocker.state === 'blocked' && (
+          <div
+            role="group"
+            aria-label="Thay đổi chưa lưu"
+            className="border-border bg-background sticky bottom-4 z-10 space-y-3 rounded-md border px-3 py-3"
+          >
+            <p ref={blockedRef} tabIndex={-1} className="max-w-[64ch] text-sm outline-none">
+              Còn nhận định đang sửa mà chưa lưu. Đi tiếp sẽ bỏ các thay đổi đó.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" onClick={() => blocker.proceed()} className="h-9 px-3">
+                Bỏ thay đổi và đi tiếp
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => blocker.reset()}
+                className="h-9 px-3"
+              >
+                Ở lại sửa tiếp
+              </Button>
+            </div>
+          </div>
+        )}
         {framework.isEditable && !adding && (
           <Button
             type="button"
@@ -173,6 +220,7 @@ function Claims({ framework }: { framework: Framework }) {
         {adding && (
           <ClaimEditor
             framework={framework}
+            onDirtyChange={reportDirty('new')}
             onClose={() => setAdding(false)}
             onCreated={(code) => {
               setAdding(false);
@@ -197,6 +245,7 @@ function Claims({ framework }: { framework: Framework }) {
                     key={c.id}
                     framework={framework}
                     claim={c}
+                    onDirtyChange={reportDirty(String(c.id))}
                     onClose={() => open(null)}
                   />
                 )}
@@ -241,8 +290,8 @@ function Editor({ framework }: { framework: Framework }) {
                   ngày <span className="figures">{formatDateTime(framework.publishedAt)}</span>
                 </>
               )}
-              {framework.publishedByName && <> bởi {framework.publishedByName}</>} — khung chỉ đọc
-              (BR-21). Muốn đổi tiêu chí, tạo phiên bản mới.
+              {framework.publishedByName && <> bởi {framework.publishedByName}</>} — khung chỉ đọc.
+              Muốn đổi tiêu chí, tạo phiên bản mới.
             </Note>
           )}
           {framework.usedByRoundCount > 0 && (

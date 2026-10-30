@@ -113,7 +113,7 @@ export function PublishPanel({ framework }: { framework: Framework }) {
             consequence={
               <>
                 Sau khi publish, khung là <span className="font-medium">chỉ đọc vĩnh viễn</span>{' '}
-                (BR-21) và gán được cho mốc. Muốn đổi tiêu chí phải tạo phiên bản mới.
+                và gán được cho mốc. Muốn đổi tiêu chí phải tạo phiên bản mới.
               </>
             }
             pending={publish.isPending}

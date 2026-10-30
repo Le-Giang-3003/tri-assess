@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -196,6 +196,25 @@ describe('SCR-18 · màn soạn khung', () => {
     expect(screen.queryByLabelText('Ngưỡng')).not.toBeInTheDocument();
   });
 
+  it('sửa mà chưa lưu: Đóng hỏi trước (Esc huỷ, focus về nút), đổi nhận định thì bị chặn', () => {
+    renderAt('/pm/frameworks/4?claim=A1', seed(framework), ['ProgramManager']);
+    fireEvent.change(screen.getByLabelText('Nội dung nhận định'), {
+      target: { value: 'Nội dung đã đổi' },
+    });
+    expect(screen.getByText('Chưa lưu')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
+    const consequence = screen.getByText(/Còn định nghĩa chưa lưu/);
+    expect(consequence).toHaveFocus();
+    fireEvent.keyDown(consequence, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Đóng' })).toHaveFocus();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa C4' }));
+    expect(screen.getByText(/Đi tiếp sẽ bỏ các thay đổi đó/)).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Ở lại sửa tiếp' }));
+    expect(screen.getByLabelText('Nội dung nhận định')).toHaveValue('Nội dung đã đổi');
+  });
+
   it('khung đã publish thì chỉ đọc và mời tạo phiên bản mới (BR-21)', () => {
     const published: Framework = {
       ...framework,
@@ -329,7 +348,7 @@ describe('SCR-19 · lịch sử tiêu chí', () => {
     );
     expect(screen.getByText('đang xem')).toBeInTheDocument();
     expect(screen.getByText('Ngưỡng')).toBeInTheDocument();
-    expect(screen.getByText('Nguồn Industry · checkKey')).toBeInTheDocument();
+    expect(screen.getByText('Nguồn Industry · Khoá đo')).toBeInTheDocument();
     expect(screen.getByText(/module\s+Triangulation \(TRI\) chưa hiện thực/)).toBeInTheDocument();
     expect(screen.queryByText(/Chưa có quyết định nào/)).not.toBeInTheDocument();
     // Giảng viên không có lối sang màn soạn của PM.
