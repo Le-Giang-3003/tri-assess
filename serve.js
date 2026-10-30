@@ -23,12 +23,6 @@ const ROUTE_ALIASES = {
   '': '/prototype/index.html',
   '/prototype': '/prototype/index.html',
   '/prototype/': '/prototype/index.html',
-  '/hub': '/index.html',
-  '/sinh-vien': '/triassess-scr03.html',
-  '/gvhd': '/triassess-lecturer-scr03.html',
-  '/hoi-dong': '/triassess-council-scr03.html',
-  '/chu-nhiem-pm': '/triassess-admin-portal.html',
-  '/quan-tri': '/triassess-sysadmin-portal.html',
 };
 
 const server = http.createServer((req, res) => {
