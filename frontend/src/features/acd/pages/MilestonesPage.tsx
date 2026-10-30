@@ -15,6 +15,7 @@ import { formText } from '@/lib/utils';
 import type { MilestoneType } from '@/types/auth';
 
 import { useClonePreview, useCloneRounds, useCreateRound, useRounds } from '../api/acd-api';
+import { FrameworkSelect } from '../components/FrameworkSelect';
 import { TermPicker } from '../components/TermPicker';
 import { useSelectedTerm } from '../hooks/useSelectedTerm';
 import {
@@ -110,21 +111,7 @@ function AddRound({
             )}
           </Field>
         ) : (
-          <Field
-            label="ID khung đánh giá"
-            hint="Khung Published cùng loại mốc. Màn Khung đánh giá (FWK) chưa có — hỏi người quản trị khung để lấy ID."
-          >
-            {(a) => (
-              <Input
-                {...a}
-                name="frameworkId"
-                type="number"
-                min={1}
-                required
-                className="figures h-9"
-              />
-            )}
-          </Field>
+          <FrameworkSelect key={type} milestoneType={type} required />
         )}
       </div>
       {create.error && <ProblemNotice error={create.error} messages={ROUND_MESSAGES} />}

@@ -17,6 +17,10 @@ export const ROUTES = {
   pmTeam: (id: number) => `/pm/teams/${id}`,
   pmMilestones: '/pm/milestones',
   pmMilestone: (id: number) => `/pm/milestones/${id}`,
+  pmFrameworks: '/pm/frameworks',
+  pmFramework: (id: number) => `/pm/frameworks/${id}`,
+  // SCR-19 dùng chung PM, GVHD, hội đồng (chỉ đọc) nên không nằm dưới /pm.
+  frameworkHistory: (id: number) => `/frameworks/${id}/history`,
   supTeams: '/sup/teams',
   supRegistration: (teamId: number) => `/sup/teams/${teamId}/registration`,
   supDeclarations: (teamId: number) => `/sup/teams/${teamId}/declarations`,

@@ -208,3 +208,11 @@ export interface CloneResult {
   clonedAt: string;
   createdRounds: Round[];
 }
+
+/** Một khung Published trong ô chọn khung của mốc — đủ để nhận ra nó (docs/api/fwk.md, `GET /frameworks`). */
+export interface FrameworkOption {
+  id: number;
+  code: string;
+  version: number;
+  name: string;
+}

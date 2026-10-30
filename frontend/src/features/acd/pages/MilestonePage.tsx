@@ -1,6 +1,6 @@
 import { CircleCheck, Lock } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
@@ -27,6 +27,7 @@ import {
   useTransitionRound,
   useUpdateRound,
 } from '../api/acd-api';
+import { FrameworkSelect } from '../components/FrameworkSelect';
 import {
   CHECK_STATUS_LABEL,
   MILESTONE_TYPE_LABEL,
@@ -307,25 +308,7 @@ function Config({ round, rounds }: { round: Round; rounds: Round[] }) {
             )}
           </Field>
         ) : (
-          <Field
-            label="ID khung đánh giá"
-            hint={
-              round.framework
-                ? `Đang dùng ${round.framework.code} v${round.framework.version} — ${round.framework.name}`
-                : undefined
-            }
-          >
-            {(a) => (
-              <Input
-                {...a}
-                name="frameworkId"
-                type="number"
-                min={1}
-                defaultValue={round.framework?.id}
-                className="figures h-9"
-              />
-            )}
-          </Field>
+          <FrameworkSelect milestoneType={round.milestoneType} current={round.framework} />
         )}
         <Field label="Hạn đăng ký slot (giờ Việt Nam)" hint="Xoá trống để gỡ hạn">
           {(a) => (
@@ -553,9 +536,13 @@ export default function MilestonePage() {
             {MILESTONE_TYPE_LABEL[r.milestoneType]} · {OUTCOME_MODE_LABEL[r.outcomeMode]} · thứ tự{' '}
             <span className="figures">{r.sequence}</span> ·{' '}
             {r.framework ? (
-              <span className="figures">
+              <Link
+                to={ROUTES.frameworkHistory(r.framework.id)}
+                title="Lịch sử tiêu chí của khung"
+                className="figures underline-offset-2 hover:underline"
+              >
                 {r.framework.code} v{r.framework.version}
-              </span>
+              </Link>
             ) : (
               <Missing>không dùng khung riêng</Missing>
             )}

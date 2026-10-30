@@ -4,11 +4,14 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { useSession } from '@/stores/session';
-import type { AuthSession } from '@/types/auth';
+import type { AccountRole, AuthSession } from '@/types/auth';
 
 import { routes } from './index';
 
-function session(overrides: Partial<AuthSession['privacyNotice']> = {}): AuthSession {
+function session(
+  overrides: Partial<AuthSession['privacyNotice']> = {},
+  roles: AccountRole[] = ['Admin'],
+): AuthSession {
   return {
     accessToken: 'access',
     tokenType: 'Bearer',
@@ -20,7 +23,7 @@ function session(overrides: Partial<AuthSession['privacyNotice']> = {}): AuthSes
       id: 1,
       email: 'admin@fpt.edu.vn',
       fullName: 'Quản trị',
-      roles: ['Admin'],
+      roles,
       isFirstSignIn: false,
     },
     privacyNotice: {
@@ -72,5 +75,35 @@ describe('route guard', () => {
     useSession.setState({ session: session() });
     const router = renderAt('/login');
     expect(router.state.location.pathname).toBe('/');
+  });
+});
+
+describe('phân quyền màn FWK (SRS §3.1.3)', () => {
+  afterEach(() => useSession.setState({ session: null, endedReason: null }));
+  const denied = () => screen.queryByRole('heading', { name: 'Không có quyền mở màn này' });
+
+  it('giảng viên mở được Lịch sử tiêu chí (SCR-19, chỉ đọc)', () => {
+    useSession.setState({ session: session({}, ['Lecturer']) });
+    renderAt('/frameworks/1/history');
+    expect(denied()).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Lịch sử tiêu chí' })).toBeInTheDocument();
+  });
+
+  it('giảng viên không mở được danh sách khung (SCR-17 chỉ của PM)', () => {
+    useSession.setState({ session: session({}, ['Lecturer']) });
+    renderAt('/pm/frameworks');
+    expect(denied()).toBeInTheDocument();
+  });
+
+  it('sinh viên không mở được Lịch sử tiêu chí', () => {
+    useSession.setState({ session: session({}, ['Student']) });
+    renderAt('/frameworks/1/history');
+    expect(denied()).toBeInTheDocument();
+  });
+
+  it('Program Manager mở được danh sách và màn soạn khung', () => {
+    useSession.setState({ session: session({}, ['ProgramManager']) });
+    renderAt('/pm/frameworks');
+    expect(screen.getByRole('heading', { level: 1, name: 'Khung đánh giá' })).toBeInTheDocument();
   });
 });

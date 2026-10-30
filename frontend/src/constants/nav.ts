@@ -144,9 +144,9 @@ export const NAV_GROUPS: NavGroup[] = [
         screen: 'SCR-17',
         title: 'Khung đánh giá',
         description: 'Nhận định, nguồn, chuẩn tham chiếu và thành phần điểm của từng loại mốc.',
-        path: '/pm/frameworks',
+        path: ROUTES.pmFrameworks,
         icon: ListChecks,
-        status: 'planned',
+        status: 'ready',
       },
       {
         screen: 'SCR-25',

@@ -12,6 +12,9 @@ import AccountPage from '@/features/auth/pages/AccountPage';
 import GoogleCallbackPage from '@/features/auth/pages/GoogleCallbackPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage';
+import CriteriaHistoryPage from '@/features/fwk/pages/CriteriaHistoryPage';
+import FrameworkEditorPage from '@/features/fwk/pages/FrameworkEditorPage';
+import FrameworksPage from '@/features/fwk/pages/FrameworksPage';
 import SupervisedTeamsPage from '@/features/reg/pages/SupervisedTeamsPage';
 import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
 import AuditPage from '@/features/usr/pages/AuditPage';
@@ -103,6 +106,16 @@ export const routes = [
                 element: <MilestonePage />,
                 handle: { title: 'Cấu hình mốc' },
               },
+              {
+                path: ROUTES.pmFrameworks,
+                element: <FrameworksPage />,
+                handle: { title: 'Khung đánh giá' },
+              },
+              {
+                path: '/pm/frameworks/:id',
+                element: <FrameworkEditorPage />,
+                handle: { title: 'Soạn khung đánh giá' },
+              },
             ],
           },
           {
@@ -132,6 +145,12 @@ export const routes = [
                 path: '/sup/teams/:teamId/traceability',
                 element: <SupervisorTeamPage screen="traceability" />,
                 handle: { title: 'Ma trận truy vết' },
+              },
+              // SCR-19 chỉ đọc: GVHD và thành viên hội đồng xem bộ tiêu chí họ sắp chấm theo (FR-FWK-07).
+              {
+                path: '/frameworks/:id/history',
+                element: <CriteriaHistoryPage />,
+                handle: { title: 'Lịch sử tiêu chí' },
               },
             ],
           },
