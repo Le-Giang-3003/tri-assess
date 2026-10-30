@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "cleanUrls": true,
+  "routes": [
+    {
+      "src": "/",
+      "dest": "/prototype/index.html"
+    },
+    {
+      "src": "/prototype",
+      "dest": "/prototype/index.html"
+    },
+    {
+      "src": "/sinh-vien",
+      "dest": "/triassess-scr03.html"
+    },
+    {
+      "src": "/gvhd",
+      "dest": "/triassess-lecturer-scr03.html"
+    },
+    {
+      "src": "/hoi-dong",
+      "dest": "/triassess-council-scr03.html"
+    },
+    {
+      "src": "/chu-nhiem-pm",
+      "dest": "/triassess-admin-portal.html"
+    },
+    {
+      "src": "/quan-tri",
+      "dest": "/triassess-sysadmin-portal.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ]
+}

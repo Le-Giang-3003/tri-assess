@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TriAssess — Cổng Quản Trị Hệ Thống (System Admin Portal)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Warm Minimalist Design System */
+      --color-primary: #FB923C;
+      --color-primary-hover: #EA580C;
+      --color-primary-light: #FFF7ED;
+      --color-primary-active: #FFEDD5;
+      --color-primary-border: #FED7AA;
+
+      --color-bg-page: #FFFDF9;
+      --color-bg-card: #FFFFFF;
+      --color-bg-sidebar: #FFFDF9;
+      --color-bg-subtle: #F8FAFC;
+      --color-bg-disabled: #F1F3F6;
+      --color-bg-row-hover: #FFFDF9;
+
+      --color-text-title: #0F172A;
+      --color-text-body: #1E293B;
+      --color-text-secondary: #475569;
+      --color-text-muted: #64748B;
+
+      --color-border-card: #E2E8F0;
+      --color-border-subtle: #F1F5F9;
+
+      /* Semantic Badges */
+      --color-sage-bg: #ECFDF5;
+      --color-sage-text: #047857;
+      --color-sage-border: #A7F3D0;
+
+      --color-rose-bg: #FEF2F2;
+      --color-rose-text: #DC2626;
+      --color-rose-border: #FECACA;
+
+      --color-amber-bg: #FFFBEB;
+      --color-amber-text: #D97706;
+      --color-amber-border: #FDE68A;
+
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --shadow-hover: 0 4px 12px rgba(251, 146, 60, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--color-bg-page);
+      color: var(--color-text-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Helper Notice with 5-Role Switcher & View Mode Toggle */
+    .builder-topbar {
+      background: linear-gradient(90deg, #FFF7ED, #FFFDF9);
+      border-bottom: 1px solid var(--color-primary-border);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .role-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FFFFFF;
+      padding: 3px;
+      border-radius: 20px;
+      border: 1px solid var(--color-border-card);
+    }
+    .role-pill {
+      font-size: 12px;
+      padding: 3px 12px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      transition: all 0.15s ease;
+    }
+    .role-pill:hover {
+      color: var(--color-primary-hover);
+      background: var(--color-primary-light);
+    }
+    .role-pill.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .view-mode-toggle {
+      display: inline-flex;
+      background: #FFFFFF;
+      border: 1px solid var(--color-primary-border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .view-btn.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-guide {
+      background: #FFFFFF;
+      border: 1px solid var(--color-primary-border);
+      color: var(--color-primary-hover);
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-guide:hover {
+      background: var(--color-primary-light);
+    }
+
+    /* Main Layout */
+    .app-container {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 46px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--color-bg-sidebar);
+      border-right: 1px solid var(--color-border-card);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 12px 8px;
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #FB923C, #EA580C);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 2px 4px rgba(234, 88, 12, 0.2);
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text-title);
+      letter-spacing: -0.3px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--color-text-muted);
+      font-weight: 400;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 5px 10px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--color-text-body);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-item:hover {
+      background: var(--color-primary-light);
+      color: var(--color-primary-hover);
+    }
+    .nav-item.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .nav-item.active svg {
+      stroke: #FFFFFF;
+    }
+    .nav-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      stroke-width: 1.8;
+    }
+    .nav-badge {
+      margin-left: auto;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    /* Content Area */
+    .content-area {
+      flex: 1;
+      padding: 28px 36px;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .page-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--color-text-title);
+      letter-spacing: -0.6px;
+    }
+    .screen-code {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      background: #F1F5F9;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--color-border-card);
+    }
+    .page-subtitle {
+      font-size: 13.5px;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-meta {
+      font-size: 12.5px;
+      color: var(--color-text-muted);
+    }
+
+    /* Card Component */
+    .card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border-card);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: var(--color-primary-border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--color-border-subtle);
+      padding-bottom: 12px;
+    }
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--color-text-title);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.3px;
+    }
+    .card-title-icon {
+      color: var(--color-primary);
+    }
+    .card-meta {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    /* Data Tables */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+    table.data-table th {
+      background: var(--color-bg-subtle);
+      color: var(--color-text-muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-border-card);
+      font-size: 12px;
+      letter-spacing: 0.2px;
+    }
+    table.data-table th:first-child {
+      border-top-left-radius: var(--radius-sm);
+    }
+    table.data-table th:last-child {
+      border-top-right-radius: var(--radius-sm);
+    }
+    table.data-table td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--color-border-subtle);
+      color: var(--color-text-body);
+      vertical-align: middle;
+    }
+    table.data-table tbody tr:hover td {
+      background: var(--color-bg-row-hover);
+    }
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .badge-dark {
+      background: #141A23;
+      color: #FFFFFF;
+      border: 1px solid #141A23;
+    }
+    .badge-subtle {
+      background: #F1F5F9;
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border-card);
+    }
+    .badge-sage {
+      background: var(--color-sage-bg);
+      color: var(--color-sage-text);
+      border: 1px solid var(--color-sage-border);
+    }
+    .badge-amber {
+      background: var(--color-amber-bg);
+      color: var(--color-amber-text);
+      border: 1px solid var(--color-amber-border);
+    }
+    .badge-rose {
+      background: var(--color-rose-bg);
+      color: var(--color-rose-text);
+      border: 1px solid var(--color-rose-border);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid var(--color-border-card);
+      background: #FFFFFF;
+      color: var(--color-text-title);
+    }
+    .btn:hover {
+      border-color: var(--color-primary-border);
+      color: var(--color-primary-hover);
+      background: var(--color-primary-light);
+    }
+    .btn.primary {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .btn.primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+    .btn.sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+
+    /* Grid Layouts */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 992px) {
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Filter Bar Component */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border-card);
+      border-radius: var(--radius-md);
+    }
+
+    /* Form controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--color-text-title);
+    }
+    .form-input {
+      padding: 8px 12px;
+      border: 1px solid var(--color-border-card);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--color-text-title);
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.15);
+    }
+    .form-hint {
+      font-size: 11.5px;
+      color: var(--color-text-muted);
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 24px;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Board View (Figma Canvas mode) */
+    body.board-mode .app-container {
+      display: flex;
+      flex-direction: column;
+    }
+    body.board-mode .sidebar {
+      display: none;
+    }
+    body.board-mode .content-area {
+      max-width: 100%;
+      padding: 32px;
+      gap: 48px;
+      background: #F1F5F9;
+    }
+    body.board-mode .tab-panel {
+      display: flex !important;
+      background: #FFFFFF;
+      padding: 32px;
+      border-radius: 16px;
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+    body.board-mode .tab-panel::before {
+      content: attr(data-screen-label);
+      position: absolute;
+      top: -14px;
+      left: 28px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      letter-spacing: 0.5px;
+    }
+
+    /* Modal Guide */
+    .guide-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .guide-modal.open {
+      display: flex;
+    }
+    .modal-content {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      max-width: 580px;
+      width: 100%;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-text-title);
+    }
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--color-text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar: Role Switcher & Builder.io Mode -->
+  <header class="builder-topbar">
+    <div class="topbar-left">
+      <span style="font-weight: 600; color: var(--color-text-title);">TriAssess UI Kit:</span>
+      <nav class="role-pills" aria-label="Role Switcher">
+        <a href="index.html" class="role-pill">🏠 Tổng quan</a>
+        <a href="triassess-scr03.html" class="role-pill">Sinh viên</a>
+        <a href="triassess-lecturer-scr03.html" class="role-pill">GVHD</a>
+        <a href="triassess-council-scr03.html" class="role-pill">Hội đồng (7 Màn)</a>
+        <a href="triassess-admin-portal.html" class="role-pill">Chủ nhiệm PM (7 Màn)</a>
+        <a href="triassess-sysadmin-portal.html" class="role-pill active">Quản trị Hệ thống (Admin)</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="view-mode-toggle" title="Chọn chế độ hiển thị để tiện capture sang Figma">
+        <button id="btnTabMode" class="view-btn active" onclick="setViewMode('tabs')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          Chế độ từng Tab
+        </button>
+        <button id="btnBoardMode" class="view-btn" onclick="setViewMode('board')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Figma Canvas (Tất cả Màn)
+        </button>
+      </div>
+      <button class="btn-guide" onclick="openGuide()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Cách export Figma
+      </button>
+    </div>
+  </header>
+
+  <div class="app-container">
+
+    <!-- Sidebar: Khu Admin & Quản trị Hệ thống -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">A</div>
+        <div>
+          <div class="brand-title">TriAssess Admin</div>
+          <div class="brand-sub">Quản trị Hệ thống Toàn trường</div>
+        </div>
+      </div>
+
+      <!-- Dashboard -->
+      <a class="nav-item" href="triassess-admin-portal.html">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Bảng vận hành</span>
+      </a>
+
+      <!-- Group: KHU ADMIN -->
+      <div class="nav-group">
+        <div class="nav-label">Khu Admin</div>
+
+        <a class="nav-item active" data-tab="tab-scr10" onclick="switchTab('tab-scr10')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Người dùng & role</span>
+        </a>
+
+        <a class="nav-item" data-tab="tab-scr12" onclick="switchTab('tab-scr12')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Báo cáo phân quyền</span>
+        </a>
+
+        <a class="nav-item" data-tab="tab-scr13" onclick="switchTab('tab-scr13')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Audit log</span>
+        </a>
+
+        <a class="nav-item" data-tab="tab-scr14" onclick="switchTab('tab-scr14')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Cấu hình & thông báo</span>
+        </a>
+
+        <a class="nav-item" data-tab="tab-scr16" onclick="switchTab('tab-scr16')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>Tag tài liệu & khuôn slot</span>
+        </a>
+
+        <a class="nav-item" data-tab="tab-scr20" onclick="switchTab('tab-scr20')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Import giảng viên</span>
+        </a>
+      </div>
+
+      <!-- Group: CÁ NHÂN -->
+      <div class="nav-group">
+        <div class="nav-label">Cá nhân</div>
+
+        <a class="nav-item" onclick="switchTab('tab-scr05')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Thông báo</span>
+          <span class="nav-badge">3</span>
+        </a>
+
+        <a class="nav-item" onclick="switchTab('tab-scr04')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Tài khoản của tôi</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area with 6 Admin Tabs -->
+    <main class="content-area">
+
+      <!-- ========================================================
+           TAB 1: NGƯỜI DÙNG & ROLE (SCR-10)
+           ======================================================== -->
+      <section id="tab-scr10" class="tab-panel active" data-screen-label="SCR-10 · Người dùng & role">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Người dùng & role</h1>
+              <span class="screen-code">SCR-10</span>
+            </div>
+            <p class="page-subtitle">Tài khoản đến từ import, không có đăng ký tự do. Ở đây chỉ cấp hoặc gỡ role Admin, Program Manager và vô hiệu hoá tài khoản.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn primary sm" onclick="switchTab('tab-scr20')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Import giảng viên
+            </button>
+          </div>
+        </header>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div style="flex: 1; min-width: 280px;">
+            <input type="text" class="form-input" style="width: 100%;" placeholder="Tìm kiếm theo Tên hoặc email...">
+          </div>
+
+          <div style="width: 160px;">
+            <select class="form-input" style="width: 100%;">
+              <option selected>Mọi role</option>
+              <option>Admin</option>
+              <option>Program Manager</option>
+              <option>Lecturer</option>
+              <option>Student</option>
+            </select>
+          </div>
+
+          <div style="width: 160px;">
+            <select class="form-input" style="width: 100%;">
+              <option selected>Mọi trạng thái</option>
+              <option>Hoạt động</option>
+              <option>Vô hiệu hoá</option>
+            </select>
+          </div>
+
+          <button class="btn primary sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Lọc
+          </button>
+        </div>
+
+        <!-- Section: Danh sách Tài khoản -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Danh sách Tài khoản</h2>
+            <span class="card-meta">14 tài khoản</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 300px;">Người dùng</th>
+                  <th style="width: 220px;">Role</th>
+                  <th style="width: 120px;">Trạng thái</th>
+                  <th style="width: 170px;">Đăng nhập gần nhất</th>
+                  <th style="width: 140px;">GitHub</th>
+                  <th style="width: 80px; text-align: right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Trần Minh Quân</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">quantm@fe.edu.vn</div>
+                  </td>
+                  <td><span class="badge badge-dark">Admin</span></td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>08:12 24/11/2026</td>
+                  <td style="color: var(--color-text-muted);">Chưa có</td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Nguyễn Thu Hà</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">hant@fe.edu.vn</div>
+                  </td>
+                  <td><span style="font-weight: 600;">Program Manager · Lecturer</span></td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>09:05 24/11/2026</td>
+                  <td style="color: var(--color-text-muted);">Chưa có</td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Lê Văn Phúc</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">phuclv@fe.edu.vn</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>07:58 24/11/2026</td>
+                  <td><code style="font-size: 11.5px; background: #F1F5F9; padding: 2px 6px; border-radius: 4px;">phuclv-fpt</code></td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Phạm Thị Lan</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">lanpt@fe.edu.vn</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>09:31 24/11/2026</td>
+                  <td style="color: var(--color-text-muted);">Chưa có</td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Hoàng Đức Minh</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">minhhd@fe.edu.vn</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>16:40 23/11/2026</td>
+                  <td style="color: var(--color-text-muted);">Chưa có</td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Ngô Quốc Bảo</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">baonq@fe.edu.vn</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>09:28 24/11/2026</td>
+                  <td style="color: var(--color-text-muted);">Chưa có</td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr style="background: #FEF2F2;">
+                  <td>
+                    <div style="font-weight: 700; color: #DC2626;">Trịnh Hữu Nghĩa</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">nghiath@fe.edu.vn</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td><span class="badge badge-rose">Vô hiệu hoá</span></td>
+                  <td>10:02 02/09/2026</td>
+                  <td style="color: var(--color-text-muted);">Chưa có</td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Vũ Khánh Linh</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">linhvk@fe.edu.vn</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td style="color: var(--color-amber-text); font-style: italic;">Chưa đăng nhập lần nào</td>
+                  <td style="color: var(--color-text-muted);">Chưa có</td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Đỗ Gia Huy</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">huydgse180123@fpt.edu.vn</div>
+                  </td>
+                  <td>Student</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>21:14 23/11/2026</td>
+                  <td><code style="font-size: 11.5px; background: #F1F5F9; padding: 2px 6px; border-radius: 4px;">giahuy-do</code></td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Võ Ngọc Anh</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">anhvnse180456@fpt.edu.vn</div>
+                  </td>
+                  <td>Student</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>22:03 23/11/2026</td>
+                  <td><code style="font-size: 11.5px; background: #F1F5F9; padding: 2px 6px; border-radius: 4px;">ngocanh-vo</code></td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Nguyễn Hải Đăng</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">dangnhse180789@fpt.edu.vn</div>
+                  </td>
+                  <td>Student</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>19:47 23/11/2026</td>
+                  <td><code style="font-size: 11.5px; background: #F1F5F9; padding: 2px 6px; border-radius: 4px;">haidang-dev</code></td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Lâm Tú Uyên</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">uyenltse181012@fpt.edu.vn</div>
+                  </td>
+                  <td>Student</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>20:30 23/11/2026</td>
+                  <td><code style="font-size: 11.5px; background: #F1F5F9; padding: 2px 6px; border-radius: 4px;">tuuyen-lam</code></td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Cao Minh Trí</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">tricmse181345@fpt.edu.vn</div>
+                  </td>
+                  <td>Student</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>11:15 20/11/2026</td>
+                  <td style="color: var(--color-text-muted);">Chưa có</td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700; color: var(--color-text-title);">Trần Bảo Ngọc</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">ngoctbse180222@fpt.edu.vn</div>
+                  </td>
+                  <td>Student</td>
+                  <td><span class="badge badge-sage">Hoạt động</span></td>
+                  <td>08:50 24/11/2026</td>
+                  <td><code style="font-size: 11.5px; background: #F1F5F9; padding: 2px 6px; border-radius: 4px;">baongoc-t</code></td>
+                  <td style="text-align: right;"><button class="btn sm">Mở</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="font-size: 12px; color: var(--color-text-muted); text-align: right; padding-top: 6px;">
+            Hiển thị 14 / 14 · trang 1 / 1
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 2: BÁO CÁO PHÂN QUYỀN (SCR-12)
+           ======================================================== -->
+      <section id="tab-scr12" class="tab-panel" data-screen-label="SCR-12 · Báo cáo phân quyền">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Báo cáo phân quyền</h1>
+              <span class="screen-code">SCR-12</span>
+            </div>
+            <p class="page-subtitle">Ai giữ role và phân công nào trong kỳ, và các kiểm tra xung đột trước khi chốt phân quyền.</p>
+          </div>
+          <div class="header-actions">
+            <select class="form-input sm" style="font-weight: 600;">
+              <option selected>Fall 2026</option>
+              <option>Spring 2027</option>
+            </select>
+            <button class="btn primary sm" onclick="alert('Đang xuất báo cáo phân quyền sang Excel...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Xuất Excel
+            </button>
+          </div>
+        </header>
+
+        <!-- Section 1: Kiểm tra xung đột (Conflict Checklist) -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg class="card-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Kiểm tra xung đột
+            </h2>
+            <span class="card-meta">tính lúc 09:40 24/11/2026</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 120px;">Kết quả</th>
+                  <th style="width: 480px;">Kiểm tra</th>
+                  <th>Chi tiết</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge-sage">Đạt</span></td>
+                  <td style="font-weight: 600;">GVHD ngồi hội đồng của chính nhóm mình (BR-02)</td>
+                  <td style="color: var(--color-text-secondary);">0 trường hợp trong 6 buổi đã xếp</td>
+                </tr>
+
+                <tr>
+                  <td><span class="badge badge-sage">Đạt</span></td>
+                  <td style="font-weight: 600;">Review 2 giữ ít nhất một phản biện của Review 1 (BR-12)</td>
+                  <td style="color: var(--color-text-secondary);">6/6 nhóm</td>
+                </tr>
+
+                <tr>
+                  <td><span class="badge badge-sage">Đạt</span></td>
+                  <td style="font-weight: 600;">Hội đồng 1.1 toàn bộ phản biện mới</td>
+                  <td style="color: var(--color-text-secondary);">6/6 nhóm</td>
+                </tr>
+
+                <tr style="background: #FEF2F2;">
+                  <td><span class="badge badge-rose">Chưa đạt</span></td>
+                  <td style="font-weight: 700; color: #DC2626;">Tài khoản vô hiệu hoá còn phân công đang chạy</td>
+                  <td style="color: #991B1B; font-weight: 600;">Trịnh Hữu Nghĩa còn là phản biện dự kiến của Hội đồng 2</td>
+                </tr>
+
+                <tr style="background: #FEF2F2;">
+                  <td><span class="badge badge-rose">Chưa đạt</span></td>
+                  <td style="font-weight: 700; color: #DC2626;">Nhóm không có GVHD</td>
+                  <td style="color: #991B1B; font-weight: 600;">FA26SE119</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Role và phân công -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Role và phân công</h2>
+            <span class="card-meta">47 tài khoản · hiện 6</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 280px;">Người</th>
+                  <th style="width: 240px;">Role tài khoản</th>
+                  <th style="width: 180px;">GVHD</th>
+                  <th style="width: 300px;">Hội đồng</th>
+                  <th style="width: 160px;">Leader / Member</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div style="font-weight: 700;">Nguyễn Thu Hà</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">hant@fe.edu.vn</div>
+                  </td>
+                  <td>Program Manager · Lecturer</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700;">Lê Văn Phúc</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">phuclv@fe.edu.vn</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td style="font-weight: 600;">FA26SE108, 112, 115</td>
+                  <td>#314 Phản biện</td>
+                  <td>—</td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700;">Phạm Thị Lan</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">lanpt@fe.edu.vn</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td>—</td>
+                  <td>#311, #312 Chủ tịch · #313 Phản biện</td>
+                  <td>—</td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700;">Ngô Quốc Bảo</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">baonq@fe.edu.vn</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td>—</td>
+                  <td>#309–#312 Phản biện</td>
+                  <td>—</td>
+                </tr>
+
+                <tr style="background: #FEF2F2;">
+                  <td>
+                    <div style="font-weight: 700; color: #DC2626;">Trịnh Hữu Nghĩa</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">nghiath@fe.edu.vn · vô hiệu hoá</div>
+                  </td>
+                  <td>Lecturer</td>
+                  <td>—</td>
+                  <td style="color: #DC2626; font-weight: 600;">Hội đồng 2 · dự kiến</td>
+                  <td>—</td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 700;">Đỗ Gia Huy</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">huydgse180123@fpt.edu.vn</div>
+                  </td>
+                  <td>Student</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td style="font-weight: 600; color: var(--color-primary-hover);">Leader FA26SE108</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 3: AUDIT LOG (SCR-13)
+           ======================================================== -->
+      <section id="tab-scr13" class="tab-panel" data-screen-label="SCR-13 · Audit log">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Audit log</h1>
+              <span class="screen-code">SCR-13</span>
+            </div>
+            <p class="page-subtitle">Mọi thay đổi dữ liệu: ai, lúc nào, từ đâu, giá trị cũ và mới. Mỗi lần tra tối đa 31 ngày.</p>
+          </div>
+        </header>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label class="form-label" style="margin:0;">Từ:</label>
+            <input type="date" class="form-input sm" value="2026-11-17">
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label class="form-label" style="margin:0;">Đến:</label>
+            <input type="date" class="form-input sm" value="2026-11-24">
+            <span class="form-hint">(Tối đa 31 ngày)</span>
+          </div>
+
+          <div style="width: 140px;">
+            <select class="form-input sm" style="width: 100%;">
+              <option selected>Mọi người</option>
+              <option>Trần Minh Quân</option>
+              <option>Nguyễn Thu Hà</option>
+              <option>Hệ thống</option>
+            </select>
+          </div>
+
+          <div style="width: 130px;">
+            <select class="form-input sm" style="width: 100%;">
+              <option selected>Mọi bảng</option>
+              <option>Users</option>
+              <option>Submissions</option>
+              <option>AssessmentRounds</option>
+            </select>
+          </div>
+
+          <div style="width: 130px;">
+            <select class="form-input sm" style="width: 100%;">
+              <option selected>Mọi thao tác</option>
+              <option>Cập nhật</option>
+              <option>Niêm phong</option>
+              <option>Cấp role</option>
+            </select>
+          </div>
+
+          <button class="btn primary sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Tra cứu
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Nhật ký thay đổi</h2>
+            <span class="card-meta">17/11 – 24/11/2026 · 10 dòng</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 150px;">Lúc</th>
+                  <th style="width: 250px;">Ai</th>
+                  <th style="width: 170px;">Thao tác</th>
+                  <th style="width: 200px;">Đối tượng</th>
+                  <th>Giá trị cũ → mới</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight: 600;">09:31 24/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Phạm Thị Lan</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">lanpt@fe.edu.vn · 10.10.4.21</div>
+                  </td>
+                  <td>Mở lượt review</td>
+                  <td style="font-family: monospace;">ReviewSessions #311</td>
+                  <td><code>Scheduled</code> → <code style="background:var(--color-sage-bg); color:var(--color-sage-text);">Open</code></td>
+                </tr>
+
+                <tr>
+                  <td style="font-weight: 600;">09:05 24/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Nguyễn Thu Hà</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">hant@fe.edu.vn · 10.10.4.8</div>
+                  </td>
+                  <td>Cập nhật</td>
+                  <td style="font-family: monospace;">AssessmentRounds #4</td>
+                  <td>RequiredTeamSlots: 2 → <strong style="color:var(--color-primary-hover);">RequiredTeamSlots: 3</strong></td>
+                </tr>
+
+                <tr>
+                  <td style="font-weight: 600;">08:00 24/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Hệ thống</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">tác vụ nền · không có IP</div>
+                  </td>
+                  <td>Niêm phong</td>
+                  <td style="font-family: monospace;">Submissions #108-3</td>
+                  <td>Finalized → <strong style="color:#DC2626;">Sealed · IsIncomplete</strong></td>
+                </tr>
+
+                <tr>
+                  <td style="font-weight: 600;">17:42 23/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Bùi Thanh Tâm</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">tambt@fe.edu.vn · 10.10.4.33</div>
+                  </td>
+                  <td>Công bố quyết định</td>
+                  <td style="font-family: monospace;">MilestoneDecisions #104-3</td>
+                  <td>Approved → <code style="background:var(--color-sage-bg); color:var(--color-sage-text);">Published</code></td>
+                </tr>
+
+                <tr>
+                  <td style="font-weight: 600;">16:10 23/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Trần Minh Quân</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">quantm@fe.edu.vn · 10.10.4.2</div>
+                  </td>
+                  <td>Gỡ GitHub username</td>
+                  <td style="font-family: monospace;">Users #13</td>
+                  <td>minhtri-cao → <em>(trống)</em></td>
+                </tr>
+
+                <tr>
+                  <td style="font-weight: 600;">14:22 23/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Trần Minh Quân</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">quantm@fe.edu.vn · 10.10.4.2</div>
+                  </td>
+                  <td>Cấp role</td>
+                  <td style="font-family: monospace;">Users #2</td>
+                  <td>Lecturer → <strong style="color:var(--color-primary-hover);">Lecturer, ProgramManager</strong></td>
+                </tr>
+
+                <tr>
+                  <td style="font-weight: 600;">11:03 22/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Lê Văn Phúc</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">phuclv@fe.edu.vn · 10.10.4.17</div>
+                  </td>
+                  <td>Xác nhận use case</td>
+                  <td style="font-family: monospace;">UseCases ×18</td>
+                  <td>chưa xác nhận → <span style="color:var(--color-sage-text); font-weight:600;">đã xác nhận</span></td>
+                </tr>
+
+                <tr>
+                  <td style="font-weight: 600;">23:58 21/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Đỗ Gia Huy</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">huydgse180123@fpt.edu.vn · 113.161.8.40</div>
+                  </td>
+                  <td>Finalize</td>
+                  <td style="font-family: monospace;">Submissions #108-3</td>
+                  <td>Draft → Finalized</td>
+                </tr>
+
+                <tr>
+                  <td style="font-weight: 600;">09:00 20/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Trần Minh Quân</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">quantm@fe.edu.vn · 10.10.4.2</div>
+                  </td>
+                  <td>Đăng phiên bản</td>
+                  <td style="font-family: monospace;">PrivacyNoticeVersions #2</td>
+                  <td>— → <strong style="color:var(--color-sage-text);">v2 hiệu lực</strong></td>
+                </tr>
+
+                <tr>
+                  <td style="font-weight: 600;">15:35 19/11/2026</td>
+                  <td>
+                    <div style="font-weight: 600;">Trần Minh Quân</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">quantm@fe.edu.vn · 10.10.4.2</div>
+                  </td>
+                  <td>Vô hiệu hoá</td>
+                  <td style="font-family: monospace;">Users #7</td>
+                  <td>Active → <span style="color:#DC2626; font-weight:600;">Inactive · nghỉ hưu</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="font-size: 12px; color: var(--color-text-muted); text-align: right; padding-top: 6px;">
+            10 dòng · trang 1 / 1
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 4: CẤU HÌNH & THÔNG BÁO (SCR-14)
+           ======================================================== -->
+      <section id="tab-scr14" class="tab-panel" data-screen-label="SCR-14 · Cấu hình & thông báo">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Cấu hình & thông báo</h1>
+              <span class="screen-code">SCR-14</span>
+            </div>
+            <p class="page-subtitle">Thông báo xử lý dữ liệu, công tắc AI theo kỳ và khoá cấu hình hệ thống.</p>
+          </div>
+        </header>
+
+        <!-- Top 2-Col: Blocked Users & Policy Version -->
+        <div class="two-col-grid">
+          <!-- Left: Blocked Users (Thông báo xử lý dữ liệu) -->
+          <div class="card" style="border-left: 4px solid var(--color-primary);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Thông báo xử lý dữ liệu</h2>
+                <div style="font-size: 12px; color: #DC2626; font-weight: 600; margin-top: 2px;">chưa xác nhận thì bị chặn truy cập</div>
+              </div>
+              <span class="badge badge-amber">v2 hiện hành</span>
+            </div>
+
+            <div>
+              <div style="font-size: 20px; font-weight: 700; color: var(--color-text-title);">6 người đang bị chặn</div>
+              <div style="font-size: 13px; color: var(--color-text-muted);">chưa xác nhận điều khoản v2</div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:4px;">
+                <span>Tiến độ chấp thuận</span>
+                <span>41 / 47 đã xác nhận</span>
+              </div>
+              <div style="height:8px; border-radius:4px; background:#E2E8F0; overflow:hidden;">
+                <div style="width: 87.2%; height:100%; background: #1E293B;"></div>
+              </div>
+            </div>
+
+            <!-- Blocked List Table -->
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Người chưa xác nhận</th>
+                    <th>Tình trạng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div style="font-weight: 600;">Vũ Khánh Linh</div>
+                      <div style="font-size: 11.5px; color: var(--color-text-muted);">linhvk@fe.edu.vn · Lecturer</div>
+                    </td>
+                    <td style="color: var(--color-amber-text); font-style: italic;">chưa đăng nhập lần nào</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div style="font-weight: 600;">Cao Minh Trí</div>
+                      <div style="font-size: 11.5px; color: var(--color-text-muted);">tricmse181345@fpt.edu.vn · Student</div>
+                    </td>
+                    <td>đăng nhập lần cuối 11:15 20/11/2026</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div style="font-weight: 600;">Viên Thảo My</div>
+                      <div style="font-size: 11.5px; color: var(--color-text-muted);">myvtse181777@fpt.edu.vn · Student</div>
+                    </td>
+                    <td>đăng nhập lần cuối 18:02 19/11/2026</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div style="font-weight: 600;">Lại Thế Anh</div>
+                      <div style="font-size: 11.5px; color: var(--color-text-muted);">anhltse181801@fpt.edu.vn · Student</div>
+                    </td>
+                    <td>đăng nhập lần cuối 17:44 19/11/2026</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div style="font-weight: 600;">Mạc Văn Toàn</div>
+                      <div style="font-size: 11.5px; color: var(--color-text-muted);">toanmvse181920@fpt.edu.vn · Student</div>
+                    </td>
+                    <td>đăng nhập lần cuối 08:20 18/11/2026</td>
+                  </tr>
+                  <tr style="background:#FEF2F2;">
+                    <td>
+                      <div style="font-weight: 600; color:#DC2626;">Trịnh Hữu Nghĩa</div>
+                      <div style="font-size: 11.5px; color: var(--color-text-muted);">nghiath@fe.edu.vn · Lecturer</div>
+                    </td>
+                    <td><span class="badge badge-rose">tài khoản đã vô hiệu hoá</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Policy Versions & Editor v3 -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Phiên bản thông báo</h2>
+            </div>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">Bản</th>
+                    <th style="width: 140px;">Trạng thái</th>
+                    <th style="width: 180px;">Hiệu lực</th>
+                    <th style="width: 100px; text-align: right;">Xác nhận</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight: 700; color:var(--color-primary-hover);">v3</td>
+                    <td><span class="badge badge-subtle">Nháp</span></td>
+                    <td style="color: var(--color-text-muted);">Chưa đăng</td>
+                    <td style="text-align: right; color: var(--color-text-muted);">—</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 700;">v2</td>
+                    <td><span class="badge badge-dark">Hiện hành</span></td>
+                    <td>09:00 20/11/2026</td>
+                    <td style="text-align: right; font-weight: 600;">41 / 47</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 700;">v1</td>
+                    <td><span class="badge badge-subtle">Đã thay</span></td>
+                    <td>08:00 01/09/2026</td>
+                    <td style="text-align: right;">46 / 46</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Form Soạn bản nháp v3 -->
+            <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="font-weight: 700; font-size: 13.5px; color: var(--color-text-title);">Soạn bản nháp v3</div>
+              <div class="form-group">
+                <label class="form-label">Nội dung (Markdown)</label>
+                <textarea class="form-input" style="height: 110px; font-family: monospace; font-size: 12px;" placeholder="# Thông báo Chấp thuận Xử lý Dữ liệu Học thuật (BR-38) v3&#10;&#10;Quy định xử lý dữ liệu và AI quét mã nguồn tự động..."># Thông báo Chấp thuận Xử lý Dữ liệu Học thuật (BR-38) v3
+
+Cập nhật quy định kiểm thử tự động và giới hạn ngân sách AI cho kỳ Spring 2027...</textarea>
+                <span class="form-hint" style="color: #DC2626;">Đăng bản mới thì mọi người phải xác nhận lại — chưa xác nhận là bị chặn.</span>
+              </div>
+
+              <div style="display: flex; gap: 8px;">
+                <button class="btn sm">Lưu nháp</button>
+                <button class="btn primary sm" onclick="alert('Đã đăng phiên bản v3 hiệu lực!')">Đăng v3</button>
+                <button class="btn sm" style="color:#DC2626;">Rút bản nháp</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 2-Col: AI theo kỳ & Cấu hình hệ thống -->
+        <div class="two-col-grid">
+          <!-- Left: AI theo kỳ -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">AI theo kỳ</h2>
+              <span class="screen-code" style="font-size: 11px;">FR-AI-05</span>
+            </div>
+
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <td style="width: 180px; color: var(--color-text-muted);">Kỳ</td>
+                  <td style="font-weight: 700;">Fall 2026</td>
+                </tr>
+                <tr>
+                  <td style="color: var(--color-text-muted);">Trạng thái</td>
+                  <td><span class="badge badge-sage">Đang bật</span></td>
+                </tr>
+                <tr>
+                  <td style="color: var(--color-text-muted);">Mô hình</td>
+                  <td><code style="background:var(--color-primary-light); color:var(--color-primary-hover); padding:2px 6px; border-radius:4px; font-weight:600;">claude-sonnet-5-5</code></td>
+                </tr>
+                <tr>
+                  <td style="color: var(--color-text-muted);">Ngân sách token mỗi lượt</td>
+                  <td style="font-weight: 600;">120.000 token</td>
+                </tr>
+                <tr>
+                  <td style="color: var(--color-text-muted);">Đã dùng kỳ này</td>
+                  <td style="font-weight: 600;">1.284.300 token · 14 lượt</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div>
+              <button class="btn sm" style="color:#DC2626;" onclick="alert('Đã tắt AI cho Fall 2026')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                Tắt AI cho Fall 2026
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Cấu hình hệ thống -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Cấu hình hệ thống</h2>
+              <span class="screen-code" style="font-size: 11px;">FR-USR-02</span>
+            </div>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Khoá</th>
+                    <th>Giá trị</th>
+                    <th>Bắt buộc</th>
+                    <th>Sửa lần cuối</th>
+                    <th style="text-align: right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>ai.enabled</code></td>
+                    <td><strong>true</strong></td>
+                    <td>Có</td>
+                    <td>09:00 01/09/2026</td>
+                    <td style="text-align: right;"><button class="btn sm">Sửa</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>ai.model</code></td>
+                    <td>claude-sonnet-5-5</td>
+                    <td>Có</td>
+                    <td>09:00 01/09/2026</td>
+                    <td style="text-align: right;"><button class="btn sm">Sửa</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>ai.round_token_budget</code></td>
+                    <td>120000</td>
+                    <td>Có</td>
+                    <td>14:20 15/10/2026</td>
+                    <td style="text-align: right;"><button class="btn sm">Sửa</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>auth.lockout_minutes</code></td>
+                    <td>15</td>
+                    <td>Có</td>
+                    <td>09:00 01/09/2026</td>
+                    <td style="text-align: right;"><button class="btn sm">Sửa</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>evidence.seal_job_minutes</code></td>
+                    <td>5</td>
+                    <td>Có</td>
+                    <td>09:00 01/09/2026</td>
+                    <td style="text-align: right;"><button class="btn sm">Sửa</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="font-size: 12px; color: var(--color-text-muted);">
+              Không có ngưỡng nào hard-code trong code — mọi con số vận hành sống ở đây hoặc trong khung đánh giá.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 5: TAG TÀI LIỆU & KHUÔN SLOT (SCR-16)
+           ======================================================== -->
+      <section id="tab-scr16" class="tab-panel" data-screen-label="SCR-16 · Tag tài liệu & khuôn slot">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Tag tài liệu & khuôn slot</h1>
+              <span class="screen-code">SCR-16</span>
+            </div>
+            <p class="page-subtitle">Danh mục dùng chung cho mọi kỳ: tag minh chứng mà mốc chọn làm bắt buộc, và khuôn giờ để sinh slot hội đồng.</p>
+          </div>
+        </header>
+
+        <!-- 2-Col: Tag tài liệu & Khuôn slot trong ngày -->
+        <div class="two-col-grid">
+          <!-- Left: Tag tài liệu (10 tags) -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Tag tài liệu</h2>
+              <span class="card-meta">10 tag</span>
+            </div>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mã</th>
+                    <th>Tên</th>
+                    <th>Bắt buộc ở mốc</th>
+                    <th>Trạng thái</th>
+                    <th style="text-align: right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code style="font-weight:700;">Report1</code></td>
+                    <td>Report 1 — Giới thiệu dự án</td>
+                    <td>Review 1, Hội đồng 1.1</td>
+                    <td><span class="badge badge-sage">Hoạt động</span></td>
+                    <td style="text-align: right; font-size: 11.5px; color: var(--color-text-muted);">đang dùng, không tắt được</td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-weight:700;">Report2</code></td>
+                    <td>Report 2 — Kế hoạch quản lý dự án</td>
+                    <td>Review 1, Hội đồng 1.1</td>
+                    <td><span class="badge badge-sage">Hoạt động</span></td>
+                    <td style="text-align: right; font-size: 11.5px; color: var(--color-text-muted);">đang dùng, không tắt được</td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-weight:700;">Report3</code></td>
+                    <td>Report 3 — Đặc tả yêu cầu</td>
+                    <td>Review 2, Hội đồng 1.1</td>
+                    <td><span class="badge badge-sage">Hoạt động</span></td>
+                    <td style="text-align: right; font-size: 11.5px; color: var(--color-text-muted);">đang dùng, không tắt được</td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-weight:700;">Report4</code></td>
+                    <td>Report 4 — Thiết kế phần mềm</td>
+                    <td>Review 2, Hội đồng 1.1</td>
+                    <td><span class="badge badge-sage">Hoạt động</span></td>
+                    <td style="text-align: right; font-size: 11.5px; color: var(--color-text-muted);">đang dùng, không tắt được</td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-weight:700;">Report5</code></td>
+                    <td>Report 5 — Hiện thực</td>
+                    <td>Hội đồng 1.1</td>
+                    <td><span class="badge badge-sage">Hoạt động</span></td>
+                    <td style="text-align: right; font-size: 11.5px; color: var(--color-text-muted);">đang dùng, không tắt được</td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-weight:700;">Report6</code></td>
+                    <td>Report 6 — Kiểm thử</td>
+                    <td>Hội đồng 1.1</td>
+                    <td><span class="badge badge-sage">Hoạt động</span></td>
+                    <td style="text-align: right; font-size: 11.5px; color: var(--color-text-muted);">đang dùng, không tắt được</td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-weight:700;">Report7</code></td>
+                    <td>Report 7 — Hướng dẫn và triển khai</td>
+                    <td style="color:var(--color-text-muted);">Chưa mốc nào dùng</td>
+                    <td><span class="badge badge-sage">Hoạt động</span></td>
+                    <td style="text-align: right;"><button class="btn sm">Vô hiệu hoá</button></td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-weight:700;">Slide</code></td>
+                    <td>Slide trình bày</td>
+                    <td>Hội đồng 1.1, Hội đồng 1.2</td>
+                    <td><span class="badge badge-sage">Hoạt động</span></td>
+                    <td style="text-align: right; font-size: 11.5px; color: var(--color-text-muted);">đang dùng, không tắt được</td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-weight:700;">DemoScript</code></td>
+                    <td>Kịch bản demo</td>
+                    <td>Hội đồng 1.1</td>
+                    <td><span class="badge badge-sage">Hoạt động</span></td>
+                    <td style="text-align: right; font-size: 11.5px; color: var(--color-text-muted);">đang dùng, không tắt được</td>
+                  </tr>
+                  <tr style="opacity: 0.7;">
+                    <td><code style="font-weight:700;">Poster</code></td>
+                    <td>Poster dự án</td>
+                    <td style="color:var(--color-text-muted);">Chưa mốc nào dùng</td>
+                    <td><span class="badge badge-subtle">Vô hiệu hoá</span></td>
+                    <td style="text-align: right;"><button class="btn sm primary">Kích hoạt</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Form Thêm Tag -->
+            <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 12px; display: flex; gap: 10px; align-items: flex-end;">
+              <div class="form-group" style="width: 140px;">
+                <label class="form-label">Mã</label>
+                <input type="text" class="form-input sm" value="Report8">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label">Tên</label>
+                <input type="text" class="form-input sm" placeholder="ví dụ Báo cáo tổng kết đồ án...">
+              </div>
+              <button class="btn primary sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Thêm tag
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Khuôn slot trong ngày -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Khuôn slot trong ngày</h2>
+              <span class="screen-code" style="font-size: 11px;">FR-SCH-01</span>
+            </div>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 70px;">Slot</th>
+                    <th style="width: 160px;">Bắt đầu</th>
+                    <th style="width: 160px;">Kết thúc</th>
+                    <th style="width: 90px; text-align: right;">Phút</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td style="font-weight:700;">S1</td><td>07:30</td><td>08:15</td><td style="text-align:right; font-weight:600;">45</td></tr>
+                  <tr><td style="font-weight:700;">S2</td><td>08:30</td><td>09:15</td><td style="text-align:right; font-weight:600;">45</td></tr>
+                  <tr><td style="font-weight:700;">S3</td><td>09:30</td><td>10:15</td><td style="text-align:right; font-weight:600;">45</td></tr>
+                  <tr><td style="font-weight:700;">S4</td><td>10:30</td><td>11:15</td><td style="text-align:right; font-weight:600;">45</td></tr>
+                  <tr><td style="font-weight:700;">S5</td><td>13:00</td><td>13:45</td><td style="text-align:right; font-weight:600;">45</td></tr>
+                  <tr><td style="font-weight:700;">S6</td><td>14:00</td><td>14:45</td><td style="text-align:right; font-weight:600;">45</td></tr>
+                  <tr><td style="font-weight:700;">S7</td><td>15:00</td><td>15:45</td><td style="text-align:right; font-weight:600;">45</td></tr>
+                  <tr><td style="font-weight:700;">S8</td><td>16:00</td><td>16:45</td><td style="text-align:right; font-weight:600;">45</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="font-size: 12px; color: var(--color-text-muted);">
+              Khuôn "Mặc định 8 slot" · PM sinh slot cho từng ngày review từ khuôn này. Sửa khuôn không đổi slot đã sinh.
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+              <button class="btn sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Thêm slot
+              </button>
+              <button class="btn sm">Tạo khuôn mới</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 6: IMPORT GIẢNG VIÊN (SCR-20 ADMIN VIEW)
+           ======================================================== -->
+      <section id="tab-scr20" class="tab-panel" data-screen-label="SCR-20 · Import giảng viên">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Import giảng viên</h1>
+              <span class="screen-code">SCR-20</span>
+            </div>
+            <p class="page-subtitle">Admin chỉ nạp danh sách giảng viên. Nhóm và sinh viên do Program Manager nạp.</p>
+          </div>
+        </header>
+
+        <div class="card" style="max-width: 800px;">
+          <div class="card-header">
+            <h2 class="card-title">Nạp danh sách Giảng viên</h2>
+            <span class="screen-code" style="font-size: 11px;">FR-ACD-06</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label">File Excel</label>
+              <input type="file" class="form-input">
+              <span class="form-hint">Cột: Mã GV, Họ tên, Email trường. Tải file mẫu ở dưới.</span>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+              <button class="btn primary sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Kiểm và import
+              </button>
+              <button class="btn sm">Tải file mẫu</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="max-width: 800px;">
+          <div class="card-header">
+            <h2 class="card-title">Lần import #17 — lỗi theo dòng</h2>
+          </div>
+          <div style="font-size: 13.5px; color: var(--color-text-secondary); padding: 8px 0;">
+            ✓ Không có lần import lỗi nào của giảng viên.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Lịch sử import</h2>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 60px;">Lần</th>
+                  <th style="width: 180px;">Loại</th>
+                  <th style="width: 250px;">File</th>
+                  <th style="width: 200px;">Người nạp</th>
+                  <th style="width: 180px;">Lúc</th>
+                  <th style="width: 120px;">Kết quả</th>
+                  <th style="width: 100px; text-align: right;">Dòng ghi</th>
+                  <th style="width: 60px; text-align: right;">Lỗi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight: 700;">#16</td>
+                  <td>Giảng viên</td>
+                  <td>FA26_lecturers.xlsx</td>
+                  <td>Trần Minh Quân</td>
+                  <td>09:15 05/09/2026</td>
+                  <td><span class="badge badge-sage">Xong</span></td>
+                  <td style="text-align: right; font-weight: 600;">9 / 9</td>
+                  <td style="text-align: right;">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shared Tab: Thông báo (SCR-05) -->
+      <section id="tab-scr05" class="tab-panel" data-screen-label="SCR-05 · Thông báo">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Thông báo</h1>
+              <span class="screen-code">SCR-05</span>
+            </div>
+            <p class="page-subtitle">Thông báo trong ứng dụng cho Quản trị viên.</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Hộp thông báo</h2>
+            <span class="card-meta">3 chưa đọc</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="padding: 12px 14px; border: 1px solid var(--color-border-card); border-left: 3px solid var(--color-primary); border-radius: 6px; display: flex; justify-content: space-between;">
+              <div>
+                <div style="font-weight: 700; color: var(--color-text-title);">Phiên bản chính sách dữ liệu v2 đã có hiệu lực</div>
+                <div style="font-size: 12px; color: var(--color-text-muted);">41/47 người đã xác nhận, 6 người đang bị chặn truy cập · 09:00 20/11/2026</div>
+              </div>
+              <button class="btn sm" onclick="switchTab('tab-scr14')">Xem</button>
+            </div>
+
+            <div style="padding: 12px 14px; border: 1px solid var(--color-border-card); border-left: 3px solid #DC2626; border-radius: 6px; display: flex; justify-content: space-between;">
+              <div>
+                <div style="font-weight: 700; color: #DC2626;">Phát hiện xung đột phân quyền: Trịnh Hữu Nghĩa</div>
+                <div style="font-size: 12px; color: var(--color-text-muted);">Tài khoản đã vô hiệu hoá nhưng vẫn còn là phản biện dự kiến của Hội đồng 2 · 09:40 24/11/2026</div>
+              </div>
+              <button class="btn sm" onclick="switchTab('tab-scr12')">Xem</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shared Tab: Profile (SCR-04) -->
+      <section id="tab-scr04" class="tab-panel" data-screen-label="SCR-04 · Tài khoản của tôi">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Tài khoản của tôi</h1>
+              <span class="screen-code">SCR-04</span>
+            </div>
+            <p class="page-subtitle">Thông tin tài khoản Quản trị viên hệ thống.</p>
+          </div>
+        </header>
+
+        <div class="card" style="max-width: 600px;">
+          <table class="data-table">
+            <tbody>
+              <tr><td style="color: var(--color-text-muted); width: 140px;">Họ tên</td><td style="font-weight: 700;">Trần Minh Quân</td></tr>
+              <tr><td style="color: var(--color-text-muted);">Email</td><td style="font-weight: 600;">quantm@fe.edu.vn</td></tr>
+              <tr><td style="color: var(--color-text-muted);">Role</td><td><span class="badge badge-dark">System Admin</span></td></tr>
+              <tr><td style="color: var(--color-text-muted);">Đăng nhập bằng</td><td>Google Workspace (@fe.edu.vn)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal Guide for Builder.io -->
+  <div id="guideModal" class="guide-modal" onclick="closeGuide(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">Hướng dẫn chuyển toàn bộ giao diện sang Figma</h3>
+        <button class="btn-close" onclick="closeGuide()">&times;</button>
+      </div>
+      <div style="font-size: 13.5px; color: var(--color-text-secondary); line-height: 1.6; display: flex; flex-direction: column; gap: 10px;">
+        <p>1. Cài đặt tiện ích Chrome: <strong>HTML to Figma</strong> của Builder.io.</p>
+        <p>2. Bạn có 2 lựa chọn export:</p>
+        <ul style="padding-left: 20px;">
+          <li><strong>Export từng Màn hình:</strong> Chọn tab mong muốn trên Sidebar, bật tiện ích Builder.io và bấm <em>Capture Page</em>.</li>
+          <li><strong>Export toàn bộ các Màn cùng lúc:</strong> Bấm nút <strong>Figma Canvas (Tất cả Màn)</strong> ở góc trên bên phải, toàn bộ các màn hình sẽ được xếp phẳng trên 1 bảng Canvas, rồi bấm <em>Capture Page</em> 1 lần duy nhất!</li>
+        </ul>
+        <p>3. Mở file Figma của bạn và nhấn <strong>Ctrl + V</strong> (Paste). Toàn bộ sẽ tự động trở thành các Frame Auto Layout 100% chuẩn màu Warm Minimalist!</p>
+      </div>
+      <button class="btn primary" style="margin-top: 10px; width: 100%; padding: 10px;" onclick="closeGuide()">Đã hiểu, quay lại giao diện</button>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching logic
+    function switchTab(tabId) {
+      if (document.body.classList.contains('board-mode')) {
+        setViewMode('tabs');
+      }
+
+      const panels = document.querySelectorAll('.tab-panel');
+      panels.forEach(p => p.classList.remove('active'));
+
+      const navItems = document.querySelectorAll('.nav-item');
+      navItems.forEach(n => n.classList.remove('active'));
+
+      const targetPanel = document.getElementById(tabId);
+      if (targetPanel) {
+        targetPanel.classList.add('active');
+      }
+
+      const activeNav = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+      if (activeNav) {
+        activeNav.classList.add('active');
+      }
+
+      window.location.hash = tabId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // View Mode Toggle (Tabs vs Figma Canvas Board)
+    function setViewMode(mode) {
+      const btnTab = document.getElementById('btnTabMode');
+      const btnBoard = document.getElementById('btnBoardMode');
+
+      if (mode === 'board') {
+        document.body.classList.add('board-mode');
+        btnBoard.classList.add('active');
+        btnTab.classList.remove('active');
+      } else {
+        document.body.classList.remove('board-mode');
+        btnTab.classList.add('active');
+        btnBoard.classList.remove('active');
+      }
+    }
+
+    // Modal Guide
+    function openGuide() {
+      document.getElementById('guideModal').classList.add('open');
+    }
+    function closeGuide() {
+      document.getElementById('guideModal').classList.remove('open');
+    }
+
+    // On Load: Check URL Hash
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash && document.getElementById(hash)) {
+        switchTab(hash);
+      }
+    });
+  </script>
+</body>
+</html>

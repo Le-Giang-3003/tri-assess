@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TriAssess — Cổng Hội đồng & Giảng viên (7 Screens Suite)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Warm Minimalist Design System */
+      --color-primary: #FB923C;
+      --color-primary-hover: #EA580C;
+      --color-primary-light: #FFF7ED;
+      --color-primary-active: #FFEDD5;
+      --color-primary-border: #FED7AA;
+
+      --color-bg-page: #FFFDF9;
+      --color-bg-card: #FFFFFF;
+      --color-bg-sidebar: #FFFFFF;
+      --color-bg-subtle: #F8FAFC;
+      --color-bg-disabled: #F1F3F6;
+      --color-bg-row-hover: #FFFDF9;
+
+      --color-text-title: #0F172A;
+      --color-text-body: #1E293B;
+      --color-text-secondary: #475569;
+      --color-text-muted: #64748B;
+
+      --color-border-card: #E2E8F0;
+      --color-border-subtle: #F1F5F9;
+
+      /* Semantic Badges */
+      --color-sage-bg: #ECFDF5;
+      --color-sage-text: #047857;
+      --color-sage-border: #A7F3D0;
+
+      --color-rose-bg: #FEF2F2;
+      --color-rose-text: #DC2626;
+      --color-rose-border: #FECACA;
+
+      --color-amber-bg: #FFFBEB;
+      --color-amber-text: #D97706;
+      --color-amber-border: #FDE68A;
+
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --shadow-hover: 0 4px 12px rgba(251, 146, 60, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--color-bg-page);
+      color: var(--color-text-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Helper Notice with 3-Role Switcher & View Mode Toggle */
+    .builder-topbar {
+      background: linear-gradient(90deg, #FFF7ED, #FFFDF9);
+      border-bottom: 1px solid var(--color-primary-border);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .role-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FFFFFF;
+      padding: 3px;
+      border-radius: 20px;
+      border: 1px solid var(--color-border-card);
+    }
+    .role-pill {
+      font-size: 12px;
+      padding: 3px 12px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      transition: all 0.15s ease;
+    }
+    .role-pill:hover {
+      color: var(--color-primary-hover);
+      background: var(--color-primary-light);
+    }
+    .role-pill.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .view-mode-toggle {
+      display: inline-flex;
+      background: #FFFFFF;
+      border: 1px solid var(--color-primary-border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .view-btn.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-guide {
+      background: #FFFFFF;
+      border: 1px solid var(--color-primary-border);
+      color: var(--color-primary-hover);
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-guide:hover {
+      background: var(--color-primary-light);
+    }
+
+    /* Main Layout */
+    .app-container {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 46px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--color-bg-sidebar);
+      border-right: 1px solid var(--color-border-card);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 12px 8px;
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #FB923C, #EA580C);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 2px 4px rgba(234, 88, 12, 0.2);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-text-title);
+      letter-spacing: -0.3px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--color-text-muted);
+      font-weight: 400;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 6px 12px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-item:hover {
+      background: var(--color-primary-light);
+      color: var(--color-primary-hover);
+    }
+    .nav-item.active {
+      background: var(--color-primary-active);
+      color: var(--color-primary-hover);
+      font-weight: 600;
+    }
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      background: var(--color-primary);
+      border-radius: 0 2px 2px 0;
+    }
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke-width: 1.8;
+    }
+    .nav-badge {
+      margin-left: auto;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+    .nav-badge-subtle {
+      margin-left: auto;
+      background: var(--color-border-card);
+      color: var(--color-text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    /* Content Area */
+    .content-area {
+      flex: 1;
+      padding: 32px 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .page-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-text-title);
+      letter-spacing: -0.6px;
+    }
+    .screen-code {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      background: #F1F5F9;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--color-border-card);
+    }
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-meta {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    /* Card Component */
+    .card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: var(--color-primary-border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--color-border-subtle);
+      padding-bottom: 14px;
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--color-text-title);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.3px;
+    }
+    .card-title-icon {
+      color: var(--color-primary);
+    }
+    .card-meta {
+      font-size: 12.5px;
+      color: var(--color-text-muted);
+    }
+
+    /* Standard Data Tables */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13.5px;
+    }
+    table.data-table th {
+      background: var(--color-bg-subtle);
+      color: var(--color-text-muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--color-border-card);
+      font-size: 12px;
+      letter-spacing: 0.2px;
+    }
+    table.data-table th:first-child {
+      border-top-left-radius: var(--radius-sm);
+    }
+    table.data-table th:last-child {
+      border-top-right-radius: var(--radius-sm);
+    }
+    table.data-table td {
+      padding: 14px 14px;
+      border-bottom: 1px solid var(--color-border-subtle);
+      color: var(--color-text-body);
+      vertical-align: middle;
+    }
+    table.data-table tbody tr:hover td {
+      background: var(--color-bg-row-hover);
+    }
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .badge-open {
+      background: #141A23;
+      color: #FFFFFF;
+      border: 1px solid #141A23;
+    }
+    .badge-scheduled {
+      background: #F1F5F9;
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border-card);
+    }
+    .badge-sage {
+      background: var(--color-sage-bg);
+      color: var(--color-sage-text);
+      border: 1px solid var(--color-sage-border);
+    }
+    .badge-amber {
+      background: var(--color-amber-bg);
+      color: var(--color-amber-text);
+      border: 1px solid var(--color-amber-border);
+    }
+    .badge-rose {
+      background: var(--color-rose-bg);
+      color: var(--color-rose-text);
+      border: 1px solid var(--color-rose-border);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid var(--color-border-card);
+      background: #FFFFFF;
+      color: var(--color-text-title);
+    }
+    .btn:hover {
+      border-color: var(--color-primary-border);
+      color: var(--color-primary-hover);
+      background: var(--color-primary-light);
+    }
+    .btn.primary {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .btn.primary:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+    .btn.sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    /* Grid Layouts */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 992px) {
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Task Items (Trước buổi) */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--color-border-card);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+    .task-item:hover {
+      border-color: var(--color-primary-border);
+      background: var(--color-primary-light);
+    }
+    .task-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .task-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--color-text-title);
+    }
+    .task-meta {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    /* ========================================================
+       TAB SPECIFIC STYLES
+       ======================================================== */
+
+    /* Tab: Lịch rảnh (SCR-30 Matrix) */
+    .slots-grid-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6px;
+      table-layout: fixed;
+    }
+    .slots-grid-table th {
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      background: var(--color-bg-subtle);
+      border-radius: 6px;
+      text-align: center;
+    }
+    .slots-grid-table th.time-col {
+      width: 110px;
+      text-align: left;
+      padding-left: 12px;
+    }
+    .slot-cell {
+      height: 52px;
+      border-radius: 6px;
+      border: 1px solid var(--color-border-card);
+      background: #FFFFFF;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .slot-cell:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-1px);
+    }
+    .slot-cell .slot-code {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-title);
+    }
+    .slot-cell .slot-status {
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+    /* Selected Slot (Rảnh) */
+    .slot-cell.selected {
+      background: #141A23;
+      border-color: #141A23;
+      color: #FFFFFF;
+    }
+    .slot-cell.selected .slot-code {
+      color: #FFFFFF;
+    }
+    .slot-cell.selected .slot-status {
+      color: #34D399; /* emerald dot/text */
+      font-weight: 600;
+    }
+    /* Disabled Slot (Không mở) */
+    .slot-cell.disabled {
+      background: var(--color-bg-disabled);
+      border-color: transparent;
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+    .slot-cell.disabled:hover {
+      border-color: transparent;
+      transform: none;
+    }
+    .slot-cell.disabled .slot-code {
+      color: #6B7483;
+    }
+    .slot-cell.disabled .slot-status {
+      color: #64748B;
+      font-style: italic;
+    }
+
+    .slot-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--color-border-subtle);
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .slot-summary-text {
+      font-size: 13.5px;
+      color: var(--color-text-title);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tab: Lịch sử tiêu chí (SCR-19) */
+    .version-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .version-card {
+      padding: 16px;
+      border: 1px solid var(--color-border-card);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .version-card:hover {
+      border-color: var(--color-primary-border);
+    }
+    .version-card.active {
+      border-color: var(--color-primary);
+      background: var(--color-primary-light);
+    }
+    .version-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .version-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--color-text-title);
+    }
+    .version-meta {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+    .diff-table td code {
+      background: #F1F5F9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: monospace;
+      color: #0F172A;
+    }
+    .diff-table td.diff-new code {
+      background: var(--color-sage-bg);
+      color: var(--color-sage-text);
+      font-weight: 600;
+    }
+
+    /* Tab: Thông báo (SCR-05) */
+    .notif-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .notif-pill {
+      border: 1px solid var(--color-border-card);
+      background: #FFFFFF;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .notif-pill:hover {
+      border-color: var(--color-primary-border);
+      color: var(--color-primary-hover);
+    }
+    .notif-pill.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary);
+      font-weight: 600;
+    }
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .notif-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border: 1px solid var(--color-border-card);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      gap: 16px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .notif-item:hover {
+      border-color: var(--color-primary-border);
+      background: var(--color-primary-light);
+    }
+    .notif-item.unread {
+      background: #FFFDF9;
+      border-left: 3px solid var(--color-primary);
+    }
+    .notif-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .notif-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .notif-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text-title);
+    }
+    .notif-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      display: inline-block;
+    }
+    .notif-desc {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      line-height: 1.4;
+    }
+    .notif-meta {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    /* Tab: Profile (SCR-04) */
+    .profile-info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .profile-info-table tr {
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .profile-info-table tr:last-child {
+      border-bottom: none;
+    }
+    .profile-info-table td {
+      padding: 12px 6px;
+    }
+    .profile-info-table td.label-col {
+      width: 180px;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+    .profile-info-table td.val-col {
+      color: var(--color-text-title);
+      font-weight: 600;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-title);
+    }
+    .form-input {
+      padding: 9px 12px;
+      border: 1px solid var(--color-border-card);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--color-text-title);
+      transition: all 0.15s ease;
+      background: #FFFFFF;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.15);
+    }
+    .form-hint {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      line-height: 1.4;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--color-primary);
+      margin-top: 2px;
+      cursor: pointer;
+    }
+
+    /* Tab Panels Container */
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 28px;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========================================================
+       FIGMA CANVAS (BOARD) VIEW STYLES
+       ======================================================== */
+    body.board-mode .app-container {
+      display: flex;
+      flex-direction: column;
+    }
+    body.board-mode .sidebar {
+      display: none;
+    }
+    body.board-mode .content-area {
+      max-width: 100%;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      background: #F1F5F9;
+    }
+    body.board-mode .tab-panel {
+      display: flex !important;
+      background: #FFFFFF;
+      padding: 36px;
+      border-radius: 16px;
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+    body.board-mode .tab-panel::before {
+      content: attr(data-screen-label);
+      position: absolute;
+      top: -14px;
+      left: 28px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      letter-spacing: 0.5px;
+    }
+
+    /* Modal Guide */
+    .guide-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .guide-modal.open {
+      display: flex;
+    }
+    .modal-content {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      max-width: 580px;
+      width: 100%;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-text-title);
+    }
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--color-text-muted);
+    }
+
+    /* Table Footer Note (fix SVG icon sizing) */
+    .table-footer-note {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--color-text-muted);
+      padding-top: 8px;
+    }
+    .table-footer-note svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar: Role Switcher & Builder.io Mode -->
+  <header class="builder-topbar">
+    <div class="topbar-left">
+      <span style="font-weight: 600; color: var(--color-text-title);">TriAssess UI Kit:</span>
+      <nav class="role-pills" aria-label="Role Switcher">
+        <a href="index.html" class="role-pill">🏠 Tổng quan</a>
+        <a href="triassess-scr03.html" class="role-pill">Sinh viên</a>
+        <a href="triassess-lecturer-scr03.html" class="role-pill">GVHD</a>
+        <a href="triassess-council-scr03.html" class="role-pill active">Hội đồng (7 Màn)</a>
+        <a href="triassess-admin-portal.html" class="role-pill">Chủ nhiệm PM (7 Màn)</a>
+        <a href="triassess-sysadmin-portal.html" class="role-pill">Quản trị Hệ thống (Admin)</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="view-mode-toggle" title="Chọn chế độ hiển thị để tiện capture sang Figma">
+        <button id="btnTabMode" class="view-btn active" onclick="setViewMode('tabs')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          Chế độ từng Tab
+        </button>
+        <button id="btnBoardMode" class="view-btn" onclick="setViewMode('board')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Figma Canvas (7 Màn)
+        </button>
+      </div>
+      <button class="btn-guide" onclick="openGuide()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Cách export Figma
+      </button>
+    </div>
+  </header>
+
+  <div class="app-container">
+
+    <!-- Sidebar (Shared across all 7 tabs) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">T</div>
+        <div>
+          <div class="brand-title">TriAssess</div>
+          <div class="brand-sub">Hệ thống Đánh giá Đồ án</div>
+        </div>
+      </div>
+
+      <!-- Group 1: GIẢNG VIÊN -->
+      <div class="nav-group">
+        <div class="nav-label">Giảng viên</div>
+        
+        <a class="nav-item active" data-tab="tab-scr03" onclick="switchTab('tab-scr03')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          <span>Bảng vận hành</span>
+        </a>
+
+        <a class="nav-item" data-tab="tab-scr30" onclick="switchTab('tab-scr30')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
+          <span>Lịch rảnh</span>
+        </a>
+
+        <a class="nav-item" data-tab="tab-scr31" onclick="switchTab('tab-scr31')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h4"/><path d="M8 18h7"/></svg>
+          <span>Lịch của tôi</span>
+        </a>
+      </div>
+
+      <!-- Group 2: HỘI ĐỒNG -->
+      <div class="nav-group">
+        <div class="nav-label">Hội đồng</div>
+
+        <a class="nav-item" data-tab="tab-scr40" onclick="switchTab('tab-scr40')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Buổi hội đồng</span>
+        </a>
+
+        <a class="nav-item" data-tab="tab-scr19" onclick="switchTab('tab-scr19')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/><path d="M4 12a8 8 0 0 1 8-8"/></svg>
+          <span>Lịch sử tiêu chí</span>
+        </a>
+      </div>
+
+      <!-- Group 3: CÁ NHÂN -->
+      <div class="nav-group">
+        <div class="nav-label">Cá nhân</div>
+
+        <a class="nav-item" data-tab="tab-scr05" onclick="switchTab('tab-scr05')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Thông báo</span>
+          <span class="nav-badge">3</span>
+        </a>
+
+        <a class="nav-item" data-tab="tab-scr04" onclick="switchTab('tab-scr04')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Tài khoản của tôi</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area with 7 Tabs -->
+    <main class="content-area">
+
+      <!-- ========================================================
+           TAB 1: BẢNG VẬN HÀNH (SCR-03)
+           ======================================================== -->
+      <section id="tab-scr03" class="tab-panel active" data-screen-label="SCR-03 · Bảng vận hành">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Bảng vận hành</h1>
+              <span class="screen-code">SCR-03</span>
+            </div>
+            <p class="page-subtitle">Các buổi hội đồng của bạn và việc cần làm trước buổi.</p>
+          </div>
+          <div class="header-actions">
+            <span class="header-meta">Cập nhật lúc 09:40 24/11/2026</span>
+            <button class="btn sm" onclick="location.reload()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              Tải lại
+            </button>
+          </div>
+        </header>
+
+        <!-- Section: Hôm nay -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg class="card-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Hôm nay
+            </h2>
+            <span class="card-meta">24/11/2026 · P.502</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 140px;">Giờ</th>
+                  <th style="width: 280px;">Nhóm</th>
+                  <th style="width: 120px;">Phòng</th>
+                  <th style="width: 160px;">Vai của bạn</th>
+                  <th style="width: 140px;">Trạng thái</th>
+                  <th style="width: 100px; text-align: right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">09:30–10:15</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">24/11/2026</div>
+                  </td>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">FA26SE108</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">Hội đồng 1.1</div>
+                  </td>
+                  <td style="font-weight: 600;">P.502</td>
+                  <td>
+                    <span style="font-weight: 600; color: var(--color-text-title);">Chủ tịch</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-open">Đang mở</span>
+                  </td>
+                  <td style="text-align: right;">
+                    <button class="btn sm primary">Mở</button>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">10:30–11:15</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">24/11/2026</div>
+                  </td>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">FA26SE101</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">Hội đồng 1.1</div>
+                  </td>
+                  <td style="font-weight: 600;">P.502</td>
+                  <td>
+                    <span style="font-weight: 600; color: var(--color-text-title);">Chủ tịch</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-scheduled">Đã xếp</span>
+                  </td>
+                  <td style="text-align: right;">
+                    <button class="btn sm">Mở</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section: Trước buổi + Sắp tới (2 columns) -->
+        <div class="two-col-grid">
+          <!-- Left: Trước buổi -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <svg class="card-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Trước buổi
+              </h2>
+            </div>
+            <div class="task-list">
+              <div class="task-item">
+                <div class="task-info">
+                  <span class="task-title">Đọc hồ sơ minh chứng FA26SE108</span>
+                  <span class="task-meta">Bộ minh chứng đã niêm phong lúc 08:00 · thiếu Report6 · phần Industry còn che</span>
+                </div>
+                <button class="btn sm primary">Mở hồ sơ</button>
+              </div>
+
+              <div class="task-item">
+                <div class="task-info">
+                  <span class="task-title">Đọc hồ sơ minh chứng FA26SE101</span>
+                  <span class="task-meta">Niêm phong lúc 09:00</span>
+                </div>
+                <button class="btn sm">Mở hồ sơ</button>
+              </div>
+
+              <div class="task-item">
+                <div class="task-info">
+                  <span class="task-title">Khai lịch rảnh Hội đồng 1.2</span>
+                  <span class="task-meta">Đã khai 6 slot · hạn 23:59 28/11/2026</span>
+                </div>
+                <button class="btn sm" onclick="switchTab('tab-scr30')">Sửa</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Sắp tới -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <svg class="card-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Sắp tới
+              </h2>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Giờ</th>
+                    <th>Nhóm</th>
+                    <th>Phòng</th>
+                    <th>Vai</th>
+                    <th>Trạng thái</th>
+                    <th style="text-align: right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div style="font-weight: 600; color: var(--color-text-title);">13:00–13:45</div>
+                      <div style="font-size: 11.5px; color: var(--color-text-muted);">25/11/2026</div>
+                    </td>
+                    <td>
+                      <div style="font-weight: 600; color: var(--color-text-title);">FA26SE115</div>
+                      <div style="font-size: 11.5px; color: var(--color-text-muted);">Hội đồng 1.1</div>
+                    </td>
+                    <td style="font-weight: 600;">P.601</td>
+                    <td>
+                      <span style="font-weight: 500; color: var(--color-text-title);">Phản biện</span>
+                    </td>
+                    <td>
+                      <span class="badge badge-scheduled">Đã xếp</span>
+                    </td>
+                    <td style="text-align: right;">
+                      <button class="btn sm">Mở</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 2: LỊCH RẢNH (SCR-30 · FR-SCH-03)
+           ======================================================== -->
+      <section id="tab-scr30" class="tab-panel" data-screen-label="SCR-30 · Lịch rảnh">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Lịch rảnh</h1>
+              <span class="screen-code">SCR-30</span>
+            </div>
+            <p class="page-subtitle">Hội đồng 1.2 · 07–11/12/2026. Chọn các slot bạn có thể ngồi hội đồng. Hạn 23:59 28/11/2026.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn sm" style="font-weight: 600;">
+              Hội đồng 1.2
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg class="card-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+              Chọn slot
+            </h2>
+            <span class="screen-code" style="font-size: 11px;">FR-SCH-03</span>
+          </div>
+
+          <div class="table-container">
+            <table class="slots-grid-table">
+              <thead>
+                <tr>
+                  <th class="time-col">Slot</th>
+                  <th>Thứ Hai 07/12</th>
+                  <th>Thứ Ba 08/12</th>
+                  <th>Thứ Tư 09/12</th>
+                  <th>Thứ Năm 10/12</th>
+                  <th>Thứ Sáu 11/12</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- S1: 07:30–08:15 -->
+                <tr>
+                  <td class="time-col">
+                    <div style="font-weight: 600; color: var(--color-text-title);">S1</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">07:30–08:15</div>
+                  </td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S1</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S1</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S1</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell selected" onclick="toggleSlot(this)"><span class="slot-code">S1</span><span class="slot-status">● rảnh</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S1</span><span class="slot-status">—</span></div></td>
+                </tr>
+
+                <!-- S2: 08:30–09:15 -->
+                <tr>
+                  <td class="time-col">
+                    <div style="font-weight: 600; color: var(--color-text-title);">S2</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">08:30–09:15</div>
+                  </td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S2</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S2</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S2</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell selected" onclick="toggleSlot(this)"><span class="slot-code">S2</span><span class="slot-status">● rảnh</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S2</span><span class="slot-status">—</span></div></td>
+                </tr>
+
+                <!-- S3: 09:30–10:15 -->
+                <tr>
+                  <td class="time-col">
+                    <div style="font-weight: 600; color: var(--color-text-title);">S3</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">09:30–10:15</div>
+                  </td>
+                  <td><div class="slot-cell selected" onclick="toggleSlot(this)"><span class="slot-code">S3</span><span class="slot-status">● rảnh</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S3</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S3</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S3</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S3</span><span class="slot-status">—</span></div></td>
+                </tr>
+
+                <!-- S4: 10:30–11:15 -->
+                <tr>
+                  <td class="time-col">
+                    <div style="font-weight: 600; color: var(--color-text-title);">S4</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">10:30–11:15</div>
+                  </td>
+                  <td><div class="slot-cell selected" onclick="toggleSlot(this)"><span class="slot-code">S4</span><span class="slot-status">● rảnh</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S4</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S4</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S4</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S4</span><span class="slot-status">—</span></div></td>
+                </tr>
+
+                <!-- S5: 13:00–13:45 -->
+                <tr>
+                  <td class="time-col">
+                    <div style="font-weight: 600; color: var(--color-text-title);">S5</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">13:00–13:45</div>
+                  </td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S5</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell selected" onclick="toggleSlot(this)"><span class="slot-code">S5</span><span class="slot-status">● rảnh</span></div></td>
+                  <td><div class="slot-cell disabled" title="Không mở slot này"><span class="slot-code">S5</span><span class="slot-status">không mở</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S5</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S5</span><span class="slot-status">—</span></div></td>
+                </tr>
+
+                <!-- S6: 14:00–14:45 -->
+                <tr>
+                  <td class="time-col">
+                    <div style="font-weight: 600; color: var(--color-text-title);">S6</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">14:00–14:45</div>
+                  </td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S6</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S6</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell disabled" title="Không mở slot này"><span class="slot-code">S6</span><span class="slot-status">không mở</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S6</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell selected" onclick="toggleSlot(this)"><span class="slot-code">S6</span><span class="slot-status">● rảnh</span></div></td>
+                </tr>
+
+                <!-- S7: 15:00–15:45 -->
+                <tr>
+                  <td class="time-col">
+                    <div style="font-weight: 600; color: var(--color-text-title);">S7</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">15:00–15:45</div>
+                  </td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S7</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S7</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell disabled" title="Không mở slot này"><span class="slot-code">S7</span><span class="slot-status">không mở</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S7</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S7</span><span class="slot-status">—</span></div></td>
+                </tr>
+
+                <!-- S8: 16:00–16:45 -->
+                <tr>
+                  <td class="time-col">
+                    <div style="font-weight: 600; color: var(--color-text-title);">S8</div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">16:00–16:45</div>
+                  </td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S8</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S8</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell disabled" title="Không mở slot này"><span class="slot-code">S8</span><span class="slot-status">không mở</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S8</span><span class="slot-status">—</span></div></td>
+                  <td><div class="slot-cell" onclick="toggleSlot(this)"><span class="slot-code">S8</span><span class="slot-status">—</span></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="slot-summary-bar">
+            <div class="slot-summary-text">
+              <span id="slotCountLabel">Đã chọn 6 slot.</span>
+              <span style="font-size: 12px; color: var(--color-text-muted); font-weight: normal;">(Bấm vào ô để bật/tắt slot rảnh)</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span style="font-size: 12px; color: var(--color-text-muted);">Không khai thì bị coi là rảnh mọi slot khi xếp lịch. Tối đa 4 buổi mỗi giảng viên ở mốc này.</span>
+              <button class="btn primary" onclick="alert('Đã lưu lịch rảnh thành công!')">Lưu lịch rảnh</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 3: LỊCH CỦA TÔI (SCR-31)
+           ======================================================== -->
+      <section id="tab-scr31" class="tab-panel" data-screen-label="SCR-31 · Lịch của tôi">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Lịch của tôi</h1>
+              <span class="screen-code">SCR-31</span>
+            </div>
+            <p class="page-subtitle">Lịch đã công bố. Giờ hiển thị theo giờ Việt Nam.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn sm" onclick="alert('Đang đồng bộ với Google Calendar...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M12 14v4"/><path d="M10 16h4"/></svg>
+              Thêm vào lịch Google
+            </button>
+          </div>
+        </header>
+
+        <!-- Section: Hội đồng 1.1 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg class="card-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><calendar cx="12" cy="12" r="10"/></svg>
+              Hội đồng 1.1
+            </h2>
+            <span class="card-meta">Đã công bố 20/11/2026</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 160px;">Giờ</th>
+                  <th style="width: 240px;">Nhóm</th>
+                  <th style="width: 140px;">Phòng</th>
+                  <th style="width: 180px;">Vai của bạn</th>
+                  <th style="width: 140px;">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">09:30–10:15</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">24/11/2026</div>
+                  </td>
+                  <td style="font-weight: 600;">FA26SE108</td>
+                  <td style="font-weight: 600;">P.502</td>
+                  <td style="font-weight: 600;">Chủ tịch</td>
+                  <td><span class="badge badge-open">Đang mở</span></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">10:30–11:15</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">24/11/2026</div>
+                  </td>
+                  <td style="font-weight: 600;">FA26SE101</td>
+                  <td style="font-weight: 600;">P.502</td>
+                  <td style="font-weight: 600;">Chủ tịch</td>
+                  <td><span class="badge badge-scheduled">Đã xếp</span></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">13:00–13:45</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">25/11/2026</div>
+                  </td>
+                  <td style="font-weight: 600;">FA26SE115</td>
+                  <td style="font-weight: 600;">P.601</td>
+                  <td style="font-weight: 600;">Phản biện</td>
+                  <td><span class="badge badge-scheduled">Đã xếp</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section: Hội đồng 1.2 -->
+        <div class="card" style="background: linear-gradient(180deg, #FFFFFF, #FFFDF9);">
+          <div class="card-header">
+            <h2 class="card-title">Hội đồng 1.2</h2>
+            <span class="card-meta">Chưa công bố</span>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+            <p style="font-size: 14px; color: var(--color-text-secondary);">
+              Lịch chưa công bố. Vui lòng hoàn thành khai báo lịch rảnh trước <strong>23:59 28/11/2026</strong>.
+            </p>
+            <button class="btn primary sm" onclick="switchTab('tab-scr30')">Khai lịch rảnh</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 4: BUỔI HỘI ĐỒNG (SCR-40)
+           ======================================================== -->
+      <section id="tab-scr40" class="tab-panel" data-screen-label="SCR-40 · Buổi hội đồng">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Buổi hội đồng</h1>
+              <span class="screen-code">SCR-40</span>
+            </div>
+            <p class="page-subtitle">Các buổi bạn được xếp. Hồ sơ minh chứng mở sau khi bộ minh chứng niêm phong; phần Industry che tới khi hội đồng khoá đánh giá.</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg class="card-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              Hội đồng 1.1
+            </h2>
+            <span class="card-meta">3 buổi</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 140px;">Giờ</th>
+                  <th style="width: 130px;">Nhóm</th>
+                  <th style="width: 90px;">Phòng</th>
+                  <th style="width: 130px;">Vai của bạn</th>
+                  <th style="width: 320px;">Hội đồng</th>
+                  <th style="width: 120px;">Trạng thái</th>
+                  <th style="width: 170px; text-align: right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">09:30–10:15</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">24/11/2026</div>
+                  </td>
+                  <td style="font-weight: 600;">FA26SE108</td>
+                  <td style="font-weight: 600;">P.502</td>
+                  <td><span style="font-weight: 600;">Chủ tịch</span></td>
+                  <td style="font-size: 13px; color: var(--color-text-title);">Phạm Thị Lan · Ngô Quốc Bảo · Vũ Khánh Linh</td>
+                  <td><span class="badge badge-open">Đang mở</span></td>
+                  <td style="text-align: right;">
+                    <div style="display: inline-flex; gap: 6px;">
+                      <button class="btn sm">Hồ sơ</button>
+                      <button class="btn sm primary">Vào buổi</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">10:30–11:15</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">24/11/2026</div>
+                  </td>
+                  <td style="font-weight: 600;">FA26SE101</td>
+                  <td style="font-weight: 600;">P.502</td>
+                  <td><span style="font-weight: 600;">Chủ tịch</span></td>
+                  <td style="font-size: 13px; color: var(--color-text-title);">Phạm Thị Lan · Ngô Quốc Bảo · Vũ Khánh Linh</td>
+                  <td><span class="badge badge-scheduled">Đã xếp</span></td>
+                  <td style="text-align: right;">
+                    <div style="display: inline-flex; gap: 6px;">
+                      <button class="btn sm">Hồ sơ</button>
+                      <button class="btn sm">Vào buổi</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <div style="font-weight: 600; color: var(--color-text-title);">13:00–13:45</div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);">25/11/2026</div>
+                  </td>
+                  <td style="font-weight: 600;">FA26SE115</td>
+                  <td style="font-weight: 600;">P.601</td>
+                  <td><span style="font-weight: 600;">Phản biện</span></td>
+                  <td style="font-size: 13px; color: var(--color-text-title);">Phạm Thị Lan · Bùi Thanh Tâm · Đặng Thị Mai</td>
+                  <td><span class="badge badge-scheduled">Đã xếp</span></td>
+                  <td style="text-align: right;">
+                    <div style="display: inline-flex; gap: 6px;">
+                      <button class="btn sm">Hồ sơ</button>
+                      <button class="btn sm">Vào buổi</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 5: LỊCH SỬ TIÊU CHÍ (SCR-19)
+           ======================================================== -->
+      <section id="tab-scr19" class="tab-panel" data-screen-label="SCR-19 · Lịch sử tiêu chí">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Lịch sử tiêu chí</h1>
+              <span class="screen-code">SCR-19</span>
+            </div>
+            <p class="page-subtitle">SE-COMMITTEE-1.1 qua các phiên bản: nhận định nào đổi, đổi gì, và quyết định nào đã dùng bản nào.</p>
+          </div>
+        </header>
+
+        <!-- Top: 2-Col comparison -->
+        <div class="two-col-grid">
+          <!-- Left: Phiên bản list -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <svg class="card-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+                Phiên bản
+              </h2>
+            </div>
+            <div class="version-cards-list">
+              <!-- v2 -->
+              <div class="version-card active">
+                <div class="version-header">
+                  <span class="version-title">SE-COMMITTEE-1.1 v2</span>
+                  <span class="badge badge-scheduled">Nháp</span>
+                </div>
+                <div class="version-meta">chưa publish · tạo 10:12 20/11/2026</div>
+                <div style="font-size: 12.5px; color: var(--color-text-muted);">Chưa quyết định nào</div>
+              </div>
+
+              <!-- v1 -->
+              <div class="version-card">
+                <div class="version-header">
+                  <span class="version-title">SE-COMMITTEE-1.1 v1</span>
+                  <span class="badge badge-open">Published</span>
+                </div>
+                <div class="version-meta">10:00 01/09/2026</div>
+                <div style="font-size: 12.5px; color: var(--color-text-muted);">14 quyết định · SU26 (9), FA26 (5)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Khác nhau giữa v1 và v2 -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Khác nhau giữa v1 và v2</h2>
+            </div>
+
+            <div class="table-container">
+              <table class="data-table diff-table">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">Mã</th>
+                    <th style="width: 180px;">Thay đổi</th>
+                    <th style="width: 140px;">v1</th>
+                    <th>v2</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight: 700;">A1</td>
+                    <td>Mức trần</td>
+                    <td><code>Redo</code></td>
+                    <td class="diff-new"><code>RetakeDefense2</code></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 700;">A2</td>
+                    <td>Mức trần</td>
+                    <td><code>Redo</code></td>
+                    <td class="diff-new"><code>RetakeDefense2</code></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 700;">C4</td>
+                    <td>Ngưỡng</td>
+                    <td>chênh ≤ 5 điểm %</td>
+                    <td class="diff-new" style="color: var(--color-sage-text); font-weight: 600;">chênh ≤ 10 điểm %</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 700;">C1a</td>
+                    <td>CheckKey nguồn Industry</td>
+                    <td><code>rule.sealed_has_tags</code></td>
+                    <td class="diff-new"><code>rule.sealed_has_required_tags</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-footer-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>v2 theo syllabus SEP490 cho A1/A2 (SRS §5.3 #2). Quyết định đã công bố giữ nguyên v1.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: Quyết định đã dùng v1 ở Fall 2026 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Quyết định đã dùng v1 ở Fall 2026</h2>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 200px;">Nhóm</th>
+                  <th style="width: 220px;">Mốc</th>
+                  <th style="width: 260px;">Kết luận</th>
+                  <th style="width: 200px;">Công bố</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight: 600;">FA26SE104</td>
+                  <td>Hội đồng 1.1</td>
+                  <td>
+                    <span class="badge badge-amber" style="font-weight: 600;">Đạt có chỉnh sửa</span>
+                  </td>
+                  <td style="color: var(--color-text-secondary);">17:42 23/11/2026</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 600;">FA26SE112</td>
+                  <td>Hội đồng 1.1</td>
+                  <td>
+                    <span class="badge badge-scheduled">Chờ duyệt</span>
+                  </td>
+                  <td style="color: var(--color-text-muted);">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 6: THÔNG BÁO (SCR-05)
+           ======================================================== -->
+      <section id="tab-scr05" class="tab-panel" data-screen-label="SCR-05 · Thông báo">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Thông báo</h1>
+              <span class="screen-code">SCR-05</span>
+            </div>
+            <p class="page-subtitle">Thông báo trong ứng dụng. Thông báo quan trọng cũng được gửi qua email trường.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn sm" onclick="markAllAsRead()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="20 12 13 19 9 15"/></svg>
+              Đánh dấu đã đọc hết
+            </button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <h2 class="card-title">Hộp thông báo</h2>
+              <div class="notif-filters">
+                <button class="notif-pill active" onclick="filterNotifs('all', this)">Tất cả <span>5</span></button>
+                <button class="notif-pill" onclick="filterNotifs('unread', this)">Chưa đọc <span>3</span></button>
+              </div>
+            </div>
+            <span class="card-meta" id="unreadCountLabel">3 chưa đọc</span>
+          </div>
+
+          <div class="notif-list">
+            <!-- Item 1 (Unread) -->
+            <div class="notif-item unread" data-read="false">
+              <div class="notif-body">
+                <div class="notif-title-row">
+                  <span class="notif-dot"></span>
+                  <span class="notif-title">Lượt review FA26SE108 đã mở</span>
+                </div>
+                <div class="notif-desc">Chủ tịch Phạm Thị Lan mở lượt Hội đồng 1.1 tại P.502.</div>
+                <div class="notif-meta">09:31 24/11/2026 · chưa đọc</div>
+              </div>
+              <button class="btn sm">Mở</button>
+            </div>
+
+            <!-- Item 2 (Unread) -->
+            <div class="notif-item unread" data-read="false">
+              <div class="notif-body">
+                <div class="notif-title-row">
+                  <span class="notif-dot"></span>
+                  <span class="notif-title">Bộ minh chứng Hội đồng 1.1 đã niêm phong — thiếu tài liệu</span>
+                </div>
+                <div class="notif-desc">Thiếu tag Report6. Bộ minh chứng được ghi là chưa đủ (IsIncomplete); hội đồng vẫn họp theo lịch.</div>
+                <div class="notif-meta">08:00 24/11/2026 · chưa đọc</div>
+              </div>
+              <button class="btn sm">Mở</button>
+            </div>
+
+            <!-- Item 3 (Unread) -->
+            <div class="notif-item unread" data-read="false">
+              <div class="notif-body">
+                <div class="notif-title-row">
+                  <span class="notif-dot"></span>
+                  <span class="notif-title">Mở đăng ký slot Hội đồng 1.2</span>
+                </div>
+                <div class="notif-desc">Hạn đăng ký 23:59 28/11/2026. Mỗi nhóm chọn ít nhất 3 slot.</div>
+                <div class="notif-meta">17:00 23/11/2026 · chưa đọc</div>
+              </div>
+              <button class="btn sm">Mở</button>
+            </div>
+
+            <!-- Item 4 (Read) -->
+            <div class="notif-item" data-read="true">
+              <div class="notif-body">
+                <div class="notif-title-row">
+                  <span class="notif-title">Quyết định Review 2 đã công bố</span>
+                </div>
+                <div class="notif-desc">Biên bản và 4 mục cần xử lý. Danh sách demo workflow đã được chốt.</div>
+                <div class="notif-meta">10:15 02/11/2026</div>
+              </div>
+              <button class="btn sm">Mở</button>
+            </div>
+
+            <!-- Item 5 (Read) -->
+            <div class="notif-item" data-read="true">
+              <div class="notif-body">
+                <div class="notif-title-row">
+                  <span class="notif-title">GVHD xác nhận bảng đóng góp tuần 1–8</span>
+                </div>
+                <div class="notif-desc">Lê Văn Phúc đã xác nhận.</div>
+                <div class="notif-meta">16:20 30/10/2026</div>
+              </div>
+              <button class="btn sm">Mở</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           TAB 7: TÀI KHOẢN CỦA TÔI (SCR-04)
+           ======================================================== -->
+      <section id="tab-scr04" class="tab-panel" data-screen-label="SCR-04 · Tài khoản của tôi">
+        <header class="page-header">
+          <div class="page-title-group">
+            <div class="title-row">
+              <h1 class="page-title">Tài khoản của tôi</h1>
+              <span class="screen-code">SCR-04</span>
+            </div>
+            <p class="page-subtitle">Thông tin tài khoản, mật khẩu dự phòng, GitHub username và lựa chọn dữ liệu nghiên cứu.</p>
+          </div>
+        </header>
+
+        <div class="two-col-grid">
+          <!-- Left: Hồ sơ cá nhân -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <svg class="card-title-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Hồ sơ
+              </h2>
+            </div>
+
+            <table class="profile-info-table">
+              <tbody>
+                <tr>
+                  <td class="label-col">Họ tên</td>
+                  <td class="val-col">Phạm Thị Lan</td>
+                </tr>
+                <tr>
+                  <td class="label-col">Email</td>
+                  <td class="val-col">lanpt@fe.edu.vn</td>
+                </tr>
+                <tr>
+                  <td class="label-col">Role</td>
+                  <td class="val-col"><span class="badge badge-scheduled">Lecturer</span></td>
+                </tr>
+                <tr>
+                  <td class="label-col">Phân công</td>
+                  <td class="val-col">Chủ tịch HĐ 1.1 · phòng P.502</td>
+                </tr>
+                <tr>
+                  <td class="label-col">Đăng nhập bằng</td>
+                  <td class="val-col">Google · mật khẩu dự phòng đã đặt</td>
+                </tr>
+                <tr>
+                  <td class="label-col">Thông báo xử lý dữ liệu</td>
+                  <td class="val-col">Đã xác nhận v2 lúc 08:12 21/11/2026</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="table-footer-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>Họ tên, email và role đến từ danh sách import — sửa ở màn của Admin, không sửa ở đây.</span>
+            </div>
+          </div>
+
+          <!-- Right: 3 Action Sub-Cards -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+
+            <!-- Subcard 1: Đổi mật khẩu -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Đổi mật khẩu</h2>
+                <span class="screen-code" style="font-size: 11px;">FR-AUTH-03</span>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="form-group">
+                  <label class="form-label">Mật khẩu hiện tại</label>
+                  <input type="password" class="form-input" placeholder="••••••••••••">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Mật khẩu mới</label>
+                  <input type="password" class="form-input" placeholder="••••••••••••">
+                  <span class="form-hint">Ít nhất 10 ký tự, có chữ và số</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Nhập lại mật khẩu mới</label>
+                  <input type="password" class="form-input" placeholder="••••••••••••">
+                </div>
+
+                <div>
+                  <button class="btn primary sm" onclick="alert('Đã cập nhật mật khẩu thành công!')">Đổi mật khẩu</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subcard 2: GitHub username -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">GitHub username</h2>
+                <span class="screen-code" style="font-size: 11px;">FR-USR-04</span>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="form-group">
+                  <label class="form-label">Username</label>
+                  <input type="text" class="form-input" placeholder="ví dụ giahuy-do" value="lanpt-fpt">
+                  <span class="form-hint">Dùng để khớp commit với bạn trong phân tích repository. Bỏ trống để gỡ.</span>
+                  <span class="form-hint" style="color: var(--color-text-secondary);">Giảng viên khai nếu muốn xem đóng góp của chính mình — không bắt buộc.</span>
+                </div>
+
+                <div>
+                  <button class="btn primary sm" onclick="alert('Đã lưu GitHub username!')">Lưu username</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subcard 3: Dữ liệu nghiên cứu -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Dữ liệu nghiên cứu</h2>
+                <span class="screen-code" style="font-size: 11px;">FR-USR-05</span>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <label class="checkbox-row">
+                  <input type="checkbox" checked>
+                  <span style="font-size: 13.5px; font-weight: 600; color: var(--color-text-title);">
+                    Đồng ý cho dùng dữ liệu ẩn danh của tôi cho nghiên cứu
+                  </span>
+                </label>
+
+                <p style="font-size: 12.5px; color: var(--color-text-muted); line-height: 1.5;">
+                  Đổi lúc nào cũng được. Lần xuất dữ liệu sau chỉ gồm người đang đồng ý; bản đã xuất không thu hồi được.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal Guide for Builder.io -->
+  <div id="guideModal" class="guide-modal" onclick="closeGuide(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">Hướng dẫn chuyển toàn bộ giao diện sang Figma</h3>
+        <button class="btn-close" onclick="closeGuide()">&times;</button>
+      </div>
+      <div style="font-size: 13.5px; color: var(--color-text-secondary); line-height: 1.6; display: flex; flex-direction: column; gap: 10px;">
+        <p>1. Cài đặt tiện ích Chrome: <strong>HTML to Figma</strong> của Builder.io.</p>
+        <p>2. Bạn có 2 lựa chọn export:</p>
+        <ul style="padding-left: 20px;">
+          <li><strong>Export từng Màn hình:</strong> Chọn tab mong muốn trên Sidebar, bật tiện ích Builder.io và bấm <em>Capture Page</em>.</li>
+          <li><strong>Export toàn bộ 7 Màn cùng lúc:</strong> Bấm nút <strong>Figma Canvas (7 Màn)</strong> ở góc trên bên phải, toàn bộ 7 màn hình sẽ được xếp phẳng trên 1 bảng Canvas, rồi bấm <em>Capture Page</em> 1 lần duy nhất!</li>
+        </ul>
+        <p>3. Mở file Figma của bạn và nhấn <strong>Ctrl + V</strong> (Paste). Toàn bộ sẽ tự động trở thành các Frame Auto Layout 100% chuẩn màu Warm Minimalist!</p>
+      </div>
+      <button class="btn primary" style="margin-top: 10px; width: 100%; padding: 10px;" onclick="closeGuide()">Đã hiểu, quay lại giao diện</button>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching logic
+    function switchTab(tabId) {
+      // If in board mode, switch back to tab mode
+      if (document.body.classList.contains('board-mode')) {
+        setViewMode('tabs');
+      }
+
+      // Hide all panels
+      const panels = document.querySelectorAll('.tab-panel');
+      panels.forEach(p => p.classList.remove('active'));
+
+      // Deactivate all sidebar items
+      const navItems = document.querySelectorAll('.nav-item');
+      navItems.forEach(n => n.classList.remove('active'));
+
+      // Activate target panel
+      const targetPanel = document.getElementById(tabId);
+      if (targetPanel) {
+        targetPanel.classList.add('active');
+      }
+
+      // Activate corresponding nav item
+      const activeNav = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+      if (activeNav) {
+        activeNav.classList.add('active');
+      }
+
+      // Update URL hash
+      window.location.hash = tabId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // View Mode Toggle (Tabs vs Figma Canvas Board)
+    function setViewMode(mode) {
+      const btnTab = document.getElementById('btnTabMode');
+      const btnBoard = document.getElementById('btnBoardMode');
+
+      if (mode === 'board') {
+        document.body.classList.add('board-mode');
+        btnBoard.classList.add('active');
+        btnTab.classList.remove('active');
+      } else {
+        document.body.classList.remove('board-mode');
+        btnTab.classList.add('active');
+        btnBoard.classList.remove('active');
+      }
+    }
+
+    // Toggle interactive slot selection in Lịch rảnh
+    function toggleSlot(cell) {
+      if (cell.classList.contains('disabled')) return;
+
+      const isSelected = cell.classList.toggle('selected');
+      const statusSpan = cell.querySelector('.slot-status');
+      if (isSelected) {
+        statusSpan.textContent = '● rảnh';
+      } else {
+        statusSpan.textContent = '—';
+      }
+      updateSlotCounter();
+    }
+
+    function updateSlotCounter() {
+      const count = document.querySelectorAll('.slot-cell.selected').length;
+      const counterLabel = document.getElementById('slotCountLabel');
+      if (counterLabel) {
+        counterLabel.textContent = `Đã chọn ${count} slot.`;
+      }
+    }
+
+    // Filter Notifications
+    function filterNotifs(type, btn) {
+      const pills = document.querySelectorAll('.notif-pill');
+      pills.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+
+      const items = document.querySelectorAll('.notif-item');
+      items.forEach(item => {
+        if (type === 'all') {
+          item.style.display = 'flex';
+        } else if (type === 'unread') {
+          if (item.getAttribute('data-read') === 'false') {
+            item.style.display = 'flex';
+          } else {
+            item.style.display = 'none';
+          }
+        }
+      });
+    }
+
+    function markAllAsRead() {
+      const unreadItems = document.querySelectorAll('.notif-item.unread');
+      unreadItems.forEach(item => {
+        item.classList.remove('unread');
+        item.setAttribute('data-read', 'true');
+        const dot = item.querySelector('.notif-dot');
+        if (dot) dot.remove();
+        const meta = item.querySelector('.notif-meta');
+        if (meta) meta.textContent = meta.textContent.replace(' · chưa đọc', '');
+      });
+      const badge = document.querySelector('.nav-badge');
+      if (badge) badge.style.display = 'none';
+      const label = document.getElementById('unreadCountLabel');
+      if (label) label.textContent = '0 chưa đọc';
+      alert('Đã đánh dấu tất cả thông báo là đã đọc!');
+    }
+
+    // Modal Guide
+    function openGuide() {
+      document.getElementById('guideModal').classList.add('open');
+    }
+    function closeGuide() {
+      document.getElementById('guideModal').classList.remove('open');
+    }
+
+    // On Load: Check URL Hash to restore active tab
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash && document.getElementById(hash)) {
+        switchTab(hash);
+      }
+    });
+  </script>
+</body>
+</html>
