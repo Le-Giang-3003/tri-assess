@@ -107,3 +107,38 @@ describe('phân quyền màn FWK (SRS §3.1.3)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Khung đánh giá' })).toBeInTheDocument();
   });
 });
+
+describe('trang chủ theo role (SCR-03)', () => {
+  afterEach(() => useSession.setState({ session: null, endedReason: null }));
+  const h1 = () => screen.getByRole('heading', { level: 1 });
+
+  it.each([
+    [['ProgramManager'], 'Bảng điều phối'],
+    [['Lecturer'], 'Bảng giảng viên'],
+    [['Student'], 'Bảng của nhóm'],
+  ] as const)('%s thấy đúng bảng của mình', (roles, title) => {
+    useSession.setState({ session: session({}, [...roles]) });
+    renderAt('/');
+    expect(h1()).toHaveTextContent(title);
+    expect(screen.queryByRole('navigation', { name: 'Bảng theo role' })).not.toBeInTheDocument();
+  });
+
+  it('giữ nhiều role thì có tab chọn bảng, bảng đang xem theo ?view=', () => {
+    useSession.setState({ session: session({}, ['Lecturer', 'ProgramManager']) });
+    renderAt('/?view=lecturer');
+    expect(h1()).toHaveTextContent('Bảng giảng viên');
+    const tabs = screen.getByRole('navigation', { name: 'Bảng theo role' });
+    expect(tabs).toHaveTextContent('Điều phối');
+    expect(screen.getByRole('link', { name: 'Giảng viên' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('panel chưa có module hiện thành danh sách "sẽ gắn", kèm mã FR', () => {
+    useSession.setState({ session: session({}, ['ProgramManager']) });
+    renderAt('/');
+    expect(screen.getByRole('heading', { name: 'Sẽ gắn vào bảng này' })).toBeInTheDocument();
+    expect(screen.getByText('FR-RPT-01')).toBeInTheDocument();
+  });
+});

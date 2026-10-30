@@ -1,12 +1,9 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 
-import { NamePlate } from '@/components/common/NamePlate';
 import { Page } from '@/components/common/Page';
-import { visibleGroups } from '@/constants/nav';
 import { ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 import { useMe, useSignOut } from '@/features/auth/api/auth-api';
-import AdminDashboardPage from '@/features/usr/pages/AdminDashboardPage';
 import PrivacyNoticePage from '@/features/usr/pages/PrivacyNoticePage';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
@@ -57,52 +54,6 @@ export function RequireRole({ roles }: { roles: AccountRole[] }) {
       <Link to={ROUTES.home} className="text-sm underline underline-offset-2">
         Về trang chủ
       </Link>
-    </Page>
-  );
-}
-
-/** SCR-03 có nội dung theo role: Admin có bảng vận hành; role khác thấy lối vào các màn của mình. */
-export function HomePage() {
-  const session = useSession((s) => s.session);
-  const me = useMe();
-  const roles = me.data?.roles ?? session?.user.roles ?? [];
-  if (roles.includes('Admin')) return <AdminDashboardPage />;
-  const groups = visibleGroups(roles);
-  return (
-    <Page
-      title="Trang chủ"
-      description="Bảng tiến độ theo mốc (RPT-01) và lịch hội đồng (SCH-11) chưa có API. Trong lúc chờ, đây là lối vào các màn của bạn."
-    >
-      {session && <NamePlate person={session.user} />}
-      <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-12 lg:grid-cols-2">
-        {groups.map((group) => (
-          <section key={group.label} aria-label={group.label}>
-            <h2 className="border-foreground border-t-2 pt-3 text-xl font-semibold tracking-tight">
-              {group.label}
-            </h2>
-            <ul className="divide-border border-border mt-4 divide-y border-y">
-              {group.sheets.map(({ screen, title, description, path, status, icon: Icon }) => (
-                <li key={screen} className="flex gap-3 py-3">
-                  <Icon
-                    className="text-muted-foreground mt-0.5 size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0 text-sm">
-                    {status === 'ready' ? (
-                      <Link to={path} className="font-medium underline-offset-2 hover:underline">
-                        {title}
-                      </Link>
-                    ) : (
-                      <span className="text-subtle font-medium">{title} · chưa có API</span>
-                    )}
-                    <p className="text-muted-foreground">{description}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
     </Page>
   );
 }

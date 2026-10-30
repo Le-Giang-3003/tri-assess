@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 
+import { HomePage } from '@/app/dashboard/HomePage';
 import { AppShell } from '@/app/layouts/AppShell';
 import { ROUTES } from '@/constants/routes';
 import ImportsPage from '@/features/acd/pages/ImportsPage';
@@ -24,7 +25,6 @@ import UsersPage from '@/features/usr/pages/UsersPage';
 
 import {
   GuestOnly,
-  HomePage,
   NotFound,
   PrivacyNoticeRoute,
   RequireRole,
@@ -48,7 +48,7 @@ export const routes = [
       {
         element: <AppShell />,
         children: [
-          { path: ROUTES.home, element: <HomePage />, handle: { title: 'Bảng vận hành' } },
+          { path: ROUTES.home, element: <HomePage />, handle: { title: 'Trang chủ' } },
           {
             path: ROUTES.account,
             element: <AccountPage />,

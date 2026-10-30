@@ -107,7 +107,7 @@ function SideNav({
         to={ROUTES.home}
         end
         icon={LayoutDashboard}
-        label="Bảng vận hành"
+        label="Trang chủ"
         collapsed={collapsed}
         onNavigate={onNavigate}
       />
@@ -214,7 +214,7 @@ export function AppShell() {
                 collapsed ? 'justify-center' : 'px-6',
               )}
             >
-              <NavLink to={ROUTES.home} aria-label="TriAssess — Bảng vận hành">
+              <NavLink to={ROUTES.home} aria-label="TriAssess — Trang chủ">
                 {collapsed ? <BrandMark className="size-7" /> : <BrandLogo className="h-7" />}
               </NavLink>
             </div>
@@ -247,7 +247,7 @@ export function AppShell() {
                 <Menu className="size-4" aria-hidden="true" />
                 Menu
               </Dialog.Trigger>
-              <NavLink to={ROUTES.home} aria-label="TriAssess — Bảng vận hành" className="shrink-0">
+              <NavLink to={ROUTES.home} aria-label="TriAssess — Trang chủ" className="shrink-0">
                 <BrandLogo className="h-6" />
               </NavLink>
               <span aria-hidden="true" className="bg-border hidden h-5 w-px sm:block" />

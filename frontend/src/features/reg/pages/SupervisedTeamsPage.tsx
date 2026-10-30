@@ -4,36 +4,8 @@ import { StatusTag } from '@/components/common/DataList';
 import { Page, Skeleton } from '@/components/common/Page';
 import { ROUTES } from '@/constants/routes';
 import { useMe } from '@/features/auth/api/auth-api';
-import { formatCount } from '@/lib/format';
 
-import { useTraceability } from '../api/reg-api';
-
-/** Một dòng tóm tắt truy vết của nhóm — mỗi nhóm một query, danh sách GVHD thường dưới 10 nhóm. */
-function TeamSummary({ teamId }: { teamId: number }) {
-  const m = useTraceability(teamId);
-  if (m.isPending) return <span className="text-muted-foreground text-xs">Đang tính…</span>;
-  if (!m.data) return <span className="text-muted-foreground text-xs">Không đọc được ma trận</span>;
-  const s = m.data.summary;
-  return (
-    <span className="figures text-xs">
-      {s.featuresWithoutCompletedUseCase > 0 ? (
-        <>
-          {formatCount(s.featuresWithoutCompletedUseCase)} / {formatCount(s.inScopeFeatureCount)}{' '}
-          tính năng chưa chứng minh
-        </>
-      ) : (
-        <>Mọi tính năng đã có use case hoàn thành</>
-      )}
-      <span className="text-muted-foreground">
-        {' '}
-        · {s.useCaseCount} use case · {s.frozenWorkflowCount}/{s.workflowCount} workflow chốt
-      </span>
-      {m.data.baselineVersionLabel
-        ? ` · baseline v${m.data.baselineVersionLabel}`
-        : ' · chưa baseline'}
-    </span>
-  );
-}
+import { TeamTraceabilityLine } from '../components/TeamTraceabilityLine';
 
 /** SCR-32 · Nhóm hướng dẫn — từ `assignments.supervisedTeams` của `/auth/me`. */
 export default function SupervisedTeamsPage() {
@@ -73,7 +45,7 @@ export default function SupervisedTeamsPage() {
                     <StatusTag>GVHD phụ</StatusTag>
                   )}
                 </div>
-                <TeamSummary teamId={t.teamId} />
+                <TeamTraceabilityLine teamId={t.teamId} />
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   <Link
                     to={ROUTES.supRegistration(t.teamId)}
