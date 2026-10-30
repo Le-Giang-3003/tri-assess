@@ -5,8 +5,10 @@
 // └───────────────────────────────────────────────────────────────────────────────────────────┘
 //
 //  1. Viết panel trong CHÍNH module đó: `features/<mã>/components/DashboardPanels.tsx`.
-//     Panel là component không nhận props, tự gọi hook API của module, tự lo ba trạng thái
-//     (lỗi / đang tải / có dữ liệu — dùng `Loaded`), và kết thúc bằng `PanelLink` sang màn đầy đủ.
+//     Panel là component không nhận props, tự gọi hook API của module. MỌI query đi qua `Loaded`
+//     (hoặc tự hiện `ProblemNotice` + "Thử lại"): panel không bao giờ biến một lỗi tải thành câu
+//     "không có gì" — với panel việc, đó là câu sai tệ nhất. Panel có màn đầy đủ tương ứng thì kết
+//     thúc bằng `PanelLink` sang màn đó.
 //     Panel cần khoảng thời gian ("7 ngày gần nhất") thì đọc `useDashboardClock()`, đừng gọi
 //     `Date.now()` — nút "Tải lại" của trang dời mốc đó cho mọi panel cùng lúc.
 //  2. Ở file này, tìm dòng `planned` của role cần nó, chuyển sang `panels`: giữ `id`, `title`,
@@ -18,23 +20,18 @@
 // và độ rộng cũng khác nhau. Phân quyền vẫn do server kiểm (NFR-05): panel chỉ nằm ở dashboard
 // của role gọi được endpoint của nó, và panel theo phân công tự đọc `assignments` của `/auth/me`.
 
-import {
-  MilestoneChainPanel,
-  RecentImportsPanel,
-  TeamGapsPanel,
-  WorkingTermPanel,
-} from '@/features/acd/components/DashboardPanels';
-import { StudentProfilePanel } from '@/features/auth/components/DashboardPanels';
+import { MilestoneChainPanel, PmNextStepsPanel } from '@/features/acd/components/DashboardPanels';
 import { FrameworkReadinessPanel } from '@/features/fwk/components/DashboardPanels';
 import {
   MyRegistrationPanel,
   MyTeamPanel,
   MyTraceabilityPanel,
+  StudentTodoPanel,
   SupervisedTeamsPanel,
-  SupervisorTodoPanel,
 } from '@/features/reg/components/DashboardPanels';
 import {
   AccountsPanel,
+  AdminAttentionPanel,
   PrivacyNoticePanel,
   RecentActivityPanel,
 } from '@/features/usr/components/DashboardPanels';
@@ -47,15 +44,22 @@ export const DASHBOARD_ORDER: AccountRole[] = ['Admin', 'ProgramManager', 'Lectu
 export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
   Admin: {
     role: 'Admin',
-    label: 'Vận hành',
+    label: 'Admin',
     title: 'Bảng vận hành',
     description:
       'Tình trạng tài khoản, thông báo xử lý dữ liệu và thay đổi gần đây của nền tảng. Chỉ đọc; thao tác nằm ở các màn của khu Admin.',
     panels: [
       {
+        id: 'attention',
+        title: 'Cần để ý',
+        module: 'USR',
+        functions: ['FR-USR-01', 'FR-USR-05'],
+        span: 12,
+        Component: AdminAttentionPanel,
+      },
+      {
         id: 'accounts',
-        title: 'Tài khoản',
-        aside: 'theo role',
+        title: 'Tài khoản theo role',
         module: 'USR',
         functions: ['FR-USR-01'],
         span: 7,
@@ -64,7 +68,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
       {
         id: 'notice',
         title: 'Thông báo xử lý dữ liệu',
-        aside: 'chưa xác nhận thì bị chặn',
+        aside: 'phiên bản hiện hành',
         module: 'USR',
         functions: ['FR-USR-05'],
         span: 5,
@@ -72,7 +76,8 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
       },
       {
         id: 'audit',
-        title: 'Hoạt động 7 ngày gần nhất',
+        title: 'Thay đổi gần đây',
+        aside: '7 ngày, bỏ đăng nhập',
         module: 'USR',
         functions: ['FR-USR-03'],
         span: 12,
@@ -107,23 +112,22 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
 
   ProgramManager: {
     role: 'ProgramManager',
-    label: 'Điều phối',
+    label: 'Program Manager',
     title: 'Bảng điều phối',
     description:
       'Kỳ đang làm việc: chuỗi mốc tới đâu, khung đánh giá đã sẵn sàng chưa, nhóm nào còn thiếu người.',
     panels: [
       {
-        id: 'term',
-        title: 'Kỳ đang làm việc',
+        id: 'next',
+        title: 'Việc tiếp theo',
         module: 'ACD',
-        functions: ['FR-ACD-01'],
-        span: 5,
-        Component: WorkingTermPanel,
+        functions: ['FR-ACD-01', 'FR-ACD-03', 'FR-ACD-04', 'FR-ACD-08'],
+        span: 12,
+        Component: PmNextStepsPanel,
       },
       {
         id: 'chain',
         title: 'Chuỗi mốc',
-        aside: 'vòng đời từng mốc',
         module: 'ACD',
         functions: ['FR-ACD-04', 'FR-ACD-08'],
         span: 7,
@@ -131,29 +135,11 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
       },
       {
         id: 'frameworks',
-        title: 'Khung đánh giá',
-        aside: 'theo loại mốc',
+        title: 'Khung đánh giá theo loại mốc',
         module: 'FWK',
         functions: ['FR-FWK-01', 'FR-FWK-04'],
-        span: 6,
+        span: 5,
         Component: FrameworkReadinessPanel,
-      },
-      {
-        id: 'team-gaps',
-        title: 'Nhóm còn thiếu người',
-        module: 'ACD',
-        functions: ['FR-ACD-03'],
-        span: 6,
-        Component: TeamGapsPanel,
-      },
-      {
-        id: 'imports',
-        title: 'Import gần đây',
-        aside: '5 lần gần nhất',
-        module: 'ACD',
-        functions: ['FR-ACD-02', 'FR-ACD-06'],
-        span: 12,
-        Component: RecentImportsPanel,
       },
     ],
     planned: [
@@ -194,24 +180,15 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
     label: 'Giảng viên',
     title: 'Bảng giảng viên',
     description:
-      'Việc đang chờ bạn ở các nhóm bạn hướng dẫn trong kỳ mới nhất. Lịch rảnh và hội đồng sẽ hiện ở đây khi module xếp lịch hoàn thành.',
+      'Việc đang chờ bạn ở các nhóm bạn hướng dẫn trong kỳ hiện tại: phiếu cần duyệt, use case cần xác nhận, workflow cần chốt.',
     panels: [
-      {
-        id: 'todo',
-        title: 'Việc chờ bạn',
-        aside: 'nhóm hướng dẫn',
-        module: 'REG',
-        functions: ['FR-REG-04', 'FR-REG-07', 'FR-REG-09'],
-        span: 5,
-        Component: SupervisorTodoPanel,
-      },
       {
         id: 'supervised',
         title: 'Nhóm hướng dẫn',
-        aside: 'kỳ mới nhất',
+        aside: 'kỳ hiện tại',
         module: 'REG',
-        functions: ['FR-REG-01', 'FR-REG-10'],
-        span: 7,
+        functions: ['FR-REG-01', 'FR-REG-04', 'FR-REG-07', 'FR-REG-09', 'FR-REG-10'],
+        span: 12,
         Component: SupervisedTeamsPanel,
       },
     ],
@@ -257,26 +234,18 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
 
   Student: {
     role: 'Student',
-    label: 'Nhóm của tôi',
+    label: 'Sinh viên',
     title: 'Bảng của nhóm',
     description:
-      'Nhóm của bạn đang ở đâu: phiếu đăng ký, độ phủ truy vết, và những gì bạn cần khai cho chính mình.',
+      'Việc bạn cần làm, rồi nhóm đang ở đâu: phiếu đăng ký, thành viên, độ phủ truy vết.',
     panels: [
       {
-        id: 'team',
-        title: 'Nhóm',
-        module: 'ACD',
-        functions: ['FR-ACD-03', 'FR-ACD-05'],
-        span: 7,
-        Component: MyTeamPanel,
-      },
-      {
-        id: 'registration',
-        title: 'Phiếu đăng ký',
+        id: 'todo',
+        title: 'Việc của bạn',
         module: 'REG',
-        functions: ['FR-REG-02', 'FR-REG-03', 'FR-REG-05'],
+        functions: ['FR-USR-04', 'FR-REG-02', 'FR-REG-03', 'FR-REG-05', 'FR-REG-06'],
         span: 5,
-        Component: MyRegistrationPanel,
+        Component: StudentTodoPanel,
       },
       {
         id: 'traceability',
@@ -288,12 +257,20 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         Component: MyTraceabilityPanel,
       },
       {
-        id: 'profile',
-        title: 'Hồ sơ của bạn',
-        module: 'USR',
-        functions: ['FR-USR-04', 'FR-USR-05'],
+        id: 'registration',
+        title: 'Phiếu đăng ký',
+        module: 'REG',
+        functions: ['FR-REG-02', 'FR-REG-03', 'FR-REG-05'],
         span: 5,
-        Component: StudentProfilePanel,
+        Component: MyRegistrationPanel,
+      },
+      {
+        id: 'team',
+        title: 'Nhóm',
+        module: 'ACD',
+        functions: ['FR-ACD-03', 'FR-ACD-05'],
+        span: 7,
+        Component: MyTeamPanel,
       },
     ],
     planned: [

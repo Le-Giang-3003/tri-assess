@@ -50,14 +50,14 @@ export function FrameworkReadinessPanel() {
                       {published.code} v{published.version}
                     </Link>
                   ) : (
-                    <Missing>Chưa có khung Published — mốc loại này chưa gán được khung</Missing>
+                    <Missing>Chưa có khung đã công bố — cần trước khi thêm mốc loại này</Missing>
                   )}
                   {drafts.map((d) => (
                     <span key={d.id} className="text-muted-foreground block text-xs">
                       Nháp:{' '}
                       <Link
                         to={ROUTES.pmFramework(d.id)}
-                        className="figures text-foreground underline-offset-2 hover:underline"
+                        className="figures text-foreground underline underline-offset-2 hover:no-underline"
                       >
                         {d.code} v{d.version}
                       </Link>{' '}

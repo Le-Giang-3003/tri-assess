@@ -55,7 +55,7 @@ export function ProblemNotice({
 }
 
 /** Hành động kèm theo một lỗi đọc dữ liệu. */
-export function RetryButton({ onRetry }: { onRetry: () => void }) {
+export function RetryButton({ onRetry, what }: { onRetry: () => void; what?: string }) {
   return (
     <button
       type="button"
@@ -63,6 +63,8 @@ export function RetryButton({ onRetry }: { onRetry: () => void }) {
       className="text-sm underline underline-offset-2 hover:no-underline"
     >
       Thử lại
+      {/* Nhiều nút "Thử lại" trên một trang: trình đọc màn hình cần biết nút nào thử lại cái gì. */}
+      {what && <span className="sr-only"> — {what}</span>}
     </button>
   );
 }

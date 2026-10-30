@@ -33,9 +33,12 @@ function useRegMutation<TVars, TData>(fn: (vars: TVars) => Promise<TData>) {
  */
 export function useMyTeam() {
   const me = useMe();
-  const teams = me.data?.assignments.teams ?? [];
-  const team = [...teams].sort((a, b) => b.termId - a.termId)[0];
-  return { me, team };
+  return { me, team: pickMyTeam(me.data?.assignments.teams ?? []) };
+}
+
+/** Nhóm của kỳ mới nhất trong `assignments.teams` — xem ghi chú của `useMyTeam`. */
+export function pickMyTeam<T extends { termId: number }>(teams: T[]): T | undefined {
+  return [...teams].sort((a, b) => b.termId - a.termId)[0];
 }
 
 // ---- Phiên bản phiếu — FR-REG-01…05 ----

@@ -1,11 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
-import { StatusTag } from '@/components/common/DataList';
 import { Section } from '@/components/common/Section';
 import { DashboardClock } from '@/hooks/useDashboardClock';
-import { formatTime } from '@/lib/format';
+import { formatClock } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { DashboardDef, PanelSpan, PlannedPanel } from '@/types/dashboard';
 
@@ -20,54 +19,66 @@ const SPAN: Record<PanelSpan, string> = {
 };
 
 /**
- * Những gì sẽ có trên bảng này khi module khác hoàn thành. Một danh sách kẻ tóc, không phải các ô
- * rỗng giữa lưới: người xem biết bảng sẽ có gì, mà các panel thật vẫn đứng liền nhau.
+ * Những gì sẽ có thêm trên bảng này, gói trong một câu nhạt ở cuối trang: người dùng biết bảng còn
+ * lớn lên, mà không phải đọc qua một danh sách thứ chưa tồn tại. Mã FR và module chỉ hiện khi chạy
+ * dev — đó là ngôn ngữ của nhóm làm sản phẩm, không phải của người dùng.
  */
-function PlannedList({ items }: { items: PlannedPanel[] }) {
+function PlannedNote({ items }: { items: PlannedPanel[] }) {
   return (
-    <ul className="divide-border border-border divide-y border-y">
-      {items.map((p) => (
-        <li
-          key={p.id}
-          className="grid gap-x-6 gap-y-1 py-2.5 text-sm md:grid-cols-[14rem_minmax(0,1fr)_auto] md:items-baseline"
-        >
-          <span className="text-subtle font-medium">{p.title}</span>
-          <span className="text-muted-foreground">{p.description}</span>
-          <span className="flex flex-wrap items-center gap-2 md:justify-end">
-            <span className="figures text-muted-foreground text-xs">{p.functions.join(' · ')}</span>
-            <StatusTag>chờ {p.module}</StatusTag>
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="border-border text-muted-foreground border-t pt-4">
+      <p className="max-w-[60ch] text-sm">
+        Bảng này sẽ có thêm: {items.map((p) => p.title).join(' · ')}.
+      </p>
+      {import.meta.env.DEV && (
+        <p className="figures mt-1 max-w-[72ch] text-xs">
+          [dev] {items.map((p) => `${p.id}: ${p.module} ${p.functions.join(' ')}`).join(' · ')}
+        </p>
+      )}
+    </div>
   );
 }
 
 /**
- * Một dashboard của SCR-03: tiêu đề, các panel đã gắn trên lưới 12 cột, rồi danh sách panel sẽ
- * gắn. "Tải lại" làm mới mọi query của trang và dời mốc thời gian chung của các panel.
+ * Một dashboard của SCR-03: ô chọn bảng (khi giữ nhiều role), tiêu đề, các panel trên lưới 12 cột,
+ * rồi một câu về những gì sẽ có thêm. "Tải lại" làm mới các query đang hiện trên trang và dời mốc
+ * thời gian chung của các panel.
  */
 export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?: ReactNode }) {
   const queryClient = useQueryClient();
   const [clock, setClock] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
+  const [announced, setAnnounced] = useState('');
+  // Giờ của DỮ LIỆU, không phải giờ mở trang: query lấy từ cache có thể cũ hơn lúc bấm "Tải lại".
+  const fetching = useIsFetching();
+  const loadedAt = Math.max(
+    0,
+    ...queryClient
+      .getQueryCache()
+      .findAll({ type: 'active' })
+      .map((q) => q.state.dataUpdatedAt),
+  );
 
   const refresh = async () => {
     setRefreshing(true);
     setClock(Date.now());
-    await queryClient.invalidateQueries();
+    // Chỉ refetch query đang có panel hiện nó; query của màn khác chỉ bị đánh dấu cũ.
+    await queryClient.invalidateQueries({ refetchType: 'active' });
     setRefreshing(false);
+    setAnnounced(`Đã tải lại lúc ${formatClock(Date.now())}`);
   };
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pt-8 pb-16 sm:px-8 lg:px-10">
+      {switcher}
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
           <h1 className="text-3xl font-semibold tracking-tight">{def.title}</h1>
           <p className="text-muted-foreground mt-1.5 max-w-[64ch] text-sm">{def.description}</p>
         </div>
         <div className="flex items-center gap-3">
-          <p className="figures text-muted-foreground text-sm">Cập nhật lúc {formatTime(clock)}</p>
+          <p className="figures text-muted-foreground text-sm">
+            {fetching > 0 ? 'Đang tải…' : `Dữ liệu lúc ${formatClock(loadedAt || clock)}`}
+          </p>
           <button
             type="button"
             onClick={() => void refresh()}
@@ -76,11 +87,13 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
           >
             <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} aria-hidden="true" />
             Tải lại
+            <span className="sr-only"> dữ liệu của bảng</span>
           </button>
+          <span role="status" className="sr-only">
+            {announced}
+          </span>
         </div>
       </div>
-
-      {switcher}
 
       <DashboardClock.Provider value={clock}>
         <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
@@ -90,14 +103,9 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
             </Section>
           ))}
           {def.planned.length > 0 && (
-            <Section
-              id="planned"
-              title="Sẽ gắn vào bảng này"
-              aside={`${def.planned.length} mục chờ module khác`}
-              className="xl:col-span-12"
-            >
-              <PlannedList items={def.planned} />
-            </Section>
+            <div className="xl:col-span-12">
+              <PlannedNote items={def.planned} />
+            </div>
           )}
         </div>
       </DashboardClock.Provider>

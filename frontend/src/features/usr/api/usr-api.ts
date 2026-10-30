@@ -4,6 +4,7 @@ import { apiPaged, apiRequest, apiWithPagination } from '@/lib/api-client';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
 
+import { isRoutine } from '../audit-routine';
 import type {
   AuditLogItem,
   CurrentPrivacyNotice,
@@ -115,11 +116,50 @@ export function useAccountCounts() {
 }
 
 /** Nhật ký thay đổi — FR-USR-03. API bắt buộc khoảng thời gian (tối đa 31 ngày), mới nhất trước. */
-export function useAuditLogs(params: AuditQuery) {
+export function useAuditLogs(params: AuditQuery, enabled = true) {
   return useQuery({
     queryKey: usrKeys.audit(params),
     queryFn: () => apiPaged<AuditLogItem>('/audit-logs', params),
     placeholderData: (previous) => previous,
+    enabled,
+  });
+}
+
+const CHANGE_SCAN_PAGE = 100;
+const CHANGE_SCAN_MAX_PAGES = 5;
+
+/**
+ * `limit` thay đổi dữ liệu gần nhất, bỏ đăng nhập và cập nhật đi kèm (`isRoutine`). Lọc ở trình
+ * duyệt vì API chưa lọc ngược theo action, nên quét thêm trang tới khi đủ — tối đa 500 bản ghi;
+ * `complete = false` nghĩa là còn bản ghi cũ hơn chưa quét, câu rỗng phải nói đúng phạm vi đó.
+ */
+export function useAuditChanges(params: AuditQuery, limit: number, enabled = true) {
+  return useQuery({
+    queryKey: [...usrKeys.audit(params), 'changes', limit],
+    queryFn: async () => {
+      const kept: AuditLogItem[] = [];
+      let scanned = 0;
+      let page = 1;
+      let totalPages: number;
+      do {
+        const r = await apiPaged<AuditLogItem>('/audit-logs', {
+          ...params,
+          page,
+          pageSize: CHANGE_SCAN_PAGE,
+        });
+        scanned += r.items.length;
+        totalPages = r.pagination.totalPages;
+        kept.push(...r.items.filter((i) => !isRoutine(i)));
+        page += 1;
+      } while (kept.length < limit && page <= totalPages && page <= CHANGE_SCAN_MAX_PAGES);
+      return {
+        items: kept.slice(0, limit),
+        scanned,
+        hidden: scanned - kept.length,
+        complete: page > totalPages,
+      };
+    },
+    enabled,
   });
 }
 

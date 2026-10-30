@@ -128,17 +128,17 @@ describe('trang chủ theo role (SCR-03)', () => {
     renderAt('/?view=lecturer');
     expect(h1()).toHaveTextContent('Bảng giảng viên');
     const tabs = screen.getByRole('navigation', { name: 'Bảng theo role' });
-    expect(tabs).toHaveTextContent('Điều phối');
+    expect(tabs).toHaveTextContent('Program Manager');
     expect(screen.getByRole('link', { name: 'Giảng viên' })).toHaveAttribute(
       'aria-current',
       'page',
     );
   });
 
-  it('panel chưa có module hiện thành danh sách "sẽ gắn", kèm mã FR', () => {
+  it('panel chưa có module gói thành một câu "sẽ có thêm", không thành một khu riêng', () => {
     useSession.setState({ session: session({}, ['ProgramManager']) });
     renderAt('/');
-    expect(screen.getByRole('heading', { name: 'Sẽ gắn vào bảng này' })).toBeInTheDocument();
-    expect(screen.getByText('FR-RPT-01')).toBeInTheDocument();
+    expect(screen.getByText(/Bảng này sẽ có thêm: Tiến độ mốc/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sẽ gắn vào bảng này' })).not.toBeInTheDocument();
   });
 });

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { Page } from '@/components/common/Page';
@@ -18,12 +19,31 @@ const VIEW: Record<AccountRole, string> = {
   Student: 'student',
 };
 
-/** Hàng tab chữ khi tài khoản giữ nhiều role — cùng kiểu với tab màn của nhóm. */
+const LAST_VIEW_KEY = 'triassess.home.view';
+
+/** Bảng xem lần trước — tiện riêng của từng trình duyệt; đọc hỏng thì coi như chưa có. */
+function readLastView(): string | null {
+  try {
+    return localStorage.getItem(LAST_VIEW_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberView(view: string) {
+  try {
+    localStorage.setItem(LAST_VIEW_KEY, view);
+  } catch {
+    // Trình duyệt chặn lưu trữ: lần sau mở bảng đầu tiên, không sao.
+  }
+}
+
+/** Hàng tab chữ khi tài khoản giữ nhiều role — nằm TRÊN tiêu đề vì nó đổi cả tiêu đề. */
 function RoleSwitcher({ roles, active }: { roles: AccountRole[]; active: AccountRole }) {
   return (
     <nav
       aria-label="Bảng theo role"
-      className="border-border mt-8 flex gap-6 overflow-x-auto border-b text-sm"
+      className="border-border mb-8 flex gap-6 overflow-x-auto border-b text-sm"
     >
       {roles.map((r) => (
         <Link
@@ -54,8 +74,13 @@ export function HomePage() {
   const held = me.data?.roles ?? session?.user.roles ?? [];
   const roles = DASHBOARD_ORDER.filter((r) => held.includes(r));
   const [params] = useSearchParams();
-  const wanted = params.get('view');
+  // Thứ tự: ?view trên URL → bảng xem lần trước → bảng đầu tiên theo thứ tự role.
+  const wanted = params.get('view') ?? readLastView();
   const active = roles.find((r) => VIEW[r] === wanted) ?? roles[0];
+  // Ghi nhớ sau khi render, không trong lúc render: render phải không có tác dụng phụ.
+  useEffect(() => {
+    if (active && roles.length > 1) rememberView(VIEW[active]);
+  }, [active, roles.length]);
 
   if (!active) {
     return (
