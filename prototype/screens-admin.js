@@ -66,7 +66,7 @@ route('/admin/permission-report', { scr: 'SCR-12', title: 'Báo cáo phân quy�
 route('/admin/audit', { scr: 'SCR-13', title: 'Audit log', who: ['admin'] }, () => page({
   title: 'Audit log', scr: 'SCR-13', desc: 'Mọi thay đổi dữ liệu: ai, lúc nào, từ đâu, giá trị cũ và mới. Mỗi lần tra tối đa 31 ngày.',
   body: section('Thay đổi', `<form data-sub="sim-audit" class="cols3" style="align-items:end">
-      ${field('Từ', input({ type: 'datetime-local', value: '2026-11-17T00:00' }))}${field('Đến', input({ type: 'datetime-local', value: '2026-11-24T23:59' }), 'Tối đa 31 ngày')}
+      ${field('Từ', input({ type: 'datetime-local', value: '2026-11-17T00:00' }))}${field('Đến', input({ type: 'datetime-local', value: '2026-11-24T23:59' }))}
       ${field('Người thực hiện', select(['Mọi người', 'Trần Minh Quân', 'Nguyễn Thu Hà', 'Hệ thống'], 'Mọi người'))}
       ${field('Bảng', select(['Mọi bảng', 'Users', 'AssessmentRounds', 'Submissions', 'MilestoneDecisions', 'ReviewSessions'], 'Mọi bảng'))}
       ${field('Thao tác', select(['Mọi thao tác', 'Tạo', 'Cập nhật', 'Xoá'], 'Mọi thao tác'))}

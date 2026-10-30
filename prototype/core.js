@@ -109,13 +109,13 @@ const hbar = (pct, label, bad) => `<div class="hbar"><span class="trk"><span cla
 const colsChart = (vals, xs, label, o = {}) => {
   const max = Math.max(...vals) || 1;
   const avg = vals.slice(0, -1).reduce((a, b) => a + b, 0) / Math.max(1, vals.length - 1);
-  return `<figure class="chart" aria-label="${esc(label)}"><div class="cols-chart">${o.ref ? `<span class="ref" style="bottom:${(avg / max) * 100}%" data-tt="Trung bình các tuần đã xong: ${avg.toFixed(1).replace('.', ',')}"><span>TB ${avg.toFixed(0)}</span></span>` : ''}${vals.map((v, i) => `<div><span class="v">${v}</span><span class="col mk ${i === vals.length - 1 ? 'mute' : ''}" style="height:${(v / max) * 100}%;--i:${i}" data-tt="${esc(`${xs[i]}: ${v} ${o.unit || ''}${i === vals.length - 1 ? ' · tuần đang chạy' : ''}`)}"></span></div>`).join('')}</div><div class="cols-x">${xs.map((x) => `<span>${x}</span>`).join('')}</div></figure>`;
+  return `<figure class="chart" aria-label="${esc(label)}"><div class="cols-chart">${o.ref ? `<span class="ref" style="bottom:${(avg / max) * 100}%" data-tt="Trung bình các tuần đã xong: ${avg.toFixed(1).replace('.', ',')}"><span>TB ${avg.toFixed(0)}</span></span>` : ''}${vals.map((v, i) => `<div><span class="v">${v}</span><span class="col mk ${i === vals.length - 1 ? 'mute' : ''}" tabindex="0" role="img" aria-label="${esc(`${xs[i]}: ${v} ${o.unit || ''}`)}" style="height:${(v / max) * 100}%;--i:${i}" data-tt="${esc(`${xs[i]}: ${v} ${o.unit || ''}${i === vals.length - 1 ? ' · tuần đang chạy' : ''}`)}"></span></div>`).join('')}</div><div class="cols-x">${xs.map((x) => `<span>${x}</span>`).join('')}</div></figure>`;
 };
 
 // Biểu đồ đơn sắc mực (DESIGN.md: màu trụ chỉ ở vạch tuyến, đỏ chỉ cho lỗi hoặc đang bị chặn).
 // Tone: t1 mực đặc · t2 mực vừa · t3 mực nhạt · t0 rãnh · bad đỏ. Mỗi mark có data-tt cho tooltip; số luôn có ở chú giải hoặc bảng.
 const legend = (parts, o = {}) => `<ul class="legend">${parts.map((p) => `<li><span class="sw ${p.shape || p.tone || 't1'}" aria-hidden="true"></span>${p.label}${o.counts === false || p.n == null ? '' : ` <span class="figures muted">${p.n}</span>`}</li>`).join('')}</ul>`;
-const segs = (parts, max, name) => parts.filter((p) => p.n).map((p, i) => `<span class="mk ${p.tone || 't1'}" style="width:${(p.n / max) * 100}%;--i:${i}" data-tt="${esc(`${name ? name + ' · ' : ''}${p.label}: ${p.disp ?? p.n}`)}"></span>`).join('');
+const segs = (parts, max, name) => parts.filter((p) => p.n).map((p, i) => `<span class="mk ${p.tone || 't1'}" tabindex="0" role="img" aria-label="${esc(`${name ? name + ' · ' : ''}${p.label}: ${p.disp ?? p.n}`)}" style="width:${(p.n / max) * 100}%;--i:${i}" data-tt="${esc(`${name ? name + ' · ' : ''}${p.label}: ${p.disp ?? p.n}`)}"></span>`).join('');
 function stackBar(parts, o = {}) {
   const total = o.total || parts.reduce((a, p) => a + p.n, 0) || 1;
   return `<div class="chart"><div class="sbar" role="img" aria-label="${esc((o.label ? o.label + ': ' : '') + parts.map((p) => `${p.label} ${p.n}`).join(', '))}">${segs(parts, total, o.label)}</div>${o.legend === false ? '' : legend(parts)}</div>`;
@@ -133,7 +133,7 @@ function barRows(rows, o = {}) {
 function dumbbell(rows, o) {
   const x = (v) => `${(v / o.max) * 100}%`;
   return `<figure class="chart dumb" aria-label="${esc(o.label)}">${legend([{ label: o.aLabel, shape: 'dot-o' }, { label: o.bLabel, shape: 'dot' }], { counts: false })}
-    ${rows.map((r, i) => { const lo = Math.min(r.a, r.b), hi = Math.max(r.a, r.b), bad = hi - lo > o.tol; return `<div class="brow"><div class="bl">${r.label}</div><div class="btrack bare"><span class="dl ${bad ? 'bad' : ''}" style="left:${x(lo)};width:${(hi - lo) / o.max * 100}%;--i:${i}"></span><span class="dot o" style="left:${x(r.a)};--i:${i}" data-tt="${esc(`${r.name} · ${o.aLabel}: ${r.a}${o.unit}`)}"></span><span class="dot" style="left:${x(r.b)};--i:${i}" data-tt="${esc(`${r.name} · ${o.bLabel}: ${r.b}${o.unit}`)}"></span></div><div class="bv figures ${bad ? 'danger' : ''}">${bad ? `chênh ${hi - lo}` : hi - lo}</div></div>`; }).join('')}
+    ${rows.map((r, i) => { const lo = Math.min(r.a, r.b), hi = Math.max(r.a, r.b), bad = hi - lo > o.tol; return `<div class="brow"><div class="bl">${r.label}</div><div class="btrack bare"><span class="dl ${bad ? 'bad' : ''}" style="left:${x(lo)};width:${(hi - lo) / o.max * 100}%;--i:${i}"></span><span class="dot o" tabindex="0" role="img" aria-label="${esc(`${r.name} · ${o.aLabel}: ${r.a}${o.unit}`)}" style="left:${x(r.a)};--i:${i}" data-tt="${esc(`${r.name} · ${o.aLabel}: ${r.a}${o.unit}`)}"></span><span class="dot" tabindex="0" role="img" aria-label="${esc(`${r.name} · ${o.bLabel}: ${r.b}${o.unit}`)}" style="left:${x(r.b)};--i:${i}" data-tt="${esc(`${r.name} · ${o.bLabel}: ${r.b}${o.unit}`)}"></span></div><div class="bv figures ${bad ? 'danger' : ''}">${bad ? `chênh ${hi - lo}` : hi - lo}</div></div>`; }).join('')}
     <div class="brow axis"><div></div><div class="btrack bare ticks">${o.ticks.map((t) => `<span style="left:${x(t)}">${t}${o.unit}</span>`).join('')}</div><div></div></div></figure>`;
 }
 
@@ -408,9 +408,8 @@ document.addEventListener('submit', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && (S.menu || S.drawer || S.confirm)) { S.menu = false; S.drawer = false; S.confirm = null; render(); }
 });
-// Tooltip của mark biểu đồ: một phần tử dùng chung, nằm ngoài #app nên không bị vẽ lại.
-document.addEventListener('pointerover', (e) => {
-  const el = e.target.closest?.('[data-tt]');
+// Tooltip của mark biểu đồ: hỗ trợ cả chuột (pointerover) lẫn bàn phím (focusin/focusout).
+function showTip(el) {
   if (!el) { if (tip) tip.hidden = true; return; }
   if (!tip) { tip = document.createElement('div'); tip.className = 'tt'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
   const r = el.getBoundingClientRect();
@@ -419,6 +418,18 @@ document.addEventListener('pointerover', (e) => {
   const half = tip.offsetWidth / 2;
   tip.style.left = Math.min(window.innerWidth - 8 - half, Math.max(8 + half, r.left + r.width / 2)) + 'px';
   tip.style.top = r.top + 'px';
+}
+document.addEventListener('pointerover', (e) => {
+  const el = e.target.closest?.('[data-tt]');
+  showTip(el);
+});
+document.addEventListener('focusin', (e) => {
+  const el = e.target.closest?.('[data-tt]');
+  if (el) showTip(el);
+});
+document.addEventListener('focusout', (e) => {
+  const el = e.target.closest?.('[data-tt]');
+  if (el && tip) tip.hidden = true;
 });
 window.addEventListener('scroll', () => { if (tip) tip.hidden = true; }, { passive: true });
 window.addEventListener('hashchange', () => { S.confirm = null; S.menu = false; S.drawer = false; render(); });
