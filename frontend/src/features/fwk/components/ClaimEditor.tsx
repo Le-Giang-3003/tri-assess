@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react';
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Note } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
@@ -57,8 +57,9 @@ const CEILINGS = Object.keys(CEILING_LABEL) as CeilingOutcome[];
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="space-y-3">
-      <h3 className="text-sm font-medium">{title}</h3>
+    // Kẻ tóc ngăn các khối của một nhận định; khối đầu tiên của mỗi nhóm anh em không cần kẻ.
+    <div className="border-border space-y-4 border-t pt-6 first:border-t-0 first:pt-0">
+      <h3 className="text-base font-semibold tracking-tight">{title}</h3>
       {children}
     </div>
   );
@@ -133,7 +134,11 @@ export function ClaimEditor({
   const [draft, setDraft] = useState<ClaimDraft>(() => claimDraft(claim));
   const [sources, setSources] = useState(() => sourceDrafts(claim?.sources));
   const [knownKeys, setKnownKeys] = useState<string[]>([]);
-  const set = (patch: Partial<ClaimDraft>) => setDraft({ ...draft, ...patch });
+  // Dạng hàm: hai thay đổi liên tiếp trong cùng một lượt vẽ (đổi kiểu giá trị kéo theo loại) không đè nhau.
+  const set = (patch: Partial<ClaimDraft>) => setDraft((d) => ({ ...d, ...patch }));
+  // Mã và nội dung chỉ toàn khoảng trắng qua được `required` nhưng bị trim thành rỗng: chặn tại chỗ
+  // thay vì chờ server từ chối rồi mới báo.
+  const [blank, setBlank] = useState<'code' | 'title' | null>(null);
 
   // So sau khi chuẩn hoá thành body gửi đi, nên ô bỏ trống / khoảng trắng thừa không tính là sửa.
   const ceilingsOn = framework.allowsClaimCeilings;
@@ -150,14 +155,19 @@ export function ClaimEditor({
     ? [definitionDirty && 'định nghĩa', sourcesDirty && 'nguồn'].filter(Boolean).join(' và ')
     : 'nhận định mới';
 
+  // Giữ callback trong ref: trang truyền một hàm mới mỗi lần vẽ, đưa nó vào deps sẽ báo lại liên tục.
+  const report = useRef(onDirtyChange);
   useEffect(() => {
-    onDirtyChange?.(dirty);
-    return () => onDirtyChange?.(false);
-  }, [dirty, onDirtyChange]);
+    report.current = onDirtyChange;
+  });
+  useEffect(() => {
+    report.current?.(dirty);
+  }, [dirty]);
+  useEffect(() => () => report.current?.(false), []);
 
   /** Rời editor có chủ đích (đã lưu, đã xoá, đã bỏ thay đổi) — trang không chặn nữa. */
   const leave = (then: () => void) => {
-    onDirtyChange?.(false);
+    report.current?.(false);
     then();
   };
 
@@ -173,6 +183,10 @@ export function ClaimEditor({
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (definition.isPending) return;
+    const blankField = !draft.code.trim() ? 'code' : !draft.title.trim() ? 'title' : null;
+    setBlank(blankField);
+    if (blankField) return;
     const body = toClaimRequest(draft, framework.allowsClaimCeilings);
     if (claim) {
       void update.mutateAsync(body).catch(() => undefined);
@@ -198,7 +212,9 @@ export function ClaimEditor({
               <Field
                 label="Mã"
                 hint="Duy nhất trong khung, ví dụ TC3, R1-04"
-                error={codeTaken ?? err('code')}
+                error={
+                  codeTaken ?? err('code') ?? (blank === 'code' ? 'Nhập mã nhận định.' : undefined)
+                }
               >
                 {(a) => (
                   <Input
@@ -215,7 +231,7 @@ export function ClaimEditor({
               </Field>
               <Field
                 label="Nội dung nhận định"
-                error={err('title')}
+                error={err('title') ?? (blank === 'title' ? 'Nhập nội dung nhận định.' : undefined)}
                 className="sm:col-span-1 lg:col-span-3"
               >
                 {(a) => (
@@ -450,16 +466,13 @@ export function ClaimEditor({
               <Button
                 type="submit"
                 variant="outline"
-                disabled={definition.isPending}
+                disabled={definition.isPending || (!!claim && !definitionDirty)}
                 className="h-9 px-3"
               >
                 {claim ? 'Lưu định nghĩa' : 'Thêm nhận định'}
               </Button>
               {claim && (
-                <SaveState
-                  dirty={definitionDirty}
-                  saved={update.isSuccess && !update.isPending}
-                />
+                <SaveState dirty={definitionDirty} saved={update.isSuccess && !update.isPending} />
               )}
             </div>
           )}
@@ -482,7 +495,7 @@ export function ClaimEditor({
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={saveSources.isPending}
+                  disabled={saveSources.isPending || !sourcesDirty}
                   onClick={() =>
                     void saveSources
                       .mutateAsync(toSourceRequests(sources, claim.valueType))
@@ -534,6 +547,7 @@ export function ClaimEditor({
             confirmLabel={`Xoá ${claim.code}`}
             consequence={`Xoá ${claim.code} cùng toàn bộ nguồn và neo tiêu chuẩn của nó. Chỉ làm được khi khung còn Nháp.`}
             pending={remove.isPending}
+            disabled={update.isPending || saveSources.isPending}
             onConfirm={() => remove.mutateAsync(claim.id).then(() => leave(onClose))}
             className="ml-auto"
           />

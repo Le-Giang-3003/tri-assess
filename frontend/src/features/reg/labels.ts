@@ -61,7 +61,7 @@ export const REG_MESSAGES = {
   REGISTRATION_VERSION_NOT_SUBMITTED: 'Phiên bản không còn ở trạng thái Đã gửi. Trang đã tải lại.',
   REGISTRATION_VERSION_NOT_APPROVED: 'Phải duyệt phiên bản trước khi chốt baseline.',
   REGISTRATION_CHANGE_REASON_REQUIRED:
-    'Mỗi dòng Record of Changes cần mã mục cần xử lý hoặc căn cứ.',
+    'Mỗi dòng Record of Changes phải chọn mục cần xử lý hoặc ghi căn cứ.',
   REGISTRATION_RETURN_COMMENT_REQUIRED: 'Trả lại phải kèm nhận xét.',
   BASELINE_DEADLINE_NOT_SET: 'Kỳ chưa đặt hạn chốt baseline — Program Manager đặt ở màn Kỳ học.',
   BASELINE_DEADLINE_PASSED:
@@ -71,12 +71,14 @@ export const REG_MESSAGES = {
   USE_CASE_CHANGE_NOTE_REQUIRED: 'Bỏ một use case phải kèm ghi chú lý do.',
   USE_CASES_LOCKED: 'Bộ minh chứng Hội đồng 1.1 đã niêm phong — sổ use case chỉ đọc.',
   DEMO_WORKFLOW_CODE_TAKEN: 'Mã workflow này đã có trong nhóm.',
-  DEMO_WORKFLOW_LIMIT_REACHED: 'Đã đủ số workflow tối đa.',
-  DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM: 'Có use case không thuộc nhóm — tải lại danh sách.',
+  DEMO_WORKFLOW_LIMIT_REACHED:
+    'Đã đủ số workflow tối đa. Sửa hoặc xoá một workflow có sẵn thay vì thêm mới.',
+  DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM:
+    'Có use case đã chọn không còn thuộc nhóm. Tải lại trang rồi chọn lại.',
   DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED: 'Danh sách đã chốt: sửa phải kèm ghi chú.',
   DEMO_WORKFLOWS_FROZEN: 'Danh sách workflow đã chốt — chỉ đọc với nhóm.',
-  DEMO_WORKFLOWS_ALREADY_FROZEN: 'Danh sách đã được chốt rồi.',
-  DEMO_WORKFLOWS_NOT_READY_TO_FREEZE: 'Chưa đủ điều kiện chốt.',
+  DEMO_WORKFLOWS_ALREADY_FROZEN: 'Danh sách đã được chốt từ trước. Tải lại trang để xem bản chốt.',
+  DEMO_WORKFLOWS_NOT_READY_TO_FREEZE: 'Chưa chốt được. Các điều kiện còn thiếu nằm ngay bên dưới.',
 };
 
 export type TeamScreen = 'registration' | 'declarations' | 'traceability';

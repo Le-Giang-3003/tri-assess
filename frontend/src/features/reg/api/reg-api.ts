@@ -259,9 +259,12 @@ export function useTeamAccess(teamId: number) {
   const roles = me.data?.roles ?? [];
   const a = me.data?.assignments;
   const membership = a?.teams.find((t) => t.teamId === teamId);
+  const isStudent = roles.includes('Student');
   return {
     ready: !!me.data,
-    isLeader: roles.includes('Student') && !!membership?.isLeader,
+    isLeader: isStudent && !!membership?.isLeader,
+    /** Sinh viên thuộc nhóm nhưng không phải Leader — chỉ đọc. */
+    isMember: isStudent && !!membership && !membership.isLeader,
     isSupervisor:
       roles.includes('Lecturer') && !!a?.supervisedTeams.some((t) => t.teamId === teamId),
     isPm: roles.includes('ProgramManager'),

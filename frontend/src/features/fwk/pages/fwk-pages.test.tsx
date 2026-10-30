@@ -215,6 +215,15 @@ describe('SCR-18 · màn soạn khung', () => {
     expect(screen.getByLabelText('Nội dung nhận định')).toHaveValue('Nội dung đã đổi');
   });
 
+  it('nội dung nhận định toàn khoảng trắng bị chặn tại chỗ; chưa sửa gì thì chưa cho lưu', () => {
+    renderAt('/pm/frameworks/4?claim=A1', seed(framework), ['ProgramManager']);
+    expect(screen.getByRole('button', { name: 'Lưu định nghĩa' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lưu nguồn' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Nội dung nhận định'), { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu định nghĩa' }));
+    expect(screen.getByText('Nhập nội dung nhận định.')).toBeInTheDocument();
+  });
+
   it('khung đã publish thì chỉ đọc và mời tạo phiên bản mới (BR-21)', () => {
     const published: Framework = {
       ...framework,
