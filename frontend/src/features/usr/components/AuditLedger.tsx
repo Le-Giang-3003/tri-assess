@@ -7,29 +7,28 @@ import { type AuditQuery, useAuditChanges, useAuditLogs } from '../api/usr-api';
 import { ACTION_LABEL, AUDIT_ENTITY_LABEL, AUDIT_FIELD_LABEL } from '../labels';
 import type { AuditLogItem } from '../types';
 
-const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/;
+// Chỉ cần nhận ra chuỗi bắt đầu bằng ngày-giờ ISO; `Date.parse` lo phần còn lại.
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+/** Giá trị bất kỳ thành chuỗi nguyên gốc; trống là `null`. */
+function asText(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
 
 /** Giá trị cũ / mới thành chữ đọc được: thời điểm theo giờ Việt Nam, còn lại cắt ở `max` ký tự. */
 function short(value: unknown, max: number, field = ''): string {
-  if (typeof value === 'string' && ISO_DATE_TIME.test(value)) return formatDateTime(value);
+  if (typeof value === 'string' && ISO_DATE_TIME.test(value) && !Number.isNaN(Date.parse(value))) {
+    return formatDateTime(value);
+  }
   // Khoá ngoại âm là id tạm của EF bị ghi trước khi lưu (lỗi phía backend) — không trỏ tới đâu.
   if (field.endsWith('Id') && typeof value === 'number' && value < 0) return '(chưa có id)';
-  const text =
-    value === null || value === undefined
-      ? '(trống)'
-      : typeof value === 'string'
-        ? value
-        : JSON.stringify(value);
+  const text = asText(value) ?? '(trống)';
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
 /** Giá trị nguyên gốc cho tooltip — audit là bằng chứng, bản đã định dạng không thay được nó. */
-const raw = (value: unknown) =>
-  value === null || value === undefined
-    ? ''
-    : typeof value === 'string'
-      ? value
-      : JSON.stringify(value);
+const raw = (value: unknown) => asText(value) ?? '';
 
 /** Loại đối tượng và id. Id âm là id tạm của EF bị ghi trước khi lưu — không trỏ được tới đâu. */
 function Entity({ item }: { item: AuditLogItem }) {

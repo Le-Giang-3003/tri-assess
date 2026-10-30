@@ -43,6 +43,13 @@ export function useTerms() {
   });
 }
 
+export function useTerm(id: number) {
+  return useQuery({
+    queryKey: [...ACD, 'term', id],
+    queryFn: () => apiRequest<Term>({ method: 'GET', url: `/terms/${id}` }),
+  });
+}
+
 export interface TermBody {
   code?: string;
   name?: string;

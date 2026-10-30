@@ -141,6 +141,7 @@ export function useAuditChanges(params: AuditQuery, limit: number, enabled = tru
       let scanned = 0;
       let page = 1;
       let totalPages: number;
+      // Tuần tự có chủ ý: trang sau chỉ cần khi trang trước chưa đủ dòng — gọi song song là phí.
       do {
         const r = await apiPaged<AuditLogItem>('/audit-logs', {
           ...params,
@@ -173,7 +174,9 @@ export function usePrivacyNoticeVersions() {
 }
 
 /** Ai đã / chưa xác nhận một phiên bản (mặc định: chưa xác nhận bản hiện hành = đang bị chặn, BR-38). */
-export function usePrivacyNoticeAcknowledgements(params: AckQuery = { page: 1, pageSize: 5 }) {
+const FIRST_ACK_PAGE: AckQuery = { page: 1, pageSize: 5 };
+
+export function usePrivacyNoticeAcknowledgements(params: AckQuery = FIRST_ACK_PAGE) {
   return useQuery({
     queryKey: usrKeys.noticeAcks(params),
     queryFn: () =>
@@ -205,7 +208,7 @@ export function useAcknowledgePrivacyNotice() {
         data: body,
       }),
     onSuccess: async () => {
-      const notice = await queryClient.fetchQuery({
+      const notice = await queryClient.query({
         queryKey: usrKeys.noticeCurrent,
         queryFn: () =>
           apiRequest<CurrentPrivacyNotice>({ method: 'GET', url: '/privacy-notice/current' }),

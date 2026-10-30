@@ -8,6 +8,7 @@ import MilestonePage from '@/features/acd/pages/MilestonePage';
 import MilestonesPage from '@/features/acd/pages/MilestonesPage';
 import TeamDetailPage from '@/features/acd/pages/TeamDetailPage';
 import TeamsPage from '@/features/acd/pages/TeamsPage';
+import TermDetailPage from '@/features/acd/pages/TermDetailPage';
 import TermsPage from '@/features/acd/pages/TermsPage';
 import AccountPage from '@/features/auth/pages/AccountPage';
 import GoogleCallbackPage from '@/features/auth/pages/GoogleCallbackPage';
@@ -90,6 +91,11 @@ export const routes = [
             element: <RequireRole roles={['ProgramManager']} />,
             children: [
               { path: ROUTES.pmTerms, element: <TermsPage />, handle: { title: 'Kỳ học & OGA' } },
+              {
+                path: '/pm/terms/:id',
+                element: <TermDetailPage />,
+                handle: { title: 'Chi tiết kỳ' },
+              },
               { path: ROUTES.pmTeams, element: <TeamsPage />, handle: { title: 'Nhóm' } },
               {
                 path: '/pm/teams/:id',

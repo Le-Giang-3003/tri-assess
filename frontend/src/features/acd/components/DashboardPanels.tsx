@@ -210,7 +210,7 @@ function TermMeta({ term: t }: { term: Term }) {
       </span>
       <span className="figures">· {formatCount(t.teamCount)} nhóm ·</span>
       <Link
-        to={withTerm(ROUTES.pmTerms, t)}
+        to={ROUTES.pmTerm(t.id)}
         className="text-foreground underline underline-offset-2 hover:no-underline"
       >
         Kỳ học & OGA
@@ -236,7 +236,7 @@ export function PmNextStepsPanel() {
             <FailedImportItem term={t} />
             {!t.baselineDeadline && (
               <NextItem
-                to={withTerm(ROUTES.pmTerms, t)}
+                to={ROUTES.pmTerm(t.id)}
                 text="Đặt hạn chốt baseline của kỳ"
                 why="Nhóm cần biết hạn chốt phạm vi trước khi GVHD chốt baseline."
               />

@@ -12,6 +12,7 @@ export const ROUTES = {
   adminAudit: '/admin/audit',
   adminSettings: '/admin/settings',
   pmTerms: '/pm/terms',
+  pmTerm: (id: number) => `/pm/terms/${id}`,
   pmImports: '/pm/imports',
   pmTeams: '/pm/teams',
   pmTeam: (id: number) => `/pm/teams/${id}`,

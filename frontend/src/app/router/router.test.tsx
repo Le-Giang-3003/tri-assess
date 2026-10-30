@@ -71,6 +71,12 @@ describe('route guard', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Bảng vận hành' })).toBeInTheDocument();
   });
 
+  it('PM mở thẳng một kỳ theo id (GET /terms/{id})', () => {
+    useSession.setState({ session: session({}, ['ProgramManager']) });
+    renderAt('/pm/terms/5');
+    expect(screen.getByRole('heading', { level: 1, name: 'Kỳ học' })).toBeInTheDocument();
+  });
+
   it('đã đăng nhập thì không quay lại trang đăng nhập', () => {
     useSession.setState({ session: session() });
     const router = renderAt('/login');
