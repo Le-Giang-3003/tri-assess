@@ -35,10 +35,9 @@ export function StatusTag({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-        tone === 'neutral' && 'border-border text-muted-foreground',
-        tone === 'strong' && 'border-foreground bg-foreground text-background',
-        tone === 'alert' && 'border-destructive/50 text-destructive',
+        'tag',
+        tone === 'strong' && 'strong',
+        tone === 'alert' && 'alert',
         className,
       )}
     >
@@ -47,7 +46,7 @@ export function StatusTag({
   );
 }
 
-/** Ghi chú trong dòng trên nền nước xám nhạt (thông tin, không phải lỗi). */
+/** Ghi chú trong dòng trên nền nước cam ấm (thông tin, không phải lỗi). */
 export function Note({
   icon: Icon,
   children,
@@ -58,8 +57,8 @@ export function Note({
   className?: string;
 }) {
   return (
-    <div className={cn('bg-muted flex gap-2.5 rounded-md px-3 py-2.5 text-sm', className)}>
-      {Icon && <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
+    <div className={cn('note', className)}>
+      {Icon && <Icon className="lucide" aria-hidden="true" />}
       <div className="min-w-0">{children}</div>
     </div>
   );

@@ -1,119 +1,151 @@
-import { LoaderCircle, LogOut } from 'lucide-react';
+import { ArrowRight, LoaderCircle, Shield } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate } from 'react-router';
 
-import { BrandLogo } from '@/components/common/BrandLogo';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
-import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
-import { formatDate } from '@/lib/format';
 import { useSession } from '@/stores/session';
 
 import { useAcknowledgePrivacyNotice, useCurrentPrivacyNotice } from '../api/usr-api';
 import { NoticeMarkdown } from '../components/NoticeMarkdown';
 
 /**
- * SCR-02 · Màn chặn thông báo xử lý dữ liệu — FR-USR-05, BR-38.
- * Bản tối giản: đọc và xác nhận phiên bản hiện hành, kèm lựa chọn đồng ý nghiên cứu (không bắt buộc).
- * `onSignOut` do router truyền vào — module USR không gọi thẳng module AUTH.
+ * SCR-02 · Màn chặn thông báo xử lý dữ liệu (BR-38)
+ * Áp dụng chuẩn thiết kế Figma:
+ * - Nền toàn trang kem sữa #FFF7ED.
+ * - Thẻ chặn 820px nền trắng #FFFFFF, viền 0.8px solid #000000, bo góc 14px, đổ bóng.
+ * - Icon khiên 48x48 + nhãn "QUY CHẾ BR-38 · MÀN CHẶN".
+ * - Tiêu đề 24px: "Thông báo Chấp thuận Xử lý Dữ liệu Học thuật (BR-38)".
+ * - Hộp nội dung #FFFDF9 viền 0.8px solid #000000, bo góc 14px.
+ * - 2 ô checkbox: Chính sách đánh giá & niêm phong (bắt buộc) và Dữ liệu ẩn danh (tuỳ chọn).
+ * - 2 nút hành động: "Từ chối & Đăng xuất" (trắng, viền đen) và "Đồng ý & Tiếp tục" (cam #FB923C, mờ khi chưa tick).
  */
 export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void }) {
   const notice = useCurrentPrivacyNotice();
   const acknowledge = useAcknowledgePrivacyNotice();
   const required = useSession((s) => s.session?.privacyNotice.acknowledgementRequired);
-  const [consent, setConsent] = useState<boolean | null>(null);
 
-  if (required === false) return <Navigate to={ROUTES.home} replace />;
+  const [policyAgreed, setPolicyAgreed] = useState(false);
+  const [researchConsent, setResearchConsent] = useState(false);
+
+  const isDirectPath = typeof window !== 'undefined' && window.location.pathname.startsWith(ROUTES.privacyNotice);
+  if (required === false && !isDirectPath) return <Navigate to={ROUTES.home} replace />;
 
   const data = notice.data;
-  const researchConsent = consent ?? data?.researchConsent ?? false;
+
+  const handleAgreeAndContinue = () => {
+    if (!policyAgreed) return;
+    const version = typeof data?.version === 'number' ? data.version : 1;
+    acknowledge.mutate(
+      { version, researchConsent },
+      { onError: () => void notice.refetch() },
+    );
+  };
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-3xl flex-col">
-      <div className="border-border flex items-center justify-between gap-4 border-b px-5 py-4 sm:px-8">
-        <BrandLogo className="h-7" />
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="border-border hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm"
-        >
-          <LogOut className="size-4" aria-hidden="true" />
-          Đăng xuất
-        </button>
-      </div>
+    <div className="flex min-h-svh w-full items-center justify-center bg-[#FFF7ED] p-4 sm:p-6 lg:p-8 font-sans">
+      <div className="figma-card w-full max-w-[820px] p-6 sm:p-8 lg:p-10 space-y-6">
+        {/* Header: Icon khiên + Nhãn BR-38 + Tiêu đề chính */}
+        <div className="flex items-start gap-4">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-[14px] border-[0.8px] border-black bg-white">
+            <Shield className="size-6 text-black stroke-[2]" aria-hidden="true" />
+          </div>
+          <div className="space-y-1">
+            <span className="block text-xs font-bold leading-4 tracking-[1.2px] uppercase text-black">
+              Quy chế BR-38 · Màn chặn
+            </span>
+            <h1 className="text-xl sm:text-2xl font-semibold leading-8 text-black">
+              Thông báo Chấp thuận Xử lý Dữ liệu Học thuật (BR-38)
+            </h1>
+          </div>
+        </div>
 
-      <div className="flex-1 px-5 py-8 sm:px-8">
-        <h1 className="text-3xl font-semibold tracking-tight">Thông báo xử lý dữ liệu</h1>
-        {data && (
-          <p className="figures text-muted-foreground mt-1 text-sm">
-            Phiên bản {data.version} · hiệu lực từ {formatDate(data.effectiveAt)}
+        {/* Hộp nội dung đọc quy chế #FFFDF9 */}
+        <div className="figma-readbox p-5 sm:p-6 space-y-3.5">
+          <h2 className="text-sm font-semibold leading-6 text-black">
+            Vui lòng đọc kỹ trước khi tiếp tục
+          </h2>
+          <p className="text-sm font-normal leading-relaxed text-black">
+            TriAssess sẽ tự động quét mã nguồn bằng SonarQube và AI để hỗ trợ đảm bảo chất lượng.
+            Mã nguồn, commit Git và hồ sơ minh chứng sẽ được niêm phong trước phiên bảo vệ.
           </p>
-        )}
-        <p className="text-muted-foreground mt-4 max-w-[65ch] text-sm">
-          Bạn cần đọc và xác nhận thông báo này trước khi dùng TriAssess. Mỗi khi thông báo có phiên
-          bản mới, bạn sẽ được hỏi lại.
-        </p>
+          <p className="text-sm font-normal leading-relaxed text-black">
+            Hệ thống lưu nhật ký kiểm toán phục vụ quản lý đào tạo. Bạn có thể lựa chọn đồng ý
+            sử dụng dữ liệu ở dạng ẩn danh cho nghiên cứu học thuật.
+          </p>
 
-        <div className="border-foreground mt-6 max-w-[70ch] border-t-2 pt-6">
-          {notice.error && <ProblemNotice error={notice.error} />}
-          {!data && !notice.error && (
-            <div className="space-y-3" aria-busy="true">
-              {Array.from({ length: 6 }, (_, i) => (
-                <span
-                  key={i}
-                  className="bg-muted block h-3 animate-pulse rounded"
-                  style={{ width: `${90 - i * 8}%` }}
-                />
-              ))}
+          {/* Chi tiết nội dung pháp lý bổ sung nếu có từ server */}
+          {data?.contentMarkdown && (
+            <div className="max-h-32 overflow-y-auto pt-3 border-t border-black/15 text-xs text-neutral-700 leading-relaxed pr-1">
+              <NoticeMarkdown source={data.contentMarkdown} />
             </div>
           )}
-          {data && <NoticeMarkdown source={data.contentMarkdown} />}
         </div>
-      </div>
 
-      {data && (
-        <div className="border-border space-y-4 border-t px-5 py-5 sm:px-8">
-          <label className="flex max-w-[65ch] cursor-pointer gap-3 text-sm">
+        {notice.error && <ProblemNotice error={notice.error} />}
+        {acknowledge.error && (
+          <ProblemNotice
+            error={acknowledge.error}
+            messages={{
+              NOTICE_VERSION_MISMATCH:
+                'Thông báo vừa có phiên bản mới. Trang đã tải lại — hãy đọc và xác nhận lại.',
+            }}
+          />
+        )}
+
+        {/* 2 Checkbox thỏa thuận */}
+        <div className="space-y-3.5 pt-1">
+          <label className="flex items-center gap-3 cursor-pointer select-none">
             <input
               type="checkbox"
-              checked={researchConsent}
-              onChange={(e) => setConsent(e.target.checked)}
-              className="accent-foreground mt-0.5 size-4 shrink-0"
+              id="agree-policy"
+              checked={policyAgreed}
+              onChange={(e) => setPolicyAgreed(e.target.checked)}
+              className="size-4 shrink-0 rounded-[2px] border border-[#666666] accent-[#FB923C] cursor-pointer"
             />
-            <span>
-              <span className="font-medium">
-                Tôi đồng ý cho dữ liệu của mình được dùng trong nghiên cứu
-              </span>{' '}
-              <span className="text-muted-foreground">
-                (không bắt buộc — không đồng ý vẫn dùng nền tảng bình thường, đổi ý được ở trang tài
-                khoản).
-              </span>
+            <span className="text-sm font-normal leading-5 text-black">
+              Tôi đồng ý chính sách đánh giá và niêm phong bài nộp.
             </span>
           </label>
-          {acknowledge.error && (
-            <ProblemNotice
-              error={acknowledge.error}
-              messages={{
-                NOTICE_VERSION_MISMATCH:
-                  'Thông báo vừa có phiên bản mới. Trang đã tải lại — hãy đọc và xác nhận lại.',
-              }}
+
+          <label className="flex items-center gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              id="agree-research"
+              checked={researchConsent}
+              onChange={(e) => setResearchConsent(e.target.checked)}
+              className="size-4 shrink-0 rounded-[2px] border border-[#666666] accent-[#FB923C] cursor-pointer"
             />
-          )}
-          <Button
-            className="h-10 px-5 font-medium"
-            disabled={acknowledge.isPending}
-            onClick={() =>
-              acknowledge.mutate(
-                { version: data.version, researchConsent },
-                { onError: () => void notice.refetch() },
-              )
-            }
-          >
-            {acknowledge.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-            Tôi đã đọc và xác nhận phiên bản {data.version}
-          </Button>
+            <span className="text-sm font-normal leading-5 text-black">
+              Tôi đồng ý sử dụng dữ liệu ẩn danh cho nghiên cứu học thuật (không bắt buộc).
+            </span>
+          </label>
         </div>
-      )}
+
+        {/* 2 Nút hành động chân màn hình: Từ chối & Đăng xuất / Đồng ý & Tiếp tục */}
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-3">
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="figma-btn-outline w-full sm:w-[171px] flex items-center justify-center cursor-pointer"
+          >
+            Từ chối &amp; Đăng xuất
+          </button>
+
+          <button
+            type="button"
+            disabled={!policyAgreed || acknowledge.isPending}
+            onClick={handleAgreeAndContinue}
+            className="figma-btn-agree h-11 w-full sm:w-[165px] flex items-center justify-center gap-2 px-4 shadow-xs"
+          >
+            {acknowledge.isPending ? (
+              <LoaderCircle className="size-4 animate-spin text-white" aria-hidden="true" />
+            ) : null}
+            <span>Đồng ý &amp; Tiếp tục</span>
+            <ArrowRight className="size-4 text-white" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,91 +1,107 @@
+import { CheckCircle2, Shield } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { BrandLogo } from '@/components/common/BrandLogo';
-import { ThemeMenu } from '@/components/common/ThemeMenu';
-
-import { EvidenceTriangle } from './EvidenceTriangle';
-
-// Ba trụ bằng chứng — màu trụ chỉ xuất hiện ở đây dưới dạng vạch tuyến, luôn kèm tên.
-const PILLARS = [
-  {
-    name: 'Internal',
-    line: 'bg-internal',
-    note: 'Nhóm tự khai tiến độ và đóng góp, giảng viên hướng dẫn xác nhận.',
-  },
-  {
-    name: 'External',
-    line: 'bg-external',
-    note: 'Hội đồng quan sát trực tiếp trong buổi đánh giá.',
-  },
-  {
-    name: 'Industry',
-    line: 'bg-industry',
-    note: 'Analytics Engine, quy tắc hệ thống và AI đọc minh chứng.',
-  },
-];
-
 /**
- * Bố cục chung của các màn trước khi vào hệ thống (đăng nhập, callback Google, đặt lại mật khẩu):
- * bên trái nói TriAssess làm gì, tam giác hội tụ và ba trụ bằng chứng; bên phải là thao tác.
- * Trên màn hẹp thao tác lên trước để đăng nhập ở ngay đầu trang.
+ * Layout đăng nhập TriAssess theo thiết kế Figma của người dùng:
+ * - Panel trái (818px / ~55%): Nền kem sữa (#FFF7ED) với logo cam pastel (#FB923C),
+ *   tiêu đề 48px, phụ đề "Tam giác hóa Người đánh giá — AI — Phân tích dữ liệu",
+ *   và 3 cam kết chất lượng.
+ * - Panel phải: Thẻ trắng trung tâm (#FFFFFF, viền 0.8px solid #000000, bo góc 14px).
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-svh lg:grid-cols-12">
-      <aside className="bg-canvas flex flex-col gap-10 px-6 py-10 max-lg:order-last sm:px-10 lg:col-span-7 lg:justify-between lg:px-14 lg:py-12 xl:px-20">
-        <BrandLogo className="hidden h-9 self-start lg:block" />
+    <div className="grid min-h-svh w-full bg-white lg:grid-cols-12 font-sans">
+      {/* Panel trái (Hero/Aside) theo đúng thông số Figma */}
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-[#FFF7ED] px-8 py-10 sm:px-12 lg:col-span-7 lg:px-16 lg:py-14 xl:px-20">
+        {/* Lớp gradient mờ nhẹ từ Figma */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(0, 0, 0, 0) 100%, rgba(251, 146, 60, 0.16) 66%, rgba(0, 0, 0, 0) 0%)',
+          }}
+          aria-hidden="true"
+        />
 
-        <div className="space-y-10">
-          <div className="space-y-5">
-            <p className="max-w-[20ch] text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl xl:text-5xl">
-              Đánh giá đồ án tốt nghiệp từ ba nguồn bằng chứng.
-            </p>
-            <p className="text-muted-foreground max-w-[54ch] text-base leading-relaxed">
-              Mỗi nhận định được đối chiếu giữa nhóm, hội đồng và dữ liệu phân tích. TriAssess cho
-              thấy chỗ các nguồn đồng thuận và chỗ chúng lệch nhau — con người ra quyết định.
+        {/* Nội dung bên trên */}
+        <div className="relative z-10 space-y-10">
+          {/* Logo TriAssess */}
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-[#FB923C] shadow-xs">
+              {/* Logo tam giác ba mảnh màu trắng */}
+              <svg viewBox="0 0 48 48" className="size-6 text-white" aria-hidden="true">
+                <path d="M22.24 4.33 L2.00 40.55 L22.24 28.48 Z" fill="#FFFFFF" />
+                <path d="M3.64 43.67 L44.36 43.67 L24.00 31.53 Z" fill="#FFFFFF" opacity="0.85" />
+                <path d="M46.00 40.55 L25.76 4.33 L25.76 28.48 Z" fill="#FFFFFF" opacity="0.95" />
+              </svg>
+            </div>
+            <div>
+              <span className="block text-lg font-bold leading-7 tracking-tight text-black">
+                TriAssess
+              </span>
+              <span className="block text-[9px] font-semibold leading-3.5 tracking-[1.44px] uppercase text-black">
+                NỀN TẢNG ĐÁNH GIÁ ĐỒ ÁN
+              </span>
+            </div>
+          </div>
+
+          {/* Nhãn Hệ thống học thuật 4.0 */}
+          <div>
+            <span className="figma-badge-pill inline-flex items-center px-3.5 py-1 text-[10px] font-bold tracking-[1px] uppercase text-black">
+              HỆ THỐNG HỌC THUẬT 4.0
+            </span>
+          </div>
+
+          {/* Tiêu đề chính 48px và phụ đề */}
+          <div className="space-y-4 max-w-[560px]">
+            <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold leading-[1.08] tracking-[-1.2px] text-black text-balance">
+              Nền tảng Đánh giá Đồ án Tốt nghiệp Kỹ thuật Phần mềm
+            </h1>
+            <p className="text-base sm:text-lg leading-8 text-black/90">
+              Tam giác hóa Người đánh giá — AI — Phân tích dữ liệu
             </p>
           </div>
 
-          {/* Tam giác hội tụ bên trái, danh sách trụ làm chú giải bên phải — cùng nhịp vẽ 0/120/240ms. */}
-          <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] sm:gap-10">
-            <EvidenceTriangle className="max-w-[17rem]" />
-            <ul className="space-y-5">
-              {PILLARS.map((pillar, i) => (
-                <li key={pillar.name}>
-                  <span
-                    aria-hidden="true"
-                    className={`line-draw block h-1.5 w-full rounded-full ${pillar.line}`}
-                    style={{ animationDelay: `${i * 120}ms` }}
-                  />
-                  <p className="mt-3 font-semibold">{pillar.name}</p>
-                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-                    {pillar.note}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* 3 Cam kết chất lượng */}
+          <ul className="space-y-3 pt-2">
+            <li className="flex items-center gap-3">
+              <CheckCircle2 className="size-5 shrink-0 text-black stroke-[2]" aria-hidden="true" />
+              <span className="text-sm leading-5 text-black">
+                Niêm phong bài nộp tự động
+              </span>
+            </li>
+            <li className="flex items-center gap-3">
+              <CheckCircle2 className="size-5 shrink-0 text-black stroke-[2]" aria-hidden="true" />
+              <span className="text-sm leading-5 text-black">
+                Chấm bảo vệ độc lập tránh định kiến
+              </span>
+            </li>
+            <li className="flex items-center gap-3">
+              <CheckCircle2 className="size-5 shrink-0 text-black stroke-[2]" aria-hidden="true" />
+              <span className="text-sm leading-5 text-black">
+                Truy vết mã nguồn GitHub &amp; SonarQube
+              </span>
+            </li>
+          </ul>
         </div>
 
-        <p className="text-muted-foreground text-sm">
-          Nền tảng đánh giá đồ án tốt nghiệp · Chương trình Kỹ thuật phần mềm
-        </p>
+        {/* Footer bảo vệ dữ liệu */}
+        <div className="relative z-10 flex items-center gap-2.5 pt-8 text-xs text-black">
+          <Shield className="size-4 shrink-0 stroke-[2]" aria-hidden="true" />
+          <span>Dữ liệu được bảo vệ theo tiêu chuẩn nhà trường</span>
+        </div>
       </aside>
 
-      <main className="bg-background flex flex-col px-6 py-6 sm:px-10 lg:col-span-5 lg:px-12">
-        <div className="flex items-center justify-between gap-4">
-          <BrandLogo className="h-8 lg:invisible" />
-          <ThemeMenu />
+      {/* Panel phải (Card Đăng nhập) */}
+      <main className="relative flex flex-col justify-between bg-white px-6 py-8 sm:px-10 lg:col-span-5 lg:px-12">
+        <div className="flex flex-1 items-center justify-center py-6">
+          <div className="w-full max-w-[500px]">{children}</div>
         </div>
 
-        <div className="flex flex-1 flex-col justify-center py-10">
-          <div className="mx-auto w-full max-w-sm">{children}</div>
+        {/* Dòng bản quyền chân trang */}
+        <div className="text-center text-[11px] text-black/60 py-2">
+          TriAssess · Capstone Project Assessment Platform
         </div>
-
-        <p className="text-muted-foreground mx-auto w-full max-w-sm text-sm leading-relaxed">
-          Không có đăng ký tự do — tài khoản đến từ danh sách import của chương trình. Chưa được cấp
-          quyền thì liên hệ Program Manager.
-        </p>
       </main>
     </div>
   );
