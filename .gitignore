@@ -93,3 +93,6 @@ desktop.ini
 
 .impeccable/
 AGENT.md
+.cursor/
+.gemini/
+.vercel
