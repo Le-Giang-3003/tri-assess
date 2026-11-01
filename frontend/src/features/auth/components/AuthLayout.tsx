@@ -1,108 +1,95 @@
-import { CheckCircle2, Shield } from 'lucide-react';
+import { Layers, Search, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { AssessmentTriangle } from './AssessmentTriangle';
+
 /**
- * Layout đăng nhập TriAssess theo thiết kế Figma của người dùng:
- * - Panel trái (818px / ~55%): Nền kem sữa (#FFF7ED) với logo cam pastel (#FB923C),
- *   tiêu đề 48px, phụ đề "Tam giác hóa Người đánh giá — AI — Phân tích dữ liệu",
- *   và 3 cam kết chất lượng.
- * - Panel phải: Thẻ trắng trung tâm (#FFFFFF, viền 0.8px solid #000000, bo góc 14px).
+ * Layout đăng nhập TriAssess theo chuẩn thiết kế mới:
+ * - Nền ấm áp #FFF8F3 với các vệt màu ambient glow organic.
+ * - Panel trái: Thương hiệu, Tiêu đề 2 màu nổi bật, Sơ đồ tam giác 3D Internal/External/Industry, và 3 cam kết chân trang.
+ * - Panel phải: Thẻ đăng nhập bo tròn mềm mại 32px nền trắng nổi bật với bóng đổ cao cấp.
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-svh w-full bg-white lg:grid-cols-12 font-sans">
-      {/* Panel trái (Hero/Aside) theo đúng thông số Figma */}
-      <aside className="relative flex flex-col justify-between overflow-hidden bg-[#FFF7ED] px-8 py-10 sm:px-12 lg:col-span-7 lg:px-16 lg:py-14 xl:px-20">
-        {/* Lớp gradient mờ nhẹ từ Figma */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(0, 0, 0, 0) 100%, rgba(251, 146, 60, 0.16) 66%, rgba(0, 0, 0, 0) 0%)',
-          }}
-          aria-hidden="true"
-        />
+    <div className="relative min-h-svh w-full overflow-hidden bg-[#FFF8F3] lg:h-svh lg:max-h-svh font-sans">
+      {/* Vệt màu ambient glow mờ trong nền */}
+      <div
+        className="pointer-events-none absolute -top-24 -left-24 size-[550px] rounded-full bg-[#FED7AA]/35 blur-[120px]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-24 left-1/3 size-[500px] rounded-full bg-[#FDBA74]/30 blur-[130px]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute top-1/3 right-10 size-[450px] rounded-full bg-[#FED7AA]/25 blur-[140px]"
+        aria-hidden="true"
+      />
 
-        {/* Nội dung bên trên */}
-        <div className="relative z-10 space-y-10">
-          {/* Logo TriAssess */}
+      <div className="relative z-10 grid min-h-svh w-full lg:h-svh lg:grid-cols-12">
+        {/* ================= PANEL TRÁI (HERO / BRAND / TRIANGLE) ================= */}
+        <aside className="relative flex flex-col justify-between px-8 py-5 sm:px-12 lg:col-span-7 lg:px-14 xl:px-16 lg:h-full">
+          {/* Header: Logo TriAssess */}
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-[#FB923C] shadow-xs">
-              {/* Logo tam giác ba mảnh màu trắng */}
-              <svg viewBox="0 0 48 48" className="size-6 text-white" aria-hidden="true">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#FA6400] shadow-md shadow-orange-500/20">
+              <svg viewBox="0 0 48 48" className="size-5.5 text-white" aria-hidden="true">
                 <path d="M22.24 4.33 L2.00 40.55 L22.24 28.48 Z" fill="#FFFFFF" />
                 <path d="M3.64 43.67 L44.36 43.67 L24.00 31.53 Z" fill="#FFFFFF" opacity="0.85" />
                 <path d="M46.00 40.55 L25.76 4.33 L25.76 28.48 Z" fill="#FFFFFF" opacity="0.95" />
               </svg>
             </div>
             <div>
-              <span className="block text-lg font-bold leading-7 tracking-tight text-black">
+              <span className="block text-xl font-bold leading-tight tracking-tight text-[#0F172A]">
                 TriAssess
               </span>
-              <span className="block text-[9px] font-semibold leading-3.5 tracking-[1.44px] uppercase text-black">
-                NỀN TẢNG ĐÁNH GIÁ ĐỒ ÁN
+              <span className="block text-xs font-semibold text-[#FA6400]">
+                Nền tảng đánh giá đồ án
               </span>
             </div>
           </div>
 
-          {/* Nhãn Hệ thống học thuật 4.0 */}
-          <div>
-            <span className="figma-badge-pill inline-flex items-center px-3.5 py-1 text-[10px] font-bold tracking-[1px] uppercase text-black">
-              HỆ THỐNG HỌC THUẬT 4.0
-            </span>
+          {/* Khối nội dung chính giữa: Tiêu đề + Phụ đề + Tam giác */}
+          <div className="my-auto py-1 space-y-3">
+            <div className="space-y-2 max-w-[540px]">
+              <h1 className="font-lexend text-3xl sm:text-[34px] xl:text-[38px] font-semibold leading-[1.22] tracking-normal text-[#0B1B3D]">
+                Đánh giá đồ án tốt nghiệp <br />
+                <span className="text-[#FE6200]">Kỹ thuật Phần mềm</span>
+              </h1>
+              <p className="text-xs sm:text-sm font-medium leading-relaxed text-slate-600 max-w-[500px]">
+                Đánh giá đa chiều thông qua đối chiếu dữ liệu nội bộ, nhận định từ hội đồng và tiêu chuẩn chuyên môn của ngành.
+              </p>
+            </div>
+
+            {/* Sơ đồ tam giác đồ họa 3D */}
+            <div className="pt-1">
+              <AssessmentTriangle />
+            </div>
           </div>
 
-          {/* Tiêu đề chính 48px và phụ đề */}
-          <div className="space-y-4 max-w-[560px]">
-            <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold leading-[1.08] tracking-[-1.2px] text-black text-balance">
-              Nền tảng Đánh giá Đồ án Tốt nghiệp Kỹ thuật Phần mềm
-            </h1>
-            <p className="text-base sm:text-lg leading-8 text-black/90">
-              Tam giác hóa Người đánh giá — AI — Phân tích dữ liệu
-            </p>
+          {/* Footer: 3 Cam kết chất lượng chân trang */}
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-medium text-slate-600 pt-2.5 border-t border-orange-200/40">
+            <div className="flex items-center gap-2">
+              <Layers className="size-4 text-[#FA6400] shrink-0" />
+              <span>Đánh giá đa chiều</span>
+            </div>
+            <span className="h-3 w-px bg-slate-300 hidden sm:block" aria-hidden="true" />
+            <div className="flex items-center gap-2">
+              <Search className="size-4 text-[#FA6400] shrink-0" />
+              <span>Khả năng truy vết</span>
+            </div>
+            <span className="h-3 w-px bg-slate-300 hidden sm:block" aria-hidden="true" />
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="size-4 text-[#FA6400] shrink-0" />
+              <span>Đảm bảo tính nhất quán</span>
+            </div>
           </div>
+        </aside>
 
-          {/* 3 Cam kết chất lượng */}
-          <ul className="space-y-3 pt-2">
-            <li className="flex items-center gap-3">
-              <CheckCircle2 className="size-5 shrink-0 text-black stroke-[2]" aria-hidden="true" />
-              <span className="text-sm leading-5 text-black">
-                Niêm phong bài nộp tự động
-              </span>
-            </li>
-            <li className="flex items-center gap-3">
-              <CheckCircle2 className="size-5 shrink-0 text-black stroke-[2]" aria-hidden="true" />
-              <span className="text-sm leading-5 text-black">
-                Chấm bảo vệ độc lập tránh định kiến
-              </span>
-            </li>
-            <li className="flex items-center gap-3">
-              <CheckCircle2 className="size-5 shrink-0 text-black stroke-[2]" aria-hidden="true" />
-              <span className="text-sm leading-5 text-black">
-                Truy vết mã nguồn GitHub &amp; SonarQube
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Footer bảo vệ dữ liệu */}
-        <div className="relative z-10 flex items-center gap-2.5 pt-8 text-xs text-black">
-          <Shield className="size-4 shrink-0 stroke-[2]" aria-hidden="true" />
-          <span>Dữ liệu được bảo vệ theo tiêu chuẩn nhà trường</span>
-        </div>
-      </aside>
-
-      {/* Panel phải (Card Đăng nhập) */}
-      <main className="relative flex flex-col justify-between bg-white px-6 py-8 sm:px-10 lg:col-span-5 lg:px-12">
-        <div className="flex flex-1 items-center justify-center py-6">
-          <div className="w-full max-w-[500px]">{children}</div>
-        </div>
-
-        {/* Dòng bản quyền chân trang */}
-        <div className="text-center text-[11px] text-black/60 py-2">
-          TriAssess · Capstone Project Assessment Platform
-        </div>
-      </main>
+        {/* ================= PANEL PHẢI (CARD ĐĂNG NHẬP) ================= */}
+        <main className="relative flex items-center justify-center px-4 py-6 sm:px-8 lg:col-span-5 lg:px-10 xl:px-12 lg:h-full lg:overflow-y-auto">
+          <div className="w-full max-w-[460px]">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

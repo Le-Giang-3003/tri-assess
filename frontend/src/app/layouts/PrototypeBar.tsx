@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import {
   ClipboardList,
   Crown,
@@ -6,8 +7,8 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, useNavigate } from 'react-router';
+
 import { ROUTES } from '@/constants/routes';
 import { useMe, usePasswordSignIn } from '@/features/auth/api/auth-api';
 import { useSession } from '@/stores/session';
@@ -99,7 +100,7 @@ export function PrototypeBar() {
       });
       await queryClient.invalidateQueries();
       // Nếu đang ở màn restricted của role khác, chuyển về trang chủ
-      navigate(ROUTES.home);
+      void navigate(ROUTES.home);
     } catch (err) {
       console.error('Không thể chuyển role', err);
     }
@@ -118,7 +119,7 @@ export function PrototypeBar() {
               type="button"
               aria-pressed={isSelected}
               disabled={passwordSignIn.isPending}
-              onClick={() => handleSwitch(p)}
+              onClick={() => void handleSwitch(p)}
               title={`${p.name} (${p.email}) — ${p.badge}`}
               className="inline-flex items-center gap-1.5 transition-colors"
             >

@@ -42,15 +42,12 @@ export default function LoginPage() {
 
   return (
     <AuthLayout>
-      <div className="figma-card w-full max-w-[500px] p-7 sm:p-9 space-y-6">
-        {/* Tiêu đề thẻ đăng nhập theo thông số Figma */}
-        <div className="space-y-1.5">
-          <h2 className="text-2xl font-semibold leading-8 tracking-tight text-black">
-            Đăng nhập Hệ thống
+      <div className="w-full max-w-[450px] rounded-[32px] border border-white bg-white p-8 sm:p-10 shadow-2xl shadow-orange-950/8 space-y-6">
+        {/* Tiêu đề thẻ đăng nhập theo thiết kế mới */}
+        <div className="space-y-1">
+          <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-[#0F172A]">
+            Đăng nhập
           </h2>
-          <p className="text-sm font-normal leading-6 text-black">
-            Dành cho Sinh viên, Giảng viên, Hội đồng và Quản trị viên.
-          </p>
         </div>
 
         {endedReason && (
@@ -64,7 +61,7 @@ export default function LoginPage() {
           <ForgotPasswordForm onBack={() => setMode('password')} />
         ) : (
           <div className="space-y-5">
-            {/* Nút đăng nhập Google Workspace (52px, nền cam #FB923C) */}
+            {/* Nút đăng nhập Google Workspace */}
             <div className="space-y-2">
               <GoogleSignInButton pending={googlePending} onClick={() => void signInWithGoogle()} />
 
@@ -81,13 +78,13 @@ export default function LoginPage() {
               )}
             </div>
 
-            {/* Vạch ngăn cách "HOẶC ĐĂNG NHẬP KHẨN CẤP" */}
+            {/* Vạch ngăn cách "HOẶC ĐĂNG NHẬP" */}
             <div className="relative flex items-center justify-center py-1">
-              <div className="w-full border-t border-black/20" />
-              <span className="bg-white px-3 text-[10px] font-normal uppercase tracking-[1px] text-black whitespace-nowrap">
-                Đăng nhập
+              <div className="w-full border-t border-slate-200" />
+              <span className="bg-white px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
+                HOẶC ĐĂNG NHẬP
               </span>
-              <div className="w-full border-t border-black/20" />
+              <div className="w-full border-t border-slate-200" />
             </div>
 
             {/* Form tài khoản quản trị / khẩn cấp */}
@@ -97,8 +94,12 @@ export default function LoginPage() {
             />
 
             {/* Điều khoản TriAssess chân thẻ */}
-            <p className="pt-2 text-center text-[11px] font-normal leading-4 text-black">
-              Bằng việc tiếp tục, bạn đồng ý với quy chế sử dụng TriAssess.
+            <p className="pt-2 text-center text-[11px] font-normal leading-4 text-slate-500">
+              Bằng việc tiếp tục, bạn đồng ý với{' '}
+              <a href="/privacy-notice" className="underline hover:text-slate-800 transition-colors">
+                quy chế sử dụng
+              </a>{' '}
+              TriAssess.
             </p>
           </div>
         )}

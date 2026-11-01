@@ -40,7 +40,7 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
       { version, researchConsent },
       {
         onSuccess: () => {
-          navigate(ROUTES.home, { replace: true });
+          void navigate(ROUTES.home, { replace: true });
         },
         onError: () => void notice.refetch(),
       },

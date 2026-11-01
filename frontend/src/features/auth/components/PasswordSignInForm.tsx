@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LoaderCircle, Lock, Mail } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -68,19 +68,22 @@ export function PasswordSignInForm({
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="email" className="text-xs font-semibold text-black">
+        <Label htmlFor="email" className="text-xs font-semibold text-slate-700">
           Tài khoản quản trị
         </Label>
-        <Input
-          id="email"
-          type="email"
-          placeholder="admin@fpt.edu.vn"
-          autoComplete="username"
-          className="figma-input px-3.5 text-sm font-medium focus-visible:ring-1 focus-visible:ring-black"
-          aria-invalid={!!form.formState.errors.email}
-          aria-describedby={form.formState.errors.email ? 'email-error' : undefined}
-          {...form.register('email')}
-        />
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Input
+            id="email"
+            type="email"
+            placeholder="admin@fpt.edu.vn"
+            autoComplete="username"
+            className="h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm font-medium text-slate-900 focus-visible:border-[#FA6400] focus-visible:ring-1 focus-visible:ring-[#FA6400]"
+            aria-invalid={!!form.formState.errors.email}
+            aria-describedby={form.formState.errors.email ? 'email-error' : undefined}
+            {...form.register('email')}
+          />
+        </div>
         {form.formState.errors.email && (
           <p id="email-error" className="text-destructive text-xs">
             {form.formState.errors.email.message}
@@ -89,16 +92,17 @@ export function PasswordSignInForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="password" className="text-xs font-semibold text-black">
+        <Label htmlFor="password" className="text-xs font-semibold text-slate-700">
           Mật khẩu
         </Label>
         <div className="relative">
+          <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <Input
             id="password"
             type={showPassword ? 'text' : 'password'}
             placeholder="••••••••••••"
             autoComplete="current-password"
-            className="figma-input pr-10 pl-3.5 text-sm focus-visible:ring-1 focus-visible:ring-black"
+            className="h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 focus-visible:border-[#FA6400] focus-visible:ring-1 focus-visible:ring-[#FA6400]"
             aria-invalid={!!form.formState.errors.password}
             aria-describedby={form.formState.errors.password ? 'password-error' : undefined}
             {...form.register('password')}
@@ -106,7 +110,7 @@ export function PasswordSignInForm({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute top-1/2 right-2.5 -translate-y-1/2 p-1 text-neutral-500 hover:text-black"
+            className="absolute top-1/2 right-3 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
             aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
           >
             {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -136,16 +140,17 @@ export function PasswordSignInForm({
         <Button
           type="submit"
           disabled={signIn.isPending || locked}
-          className="figma-btn-outline min-w-[140px] px-6 shadow-none cursor-pointer"
+          className="h-10 min-w-[130px] rounded-full border-2 border-[#FA6400] bg-white px-5 text-sm font-bold text-[#FA6400] shadow-xs transition-colors hover:bg-orange-50 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
         >
-          {signIn.isPending && <LoaderCircle className="mr-2 size-4 animate-spin text-black" aria-hidden="true" />}
-          Đăng nhập
+          {signIn.isPending && <LoaderCircle className="size-4 animate-spin text-[#FA6400]" aria-hidden="true" />}
+          <span>Đăng nhập</span>
+          <ArrowRight className="size-4 text-[#FA6400]" aria-hidden="true" />
         </Button>
 
         <button
           type="button"
           onClick={onForgot}
-          className="text-xs text-neutral-600 underline underline-offset-2 transition-colors hover:text-black cursor-pointer"
+          className="text-xs font-semibold text-blue-600 underline underline-offset-2 transition-colors hover:text-blue-700 cursor-pointer"
         >
           Quên mật khẩu?
         </button>

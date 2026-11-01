@@ -59,13 +59,13 @@ describe('route guard', () => {
     useSession.setState({ session: session({ acknowledgementRequired: true }) });
     const router = renderAt('/');
     expect(router.state.location.pathname).toBe('/privacy-notice');
-    expect(screen.getByRole('heading', { name: 'Thông báo xử lý dữ liệu' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /thông báo.*xử lý dữ liệu/i })).toBeInTheDocument();
   });
 
   it('Admin đã xác nhận thì vào bảng vận hành', () => {
     useSession.setState({ session: session() });
     renderAt('/');
-    expect(screen.getByRole('heading', { level: 1, name: 'Bảng vận hành' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /bảng vận hành/i })).toBeInTheDocument();
   });
 
   it('đã đăng nhập thì không quay lại trang đăng nhập', () => {

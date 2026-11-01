@@ -4,6 +4,10 @@
 @import '@fontsource-variable/geist';
 @import './prototype.css';
 
+.font-lexend {
+  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -13,7 +17,8 @@
  * Token của shadcn được map lại để component sinh bởi CLI tự theo thế giới này.
  */
 @theme inline {
-  --font-heading: var(--font-sans);
+  --font-heading: 'Lexend', var(--font-sans);
+  --font-lexend: 'Lexend', sans-serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --color-canvas: var(--canvas);
   --color-rule: var(--rule);
@@ -262,18 +267,18 @@
 .figma-btn-google {
   box-sizing: border-box;
   height: 52px !important;
-  background: #FB923C !important;
-  border-radius: 10px !important;
+  background: #FA6400 !important;
+  border-radius: 16px !important;
   color: #FFFFFF !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 0 16px !important;
+  padding: 0 18px !important;
   overflow: hidden;
   transition: all 0.2s ease;
 }
 .figma-btn-google:hover:not(:disabled) {
-  background: #F97316 !important;
+  background: #EA580C !important;
 }
 
 .figma-btn-outline {

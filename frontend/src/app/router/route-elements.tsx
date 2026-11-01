@@ -11,8 +11,18 @@ import type { AccountRole } from '@/types/auth';
 
 /** Trang chỉ dành cho người chưa đăng nhập. */
 export function GuestOnly() {
-  const signedIn = useSession((s) => s.session !== null);
-  return signedIn ? <Navigate to={ROUTES.home} replace /> : <Outlet />;
+  const session = useSession((s) => s.session);
+  const location = useLocation();
+
+  if (session) {
+    const from = (location.state as { from?: string } | null)?.from;
+    const target = session.privacyNotice?.acknowledgementRequired
+      ? ROUTES.privacyNotice
+      : (from ?? ROUTES.home);
+    return <Navigate to={target} replace />;
+  }
+
+  return <Outlet />;
 }
 
 /**

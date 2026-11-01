@@ -57,8 +57,8 @@ export function GoogleSignInButton({
     >
       <div className="flex items-center gap-3 min-w-0">
         <span
-          className="flex shrink-0 items-center justify-center rounded-[4px] bg-white shadow-xs"
-          style={{ width: '24px', height: '24px', minWidth: '24px', minHeight: '24px' }}
+          className="flex shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
+          style={{ width: '28px', height: '28px', minWidth: '28px', minHeight: '28px' }}
         >
           {pending ? (
             <LoaderCircle

@@ -19,6 +19,8 @@ export function useLandAfterSignIn() {
     const target = session.privacyNotice.acknowledgementRequired
       ? ROUTES.privacyNotice
       : (from ?? ROUTES.home);
-    void navigate(target, { replace: true });
+    if (window.location.pathname !== target) {
+      void navigate(target, { replace: true });
+    }
   }, [from, navigate]);
 }
