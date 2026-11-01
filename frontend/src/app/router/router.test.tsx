@@ -4,11 +4,14 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { useSession } from '@/stores/session';
-import type { AuthSession } from '@/types/auth';
+import type { AccountRole, AuthSession } from '@/types/auth';
 
 import { routes } from './index';
 
-function session(overrides: Partial<AuthSession['privacyNotice']> = {}): AuthSession {
+function session(
+  overrides: Partial<AuthSession['privacyNotice']> = {},
+  roles: AccountRole[] = ['Admin'],
+): AuthSession {
   return {
     accessToken: 'access',
     tokenType: 'Bearer',
@@ -20,7 +23,7 @@ function session(overrides: Partial<AuthSession['privacyNotice']> = {}): AuthSes
       id: 1,
       email: 'admin@fpt.edu.vn',
       fullName: 'Quản trị',
-      roles: ['Admin'],
+      roles,
       isFirstSignIn: false,
     },
     privacyNotice: {
@@ -59,18 +62,89 @@ describe('route guard', () => {
     useSession.setState({ session: session({ acknowledgementRequired: true }) });
     const router = renderAt('/');
     expect(router.state.location.pathname).toBe('/privacy-notice');
-    expect(screen.getByRole('heading', { name: 'Thông báo xử lý dữ liệu' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /thông báo.*xử lý dữ liệu/i })).toBeInTheDocument();
   });
 
   it('Admin đã xác nhận thì vào bảng vận hành', () => {
     useSession.setState({ session: session() });
     renderAt('/');
-    expect(screen.getByRole('heading', { level: 1, name: 'Bảng vận hành' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /bảng vận hành/i })).toBeInTheDocument();
+  });
+
+  it('PM mở thẳng một kỳ theo id (GET /terms/{id})', () => {
+    useSession.setState({ session: session({}, ['ProgramManager']) });
+    renderAt('/pm/terms/5');
+    expect(screen.getByRole('heading', { level: 1, name: 'Kỳ học' })).toBeInTheDocument();
   });
 
   it('đã đăng nhập thì không quay lại trang đăng nhập', () => {
     useSession.setState({ session: session() });
     const router = renderAt('/login');
     expect(router.state.location.pathname).toBe('/');
+  });
+});
+
+describe('phân quyền màn FWK (SRS §3.1.3)', () => {
+  afterEach(() => useSession.setState({ session: null, endedReason: null }));
+  const denied = () => screen.queryByRole('heading', { name: 'Không có quyền mở màn này' });
+
+  it('giảng viên mở được Lịch sử tiêu chí (SCR-19, chỉ đọc)', () => {
+    useSession.setState({ session: session({}, ['Lecturer']) });
+    renderAt('/frameworks/1/history');
+    expect(denied()).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Lịch sử tiêu chí' })).toBeInTheDocument();
+  });
+
+  it('giảng viên không mở được danh sách khung (SCR-17 chỉ của PM)', () => {
+    useSession.setState({ session: session({}, ['Lecturer']) });
+    renderAt('/pm/frameworks');
+    expect(denied()).toBeInTheDocument();
+  });
+
+  it('sinh viên không mở được Lịch sử tiêu chí', () => {
+    useSession.setState({ session: session({}, ['Student']) });
+    renderAt('/frameworks/1/history');
+    expect(denied()).toBeInTheDocument();
+  });
+
+  it('Program Manager mở được danh sách và màn soạn khung', () => {
+    useSession.setState({ session: session({}, ['ProgramManager']) });
+    renderAt('/pm/frameworks');
+    expect(screen.getByRole('heading', { level: 1, name: 'Khung đánh giá' })).toBeInTheDocument();
+  });
+});
+
+describe('trang chủ theo role (SCR-03)', () => {
+  afterEach(() => useSession.setState({ session: null, endedReason: null }));
+  const h1 = () => screen.getByRole('heading', { level: 1 });
+
+  it.each([
+    [['ProgramManager'], 'Bảng điều phối'],
+    [['Lecturer'], 'Bảng giảng viên'],
+    [['Student'], 'Bảng của nhóm'],
+  ] as const)('%s thấy đúng bảng của mình', (roles, title) => {
+    useSession.setState({ session: session({}, [...roles]) });
+    renderAt('/');
+    expect(h1()).toHaveTextContent(title);
+    expect(screen.queryByRole('navigation', { name: 'Bảng theo role' })).not.toBeInTheDocument();
+  });
+
+  it('giữ nhiều role thì có tab chọn bảng, bảng đang xem theo ?view=', () => {
+    useSession.setState({ session: session({}, ['Lecturer', 'ProgramManager']) });
+    renderAt('/?view=lecturer');
+    expect(h1()).toHaveTextContent('Bảng giảng viên');
+    const tabs = screen.getByRole('navigation', { name: 'Bảng theo role' });
+    expect(tabs).toHaveTextContent('Program Manager');
+    expect(screen.getByRole('link', { name: 'Giảng viên' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('panel chưa có module gói thành một câu "sẽ có thêm", không thành một khu riêng', () => {
+    useSession.setState({ session: session({}, ['ProgramManager']) });
+    renderAt('/');
+    expect(screen.getByText(/Bảng này sẽ có thêm: Tiến độ mốc/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sẽ gắn vào bảng này' })).not.toBeInTheDocument();
   });
 });

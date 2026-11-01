@@ -144,9 +144,9 @@ export const NAV_GROUPS: NavGroup[] = [
         screen: 'SCR-17',
         title: 'Khung đánh giá',
         description: 'Nhận định, nguồn, chuẩn tham chiếu và thành phần điểm của từng loại mốc.',
-        path: '/pm/frameworks',
+        path: ROUTES.pmFrameworks,
         icon: ListChecks,
-        status: 'planned',
+        status: 'ready',
       },
       {
         screen: 'SCR-25',
@@ -223,7 +223,7 @@ export const NAV_GROUPS: NavGroup[] = [
 export const SHEET_STATUS_LABEL: Record<SheetStatus, string> = {
   ready: 'Mở',
   'api-only': 'Chưa có màn hình',
-  planned: 'Chưa có API',
+  planned: 'Sắp có',
 };
 
 /** Các khu người dùng thấy; một màn chung hai khu (SCR-20) chỉ hiện ở khu đầu tiên. */

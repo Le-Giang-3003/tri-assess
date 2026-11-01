@@ -83,10 +83,19 @@ export default function UsersPage() {
         onSubmit={apply}
         role="search"
         aria-label="Lọc người dùng"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))_minmax(0,1.5fr)_auto] xl:items-end"
       >
-        <Field label="Tìm" hint="Email, họ tên, mã sinh viên hoặc mã giảng viên">
-          {(a) => <Input {...a} name="q" defaultValue={query.q} className="h-9" maxLength={100} />}
+        <Field label="Tìm" className="sm:col-span-3 xl:col-span-1">
+          {(a) => (
+            <Input
+              {...a}
+              name="q"
+              defaultValue={query.q}
+              maxLength={100}
+              placeholder="Email, họ tên, mã SV hoặc mã GV"
+              className="h-9"
+            />
+          )}
         </Field>
         <Field label="Role">
           {(a) => (
@@ -124,14 +133,14 @@ export default function UsersPage() {
             </Select>
           )}
         </Field>
-        <Button type="submit" variant="outline" className="h-9 px-3 lg:mb-[1.375rem]">
+        <Button type="submit" variant="outline" className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1">
           <Search aria-hidden="true" />
           Lọc
         </Button>
         <Field
           label="Ai đang giữ GitHub username"
           hint="Khớp chính xác — dùng khi sinh viên báo username của mình bị chiếm"
-          className="sm:col-span-2 lg:col-span-2"
+          className="sm:col-span-3 xl:col-span-2"
         >
           {(a) => (
             <Input

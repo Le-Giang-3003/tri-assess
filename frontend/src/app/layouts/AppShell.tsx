@@ -7,7 +7,7 @@ import {
   X,
 } from 'lucide-react';
 import { Dialog, Tooltip } from 'radix-ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useMatches } from 'react-router';
 
 import { BrandLogo, BrandMark } from '@/components/common/BrandLogo';
@@ -107,7 +107,7 @@ function SideNav({
         to={ROUTES.home}
         end
         icon={LayoutDashboard}
-        label="Bảng vận hành"
+        label="Trang chủ"
         collapsed={collapsed}
         onNavigate={onNavigate}
       />
@@ -183,6 +183,22 @@ export function AppShell() {
   const matches = useMatches();
   const title = (matches.at(-1)?.handle as { title?: string } | undefined)?.title ?? 'TriAssess';
   const roles = me.data?.roles ?? session?.user.roles ?? [];
+  const mainRef = useRef<HTMLElement>(null);
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    document.title = title === 'TriAssess' ? title : `${title} · TriAssess`;
+  }, [title]);
+
+  // Đổi trang thì đưa focus vào tiêu đề mới để trình đọc màn hình báo trang đã đổi; lần tải đầu thì
+  // để yên cho link "Bỏ qua điều hướng".
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    (mainRef.current?.querySelector<HTMLElement>('h1') ?? mainRef.current)?.focus();
+  }, [location.pathname]);
 
   const toggleCollapsed = () => {
     setCollapsed(!collapsed);
@@ -201,20 +217,21 @@ export function AppShell() {
           Bỏ qua điều hướng
         </a>
 
-        <div className="flex min-h-svh">
-          <aside
-            className={cn(
-              'border-border bg-sidebar sticky top-0 z-20 hidden h-svh shrink-0 flex-col border-r transition-[width] duration-200 ease-out lg:flex',
-              collapsed ? 'w-16' : 'w-64',
-            )}
-          >
+        <div className="flex min-h-svh flex-col">
+          <div className="flex min-h-svh flex-1">
+            <aside
+              className={cn(
+                'border-border bg-sidebar sticky top-0 z-20 hidden h-svh shrink-0 flex-col border-r transition-[width] duration-200 ease-out lg:flex',
+                collapsed ? 'w-16' : 'w-64',
+              )}
+            >
             <div
               className={cn(
                 'flex h-16 shrink-0 items-center',
                 collapsed ? 'justify-center' : 'px-6',
               )}
             >
-              <NavLink to={ROUTES.home} aria-label="TriAssess — Bảng vận hành">
+              <NavLink to={ROUTES.home} aria-label="TriAssess — Trang chủ">
                 {collapsed ? <BrandMark className="size-7" /> : <BrandLogo className="h-7" />}
               </NavLink>
             </div>
@@ -247,18 +264,25 @@ export function AppShell() {
                 <Menu className="size-4" aria-hidden="true" />
                 Menu
               </Dialog.Trigger>
-              <NavLink to={ROUTES.home} aria-label="TriAssess — Bảng vận hành" className="shrink-0">
+              <NavLink to={ROUTES.home} aria-label="TriAssess — Trang chủ" className="shrink-0">
                 <BrandLogo className="h-6" />
               </NavLink>
               <span aria-hidden="true" className="bg-border hidden h-5 w-px sm:block" />
               <p className="text-muted-foreground hidden truncate text-sm sm:block">{title}</p>
             </header>
 
-            <main id="main" key={location.pathname} className="min-w-0 flex-1">
+            <main
+              id="main"
+              ref={mainRef}
+              key={location.pathname}
+              tabIndex={-1}
+              className="min-w-0 flex-1 outline-none"
+            >
               <Outlet />
             </main>
           </div>
         </div>
+      </div>
 
         {/* Radix Dialog lo phần bẫy focus, Esc để đóng và trả focus về nút mở. */}
         <Dialog.Portal>

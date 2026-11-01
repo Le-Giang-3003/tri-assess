@@ -2,10 +2,17 @@ import { ArrowRight, LoaderCircle } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
-/** Chữ G nhiều màu theo hướng dẫn thương hiệu "Sign in with Google". */
+/** Chữ G nhiều màu theo đúng kích thước chuẩn 16x16, căn giữa chính xác tuyệt đối. */
 function GoogleG() {
   return (
-    <svg viewBox="0 0 48 48" className="size-[18px]" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 48 48"
+      className="shrink-0"
+      style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px', display: 'block' }}
+      aria-hidden="true"
+    >
       <path
         fill="#EA4335"
         d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
@@ -42,23 +49,34 @@ export function GoogleSignInButton({
       onClick={onClick}
       disabled={pending}
       aria-busy={pending}
+      style={{ height: '52px' }}
       className={cn(
-        'group bg-primary text-primary-foreground hover:bg-primary/90 flex h-12 w-full items-center gap-3 rounded-md pr-4 pl-1.5 text-left text-[0.95rem] font-medium transition-[background-color,transform] active:translate-y-px disabled:cursor-progress disabled:opacity-80',
+        'group figma-btn-google flex w-full items-center justify-between px-4 text-white shadow-xs transition-all active:translate-y-px disabled:cursor-progress disabled:opacity-70 cursor-pointer',
         className,
       )}
     >
-      <span className="grid size-9 place-items-center rounded-[0.3rem] bg-white">
-        {pending ? (
-          <LoaderCircle className="size-[18px] animate-spin text-[#141a23]" aria-hidden="true" />
-        ) : (
-          <GoogleG />
-        )}
-      </span>
-      <span className="flex-1">
-        {pending ? 'Đang chuyển sang Google…' : 'Đăng nhập bằng Google'}
-      </span>
+      <div className="flex items-center gap-3 min-w-0">
+        <span
+          className="flex shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
+          style={{ width: '28px', height: '28px', minWidth: '28px', minHeight: '28px' }}
+        >
+          {pending ? (
+            <LoaderCircle
+              className="animate-spin text-[#FB923C]"
+              style={{ width: '14px', height: '14px' }}
+              aria-hidden="true"
+            />
+          ) : (
+            <GoogleG />
+          )}
+        </span>
+        <span className="text-sm font-bold tracking-tight text-white truncate">
+          {pending ? 'Đang chuyển sang Google…' : 'Đăng nhập bằng Google Workspace'}
+        </span>
+      </div>
       <ArrowRight
-        className="size-4 transition-transform group-hover:translate-x-0.5"
+        className="text-white transition-transform group-hover:translate-x-1 shrink-0"
+        style={{ width: '16px', height: '16px' }}
         aria-hidden="true"
       />
     </button>

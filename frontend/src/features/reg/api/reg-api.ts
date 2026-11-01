@@ -33,9 +33,12 @@ function useRegMutation<TVars, TData>(fn: (vars: TVars) => Promise<TData>) {
  */
 export function useMyTeam() {
   const me = useMe();
-  const teams = me.data?.assignments.teams ?? [];
-  const team = [...teams].sort((a, b) => b.termId - a.termId)[0];
-  return { me, team };
+  return { me, team: pickMyTeam(me.data?.assignments.teams ?? []) };
+}
+
+/** Nhóm của kỳ mới nhất trong `assignments.teams` — xem ghi chú của `useMyTeam`. */
+export function pickMyTeam<T extends { termId: number }>(teams: T[]): T | undefined {
+  return [...teams].sort((a, b) => b.termId - a.termId)[0];
 }
 
 // ---- Phiên bản phiếu — FR-REG-01…05 ----
@@ -256,9 +259,12 @@ export function useTeamAccess(teamId: number) {
   const roles = me.data?.roles ?? [];
   const a = me.data?.assignments;
   const membership = a?.teams.find((t) => t.teamId === teamId);
+  const isStudent = roles.includes('Student');
   return {
     ready: !!me.data,
-    isLeader: roles.includes('Student') && !!membership?.isLeader,
+    isLeader: isStudent && !!membership?.isLeader,
+    /** Sinh viên thuộc nhóm nhưng không phải Leader — chỉ đọc. */
+    isMember: isStudent && !!membership && !membership.isLeader,
     isSupervisor:
       roles.includes('Lecturer') && !!a?.supervisedTeams.some((t) => t.teamId === teamId),
     isPm: roles.includes('ProgramManager'),

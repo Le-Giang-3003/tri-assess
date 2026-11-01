@@ -1,92 +1,95 @@
+import { Layers, Search, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { BrandLogo } from '@/components/common/BrandLogo';
-import { ThemeMenu } from '@/components/common/ThemeMenu';
-
-import { EvidenceTriangle } from './EvidenceTriangle';
-
-// Ba trụ bằng chứng — màu trụ chỉ xuất hiện ở đây dưới dạng vạch tuyến, luôn kèm tên.
-const PILLARS = [
-  {
-    name: 'Internal',
-    line: 'bg-internal',
-    note: 'Nhóm tự khai tiến độ và đóng góp, giảng viên hướng dẫn xác nhận.',
-  },
-  {
-    name: 'External',
-    line: 'bg-external',
-    note: 'Hội đồng quan sát trực tiếp trong buổi đánh giá.',
-  },
-  {
-    name: 'Industry',
-    line: 'bg-industry',
-    note: 'Analytics Engine, quy tắc hệ thống và AI đọc minh chứng.',
-  },
-];
+import { AssessmentTriangle } from './AssessmentTriangle';
 
 /**
- * Bố cục chung của các màn trước khi vào hệ thống (đăng nhập, callback Google, đặt lại mật khẩu):
- * bên trái nói TriAssess làm gì, tam giác hội tụ và ba trụ bằng chứng; bên phải là thao tác.
- * Trên màn hẹp thao tác lên trước để đăng nhập ở ngay đầu trang.
+ * Layout đăng nhập TriAssess theo chuẩn thiết kế mới:
+ * - Nền ấm áp #FFF8F3 với các vệt màu ambient glow organic.
+ * - Panel trái: Thương hiệu, Tiêu đề 2 màu nổi bật, Sơ đồ tam giác 3D Internal/External/Industry, và 3 cam kết chân trang.
+ * - Panel phải: Thẻ đăng nhập bo tròn mềm mại 32px nền trắng nổi bật với bóng đổ cao cấp.
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-svh lg:grid-cols-12">
-      <aside className="bg-canvas flex flex-col gap-10 px-6 py-10 max-lg:order-last sm:px-10 lg:col-span-7 lg:justify-between lg:px-14 lg:py-12 xl:px-20">
-        <BrandLogo className="hidden h-9 self-start lg:block" />
+    <div className="relative min-h-svh w-full overflow-hidden bg-[#FFF8F3] lg:h-svh lg:max-h-svh font-sans">
+      {/* Vệt màu ambient glow mờ trong nền */}
+      <div
+        className="pointer-events-none absolute -top-24 -left-24 size-[550px] rounded-full bg-[#FED7AA]/35 blur-[120px]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-24 left-1/3 size-[500px] rounded-full bg-[#FDBA74]/30 blur-[130px]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute top-1/3 right-10 size-[450px] rounded-full bg-[#FED7AA]/25 blur-[140px]"
+        aria-hidden="true"
+      />
 
-        <div className="space-y-10">
-          <div className="space-y-5">
-            <p className="max-w-[20ch] text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl xl:text-5xl">
-              Đánh giá đồ án tốt nghiệp từ ba nguồn bằng chứng.
-            </p>
-            <p className="text-muted-foreground max-w-[54ch] text-base leading-relaxed">
-              Mỗi nhận định được đối chiếu giữa nhóm, hội đồng và dữ liệu phân tích. TriAssess cho
-              thấy chỗ các nguồn đồng thuận và chỗ chúng lệch nhau — con người ra quyết định.
-            </p>
+      <div className="relative z-10 grid min-h-svh w-full lg:h-svh lg:grid-cols-12">
+        {/* ================= PANEL TRÁI (HERO / BRAND / TRIANGLE) ================= */}
+        <aside className="relative flex flex-col justify-between px-8 py-5 sm:px-12 lg:col-span-7 lg:px-14 xl:px-16 lg:h-full">
+          {/* Header: Logo TriAssess */}
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#FA6400] shadow-md shadow-orange-500/20">
+              <svg viewBox="0 0 48 48" className="size-5.5 text-white" aria-hidden="true">
+                <path d="M22.24 4.33 L2.00 40.55 L22.24 28.48 Z" fill="#FFFFFF" />
+                <path d="M3.64 43.67 L44.36 43.67 L24.00 31.53 Z" fill="#FFFFFF" opacity="0.85" />
+                <path d="M46.00 40.55 L25.76 4.33 L25.76 28.48 Z" fill="#FFFFFF" opacity="0.95" />
+              </svg>
+            </div>
+            <div>
+              <span className="block text-xl font-bold leading-tight tracking-tight text-[#0F172A]">
+                TriAssess
+              </span>
+              <span className="block text-xs font-semibold text-[#FA6400]">
+                Nền tảng đánh giá đồ án
+              </span>
+            </div>
           </div>
 
-          {/* Tam giác hội tụ bên trái, danh sách trụ làm chú giải bên phải — cùng nhịp vẽ 0/120/240ms. */}
-          <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] sm:gap-10">
-            <EvidenceTriangle className="max-w-[17rem]" />
-            <ul className="space-y-5">
-              {PILLARS.map((pillar, i) => (
-                <li key={pillar.name}>
-                  <span
-                    aria-hidden="true"
-                    className={`line-draw block h-1.5 w-full rounded-full ${pillar.line}`}
-                    style={{ animationDelay: `${i * 120}ms` }}
-                  />
-                  <p className="mt-3 font-semibold">{pillar.name}</p>
-                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-                    {pillar.note}
-                  </p>
-                </li>
-              ))}
-            </ul>
+          {/* Khối nội dung chính giữa: Tiêu đề + Phụ đề + Tam giác */}
+          <div className="my-auto py-1 space-y-3">
+            <div className="space-y-2 max-w-[540px]">
+              <h1 className="font-lexend text-3xl sm:text-[34px] xl:text-[38px] font-semibold leading-[1.22] tracking-normal text-[#0B1B3D]">
+                Đánh giá đồ án tốt nghiệp <br />
+                <span className="text-[#FE6200]">Kỹ thuật Phần mềm</span>
+              </h1>
+              <p className="text-xs sm:text-sm font-medium leading-relaxed text-slate-600 max-w-[500px]">
+                Đánh giá đa chiều thông qua đối chiếu dữ liệu nội bộ, nhận định từ hội đồng và tiêu chuẩn chuyên môn của ngành.
+              </p>
+            </div>
+
+            {/* Sơ đồ tam giác đồ họa 3D */}
+            <div className="pt-1">
+              <AssessmentTriangle />
+            </div>
           </div>
-        </div>
 
-        <p className="text-muted-foreground text-sm">
-          Nền tảng đánh giá đồ án tốt nghiệp · Chương trình Kỹ thuật phần mềm
-        </p>
-      </aside>
+          {/* Footer: 3 Cam kết chất lượng chân trang */}
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-medium text-slate-600 pt-2.5 border-t border-orange-200/40">
+            <div className="flex items-center gap-2">
+              <Layers className="size-4 text-[#FA6400] shrink-0" />
+              <span>Đánh giá đa chiều</span>
+            </div>
+            <span className="h-3 w-px bg-slate-300 hidden sm:block" aria-hidden="true" />
+            <div className="flex items-center gap-2">
+              <Search className="size-4 text-[#FA6400] shrink-0" />
+              <span>Khả năng truy vết</span>
+            </div>
+            <span className="h-3 w-px bg-slate-300 hidden sm:block" aria-hidden="true" />
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="size-4 text-[#FA6400] shrink-0" />
+              <span>Đảm bảo tính nhất quán</span>
+            </div>
+          </div>
+        </aside>
 
-      <main className="bg-background flex flex-col px-6 py-6 sm:px-10 lg:col-span-5 lg:px-12">
-        <div className="flex items-center justify-between gap-4">
-          <BrandLogo className="h-8 lg:invisible" />
-          <ThemeMenu />
-        </div>
-
-        <div className="flex flex-1 flex-col justify-center py-10">
-          <div className="mx-auto w-full max-w-sm">{children}</div>
-        </div>
-
-        <p className="text-muted-foreground mx-auto w-full max-w-sm text-sm leading-relaxed">
-          Không có đăng ký tự do — tài khoản đến từ danh sách import của chương trình. Chưa được cấp
-          quyền thì liên hệ Program Manager.
-        </p>
-      </main>
+        {/* ================= PANEL PHẢI (CARD ĐĂNG NHẬP) ================= */}
+        <main className="relative flex items-center justify-center px-4 py-6 sm:px-8 lg:col-span-5 lg:px-10 xl:px-12 lg:h-full lg:overflow-y-auto">
+          <div className="w-full max-w-[460px]">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

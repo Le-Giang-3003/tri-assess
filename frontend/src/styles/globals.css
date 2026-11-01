@@ -2,6 +2,11 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
+@import './prototype.css';
+
+.font-lexend {
+  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -12,7 +17,8 @@
  * Token của shadcn được map lại để component sinh bởi CLI tự theo thế giới này.
  */
 @theme inline {
-  --font-heading: var(--font-sans);
+  --font-heading: 'Lexend', var(--font-sans);
+  --font-lexend: 'Lexend', sans-serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --color-canvas: var(--canvas);
   --color-rule: var(--rule);
@@ -61,44 +67,44 @@
 }
 
 :root {
-  --canvas: #f4f5f7;
+  --canvas: #FFFDF9;
   --background: #ffffff;
-  --foreground: #141a23;
+  --foreground: #1E293B;
   --card: #ffffff;
-  --card-foreground: #141a23;
+  --card-foreground: #1E293B;
   --popover: #ffffff;
-  --popover-foreground: #141a23;
-  --primary: #141a23;
+  --popover-foreground: #1E293B;
+  --primary: #FB923C;
   --primary-foreground: #ffffff;
-  --secondary: #f1f3f6;
-  --secondary-foreground: #141a23;
-  --muted: #f1f3f6;
-  --muted-foreground: #525c6b;
-  --subtle: #6b7483;
-  --accent: #eef0f4;
-  --accent-foreground: #141a23;
-  --destructive: #b42318;
-  --border: #e2e5ea;
-  --rule: #e2e5ea;
-  --input: #c6ccd5;
-  --ring: #141a23;
-  --pillar-internal: #0f766e;
+  --secondary: #FFF7ED;
+  --secondary-foreground: #1E293B;
+  --muted: #FFF7ED;
+  --muted-foreground: #64748B;
+  --subtle: #94A3B8;
+  --accent: #FFF7ED;
+  --accent-foreground: #EA580C;
+  --destructive: #DC2626;
+  --border: #FED7AA;
+  --rule: #FED7AA;
+  --input: #FED7AA;
+  --ring: #FB923C;
+  --pillar-internal: #047857;
   --pillar-external: #6d3a95;
-  --pillar-industry: #a34a06;
-  --chart-1: #0f766e;
+  --pillar-industry: #EA580C;
+  --chart-1: #047857;
   --chart-2: #6d3a95;
-  --chart-3: #a34a06;
-  --chart-4: #525c6b;
-  --chart-5: #141a23;
+  --chart-3: #EA580C;
+  --chart-4: #64748B;
+  --chart-5: #FB923C;
   --radius: 0.375rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #141a23;
-  --sidebar-primary: #141a23;
+  --sidebar-foreground: #1E293B;
+  --sidebar-primary: #FB923C;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef0f4;
-  --sidebar-accent-foreground: #141a23;
-  --sidebar-border: #e2e5ea;
-  --sidebar-ring: #141a23;
+  --sidebar-accent: #FFF7ED;
+  --sidebar-accent-foreground: #EA580C;
+  --sidebar-border: #FED7AA;
+  --sidebar-ring: #FB923C;
   color-scheme: light;
 }
 
@@ -110,20 +116,20 @@
   --card-foreground: #e8ebf0;
   --popover: #181d26;
   --popover-foreground: #e8ebf0;
-  --primary: #e8ebf0;
-  --primary-foreground: #12161d;
+  --primary: #FB923C;
+  --primary-foreground: #ffffff;
   --secondary: #1b212b;
   --secondary-foreground: #e8ebf0;
   --muted: #1b212b;
   --muted-foreground: #a3acb9;
   --subtle: #8a94a3;
   --accent: #1d2430;
-  --accent-foreground: #e8ebf0;
+  --accent-foreground: #FB923C;
   --destructive: #f2786d;
   --border: #262d38;
   --rule: #262d38;
   --input: #3a4352;
-  --ring: #e8ebf0;
+  --ring: #FB923C;
   --pillar-internal: #4fb8ab;
   --pillar-external: #bd94dc;
   --pillar-industry: #e5a65c;
@@ -131,15 +137,15 @@
   --chart-2: #bd94dc;
   --chart-3: #e5a65c;
   --chart-4: #a3acb9;
-  --chart-5: #e8ebf0;
+  --chart-5: #FB923C;
   --sidebar: #12161d;
   --sidebar-foreground: #e8ebf0;
-  --sidebar-primary: #e8ebf0;
-  --sidebar-primary-foreground: #12161d;
+  --sidebar-primary: #FB923C;
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #1d2430;
-  --sidebar-accent-foreground: #e8ebf0;
+  --sidebar-accent-foreground: #FB923C;
   --sidebar-border: #262d38;
-  --sidebar-ring: #e8ebf0;
+  --sidebar-ring: #FB923C;
   color-scheme: dark;
 }
 
@@ -232,3 +238,91 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   FIGMA DESIGN SYSTEM UTILITIES (SCR-01 Login & SCR-02 BR-38 Chặn)
+   ========================================================================== */
+.figma-card {
+  box-sizing: border-box;
+  background: #FFFFFF !important;
+  border: 0.8px solid #000000 !important;
+  box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1), 0px 1px 3px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 14px !important;
+}
+
+.figma-input {
+  box-sizing: border-box;
+  height: 44px !important;
+  background: #FFFFFF !important;
+  border: 0.8px solid #000000 !important;
+  border-radius: 10px !important;
+  color: #000000 !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.figma-input::placeholder {
+  color: #999999 !important;
+}
+
+.figma-btn-google {
+  box-sizing: border-box;
+  height: 52px !important;
+  background: #FA6400 !important;
+  border-radius: 16px !important;
+  color: #FFFFFF !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 18px !important;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+.figma-btn-google:hover:not(:disabled) {
+  background: #EA580C !important;
+}
+
+.figma-btn-outline {
+  box-sizing: border-box;
+  height: 42px !important;
+  background: #FFFFFF !important;
+  border: 0.8px solid #000000 !important;
+  border-radius: 10px !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  transition: background-color 0.2s ease;
+}
+.figma-btn-outline:hover:not(:disabled) {
+  background: #F4F4F5 !important;
+}
+
+.figma-btn-agree {
+  box-sizing: border-box;
+  background: #FB923C !important;
+  border-radius: 10px !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  transition: all 0.2s ease;
+}
+.figma-btn-agree:hover:not(:disabled) {
+  background: #F97316 !important;
+}
+.figma-btn-agree:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+.figma-readbox {
+  box-sizing: border-box;
+  background: #FFFDF9 !important;
+  border: 0.8px solid #000000 !important;
+  border-radius: 14px !important;
+}
+
+.figma-badge-pill {
+  box-sizing: border-box;
+  border: 0.8px solid #000000 !important;
+  border-radius: 9999px !important;
+}
+

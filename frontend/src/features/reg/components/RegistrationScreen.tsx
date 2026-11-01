@@ -473,8 +473,18 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
         const current = selected ?? list[0]?.id ?? null;
         const pending = list.find((v) => v.status === 'Draft' || v.status === 'Submitted');
         const baseline = list.find((v) => v.status === 'Baseline');
+        const isMemberOnly = !access.isLeader && !access.isSupervisor && !access.isPm;
         return (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+          <div className="space-y-6">
+            {isMemberOnly && (
+              <div className="note">
+                <Lock className="lucide shrink-0" aria-hidden="true" />
+                <p className="text-sm font-medium">
+                  Bạn là Member — chỉ Leader ghi được ở màn này. Bạn có quyền xem toàn bộ các phiên bản và tiến độ duyệt của nhóm.
+                </p>
+              </div>
+            )}
+            <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
             <Section
               id="versions"
               title="Phiên bản"
@@ -542,7 +552,8 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
               )}
             </Section>
           </div>
-        );
+        </div>
+      );
       }}
     </Loaded>
   );

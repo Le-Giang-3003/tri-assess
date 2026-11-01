@@ -10,7 +10,7 @@ const COMMON_MESSAGES: Record<string, string> = {
   FORBIDDEN_ASSIGNMENT: 'Bạn không được phân công cho nhóm/lượt này.',
   FORBIDDEN_BEFORE_JUDGMENT_LOCK: 'Nội dung này mở sau khi hội đồng khoá đánh giá.',
   RATE_LIMITED: 'Bạn thao tác quá nhanh. Đợi một lát rồi thử lại.',
-  NETWORK_ERROR: 'Không kết nối được máy chủ. Kiểm tra mạng hoặc backend.',
+  NETWORK_ERROR: 'Không kết nối được máy chủ. Kiểm tra kết nối mạng rồi thử lại.',
 };
 
 /** Một lỗi API hiển thị trong dòng: thông điệp, mã, và traceId để báo backend. */
@@ -31,12 +31,9 @@ export function ProblemNotice({
   return (
     <div
       role="alert"
-      className={cn(
-        'border-destructive/40 flex gap-2.5 rounded-md border px-3 py-2.5 text-sm',
-        className,
-      )}
+      className={cn('problem', className)}
     >
-      <CircleAlert className="text-destructive mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <CircleAlert className="lucide shrink-0" aria-hidden="true" />
       <div className="min-w-0 space-y-1">
         <p className="text-foreground">{message}</p>
         <p className="figures text-muted-foreground text-xs">
@@ -55,7 +52,7 @@ export function ProblemNotice({
 }
 
 /** Hành động kèm theo một lỗi đọc dữ liệu. */
-export function RetryButton({ onRetry }: { onRetry: () => void }) {
+export function RetryButton({ onRetry, what }: { onRetry: () => void; what?: string }) {
   return (
     <button
       type="button"
@@ -63,6 +60,8 @@ export function RetryButton({ onRetry }: { onRetry: () => void }) {
       className="text-sm underline underline-offset-2 hover:no-underline"
     >
       Thử lại
+      {/* Nhiều nút "Thử lại" trên một trang: trình đọc màn hình cần biết nút nào thử lại cái gì. */}
+      {what && <span className="sr-only"> — {what}</span>}
     </button>
   );
 }

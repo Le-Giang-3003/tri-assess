@@ -44,7 +44,9 @@ export function Page({
       )}
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>
+          <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight text-balance outline-none">
+            {title}
+          </h1>
           {description && (
             <p className="text-muted-foreground mt-1.5 max-w-[64ch] text-sm">{description}</p>
           )}

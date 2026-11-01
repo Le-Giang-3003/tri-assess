@@ -17,9 +17,9 @@ export function TeamTabs({ paths }: { paths: Record<TeamScreen, string> }) {
           to={paths[s]}
           className={({ isActive }) =>
             cn(
-              '-mb-px border-b-2 py-2 whitespace-nowrap',
+              '-mb-px border-b-2 py-2 whitespace-nowrap transition-colors',
               isActive
-                ? 'border-foreground font-medium'
+                ? 'border-primary text-primary font-semibold'
                 : 'text-muted-foreground hover:text-foreground border-transparent',
             )
           }

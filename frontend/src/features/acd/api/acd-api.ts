@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiPaged, apiRequest } from '@/lib/api-client';
-import type { CouncilRole } from '@/types/auth';
+import type { CouncilRole, MilestoneType } from '@/types/auth';
 
 import type {
   ClonePreview,
   CloneResult,
+  FrameworkOption,
   FrameworkStrategy,
   ImportBatch,
   OgaComponentSet,
@@ -39,6 +40,13 @@ export function useTerms() {
   return useQuery({
     queryKey: [...ACD, 'terms'],
     queryFn: async () => (await apiPaged<Term>('/terms', { page: 1, pageSize: 200 })).items,
+  });
+}
+
+export function useTerm(id: number) {
+  return useQuery({
+    queryKey: [...ACD, 'term', id],
+    queryFn: () => apiRequest<Term>({ method: 'GET', url: `/terms/${id}` }),
   });
 }
 
@@ -219,6 +227,26 @@ export type RoundBody = Partial<
   clearSlotRegistrationDeadline?: boolean;
   clearMaxSessionsPerLecturer?: boolean;
 };
+
+/**
+ * Khung Published cùng loại mốc — ô chọn khung của mốc (FR-ACD-04). Mốc Bảo vệ lần 2 không có khung
+ * riêng nên không gọi. Một loại mốc có vài phiên bản, 200 là dư.
+ */
+export function usePublishedFrameworks(milestoneType: MilestoneType | undefined) {
+  return useQuery({
+    queryKey: [...ACD, 'frameworks', milestoneType],
+    queryFn: async () =>
+      (
+        await apiPaged<FrameworkOption>('/frameworks', {
+          status: 'Published',
+          milestoneType,
+          page: 1,
+          pageSize: 200,
+        })
+      ).items,
+    enabled: !!milestoneType && milestoneType !== 'SecondDefense',
+  });
+}
 
 export const useCreateRound = (termId: number) =>
   useAcdMutation((body: RoundBody) =>

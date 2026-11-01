@@ -166,10 +166,18 @@ export default function TeamsPage() {
         onSubmit={apply}
         role="search"
         aria-label="Lọc nhóm"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto_auto] lg:items-end"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto_auto] xl:items-end"
       >
-        <Field label="Tìm" hint="Mã đề tài hoặc tên đề tài">
-          {(a) => <Input {...a} name="q" defaultValue={query.q} className="h-9" />}
+        <Field label="Tìm" className="sm:col-span-3 xl:col-span-1">
+          {(a) => (
+            <Input
+              {...a}
+              name="q"
+              defaultValue={query.q}
+              placeholder="Mã đề tài hoặc tên đề tài"
+              className="h-9"
+            />
+          )}
         </Field>
         <Field label="Trạng thái">
           {(a) => (
@@ -187,15 +195,15 @@ export default function TeamsPage() {
           name="missingLeader"
           defaultChecked={query.missingLeader}
           label="Chỉ nhóm thiếu leader"
-          className="lg:mb-[1.375rem] lg:self-end lg:pb-2"
+          className="xl:h-9 xl:items-center"
         />
         <Checkbox
           name="missingSupervisor"
           defaultChecked={query.missingSupervisor}
           label="Chỉ nhóm thiếu GVHD"
-          className="lg:mb-[1.375rem] lg:self-end lg:pb-2"
+          className="xl:h-9 xl:items-center"
         />
-        <Button type="submit" variant="outline" className="h-9 px-3 lg:mb-[1.375rem]">
+        <Button type="submit" variant="outline" className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1">
           <Search aria-hidden="true" />
           Lọc
         </Button>
