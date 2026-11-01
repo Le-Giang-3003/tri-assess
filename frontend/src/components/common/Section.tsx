@@ -20,14 +20,12 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn('min-w-0', className)}>
-      <header className="border-foreground flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-2 pt-3">
-        <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight">
-          {title}
-        </h2>
-        {aside && <div className="figures text-muted-foreground text-xs">{aside}</div>}
+    <section id={id} aria-labelledby={`${id}-title`} className={cn('section', className)}>
+      <header>
+        <h2 id={`${id}-title`}>{title}</h2>
+        {aside && <div className="aside">{aside}</div>}
       </header>
-      <div className="pt-4">{children}</div>
+      <div className="body">{children}</div>
     </section>
   );
 }

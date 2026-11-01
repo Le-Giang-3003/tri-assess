@@ -217,13 +217,14 @@ export function AppShell() {
           Bỏ qua điều hướng
         </a>
 
-        <div className="flex min-h-svh">
-          <aside
-            className={cn(
-              'border-border bg-sidebar sticky top-0 z-20 hidden h-svh shrink-0 flex-col border-r transition-[width] duration-200 ease-out lg:flex',
-              collapsed ? 'w-16' : 'w-64',
-            )}
-          >
+        <div className="flex min-h-svh flex-col">
+          <div className="flex min-h-svh flex-1">
+            <aside
+              className={cn(
+                'border-border bg-sidebar sticky top-0 z-20 hidden h-svh shrink-0 flex-col border-r transition-[width] duration-200 ease-out lg:flex',
+                collapsed ? 'w-16' : 'w-64',
+              )}
+            >
             <div
               className={cn(
                 'flex h-16 shrink-0 items-center',
@@ -281,6 +282,7 @@ export function AppShell() {
             </main>
           </div>
         </div>
+      </div>
 
         {/* Radix Dialog lo phần bẫy focus, Esc để đóng và trả focus về nút mở. */}
         <Dialog.Portal>
