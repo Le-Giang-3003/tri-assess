@@ -66,8 +66,8 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
         return (
           <div className="space-y-12">
             <div className="flex flex-wrap items-end justify-between gap-6">
-              <p className="max-w-[60ch] text-lg">
-                <span className="figures text-4xl font-semibold">
+              <p className="max-w-[60ch] text-sm">
+                <span className="figures text-xl font-semibold">
                   {formatCount(s.featuresWithoutCompletedUseCase)}
                 </span>
                 <span className="text-muted-foreground figures">
@@ -82,7 +82,7 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
                   variant="outline"
                   disabled={exportFile.isPending}
                   onClick={() => exportFile.mutate()}
-                  className="h-9 px-3"
+                  className="h-9 px-3 pointer-coarse:h-11"
                 >
                   <Download aria-hidden="true" />
                   Xuất Excel
@@ -99,7 +99,7 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
               ].map(([label, value]) => (
                 <div key={label} className="border-border border-t pt-2">
                   <dt className="text-muted-foreground text-xs">{label}</dt>
-                  <dd className="text-base font-medium">{value}</dd>
+                  <dd className="text-sm font-medium">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -134,7 +134,7 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
                       )}
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <p className="font-medium">
+                        <p className="text-sm font-medium">
                           <span className="figures">{f.code}</span> {f.title}
                           <span className="text-muted-foreground text-xs font-normal">
                             {' '}
@@ -154,7 +154,7 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
                           Chưa có use case nào gắn với tính năng này.
                         </p>
                       ) : (
-                        <div className="pl-0 sm:pl-6">
+                        <div className="border-border ml-1 border-l pl-3 sm:ml-0 sm:border-l-0 sm:pl-6">
                           <UseCaseLines list={f.useCases} />
                         </div>
                       )}

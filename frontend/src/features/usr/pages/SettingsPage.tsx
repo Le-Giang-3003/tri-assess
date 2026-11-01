@@ -78,7 +78,7 @@ function Versions({
               </p>
               <p className="text-muted-foreground text-xs">
                 Đăng {formatDateTime(v.publishedAt)} bởi{' '}
-                {v.publishedBy?.fullName ?? 'hệ thống (seed lúc deploy)'} ·{' '}
+                {v.publishedBy?.fullName ?? 'hệ thống (bản cài đặt ban đầu)'} ·{' '}
                 <span className="figures">{formatCount(v.acknowledgedCount)}</span> người đã xác
                 nhận
               </p>
@@ -264,7 +264,7 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
         onSubmit={apply}
         role="search"
         aria-label="Lọc người xác nhận"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)_auto] lg:items-end"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)_auto] xl:items-end"
       >
         <Field label="Phiên bản">
           {(a) => (
@@ -368,7 +368,7 @@ export default function SettingsPage() {
   return (
     <Page
       title="Thông báo xử lý dữ liệu"
-      description="Người dùng chưa xác nhận phiên bản hiện hành bị chặn ở màn thông báo (BR-38). Công tắc AI theo kỳ và cấu hình hệ thống sẽ ở đây khi module AI có API."
+      description="Người dùng chưa xác nhận phiên bản hiện hành bị chặn ở màn thông báo cho tới khi xác nhận. Công tắc AI theo kỳ và cấu hình hệ thống sẽ có ở đây sau."
     >
       <Loaded query={versions} rows={6}>
         {(list) => (

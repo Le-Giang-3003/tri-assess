@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 
+import { HomePage } from '@/app/dashboard/HomePage';
 import { AppShell } from '@/app/layouts/AppShell';
 import { ROUTES } from '@/constants/routes';
 import ImportsPage from '@/features/acd/pages/ImportsPage';
@@ -7,11 +8,15 @@ import MilestonePage from '@/features/acd/pages/MilestonePage';
 import MilestonesPage from '@/features/acd/pages/MilestonesPage';
 import TeamDetailPage from '@/features/acd/pages/TeamDetailPage';
 import TeamsPage from '@/features/acd/pages/TeamsPage';
+import TermDetailPage from '@/features/acd/pages/TermDetailPage';
 import TermsPage from '@/features/acd/pages/TermsPage';
 import AccountPage from '@/features/auth/pages/AccountPage';
 import GoogleCallbackPage from '@/features/auth/pages/GoogleCallbackPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage';
+import CriteriaHistoryPage from '@/features/fwk/pages/CriteriaHistoryPage';
+import FrameworkEditorPage from '@/features/fwk/pages/FrameworkEditorPage';
+import FrameworksPage from '@/features/fwk/pages/FrameworksPage';
 import SupervisedTeamsPage from '@/features/reg/pages/SupervisedTeamsPage';
 import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
 import AuditPage from '@/features/usr/pages/AuditPage';
@@ -21,7 +26,6 @@ import UsersPage from '@/features/usr/pages/UsersPage';
 
 import {
   GuestOnly,
-  HomePage,
   NotFound,
   PrivacyNoticeRoute,
   RequireRole,
@@ -45,7 +49,7 @@ export const routes = [
       {
         element: <AppShell />,
         children: [
-          { path: ROUTES.home, element: <HomePage />, handle: { title: 'Bảng vận hành' } },
+          { path: ROUTES.home, element: <HomePage />, handle: { title: 'Trang chủ' } },
           {
             path: ROUTES.account,
             element: <AccountPage />,
@@ -87,6 +91,11 @@ export const routes = [
             element: <RequireRole roles={['ProgramManager']} />,
             children: [
               { path: ROUTES.pmTerms, element: <TermsPage />, handle: { title: 'Kỳ học & OGA' } },
+              {
+                path: '/pm/terms/:id',
+                element: <TermDetailPage />,
+                handle: { title: 'Chi tiết kỳ' },
+              },
               { path: ROUTES.pmTeams, element: <TeamsPage />, handle: { title: 'Nhóm' } },
               {
                 path: '/pm/teams/:id',
@@ -102,6 +111,16 @@ export const routes = [
                 path: '/pm/milestones/:id',
                 element: <MilestonePage />,
                 handle: { title: 'Cấu hình mốc' },
+              },
+              {
+                path: ROUTES.pmFrameworks,
+                element: <FrameworksPage />,
+                handle: { title: 'Khung đánh giá' },
+              },
+              {
+                path: '/pm/frameworks/:id',
+                element: <FrameworkEditorPage />,
+                handle: { title: 'Soạn khung đánh giá' },
               },
             ],
           },
@@ -132,6 +151,12 @@ export const routes = [
                 path: '/sup/teams/:teamId/traceability',
                 element: <SupervisorTeamPage screen="traceability" />,
                 handle: { title: 'Ma trận truy vết' },
+              },
+              // SCR-19 chỉ đọc: GVHD và thành viên hội đồng xem bộ tiêu chí họ sắp chấm theo (FR-FWK-07).
+              {
+                path: '/frameworks/:id/history',
+                element: <CriteriaHistoryPage />,
+                handle: { title: 'Lịch sử tiêu chí' },
               },
             ],
           },

@@ -10,7 +10,7 @@ const COMMON_MESSAGES: Record<string, string> = {
   FORBIDDEN_ASSIGNMENT: 'Bạn không được phân công cho nhóm/lượt này.',
   FORBIDDEN_BEFORE_JUDGMENT_LOCK: 'Nội dung này mở sau khi hội đồng khoá đánh giá.',
   RATE_LIMITED: 'Bạn thao tác quá nhanh. Đợi một lát rồi thử lại.',
-  NETWORK_ERROR: 'Không kết nối được máy chủ. Kiểm tra mạng hoặc backend.',
+  NETWORK_ERROR: 'Không kết nối được máy chủ. Kiểm tra kết nối mạng rồi thử lại.',
 };
 
 /** Một lỗi API hiển thị trong dòng: thông điệp, mã, và traceId để báo backend. */
@@ -52,7 +52,7 @@ export function ProblemNotice({
 }
 
 /** Hành động kèm theo một lỗi đọc dữ liệu. */
-export function RetryButton({ onRetry }: { onRetry: () => void }) {
+export function RetryButton({ onRetry, what }: { onRetry: () => void; what?: string }) {
   return (
     <button
       type="button"
@@ -60,6 +60,8 @@ export function RetryButton({ onRetry }: { onRetry: () => void }) {
       className="text-sm underline underline-offset-2 hover:no-underline"
     >
       Thử lại
+      {/* Nhiều nút "Thử lại" trên một trang: trình đọc màn hình cần biết nút nào thử lại cái gì. */}
+      {what && <span className="sr-only"> — {what}</span>}
     </button>
   );
 }

@@ -1,5 +1,5 @@
 import { LoaderCircle } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -33,10 +33,26 @@ export function InlineConfirm({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const triggerId = useId();
+  const consequenceRef = useRef<HTMLParagraphElement>(null);
+  const returnFocus = useRef(false);
+
+  // Nút mở bị gỡ khi khung mở, nên phải tự dời focus: vào câu hậu quả khi mở, về nút khi gập lại.
+  useEffect(() => {
+    if (open) consequenceRef.current?.focus();
+    else if (returnFocus.current) document.getElementById(triggerId)?.focus();
+    returnFocus.current = false;
+  }, [open, triggerId]);
+
+  const close = () => {
+    returnFocus.current = true;
+    setOpen(false);
+  };
 
   if (!open) {
     return (
       <Button
+        id={triggerId}
         type="button"
         variant={variant}
         disabled={disabled}
@@ -49,8 +65,19 @@ export function InlineConfirm({
   }
 
   return (
-    <div role="group" className="border-border w-full space-y-3 rounded-md border px-3 py-3">
-      <p className="max-w-[64ch] text-sm">{consequence}</p>
+    <div
+      role="group"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !pending) {
+          e.stopPropagation();
+          close();
+        }
+      }}
+      className="border-border w-full space-y-3 rounded-md border px-3 py-3"
+    >
+      <p ref={consequenceRef} tabIndex={-1} className="max-w-[64ch] text-sm outline-none">
+        {consequence}
+      </p>
       {children}
       <div className="flex flex-wrap gap-2">
         <Button
@@ -58,10 +85,7 @@ export function InlineConfirm({
           disabled={pending || !canConfirm}
           onClick={() => {
             // Lỗi đã hiện qua trạng thái mutation; giữ khung mở để người dùng thử lại.
-            void Promise.resolve(onConfirm()).then(
-              () => setOpen(false),
-              () => undefined,
-            );
+            void Promise.resolve(onConfirm()).then(close, () => undefined);
           }}
           className="h-9 px-3"
         >
@@ -72,7 +96,7 @@ export function InlineConfirm({
           type="button"
           variant="outline"
           disabled={pending}
-          onClick={() => setOpen(false)}
+          onClick={close}
           className="h-9 px-3"
         >
           Huỷ

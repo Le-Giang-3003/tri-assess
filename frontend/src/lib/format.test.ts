@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { fromVnInput, toVnInput } from './format';
+import {
+  formatClock,
+  formatDate,
+  formatDateTime,
+  formatShortDateTime,
+  formatTime,
+  fromVnInput,
+  toVnInput,
+} from './format';
 
 describe('toVnInput / fromVnInput', () => {
   it('đổi UTC sang giờ Việt Nam, kể cả khi sang ngày', () => {
@@ -14,5 +22,16 @@ describe('toVnInput / fromVnInput', () => {
   it('rỗng giữ rỗng', () => {
     expect(toVnInput(null)).toBe('');
     expect(fromVnInput('')).toBeUndefined();
+  });
+});
+
+describe('định dạng ngày giờ (UTC → UTC+7)', () => {
+  // 11:40:05Z là 18:40:05 giờ Việt Nam; 17:30Z sang ngày hôm sau.
+  it('cùng một kiểu ngày/tháng, giờ sau ngày, không phụ thuộc locale của trình duyệt', () => {
+    expect(formatDateTime('2026-10-26T11:40:05Z')).toBe('26/10/2026 18:40');
+    expect(formatShortDateTime('2026-10-26T11:40:05Z')).toBe('26/10 18:40');
+    expect(formatDate('2026-10-26T17:30:00Z')).toBe('27/10/2026');
+    expect(formatTime('2026-10-26T11:40:05Z')).toBe('18:40:05');
+    expect(formatClock('2026-10-26T17:05:00Z')).toBe('00:05');
   });
 });

@@ -11,7 +11,7 @@ import { formatDate } from '@/lib/format';
 
 import type { AuditQuery } from '../api/usr-api';
 import { AuditLedger } from '../components/AuditLedger';
-import { ACTION_LABEL } from '../labels';
+import { ACTION_LABEL, AUDIT_ENTITY_LABEL } from '../labels';
 
 const DAY_MS = 86_400_000;
 const MAX_DAYS = 31;
@@ -81,7 +81,7 @@ export default function AuditPage() {
         onSubmit={apply}
         role="search"
         aria-label="Lọc audit log"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-start"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-6 xl:items-start"
       >
         <Field label="Từ ngày" error={rangeError}>
           {(a) => (
@@ -103,18 +103,26 @@ export default function AuditPage() {
             </Select>
           )}
         </Field>
-        <Field label="Loại đối tượng" hint="Ví dụ User, Term, AssessmentRound">
+        <Field label="Loại đối tượng">
           {(a) => (
-            <Input
-              {...a}
-              name="entityType"
-              defaultValue={entityType}
-              spellCheck={false}
-              className="h-9"
-            />
+            <Select {...a} name="entityType" defaultValue={entityType ?? ''}>
+              <option value="">Mọi loại</option>
+              {/* Link cũ có thể mang loại chưa có tên đọc được; giữ nó để bộ lọc không âm thầm đổi nghĩa. */}
+              {entityType && !(entityType in AUDIT_ENTITY_LABEL) && (
+                <option value={entityType}>{entityType}</option>
+              )}
+              {Object.entries(AUDIT_ENTITY_LABEL).map(([type, label]) => (
+                <option key={type} value={type}>
+                  {label}
+                </option>
+              ))}
+            </Select>
           )}
         </Field>
-        <Field label="Mã đối tượng" hint="Cần loại đối tượng; khoá kép nối bằng |">
+        <Field
+          label="Số đối tượng"
+          hint="Số sau dấu # trong bảng, ví dụ 17. Cần chọn loại đối tượng. Khoá kép viết 17|2."
+        >
           {(a) => (
             <Input
               {...a}
@@ -125,7 +133,10 @@ export default function AuditPage() {
             />
           )}
         </Field>
-        <Field label="ID người thực hiện">
+        <Field
+          label="Người thực hiện"
+          hint="Số cuối trong địa chỉ trang người đó, ví dụ /admin/users/17 thì nhập 17."
+        >
           {(a) => (
             <Input
               {...a}

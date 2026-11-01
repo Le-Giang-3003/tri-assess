@@ -74,6 +74,12 @@ export const IMPORT_STATUS_LABEL: Record<ImportStatus, string> = {
   Failed: 'Không xử lý được',
 };
 
+export const TERM_MESSAGES = {
+  TERM_CODE_TAKEN: 'Mã kỳ này đã có.',
+  BASELINE_DEADLINE_OUTSIDE_TERM: 'Hạn chốt baseline phải nằm trong khoảng ngày của kỳ.',
+  TERM_HAS_TEAMS: 'Kỳ đã có nhóm nên không xoá được — đặt trạng thái "Đã đóng" thay vì xoá.',
+};
+
 export const TEAM_MESSAGES = {
   TEAM_PROJECT_CODE_TAKEN: 'Mã đề tài này đã có trong kỳ.',
   TEAM_LEADER_REQUIRED: 'Nhóm phải có đúng một leader.',

@@ -262,3 +262,23 @@ Checklist của backend ở `CLAUDE.md` §5 vẫn áp dụng; riêng frontend th
 | 6   | Không hard-code ngưỡng, giờ slot, trọng số — đọc từ API (`NFR-21`)                                                 |
 | 7   | Nếu thêm biến môi trường: đã sửa đủ `.env.example` + `vite-env.d.ts` + `config/env.ts`, và đã nhắc trong mô tả PR? |
 | 8   | `git status` không có `.env.local`, không có `dist/`, không có `playwright-report/`                                |
+
+---
+
+## 10. Trang chủ theo role — chỗ gắn của mọi module
+
+Trang chủ (`SCR-03`) có **một dashboard cho mỗi role tài khoản**: Admin · Program Manager · Giảng viên ·
+Sinh viên. Tài khoản giữ nhiều role chọn bảng bằng tab (`/?view=pm`). Nội dung khai ở **một chỗ**:
+`src/app/dashboard/registry.ts`.
+
+Mỗi dashboard có hai danh sách:
+
+| | Là gì |
+| --- | --- |
+| `panels` | Panel đã có dữ liệu thật — component nằm trong module của nó, `features/<mã>/components/DashboardPanels.tsx` |
+| `planned` | Panel đã biết sẽ có nhưng module chưa xong — hiện thành dòng "Sẽ gắn vào bảng này" kèm mã FR đang chờ |
+
+**Làm xong một module thì gắn nó vào dashboard** theo ba bước ghi ở đầu `registry.ts`: viết panel trong
+module, chuyển dòng `planned` tương ứng sang `panels`, chạy `npm test` (`registry.test.ts` kiểm id trùng
+và lưới 12 cột không bị lỗ). Không cần sửa router, `HomePage` hay `RoleDashboard`.
+
