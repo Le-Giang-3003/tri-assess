@@ -117,6 +117,14 @@ public interface IApplicationDbContext
     /// </summary>
     DbSet<Submission> Submissions { get; }
 
+    // ── EVD — Minh chứng ───────────────────────────────────────────────────────
+
+    /// <summary>Một phiên bản tài liệu đã tải lên; bảng CHỈ THÊM (FR-EVD-01…03, BR-17).</summary>
+    DbSet<SubmissionArtifact> SubmissionArtifacts { get; }
+
+    /// <summary>Repository mã nguồn của nhóm; mỗi nhóm một bản đang hoạt động (FR-EVD-07).</summary>
+    DbSet<TeamRepository> TeamRepositories { get; }
+
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
 
     /// <summary>EVD · Tag tài liệu. ACD chỉ ĐỌC để khai tài liệu bắt buộc của mốc (FR-ACD-04).</summary>

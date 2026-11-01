@@ -274,9 +274,17 @@ public sealed class PayloadTooLargeException(string? detail = null)
     public override ErrorSource ErrorSource => ErrorSource.Validation;
 }
 
-/// <summary>415 · Loại file không được hỗ trợ (api doc §1.5).</summary>
-public sealed class UnsupportedMediaTypeException(string? detail = null)
-    : AppException(ErrorCodes.UnsupportedMediaType, "Loại file không được hỗ trợ", detail)
+/// <summary>
+/// 415 · Loại file không được hỗ trợ (<c>docs/api/README.md</c> §1.4).
+/// </summary>
+/// <remarks>
+/// <paramref name="code"/> cho phép một nguyên nhân khác dùng chung status 415 với mã riêng của
+/// nó — <c>ARTIFACT_SIGNATURE_MISMATCH</c> của NFR-07 là trường hợp đó: loại file nằm trong danh
+/// sách cho phép, chỉ NỘI DUNG không phải thứ nó khai, và frontend phải nói hai điều khác nhau
+/// (CLAUDE.md §3.2).
+/// </remarks>
+public sealed class UnsupportedMediaTypeException(string? detail = null, string? code = null)
+    : AppException(code ?? ErrorCodes.UnsupportedMediaType, "Loại file không được hỗ trợ", detail)
 {
     public override int StatusCode => 415;
     public override ErrorSource ErrorSource => ErrorSource.Validation;
