@@ -140,6 +140,42 @@ public sealed class FakeEmailSender : IEmailSender
         BaselineNotices.Add((toEmail, projectCode, versionLabel));
         return Task.CompletedTask;
     }
+
+    /// <summary>Thư lịch review của FR-SCH-10 và FR-SCH-12.</summary>
+    public List<(string Email, string Role, DateTime StartAt, string? RoomCode, string? ChangeNote)>
+        ScheduleNotices { get; } = [];
+
+    public Task SendReviewScheduleAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        string role,
+        DateTime startAtUtc,
+        string? roomCode,
+        string? changeNote,
+        CancellationToken cancellationToken)
+    {
+        ScheduleNotices.Add((toEmail, role, startAtUtc, roomCode, changeNote));
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Thư thay thành viên hội đồng của FR-SCH-13.</summary>
+    public List<(string Email, string CouncilCode, string CouncilRole, string Reason)>
+        MemberReplacementNotices { get; } = [];
+
+    public Task SendCouncilMemberReplacedAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string councilCode,
+        string councilRole,
+        string reason,
+        CancellationToken cancellationToken)
+    {
+        MemberReplacementNotices.Add((toEmail, councilCode, councilRole, reason));
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>

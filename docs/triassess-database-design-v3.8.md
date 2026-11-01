@@ -96,18 +96,18 @@
 | 25 | `ClaimSources` | FWK | cấu hình | ✅ | |
 | 26 | `ClaimStandardRefs` | FWK | cấu hình | ✅ | |
 | 27 | `ScoreComponents` | FWK | cấu hình [audit] | ✅ | 🆕 |
-| 28 | `DailySlotTemplates` | SCH | [technical] lookup | — | |
-| 29 | `TimeSlots` | SCH | nghiệp vụ | — | |
-| 30 | `Rooms` | SCH | nghiệp vụ [audit] | — | |
-| 31 | `LecturerAvailabilities` | SCH | nối | — | |
-| 32 | `TeamAvailabilities` | SCH | nối | — | |
-| 33 | `ScheduleRuns` | SCH | [technical] | — | |
-| 34 | `Councils` | SCH | nghiệp vụ [audit] | — | |
-| 35 | `CouncilMembers` | SCH | nối | — | |
-| 36 | `CouncilSlots` | SCH | nghiệp vụ [audit] | — | |
-| 37 | `ReviewSessions` | SCH | nghiệp vụ [audit] | — | |
+| 28 | `DailySlotTemplates` | SCH | [technical] lookup | ✅ | |
+| 29 | `TimeSlots` | SCH | nghiệp vụ | ✅ | |
+| 30 | `Rooms` | SCH | nghiệp vụ [audit] | ✅ | |
+| 31 | `LecturerAvailabilities` | SCH | nối | ✅ | |
+| 32 | `TeamAvailabilities` | SCH | nối | ✅ | |
+| 33 | `ScheduleRuns` | SCH | [technical] | ✅ | ✏️ `ProposedPlan`, `AppliedAt` |
+| 34 | `Councils` | SCH | nghiệp vụ [audit] | ✅ | |
+| 35 | `CouncilMembers` | SCH | nối | ✅ | |
+| 36 | `CouncilSlots` | SCH | nghiệp vụ [audit] | ✅ | |
+| 37 | `ReviewSessions` | SCH | nghiệp vụ [audit] | ✅ | |
 | 38 | `ArtifactTypes` | EVD | lookup [audit] | 🟡 | |
-| 39 | `Submissions` | EVD | nghiệp vụ [audit] | — | ✏️ `IsIncomplete` |
+| 39 | `Submissions` | EVD | nghiệp vụ [audit] | 🟡 | ✏️ `IsIncomplete` |
 | 40 | `SubmissionArtifacts` | EVD | nghiệp vụ | — | |
 | 41 | `TeamRepositories` | EVD | nghiệp vụ [audit] | — | |
 | 42 | `ClaimObservations` | OBS | nghiệp vụ [audit] | — | ✏️ `RowVersion` |
@@ -1752,7 +1752,7 @@ Giá trị trong database **trùng đúng** tên trạng thái trong state machi
 
 ## 15. Lệch giữa tài liệu và code đã hiện thực
 
-Mười bảng của AUTH/USR, **13 bảng của đợt ACD**, **6 bảng của đợt REG** và **4 bảng của đợt FWK** đã có migration. So với v3.7 và với file này:
+Mười bảng của AUTH/USR, **13 bảng của đợt ACD**, **6 bảng của đợt REG**, **4 bảng của đợt FWK** và **11 bảng của đợt SCH** đã có migration. So với v3.7 và với file này:
 
 | Chỗ | Code (migration) | Tài liệu | Xử lý |
 | --- | --- | --- | --- |
@@ -1782,6 +1782,14 @@ Mười bảng của AUTH/USR, **13 bảng của đợt ACD**, **6 bảng của 
 | UNIQUE có điều kiện `UX_RegistrationFormVersions_TeamId_Baseline` | `WHERE [Status] = 'Baseline'` | §4.1 ghi “UNIQUE (TeamId) WHERE Status = 'Baseline'” | **Đã khớp.** Đây là thứ ép `BR-25` *mỗi nhóm một baseline* ở tầng database — `BR-13` cho mỗi nhóm hai GVHD nên hai người có thể cùng bấm chốt, và một lần kiểm trong code là không đủ |
 | `AuditLogs.Action` | Thêm `DemoWorkflowsFrozen`, `DemoWorkflowChangedAfterFreeze` | §12.1 | **Code đúng**: chốt danh sách là thao tác trên **cả tập** (interceptor chỉ ghi n dòng `Update` rời rạc), và sửa sau khi chốt cần **căn cứ** của người sửa — cả hai là tiêu chí chấp nhận của `FR-REG-09` |
 
+| **Đợt SCH** (migration `SchSchedulingSchema`) | 11 bảng: 10 bảng SCH (§6.1–6.10) **+ `Submissions` (EVD §7.2)** | Tài liệu xếp `Submissions` vào EVD | **Code đúng, có chủ ý — cùng lý do với `OgaScores` ở đợt ACD**: `LockAt` là tiêu chí chấp nhậ của `FR-SCH-06` (*"áp dụng thì tính LockAt"*), `FR-SCH-07` và `FR-SCH-12` (*"chuyển nhóm thì tính lại LockAt"*) — không có bảng này thì ba tiêu chí đó không hiện thực được và không test được. `Submissions` vẫn 🟡 ở §1 cho tới khi EVD có endpoint |
+| `ScheduleRuns.ProposedPlan` | Có — `nvarchar(max)` NULL, JSON | §6.6 không có cột này | **Code đúng, bắt buộc.** `FR-SCH-06` là *"so sánh các lần chạy và áp dụng một"*: phương án phải được LƯU lại, vì hội đồng và lượt review chỉ được tạo thật khi áp dụng (`ReviewSessions` có UNIQUE `(RoundId, TeamId)` nên hai lần chạy không cùng tồn tại ở dạng bản ghi thật). Không lưu thì *"áp dụng lần chạy #3"* chỉ hiện thực được bằng cách chạy lại thuật toán, và PM áp dụng một phương án KHÁC với phương án họ vừa so sánh |
+| `ScheduleRuns.AppliedAt` | Có — `datetime2` NULL, CHECK đi cùng `IsApplied` | §6.6 chỉ có `IsApplied` | **Code đúng**: `NFR-13` đòi truy vết, và *lúc nào* lịch được áp dụng là mốc để đọc lại `LockAt` đã tính từ đó |
+| `Submissions.RowVersion` | `int` + concurrency token (interceptor tăng) | §0 và §7.2 ghi `rowversion` của SQL Server | **Code đúng, bắt buộc.** Provider SQLite — thứ cả hai bộ test chạy trên — KHÔNG sinh giá trị cho cột `rowversion`, nên cột luôn `NULL` và điều kiện `WHERE RowVersion IS NULL` luôn đúng: mọi test về `409 CONFLICT` sẽ XANH trong khi production thì không. Một `int` do `ConcurrencyTokenInterceptor` tăng cho ra cùng ngự nghĩa trên cả hai provider. Áp cho mọi bảng có `rowversion` ở tài liệu |
+| `UX_ReviewSessions_CouncilSlotId_Position` | Có ĐIỀU KIỆN `WHERE [Status] <> 'Cancelled'` | §6.10 ghi UNIQUE không điều kiện | **Code đúng, bắt buộc.** Một lượt `Cancelled` không còn chiếm chỗ (BR-11 đếm theo lượt còn hiệu lực), nên nếu nó vẫn giữ `Position` thì vị trí trống không bao giờ lấp lại được và quy tắc *(app)* `Position ≤ TeamsPerCouncilSlot` bị phá ngay ở lần huỷ đầu tiên |
+| `DailySlotTemplates` | Seed đúng **5 khuôn** của `BR-10` bằng `HasData` trong migration | §6.1 | **Đã khớp.** Đổi khuôn KHÔNG ảnh hưởng slot đã sinh — bảo đảm bằng cấu trúc: `TimeSlots` lưu giờ tuyệt đối và **không** có khoá ngoại trỏ về bảng khuôn |
+| FK tới `Teams` và `Rooms` của SCH | `ReviewSessions → Teams` và `CouncilSlots → Rooms` là `ON DELETE RESTRICT`; `Councils → ScheduleRuns` là `SET NULL` | §6.7–6.10 chỉ ghi “FK → …” | **Code đúng**: lượt review là dự liệu đánh giá (§0 — không xoá cứng), phòng chỉ vô hiệu hoá (`FR-SCH-08`), và xoá một lần chạy không được xoá hội đồng đã áp dụng |
+
 **Đề xuất chưa áp** (chờ GVHD, SRS §5.3 #27): bảng `CouncilMemberJudgments` lưu đánh giá **của từng thành viên** hội đồng (`InitialValue`, `Value`) để RQ2 tính được Krippendorff's α. Nếu được duyệt, tổng thành 70 bảng.
 
 ---
@@ -1790,6 +1798,7 @@ Mười bảng của AUTH/USR, **13 bảng của đợt ACD**, **6 bảng của 
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **v3.8 (đối chiếu đợt SCH)** | 2026-11-02 | Đánh dấu **Hiện thực** ✅ cho 10 bảng SCH (§6.1–6.10) — migration `SchSchedulingSchema` — và 🟡 cho `Submissions` (migrate sầm để có `LockAt`, endpoint đợi EVD). §15 thêm 7 dòng lệch của đợt này: hai cột mới của `ScheduleRuns` (`ProposedPlan`, `AppliedAt`), `RowVersion` là `int` chứ không phải `rowversion`, unique index của `ReviewSessions.Position` có điều kiện loại lượt đã huỷ, seed 5 khuôn slot, và hành vi xoá của các khoá ngoại. **Không đổi cấu trúc bảng nào khác** |
 | **v3.8 (đối chiếu đợt FWK)** | 2026-10-26 | Đánh dấu **Hiện thực** ✅ cho 4 bảng FWK (`ClaimDefinitions`, `ClaimSources`, `ClaimStandardRefs`, `ScoreComponents`) — migration `FwkClaimCatalog` — và đổi `AssessmentFrameworks` từ 🟡 sang ✅ vì module sở hữu nó nay đã có endpoint. §15 thêm 5 dòng lệch của đợt này: khoá chính GHÉP của `ClaimSources`, CHECK `CK_ClaimSources_DerivedHasCheckKey`, danh mục `CheckKey` là hằng số ở Domain chứ không phải bảng, bốn FK `ON DELETE CASCADE`, và `CAST(... AS REAL)` áp thêm cho CHECK của `Tolerance` và của `ScoreComponents`. **Không đổi schema so với bản v3.8 đã khai** — đợt này chỉ hiện thực nó |
 | **v3.8 (đối chiếu đợt REG)** | 2026-10-24 | Đánh dấu **Hiện thực** ✅ cho 6 bảng REG (`RegistrationFormVersions` … `DemoWorkflowUseCases`) — migration `RegScopeAndTraceability`. §15 thêm 6 dòng lệch của đợt này: hai cột **bỏ FK** vì bảng đích thuộc module chưa làm, ba FK tới `Teams` dùng `RESTRICT` (chống đa đường cascade của SQL Server), năm CHECK suỹ từ tiêu chí chấp nhận `FR-REG-03`/`04`, unique có điều kiện của baseline, và hai giá trị `AuditLogs.Action` mới. **Không đổi schema so với bản v3.8 đã khai** — đợt này chỉ hiện thực nó |
 | **v3.8 (đối chiếu đợt ACD)** | 2026-10-23 | Đánh dấu **Hiện thực** cho 9 bảng ACD (`Terms` … `TermClones`) và `OgaComponents`; thêm ký hiệu 🟡 cho `AssessmentFrameworks`, `ArtifactTypes`, `OgaScores` — bảng đã migrate nhưng module sở hữu chưa làm. §15 thêm 4 dòng lệch của đợt này: 4 bảng tạo sớm vì khoá ngoại, `CAST(... AS REAL)` trong CHECK của cột `decimal`, xác nhận seed 13 tag `ArtifactTypes` khớp §7.1, hai giá trị `AuditLogs.Action` mới. **Không đổi schema so với bản v3.8 đã khai** — đợt này chỉ hiện thực nó |

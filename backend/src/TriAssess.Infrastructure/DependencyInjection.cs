@@ -56,6 +56,7 @@ public static class DependencyInjection
 
         services.AddScoped<AuditableEntityInterceptor>();
         services.AddScoped<AuditLogInterceptor>();
+        services.AddSingleton<ConcurrencyTokenInterceptor>();
 
         services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
         {
@@ -75,6 +76,7 @@ public static class DependencyInjection
 
             options.AddInterceptors(
                 serviceProvider.GetRequiredService<AuditableEntityInterceptor>(),
+                serviceProvider.GetRequiredService<ConcurrencyTokenInterceptor>(),
                 serviceProvider.GetRequiredService<AuditLogInterceptor>());
         });
 

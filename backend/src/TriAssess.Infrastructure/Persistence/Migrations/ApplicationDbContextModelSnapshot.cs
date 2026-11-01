@@ -600,6 +600,93 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Evidence.Submission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CommitSha")
+                        .HasMaxLength(40)
+                        .HasColumnType("nchar(40)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FinalizedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FinalizedByStudentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAutoFinalized")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsIncomplete")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime?>("LockAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<DateTime?>("SealedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinalizedByStudentId");
+
+                    b.HasIndex("RoundId");
+
+                    b.HasIndex("Status", "LockAt")
+                        .HasDatabaseName("IX_Submissions_Status_LockAt");
+
+                    b.HasIndex("TeamId", "RoundId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Submissions_TeamId_RoundId");
+
+                    b.ToTable("Submissions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Submissions_FinalizedAt", "[Status] <> 'Finalized' OR [FinalizedAt] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_Submissions_IsIncomplete", "[IsIncomplete] = 0 OR [Status] = 'Sealed'");
+
+                            t.HasCheckConstraint("CK_Submissions_SealedAt", "[Status] <> 'Sealed' OR [SealedAt] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_Submissions_Status", "[Status] IN ('Draft', 'Finalized', 'Sealed')");
+                        });
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Framework.AssessmentFramework", b =>
                 {
                     b.Property<int>("Id")
@@ -1702,6 +1789,436 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.Council", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ScheduleRunId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScheduleRunId");
+
+                    b.HasIndex("RoundId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Councils_RoundId_Code");
+
+                    b.ToTable("Councils", (string)null);
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.CouncilMember", b =>
+                {
+                    b.Property<int>("CouncilId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LecturerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CouncilRole")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("CouncilId", "LecturerId");
+
+                    b.HasIndex("LecturerId")
+                        .HasDatabaseName("IX_CouncilMembers_LecturerId");
+
+                    b.ToTable("CouncilMembers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CouncilMembers_CouncilRole", "[CouncilRole] IN ('Chair', 'Reviewer', 'Secretary')");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.CouncilSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CouncilId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MeetingUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("RoomId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TimeSlotId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoomId");
+
+                    b.HasIndex("CouncilId", "TimeSlotId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CouncilSlots_CouncilId_TimeSlotId");
+
+                    b.HasIndex("TimeSlotId", "RoomId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CouncilSlots_TimeSlotId_RoomId")
+                        .HasFilter("[RoomId] IS NOT NULL");
+
+                    b.ToTable("CouncilSlots", (string)null);
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.DailySlotTemplate", b =>
+                {
+                    b.Property<byte>("SlotNumber")
+                        .HasColumnType("tinyint");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time(0)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time(0)");
+
+                    b.HasKey("SlotNumber");
+
+                    b.ToTable("DailySlotTemplates", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DailySlotTemplates_EndAfterStart", "[EndTime] > [StartTime]");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            SlotNumber = (byte)1,
+                            EndTime = new TimeOnly(9, 15, 0),
+                            IsActive = true,
+                            StartTime = new TimeOnly(7, 0, 0)
+                        },
+                        new
+                        {
+                            SlotNumber = (byte)2,
+                            EndTime = new TimeOnly(11, 45, 0),
+                            IsActive = true,
+                            StartTime = new TimeOnly(9, 30, 0)
+                        },
+                        new
+                        {
+                            SlotNumber = (byte)3,
+                            EndTime = new TimeOnly(14, 45, 0),
+                            IsActive = true,
+                            StartTime = new TimeOnly(12, 30, 0)
+                        },
+                        new
+                        {
+                            SlotNumber = (byte)4,
+                            EndTime = new TimeOnly(17, 15, 0),
+                            IsActive = true,
+                            StartTime = new TimeOnly(15, 0, 0)
+                        },
+                        new
+                        {
+                            SlotNumber = (byte)5,
+                            EndTime = new TimeOnly(20, 30, 0),
+                            IsActive = true,
+                            StartTime = new TimeOnly(18, 15, 0)
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.LecturerAvailability", b =>
+                {
+                    b.Property<int>("LecturerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TimeSlotId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("LecturerId", "TimeSlotId");
+
+                    b.HasIndex("TimeSlotId");
+
+                    b.ToTable("LecturerAvailabilities", (string)null);
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.ReviewSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("CouncilSlotId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DemoBuildSha")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("JudgmentLockedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("Position")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId");
+
+                    b.HasIndex("CouncilSlotId", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ReviewSessions_CouncilSlotId_Position")
+                        .HasFilter("[Status] <> 'Cancelled'");
+
+                    b.HasIndex("RoundId", "TeamId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ReviewSessions_RoundId_TeamId");
+
+                    b.ToTable("ReviewSessions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ReviewSessions_CancellationReason", "[Status] <> 'Cancelled' OR [CancellationReason] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_ReviewSessions_CompletedRequiresJudgmentLock", "[Status] <> 'Completed' OR [JudgmentLockedAt] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_ReviewSessions_Position", "[Position] >= 1");
+
+                            t.HasCheckConstraint("CK_ReviewSessions_Status", "[Status] IN ('Scheduled', 'InProgress', 'Completed', 'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.Room", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Building")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Rooms_Code");
+
+                    b.ToTable("Rooms", (string)null);
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.ScheduleRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Algorithm")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("AppliedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsApplied")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Log")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("ObjectiveValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("Parameters")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProposedPlan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RoomChanges")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RunType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("TriggeredByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UnscheduledTeams")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TriggeredByUserId");
+
+                    b.HasIndex("RoundId", "RunType")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ScheduleRuns_RoundId_RunType_Applied")
+                        .HasFilter("[IsApplied] = 1");
+
+                    b.ToTable("ScheduleRuns", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ScheduleRuns_Algorithm", "[Algorithm] IN ('ILP', 'GA', 'Hybrid', 'Greedy')");
+
+                            t.HasCheckConstraint("CK_ScheduleRuns_AppliedAt", "([IsApplied] = 0 AND [AppliedAt] IS NULL) OR ([IsApplied] = 1 AND [AppliedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ScheduleRuns_RunType", "[RunType] IN ('TeamScheduling', 'RoomAssignment')");
+
+                            t.HasCheckConstraint("CK_ScheduleRuns_Status", "[Status] IN ('Running', 'Succeeded', 'Infeasible', 'Failed')");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.TeamAvailability", b =>
+                {
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TimeSlotId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RegisteredByStudentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("TeamId", "TimeSlotId");
+
+                    b.HasIndex("RegisteredByStudentId");
+
+                    b.HasIndex("TimeSlotId");
+
+                    b.ToTable("TeamAvailabilities", (string)null);
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.TimeSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EndAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("SlotNumber")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("StartAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoundId", "StartAt")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TimeSlots_RoundId_StartAt");
+
+                    b.ToTable("TimeSlots", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TimeSlots_EndAfterStart", "[EndAt] > [StartAt]");
+
+                            t.HasCheckConstraint("CK_TimeSlots_SlotNumber", "[SlotNumber] BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("TriAssess.Domain.SystemConfig.AuditLog", b =>
                 {
                     b.Property<long>("Id")
@@ -2030,6 +2547,32 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("TargetTerm");
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Evidence.Submission", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.Student", "FinalizedByStudent")
+                        .WithMany()
+                        .HasForeignKey("FinalizedByStudentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Academic.AssessmentRound", "Round")
+                        .WithMany()
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Academic.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FinalizedByStudent");
+
+                    b.Navigation("Round");
+
+                    b.Navigation("Team");
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Framework.AssessmentFramework", b =>
                 {
                     b.HasOne("TriAssess.Domain.Framework.AssessmentFramework", "SupersedesFramework")
@@ -2287,6 +2830,172 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("Team");
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.Council", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Academic.AssessmentRound", "Round")
+                        .WithMany()
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Scheduling.ScheduleRun", "ScheduleRun")
+                        .WithMany()
+                        .HasForeignKey("ScheduleRunId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Round");
+
+                    b.Navigation("ScheduleRun");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.CouncilMember", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Scheduling.Council", "Council")
+                        .WithMany("Members")
+                        .HasForeignKey("CouncilId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Identity.Lecturer", "Lecturer")
+                        .WithMany()
+                        .HasForeignKey("LecturerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Council");
+
+                    b.Navigation("Lecturer");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.CouncilSlot", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Scheduling.Council", "Council")
+                        .WithMany("Slots")
+                        .HasForeignKey("CouncilId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Scheduling.Room", "Room")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Scheduling.TimeSlot", "TimeSlot")
+                        .WithMany()
+                        .HasForeignKey("TimeSlotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Council");
+
+                    b.Navigation("Room");
+
+                    b.Navigation("TimeSlot");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.LecturerAvailability", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.Lecturer", "Lecturer")
+                        .WithMany()
+                        .HasForeignKey("LecturerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Scheduling.TimeSlot", "TimeSlot")
+                        .WithMany()
+                        .HasForeignKey("TimeSlotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lecturer");
+
+                    b.Navigation("TimeSlot");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.ReviewSession", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Scheduling.CouncilSlot", "CouncilSlot")
+                        .WithMany("Sessions")
+                        .HasForeignKey("CouncilSlotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Academic.AssessmentRound", "Round")
+                        .WithMany()
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Academic.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CouncilSlot");
+
+                    b.Navigation("Round");
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.ScheduleRun", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Academic.AssessmentRound", "Round")
+                        .WithMany()
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Identity.User", "TriggeredByUser")
+                        .WithMany()
+                        .HasForeignKey("TriggeredByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Round");
+
+                    b.Navigation("TriggeredByUser");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.TeamAvailability", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.Student", "RegisteredByStudent")
+                        .WithMany()
+                        .HasForeignKey("RegisteredByStudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Academic.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Scheduling.TimeSlot", "TimeSlot")
+                        .WithMany()
+                        .HasForeignKey("TimeSlotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RegisteredByStudent");
+
+                    b.Navigation("Team");
+
+                    b.Navigation("TimeSlot");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.TimeSlot", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Academic.AssessmentRound", "Round")
+                        .WithMany()
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Round");
+                });
+
             modelBuilder.Entity("TriAssess.Domain.SystemConfig.PrivacyNoticeAcknowledgement", b =>
                 {
                     b.HasOne("TriAssess.Domain.SystemConfig.PrivacyNoticeVersion", "Notice")
@@ -2392,6 +3101,18 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("TriAssess.Domain.Registration.UseCase", b =>
                 {
                     b.Navigation("WorkflowLinks");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.Council", b =>
+                {
+                    b.Navigation("Members");
+
+                    b.Navigation("Slots");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Scheduling.CouncilSlot", b =>
+                {
+                    b.Navigation("Sessions");
                 });
 #pragma warning restore 612, 618
         }

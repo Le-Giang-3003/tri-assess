@@ -3,6 +3,7 @@ using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Identity;
+using TriAssess.Domain.Scheduling;
 
 namespace TriAssess.Application.Registration.Common;
 
@@ -19,11 +20,10 @@ namespace TriAssess.Application.Registration.Common;
 /// luật đọc, vốn còn phải xét cả account role nên không thuộc guard.
 /// </para>
 /// <para>
-/// <b>Thiếu một nhánh, có chủ ý và tạm thời.</b> Đặc tả còn cho <c>+council(session)</c> đọc
-/// workflow và ma trận truy vết. Dữ liệu hội đồng (<c>CouncilMembers</c>, <c>ReviewSessions</c>)
-/// thuộc module SCH và chưa hiện thực, nên nhánh đó chưa mở được; khi SCH lên, chỉ thêm một lần
-/// kiểm ở <see cref="EnsureCanReadAsync"/> và hợp đồng API không đổi — cùng cách
-/// <c>AssignmentGuard</c> sẽ điền <c>councilMemberships</c> (api doc §3.10).
+/// <b>Nhánh <c>+council(session)</c> đã mở</b> từ khi module SCH tạo ra <c>CouncilMembers</c> và
+/// <c>ReviewSessions</c>: thành viên hội đồng chấm một nhóm đọc được phạm vi, sổ use case và ma
+/// trận truy vết của nhóm đó. Hợp đồng API không đổi — chỉ thêm một lần kiểm ở
+/// <see cref="EnsureCanReadAsync"/>, đúng như đã ghi khi REG được hiện thực.
 /// </para>
 /// <para>
 /// <b>Vì sao 403 chứ không 404.</b> Mã đề tài của mọi nhóm trong kỳ không phải thông tin bí mật
@@ -69,12 +69,27 @@ public sealed class RegistrationAccess(
         if (await assignmentGuard.IsTeamMemberAsync(userId, teamId, cancellationToken)) return;
         if (await assignmentGuard.IsTeamSupervisorAsync(userId, teamId, cancellationToken)) return;
 
+        // +council(session) · thành viên hội đồng chấm nhóm này, ở BẤT KỲ mốc nào. Hội đồng cần
+        // phạm vi đã duyệt của nhóm để đối chiếu với thứ nhóm demo (BR-33), nên quyền đọc này
+        // không chờ tới JudgmentLockedAt — BR-31 chỉ che bằng chứng INDUSTRY, không che phạm vi.
+        var isCouncilMember = await db.ReviewSessions
+            .Where(s => s.TeamId == teamId && s.Status != ReviewSessionStatuses.Cancelled)
+            .Join(
+                db.CouncilMembers.Where(m => m.LecturerId == userId),
+                session => session.CouncilSlot.CouncilId,
+                member => member.CouncilId,
+                (_, member) => member.CouncilId)
+            .AnyAsync(cancellationToken);
+
+        if (isCouncilMember) return;
+
         throw new ForbiddenException(
             ErrorCodes.ForbiddenAssignment,
             "Không được xem phạm vi của nhóm này",
             "Phạm vi, sổ use case và ma trận truy vết của một nhóm chỉ dành cho thành viên nhóm, "
-            + "GVHD của nhóm, hội đồng chấm nhóm đó, và Program Manager (api doc §4.3).",
-            internalReason: $"UserId={userId} không phải member/supervisor của TeamId={teamId}");
+            + "GVHD của nhóm, hội đồng chấm nhóm đó, và Program Manager (docs/api/reg.md).",
+            internalReason:
+            $"UserId={userId} không phải member/supervisor/council member của TeamId={teamId}");
     }
 
     /// <summary>

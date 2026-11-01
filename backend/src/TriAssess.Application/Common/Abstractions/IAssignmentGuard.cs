@@ -15,10 +15,10 @@ namespace TriAssess.Application.Common.Abstractions;
 /// lệch nhau sau vài tháng (CLAUDE.md §2.4, §6).
 /// </para>
 /// <para>
-/// <b>Hiện trạng:</b> <c>TeamMembers</c> và <c>TeamSupervisors</c> đã có (module ACD).
-/// <c>CouncilMembers</c> thuộc module SCH nên <see cref="AssignmentsDto.CouncilMemberships"/> vẫn
-/// là mảng rỗng — hợp đồng API không đổi khi SCH lên, chỉ phần đọc dữ liệu trong
-/// <c>AssignmentGuard</c> được điền thêm (api doc §3.10).
+/// <b>Hiện trạng:</b> cả ba nguồn phân công đã có — <c>TeamMembers</c> và <c>TeamSupervisors</c>
+/// từ module ACD, <c>CouncilMembers</c> từ module SCH. Vì vậy
+/// <see cref="AssignmentsDto.CouncilMemberships"/> nay mang dữ liệu thật và hợp đồng API không
+/// phải đổi (<c>docs/api/auth.md</c>).
 /// </para>
 /// <para>
 /// Guard KHÔNG thay lớp 1: endpoint vẫn phải có <c>[Authorize(Roles = ...)]</c>. Hai lớp trả hai mã
@@ -66,4 +66,30 @@ public interface IAssignmentGuard
     /// <c>Lecturer</c> là lớp 1, "GVHD của chính nhóm này" là lớp 2 (BR-01).
     /// </remarks>
     Task EnsureTeamSupervisorAsync(int userId, int teamId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Vai hội đồng của người gọi trong lượt review <paramref name="reviewSessionId"/>, hoặc
+    /// <c>null</c> nếu người này không ở hội đồng của lượt đó.
+    /// </summary>
+    /// <remarks>
+    /// Trả VAI chứ không trả <c>bool</c>, vì nhiều quy tắc không chỉ hỏi "có ở hội đồng không" mà
+    /// hỏi "ở vai nào": FR-OBS-10 cho phép <c>Chair</c> mở/khoá/đóng ở mốc có vai Chair,
+    /// FR-OBS-11 cho <c>Chair</c> và <c>Secretary</c> sửa dòng biên bản của người khác, FR-TRI-13
+    /// cho <c>Chair</c> xem cả ma trận điểm. Một hàm trả <c>bool</c> sẽ buộc mỗi chỗ đó truy vấn
+    /// lại <c>CouncilMembers</c> một lần nữa.
+    /// </remarks>
+    Task<string?> GetCouncilRoleForSessionAsync(
+        int userId, int reviewSessionId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Ném <c>403 FORBIDDEN_ASSIGNMENT</c> nếu người gọi không ở hội đồng của lượt review; nếu có
+    /// thì trả về VAI của người đó.
+    /// </summary>
+    /// <remarks>
+    /// Dùng ở mọi thao tác mà đặc tả ghi <c>+council(session)</c>. Handler phải kiểm lượt TỒN TẠI
+    /// (404) trước khi gọi hàm này — xem <see cref="EnsureTeamLeaderAsync"/> để biết vì sao thứ tự
+    /// đó quan trọng.
+    /// </remarks>
+    Task<string> EnsureCouncilMemberOfSessionAsync(
+        int userId, int reviewSessionId, CancellationToken cancellationToken);
 }

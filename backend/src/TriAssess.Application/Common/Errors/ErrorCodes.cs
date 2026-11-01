@@ -386,4 +386,94 @@ public static class ErrorCodes
 
     /// <summary>400 · Tổng <c>weightPercent</c> của một khung khác 100 (FR-FWK-01 [v1.1]).</summary>
     public const string ScoreComponentWeightSumInvalid = "SCORE_COMPONENT_WEIGHT_SUM_INVALID";
+
+    // ── SCH · Khuôn slot và slot (FR-SCH-01, FR-SCH-02) ───────────────────────
+
+    /// <summary>400 · Hai khuôn slot trong ngày chồng giờ nhau (FR-SCH-01).</summary>
+    public const string SlotTemplateOverlap = "SLOT_TEMPLATE_OVERLAP";
+
+    /// <summary>409 · Không còn khuôn slot nào đang hoạt động nên không sinh được slot (FR-SCH-02).</summary>
+    public const string NoActiveSlotTemplate = "NO_ACTIVE_SLOT_TEMPLATE";
+
+    /// <summary>409 · Mốc đã có slot ở đúng giờ đó — khoá nghiệp vụ là (mốc, giờ bắt đầu).</summary>
+    public const string TimeSlotAlreadyExists = "TIME_SLOT_ALREADY_EXISTS";
+
+    /// <summary>400 · Slot gửi lên không thuộc mốc đang thao tác (FR-SCH-03, FR-SCH-04).</summary>
+    public const string TimeSlotNotInRound = "TIME_SLOT_NOT_IN_ROUND";
+
+    /// <summary>409 · Mốc đã xếp lịch nên không xoá hay sinh thêm slot được (FR-SCH-02).</summary>
+    public const string TimeSlotsLocked = "TIME_SLOTS_LOCKED";
+
+    // ── SCH · Đăng ký lịch rảnh (FR-SCH-03, FR-SCH-04) ────────────────────────
+
+    /// <summary>409 · Mốc không ở <c>SlotRegistration</c> nên cửa sổ đăng ký rảnh chưa/đã đóng.</summary>
+    public const string SlotRegistrationClosed = "SLOT_REGISTRATION_CLOSED";
+
+    /// <summary>400 · Đã quá hạn chung đăng ký slot của mốc (BR-04).</summary>
+    public const string SlotRegistrationDeadlinePassed = "SLOT_REGISTRATION_DEADLINE_PASSED";
+
+    /// <summary>400 · Nhóm không khai ĐÚNG <c>RequiredTeamSlots</c> slot (BR-04).</summary>
+    public const string TeamSlotCountInvalid = "TEAM_SLOT_COUNT_INVALID";
+
+    // ── SCH · Lần chạy xếp lịch (FR-SCH-05, FR-SCH-06, FR-SCH-09) ─────────────
+
+    /// <summary>409 · Mốc không ở <c>Scheduling</c> nên chưa/không còn chạy xếp lịch được.</summary>
+    public const string RoundNotScheduling = "ROUND_NOT_SCHEDULING";
+
+    /// <summary>409 · Áp dụng một lần chạy không ở <c>Succeeded</c> (FR-SCH-06).</summary>
+    public const string ScheduleRunNotSucceeded = "SCHEDULE_RUN_NOT_SUCCEEDED";
+
+    /// <summary>409 · Lần chạy này đã được áp dụng rồi (FR-SCH-06).</summary>
+    public const string ScheduleRunAlreadyApplied = "SCHEDULE_RUN_ALREADY_APPLIED";
+
+    /// <summary>409 · Pha này đã có một lần chạy khác được áp dụng — mỗi pha chỉ một (FR-SCH-06).</summary>
+    public const string SchedulePhaseAlreadyApplied = "SCHEDULE_PHASE_ALREADY_APPLIED";
+
+    /// <summary>409 · Chạy pha 2 khi pha 1 chưa có lần chạy được áp dụng (FR-SCH-09).</summary>
+    public const string SchedulePhase1NotApplied = "SCHEDULE_PHASE1_NOT_APPLIED";
+
+    // ── SCH · Hội đồng và lượt review (FR-SCH-07, 12, 13) ─────────────────────
+
+    /// <summary>409 · Mã hội đồng đã có trong mốc. Khoá nghiệp vụ là (mốc, mã).</summary>
+    public const string CouncilCodeTaken = "COUNCIL_CODE_TAKEN";
+
+    /// <summary>
+    /// 400 · Thành phần hội đồng hoặc việc xếp nhóm vi phạm ràng buộc cứng. Envelope kèm
+    /// <c>blockers</c> — mỗi phần tử nêu mã <c>H1</c>…<c>H9</c>, vì FR-SCH-05 đòi giải thích được.
+    /// </summary>
+    public const string ScheduleConstraintViolated = "SCHEDULE_CONSTRAINT_VIOLATED";
+
+    /// <summary>409 · Xoá một hội đồng còn lượt review treo vào (FR-SCH-07).</summary>
+    public const string CouncilHasSessions = "COUNCIL_HAS_SESSIONS";
+
+    /// <summary>409 · Thay thành viên khi hội đồng đã có lượt không còn <c>Scheduled</c> (FR-SCH-13).</summary>
+    public const string CouncilNotReplaceable = "COUNCIL_NOT_REPLACEABLE";
+
+    /// <summary>409 · Lượt đã <c>Completed</c> — không huỷ, không xếp lại (FR-SCH-12).</summary>
+    public const string SessionAlreadyCompleted = "SESSION_ALREADY_COMPLETED";
+
+    /// <summary>409 · Lượt đã <c>Cancelled</c> — huỷ lần hai hoặc xếp lại không có nghĩa (FR-SCH-12).</summary>
+    public const string SessionAlreadyCancelled = "SESSION_ALREADY_CANCELLED";
+
+    /// <summary>409 · Vị trí trong council slot đã có nhóm khác, hoặc slot đã đủ nhóm (H5, BR-11).</summary>
+    public const string CouncilSlotCapacityReached = "COUNCIL_SLOT_CAPACITY_REACHED";
+
+    // ── SCH · Phòng (FR-SCH-08, FR-SCH-09) ────────────────────────────────────
+
+    /// <summary>409 · Mã phòng đã có. <c>Code</c> là khoá nghiệp vụ của <c>Rooms</c>.</summary>
+    public const string RoomCodeTaken = "ROOM_CODE_TAKEN";
+
+    /// <summary>400 · Gán một phòng đang <c>IsActive = 0</c> (FR-SCH-08).</summary>
+    public const string RoomInactive = "ROOM_INACTIVE";
+
+    /// <summary>409 · Phòng đã có hội đồng khác ở slot đó — một phòng một hội đồng mỗi slot.</summary>
+    public const string RoomOccupied = "ROOM_OCCUPIED";
+
+    // ── SCH · Công bố lịch (FR-SCH-10) ────────────────────────────────────────
+
+    /// <summary>
+    /// 409 · Công bố khi chưa đủ điều kiện. Envelope kèm <c>blockers</c> — FR-SCH-10 đòi liệt kê
+    /// cái còn thiếu (chưa áp dụng pha 1, hoặc còn nhóm chưa có lượt).
+    /// </summary>
+    public const string ScheduleNotReadyToPublish = "SCHEDULE_NOT_READY_TO_PUBLISH";
 }

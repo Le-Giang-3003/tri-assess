@@ -10,6 +10,7 @@ using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
+using TriAssess.Domain.Scheduling;
 using TriAssess.Domain.SystemConfig;
 
 namespace TriAssess.Infrastructure.Persistence;
@@ -63,6 +64,19 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<ClaimSource> ClaimSources => Set<ClaimSource>();
     public DbSet<ClaimStandardRef> ClaimStandardRefs => Set<ClaimStandardRef>();
     public DbSet<ScoreComponent> ScoreComponents => Set<ScoreComponent>();
+
+    // ── SCH — Xếp lịch ─────────────────────────────────────────────
+    public DbSet<DailySlotTemplate> DailySlotTemplates => Set<DailySlotTemplate>();
+    public DbSet<TimeSlot> TimeSlots => Set<TimeSlot>();
+    public DbSet<Room> Rooms => Set<Room>();
+    public DbSet<LecturerAvailability> LecturerAvailabilities => Set<LecturerAvailability>();
+    public DbSet<TeamAvailability> TeamAvailabilities => Set<TeamAvailability>();
+    public DbSet<ScheduleRun> ScheduleRuns => Set<ScheduleRun>();
+    public DbSet<Council> Councils => Set<Council>();
+    public DbSet<CouncilMember> CouncilMembers => Set<CouncilMember>();
+    public DbSet<CouncilSlot> CouncilSlots => Set<CouncilSlot>();
+    public DbSet<ReviewSession> ReviewSessions => Set<ReviewSession>();
+    public DbSet<Submission> Submissions => Set<Submission>();
 
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
     public DbSet<ArtifactType> ArtifactTypes => Set<ArtifactType>();
