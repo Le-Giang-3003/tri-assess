@@ -1,6 +1,6 @@
 import { ArrowRight, LoaderCircle, Shield } from 'lucide-react';
 import { useState } from 'react';
-import { Navigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { ROUTES } from '@/constants/routes';
@@ -21,6 +21,7 @@ import { NoticeMarkdown } from '../components/NoticeMarkdown';
  * - 2 nút hành động: "Từ chối & Đăng xuất" (trắng, viền đen) và "Đồng ý & Tiếp tục" (cam #FB923C, mờ khi chưa tick).
  */
 export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void }) {
+  const navigate = useNavigate();
   const notice = useCurrentPrivacyNotice();
   const acknowledge = useAcknowledgePrivacyNotice();
   const required = useSession((s) => s.session?.privacyNotice.acknowledgementRequired);
@@ -28,8 +29,7 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
   const [policyAgreed, setPolicyAgreed] = useState(false);
   const [researchConsent, setResearchConsent] = useState(false);
 
-  const isDirectPath = typeof window !== 'undefined' && window.location.pathname.startsWith(ROUTES.privacyNotice);
-  if (required === false && !isDirectPath) return <Navigate to={ROUTES.home} replace />;
+  if (required === false) return <Navigate to={ROUTES.home} replace />;
 
   const data = notice.data;
 
@@ -38,7 +38,12 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
     const version = typeof data?.version === 'number' ? data.version : 1;
     acknowledge.mutate(
       { version, researchConsent },
-      { onError: () => void notice.refetch() },
+      {
+        onSuccess: () => {
+          navigate(ROUTES.home, { replace: true });
+        },
+        onError: () => void notice.refetch(),
+      },
     );
   };
 

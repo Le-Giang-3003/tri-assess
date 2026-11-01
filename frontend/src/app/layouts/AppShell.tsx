@@ -19,7 +19,6 @@ import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
 
 import { UserMenu } from './UserMenu';
-import { PrototypeBar } from './PrototypeBar';
 
 const COLLAPSED_KEY = 'triassess.sidebar-collapsed';
 
@@ -203,11 +202,10 @@ export function AppShell() {
         </a>
 
         <div className="flex min-h-svh flex-col">
-          <PrototypeBar />
-          <div className="flex min-h-[calc(100svh-40px)] flex-1">
+          <div className="flex min-h-svh flex-1">
             <aside
               className={cn(
-                'border-border bg-sidebar sticky top-10 z-20 hidden h-[calc(100svh-40px)] shrink-0 flex-col border-r transition-[width] duration-200 ease-out lg:flex',
+                'border-border bg-sidebar sticky top-0 z-20 hidden h-svh shrink-0 flex-col border-r transition-[width] duration-200 ease-out lg:flex',
                 collapsed ? 'w-16' : 'w-64',
               )}
             >

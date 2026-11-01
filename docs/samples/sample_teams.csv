@@ -1,0 +1,5 @@
+projectCode,nameEn,nameVi,description,studentEmail,studentCode,studentFullName,major,cohort,isLeader,supervisorEmail,secondSupervisorEmail
+FA26SE121,TriAssess Graduation Thesis Assessment System,He thong danh gia khoa luan TriAssess,Capstone assessment tool,phatngao979@gmail.com,SE180698,Tran Hoang Phat,SE,K18,true,lehoangc@fpt.edu.vn,
+FA26SE121,TriAssess Graduation Thesis Assessment System,He thong danh gia khoa luan TriAssess,Capstone assessment tool,namnvse181234@fpt.edu.vn,SE181234,Nguyen Van Nam,SE,K18,false,lehoangc@fpt.edu.vn,
+FA26SE122,Automated Grading Platform,Nen tang cham bai tu dong,Online judge system,minhdvse183456@fpt.edu.vn,SE183456,Doan Van Minh,SE,K18,1,lehoangc@fpt.edu.vn,
+FA26SE122,Automated Grading Platform,Nen tang cham bai tu dong,Online judge system,phuongptse184567@fpt.edu.vn,SE184567,Pham Thu Phuong,SE,K18,0,lehoangc@fpt.edu.vn,
