@@ -82,10 +82,20 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<SubmissionArtifact> SubmissionArtifacts => Set<SubmissionArtifact>();
     public DbSet<TeamRepository> TeamRepositories => Set<TeamRepository>();
 
+    // ── OBS — Ghi nhận của các nguồn ───────────────────────────────────────────
+    public DbSet<ClaimObservation> ClaimObservations => Set<ClaimObservation>();
+
+    public DbSet<ContributionDeclaration> ContributionDeclarations =>
+        Set<ContributionDeclaration>();
+
+    public DbSet<DemoIssue> DemoIssues => Set<DemoIssue>();
+    public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+    public DbSet<SessionMinuteEntry> SessionMinuteEntries => Set<SessionMinuteEntry>();
+    public DbSet<OgaScore> OgaScores => Set<OgaScore>();
+
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
     public DbSet<ArtifactType> ArtifactTypes => Set<ArtifactType>();
     public DbSet<OgaComponent> OgaComponents => Set<OgaComponent>();
-    public DbSet<OgaScore> OgaScores => Set<OgaScore>();
 
     /// <inheritdoc />
     public async Task<T> ExecuteInTransactionAsync<T>(

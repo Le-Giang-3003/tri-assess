@@ -1444,6 +1444,288 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.ToTable("UserRoles", (string)null);
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Observations.AttendanceRecord", b =>
+                {
+                    b.Property<int>("ReviewSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AbsenceReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsPresent")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RecordedByLecturerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ReviewSessionId", "StudentId");
+
+                    b.HasIndex("RecordedByLecturerId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("AttendanceRecords", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AttendanceRecords_AbsenceReason", "[IsPresent] = 0 OR [AbsenceReason] IS NULL");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Observations.ClaimObservation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AiRunId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ClaimDefinitionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ConfirmedByLecturerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EvidenceRefs")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("InitialValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RecordedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<int?>("SnapshotId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("Value")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClaimDefinitionId");
+
+                    b.HasIndex("ConfirmedByLecturerId");
+
+                    b.HasIndex("RecordedByUserId");
+
+                    b.HasIndex("RoundId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("TeamId", "RoundId")
+                        .HasDatabaseName("IX_ClaimObservations_TeamId_RoundId");
+
+                    b.HasIndex("TeamId", "RoundId", "ClaimDefinitionId", "StudentId", "Source")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClaimObservations_BusinessKey")
+                        .HasFilter("[StudentId] IS NOT NULL");
+
+                    b.ToTable("ClaimObservations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClaimObservations_InitialValue", "[Source] = 'External' OR [InitialValue] IS NULL");
+
+                            t.HasCheckConstraint("CK_ClaimObservations_Origin", "[Origin] IN ('Manual', 'Derived')");
+
+                            t.HasCheckConstraint("CK_ClaimObservations_Source", "[Source] IN ('Internal', 'External', 'Industry')");
+
+                            t.HasCheckConstraint("CK_ClaimObservations_Status", "[Status] IN ('Declared', 'Confirmed', 'Recorded', 'Unavailable')");
+
+                            t.HasCheckConstraint("CK_ClaimObservations_Value", "[Status] = 'Unavailable' OR [Value] IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Observations.ContributionDeclaration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DevelopmentWork")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("DocumentationWork")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<decimal>("ManHours")
+                        .HasPrecision(7, 1)
+                        .HasColumnType("decimal(7,1)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("OwnedPaths")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("RoleTitle")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SharePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SupervisorConfirmedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoundId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("TeamId", "RoundId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ContributionDeclarations_TeamId_RoundId_StudentId");
+
+                    b.ToTable("ContributionDeclarations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ContributionDeclarations_ManHours", "CAST([ManHours] AS REAL) >= 0");
+
+                            t.HasCheckConstraint("CK_ContributionDeclarations_SharePercent", "CAST([SharePercent] AS REAL) BETWEEN 0 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Observations.DemoIssue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RecordedByLecturerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReviewSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ScreenshotStorageKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("StepsToReproduce")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("WorkflowId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordedByLecturerId");
+
+                    b.HasIndex("WorkflowId");
+
+                    b.HasIndex("ReviewSessionId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("UX_DemoIssues_ReviewSessionId_Sequence");
+
+                    b.ToTable("DemoIssues", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DemoIssues_Sequence", "[Sequence] >= 1");
+
+                            t.HasCheckConstraint("CK_DemoIssues_Severity", "[Severity] IN ('Minor', 'LogicError', 'ShowStopper')");
+                        });
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Observations.OgaComponent", b =>
                 {
                     b.Property<int>("Id")
@@ -1540,6 +1822,73 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_OgaScores_ReportNo", "[ReportNo] BETWEEN 1 AND 7");
 
                             t.HasCheckConstraint("CK_OgaScores_Score", "CAST([Score] AS REAL) BETWEEN 0 AND 10");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Observations.SessionMinuteEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuthorUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LastEditedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReviewSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorUserId");
+
+                    b.HasIndex("DeletedByUserId");
+
+                    b.HasIndex("LastEditedByUserId");
+
+                    b.HasIndex("ReviewSessionId")
+                        .HasDatabaseName("IX_SessionMinuteEntries_ReviewSessionId_Active")
+                        .HasFilter("[DeletedAt] IS NULL");
+
+                    b.HasIndex("ReviewSessionId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("UX_SessionMinuteEntries_ReviewSessionId_Sequence");
+
+                    b.ToTable("SessionMinuteEntries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SessionMinuteEntries_Deleted", "([DeletedAt] IS NULL AND [DeletedByUserId] IS NULL) OR ([DeletedAt] IS NOT NULL AND [DeletedByUserId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_SessionMinuteEntries_Sequence", "[Sequence] >= 1");
                         });
                 });
 
@@ -2884,6 +3233,134 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Observations.AttendanceRecord", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.Lecturer", "RecordedByLecturer")
+                        .WithMany()
+                        .HasForeignKey("RecordedByLecturerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Scheduling.ReviewSession", "ReviewSession")
+                        .WithMany()
+                        .HasForeignKey("ReviewSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Identity.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RecordedByLecturer");
+
+                    b.Navigation("ReviewSession");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Observations.ClaimObservation", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Framework.ClaimDefinition", "ClaimDefinition")
+                        .WithMany()
+                        .HasForeignKey("ClaimDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Identity.Lecturer", "ConfirmedByLecturer")
+                        .WithMany()
+                        .HasForeignKey("ConfirmedByLecturerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Identity.User", "RecordedByUser")
+                        .WithMany()
+                        .HasForeignKey("RecordedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Academic.AssessmentRound", "Round")
+                        .WithMany()
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Identity.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Academic.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ClaimDefinition");
+
+                    b.Navigation("ConfirmedByLecturer");
+
+                    b.Navigation("RecordedByUser");
+
+                    b.Navigation("Round");
+
+                    b.Navigation("Student");
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Observations.ContributionDeclaration", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Academic.AssessmentRound", "Round")
+                        .WithMany()
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Identity.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Academic.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Round");
+
+                    b.Navigation("Student");
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Observations.DemoIssue", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.Lecturer", "RecordedByLecturer")
+                        .WithMany()
+                        .HasForeignKey("RecordedByLecturerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Scheduling.ReviewSession", "ReviewSession")
+                        .WithMany()
+                        .HasForeignKey("ReviewSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Registration.DemoWorkflow", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("RecordedByLecturer");
+
+                    b.Navigation("ReviewSession");
+
+                    b.Navigation("Workflow");
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Observations.OgaComponent", b =>
                 {
                     b.HasOne("TriAssess.Domain.Academic.Term", "Term")
@@ -2920,6 +3397,39 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("Student");
 
                     b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Observations.SessionMinuteEntry", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.User", "AuthorUser")
+                        .WithMany()
+                        .HasForeignKey("AuthorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Identity.User", "DeletedByUser")
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Identity.User", "LastEditedByUser")
+                        .WithMany()
+                        .HasForeignKey("LastEditedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Scheduling.ReviewSession", "ReviewSession")
+                        .WithMany()
+                        .HasForeignKey("ReviewSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AuthorUser");
+
+                    b.Navigation("DeletedByUser");
+
+                    b.Navigation("LastEditedByUser");
+
+                    b.Navigation("ReviewSession");
                 });
 
             modelBuilder.Entity("TriAssess.Domain.Registration.DemoWorkflow", b =>

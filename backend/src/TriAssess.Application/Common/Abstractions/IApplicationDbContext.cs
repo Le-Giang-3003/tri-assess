@@ -125,6 +125,32 @@ public interface IApplicationDbContext
     /// <summary>Repository mã nguồn của nhóm; mỗi nhóm một bản đang hoạt động (FR-EVD-07).</summary>
     DbSet<TeamRepository> TeamRepositories { get; }
 
+    // ── OBS — Ghi nhận của các nguồn ───────────────────────────────────────────
+
+    /// <summary>
+    /// Một trụ nói gì về một nhận định — bảng mà cả mô hình ba trụ đứng trên (FR-OBS-01,
+    /// FR-OBS-04, FR-TRI-01, BR-07, BR-31, BR-34, BR-40).
+    /// </summary>
+    DbSet<ClaimObservation> ClaimObservations { get; }
+
+    /// <summary>Bảng đóng góp nhóm khai theo mốc; nuôi <c>C4</c>, <c>A1</c> (FR-OBS-02).</summary>
+    DbSet<ContributionDeclaration> ContributionDeclarations { get; }
+
+    /// <summary>Lỗi hội đồng ghi trong buổi demo; nuôi <c>B3</c>, <c>B4</c> (FR-OBS-06).</summary>
+    DbSet<DemoIssue> DemoIssues { get; }
+
+    /// <summary>Điểm danh buổi review; nuôi <c>C5</c> và là điều kiện đóng buổi (FR-OBS-07).</summary>
+    DbSet<AttendanceRecord> AttendanceRecords { get; }
+
+    /// <summary>Dòng biên bản gắn với người viết (FR-OBS-11, FR-TRI-06).</summary>
+    DbSet<SessionMinuteEntry> SessionMinuteEntries { get; }
+
+    /// <summary>
+    /// Điểm OGA của từng sinh viên (FR-OBS-03, BR-36). ACD chỉ ĐẾM, để biết đã khoá cấu hình OGA
+    /// của kỳ chưa (FR-ACD-07).
+    /// </summary>
+    DbSet<OgaScore> OgaScores { get; }
+
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
 
     /// <summary>EVD · Tag tài liệu. ACD chỉ ĐỌC để khai tài liệu bắt buộc của mốc (FR-ACD-04).</summary>
@@ -132,9 +158,6 @@ public interface IApplicationDbContext
 
     /// <summary>OBS · Bảy phần OGA của một kỳ. Chủ sở hữu là PM qua FR-ACD-07.</summary>
     DbSet<OgaComponent> OgaComponents { get; }
-
-    /// <summary>OBS · Điểm OGA. ACD chỉ ĐẾM, để biết đã khoá cấu hình OGA của kỳ chưa (FR-ACD-07).</summary>
-    DbSet<OgaScore> OgaScores { get; }
 
     /// <summary>
     /// Cần để bỏ các thay đổi đang chờ sau một lần <c>SaveChangesAsync</c> thất bại vì xung đột

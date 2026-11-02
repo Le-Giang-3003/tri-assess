@@ -533,4 +533,102 @@ public static class ErrorCodes
 
     /// <summary>409 · Một nhóm KHÁC đã khai repository này. Không nói là nhóm nào.</summary>
     public const string RepositoryTakenByAnotherTeam = "REPOSITORY_TAKEN_BY_ANOTHER_TEAM";
+
+    // ── OBS · Quan sát nhận định (FR-OBS-01, 04) ──────────────────────────────
+
+    /// <summary>423 · Quan sát Internal thành CHỈ ĐỌC khi bộ minh chứng đã niêm phong (BR-40).</summary>
+    public const string ObservationSealed = "OBSERVATION_SEALED";
+
+    /// <summary>400 · Nhận định không thuộc khung của mốc đang ghi.</summary>
+    public const string ClaimNotInRoundFramework = "CLAIM_NOT_IN_ROUND_FRAMEWORK";
+
+    /// <summary>
+    /// 400 · Nhận định này KHÔNG có nguồn ghi tay ở trụ đang ghi — nguồn của trụ đó là
+    /// <c>Derived</c>, do FR-TRI-01 tính (<c>ClaimSources.Origin</c>).
+    /// </summary>
+    public const string ClaimSourceNotManual = "CLAIM_SOURCE_NOT_MANUAL";
+
+    /// <summary>400 · Giá trị không dùng được cho <c>ValueType</c> của nhận định.</summary>
+    public const string ClaimValueInvalid = "CLAIM_VALUE_INVALID";
+
+    /// <summary>
+    /// 400 · Nhận định <c>Individual</c> thiếu <c>studentId</c>, hoặc nhận định <c>Team</c> lại
+    /// gửi <c>studentId</c>. Mã riêng vì hai chiều sai này đến từ hai lỗi hiểu khác nhau.
+    /// </summary>
+    public const string ClaimStudentScopeMismatch = "CLAIM_STUDENT_SCOPE_MISMATCH";
+
+    /// <summary>400 · Sửa quan sát External SAU khi khoá thì bắt buộc có ghi chú (FR-OBS-04).</summary>
+    public const string JudgmentNoteRequired = "JUDGMENT_NOTE_REQUIRED";
+
+    // ── OBS · Bảng đóng góp (FR-OBS-02) ───────────────────────────────────────
+
+    /// <summary>400 · Tổng tỉ lệ đóng góp của nhóm không bằng 100 (FR-OBS-02).</summary>
+    public const string ContributionShareSumInvalid = "CONTRIBUTION_SHARE_SUM_INVALID";
+
+    /// <summary>400 · Bảng đóng góp thiếu hoặc thừa thành viên so với danh sách nhóm.</summary>
+    public const string ContributionMembersMismatch = "CONTRIBUTION_MEMBERS_MISMATCH";
+
+    // ── OBS · Điểm OGA (FR-OBS-03) ────────────────────────────────────────────
+
+    /// <summary>
+    /// 423 · Phần OGA đã khoá vì buổi Council của nhóm đã bắt đầu — Report 1–6 khoá tại Council
+    /// 1.1, Report 7 khoá tại Council 1.2 (SRS §5.3 #24).
+    /// </summary>
+    public const string OgaScoresLocked = "OGA_SCORES_LOCKED";
+
+    // ── OBS · Kết quả demo và lỗi demo (FR-OBS-05, 06) ────────────────────────
+
+    /// <summary>400 · Use case hoặc workflow không thuộc nhóm của lượt review này.</summary>
+    public const string DemoTargetNotInTeam = "DEMO_TARGET_NOT_IN_TEAM";
+
+    // ── OBS · Điểm danh (FR-OBS-07) ───────────────────────────────────────────
+
+    /// <summary>400 · Sinh viên được điểm danh không thuộc nhóm của lượt review.</summary>
+    public const string AttendanceStudentNotInTeam = "ATTENDANCE_STUDENT_NOT_IN_TEAM";
+
+    // ── OBS · Vòng đời lượt review (FR-OBS-10) ────────────────────────────────
+
+    /// <summary>409 · Mở buổi khi lượt không còn ở <c>Scheduled</c>, hoặc đã <c>Cancelled</c>.</summary>
+    public const string ReviewSessionNotOpenable = "REVIEW_SESSION_NOT_OPENABLE";
+
+    /// <summary>409 · Mở buổi khi bộ minh chứng của nhóm chưa niêm phong (FR-OBS-10).</summary>
+    public const string SubmissionNotSealed = "SUBMISSION_NOT_SEALED";
+
+    /// <summary>409 · Thao tác cần lượt đang <c>InProgress</c>.</summary>
+    public const string ReviewSessionNotInProgress = "REVIEW_SESSION_NOT_IN_PROGRESS";
+
+    /// <summary>409 · Đánh giá ban đầu đã khoá — không khoá lại được (BR-31).</summary>
+    public const string JudgmentsAlreadyLocked = "JUDGMENTS_ALREADY_LOCKED";
+
+    /// <summary>409 · Đóng buổi khi chưa khoá đánh giá ban đầu (FR-OBS-10).</summary>
+    public const string JudgmentsNotLocked = "JUDGMENTS_NOT_LOCKED";
+
+    /// <summary>409 · Đóng buổi khi chưa điểm danh đủ thành viên nhóm (FR-OBS-10).</summary>
+    public const string AttendanceIncomplete = "ATTENDANCE_INCOMPLETE";
+
+    // ── OBS · Biên bản đồng thời (FR-OBS-11) ──────────────────────────────────
+
+    /// <summary>409 · Biên bản thành chỉ đọc khi lượt đã <c>Completed</c> hoặc <c>Cancelled</c>.</summary>
+    public const string MinutesReadOnly = "MINUTES_READ_ONLY";
+
+    /// <summary>
+    /// 428 · Thiếu header <c>If-Match</c> ở một thao tác sửa bắt buộc có nó.
+    /// </summary>
+    /// <remarks>
+    /// 428 chứ không 400: RFC 6585 đặt status này đúng cho <i>"server yêu cầu request có điều
+    /// kiện"</i>, và nó nói cho client biết cách sửa (gửi lại kèm <c>If-Match</c>) thay vì chỉ nói
+    /// request sai.
+    /// </remarks>
+    public const string PreconditionRequired = "PRECONDITION_REQUIRED";
+
+    /// <summary>
+    /// 409 · Dòng biên bản đã bị người khác sửa — trả kèm nội dung hiện hành, KHÔNG ghi đè
+    /// (FR-OBS-11).
+    /// </summary>
+    public const string MinuteEntryConflict = "MINUTE_ENTRY_CONFLICT";
+
+    // ── OBS · Hồ sơ minh chứng (FR-OBS-08) ────────────────────────────────────
+
+    /// <summary>409 · Hồ sơ minh chứng chỉ sinh được sau khi niêm phong (FR-OBS-08).</summary>
+    public const string DossierNotAvailable = "DOSSIER_NOT_AVAILABLE";
 }
