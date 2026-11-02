@@ -139,6 +139,30 @@ public static class OgaSyllabus
 
         return weightSum == 0 ? null : weighted / weightSum;
     }
+
+    /// <summary>
+    /// Các phần ĐÃ CHẤM mà điểm dưới điểm sàn của chính phần đó, theo thứ tự báo cáo.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Một hàm cho hai chỗ: cảnh báo <i>"phần dưới điểm sàn"</i> khi GVHD nhập điểm (FR-OBS-03)
+    /// và nhận định <c>A3</c> <c>oga.min_part_score_met</c> (FR-OBS-09). Hai chỗ đó phải trả lời
+    /// giống nhau, nếu không thì GVHD thấy xanh trong khi job xét điều kiện thấy đỏ.
+    /// </para>
+    /// <para>
+    /// Điểm sàn đi theo TỪNG PHẦN chứ không phải một con số chung, vì
+    /// <see cref="OgaComponent.MinPartScore"/> là dữ liệu PM cấu hình cho kỳ (NFR-21) và không có
+    /// gì bảo đảm bảy phần dùng cùng một mức.
+    /// </para>
+    /// </remarks>
+    public static IReadOnlyList<byte> PartsBelowMinimum(
+        IEnumerable<(byte ReportNo, decimal Score, decimal MinPartScore)> scoredParts) =>
+        scoredParts
+            .Where(p => p.Score < p.MinPartScore)
+            .Select(p => p.ReportNo)
+            .Distinct()
+            .Order()
+            .ToList();
 }
 
 /// <summary>Một phần OGA trong bộ seed của syllabus.</summary>
