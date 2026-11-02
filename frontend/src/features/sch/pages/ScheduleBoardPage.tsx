@@ -1,0 +1,336 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+
+import { Missing, Note, StatusTag } from '@/components/common/DataList';
+import { Field, Select, Textarea } from '@/components/common/Field';
+import { InlineConfirm } from '@/components/common/InlineConfirm';
+import { Loaded, Page, Skeleton } from '@/components/common/Page';
+import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { Section } from '@/components/common/Section';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ROUTES } from '@/constants/routes';
+import { formatClock, formatShortDateTime } from '@/lib/format';
+
+import {
+  useAssignCouncilSlotRoom,
+  useCancelReviewSession,
+  useDeleteCouncil,
+  useMoveReviewSession,
+  usePublishSchedule,
+  useReplaceCouncilMember,
+  useRooms,
+  useRoundCouncils,
+} from '../api/sch-api';
+import { BlockerList } from '../components/BlockerList';
+import { useScheduleRound } from '../hooks/useScheduleRound';
+import { COUNCIL_ROLE_LABEL, REVIEW_SESSION_STATUS_LABEL, SCH_MESSAGES } from '../labels';
+import type { Council, CouncilSlot, ReviewSession } from '../types';
+
+/** FR-SCH-12 — chuyển lượt sang council slot khác (kèm cảnh báo bản đã niêm phong) hoặc huỷ có lý do. */
+function SessionRow({ session, councils }: { session: ReviewSession; councils: Council[] }) {
+  const move = useMoveReviewSession(session.id);
+  const cancel = useCancelReviewSession(session.id);
+  const [target, setTarget] = useState('');
+  const [reason, setReason] = useState('');
+  const closed = session.status === 'Completed' || session.status === 'Cancelled';
+  const options = councils.flatMap((c) =>
+    c.slots
+      .filter((s) => s.id !== session.councilSlotId)
+      .map((s) => ({ key: `${c.id}:${s.timeSlotId}`, label: `${c.code} · ${formatShortDateTime(s.startAt)}` })),
+  );
+  return (
+    <li className="border-border space-y-2 border-t py-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="figures font-medium">{session.projectCode}</span>
+        <StatusTag tone={session.status === 'Cancelled' ? 'alert' : 'neutral'}>
+          {REVIEW_SESSION_STATUS_LABEL[session.status]}
+        </StatusTag>
+        {session.cancellationReason && (
+          <span className="text-muted-foreground text-xs">{session.cancellationReason}</span>
+        )}
+      </div>
+      {!closed && (
+        <div className="flex flex-wrap items-start gap-2">
+          <Select
+            aria-label={`Chuyển ${session.projectCode} tới`}
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+            className="w-auto min-w-[12rem]"
+          >
+            <option value="">Chuyển tới…</option>
+            {options.map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
+              </option>
+            ))}
+          </Select>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!target || move.isPending}
+            className="h-9 px-3"
+            onClick={() => {
+              const [councilId, timeSlotId] = target.split(':').map(Number) as [number, number];
+              move.mutate({ councilId, timeSlotId }, { onSuccess: () => setTarget('') });
+            }}
+          >
+            Chuyển
+          </Button>
+          <InlineConfirm
+            label="Huỷ lượt"
+            confirmLabel="Huỷ lượt review"
+            consequence="Nhóm và hội đồng liên quan được thông báo. Lý do là bắt buộc."
+            canConfirm={reason.trim().length > 0}
+            pending={cancel.isPending}
+            onConfirm={() => cancel.mutateAsync({ reason: reason.trim() })}
+          >
+            <Textarea
+              aria-label="Lý do huỷ"
+              maxLength={500}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </InlineConfirm>
+        </div>
+      )}
+      {move.data?.submissionKeptSealed && (
+        <Note>
+          Bộ minh chứng của nhóm đã niêm phong nên LockAt không đổi — nhóm vẫn được chấm trên bản đã
+          niêm phong dù buổi review đã lùi lại.
+        </Note>
+      )}
+      {(move.error || cancel.error) && (
+        <ProblemNotice
+          error={move.error ?? cancel.error}
+          messages={SCH_MESSAGES}
+          action={<BlockerList error={move.error ?? cancel.error} />}
+        />
+      )}
+    </li>
+  );
+}
+
+/** FR-SCH-09 — gán phòng và link họp cho một council slot. */
+function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] }) {
+  const rooms = useRooms();
+  const assign = useAssignCouncilSlotRoom(slot.id);
+  const [roomId, setRoomId] = useState(slot.roomId ? String(slot.roomId) : '');
+  const [url, setUrl] = useState(slot.meetingUrl ?? '');
+  return (
+    <div className="space-y-2 py-3">
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="figures font-medium">
+          {formatShortDateTime(slot.startAt)}–{formatClock(slot.endAt)}
+        </span>
+        <span>
+          {slot.roomCode ? `${slot.roomCode}${slot.building ? ` (${slot.building})` : ''}` : <Missing>Chưa gán phòng</Missing>}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-end gap-2">
+        <Select
+          aria-label="Phòng"
+          value={roomId}
+          onChange={(e) => setRoomId(e.target.value)}
+          className="w-auto min-w-[10rem]"
+        >
+          <option value="">Không phòng</option>
+          {(rooms.data ?? []).map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.code}
+              {r.building ? ` · ${r.building}` : ''}
+            </option>
+          ))}
+        </Select>
+        <Input
+          aria-label="Link họp"
+          placeholder="Link họp (tuỳ chọn)"
+          maxLength={500}
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          className="w-auto min-w-[16rem]"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          disabled={assign.isPending}
+          className="h-9 px-3"
+          onClick={() =>
+            assign.mutate({
+              roomId: roomId ? Number(roomId) : undefined,
+              clearRoom: !roomId,
+              meetingUrl: url || undefined,
+              clearMeetingUrl: !url,
+            })
+          }
+        >
+          Lưu phòng
+        </Button>
+      </div>
+      {assign.error && <ProblemNotice error={assign.error} messages={SCH_MESSAGES} />}
+      <ul>
+        {slot.sessions.map((s) => (
+          <SessionRow key={s.id} session={s} councils={councils} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** FR-SCH-13 — thay một thành viên, người mới giữ vai; lý do bắt buộc. */
+function ReplaceMember({ council, lecturerId }: { council: Council; lecturerId: number }) {
+  const replace = useReplaceCouncilMember(council.id);
+  const [newId, setNewId] = useState('');
+  const [reason, setReason] = useState('');
+  return (
+    <>
+      <InlineConfirm
+        label="Thay"
+        confirmLabel="Thay thành viên"
+        consequence="Người cũ, người mới và các nhóm liên quan được thông báo. Chỉ thay được khi mọi lượt còn ở trạng thái Đã xếp."
+        canConfirm={Number(newId) > 0 && reason.trim().length > 0}
+        pending={replace.isPending}
+        onConfirm={() =>
+          replace.mutateAsync({
+            lecturerId,
+            body: { newLecturerId: Number(newId), reason: reason.trim() },
+          })
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="ID giảng viên mới">
+            {(a) => (
+              <Input {...a} type="number" min={1} value={newId} onChange={(e) => setNewId(e.target.value)} />
+            )}
+          </Field>
+          <Field label="Lý do">
+            {(a) => (
+              <Textarea {...a} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+            )}
+          </Field>
+        </div>
+      </InlineConfirm>
+      {replace.error && (
+        <ProblemNotice
+          error={replace.error}
+          messages={SCH_MESSAGES}
+          action={<BlockerList error={replace.error} />}
+        />
+      )}
+    </>
+  );
+}
+
+function CouncilCard({ council, councils }: { council: Council; councils: Council[] }) {
+  const del = useDeleteCouncil();
+  const sessionCount = council.slots.reduce((n, s) => n + s.sessions.length, 0);
+  return (
+    <Section
+      id={`council-${council.id}`}
+      title={`Hội đồng ${council.code}`}
+      aside={`${sessionCount} lượt · ${council.slots.length} slot`}
+    >
+      <ul className="mb-3 space-y-1 text-sm">
+        {council.members.map((m) => (
+          <li key={m.lecturerId} className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{m.fullName}</span>
+            <span className="figures text-muted-foreground">({m.lecturerCode})</span>
+            <StatusTag>{COUNCIL_ROLE_LABEL[m.councilRole]}</StatusTag>
+            <ReplaceMember council={council} lecturerId={m.lecturerId} />
+          </li>
+        ))}
+      </ul>
+      <div className="divide-border divide-y">
+        {council.slots.map((s) => (
+          <SlotBlock key={s.id} slot={s} councils={councils} />
+        ))}
+      </div>
+      {sessionCount === 0 && (
+        <div className="mt-3">
+          <InlineConfirm
+            label="Xoá hội đồng"
+            confirmLabel="Xoá"
+            consequence="Hội đồng chưa có lượt review nào nên xoá được; thao tác không hoàn tác."
+            pending={del.isPending}
+            onConfirm={() => del.mutateAsync(council.id)}
+          />
+          {del.error && <ProblemNotice error={del.error} messages={SCH_MESSAGES} className="mt-2" />}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** SCR-26 — FR-SCH-07, 12, 13, 10: bảng lịch, chỉnh tay, thay người và công bố. */
+export default function ScheduleBoardPage() {
+  const { working, roundId, picker } = useScheduleRound(ROUTES.pmScheduleBoard);
+  const councils = useRoundCouncils(roundId);
+  const publish = usePublishSchedule(roundId);
+
+  if (working.isLoading) {
+    return (
+      <Page title="Bảng xếp lịch">
+        <Skeleton rows={6} />
+      </Page>
+    );
+  }
+  if (!roundId) {
+    return (
+      <Page title="Bảng xếp lịch" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+        <Note>Kỳ hiện tại chưa có mốc nào.</Note>
+      </Page>
+    );
+  }
+
+  return (
+    <Page
+      title="Bảng xếp lịch"
+      description="Hội đồng → slot → lượt review. Chỉnh tay đi qua cùng bộ ràng buộc cứng H1–H9 với thuật toán."
+      back={{ to: ROUTES.pmSchedule(roundId), label: 'Lượt xếp lịch' }}
+      actions={
+        <>
+          {picker}
+          <Button asChild variant="outline" className="h-9 px-3">
+            <Link to={ROUTES.pmRooms}>Phòng</Link>
+          </Button>
+        </>
+      }
+    >
+      <div className="mb-8 space-y-2">
+        <InlineConfirm
+          label="Công bố lịch"
+          confirmLabel="Công bố"
+          variant="default"
+          consequence="Thông báo mọi thành viên hội đồng và nhóm, bảo đảm mọi nhóm có LockAt, rồi chuyển mốc Scheduling → Submission — cửa sổ nộp minh chứng mở ra."
+          pending={publish.isPending}
+          onConfirm={() => publish.mutateAsync()}
+        />
+        {publish.error && (
+          <ProblemNotice
+            error={publish.error}
+            messages={SCH_MESSAGES}
+            action={<BlockerList error={publish.error} />}
+          />
+        )}
+        {publish.data && (
+          <Note>
+            Đã công bố {publish.data.sessionCount} lượt; thông báo {publish.data.notifiedLecturerCount}{' '}
+            giảng viên và {publish.data.notifiedStudentCount} sinh viên.
+            {publish.data.councilSlotsWithoutRoom > 0 &&
+              ` Còn ${publish.data.councilSlotsWithoutRoom} slot chưa có phòng.`}
+          </Note>
+        )}
+      </div>
+
+      <Loaded query={councils} rows={5}>
+        {(list) =>
+          list.length === 0 ? (
+            <Note>Mốc chưa có hội đồng nào. Chạy và áp dụng pha 1 ở màn Lượt xếp lịch.</Note>
+          ) : (
+            list.map((c) => <CouncilCard key={c.id} council={c} councils={list} />)
+          )
+        }
+      </Loaded>
+    </Page>
+  );
+}

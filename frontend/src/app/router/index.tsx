@@ -21,8 +21,12 @@ import FrameworkEditorPage from '@/features/fwk/pages/FrameworkEditorPage';
 import FrameworksPage from '@/features/fwk/pages/FrameworksPage';
 import SupervisedTeamsPage from '@/features/reg/pages/SupervisedTeamsPage';
 import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
+import CatalogsPage from '@/features/sch/pages/CatalogsPage';
 import LecturerAvailabilityPage from '@/features/sch/pages/LecturerAvailabilityPage';
 import MySchedulePage from '@/features/sch/pages/MySchedulePage';
+import RoomsPage from '@/features/sch/pages/RoomsPage';
+import ScheduleBoardPage from '@/features/sch/pages/ScheduleBoardPage';
+import SchedulePage from '@/features/sch/pages/SchedulePage';
 import TeamAvailabilityPage from '@/features/sch/pages/TeamAvailabilityPage';
 import AuditPage from '@/features/usr/pages/AuditPage';
 import SettingsPage from '@/features/usr/pages/SettingsPage';
@@ -85,6 +89,11 @@ export const routes = [
                 element: <SettingsPage />,
                 handle: { title: 'Thông báo quyền riêng tư' },
               },
+              {
+                path: ROUTES.adminCatalogs,
+                element: <CatalogsPage />,
+                handle: { title: 'Tag tài liệu & khuôn slot' },
+              },
             ],
           },
           {
@@ -121,6 +130,23 @@ export const routes = [
                 path: '/pm/milestones/:id',
                 element: <MilestonePage />,
                 handle: { title: 'Cấu hình mốc' },
+              },
+              { path: ROUTES.pmRooms, element: <RoomsPage />, handle: { title: 'Phòng hội đồng' } },
+              { path: '/pm/schedule', element: <SchedulePage />, handle: { title: 'Lượt xếp lịch' } },
+              {
+                path: '/pm/schedule/:roundId',
+                element: <SchedulePage />,
+                handle: { title: 'Lượt xếp lịch' },
+              },
+              {
+                path: '/pm/schedule/board',
+                element: <ScheduleBoardPage />,
+                handle: { title: 'Bảng xếp lịch' },
+              },
+              {
+                path: '/pm/schedule/:roundId/board',
+                element: <ScheduleBoardPage />,
+                handle: { title: 'Bảng xếp lịch' },
               },
               {
                 path: ROUTES.pmFrameworks,

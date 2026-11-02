@@ -332,7 +332,7 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 13 | `/admin/audit` | admin | ✔ | — | — | — | — | — | — | `USR-03` | ✅ | ✅ |
 | 14 | `/admin/settings` | admin | ✔ | — | — | — | — | — | — | `USR-05`; `AI-05`; `USR-02` | 🟡 | 🟡 |
 | 15 | `/pm/terms` | pm | — | ✔ | — | — | — | — | — | `ACD-01`, `07` | ✅ | ✅ |
-| 16 | `/admin/catalogs` | admin | ✔ | — | — | — | — | — | — | `EVD-06`; `SCH-01` | ⬜ | ⬜ |
+| 16 | `/admin/catalogs` | admin | ✔ | — | — | — | — | — | — | `EVD-06`; `SCH-01` | ✅ | ✅ |
 | 17 | `/pm/frameworks` | pm | — | ✔ | — | — | — | — | — | `FWK-04`, `05` | ✅ | ✅ |
 | 18 | `/pm/frameworks/:id` | pm | — | ✔ | — | — | — | — | — | `FWK-01`, `02`, `03` | ✅ | ✅ |
 | 19 | `/frameworks/:id/history` | chung | — | 👁 | — | 👁 | 👁 | — | — | `FWK-07` | ✅ | ✅ |
@@ -340,9 +340,9 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 21 | `/pm/teams` | pm | — | ✔ | — | — | — | — | — | `ACD-03` | ✅ | ✅ |
 | 22 | `/pm/milestones` | pm | — | ✔ | — | — | — | — | — | `ACD-04`, `09` | ✅ | ✅ |
 | 23 | `/pm/milestones/:id` | pm | — | ✔ | — | — | — | — | — | `ACD-04`, `08` | ✅ | ✅ |
-| 24 | `/pm/rooms` | pm | — | ✔ | — | — | — | — | — | `SCH-08` | ⬜ | ⬜ |
-| 25 | `/pm/schedule/:roundId` | pm | — | ✔ | — | — | — | — | — | `SCH-02`, `05`, `06`, `09`, `10` | ⬜ | ⬜ |
-| 26 | `/pm/schedule/:roundId/board` | pm | — | ✔ | — | — | — | — | — | `SCH-07`, `12`, `13` | ⬜ | ⬜ |
+| 24 | `/pm/rooms` | pm | — | ✔ | — | — | — | — | — | `SCH-08` | ✅ | ✅ |
+| 25 | `/pm/schedule/:roundId` | pm | — | ✔ | — | — | — | — | — | `SCH-02`, `05`, `06`, `09`, `10` | ✅ | ✅ |
+| 26 | `/pm/schedule/:roundId/board` | pm | — | ✔ | — | — | — | — | — | `SCH-07`, `12`, `13` | ✅ | ✅ |
 | 27 | `/pm/progress/:roundId` | pm | — | ✔ | — | — | — | — | — | `RPT-01`; `ANL-03`; `TRI-03` | ⬜ | ⬜ |
 | 28 | `/pm/exports` | pm | — | ✔ | — | — | — | — | — | `RPT-02`, `05` | ⬜ | ⬜ |
 | 29 | `/pm/carry-over/:roundId` | pm | — | ✔ | — | — | — | — | — | `TRI-14` | ⬜ | ⬜ |
