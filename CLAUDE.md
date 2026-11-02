@@ -180,19 +180,22 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | **REG** | 10 | ✅ **Xong** — `FR-REG-01`…`10`: 20 endpoint (`docs/api/reg.md`), migration `RegScopeAndTraceability` (6 bảng). Bổ sung `IAssignmentGuard.EnsureTeamSupervisorAsync` — lớp 2 cho mọi thao tác của GVHD |
 | **FWK** | 7 | ✅ **Xong** — `FR-FWK-01`…`07`: 17 endpoint (`docs/api/fwk.md`), migration `FwkClaimCatalog` (4 bảng). `FR-FWK-06` là **seeder**, không có endpoint: nạp 3 khung của Fall 2026 ở trạng thái `Draft` |
 | **SCH** | 13 | ✅ **Xong** — `FR-SCH-01`…`13`: 27 endpoint (`docs/api/sch.md`), migration `SchSchedulingSchema` (11 bảng, gồm `Submissions` của EVD vì `LockAt` là tiêu chí của `FR-SCH-06`). Điền `councilMemberships` thật cho `IAssignmentGuard` và thêm `EnsureCouncilMemberOfSessionAsync` — lớp 2 của `NFR-05` cho mọi endpoint của OBS và TRI |
-| *Test* | — | **864 test xanh** (662 unit + 202 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG, FWK và SCH chưa chạy E2E trên SQL Server thật** |
-| 6 module còn lại | 47 | Chưa — `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
+| **EVD** | 8 | ✅ **7/8 xong** — `FR-EVD-01`…`04`, `06`…`08`: 11 endpoint (`docs/api/evd.md`), migration `EvdEvidenceSchema` (2 bảng). `FR-EVD-05` là **job nền** mỗi 5 phút, không có endpoint — đã hiện thực đầy đủ (idempotent, tự bù, lỗi GitHub không chặn). Mở được `USE_CASES_LOCKED` của REG và dựng `IArtifactStore` + `IGitHubRepositoryClient` |
+| *Test* | — | **992 test xanh** (767 unit + 225 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG, FWK, SCH và EVD chưa chạy E2E trên SQL Server thật** |
+| 5 module còn lại | 39 | Chưa — `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
 
 | FR / phần | Trạng thái | Làm khi | Căn cứ |
 | --- | --- | --- | --- |
 | `RegistrationFormChanges.ReasonActionItemId` chưa có FK và chưa kiểm mục đó có thật | Nhận và lưu, không kiểm | Cùng module TRI, khi có bảng `ActionItems` | `docs/api/reg.md` · DB doc §15 |
-| Cửa sổ sửa sổ use case (`USE_CASES_LOCKED`) | **Không chặn** — `UseCaseEditWindow.FindSealedAtAsync` luôn trả `null` | Cùng `FR-EVD-05`; chỉ đổi thân hàm đó | SRS `FR-REG-06` · `docs/api/reg.md` |
 | Chốt danh sách demo workflow tự động | Chỉ GVHD chốt bằng tay | `FR-TRI-06` gọi chính `FreezeDemoWorkflowsCommand` sau khi công bố quyết định Review 2 | SRS `FR-REG-09` |
 | Huỷ lượt review khi quyết định đã `Approved`/`Published` | **Không chặn** — `CancelReviewSessionCommand` chỉ kiểm trạng thái lượt | Cùng `FR-TRI-06`, khi có bảng `MilestoneDecisions` — thêm MỘT phép kiểm, mã lỗi không đổi | SRS `FR-SCH-12` · `docs/api/sch.md` |
-| Thông báo lịch review là **email ghi ra log** | `LoggingEmailSender` ghi nội dung vào log thay vì gửi thật | Cùng `FR-RPT-04` (thông báo trong ứng dụng) và khi có cấu hình SMTP — `ScheduleNotifier` đã là chỗ duy nhất biết danh sách người nhậ | SRS `FR-SCH-10`, `FR-SCH-13` |
+| Thông báo lịch review là **email ghi ra log** | `LoggingEmailSender` ghi nội dung vào log thay vì gửi thật | Cùng `FR-RPT-04` (thông báo trong ứng dụng) và khi có cấu hình SMTP — `ScheduleNotifier` đã là chỗ duy nhất biết danh sách người nhận | SRS `FR-SCH-10`, `FR-SCH-13` |
 | Thay thành viên hội đồng khi lượt đang `InProgress` | **Chặn** — `COUNCIL_NOT_REPLACEABLE` | Khi GVHD chốt SRS §5.3 #10 | SRS `FR-SCH-13` · `docs/api/sch.md` |
+| Xác minh quyền repository bằng **GitHub App** | Dùng một personal access token tĩnh (`GitHub:AccessToken`); repository riêng tư chỉ đọc được nếu token có quyền | Khi GVHD chốt SRS §5.3 #29 — chỉ phần xác thực của `GitHubRepositoryClient` đổi, hợp đồng `IGitHubRepositoryClient` giữ nguyên | SRS `FR-EVD-07` · `docs/api/evd.md` |
+| Niêm phong **chưa kích hoạt** snapshot Analytics và hồ sơ minh chứng | `SubmissionSealer` chỉ chuyển trạng thái và chụp `CommitSha` | Cùng `FR-ANL-02` và `FR-OBS-08` — thêm một lần đẩy vào hàng đợi nền sau khi đã commit | SRS `FR-EVD-05` |
+| Phân biệt sâu `.docx` / `.pptx` / `.xlsx` / `.zip` | Bốn định dạng dùng cùng chữ ký `PK` nên không tách được | Khi cần chặt hơn — phải mở gói và đọc `[Content_Types].xml`. Mục tiêu của NFR-07 là chặn file thực thi đổi tên, không phải phân loại ba biến thể của một container | NFR-07 |
 | `FR-USR-02` Quản lý cấu hình hệ thống (`Should`) | **Chưa làm** — chỉ có khoá `ai.enabled` do seeder tạo, chưa có endpoint | Cùng module AI, khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) | SRS 1.2 §3.2.2 · `docs/api/planned-endpoints.md` |
 | `FR-USR-06` Báo cáo phân quyền | **Chưa làm** | Sau ACD và SCH — 4/5 mục kiểm tra xung đột đọc bảng của hai module đó | SRS 1.2 §3.2.2 · `docs/api/planned-endpoints.md` |
 | Gửi email / thông báo khi gỡ GitHub username, khi đăng phiên bản thông báo mới | Chưa có — module RPT (`FR-RPT-04`) chưa làm | Cùng `FR-RPT-04` | SRS `FR-RPT-04` |
@@ -257,7 +260,7 @@ bắt buộc theo mốc (mốc mới **không** tự có tag nào; PM khai bằn
 **#23** `SourceRoundId` của Council 2 hiện trỏ **một** mốc nguồn trong khi Council 2 nhận hạng mục từ **hai**
 mốc. Nếu phần bạn làm nằm trong danh sách đó, hỏi GVHD hoặc nhóm trưởng trước khi code.
 
-**Hai bảng của module khác vẫn còn migrate sớm mà chưa có endpoint**, đánh dấu 🟡 ở DB doc §1:
-`ArtifactTypes` (EVD) và `OgaScores` (OBS). Khi làm hai module đó, **đừng tạo lại bảng**: thêm cột và
-endpoint lên bảng đã có. `OgaComponents` thuộc chính `FR-ACD-07` nên đã xong hẳn, và
-`AssessmentFrameworks` nay đã có chủ sở hữu hiện thực (FWK) nên không còn 🟡.
+**Một bảng của module khác vẫn còn migrate sớm mà chưa có endpoint**, đánh dấu 🟡 ở DB doc §1:
+`OgaScores` (OBS). Khi làm module đó, **đừng tạo lại bảng**: thêm cột và endpoint lên bảng đã có.
+`OgaComponents` thuộc chính `FR-ACD-07` nên đã xong hẳn; `AssessmentFrameworks` (FWK),
+`ArtifactTypes` và `Submissions` (EVD) nay đều đã có chủ sở hữu hiện thực nên không còn 🟡.

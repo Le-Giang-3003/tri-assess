@@ -18,21 +18,6 @@
 
 **Endpoint đã bỏ so với API 1.3** — frontend **không** dựng: `PATCH /users/{id}` (hồ sơ chỉ đến từ import) · `PUT /users/{id}/roles` thay cả tập (thay bằng cấp/thu hồi từng role, usr.md) · `PUT /privacy-notice` (thay bằng `/privacy-notice/versions`, usr.md). Và như trước: `POST /users`, `DELETE /users/{id}`, sửa email, mọi endpoint ghi vào audit log hay token.
 
-## EVD — Minh chứng (8 function)
-
-| Method | Path | Auth | FR | Pri | Ghi chú |
-| --- | --- | --- | --- | --- | --- |
-| `GET` · `POST` · `PATCH` | `/artifact-types` | `Admin` | `FR-EVD-06` | Must | **Chỉ vô hiệu hoá** |
-| `GET` · `POST` | `/teams/{id}/repository` | `Student +leader(team)` | `FR-EVD-07` | Must | Kiểm quyền qua GitHub App; mỗi nhóm **một** repository hoạt động |
-| `GET` | `/rounds/{roundId}/teams/{teamId}/submission` | `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `ProgramManager` | `FR-EVD-02` | Must | **Hội đồng chỉ thấy bộ đã `Sealed`** (`BR-24`). **`[v1.1]`** Trả kèm `missingRequiredTags` và, khi đã niêm phong, `isIncomplete` |
-| `POST` | `/rounds/{roundId}/teams/{teamId}/submission/artifacts` | `Student +leader(team)` | `FR-EVD-01` | Must | `multipart`; **một tag mỗi lần**; version = max + 1 **dưới khoá dòng** (`BR-17`); ≤ 50 MB + **chữ ký file** (`NFR-07`) |
-| `GET` | `/submissions/{id}/artifacts` | như `FR-EVD-02` | `FR-EVD-02` | Must | Lọc theo tag; nhãn Latest/Final |
-| `GET` | `/artifacts/{id}/file` | như trên | `FR-EVD-03` | Must | Tên `{ProjectCode}_{Milestone}_{Tag}_v{N}.{ext}`; **kiểm lại SHA-256** (`NFR-12`) |
-| `POST` | `/submissions/{id}/finalize` · `/unfinalize` | `Student +leader(team)` | `FR-EVD-04`, `08` | Must | Trước `LockAt`; **chỉ khoá tài liệu**, commit lấy lúc niêm phong. **`[v1.1]`** Thiếu tag bắt buộc **không chặn** finalize — response kèm `missingRequiredTags` để frontend cảnh báo |
-| `GET` | `/submissions/{id}/dossier` | `+council(session)` \| `+supervisor(team)` | `FR-OBS-08` | Must | Phần Industry **bị che** tới `JudgmentLockedAt` (`BR-31`) |
-
-`FR-EVD-05` (niêm phong) **không có endpoint người dùng** — job nền mỗi 5 phút, **idempotent**, lấy HEAD SHA nhánh mặc định; **lỗi GitHub không chặn niêm phong**. **`[v1.1]`** Nhóm chưa nộp gì hoặc thiếu tag bắt buộc vẫn được niêm phong với `isIncomplete = true` và **vẫn giữ lượt review** — xếp lịch không phụ thuộc việc nộp (SRS `FR-SCH-05`).
-
 ## OBS — Ghi nhận của các nguồn (11 function)
 
 | Method | Path | Auth | FR | Pri | Ghi chú |
@@ -50,6 +35,8 @@
 | `POST` | `/review-sessions/{id}/close` | `Lecturer +chair(session)` | `FR-OBS-10` | Must | Yêu cầu **đã điểm danh và đã khoá**; `Completed` **không mở lại được** ⚠ (SRS §5.3 #9) |
 | `GET` · `POST` | `/review-sessions/{id}/minutes` | `Lecturer +council(session)` | **`FR-OBS-11`** | Must | Danh sách **dòng có thứ tự**, mỗi dòng có `authorUserId` và `rowVersion` |
 | `PATCH` · `DELETE` | `/minutes/{entryId}` | `Lecturer +council(session)` | **`FR-OBS-11`** | Must | `If-Match` **bắt buộc**; `409 CONFLICT` kèm nội dung hiện hành, **không ghi đè**. Dòng người khác: chỉ `Chair`/`Secretary` |
+
+| `GET` | `/submissions/{id}/dossier` | `+council(session)` \| `+supervisor(team)` | `FR-OBS-08` | Must | Phần Industry **bị che** tới `JudgmentLockedAt` (`BR-31`) |
 
 `FR-OBS-09` (điều kiện cá nhân) **không có endpoint ghi** — job nền tính lại khi OGA hoặc điểm danh đổi.
 
@@ -159,7 +146,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | Function | Vì sao |
 | --- | --- |
 | `FR-AUTH-02` | Cơ chế kỹ thuật bên trong `/auth/google/callback` và `/auth/refresh` |
-| `FR-EVD-05` | Job nền niêm phong, mỗi 5 phút |
+| `FR-EVD-05` | Job nền niêm phong, mỗi 5 phút *(đã hiện thực — [evd.md](evd.md))* |
 | `FR-FWK-06` | Database seeder lúc deploy |
 | `FR-OBS-09` | Job nền tính điều kiện cá nhân |
 | `FR-TRI-01` | Job nền dẫn xuất quan sát |

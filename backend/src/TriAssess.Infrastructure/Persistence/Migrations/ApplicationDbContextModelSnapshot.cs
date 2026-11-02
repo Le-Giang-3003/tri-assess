@@ -687,6 +687,147 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Evidence.SubmissionArtifact", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ArtifactTypeCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ChangeNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExternalUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Sha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("nchar(64)")
+                        .IsFixedLength();
+
+                    b.Property<long?>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StorageKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("SubmissionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UploadedByStudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactTypeCode");
+
+                    b.HasIndex("UploadedByStudentId");
+
+                    b.HasIndex("SubmissionId", "CreatedAt")
+                        .HasDatabaseName("IX_SubmissionArtifacts_SubmissionId_CreatedAt");
+
+                    b.HasIndex("SubmissionId", "ArtifactTypeCode", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("UX_SubmissionArtifacts_SubmissionId_ArtifactTypeCode_Version");
+
+                    b.ToTable("SubmissionArtifacts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SubmissionArtifacts_HasContent", "[StorageKey] IS NOT NULL OR [ExternalUrl] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_SubmissionArtifacts_SizeBytes", "[SizeBytes] IS NULL OR [SizeBytes] BETWEEN 0 AND 52428800");
+
+                            t.HasCheckConstraint("CK_SubmissionArtifacts_Version", "[Version] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Evidence.TeamRepository", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DefaultBranch")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastSyncedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Owner")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("RegisteredByStudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegisteredByStudentId");
+
+                    b.HasIndex("TeamId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TeamRepositories_TeamId_Active")
+                        .HasFilter("[IsActive] = 1");
+
+                    b.HasIndex("Provider", "Owner", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TeamRepositories_Provider_Owner_Name");
+
+                    b.ToTable("TeamRepositories", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TeamRepositories_Provider", "[Provider] IN ('GitHub')");
+                        });
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Framework.AssessmentFramework", b =>
                 {
                     b.Property<int>("Id")
@@ -2573,6 +2714,52 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("Team");
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Evidence.SubmissionArtifact", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Evidence.ArtifactType", "ArtifactType")
+                        .WithMany()
+                        .HasForeignKey("ArtifactTypeCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Evidence.Submission", "Submission")
+                        .WithMany("Artifacts")
+                        .HasForeignKey("SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Identity.Student", "UploadedByStudent")
+                        .WithMany()
+                        .HasForeignKey("UploadedByStudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ArtifactType");
+
+                    b.Navigation("Submission");
+
+                    b.Navigation("UploadedByStudent");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Evidence.TeamRepository", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.Student", "RegisteredByStudent")
+                        .WithMany()
+                        .HasForeignKey("RegisteredByStudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Academic.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RegisteredByStudent");
+
+                    b.Navigation("Team");
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Framework.AssessmentFramework", b =>
                 {
                     b.HasOne("TriAssess.Domain.Framework.AssessmentFramework", "SupersedesFramework")
@@ -3049,6 +3236,11 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("Rounds");
 
                     b.Navigation("Teams");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Evidence.Submission", b =>
+                {
+                    b.Navigation("Artifacts");
                 });
 
             modelBuilder.Entity("TriAssess.Domain.Framework.AssessmentFramework", b =>

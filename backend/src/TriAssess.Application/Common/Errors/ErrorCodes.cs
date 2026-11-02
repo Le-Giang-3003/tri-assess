@@ -476,4 +476,61 @@ public static class ErrorCodes
     /// cái còn thiếu (chưa áp dụng pha 1, hoặc còn nhóm chưa có lượt).
     /// </summary>
     public const string ScheduleNotReadyToPublish = "SCHEDULE_NOT_READY_TO_PUBLISH";
+
+    // ── EVD · Tag tài liệu (FR-EVD-06) ────────────────────────────────────────
+
+    /// <summary>409 · Mã tag đã có. <c>Code</c> là khoá chính của <c>ArtifactTypes</c>.</summary>
+    public const string ArtifactTypeCodeTaken = "ARTIFACT_TYPE_CODE_TAKEN";
+
+    // ── EVD · Bộ minh chứng (FR-EVD-01, 04, 08) ───────────────────────────────
+
+    /// <summary>409 · Mốc chưa mở cửa sổ nộp nên nhóm chưa có bộ minh chứng nào.</summary>
+    public const string SubmissionWindowNotOpen = "SUBMISSION_WINDOW_NOT_OPEN";
+
+    /// <summary>423 · Bộ minh chứng đã niêm phong — CHỈ ĐỌC, không bao giờ đổi (BR-19).</summary>
+    public const string SubmissionSealed = "SUBMISSION_SEALED";
+
+    /// <summary>423 · Đã quá <c>LockAt</c> nên không tải lên hay huỷ finalize được nữa (BR-18).</summary>
+    public const string SubmissionLockPassed = "SUBMISSION_LOCK_PASSED";
+
+    /// <summary>409 · Bộ minh chứng không còn ở <c>Draft</c> nên không nhận tài liệu mới (FR-EVD-01).</summary>
+    public const string SubmissionNotDraft = "SUBMISSION_NOT_DRAFT";
+
+    /// <summary>409 · Finalize một bộ không ở <c>Draft</c>, hoặc huỷ finalize một bộ không ở <c>Finalized</c>.</summary>
+    public const string SubmissionStateConflict = "SUBMISSION_STATE_CONFLICT";
+
+    /// <summary>400 · Nhóm chưa tải lên tài liệu nào nên không có gì để finalize (FR-EVD-04).</summary>
+    public const string SubmissionEmpty = "SUBMISSION_EMPTY";
+
+    // ── EVD · Tải tài liệu (FR-EVD-01, 03) ────────────────────────────────────
+
+    /// <summary>400 · Request <c>multipart</c> không có file nào và cũng không có <c>externalUrl</c>.</summary>
+    public const string ArtifactContentRequired = "ARTIFACT_CONTENT_REQUIRED";
+
+    /// <summary>400 · Tag đang <c>IsActive = 0</c> — chỉ tải lên với tag đang hoạt động.</summary>
+    public const string ArtifactTypeInactiveForUpload = "ARTIFACT_TYPE_INACTIVE_FOR_UPLOAD";
+
+    /// <summary>
+    /// 415 · Chữ ký file KHÔNG khớp phần mở rộng (NFR-07) — dấu hiệu một file bị đổi tên.
+    /// Tách khỏi <see cref="UnsupportedMediaType"/> vì nguyên nhân khác hẳn: ở đây loại file nằm
+    /// trong danh sách cho phép, chỉ nội dung không phải thứ nó khai.
+    /// </summary>
+    public const string ArtifactSignatureMismatch = "ARTIFACT_SIGNATURE_MISMATCH";
+
+    /// <summary>409 · File trên kho không còn khớp SHA-256 đã lưu (NFR-12) — dữ liệu đã bị hỏng.</summary>
+    public const string ArtifactChecksumMismatch = "ARTIFACT_CHECKSUM_MISMATCH";
+
+    /// <summary>409 · Tài liệu này là liên kết ngoài, không có file để tải xuống.</summary>
+    public const string ArtifactHasNoFile = "ARTIFACT_HAS_NO_FILE";
+
+    // ── EVD · Repository GitHub (FR-EVD-07) ───────────────────────────────────
+
+    /// <summary>400 · Đường dẫn repository không đúng dạng <c>owner/name</c> hoặc URL GitHub.</summary>
+    public const string RepositoryUrlInvalid = "REPOSITORY_URL_INVALID";
+
+    /// <summary>400 · Hệ thống không đọc được repository đó — nhóm phải cấp quyền hoặc sửa đường dẫn.</summary>
+    public const string RepositoryNotAccessible = "REPOSITORY_NOT_ACCESSIBLE";
+
+    /// <summary>409 · Một nhóm KHÁC đã khai repository này. Không nói là nhóm nào.</summary>
+    public const string RepositoryTakenByAnotherTeam = "REPOSITORY_TAKEN_BY_ANOTHER_TEAM";
 }

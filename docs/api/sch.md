@@ -41,12 +41,12 @@ chỉ nhóm `Suspended` bị loại. Cửa sổ nộp mở **sau** khi lịch đ
 | --- | --- | --- | --- | --- | --- |
 | `GET` | `/slot-templates` | `any` | Khuôn giờ trong ngày | `200` `SlotTemplate[]` | `SCR-16` |
 | `PUT` | `/slot-templates` | `Admin` | Thay cả khuôn giờ | `200` `SlotTemplate[]` | `SCR-16` |
-| `GET` | `/rounds/{id}/time-slots` | `any` | Slot của một mốc | `200` `TimeSlot[]` | `SCR-25`, `SCR-30` |
+| `GET` | `/rounds/{id}/time-slots` | `any` | Slot của một mốc | `200` `TimeSlot[]` | `SCR-25`, `SCR-30`, `SCR-52` |
 | `POST` | `/rounds/{id}/time-slots` | `ProgramManager` | Sinh slot cho các ngày review | `200` `TimeSlot[]` | `SCR-25` |
 | `GET` | `/rounds/{id}/my-availability` | `Lecturer +self` | Lịch rảnh của chính mình | `200` `LecturerAvailability` | `SCR-30` |
 | `PUT` | `/rounds/{id}/my-availability` | `Lecturer +self` | Khai cả tập slot rảnh | `200` `LecturerAvailability` | `SCR-30` |
-| `GET` | `/rounds/{id}/teams/{teamId}/availability` | `+member(team)` \| `+supervisor(team)` \| `ProgramManager` \| `Admin` | Lịch rảnh của nhóm | `200` `TeamAvailability` | `SCR-30` |
-| `PUT` | `/rounds/{id}/teams/{teamId}/availability` | `Student +leader(team)` | Khai đúng `requiredSlotCount` slot | `200` `TeamAvailability` | `SCR-30` |
+| `GET` | `/rounds/{id}/teams/{teamId}/availability` | `+member(team)` \| `+supervisor(team)` \| `ProgramManager` \| `Admin` | Lịch rảnh của nhóm | `200` `TeamAvailability` | `SCR-52` |
+| `PUT` | `/rounds/{id}/teams/{teamId}/availability` | `Student +leader(team)` | Khai đúng `requiredSlotCount` slot | `200` `TeamAvailability` | `SCR-52` |
 | `GET` | `/rounds/{id}/schedule-runs` | `ProgramManager` | Các lần chạy, mới nhất trước | `200` `ScheduleRun[]` | `SCR-25` |
 | `POST` | `/rounds/{id}/schedule-runs` | `ProgramManager` | Chạy pha 1 | `202` `ScheduleRun` | `SCR-25` |
 | `POST` | `/rounds/{id}/room-assignment-runs` | `ProgramManager` | Chạy pha 2 | `202` `ScheduleRun` | `SCR-25` |
@@ -1075,4 +1075,4 @@ export interface UpdateRoomRequest {
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
-| 1.0.0 | 2026-11-02 | Hiện thực 27 endpoint đầu tiên của module (`FR-SCH-01`…`13`). `assignments.councilMemberships` của `GET /auth/me` nay mang **dữ liệu thật** thay vì mảng rỗng | Dựng `SCR-16` *(phần khuôn slot)*, `SCR-24`, `SCR-25`, `SCR-26`, `SCR-30`, `SCR-31`. Dùng `councilMemberships` của `/auth/me` để vẽ menu của vai hội đồng |
+| 1.0.0 | 2026-11-02 | Hiện thực 27 endpoint đầu tiên của module (`FR-SCH-01`…`13`). `assignments.councilMemberships` của `GET /auth/me` nay mang **dữ liệu thật** thay vì mảng rỗng | Dựng `SCR-16` *(phần khuôn slot)*, `SCR-24`, `SCR-25`, `SCR-26`, `SCR-30`, `SCR-31`, `SCR-52`. Dùng `councilMemberships` của `/auth/me` để vẽ menu của vai hội đồng |

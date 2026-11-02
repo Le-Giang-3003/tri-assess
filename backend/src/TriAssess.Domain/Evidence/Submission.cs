@@ -82,6 +82,9 @@ public class Submission : IAuditable, IVersioned
     public AssessmentRound Round { get; set; } = null!;
     public Student? FinalizedByStudent { get; set; }
 
+    /// <summary>Các phiên bản tài liệu đã tải lên; chỉ THÊM, không sửa (FR-EVD-01).</summary>
+    public ICollection<SubmissionArtifact> Artifacts { get; set; } = new List<SubmissionArtifact>();
+
     /// <summary>Đã niêm phong — CHỈ ĐỌC với mọi đường ghi (BR-19).</summary>
     public bool IsSealed => Status == SubmissionStatuses.Sealed;
 

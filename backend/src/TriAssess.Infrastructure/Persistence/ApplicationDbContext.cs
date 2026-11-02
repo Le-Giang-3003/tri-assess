@@ -78,6 +78,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<ReviewSession> ReviewSessions => Set<ReviewSession>();
     public DbSet<Submission> Submissions => Set<Submission>();
 
+    // ── EVD — Minh chứng ───────────────────────────────────────────
+    public DbSet<SubmissionArtifact> SubmissionArtifacts => Set<SubmissionArtifact>();
+    public DbSet<TeamRepository> TeamRepositories => Set<TeamRepository>();
+
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
     public DbSet<ArtifactType> ArtifactTypes => Set<ArtifactType>();
     public DbSet<OgaComponent> OgaComponents => Set<OgaComponent>();
