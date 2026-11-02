@@ -907,6 +907,93 @@ public sealed class TestDatabase : IDisposable
         return submission;
     }
 
+    // ── EVD ──────────────────────────────────────────────────────────────────────
+
+    /// <summary>Thêm một phiên bản tài liệu đã tải lên (FR-EVD-01).</summary>
+    /// <param name="externalUrl">
+    /// Khác <c>null</c> thì đây là tài liệu LIÊN KẾT, không có file — CHECK constraint của bảng đòi
+    /// một trong hai.
+    /// </param>
+    public SubmissionArtifact AddArtifact(
+        int submissionId,
+        int uploadedByStudentId,
+        string artifactTypeCode = ArtifactTypeCodes.Report3,
+        int? version = null,
+        string? fileName = "report.pdf",
+        string? externalUrl = null,
+        DateTime? createdAt = null)
+    {
+        var nextVersion = version ?? 1 + (Context.SubmissionArtifacts
+            .Where(a => a.SubmissionId == submissionId && a.ArtifactTypeCode == artifactTypeCode)
+            .Select(a => (int?)a.Version)
+            .Max() ?? 0);
+
+        var isExternal = externalUrl is not null;
+
+        var artifact = new SubmissionArtifact
+        {
+            SubmissionId = submissionId,
+            ArtifactTypeCode = artifactTypeCode,
+            Version = nextVersion,
+            FileName = isExternal ? null : fileName,
+            StorageKey = isExternal ? null : $"202611/{Guid.NewGuid():N}.pdf",
+            ExternalUrl = externalUrl,
+            ContentType = isExternal ? null : "application/pdf",
+            SizeBytes = isExternal ? null : 1024,
+            Sha256 = isExternal ? null : new string('b', 64),
+            UploadedByStudentId = uploadedByStudentId,
+            CreatedAt = createdAt ?? Now,
+        };
+
+        Context.SubmissionArtifacts.Add(artifact);
+        Context.SaveChanges();
+
+        return artifact;
+    }
+
+    /// <summary>Khai tài liệu BẮT BUỘC của một mốc (FR-ACD-04) — đầu vào của <c>IsIncomplete</c>.</summary>
+    public void AddRequiredArtifactTypes(int roundId, params string[] codes)
+    {
+        foreach (var code in codes)
+        {
+            Context.RoundRequiredArtifactTypes.Add(new RoundRequiredArtifactType
+            {
+                RoundId = roundId,
+                ArtifactTypeCode = code,
+            });
+        }
+
+        Context.SaveChanges();
+    }
+
+    /// <summary>Thêm repository GitHub cho một nhóm (FR-EVD-07).</summary>
+    public TeamRepository AddTeamRepository(
+        int teamId,
+        int registeredByStudentId,
+        string owner = "fa26se121",
+        string name = "triassess",
+        string defaultBranch = "main",
+        bool isActive = true)
+    {
+        var repository = new TeamRepository
+        {
+            TeamId = teamId,
+            Provider = RepositoryProviders.GitHub,
+            Owner = owner,
+            Name = name,
+            DefaultBranch = defaultBranch,
+            IsActive = isActive,
+            RegisteredByStudentId = registeredByStudentId,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        Context.TeamRepositories.Add(repository);
+        Context.SaveChanges();
+
+        return repository;
+    }
+
     /// <summary>Thêm một khoá cấu hình hệ thống.</summary>
     public void AddSystemSetting(string key, string value)
     {
