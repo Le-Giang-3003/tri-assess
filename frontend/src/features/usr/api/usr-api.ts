@@ -209,6 +209,9 @@ export function useAcknowledgePrivacyNotice() {
       }),
     onSuccess: async () => {
       const notice = await queryClient.query({
+        // staleTime 0: màn SCR-02 vừa nạp `/current` (acknowledgementRequired = true) vài giây trước, cache
+        // 30s còn "tươi" nên không ép thì nhận lại đúng bản cũ và người dùng kẹt ở màn chặn.
+        staleTime: 0,
         queryKey: usrKeys.noticeCurrent,
         queryFn: () =>
           apiRequest<CurrentPrivacyNotice>({ method: 'GET', url: '/privacy-notice/current' }),

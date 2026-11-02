@@ -7,6 +7,31 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 
+  optimizeDeps: {
+    // Prebundle MỌI dependency ngay lần đầu. Vite phát hiện dep muộn thì tối ưu lại giữa chừng, và cache
+    // từng có HAI chunk React giống hệt (`react-CLHRhnU7.js` + `react-fZ5fD0_m.js`): react-hook-form,
+    // lucide-react, radix-ui dùng một bản, react-dom dùng bản kia → `Cannot read properties of null
+    // (reading 'useRef')`. Khai thêm dep mới thì thêm vào đây.
+    include: [
+      '@hookform/resolvers/zod',
+      '@tanstack/react-query',
+      'axios',
+      'class-variance-authority',
+      'lucide-react',
+      'radix-ui',
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react-hook-form',
+      'react-router',
+      'react/jsx-dev-runtime',
+      'react/jsx-runtime',
+      'zod',
+      'zustand',
+      'zustand/middleware',
+    ],
+  },
+
   resolve: {
     alias: {
       // `@/...` -> `src/...`. Khai ở cả đây và trong tsconfig.*.json —

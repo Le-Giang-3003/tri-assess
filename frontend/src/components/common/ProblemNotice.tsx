@@ -29,10 +29,7 @@ export function ProblemNotice({
   const { code, title, detail, traceId } = apiError.problem;
   const message = messages?.[code] ?? COMMON_MESSAGES[code] ?? detail ?? title;
   return (
-    <div
-      role="alert"
-      className={cn('problem', className)}
-    >
+    <div role="alert" className={cn('problem', className)}>
       <CircleAlert className="lucide shrink-0" aria-hidden="true" />
       <div className="min-w-0 space-y-1">
         <p className="text-foreground">{message}</p>
