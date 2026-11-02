@@ -69,7 +69,8 @@ export const REG_MESSAGES = {
   USE_CASE_CODE_TAKEN: 'Mã use case này đã có trong nhóm.',
   USE_CASE_FEATURE_NOT_IN_BASELINE: 'Tính năng không thuộc bản baseline của nhóm.',
   USE_CASE_CHANGE_NOTE_REQUIRED: 'Bỏ một use case phải kèm ghi chú lý do.',
-  USE_CASES_LOCKED: 'Bộ minh chứng Hội đồng 1.1 đã niêm phong — sổ use case chỉ đọc.',
+  USE_CASES_LOCKED:
+    'Bộ minh chứng của mốc Hội đồng 1.1 đã niêm phong — sổ use case đã bị khoá ở chế độ chỉ đọc.',
   DEMO_WORKFLOW_CODE_TAKEN: 'Mã workflow này đã có trong nhóm.',
   DEMO_WORKFLOW_LIMIT_REACHED:
     'Đã đủ số workflow tối đa. Sửa hoặc xoá một workflow có sẵn thay vì thêm mới.',

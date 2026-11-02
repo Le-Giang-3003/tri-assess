@@ -42,7 +42,7 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+      <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">{roundName}</span>
           <StatusTag tone={latestRun?.isApplied ? 'strong' : 'neutral'}>
@@ -61,7 +61,7 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
         </div>
       ) : (
         <div className="space-y-3">
-          <dl className="divide-y divide-border text-sm">
+          <dl className="divide-border divide-y text-sm">
             <div className="flex items-center justify-between py-2">
               <dt className="text-muted-foreground">Lần chạy gần nhất</dt>
               <dd className="flex items-center gap-2">
@@ -85,7 +85,8 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
             <div className="flex items-center justify-between py-2">
               <dt className="text-muted-foreground">Quy mô phương án</dt>
               <dd className="figures">
-                {formatCount(latestRun.councilCount)} hội đồng · {formatCount(latestRun.sessionCount)} lượt
+                {formatCount(latestRun.councilCount)} hội đồng ·{' '}
+                {formatCount(latestRun.sessionCount)} lượt
               </dd>
             </div>
 
@@ -97,7 +98,7 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
             )}
 
             {latestRun.unscheduledTeams !== null && latestRun.unscheduledTeams > 0 && (
-              <div className="flex items-center justify-between py-2 text-destructive">
+              <div className="text-destructive flex items-center justify-between py-2">
                 <dt>Nhóm chưa xếp được</dt>
                 <dd className="figures font-medium">{formatCount(latestRun.unscheduledTeams)}</dd>
               </div>
@@ -124,17 +125,11 @@ export function PmSchedulePanel() {
   if (isLoading) return <Skeleton rows={4} />;
   if (error) {
     return (
-      <ProblemNotice
-        error={error}
-        action={<RetryButton what="mốc xếp lịch" onRetry={refetch} />}
-      />
+      <ProblemNotice error={error} action={<RetryButton what="mốc xếp lịch" onRetry={refetch} />} />
     );
   }
 
-  const targetRound =
-    matchedRound ??
-    roundList.find((r) => r.status !== 'Closed') ??
-    roundList[0];
+  const targetRound = matchedRound ?? roundList.find((r) => r.status !== 'Closed') ?? roundList[0];
 
   if (!targetRound) {
     return (
@@ -175,19 +170,17 @@ function LecturerAvailabilityContent({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+      <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
         <span className="text-sm font-medium">{roundName}</span>
         <StatusTag tone={data.isOpen ? 'strong' : 'neutral'}>
           {data.isOpen ? 'Đang mở đăng ký' : 'Đã đóng'}
         </StatusTag>
       </div>
 
-      <dl className="divide-y divide-border text-sm">
+      <dl className="divide-border divide-y text-sm">
         <div className="flex items-center justify-between py-2">
           <dt className="text-muted-foreground">Số slot đã khai rảnh</dt>
-          <dd className="figures font-medium">
-            {formatCount(data.selectedCount)} slot
-          </dd>
+          <dd className="figures font-medium">{formatCount(data.selectedCount)} slot</dd>
         </div>
 
         <div className="flex items-center justify-between py-2">
@@ -263,18 +256,19 @@ export function LecturerSchedulePanel() {
 
   return (
     <div className="space-y-4">
-      <ul className="divide-y divide-border text-sm">
+      <ul className="divide-border divide-y text-sm">
         {upcoming.slice(0, 3).map((item) => (
-          <li key={`${item.reviewSessionId}-${item.role}`} className="py-2.5 space-y-1">
+          <li key={`${item.reviewSessionId}-${item.role}`} className="space-y-1 py-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="figures font-medium">
                 {formatDateTime(item.startAt)} – {formatClock(item.endAt)}
               </span>
               <StatusTag tone="strong">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
               <span>
-                Nhóm <span className="figures font-medium text-foreground">{item.projectCode}</span> · {item.councilCode}
+                Nhóm <span className="figures text-foreground font-medium">{item.projectCode}</span>{' '}
+                · {item.councilCode}
               </span>
               <span>
                 {item.roomCode ? (
@@ -345,20 +339,20 @@ function StudentScheduleContent({
   return (
     <div className="space-y-4">
       {teamSession ? (
-        <div className="space-y-3 border-b border-border pb-3">
+        <div className="border-border space-y-3 border-b pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-medium">Buổi bảo vệ sắp tới</span>
             <StatusTag tone="strong">{teamSession.councilCode}</StatusTag>
           </div>
           <div className="space-y-1 text-xs">
             <div className="flex items-center gap-2">
-              <Clock className="size-3.5 text-muted-foreground" aria-hidden="true" />
-              <span className="figures font-medium text-sm">
+              <Clock className="text-muted-foreground size-3.5" aria-hidden="true" />
+              <span className="figures text-sm font-medium">
                 {formatDateTime(teamSession.startAt)} – {formatClock(teamSession.endAt)}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <MapPin className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <MapPin className="text-muted-foreground size-3.5" aria-hidden="true" />
               <span>
                 {teamSession.roomCode ? (
                   <span className="figures font-medium">
@@ -375,7 +369,7 @@ function StudentScheduleContent({
       ) : null}
 
       {aData ? (
-        <dl className="divide-y divide-border text-sm">
+        <dl className="divide-border divide-y text-sm">
           <div className="flex items-center justify-between py-2">
             <dt className="text-muted-foreground">Khai lịch rảnh mốc</dt>
             <dd className="text-xs font-medium">{roundName}</dd>
@@ -385,9 +379,13 @@ function StudentScheduleContent({
             <dd className="figures font-medium">
               {formatCount(aData.selectedCount)}/{formatCount(aData.requiredSlotCount)} slot
               {aData.selectedCount === aData.requiredSlotCount ? (
-                <StatusTag tone="strong" className="ml-2">Đủ slot</StatusTag>
+                <StatusTag tone="strong" className="ml-2">
+                  Đủ slot
+                </StatusTag>
               ) : (
-                <StatusTag tone="alert" className="ml-2">Chưa đủ</StatusTag>
+                <StatusTag tone="alert" className="ml-2">
+                  Chưa đủ
+                </StatusTag>
               )}
             </dd>
           </div>
@@ -398,9 +396,7 @@ function StudentScheduleContent({
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         {aData && aData.isOpen && (
-          <PanelLink to={ROUTES.teamAvailability(roundId)}>
-            Đăng ký lịch rảnh nhóm
-          </PanelLink>
+          <PanelLink to={ROUTES.teamAvailability(roundId)}>Đăng ký lịch rảnh nhóm</PanelLink>
         )}
         <PanelLink to={ROUTES.meSchedule}>Xem lịch bảo vệ</PanelLink>
       </div>
@@ -419,10 +415,7 @@ export function StudentSchedulePanel() {
   if (me.error) return <ProblemNotice error={me.error} />;
   if (error) {
     return (
-      <ProblemNotice
-        error={error}
-        action={<RetryButton what="mốc đánh giá" onRetry={refetch} />}
-      />
+      <ProblemNotice error={error} action={<RetryButton what="mốc đánh giá" onRetry={refetch} />} />
     );
   }
 

@@ -53,7 +53,7 @@ export function AdminCatalogsPanel() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h4 className="flex items-center gap-2 text-sm font-medium">
-              <Tag className="size-4 text-muted-foreground" aria-hidden="true" />
+              <Tag className="text-muted-foreground size-4" aria-hidden="true" />
               Tag tài liệu minh chứng
             </h4>
             <span className="figures text-muted-foreground text-xs">
@@ -67,7 +67,7 @@ export function AdminCatalogsPanel() {
               </StatusTag>
             ))}
             {tags.length > 10 && (
-              <span className="figures text-muted-foreground text-xs self-center">
+              <span className="figures text-muted-foreground self-center text-xs">
                 +{tags.length - 10} tag khác
               </span>
             )}
@@ -77,14 +77,14 @@ export function AdminCatalogsPanel() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h4 className="flex items-center gap-2 text-sm font-medium">
-              <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
+              <Clock className="text-muted-foreground size-4" aria-hidden="true" />
               Khuôn giờ slot hội đồng
             </h4>
             <span className="figures text-muted-foreground text-xs">
               {formatCount(activeSlots.length)}/{formatCount(slots.length)} đang bật
             </span>
           </div>
-          <dl className="divide-y divide-border text-xs">
+          <dl className="divide-border divide-y text-xs">
             {slots.map((s) => (
               <div key={s.slotNumber} className="flex items-center justify-between py-1">
                 <span className="figures font-medium">Slot {s.slotNumber}</span>
@@ -167,15 +167,13 @@ function StudentEvidenceContent({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+      <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">{roundName}</span>
           <StatusTag tone={sub.status === 'Draft' ? 'strong' : 'neutral'}>
             {SUBMISSION_STATUS_LABEL[sub.status]}
           </StatusTag>
-          {sub.isIncomplete && (
-            <StatusTag tone="alert">Thiếu tài liệu bắt buộc</StatusTag>
-          )}
+          {sub.isIncomplete && <StatusTag tone="alert">Thiếu tài liệu bắt buộc</StatusTag>}
         </div>
         {sub.lockAt && (
           <span className="text-muted-foreground text-xs">
@@ -184,12 +182,14 @@ function StudentEvidenceContent({
         )}
       </div>
 
-      <dl className="divide-y divide-border text-sm">
+      <dl className="divide-border divide-y text-sm">
         <div className="flex items-center justify-between py-2">
           <dt className="text-muted-foreground">Tag bắt buộc</dt>
           <dd className="figures font-medium">
             {missingCount === 0 ? (
-              <span className="text-foreground">Đã nộp đủ ({formatCount(sub.requiredTags.length)} tag)</span>
+              <span className="text-foreground">
+                Đã nộp đủ ({formatCount(sub.requiredTags.length)} tag)
+              </span>
             ) : (
               <span className="text-destructive">
                 Còn thiếu {formatCount(missingCount)}/{formatCount(sub.requiredTags.length)} tag
@@ -229,9 +229,7 @@ function StudentEvidenceContent({
       </dl>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <PanelLink to={ROUTES.teamEvidence(roundId)}>
-          Nộp & niêm phong minh chứng
-        </PanelLink>
+        <PanelLink to={ROUTES.teamEvidence(roundId)}>Nộp & niêm phong minh chứng</PanelLink>
         <Link
           to={ROUTES.teamRepository}
           className="text-muted-foreground text-xs underline underline-offset-2 hover:no-underline"
@@ -256,26 +254,18 @@ export function StudentEvidencePanel() {
   if (me.error) return <ProblemNotice error={me.error} />;
   if (error) {
     return (
-      <ProblemNotice
-        error={error}
-        action={<RetryButton what="mốc đánh giá" onRetry={refetch} />}
-      />
+      <ProblemNotice error={error} action={<RetryButton what="mốc đánh giá" onRetry={refetch} />} />
     );
   }
 
   if (!team) {
     return (
-      <Note>
-        Bạn chưa thuộc nhóm nào. Program Manager sẽ xếp nhóm khi import danh sách kỳ.
-      </Note>
+      <Note>Bạn chưa thuộc nhóm nào. Program Manager sẽ xếp nhóm khi import danh sách kỳ.</Note>
     );
   }
 
   // Chọn mốc: mốc Submission đầu tiên, hoặc mốc đầu tiên chưa Closed
-  const targetRound =
-    matchedRound ??
-    roundList.find((r) => r.status !== 'Closed') ??
-    roundList[0];
+  const targetRound = matchedRound ?? roundList.find((r) => r.status !== 'Closed') ?? roundList[0];
 
   if (!targetRound) {
     return (

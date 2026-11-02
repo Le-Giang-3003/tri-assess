@@ -14,11 +14,16 @@ import AccountPage from '@/features/auth/pages/AccountPage';
 import GoogleCallbackPage from '@/features/auth/pages/GoogleCallbackPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage';
+import TeamEvidencePage from '@/features/evd/pages/TeamEvidencePage';
+import TeamRepositoryPage from '@/features/evd/pages/TeamRepositoryPage';
 import CriteriaHistoryPage from '@/features/fwk/pages/CriteriaHistoryPage';
 import FrameworkEditorPage from '@/features/fwk/pages/FrameworkEditorPage';
 import FrameworksPage from '@/features/fwk/pages/FrameworksPage';
 import SupervisedTeamsPage from '@/features/reg/pages/SupervisedTeamsPage';
 import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
+import LecturerAvailabilityPage from '@/features/sch/pages/LecturerAvailabilityPage';
+import MySchedulePage from '@/features/sch/pages/MySchedulePage';
+import TeamAvailabilityPage from '@/features/sch/pages/TeamAvailabilityPage';
 import AuditPage from '@/features/usr/pages/AuditPage';
 import SettingsPage from '@/features/usr/pages/SettingsPage';
 import UserDetailPage from '@/features/usr/pages/UserDetailPage';
@@ -54,6 +59,11 @@ export const routes = [
             path: ROUTES.account,
             element: <AccountPage />,
             handle: { title: 'Tài khoản của tôi' },
+          },
+          {
+            path: ROUTES.meSchedule,
+            element: <MySchedulePage />,
+            handle: { title: 'Lịch của tôi' },
           },
           // Lớp 1 của SRS §3.1.3 ở phía client — chỉ để không mở màn chắc chắn bị 403; server vẫn kiểm.
           {
@@ -132,6 +142,16 @@ export const routes = [
                 element: <SupervisedTeamsPage />,
                 handle: { title: 'Nhóm hướng dẫn' },
               },
+              {
+                path: '/me/availability',
+                element: <LecturerAvailabilityPage />,
+                handle: { title: 'Đăng ký lịch rảnh' },
+              },
+              {
+                path: '/me/availability/:roundId',
+                element: <LecturerAvailabilityPage />,
+                handle: { title: 'Đăng ký lịch rảnh' },
+              },
             ],
           },
           {
@@ -177,6 +197,31 @@ export const routes = [
                 path: ROUTES.teamTraceability,
                 element: <MyTeamPage screen="traceability" />,
                 handle: { title: 'Ma trận truy vết' },
+              },
+              {
+                path: '/team/availability',
+                element: <TeamAvailabilityPage />,
+                handle: { title: 'Lịch rảnh nhóm' },
+              },
+              {
+                path: '/team/availability/:roundId',
+                element: <TeamAvailabilityPage />,
+                handle: { title: 'Lịch rảnh nhóm' },
+              },
+              {
+                path: '/team/evidence',
+                element: <TeamEvidencePage />,
+                handle: { title: 'Nộp minh chứng' },
+              },
+              {
+                path: '/team/evidence/:roundId',
+                element: <TeamEvidencePage />,
+                handle: { title: 'Nộp minh chứng' },
+              },
+              {
+                path: ROUTES.teamRepository,
+                element: <TeamRepositoryPage />,
+                handle: { title: 'Repository GitHub' },
               },
             ],
           },

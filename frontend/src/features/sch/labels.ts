@@ -81,8 +81,7 @@ export const SCH_MESSAGES: Record<string, string> = {
   COUNCIL_CODE_TAKEN: 'Mã hội đồng này đã tồn tại trong mốc.',
   COUNCIL_HAS_SESSIONS:
     'Hội đồng đã có lượt review — không thể thay đổi toàn bộ thành viên hoặc xoá.',
-  COUNCIL_NOT_REPLACEABLE:
-    'Hội đồng có lượt review không còn ở trạng thái Đã xếp (Scheduled).',
+  COUNCIL_NOT_REPLACEABLE: 'Hội đồng có lượt review không còn ở trạng thái Đã xếp (Scheduled).',
   ROOM_INACTIVE: 'Phòng đang bị vô hiệu hoá.',
   ROOM_OCCUPIED: 'Phòng đã có hội đồng khác sử dụng ở slot này.',
   SESSION_ALREADY_COMPLETED: 'Lượt review đã hoàn thành.',

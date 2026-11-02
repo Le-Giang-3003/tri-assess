@@ -1,60 +1,25 @@
-import { useQuery } from '@tanstack/react-query';
-
-import { apiRequest } from '@/lib/api-client';
-
-export interface TermSummary {
-  id: number;
-  code: string;
-  name: string;
-  status: 'Draft' | 'Active' | 'Closed';
-  startDate: string;
-  endDate: string;
-}
-
-export interface RoundSummary {
-  id: number;
-  termId: number;
-  sequence: number;
-  name: string;
-  milestoneType: string;
-  outcomeMode: string;
-  status: 'Draft' | 'SlotRegistration' | 'Scheduling' | 'Submission' | 'Reviewing' | 'Closed';
-}
-
-export function useTermsSummary() {
-  return useQuery({
-    queryKey: ['acd', 'terms'],
-    queryFn: () => apiRequest<TermSummary[]>({ method: 'GET', url: '/terms' }),
-  });
-}
-
-export function useRoundsSummary(termId: number | undefined) {
-  return useQuery({
-    queryKey: ['acd', 'rounds', termId],
-    queryFn: () => apiRequest<RoundSummary[]>({ method: 'GET', url: `/terms/${termId}/rounds` }),
-    enabled: !!termId,
-  });
-}
+import { useRounds, useTerms } from '@/features/acd/api/acd-api';
 
 /**
- * Chọn mốc theo luật plan §4.B:
- * - Kỳ: GET /terms -> kỳ status === 'Active', không có thì kỳ id lớn nhất.
- * - Mốc: GET /terms/{id}/rounds -> mốc đầu tiên theo sequence có status khớp việc đang hỏi.
+ * Mốc đang làm việc của người dùng — không có endpoint "mốc hiện tại", nên suy từ kỳ và chuỗi mốc.
+ * Dùng chung hook và kiểu của ACD (cùng query key, cùng cache) thay vì khai lại.
+ *
+ * - Kỳ: `status === 'Active'`; không có thì kỳ `id` lớn nhất.
+ * - `matchedRound`: mốc đầu tiên theo `sequence` có `status` nằm trong `matchingStatuses`.
+ * - `targetRound`: `matchedRound`, không có thì mốc chưa `Closed` đầu tiên, không có nữa thì mốc đầu.
+ *   Chỉ `undefined` khi kỳ chưa có mốc nào — màn phải nói điều đó, không để query tắt mà quay mãi.
  */
 export function useWorkingRound(matchingStatuses: string[]) {
-  const terms = useTermsSummary();
+  const terms = useTerms();
   const termList = terms.data ?? [];
   const activeTerm =
-    termList.find((t) => t.status === 'Active') ??
-    [...termList].sort((a, b) => b.id - a.id)[0];
+    termList.find((t) => t.status === 'Active') ?? [...termList].sort((a, b) => b.id - a.id)[0];
 
-  const rounds = useRoundsSummary(activeTerm?.id);
-  const roundList = rounds.data ?? [];
-  const matchingRounds = [...roundList]
-    .filter((r) => matchingStatuses.includes(r.status))
-    .sort((a, b) => a.sequence - b.sequence);
+  const rounds = useRounds(activeTerm?.id);
+  const roundList = [...(rounds.data ?? [])].sort((a, b) => a.sequence - b.sequence);
 
-  const matchedRound = matchingRounds[0];
+  const matchedRound = roundList.find((r) => matchingStatuses.includes(r.status));
+  const targetRound = matchedRound ?? roundList.find((r) => r.status !== 'Closed') ?? roundList[0];
 
   return {
     terms,
@@ -62,6 +27,8 @@ export function useWorkingRound(matchingStatuses: string[]) {
     rounds,
     roundList,
     matchedRound,
+    targetRound,
+    // `terms.isLoading` đủ cho bước 1; bước 2 chỉ tải khi đã có kỳ.
     isLoading: terms.isLoading || (!!activeTerm && rounds.isLoading),
     error: terms.error ?? rounds.error,
     refetch: () => {

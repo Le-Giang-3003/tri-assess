@@ -59,8 +59,7 @@ export const useReplaceSlotTemplates = () =>
 export function useRoundTimeSlots(roundId: number | undefined) {
   return useQuery({
     queryKey: [...SCH, 'time-slots', roundId],
-    queryFn: () =>
-      apiRequest<TimeSlot[]>({ method: 'GET', url: `/rounds/${roundId}/time-slots` }),
+    queryFn: () => apiRequest<TimeSlot[]>({ method: 'GET', url: `/rounds/${roundId}/time-slots` }),
     enabled: !!roundId,
   });
 }
@@ -189,8 +188,7 @@ export const useApplyScheduleRun = (id: number) =>
 export function useRoundCouncils(roundId: number | undefined) {
   return useQuery({
     queryKey: [...SCH, 'councils', roundId],
-    queryFn: () =>
-      apiRequest<Council[]>({ method: 'GET', url: `/rounds/${roundId}/councils` }),
+    queryFn: () => apiRequest<Council[]>({ method: 'GET', url: `/rounds/${roundId}/councils` }),
     enabled: !!roundId,
   });
 }
@@ -230,12 +228,13 @@ export const useDeleteCouncil = () =>
   );
 
 export const useReplaceCouncilMember = (councilId: number) =>
-  useSchMutation(({ lecturerId, body }: { lecturerId: number; body: ReplaceCouncilMemberRequest }) =>
-    apiRequest<Council>({
-      method: 'PUT',
-      url: `/councils/${councilId}/members/${lecturerId}`,
-      data: body,
-    }),
+  useSchMutation(
+    ({ lecturerId, body }: { lecturerId: number; body: ReplaceCouncilMemberRequest }) =>
+      apiRequest<Council>({
+        method: 'PUT',
+        url: `/councils/${councilId}/members/${lecturerId}`,
+        data: body,
+      }),
   );
 
 export const useAssignCouncilSlotRoom = (councilSlotId: number) =>

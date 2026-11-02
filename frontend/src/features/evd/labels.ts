@@ -13,6 +13,7 @@ export const REPOSITORY_PROVIDER_LABEL: Record<RepositoryProvider, string> = {
 };
 
 export const EVD_MESSAGES: Record<string, string> = {
+  NOT_FOUND: 'Nhóm chưa có bộ minh chứng cho mốc này — chờ Program Manager công bố lịch review.',
   ARTIFACT_TYPE_CODE_TAKEN: 'Mã tag tài liệu này đã tồn tại trong hệ thống.',
   ARTIFACT_CONTENT_REQUIRED: 'Vui lòng chọn file tải lên hoặc dán liên kết tài liệu.',
   ARTIFACT_TYPE_INACTIVE_FOR_UPLOAD: 'Tag tài liệu này đang bị vô hiệu hoá, không thể tải lên.',

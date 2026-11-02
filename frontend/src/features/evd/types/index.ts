@@ -5,7 +5,14 @@ export type SubmissionStatus = 'Draft' | 'Finalized' | 'Sealed';
 export type RepositoryProvider = 'GitHub';
 
 /** Sáu loại file mà NFR-07 cho phép. */
-export const ALLOWED_ARTIFACT_EXTENSIONS = ['.pdf', '.docx', '.pptx', '.xlsx', '.md', '.zip'] as const;
+export const ALLOWED_ARTIFACT_EXTENSIONS = [
+  '.pdf',
+  '.docx',
+  '.pptx',
+  '.xlsx',
+  '.md',
+  '.zip',
+] as const;
 
 /** Trần dung lượng một file: 50 MB (NFR-07). */
 export const MAX_ARTIFACT_BYTES = 50 * 1024 * 1024;
