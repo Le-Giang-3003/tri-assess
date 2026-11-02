@@ -131,3 +131,35 @@ describe('SCR-52 · lịch rảnh nhóm', () => {
     expect(screen.queryByRole('button', { name: 'Lưu lịch rảnh nhóm' })).not.toBeInTheDocument();
   });
 });
+
+describe('Phân quyền màn SCH (lớp 1 của NFR-05)', () => {
+  const denied = /Không có quyền mở màn này/;
+  const seed = (c: QueryClient) => {
+    c.setQueryData(['acd', 'terms'], [term]);
+    c.setQueryData(['acd', 'rounds', 1], [round]);
+  };
+
+  it.each([
+    ['/pm/rooms', 'Student'],
+    ['/pm/rooms', 'Lecturer'],
+    ['/pm/schedule', 'Lecturer'],
+    ['/pm/schedule/5/board', 'Student'],
+    ['/admin/catalogs', 'ProgramManager'],
+    ['/cnc/sessions', 'Student'],
+  ] as [string, AccountRole][])('%s chặn role %s', (path, role) => {
+    renderAt(path, role, seed);
+    expect(screen.getByText(denied)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['/pm/rooms', 'ProgramManager', 'Phòng hội đồng'],
+    ['/pm/schedule/5', 'ProgramManager', 'Lượt xếp lịch'],
+    ['/pm/schedule/5/board', 'ProgramManager', 'Bảng xếp lịch'],
+    ['/admin/catalogs', 'Admin', 'Tag tài liệu & khuôn slot'],
+    ['/cnc/sessions', 'Lecturer', 'Lịch của tôi'],
+  ] as [string, AccountRole, string][])('%s mở được với %s', (path, role, title) => {
+    renderAt(path, role, seed);
+    expect(screen.queryByText(denied)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+  });
+});

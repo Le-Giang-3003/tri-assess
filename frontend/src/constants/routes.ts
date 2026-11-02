@@ -33,6 +33,7 @@ export const ROUTES = {
   supTraceability: (teamId: number) => `/sup/teams/${teamId}/traceability`,
   meAvailability: (roundId: number) => `/me/availability/${roundId}`,
   meSchedule: '/me/schedule',
+  cncSessions: '/cnc/sessions',
   teamRegistration: '/team/registration',
   teamDeclarations: '/team/declarations',
   teamTraceability: '/team/traceability',

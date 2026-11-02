@@ -168,6 +168,12 @@ export const routes = [
                 element: <SupervisedTeamsPage />,
                 handle: { title: 'Nhóm hướng dẫn' },
               },
+              // SCR-40: cùng dữ liệu `/me/schedule` với SCR-31, vào từ khu hội đồng.
+              {
+                path: ROUTES.cncSessions,
+                element: <MySchedulePage />,
+                handle: { title: 'Buổi hội đồng của tôi' },
+              },
               {
                 path: '/me/availability',
                 element: <LecturerAvailabilityPage />,
