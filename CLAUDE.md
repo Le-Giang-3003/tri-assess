@@ -118,6 +118,7 @@ của LLM, token của GitHub App, file `.pfx` / `.key`, hay dữ liệu thật 
 | `docs/api/` — `README.md` + một file mỗi module | Hợp đồng API cho frontend. **`README.md` §1.3 envelope thành công `{success, data, meta}`** — đọc trước khi viết controller đầu tiên; §2 quy tắc tăng phiên bản. AUTH, USR, ACD, REG đầy đủ input/output; 8 module còn lại để trống, endpoint dự kiến ở `planned-endpoints.md` | Trước khi viết controller |
 | `docs/triassess-database-design-v3.8.md` | **70 bảng**, data dictionary, quan hệ, cột trạng thái ↔ FR, checklist **45** quy tắc *(app)*, chỗ lệch giữa tài liệu và migration (§15) | Trước khi thêm entity, EF configuration hay migration |
 | `docs/FA26SE121_TRIASSESS_Functional-Requirements_full_VI_v1.1.md` | Annex của phiếu: **bản xuất nguyên văn FR v2.4** (92 FR). **Không** có 6 FR thêm sau Review 1 và còn lệch actor — khi lệch, SRS §3.2 đúng | Không cần khi code |
+| `docs/frontend-flows.md` | **Flow của hệ thống nhìn từ FE**: 3 luật nền, 5 khu điều hướng, vòng đời một mốc, ba khoá, hành trình từng vai, bảng 44 màn hình (route · quyền · trạng thái API/màn), thứ tự dựng màn. Dẫn xuất từ SRS §3.1 và §4 — **SRS thắng khi lệch** | Trước khi dựng một màn hình |
 | `docs/notes/RV1_Notes.txt` | Biên bản Review 1 — lý do của mọi thay đổi `[v1.1]` | Khi cần biết *vì sao* một yêu cầu tồn tại |
 
 **API doc đã tách theo module** (2026-10-25) — `docs/triassess-api-v1.0.md` không còn. Comment trong code còn
