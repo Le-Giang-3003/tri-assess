@@ -26,7 +26,10 @@ public sealed class DemoDataSeeder(
     ILogger<DemoDataSeeder> logger)
 {
     public const string TermCode = "FA26-DEMO";
-    private const string DemoPassword = "DevPass12345!";
+    // Chỉ dùng cho tài khoản dev giả, không phải credential thật.
+#pragma warning disable S2068
+    private const string DemoSecret = "DevPass12345!";
+#pragma warning restore S2068
     private const int FinalizeCutoffHours = 12;
 
     public async Task SeedAsync(CancellationToken ct = default)
@@ -35,7 +38,7 @@ public sealed class DemoDataSeeder(
 
         var now = clock.UtcNow;
         var today = now.Date;
-        var hash = passwordHasher.Hash(DemoPassword);
+        var hash = passwordHasher.Hash(DemoSecret);
 
         // Khung do FR-FWK-06 seed; không có thì mốc không thoả CK_AssessmentRounds_FrameworkOrSourceRound.
         var fw = await db.AssessmentFrameworks
@@ -107,8 +110,8 @@ public sealed class DemoDataSeeder(
         // ── SCH: phòng, slot, hội đồng, lượt review của Review 1 ───────────────
         var rooms = new[]
         {
-            await RoomAsync("DEMO-101", "Alpha", now, ct),
-            await RoomAsync("DEMO-102", "Alpha", now, ct),
+            await RoomAsync("DEMO-101", "Alpha", ct),
+            await RoomAsync("DEMO-102", "Alpha", ct),
         };
 
         // Giờ địa phương 07:00–09:15 và 09:30–11:45 (UTC+7).
@@ -126,7 +129,9 @@ public sealed class DemoDataSeeder(
         council.Members.Add(new CouncilMember { Lecturer = lecturers[0], CouncilRole = CouncilRoles.Chair });
         council.Members.Add(new CouncilMember { Lecturer = lecturers[1], CouncilRole = CouncilRoles.Reviewer });
         council.Members.Add(new CouncilMember { Lecturer = lecturers[2], CouncilRole = CouncilRoles.Secretary });
+#pragma warning disable S1075 // URL giả của dữ liệu demo
         var cs1 = new CouncilSlot { Council = council, TimeSlot = s1, Room = rooms[0], MeetingUrl = "https://meet.example.com/demo-c1" };
+#pragma warning restore S1075
         var cs2 = new CouncilSlot { Council = council, TimeSlot = s2, Room = rooms[1] };
         council.Slots.Add(cs1);
         council.Slots.Add(cs2);
@@ -143,7 +148,19 @@ public sealed class DemoDataSeeder(
             Session(cs1, teams[2], 3, ReviewSessionStatuses.Scheduled),
             Session(cs2, teams[3], 1, ReviewSessionStatuses.Scheduled));
 
-        // ── EVD: repository + bộ minh chứng ───────────────────────────────────
+        AddEvidence(teams, students, r1, cs1, cs2, now);
+        AddRegistration(teams, lecturers[0], now);
+
+        await db.SaveChangesAsync(ct);
+        logger.LogWarning(
+            "Đã seed DỮ LIỆU GIẢ kỳ {Term}: 3 mốc, 4 nhóm, 1 hội đồng, 4 lượt review. Không dùng ở Production.", TermCode);
+    }
+
+    /// <summary>EVD: repository của nhóm 1–2 và bộ minh chứng đủ bốn trạng thái.</summary>
+    private void AddEvidence(
+        List<Team> teams, List<Student> students, AssessmentRound round,
+        CouncilSlot cs1, CouncilSlot cs2, DateTime now)
+    {
         for (var t = 0; t < 2; t++)
             db.TeamRepositories.Add(new TeamRepository
             {
@@ -155,15 +172,18 @@ public sealed class DemoDataSeeder(
             ReviewScheduleMath.LockAtFor(cs.TimeSlot.StartAt, FinalizeCutoffHours);
 
         db.Submissions.AddRange(
-            new Submission { Team = teams[0], Round = r1, Status = SubmissionStatuses.Sealed, LockAt = LockAt(cs1),
+            new Submission { Team = teams[0], Round = round, Status = SubmissionStatuses.Sealed, LockAt = LockAt(cs1),
                 FinalizedAt = now.AddDays(-1), FinalizedByStudent = students[0], SealedAt = now.AddHours(-12),
                 CommitSha = "9f2c1a7d4b6e8f0a1c3d5e7f9a1b3c5d7e9f0a1b" },
-            new Submission { Team = teams[1], Round = r1, Status = SubmissionStatuses.Finalized, LockAt = LockAt(cs1),
+            new Submission { Team = teams[1], Round = round, Status = SubmissionStatuses.Finalized, LockAt = LockAt(cs1),
                 FinalizedAt = now.AddHours(-6), FinalizedByStudent = students[3] },
-            new Submission { Team = teams[2], Round = r1, Status = SubmissionStatuses.Draft, LockAt = LockAt(cs1) },
-            new Submission { Team = teams[3], Round = r1, Status = SubmissionStatuses.Draft, LockAt = LockAt(cs2) });
+            new Submission { Team = teams[2], Round = round, Status = SubmissionStatuses.Draft, LockAt = LockAt(cs1) },
+            new Submission { Team = teams[3], Round = round, Status = SubmissionStatuses.Draft, LockAt = LockAt(cs2) });
+    }
 
-        // ── REG: phiếu đăng ký 1.0 + chức năng + use case ─────────────────────
+    /// <summary>REG: phiếu 1.0 (nhóm 1 đã Baseline, nhóm 2 mới Submitted) kèm chức năng và use case.</summary>
+    private void AddRegistration(List<Team> teams, Lecturer approver, DateTime now)
+    {
         for (var t = 0; t < 2; t++)
         {
             var baseline = t == 0;
@@ -174,7 +194,7 @@ public sealed class DemoDataSeeder(
                 Status = baseline ? RegistrationVersionStatuses.Baseline : RegistrationVersionStatuses.Submitted,
                 FileName = "Report3.docx", StorageKey = $"demo/{TermCode}/team{t + 1}/report3.docx",
                 Sha256 = new string((char)('a' + t), 64), SubmittedAt = now.AddDays(-20),
-                ApprovedByLecturer = baseline ? lecturers[0] : null,
+                ApprovedByLecturer = baseline ? approver : null,
                 ApprovedAt = baseline ? now.AddDays(-18) : null,
                 BaselineAt = baseline ? now.AddDays(-18) : null,
             };
@@ -189,10 +209,6 @@ public sealed class DemoDataSeeder(
                 new UseCase { Team = teams[t], Feature = f1, Code = "UC-02", Name = "Huỷ đơn", TeamStatus = UseCaseTeamStatuses.InProgress, TransactionCount = 2 },
                 new UseCase { Team = teams[t], Feature = f2, Code = "UC-03", Name = "Xem báo cáo", TeamStatus = UseCaseTeamStatuses.NotStarted, TransactionCount = 1 });
         }
-
-        await db.SaveChangesAsync(ct);
-        logger.LogWarning(
-            "Đã seed DỮ LIỆU GIẢ kỳ {Term}: 3 mốc, 4 nhóm, 1 hội đồng, 4 lượt review. Không dùng ở Production.", TermCode);
     }
 
     // Tạo hoặc lấy tài khoản; thêm hồ sơ Student/Lecturer nếu thiếu (tài khoản dev đã có sẵn từ DevAccounts).
@@ -222,7 +238,7 @@ public sealed class DemoDataSeeder(
         return user;
     }
 
-    private async Task<Room> RoomAsync(string code, string building, DateTime now, CancellationToken ct)
+    private async Task<Room> RoomAsync(string code, string building, CancellationToken ct)
     {
         var room = await db.Rooms.FirstOrDefaultAsync(r => r.Code == code, ct);
         if (room is not null) return room;
