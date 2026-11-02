@@ -6,7 +6,10 @@ using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.SystemConfig;
+using TriAssess.Domain.Evidence;
+using TriAssess.Domain.Scheduling;
 using TriAssess.Infrastructure.Persistence;
+using TriAssess.Infrastructure.Persistence.Interceptors;
 
 namespace TriAssess.Application.UnitTests.TestKit;
 
@@ -35,6 +38,11 @@ public sealed class TestDatabase : IDisposable
 
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseSqlite(_connection)
+
+            // CHỈ interceptor concurrency token, không gắn hai interceptor kia: ở đây test tự đặt
+            // CreatedAt / UpdatedAt và tự kiểm audit log, còn RowVersion thì KHÔNG tự tăng được —
+            // không có nó thì mọi test về 409 CONFLICT sẽ xanh một cách sai (xem IVersioned).
+            .AddInterceptors(new ConcurrencyTokenInterceptor())
             .Options;
 
         Context = new ApplicationDbContext(options);
@@ -48,7 +56,10 @@ public sealed class TestDatabase : IDisposable
     /// chấp đồng thời. Người gọi chịu trách nhiệm dispose.
     /// </summary>
     public ApplicationDbContext CreateSecondContext() =>
-        new(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(_connection).Options);
+        new(new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlite(_connection)
+            .AddInterceptors(new ConcurrencyTokenInterceptor())
+            .Options);
 
     /// <summary>
     /// Thêm một tài khoản kèm role. Trả về entity đã được lưu để test lấy <c>Id</c>.
@@ -652,6 +663,248 @@ public sealed class TestDatabase : IDisposable
         var existing = Context.Lecturers.Select(l => l.UserId).FirstOrDefault();
 
         return existing != 0 ? existing : AddLecturer("seed-approver@fpt.edu.vn").UserId;
+    }
+
+    // ── SCH ──────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Sinh slot cho một mốc: <paramref name="dayCount"/> ngày × <paramref name="slotsPerDay"/>
+    /// slot, bắt đầu từ <see cref="Now"/>. Trả về theo thứ tự thời gian.
+    /// </summary>
+    /// <remarks>
+    /// Không đi qua command sinh slot: test của FR-SCH-03…13 cần slot làm TIỀN ĐỀ, và việc sinh
+    /// slot đã có test riêng của FR-SCH-02.
+    /// </remarks>
+    public List<TimeSlot> AddTimeSlots(int roundId, int dayCount = 1, int slotsPerDay = 5)
+    {
+        var slots = new List<TimeSlot>();
+
+        for (var day = 0; day < dayCount; day++)
+        {
+            for (var index = 0; index < slotsPerDay; index++)
+            {
+                var template = SlotTemplateSeed.Slots[index % SlotTemplateSeed.Slots.Count];
+                var date = DateOnly.FromDateTime(Now).AddDays(day);
+
+                var startAt = DateTime.SpecifyKind(
+                    date.ToDateTime(template.Start) - ReviewScheduleMath.CampusUtcOffset,
+                    DateTimeKind.Utc);
+
+                var endAt = DateTime.SpecifyKind(
+                    date.ToDateTime(template.End) - ReviewScheduleMath.CampusUtcOffset,
+                    DateTimeKind.Utc);
+
+                var slot = new TimeSlot
+                {
+                    RoundId = roundId,
+                    SlotNumber = template.SlotNumber,
+                    StartAt = startAt,
+                    EndAt = endAt,
+                    CreatedAt = Now,
+                };
+
+                Context.TimeSlots.Add(slot);
+                slots.Add(slot);
+            }
+        }
+
+        Context.SaveChanges();
+        return slots.OrderBy(s => s.StartAt).ToList();
+    }
+
+    /// <summary>Khai một giảng viên rảnh ở các slot cho trước (FR-SCH-03).</summary>
+    public void AddLecturerAvailability(int lecturerId, params int[] timeSlotIds)
+    {
+        foreach (var timeSlotId in timeSlotIds)
+        {
+            Context.LecturerAvailabilities.Add(new LecturerAvailability
+            {
+                LecturerId = lecturerId,
+                TimeSlotId = timeSlotId,
+                CreatedAt = Now,
+            });
+        }
+
+        Context.SaveChanges();
+    }
+
+    /// <summary>Khai một nhóm rảnh ở các slot cho trước (FR-SCH-04).</summary>
+    public void AddTeamAvailability(int teamId, int registeredByStudentId, params int[] timeSlotIds)
+    {
+        foreach (var timeSlotId in timeSlotIds)
+        {
+            Context.TeamAvailabilities.Add(new TeamAvailability
+            {
+                TeamId = teamId,
+                TimeSlotId = timeSlotId,
+                RegisteredByStudentId = registeredByStudentId,
+                CreatedAt = Now,
+            });
+        }
+
+        Context.SaveChanges();
+    }
+
+    /// <summary>Thêm một phòng (FR-SCH-08).</summary>
+    public Room AddRoom(string code = "BE-301", string? building = "Beta", bool isActive = true)
+    {
+        var room = new Room
+        {
+            Code = code,
+            Building = building,
+            IsActive = isActive,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        Context.Rooms.Add(room);
+        Context.SaveChanges();
+
+        return room;
+    }
+
+    /// <summary>
+    /// Thêm một hội đồng kèm thành viên. <paramref name="members"/> là các cặp (giảng viên, vai).
+    /// </summary>
+    public Council AddCouncil(
+        int roundId,
+        string code = "C1-01",
+        int? scheduleRunId = null,
+        params (int LecturerId, string CouncilRole)[] members)
+    {
+        var council = new Council
+        {
+            RoundId = roundId,
+            Code = code,
+            ScheduleRunId = scheduleRunId,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        foreach (var (lecturerId, councilRole) in members)
+        {
+            council.Members.Add(new CouncilMember
+            {
+                LecturerId = lecturerId,
+                CouncilRole = councilRole,
+            });
+        }
+
+        Context.Councils.Add(council);
+        Context.SaveChanges();
+
+        return council;
+    }
+
+    /// <summary>Thêm một council slot (hội đồng chiếm một slot, có thể kèm phòng).</summary>
+    public CouncilSlot AddCouncilSlot(int councilId, int timeSlotId, int? roomId = null)
+    {
+        var councilSlot = new CouncilSlot
+        {
+            CouncilId = councilId,
+            TimeSlotId = timeSlotId,
+            RoomId = roomId,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        Context.CouncilSlots.Add(councilSlot);
+        Context.SaveChanges();
+
+        return councilSlot;
+    }
+
+    /// <summary>Thêm một lượt review.</summary>
+    public ReviewSession AddReviewSession(
+        int roundId,
+        int councilSlotId,
+        int teamId,
+        byte position = 1,
+        string status = ReviewSessionStatuses.Scheduled,
+        DateTime? judgmentLockedAt = null,
+        string? cancellationReason = null)
+    {
+        var session = new ReviewSession
+        {
+            RoundId = roundId,
+            CouncilSlotId = councilSlotId,
+            TeamId = teamId,
+            Position = position,
+            Status = status,
+
+            // CHECK constraint đòi lượt Completed phải có mốc khoá đánh giá, và lượt Cancelled
+            // phải có lý do — dữ liệu dựng sẵn cũng phải thoả, nếu không SQLite từ chối ngay.
+            JudgmentLockedAt = judgmentLockedAt
+                ?? (status == ReviewSessionStatuses.Completed ? Now : null),
+            CancellationReason = cancellationReason
+                ?? (status == ReviewSessionStatuses.Cancelled ? "Lý do thử" : null),
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        Context.ReviewSessions.Add(session);
+        Context.SaveChanges();
+
+        return session;
+    }
+
+    /// <summary>Thêm một lần chạy xếp lịch (FR-SCH-05, FR-SCH-06).</summary>
+    public ScheduleRun AddScheduleRun(
+        int roundId,
+        int triggeredByUserId,
+        string runType = ScheduleRunTypes.TeamScheduling,
+        string status = ScheduleRunStatuses.Succeeded,
+        string? proposedPlan = null,
+        bool isApplied = false)
+    {
+        var run = new ScheduleRun
+        {
+            RoundId = roundId,
+            RunType = runType,
+            Algorithm = ScheduleAlgorithms.Greedy,
+            Parameters = "{}",
+            Status = status,
+            ProposedPlan = proposedPlan,
+            IsApplied = isApplied,
+            AppliedAt = isApplied ? Now : null,
+            TriggeredByUserId = triggeredByUserId,
+            StartedAt = Now,
+            FinishedAt = status == ScheduleRunStatuses.Running ? null : Now,
+        };
+
+        Context.ScheduleRuns.Add(run);
+        Context.SaveChanges();
+
+        return run;
+    }
+
+    /// <summary>
+    /// Thêm một bộ minh chứng. Dùng để test BR-19 (bản đã niêm phong giữ nguyên <c>LockAt</c>).
+    /// </summary>
+    public Submission AddSubmission(
+        int teamId,
+        int roundId,
+        string status = SubmissionStatuses.Draft,
+        DateTime? lockAt = null,
+        bool isIncomplete = false)
+    {
+        var submission = new Submission
+        {
+            TeamId = teamId,
+            RoundId = roundId,
+            Status = status,
+            LockAt = lockAt,
+            FinalizedAt = status == SubmissionStatuses.Draft ? null : Now,
+            SealedAt = status == SubmissionStatuses.Sealed ? Now : null,
+            IsIncomplete = status == SubmissionStatuses.Sealed && isIncomplete,
+            CreatedAt = Now,
+            UpdatedAt = Now,
+        };
+
+        Context.Submissions.Add(submission);
+        Context.SaveChanges();
+
+        return submission;
     }
 
     /// <summary>Thêm một khoá cấu hình hệ thống.</summary>

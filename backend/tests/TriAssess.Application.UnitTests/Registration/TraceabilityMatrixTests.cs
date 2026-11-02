@@ -4,6 +4,7 @@ using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Registration.Common;
 using TriAssess.Application.Registration.Queries;
 using TriAssess.Application.UnitTests.TestKit;
+using TriAssess.Domain.Academic;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Registration;
 using TriAssess.Infrastructure.Registration;
@@ -211,6 +212,59 @@ public sealed class TraceabilityMatrixTests : IDisposable
 
         var error = await act.Should().ThrowAsync<ForbiddenException>();
         error.Which.Code.Should().Be(ErrorCodes.ForbiddenAssignment);
+    }
+
+    [Fact]
+    public async Task Thanh_vien_hoi_dong_cham_nhom_doc_duoc_ma_tran_cua_nhom_do()
+    {
+        // Nhánh `+council(session)` — mở được từ khi module SCH tạo ra CouncilMembers và
+        // ReviewSessions. Hội đồng cần phạm vi đã duyệt để đối chiếu với thứ nhóm demo (BR-33),
+        // nên quyền đọc này KHÔNG chờ tới JudgmentLockedAt: BR-31 chỉ che bằng chứng Industry.
+        var (teamId, _, _, termId) = Scenario();
+
+        var reviewer = _db.AddLecturer("phanbien@fpt.edu.vn", "LEC77");
+        var framework = _db.AddFramework(code: "SE-REG-COUNCIL");
+        var round = _db.AddRound(termId, frameworkId: framework.Id, sequence: 4);
+        var slots = _db.AddTimeSlots(round.Id, dayCount: 1, slotsPerDay: 1);
+
+        var council = _db.AddCouncil(round.Id, "C4-01", null,
+            (reviewer.UserId, CouncilRoles.Reviewer));
+
+        var councilSlot = _db.AddCouncilSlot(council.Id, slots[0].Id);
+        _db.AddReviewSession(round.Id, councilSlot.Id, teamId);
+
+        var matrix = await Get(reviewer.UserId, RoleNames.Lecturer)
+            .Handle(new GetTraceabilityMatrixQuery(teamId), default);
+
+        matrix.TeamId.Should().Be(teamId);
+    }
+
+    [Fact]
+    public async Task Thanh_vien_hoi_dong_cua_nhom_KHAC_van_bi_chan()
+    {
+        var (teamId, _, _, termId) = Scenario();
+
+        var otherStudent = _db.AddStudent("khac@fpt.edu.vn", "SE000077");
+        var otherTeam = _db.AddTeam(termId, "FA26SE777", otherStudent.UserId);
+
+        var reviewer = _db.AddLecturer("phanbien2@fpt.edu.vn", "LEC78");
+        var framework = _db.AddFramework(code: "SE-REG-COUNCIL-2");
+        var round = _db.AddRound(termId, frameworkId: framework.Id, sequence: 4);
+        var slots = _db.AddTimeSlots(round.Id, dayCount: 1, slotsPerDay: 1);
+
+        var council = _db.AddCouncil(round.Id, "C4-01", null,
+            (reviewer.UserId, CouncilRoles.Reviewer));
+
+        var councilSlot = _db.AddCouncilSlot(council.Id, slots[0].Id);
+
+        // Hội đồng này chấm nhóm KHÁC.
+        _db.AddReviewSession(round.Id, councilSlot.Id, otherTeam.Id);
+
+        var act = () => Get(reviewer.UserId, RoleNames.Lecturer)
+            .Handle(new GetTraceabilityMatrixQuery(teamId), default);
+
+        (await act.Should().ThrowAsync<ForbiddenException>())
+            .Which.Code.Should().Be(ErrorCodes.ForbiddenAssignment);
     }
 
     [Fact]

@@ -12,6 +12,7 @@ using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
+using TriAssess.Domain.Scheduling;
 using TriAssess.Domain.SystemConfig;
 using TriAssess.Infrastructure.Persistence;
 
@@ -437,6 +438,120 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         });
 
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Đổi trạng thái một mốc TRỰC TIẾP, không qua FR-ACD-08.
+    /// </summary>
+    /// <remarks>
+    /// Đi tắt có chủ ý: test của module SCH cần mốc ở <c>SlotRegistration</c> hay
+    /// <c>Scheduling</c> làm TIỀN ĐỀ, còn các điều kiện của từng bước chuyển đã có test riêng ở
+    /// FR-ACD-08. Đi qua đường chính thức ở đây chỉ làm mỗi test SCH phải dựng thêm nửa tá dữ liệu
+    /// không liên quan tới thứ nó đang kiểm.
+    /// </remarks>
+    public async Task SetRoundStatusAsync(int roundId, string status)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var round = await db.AssessmentRounds.FirstAsync(r => r.Id == roundId);
+        round.Status = status;
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Sinh slot cho một mốc bằng khuôn của BR-10 (FR-SCH-02).</summary>
+    public async Task<List<TimeSlot>> CreateTimeSlotsAsync(int roundId, int dayCount = 2)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var slots = new List<TimeSlot>();
+        var firstDay = new DateOnly(2026, 11, 10);
+
+        for (var day = 0; day < dayCount; day++)
+        {
+            foreach (var template in SlotTemplateSeed.Slots)
+            {
+                var date = firstDay.AddDays(day);
+
+                var slot = new TimeSlot
+                {
+                    RoundId = roundId,
+                    SlotNumber = template.SlotNumber,
+                    StartAt = DateTime.SpecifyKind(
+                        date.ToDateTime(template.Start) - ReviewScheduleMath.CampusUtcOffset,
+                        DateTimeKind.Utc),
+                    EndAt = DateTime.SpecifyKind(
+                        date.ToDateTime(template.End) - ReviewScheduleMath.CampusUtcOffset,
+                        DateTimeKind.Utc),
+                    CreatedAt = DateTime.UtcNow,
+                };
+
+                db.TimeSlots.Add(slot);
+                slots.Add(slot);
+            }
+        }
+
+        await db.SaveChangesAsync();
+
+        return slots.OrderBy(s => s.StartAt).ToList();
+    }
+
+    /// <summary>Khai một giảng viên rảnh ở các slot cho trước (FR-SCH-03).</summary>
+    public async Task AddLecturerAvailabilityAsync(int lecturerUserId, IEnumerable<int> timeSlotIds)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        foreach (var timeSlotId in timeSlotIds)
+        {
+            db.LecturerAvailabilities.Add(new LecturerAvailability
+            {
+                LecturerId = lecturerUserId,
+                TimeSlotId = timeSlotId,
+                CreatedAt = DateTime.UtcNow,
+            });
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Khai một nhóm rảnh ở các slot cho trước (FR-SCH-04).</summary>
+    public async Task AddTeamAvailabilityAsync(
+        int teamId,
+        int registeredByStudentId,
+        IEnumerable<int> timeSlotIds)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        foreach (var timeSlotId in timeSlotIds)
+        {
+            db.TeamAvailabilities.Add(new TeamAvailability
+            {
+                TeamId = teamId,
+                TimeSlotId = timeSlotId,
+                RegisteredByStudentId = registeredByStudentId,
+                CreatedAt = DateTime.UtcNow,
+            });
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Thêm một phòng (FR-SCH-08).</summary>
+    public async Task<Room> CreateRoomAsync(string code, string? building = "Beta")
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var room = new Room { Code = code, Building = building, IsActive = true };
+
+        db.Rooms.Add(room);
+        await db.SaveChangesAsync();
+
+        return room;
     }
 
     /// <summary>

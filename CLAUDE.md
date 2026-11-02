@@ -179,8 +179,9 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (`docs/api/acd.md`), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate` |
 | **REG** | 10 | ✅ **Xong** — `FR-REG-01`…`10`: 20 endpoint (`docs/api/reg.md`), migration `RegScopeAndTraceability` (6 bảng). Bổ sung `IAssignmentGuard.EnsureTeamSupervisorAsync` — lớp 2 cho mọi thao tác của GVHD |
 | **FWK** | 7 | ✅ **Xong** — `FR-FWK-01`…`07`: 17 endpoint (`docs/api/fwk.md`), migration `FwkClaimCatalog` (4 bảng). `FR-FWK-06` là **seeder**, không có endpoint: nạp 3 khung của Fall 2026 ở trạng thái `Draft` |
-| *Test* | — | **669 test xanh** (498 unit + 171 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG và FWK chưa chạy E2E trên SQL Server thật** |
-| 7 module còn lại | 60 | Chưa — `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
+| **SCH** | 13 | ✅ **Xong** — `FR-SCH-01`…`13`: 27 endpoint (`docs/api/sch.md`), migration `SchSchedulingSchema` (11 bảng, gồm `Submissions` của EVD vì `LockAt` là tiêu chí của `FR-SCH-06`). Điền `councilMemberships` thật cho `IAssignmentGuard` và thêm `EnsureCouncilMemberOfSessionAsync` — lớp 2 của `NFR-05` cho mọi endpoint của OBS và TRI |
+| *Test* | — | **864 test xanh** (662 unit + 202 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG, FWK và SCH chưa chạy E2E trên SQL Server thật** |
+| 6 module còn lại | 47 | Chưa — `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
 
@@ -189,10 +190,11 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | `RegistrationFormChanges.ReasonActionItemId` chưa có FK và chưa kiểm mục đó có thật | Nhận và lưu, không kiểm | Cùng module TRI, khi có bảng `ActionItems` | `docs/api/reg.md` · DB doc §15 |
 | Cửa sổ sửa sổ use case (`USE_CASES_LOCKED`) | **Không chặn** — `UseCaseEditWindow.FindSealedAtAsync` luôn trả `null` | Cùng `FR-EVD-05`; chỉ đổi thân hàm đó | SRS `FR-REG-06` · `docs/api/reg.md` |
 | Chốt danh sách demo workflow tự động | Chỉ GVHD chốt bằng tay | `FR-TRI-06` gọi chính `FreezeDemoWorkflowsCommand` sau khi công bố quyết định Review 2 | SRS `FR-REG-09` |
-| Nhánh `+council(session)` khi đọc và khi chốt workflow | Chưa mở | Khi SCH có `CouncilMembers` — thêm một nhánh ở `RegistrationAccess` | `docs/api/reg.md` |
+| Huỷ lượt review khi quyết định đã `Approved`/`Published` | **Không chặn** — `CancelReviewSessionCommand` chỉ kiểm trạng thái lượt | Cùng `FR-TRI-06`, khi có bảng `MilestoneDecisions` — thêm MỘT phép kiểm, mã lỗi không đổi | SRS `FR-SCH-12` · `docs/api/sch.md` |
+| Thông báo lịch review là **email ghi ra log** | `LoggingEmailSender` ghi nội dung vào log thay vì gửi thật | Cùng `FR-RPT-04` (thông báo trong ứng dụng) và khi có cấu hình SMTP — `ScheduleNotifier` đã là chỗ duy nhất biết danh sách người nhậ | SRS `FR-SCH-10`, `FR-SCH-13` |
+| Thay thành viên hội đồng khi lượt đang `InProgress` | **Chặn** — `COUNCIL_NOT_REPLACEABLE` | Khi GVHD chốt SRS §5.3 #10 | SRS `FR-SCH-13` · `docs/api/sch.md` |
 | `FR-USR-02` Quản lý cấu hình hệ thống (`Should`) | **Chưa làm** — chỉ có khoá `ai.enabled` do seeder tạo, chưa có endpoint | Cùng module AI, khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) | SRS 1.2 §3.2.2 · `docs/api/planned-endpoints.md` |
 | `FR-USR-06` Báo cáo phân quyền | **Chưa làm** | Sau ACD và SCH — 4/5 mục kiểm tra xung đột đọc bảng của hai module đó | SRS 1.2 §3.2.2 · `docs/api/planned-endpoints.md` |
-| `councilMemberships` trong `assignments` của `/auth/me`, `GET /users/{id}`, `POST /users/{id}/deactivate` | `teams` và `supervisedTeams` **đã có dữ liệu thật** (ACD); `councilMemberships` còn là mảng rỗng | Khi SCH có `CouncilMembers` — chỉ điền thêm trong `AssignmentGuard`, hợp đồng giữ nguyên | `docs/api/auth.md` (`Assignments`) |
 | Gửi email / thông báo khi gỡ GitHub username, khi đăng phiên bản thông báo mới | Chưa có — module RPT (`FR-RPT-04`) chưa làm | Cùng `FR-RPT-04` | SRS `FR-RPT-04` |
 | Xác minh GitHub username là của chính sinh viên | Chỉ tự khai + ADM gỡ khi bị chiếm | Cùng GitHub App (`FR-EVD-07`) | SRS §5.3 #29 |
 | Thời hạn lưu dữ liệu (audit log, bản xác nhận) | Chưa chốt, chưa có job dọn | Sau khi chốt nội dung thông báo phiên bản thật | SRS §5.3 #28 |
@@ -206,7 +208,11 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 `Application/Common/Abstractions`, hiện thực `Academic/Common/AssignmentGuard.cs`. **MỘT service duy nhất** cho
 cả hệ thống — `BR-02`, `BR-05` và `BR-12` đọc cùng bộ dữ liệu, viết lại ở từng handler là bảo đảm sẽ lệch
 nhau. Nó cũng là nguồn của `assignments` ở `/auth/me`, nên thứ frontend thấy và thứ backend dùng để chặn
-không bao giờ lệch. Khi SCH có `CouncilMembers`, chỉ điền thêm `GetAssignmentsAsync` — đừng viết guard thứ hai.
+không bao giờ lệch. **Cả ba nguồn phân công nay đã có dữ liệu thật** — `CouncilMembers` đến cùng module SCH,
+và guard có thêm `GetCouncilRoleForSessionAsync` / `EnsureCouncilMemberOfSessionAsync` cho mọi endpoint
+`+council(session)` của OBS và TRI. Hai hàm đó trả về **vai**, không phải `bool`: `FR-OBS-10`, `FR-OBS-11` và
+`FR-TRI-13` đều hỏi *ở vai nào*, và một hàm trả `bool` sẽ buộc từng chỗ truy vấn lại `CouncilMembers`.
+**Đừng viết guard thứ hai.**
 
 **FWK không có lớp 2 của `NFR-05`** — và đó là đúng, không phải thiếu: một khung đánh giá là cấu hình toàn
 hệ thống, không thuộc nhóm hay mốc nào, nên không có phân công nào để kiểm. Thay vào đó module có

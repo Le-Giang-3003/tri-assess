@@ -14,29 +14,9 @@
 | Function | Endpoint dự kiến | Làm khi |
 | --- | --- | --- |
 | `FR-USR-02` cấu hình (`Should`) | `GET /settings` · `GET /settings/{key}` · `PUT /settings/{key}` | Module AI — khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) |
-| `FR-USR-06` báo cáo phân quyền | `POST /reports/permission` · `GET /reports/permission/{id}` · `GET /reports/permission/{id}/file`; PM xem mục xung đột ở màn hình xếp lịch | Sau module ACD và SCH |
+| `FR-USR-06` báo cáo phân quyền | `POST /reports/permission` · `GET /reports/permission/{id}` · `GET /reports/permission/{id}/file`; PM xem mục xung đột ở màn hình xếp lịch | **Sẵn sàng** — ACD và SCH đã xong |
 
 **Endpoint đã bỏ so với API 1.3** — frontend **không** dựng: `PATCH /users/{id}` (hồ sơ chỉ đến từ import) · `PUT /users/{id}/roles` thay cả tập (thay bằng cấp/thu hồi từng role, usr.md) · `PUT /privacy-notice` (thay bằng `/privacy-notice/versions`, usr.md). Và như trước: `POST /users`, `DELETE /users/{id}`, sửa email, mọi endpoint ghi vào audit log hay token.
-
-## SCH — Xếp lịch (13 function)
-
-| Method | Path | Auth | FR | Pri | Ghi chú |
-| --- | --- | --- | --- | --- | --- |
-| `GET` · `PUT` | `/slot-templates` | `Admin` | `FR-SCH-01` | Must | 5 slot/ngày (`BR-10`); slot **đã sinh** không bị ảnh hưởng |
-| `GET` · `POST` | `/rounds/{id}/time-slots` | `any` đọc · `ProgramManager` ghi | `FR-SCH-02` | Must | |
-| `GET` · `PUT` | `/rounds/{id}/my-availability` | `Lecturer +self` | `FR-SCH-03` | Must | **Không giới hạn** số slot (`BR-03`) |
-| `GET` · `PUT` | `/rounds/{id}/teams/{teamId}/availability` | `Student +leader(team)` | `FR-SCH-04` | Must | **Đúng `RequiredTeamSlots`, một transaction** (`BR-04`) |
-| `POST` · `GET` | `/rounds/{id}/schedule-runs` · `/schedule-runs/{id}` | `ProgramManager` | `FR-SCH-05` | Must | **Bất đồng bộ** `202`; ≤ **120 s** cho 60 nhóm / 40 GV (`NFR-02`); vô nghiệm thì **giải thích được** |
-| `POST` | `/schedule-runs/{id}/apply` | `ProgramManager` | `FR-SCH-06` | Must | Mỗi pha **một** lần chạy; **tính `LockAt`**. **`[SRS 1.1]`** Không chuyển trạng thái mốc |
-| `POST` · `PATCH` · `DELETE` | `/rounds/{id}/councils` · `/councils/{cId}` | `ProgramManager` | `FR-SCH-07` | Must | **Dùng chung validator** với `FR-SCH-05`, `12`, `13` |
-| `PUT` | `/review-sessions/{id}/slot` | `ProgramManager` | `FR-SCH-07`, `12` | Must | Xếp lại; **tính lại `LockAt`**; bộ đã `Sealed` **giữ nguyên** (`BR-19`) |
-| `POST` | `/review-sessions/{id}/cancel` | `ProgramManager` | `FR-SCH-12` | Must | **Bắt buộc `reason`**; `409` khi lượt `Completed` hoặc quyết định đã `Approved`/`Published` |
-| `PUT` | `/councils/{id}/members/{memberId}` | `ProgramManager` | `FR-SCH-13` | Must | **Chỉ khi mọi lượt còn `Scheduled`**; kiểm `BR-02`, `BR-12`, `RoundCouncilRoles`, `H3` ⚠ (SRS §5.3 #10) |
-| `GET` · `POST` · `PATCH` | `/rooms` · `/rooms/{id}` | `ProgramManager` | `FR-SCH-08` | Should | **Vô hiệu hoá, không xoá** |
-| `POST` | `/rounds/{id}/room-assignment-runs` | `ProgramManager` | `FR-SCH-09` | Should | Pha 2; một hội đồng một phòng mỗi slot |
-| `PUT` | `/council-slots/{id}/room` | `ProgramManager` | `FR-SCH-09` | Should | Gán thủ công |
-| `POST` | `/rounds/{id}/schedule/publish` | `ProgramManager` | `FR-SCH-10` | Must | Thông báo **mọi** thành viên hội đồng và **mọi** thành viên nhóm. **`[SRS 1.1]`** Chuyển mốc `Scheduling → Submission` (mở cửa sổ nộp); `409 STATE_CONFLICT` khi chưa có lần chạy được áp dụng |
-| `GET` | `/me/schedule` | `any` | `FR-SCH-11` | Must | Vai trò, giờ, phòng, hội đồng |
 
 ## EVD — Minh chứng (8 function)
 
@@ -195,7 +175,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | 3 | Bộ `ScoreComponents` của `SE-DEFENSE-1.2` | `PUT /frameworks/{id}/score-components` *(đã hiện thực — [fwk.md](fwk.md))*, `PUT /review-sessions/{id}/defense-scores`, `GET /decisions/{id}/score-sheet` |
 | 5 | `CheckKey` cho C1a và C3 | `PUT /claims/{claimId}/sources` *(đã hiện thực — [fwk.md](fwk.md); đang dùng tên key do nhóm đề xuất)* |
 | 9 | Điểm danh có bắt buộc để đóng lượt ở Review 1/2 | `POST /review-sessions/{id}/close` |
-| 10 | Thay thành viên hội đồng khi lượt `InProgress` | `PUT /councils/{id}/members/{memberId}` |
+| 10 | Thay thành viên hội đồng khi lượt `InProgress` | `PUT /councils/{id}/members/{lecturerId}` *(đã hiện thực — [sch.md](sch.md); hiện CHẬN khi lượt không còn `Scheduled`)* |
 | 11 | Ai xác nhận action item khi phản biện không còn | `POST /action-items/{id}/verify` |
 | 12 | Cách ẩn danh id trong bộ dữ liệu nghiên cứu | `POST /reports/research-dataset` |
 | 22 | Tag bắt buộc của từng mốc | `PUT /rounds/{id}/required-artifact-types` (chỉ giá trị seed, không đổi hình dạng) |

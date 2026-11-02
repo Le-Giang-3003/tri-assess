@@ -6,6 +6,7 @@ using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
+using TriAssess.Domain.Scheduling;
 using TriAssess.Domain.SystemConfig;
 
 namespace TriAssess.Application.Common.Abstractions;
@@ -71,6 +72,50 @@ public interface IApplicationDbContext
 
     /// <summary>Ma trận điểm của khung <c>DefenseCommittee</c> (FR-FWK-01 [v1.1]).</summary>
     DbSet<ScoreComponent> ScoreComponents { get; }
+
+    // ── SCH — Xếp lịch ─────────────────────────────────────────────────────────
+
+    /// <summary>Khuôn giờ của một ngày review; Admin quản lý (FR-SCH-01, BR-10).</summary>
+    DbSet<DailySlotTemplate> DailySlotTemplates { get; }
+
+    /// <summary>Slot cụ thể của một mốc, sinh từ khuôn (FR-SCH-02).</summary>
+    DbSet<TimeSlot> TimeSlots { get; }
+
+    /// <summary>Phòng review; chỉ vô hiệu hoá, không xoá (FR-SCH-08, BR-16).</summary>
+    DbSet<Room> Rooms { get; }
+
+    /// <summary>Lịch rảnh của giảng viên, không giới hạn số slot (FR-SCH-03, BR-03).</summary>
+    DbSet<LecturerAvailability> LecturerAvailabilities { get; }
+
+    /// <summary>Lịch rảnh của nhóm, đúng <c>RequiredTeamSlots</c> dòng (FR-SCH-04, BR-04).</summary>
+    DbSet<TeamAvailability> TeamAvailabilities { get; }
+
+    /// <summary>Mỗi lần chạy thuật toán xếp lịch, cả hai pha (FR-SCH-05, 06, 09).</summary>
+    DbSet<ScheduleRun> ScheduleRuns { get; }
+
+    /// <summary>Hội đồng của một mốc (FR-SCH-05, FR-SCH-07).</summary>
+    DbSet<Council> Councils { get; }
+
+    /// <summary>
+    /// Thành viên hội đồng — bảng mà <see cref="IAssignmentGuard"/> đọc để trả lời lớp 2 của
+    /// NFR-05 cho mọi endpoint của OBS và TRI (BR-01, BR-02, BR-09, BR-12).
+    /// </summary>
+    DbSet<CouncilMember> CouncilMembers { get; }
+
+    /// <summary>Một hội đồng chiếm một slot tại một phòng (FR-SCH-05, FR-SCH-09, BR-11, BR-16).</summary>
+    DbSet<CouncilSlot> CouncilSlots { get; }
+
+    /// <summary>
+    /// Lượt review của một nhóm — bản ghi trung tâm mà quan sát, biên bản, điểm danh, điểm bảo vệ
+    /// và quyết định đều treo vào (FR-SCH-05, 07, 12, FR-OBS-04, 10, 11, FR-TRI-13, BR-31).
+    /// </summary>
+    DbSet<ReviewSession> ReviewSessions { get; }
+
+    /// <summary>
+    /// EVD · Bộ minh chứng của một nhóm ở một mốc. SCH chỉ ghi <c>LockAt</c> — tiêu chí chấp nhận
+    /// của FR-SCH-06, 07 và 12 (BR-18). Các đường ghi khác thuộc FR-EVD-01, 04, 05, 08.
+    /// </summary>
+    DbSet<Submission> Submissions { get; }
 
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
 
