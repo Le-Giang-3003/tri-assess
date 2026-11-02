@@ -1,308 +1,297 @@
----
-name: TriAssess
-description: Hệ biển chỉ dẫn khuôn viên — mỗi màn đọc như biển chỉ dẫn của một trường đại học kiểu Swiss; ba trụ bằng chứng là ba tuyến màu.
-colors:
-  ink-navy: "#141a23"
-  sign-white: "#ffffff"
-  campus-grey: "#f4f5f7"
-  pale-wash: "#f1f3f6"
-  hover-wash: "#eef0f4"
-  muted-ink: "#525c6b"
-  subtle-ink: "#6b7483"
-  hairline: "#e2e5ea"
-  input-stroke: "#c6ccd5"
-  alert-red: "#b42318"
-  route-internal: "#0f766e"
-  route-external: "#6d3a95"
-  route-industry: "#a34a06"
-  ink-navy-dark: "#e8ebf0"
-  sign-dark: "#12161d"
-  campus-dark: "#0b0e13"
-  popover-dark: "#181d26"
-  pale-wash-dark: "#1b212b"
-  hover-wash-dark: "#1d2430"
-  muted-ink-dark: "#a3acb9"
-  subtle-ink-dark: "#8a94a3"
-  hairline-dark: "#262d38"
-  input-stroke-dark: "#3a4352"
-  alert-red-dark: "#f2786d"
-  route-internal-dark: "#4fb8ab"
-  route-external-dark: "#bd94dc"
-  route-industry-dark: "#e5a65c"
-typography:
-  display:
-    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "3rem"
-    fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: "-0.025em"
-  headline:
-    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.875rem"
-    fontWeight: 600
-    lineHeight: "2.25rem"
-    letterSpacing: "-0.025em"
-  title:
-    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
-    lineHeight: "1.75rem"
-    letterSpacing: "-0.025em"
-  body:
-    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 400
-    lineHeight: "1.25rem"
-  body-lead:
-    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.625
-  label:
-    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 500
-    lineHeight: "1rem"
-  figures:
-    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 400
-    fontFeature: "'tnum' 1, 'zero' 1"
-rounded:
-  sm: "0.225rem"
-  md: "0.3rem"
-  lg: "0.375rem"
-  full: "9999px"
-spacing:
-  section-rule-gap: "12px"
-  section-body-gap: "16px"
-  cell-y: "10px"
-  cell-x: "12px"
-  control-x: "12px"
-  grid-gutter: "40px"
-  section-stack: "48px"
-  page-x-mobile: "16px"
-  page-x-tablet: "32px"
-  page-x-desktop: "40px"
-components:
-  button-primary:
-    backgroundColor: "{colors.ink-navy}"
-    textColor: "{colors.sign-white}"
-    typography: "{typography.body}"
-    rounded: "{rounded.lg}"
-    padding: "0 16px 0 6px"
-    height: "48px"
-  button-outline:
-    backgroundColor: "{colors.sign-white}"
-    textColor: "{colors.ink-navy}"
-    typography: "{typography.body}"
-    rounded: "{rounded.lg}"
-    padding: "0 12px"
-    height: "36px"
-  button-outline-hover:
-    backgroundColor: "{colors.hover-wash}"
-  input:
-    backgroundColor: "{colors.sign-white}"
-    textColor: "{colors.ink-navy}"
-    rounded: "{rounded.lg}"
-    padding: "4px 10px"
-    height: "40px"
-  status-badge:
-    textColor: "{colors.muted-ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.lg}"
-    padding: "2px 8px"
-  nav-item:
-    textColor: "{colors.muted-ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.lg}"
-    padding: "8px 12px"
-  nav-item-active:
-    backgroundColor: "{colors.hover-wash}"
-    textColor: "{colors.ink-navy}"
-  route-line:
-    rounded: "{rounded.full}"
-    height: "6px"
-    width: "100%"
----
+# TriAssess Design System v2
 
-# Design System: TriAssess
+## 1. Project & Design Vision
 
-## Overview
+**Modern Enterprise SaaS + Academic Analytics:** giúp người dùng tìm việc cần làm, hiểu trạng thái và đối chiếu bằng chứng trong đúng kỳ, nhóm, mốc và phiên bản. Đây là đặc tả đích, chưa triển khai vào UI. Lần cập nhật này chỉ sửa DESIGN.md.
 
-**Creative North Star: "Hệ biển chỉ dẫn khuôn viên"**
+Ưu tiên: nghiệp vụ/phân quyền thực → usability/accessibility → nhất quán sản phẩm → thẩm mỹ → skill. Không tự điền giả định khi chưa rõ contract.
 
-Mọi màn của TriAssess đọc như một tấm biển chỉ dẫn trong khuôn viên một trường đại học kiểu Swiss: mặt trắng, chữ mực navy căn trái trên lưới chặt, nhiều khoảng trắng, và ba trụ bằng chứng là ba tuyến màu. Người dùng là giảng viên, hội đồng, sinh viên và Admin vận hành một công cụ đánh giá; họ cần tìm đúng chỗ và đọc đúng con số, không cần được gây ấn tượng. Vì vậy hệ thống phẳng, thưa, và chỉ có một giọng nhấn: mực.
+Đã đối chiếu frontend/src: app/router, layouts, dashboard, components, features/{auth, usr, acd, fwk, reg}, styles, lib, stores, constants và các báo cáo audit trước. Đường dẫn rút gọn bên dưới tính từ frontend/src. Thư mục rỗng, planned menu, dependency hoặc interface không chứng minh chức năng đã hoàn thiện.
 
-Một khu nội dung luôn mở như đầu biển: vạch mực 2px kéo ngang hết khu, tiêu đề căn trái ngay dưới, ghi chú phạm vi nhỏ nằm cuối hàng bên phải. Bên trong khu là bảng và danh sách kẻ tóc, không có thẻ nổi, không có thẻ lồng thẻ. Màu chỉ xuất hiện khi mang nghĩa: teal, tím, cam là tuyến Internal, External, Industry; đỏ là lỗi hoặc người đang bị chặn. Mọi thứ khác là mực, xám và trắng.
+## 2. Product UX Principles
 
-Thế giới này thay thế toàn bộ bản "Tờ đo tam giác" trước đó; thứ duy nhất được giữ lại (theo yêu cầu của chủ dự án) là hình tam giác ba đỉnh chụm về một nhận định, vẽ lại theo ngôn ngữ biển chỉ dẫn (thành phần Evidence Triangle). Đã bị từ chối có chủ ý: dashboard SaaS mặc định (hàng thẻ KPI, thẻ lồng thẻ) và mọi kiểu hoá trang bản vẽ (khung viền bản đồ, nhãn lưới lộ, gạch chéo hoạ tiết, sơ đồ lưới trắc địa).
+1. Công việc trước tổng quan: dashboard ưu tiên việc cần xử lý, dùng link/action hiện có.
+2. Bằng chứng trước suy diễn: verdict từ API; không tính lại đạt/trượt, điểm tổng hợp/risk score.
+3. Ngữ cảnh rõ: kỳ, nhóm, mốc, nguồn, version/time xuất hiện khi thực có và cần để diễn giải.
+4. Trạng thái trung thực: lỗi khác empty, unknown khác thất bại, trọng số khác điểm đạt.
+5. Nhất quán để giảm học lại: cùng loại control/action/feedback dùng cùng hình thức.
+6. Accessibility là nghiệm thu: keyboard, focus, tên, lỗi và nội dung dài đều tiếp cận được.
+7. Progressive disclosure: giảm metadata phụ, không giấu blocker hoặc đổi workflow thành wizard.
+8. Hình thức có mục đích: panel nhóm một câu hỏi; chart chỉ khi hữu ích hơn bảng/số.
 
-**Key Characteristics:**
-- Mặt trắng, nền phụ xám rất nhạt; chữ và một hành động chính bằng mực navy.
-- Mỗi khu mở bằng vạch mực 2px và tiêu đề căn trái.
-- Ba màu trụ chỉ là vạch tuyến 6px, luôn kèm tên trụ.
-- Trạng thái luôn là chữ; không mã hoá bằng màu hay hoạ tiết.
-- Icon lucide 16px, nét 1.75, luôn đi cùng chữ nhìn thấy được (hoặc tooltip khi thanh bên thu gọn).
-- Phẳng: không bóng, trừ bóng mềm của menu thả xuống.
-- Sáng và tối theo hệ điều hành, có menu tay Sáng / Tối / Theo hệ thống.
+## 3. Visual Direction
 
-## Colors
+Canvas slate nhạt, surface rõ, action graphite độc lập với ba màu nguồn lấy cảm hứng FPT: cam Internal, xanh lá External, xanh dương Industry. Căn trái, mật độ vừa; màu nguồn dùng có giới hạn, không biến toàn dashboard thành ba mảng màu. Bản sắc đến từ tiêu chí–nguồn–phiên bản–bằng chứng, traceability và dấu tam giác hiện có. Auth illustration không lấn form trên mobile/màn thấp; không bắt buộc vẽ lại logo.
 
-Bảng màu gần như đơn sắc: mực navy trên trắng, ba màu tuyến dành riêng cho ba trụ, một màu đỏ cho lỗi. Mọi màu có cặp sáng/tối, đổi qua lớp `.dark` trên `<html>`.
+Panel border 1px/radius8px; section đơn giản có thể chỉ cần heading/whitespace. Tránh quá hai lớp surface bao cùng nội dung. Không bắt buộc vạch2px, một cột dưới1280px, một CTA toàn màn hoặc cấm mọi card/shadow/KPI.
 
-### Primary
-- **Mực navy** (`ink-navy`; tối: `ink-navy-dark`): chữ, nút hành động chính (đăng nhập Google), vạch mở khu 2px, vòng focus 2px. Ở chế độ tối mực đảo thành gần-trắng và nút chính thành nền sáng chữ tối.
+Cấu trúc ưu tiên: page header/context → việc/filter → dữ liệu/bằng chứng → action đúng ngữ cảnh. Không thêm action/filter chưa có.
 
-### Secondary
-- **Tuyến Internal — teal** (`route-internal`): chỉ cho trụ Internal.
-- **Tuyến External — tím** (`route-external`): chỉ cho trụ External.
-- **Tuyến Industry — cam đất** (`route-industry`): chỉ cho trụ Industry.
+## 4. Color System & Semantic Tokens
 
-### Tertiary
-- **Đỏ cảnh báo** (`alert-red`; tối: `alert-red-dark`): viền và icon của thông báo lỗi API, chữ lỗi của trường nhập, phần "đang bị chặn" của thanh tỉ lệ xác nhận thông báo.
+### Nền và hành động
 
-### Neutral
-- **Trắng biển** (`sign-white`; tối: `sign-dark`): nền trang, header, sidebar, cột đăng nhập.
-- **Xám khuôn viên** (`campus-grey`; tối: `campus-dark`): nền phụ, chỉ cho cột giới thiệu của màn trước đăng nhập.
-- **Nước xám nhạt** (`pale-wash`; tối: `pale-wash-dark`): nền ghi chú trong dòng (thông tin, "chưa đăng nhập lần nào"), khung skeleton, nền rãnh của thanh tỉ lệ.
-- **Nước hover** (`hover-wash`; tối: `hover-wash-dark`): hover của nút viền, mục điều hướng đang chọn, mục menu được trỏ.
-- **Mực nhạt** (`muted-ink`; tối: `muted-ink-dark`): chữ phụ, tiêu đề cột bảng, email trong bảng tên, nhãn trạng thái.
-- **Mực mờ** (`subtle-ink`; tối: `subtle-ink-dark`): mục điều hướng không bấm được (màn chưa dựng).
-- **Kẻ tóc** (`hairline`; tối: `hairline-dark`): mọi viền 1px, đường phân dòng bảng và danh sách.
-- **Viền ô nhập** (`input-stroke`; tối: `input-stroke-dark`): viền ô nhập, màu thanh cuộn.
-- **Popover tối** (`popover-dark`): nền menu thả xuống ở chế độ tối (ở chế độ sáng là trắng).
+Semantic token đích theo theme; HEX màu đặc. Không giảm opacity tùy tiện trên chữ/focus.
 
-### Named Rules
-**The One Ink Rule.** Hành động chính là mực navy đặc, mỗi màn tối đa một. Không có màu thương hiệu thứ hai cho nút, link hay mục đang chọn; nhấn bằng độ đậm và nền mực, không bằng màu.
+| Token | Light | Dark | Mục đích |
+|---|---|---|---|
+| canvas | #F8FAFC | #0B1220 | Nền app |
+| surface | #FFFFFF | #111827 | Panel/sidebar/form |
+| surface-subtle | #F1F5F9 | #1E293B | Header bảng/hover/track |
+| surface-raised | #FFFFFF | #1E293B | Menu/dialog |
+| text | #0F172A | #E2E8F0 | Chữ chính |
+| text-secondary | #475569 | #94A3B8 | Hint/metadata/planned |
+| text-disabled | #64748B | #94A3B8 | Chỉ control inactive |
+| border-subtle | #E2E8F0 | #334155 | Divider trang trí |
+| control-border | #64748B | #64748B | Ranh giới input/control |
+| primary | #334155 | #E2E8F0 | Action chính graphite, độc lập với nguồn |
+| on-primary | #FFFFFF | #0F172A | Chữ/icon trên primary |
+| primary-hover | #1E293B | #F1F5F9 | Hover |
+| primary-pressed | #0F172A | #FFFFFF | Pressed |
+| selected-bg | #F1F5F9 | #1E293B | Nav/tab/row chọn |
+| selected-fg | #0F172A | #E2E8F0 | Chữ chọn + marker/weight |
+| link | #334155 | #E2E8F0 | Link có underline trong prose |
+| focus-ring | #7C3AED | #C4B5FD | Outline 2px/offset 2px; chỉ focus, không mã nguồn/trạng thái |
 
-**The Route Line Rule.** Teal, tím, cam chỉ xuất hiện dưới dạng vạch tuyến cao 6px, bo tròn hai đầu, nằm ngay trên tên trụ in đậm. Hai ngoại lệ: ba mảnh của dấu logo TriAssess, và ba tia + ba mốc đỉnh của Evidence Triangle — cả hai chính là ba trụ. Không dùng ba màu này cho trạng thái, danh mục khác, nền, chữ hay trang trí.
+Focus trên nút nền màu có khoảng ngăn surface trung tính; kiểm tra màu liền kề. Border-subtle không là dấu nhận biết control/focus duy nhất.
 
-**The Red Means Wrong Rule.** Đỏ chỉ cho lỗi và người đang bị chặn. Không dùng đỏ để trang trí hay nhấn mạnh.
+### Trạng thái
 
-## Typography
+| Token FG / BG | Light FG / BG | Dark FG / BG | Dùng khi |
+|---|---|---|---|
+| status-success / status-success-bg | #334155 / #F1F5F9 | #CBD5E1 / #1E293B | Thành công đã xác nhận: chữ cụ thể + icon tick, không xanh lá |
+| status-warning / status-warning-bg | #92400E / #FFFBEB | #FCD34D / #451A03 | Cảnh báo có nghĩa nghiệp vụ |
+| status-error / status-error-bg | #B91C1C / #FEF2F2 | #FCA5A5 / #450A0A | Lỗi/thất bại/mâu thuẫn thực |
+| status-info / status-info-bg | #334155 / #F1F5F9 | #CBD5E1 / #1E293B | Thông tin: nhãn/icon info, không xanh nguồn |
+| status-neutral / status-neutral-bg | #334155 / #F1F5F9 | #CBD5E1 / #1E293B | Trạng thái trung tính |
 
-**Display Font:** Geist Variable (với ui-sans-serif, system-ui, sans-serif)
-**Body Font:** Geist Variable (cùng họ)
+Dùng FG cho icon/viền mang nghĩa. Success/info chủ động dùng cặp trung tính, phân biệt bằng nhãn rõ và icon tương ứng; không lấy xanh lá External làm dấu “đạt”. Warning giữ amber, error giữ đỏ; không lấy cam Internal làm warning hoặc xanh Industry làm info. Amber và cam cùng họ ấm nên warning luôn có icon cảnh báo + nội dung cảnh báo; nhãn nguồn có tiền tố “Nguồn:” khi đặt cạnh trạng thái. Không suy ra nghĩa chỉ từ sắc độ.
 
-**Character:** Một họ grotesk duy nhất, như chữ trên biển chỉ dẫn: thứ bậc tạo bằng cỡ và độ đậm 600, khoảng chữ hơi siết ở tiêu đề, không bao giờ in hoa toàn bộ hay giãn chữ.
+Không tự đổi mapping enum→tone vì có thêm palette. StatusTag hiện có neutral/strong/alert: neutral dùng cặp neutral; strong dùng text trên surface-subtle weight600; alert dùng cặp error. Strong không đồng nghĩa đạt. Đổi màu success/info trong tài liệu không thay enum, verdict hay mapping hiện hữu trong code.
 
-### Hierarchy
-- **Display** (600, 1.875rem → 2.25rem → 3rem theo sm/xl, line-height 1.1, -0.025em): câu tuyên bố ở cột giới thiệu màn trước đăng nhập; tối đa 20ch, `text-wrap: balance`.
-- **Headline** (600, 1.875rem, 2.25rem): tiêu đề trang (`h1`) như "Bảng vận hành", "Đăng nhập".
-- **Title** (600, 1.25rem, 1.75rem, -0.025em): tiêu đề khu (`h2`) ngay dưới vạch mực.
-- **Body** (400, 0.875rem, 1.25rem): chữ chính của bảng, danh sách, nút, điều hướng. Mô tả giới hạn 54–60ch.
-- **Body lead** (400, 1rem, 1.625): đoạn giới thiệu ở màn trước đăng nhập.
-- **Label** (500, 0.75rem, 1rem): tiêu đề cột bảng, nhãn nhóm điều hướng, ghi chú phạm vi của khu, nhãn trạng thái. Chữ thường, không giãn.
+### Ba nguồn tiêu chí
 
-### Named Rules
-**The Figures Rule.** Số, giờ, mã lỗi, traceId và khoảng thời gian luôn mang lớp `.figures` (`tabular-nums slashed-zero`); cột số căn phải.
+| Token FG / BG | Light FG / BG | Dark FG / BG | Nhãn |
+|---|---|---|---|
+| source-internal / source-internal-bg | #9A3E0A / #FFF4ED | #FDBA74 / #431407 | Internal — cam thích ứng từ FPT Orange |
+| source-external / source-external-bg | #087A35 / #EFFCF3 | #86E5A8 / #052E16 | External — xanh lá thích ứng từ FPT Green |
+| source-industry / source-industry-bg | #005A9E / #EFF7FF | #80C7FF / #082F49 | Industry — xanh dương thích ứng từ FPT Blue |
 
-**The Weight-Not-Size Rule.** Không có chữ số khổng lồ kiểu KPI. Con số quan trọng nhất của một khu (ví dụ số người bị chặn) chỉ lên cỡ Title, 600, và luôn đi kèm câu giải thích.
+Thay token tài liệu route-internal/external/industry bằng source-internal/external/industry. Không đổi enum/payload. Ánh xạ cam→Internal, xanh lá→External, xanh dương→Industry là quy ước UI TriAssess theo yêu cầu dự án, không phải ý nghĩa nghiệp vụ do thương hiệu FPT quy định.
 
-## Layout
+Tham chiếu nhận diện gốc: FPT Orange `#F37021`, FPT Green `#0DB14B`, FPT Blue `#0066B3`, theo mục màu sắc logo trang in 14 của [Sổ tay thương hiệu FPT, hiệu lực 04/10/2023](https://fpt.com/-/media/project/fpt-corporation/fpt/common/fpt/file/stth-fpt_20230929.pdf). Thông số đọc từ bản được công cụ tìm kiếm lập chỉ mục; mở trực tiếp PDF trả 404 tại lần kiểm tra. Không tuyên bố đây là bản quy chuẩn mới nhất. HEX source ở bảng là biến thể UI do TriAssess lựa chọn, không phải mã logo chính thức; không đổi màu logo FPT bằng token này.
 
-Lưới 12 cột từ `xl` (1280px); dưới đó mọi khu xếp một cột. Màn trước đăng nhập chia 7/5 từ `lg` (1024px): trái là cột giới thiệu nền xám khuôn viên, phải là cột thao tác nền trắng với khối nội dung rộng tối đa 24rem; dưới `lg` khối đăng nhập lên đầu.
+Màu gốc cam/xanh lá trên trắng chỉ đạt khoảng 2.94/2.83:1; không dùng nguyên màu gốc cho chữ nhỏ hoặc marker mang thông tin trên trắng. Dùng source FG thích ứng trên BG tương ứng; FG cũng dùng cho marker/border/icon nguồn. Không dùng trắng trên nền màu nguồn mặc định. Không tự đổi opacity hoặc dùng source-bg làm chữ.
 
-Khung sau đăng nhập: không có header ở desktop. Thanh bên trắng dính cao hết màn từ `lg`, rộng 256px hoặc thu gọn còn 64px (chỉ icon), nhớ lựa chọn trong `localStorage`; trên cùng là logo, giữa là điều hướng, đáy là thanh người dùng; nút thu/phóng là tay nắm 24px nằm trên mép phải, ngang hàng logo. Dưới `lg` có header dính 56px (nút "Menu" có chữ, logo, tên trang) và thanh bên thành ngăn kéo trái rộng min(18rem, 85vw), thanh người dùng ở đáy ngăn kéo. Vùng chính rộng tối đa 1400px, lề ngang 16/32/40px theo mobile/sm/lg, trên 32px dưới 64px.
+| Phương án | Ưu điểm | Hạn chế / quyết định |
+|---|---|---|
+| V2 trước: cyan/violet/slate + cobalt primary | Tách hue khỏi success/warning, dễ đọc | Nhận diện FPT yếu; Industry giống neutral |
+| FPT nguyên bản + cobalt primary | Gần màu logo | Cam/xanh lá thiếu contrast cho chữ trên trắng; External dễ bị đọc là success, Industry giống action |
+| FPT thích ứng + graphite primary (chọn) | Giữ ba họ màu nhận diện, nhãn đọc rõ hai theme, action độc lập | Cần nhãn nguồn và tách hình thức source/status; success/info dùng trung tính để tránh xung đột |
 
-Nhịp dọc: vạch mực → tiêu đề 12px, tiêu đề → nội dung 16px, giữa các khu 48px, giữa hai cột 40px. Ô bảng đệm 10px dọc, 12px ngang. Bảng nhiều cột dưới `sm` (640px) đổi thành danh sách hai tầng để vừa 360px.
+Cho phép marker/label/badge nguồn/header/legend/tint nhẹ, không chỉ vạch6px; luôn kèm chữ. Không tô toàn vùng dữ liệu. Nguồn không là điểm số; không tự ánh xạ FWK sources một-một sang nhóm khai/GVHD/demo/code REG.
 
-## Elevation & Depth
+Ví dụ: header tiêu chí có ba nhãn “Nguồn: Internal / External / Industry” theo ba cặp source; một trạng thái “Đã lưu” dùng tick + status-success trung tính, lỗi dùng status-error. Trong bảng đối chiếu, cột nguồn có tên, cột kết quả có nhãn/verdict riêng; không đổi màu nhãn External khi kết quả thất bại. Khi minh họa ba nguồn trong chart có dữ liệu thật, legend ghi đủ tên, thêm marker hình khác nhau nếu cần; không dùng ba màu này cho chuỗi pass/fail/unknown hoặc progress hoàn thành. Progress đơn sắc dùng primary và track surface-subtle.
 
-Hệ thống phẳng. Vùng được tách bằng kẻ tóc 1px, vạch mực 2px hoặc một nền xám nhạt, không bằng độ cao. Header dính dùng nền trắng 95% với `backdrop-blur-sm` để chữ cuộn qua không tranh nhau; đó là lớp phủ chức năng, không phải bóng.
+### Contrast
 
-### Shadow Vocabulary
-- **Bóng menu thả xuống** (`box-shadow: 0 8px 24px -12px rgb(20 26 35 / 0.35)`): chỉ cho nội dung menu thả xuống (menu giao diện) để tách nó khỏi trang khi nó trôi trên nội dung.
+Text thường ≥4.5:1, chữ lớn đủ điều kiện ≥3:1; dấu hiệu control/đồ họa có nghĩa ≥3:1 với màu liền kề. Divider trang trí không phải control boundary.
 
-### Named Rules
-**The Flat Sign Rule.** Không bóng, không thẻ nổi. Bóng duy nhất được phép là bóng mềm của menu thả xuống.
+Đã tính sRGB HEX đặc (light/dark): primary/on-primary 10.35/14.48; hover 14.63/16.30; pressed 17.85/17.85; text-secondary trên surface-subtle 6.92/5.71. Source Internal FG/BG 6.33/9.28, External 5.17/9.79, Industry 6.57/7.62. Status success/info/neutral 9.45/9.85, warning 6.84/10.39, error 5.91/8.51. Focus-ring trên surface-subtle 5.20/7.92; control-border trên surface-subtle 4.34/3.07 (non-text, không làm body).
 
-## Shapes
+Không dùng #FB923C + trắng cho chữ chức năng (2.26:1). Tính HEX không chứng nhận toàn UI đạt WCAG: cần test opacity/overlay/hover/forced-colors/nền composited.
 
-Góc bo nhỏ 6px (`--radius: 0.375rem`) cho nút, ô nhập, nhãn trạng thái, menu, mục điều hướng và ghi chú trong dòng; mục bên trong menu bo 0.225rem. Vạch tuyến trụ và thanh tỉ lệ bo tròn hai đầu. Vạch mở khu là nét thẳng 2px không bo. Viền luôn 1px kẻ tóc; đường chia trong danh sách là `divide-y` kẻ tóc.
+## 5. Typography
 
-## Components
+Font: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif. Dùng package đã có; kiểm tra dấu tiếng Việt/fallback thực render. Mã dài: ui-monospace, SFMono-Regular, Consolas, monospace khi cần. Không thêm font.
 
-### Buttons
-Biển hướng dẫn bấm được: phẳng, viền mảnh, luôn có chữ.
-- **Shape:** góc bo nhỏ (0.375rem).
-- **Primary:** nền mực navy, chữ trắng, cao 48px, rộng hết cột; bên trái là ô trắng 36px chứa chữ G của Google, bên phải mũi tên trượt 2px khi hover. Hover giảm còn 90% mực, nhấn lún 1px.
-- **Outline (mặc định cho mọi hành động phụ):** viền kẻ tóc, nền trong, cao 36px, đệm ngang 12px, icon 16px + chữ cách 8px; hover và trạng thái mở nền nước hover. Disabled mờ 60%.
-- **Text link:** chữ gạch chân lệch 2px, hover bỏ gạch ("Thử lại", "Quên mật khẩu").
-- **Focus:** viền ngoài 2px màu mực, lệch 2px — một kiểu duy nhất cho nút, ô nhập, link và mục điều hướng; mục trong menu thả xuống dùng viền 2px lõm vào trong (`-outline-offset-2`).
+| Role | Desktop size/line-height | Mobile | Weight | Letter spacing |
+|---|---|---|---|---|
+| Display chỉ auth | 36/44px | 28/36px | 600 | -0.02em |
+| Page Title | 30/38px | 24/32px | 600 | -0.02em |
+| Section Title | 20/28px | 18/26px | 600 | -0.01em |
+| Body | 14/22px; đọc dài16/26px | 16/24px | 400 | 0 |
+| Label | 14/20px | 14/20px | 500 | 0 |
+| Caption | 12/18px | 12/18px | 400–500 | 0 |
+| Data/table | 14/20px | 14/22px | 400/tổng600 | 0 |
+| Summary number | 24/32px | 24/32px | 600 | -0.01em |
 
-### Inputs / Fields
-- **Style:** viền 1px màu viền ô nhập, nền trong, bo 0.375rem, cao 40px trong form đăng nhập.
-- **Focus:** viền ngoài 2px màu mực, lệch 2px (như nút).
-- **Error:** viền đỏ cảnh báo, chữ lỗi 0.75rem đỏ ngay dưới, nối bằng `aria-describedby`.
+Header cột12–14px weight500; input mobile16px. Không10–11px cho nội dung cần đọc. Figures dùng tabular-nums/slashed-zero, cột số căn phải; dùng lib/format.ts giữ UTC→Asia/Ho_Chi_Minh. Tỷ lệ phải có ý nghĩa/phạm vi.
 
-### Navigation
-- **Sidebar:** mục là icon 16px + nhãn, đệm 8px × 12px, bo 0.375rem; nghỉ ở mực nhạt, hover và đang chọn nền nước hover chữ mực, đang chọn đậm 500. Nhóm có nhãn nhóm chữ Label.
-- **Tay nắm thu/phóng:** ô vuông 24px bo 0.375rem, viền kẻ tóc, nền trang, icon 14px mực nhạt, đè lên mép phải thanh bên ngang hàng logo; `aria-label` + tooltip "Thu gọn thanh bên" / "Mở rộng thanh bên", `aria-expanded`.
-- **Thu gọn:** mục chỉ còn icon căn giữa, tên vẫn có cho trình đọc màn hình (sr-only) và hiện ở tooltip mực bên phải khi hover hoặc focus; nhãn nhóm thành một kẻ tóc.
-- **Mục chưa dựng:** vẫn hiện, focus được (`role="link"`, `aria-disabled`), màu mực mờ, dòng trạng thái chữ bên dưới ("Chưa có màn hình", "Chưa có API"); tooltip ghi tên · trạng thái và mô tả.
-- **Mobile:** ngăn kéo Radix Dialog từ trái, nền mờ mực 30%, nút "Đóng" có chữ.
+Sentence case, prose65–75ch. Giữ mã/version/baseline. Flex/grid child min-width:0; URL/hash/traceId wrap-anywhere, không break-all prose. Ưu tiên wrap tên/tiêu chí; truncate metadata chỉ khi đọc đủ được bằng chuột/keyboard/touch, title đơn lẻ không đủ. Không cắt blocker/error/action.
 
-### User Menu
-- **Trigger:** thanh ở đáy thanh bên: ô vuông mực 32px chứa chữ cái đầu của tên, họ tên 0.875rem 500 và các role 0.75rem mực nhạt, mũi tên lên-xuống. Thu gọn thì chỉ còn ô chữ cái, tên ở tooltip.
-- **Nội dung:** menu thả xuống (như Theme Menu): đầu menu là họ tên, email, role; rồi "Tài khoản của tôi", "Đổi mật khẩu" (hoặc "Đặt mật khẩu dự phòng" khi chưa có), nhóm radio "Giao diện", "Đăng xuất". Chọn "Đổi mật khẩu" đưa focus thẳng vào ô mật khẩu hiện tại.
+## 6. Spacing, Grid & Layout
 
-### Theme Menu
-- **Trigger:** nút viền cao 36px với icon chế độ hiện tại + chữ ("Theo hệ thống", "Sáng", "Tối"). Trong app, cùng ba lựa chọn nằm trong User Menu.
-- **Nội dung:** menu thả xuống nền popover, viền kẻ tóc, bo 0.375rem, rộng tối thiểu 11rem, bóng menu thả xuống; nhãn "Giao diện", ba mục radio icon + chữ, dấu tích cho mục đang chọn.
+- Scale4/8/12/16/20/24/32/40/48/64px. Label→control8px; hint/error4–8px; field gap16–24px.
+- Wide max1400px, narrow hiện có1100px; form đơn max720px; auth400–460px. Prose không kéo ngang toàn bảng.
+- Page gutter16px/mobile, 32px/sm, 40px/lg; top24–32px, bottom48–64px. Panel padding16/24px; section gap24–32px, nhóm lớn48px.
+- Grid cục bộ1 cột mobile, 2 khi đủ chỗ, tối đa12 cho dashboard/editor. Không định nghĩa lại .grid/.block hoặc selector SVG toàn cục ghi đè utility; scope/layer rõ.
+- Border1px; radius control6px, panel/menu8px, dialog/auth12px; pill theo nghĩa.
+- Shadow raised: 0 4px 12px rgb(15 23 42 / 0.10); overlay: 0 12px 32px rgb(15 23 42 / 0.18); dark black alpha0.30/0.45, border vẫn rõ. Base không shadow. Scrim #0F172A alpha0.40/0.65 light/dark, test nền thật.
+- Z-index đích: base0/sidebar20/header30/scrim40/drawer-dialog50/menu-tooltip60; giữ Radix portal/focus layer, không sửa portal trong visual-only.
 
-### Section (signature)
-Đầu biển chỉ dẫn. Vạch mực 2px kéo hết bề ngang khu, cách 12px là tiêu đề Title căn trái; ghi chú phạm vi (Label, `.figures`, mực nhạt) nằm cuối hàng, căn theo đường chân chữ. Nội dung bắt đầu sau 16px.
+## 7. Navigation & Application Shell
 
-### Evidence Triangle (signature)
-Ở cột giới thiệu của màn trước đăng nhập, đứng bên trái danh sách ba trụ (danh sách làm chú giải). Ba đỉnh là mốc △ có chấm tâm (cùng hình dấu logo) màu trụ, nối nhau bằng cạnh nét đứt mực mờ; từ mỗi đỉnh một tia 2px màu trụ chụm về dấu cộng mực ở điểm nhận định, chú thích "Nhận định" kéo ra ngoài cạnh phải bằng đường dẫn 1px. Tên đỉnh là chữ mực 600, chữ thường. Khi tải, ba tia vẽ vào cùng nhịp 0 / 120 / 240ms với vạch tuyến bên cạnh. Không có lưới, thước tỉ lệ hay cung góc.
+Giữ constants/routes.ts, router guards, constants/nav.ts, role/assignment. Không thêm menu/global search/notification center/route.
 
-### Route Line (signature)
-Vạch tuyến 6px, rộng hết cột, bo tròn hai đầu, màu trụ; dưới nó là tên trụ đậm và một dòng mô tả. Khi tải trang ba vạch kéo dài từ trái sang: `scaleX(0 → 1)` trong 600ms, `cubic-bezier(0.16, 1, 0.3, 1)`, trễ 0 / 120 / 240ms. Vạch đã hiện đủ ở trạng thái cuối; `prefers-reduced-motion` rút mọi animation và transition về 0.01ms.
+Sidebar256px/collapsed64px từ lg; mobile header56px/drawer min(18rem, 85vw). Desktop dùng page header nội dung, không bắt thêm topbar. Active selected-bg/fg+weight600/marker+aria-current; idle secondary, hover subtle, không đổi bounds.
 
-### Name Plate
-Hình dạng cố định của một người ở mọi màn: họ tên 0.875rem 500 trên, email (· role hoặc IP bằng `.figures`) 0.75rem mực nhạt dưới, cả hai cắt bằng dấu ba chấm. Hành động của hệ thống ghi "Hệ thống" nghiêng mực nhạt, vẫn kèm dòng meta (IP) bên dưới.
+Collapsed có accessible name+tooltip hover/focus. Nút thu gọn ưu tiên vùng bấm40px, touch44px, không đè link. Header title/context thật/actions hiện có; giữ đích back link, không thêm breadcrumb/query param.
 
-### Problem Notice
-Lỗi API trong dòng: viền đỏ 40%, bo 0.375rem, đệm 10px × 12px, icon vòng tròn cảnh báo đỏ 16px, thông điệp mực, dưới là mã lỗi và traceId bằng `.figures` mực nhạt, rồi hành động (thường là "Thử lại").
+Dashboard switcher giữ role và ?view=; không giả đổi quyền. User menu giữ tài khoản/mật khẩu/theme/đăng xuất. Planned/disabled giữ trạng thái/focus hiện tại và nhãn rõ, không giả link hoạt động hoặc tự thêm assignment condition.
 
-### Ledger Table
-Bảng kẻ tóc ngang, không viền dọc, không nền sọc: tiêu đề cột Label mực nhạt có kẻ dưới, mỗi dòng kẻ dưới, dòng tổng đậm 600 không kẻ. Cột số căn phải bằng `.figures`. Skeleton là thanh nước xám nhạt cao 12px nhấp nháy.
+Mobile giữ Radix Dialog/focus trap/Escape/restore, nav scroll khi dài; kiểm tra đổi breakpoint khi drawer đang mở.
 
-### Status Tag
-Trạng thái luôn là chữ trong khung kẻ tóc bo 0.375rem, Label 500. Ba giọng: trung tính (viền tóc, mực nhạt), `strong` (mực đặc, chữ trắng — trạng thái người xem cần chú ý như "Hoàn thành", "Baseline"), `alert` (viền đỏ 50%, chữ đỏ — chỉ cho lỗi hoặc mâu thuẫn như "Demo mâu thuẫn", "Chưa gắn").
+## 8. Component System
 
-### Inline Confirm
-Hành động khó đảo ngược không mở hộp thoại: bấm lần đầu, nút nở thành khung kẻ tóc chứa một câu nói rõ hậu quả (tối đa 64ch), ô nhập lý do nếu cần, nút xác nhận mực đặc và Huỷ. Lỗi giữ khung mở để thử lại.
+Mọi nhóm kế thừa default/hover/pressed/focus/disabled/pending khi thích hợp, không đổi bounds. Chỉ đặc tả trình bày: không đổi callback/validation/disabled/query/workflow.
 
-### Lifecycle Ladder
-Vòng đời mốc là một hàng bậc nối bằng vạch mực: bậc đã qua và bậc hiện tại có vạch mực đặc, bậc hiện tại chữ đậm; bậc chưa tới vạch tóc, chữ mực nhạt — "bạn đang ở đây" của biển chỉ dẫn.
+| Nhóm có sẵn | Mục đích, style, variants | Interaction/accessibility | Responsive/reuse |
+|---|---|---|---|
+| Button | Primary, outline/secondary, ghost, link, destructive hiện có; 40px, compact36px, auth44–48px, icon16/20px | Button cho action, Link cho nav; pending text/spinner, icon-only có tên; hover token đặc | Actions wrap, touch44px; variant thay override |
+| Input/Select/Textarea | Surface/control-border, error semantic; 40px, textarea min96px resize dọc | Giữ forwardRef/RHF/name/type/autocomplete; native options theme; không chặn paste | Full width, mobile font16px; primitive hiện có |
+| Field/Label | Label→control→hint/error; 14px label, 12px hint | htmlFor/id, aria-invalid/describedby; focus/error theo validation hiện hữu, không đổi rule | 1 cột mobile, 2 khi đủ chỗ; giữ render prop ARIA |
+| Checkbox/radio hiện có | Label/control chung hit area; radio lựa chọn loại trừ | Native checked/disabled/keyboard; legend/group name phù hợp | Label wrap; không thêm Switch chưa xác minh cần trong app |
+| Table/DataList/NamePlate | Bảng đối chiếu, dl/list thuộc tính; subtle header, divider, số căn phải | Caption/th scope; selection có tên; giữ sort; đọc đủ tên/meta | List mobile hoặc scroll cục bộ; không thêm sort/selection/export |
+| Search/filter/Pager | Giữ search form/filter/sort/page hiện có; toolbar nhãn rõ | Giữ submit/URL state; pagination nav có tên, disabled đúng | Filter/action wrap; Field/Pager, không thêm query/action |
+| TeamTabs/role switcher | Underline+selected text cho route | Link/NavLink/aria-current; không ép role=tab lên nav | Scroll ngang có focus; giữ paths/view |
+| StatusTag/Note | Neutral/strong/alert; chữ+icon phù hợp | Không color-only, strong không là success; static badge không live liên tục | Nhãn wrap; không thêm enum |
+| ProblemNotice/RetryButton | Inline icon/message/code/trace/action; Note cho info | Alert lỗi động phù hợp; retry có context; giữ ba loại403 riêng | Trace wrap; không toast-only hoặc notification service mới |
+| InlineConfirm/Radix Dialog | Giữ inline consequence/reason/confirm/cancel; dialog hiện có cho navigation | Focus mở/trả focus, Escape theo pending; lỗi giữ mở | Nút wrap; không tự đổi inline sang modal |
+| UserMenu/ThemeMenu/Tooltip | Raised surface, border, shadow; radio/check khi có | Giữ Radix keyboard/focus/Escape; tooltip không chứa thông tin bắt buộc duy nhất | Không vượt viewport, touch không hover-only; reuse |
+| Page/Section/panel | Plain hoặc border panel; title/context/action | Heading/region name; không cả card clickable khi có link con | Grid theo nội dung; tránh card lồng, không card library |
+| Loaded/Skeleton/empty/error | Skeleton gần layout đích; empty giải thích, error retry có sẵn | aria-busy+tên tải, role=status ngắn, không đọc từng thanh | Error không thành empty; đổi refetch-cache behavior cần duyệt riêng |
+| Read-only/disabled/locked | Readonly copy được, disabled không khả dụng, locked có nhãn/lý do thật | Không chỉ opacity; giữ guards/fieldset, không mở khóa quyền | Lý do đọc được trên touch; không giấu action vì thẩm mỹ |
+| Progress/lifecycle | Part/whole hợp lệ, lifecycle trạng thái có chữ | Tên/value/text; processing không có% dùng indeterminate | Tử/mẫu rõ, reflow/scroll; HTML/CSS/SVG dạng đơn giản |
 
-### Pillar Label
-Cột dữ liệu thuộc một trụ (bảng use case: nhóm khai / hội đồng demo / đọc code) mở bằng vạch tuyến 6px màu trụ trên tên trụ, kèm ghi chú nguồn mực nhạt. Màu trụ chỉ ở vạch, không bao giờ tô ô dữ liệu.
+Reuse PillarLabel, TeamTabs, TeamTraceabilityLine, TermPicker và feature editor/ledger. Không tạo abstraction chỉ đổi tên hoặc ép mẫu composition; không cần component mới nếu mã hiện có đáp ứng.
 
-### Team Tabs
-Ba màn của một nhóm (phiếu · use case & demo · truy vết) là hàng tab chữ trên kẻ tóc; tab đang mở gạch chân mực 2px và chữ 500. Cuộn ngang được dưới 640px, không xuống dòng.
+## 9. Academic Analytics & Evidence Presentation
 
-## Do's and Don'ts
+| Phạm vi thực có | Trình bày | Ngữ nghĩa giữ nguyên |
+|---|---|---|
+| Role dashboard | app/dashboard/HomePage→RoleDashboard→registry; việc trước tham khảo | Giữ role/assignment/panel/query; DashboardHub nhánh mẫu không là nguồn route / hiện dùng |
+| Kỳ/mốc ACD | Kỳ, hạn, lifecycle, checklist blocker, action có sẵn | Preflight quyết định bước, không state sequence thành% |
+| Framework/claim FWK | Code/version, scope, nguồn bắt buộc, chuẩn tham chiếu, trọng số, publish blockers | Scope khác consequenceScope; maxScore/trọng số không là điểm đạt; Published/Archived readonly |
+| History/diff | Version và old/new có nhãn từng field | Không lịch sử điểm từ lịch sử cấu hình |
+| Phiếu đăng ký REG | Version/status/baseline/nhận xét trả lại, tác vụ cùng vùng | Đây là phiếu đăng ký, không thêm phiếu chấm; giữ submit/approve/return/baseline/quyền |
+| Use case/demo/code | Lời khai, xác nhận GVHD, demoResult, aiCodeEvidence riêng khi có dữ liệu | Completed tự khai≠isCompleted; Unknown≠NotFound; NotDemoed≠Failed; GVHD xác nhận≠demo đạt |
+| Traceability | Feature→use case→workflow, in/out-of-scope, version, generatedAt | Verdict API, giữ unlinked; chưa baseline không giả phạm vi đã chốt |
+| Import | Kind/kỳ/file, Processing/Completed/Failed, counts, lỗi dòng | Completed không đảm bảo mọi dòng vào, không% xử lý giả |
+| Audit/notice/users | Người/thời điểm/object/old-new, notice version/scope xác nhận | Không raw evidence thành kết luận, không lỗi tải thành chưa phân công |
 
-### Do:
-- **Do** mở mọi khu nội dung bằng vạch mực 2px và tiêu đề căn trái (thành phần Section).
-- **Do** dùng màu trụ chỉ cho vạch tuyến 6px ngay trên tên trụ, và cho dấu logo.
-- **Do** ghi trạng thái bằng chữ: dòng chữ thứ hai trong điều hướng.
-- **Do** hiện dữ liệu trống hoặc chưa tồn tại bằng chữ ("Chưa có", "Không có", "(trống)", "không có IP") thay vì ẩn dòng hay ô đó.
-- **Do** đặt mọi icon lucide 16px cạnh chữ nhìn thấy được; nút chỉ-icon phải có chữ sr-only và `title`.
-- **Do** mang `.figures` cho mọi số, giờ, mã và căn phải cột số.
-- **Do** giữ một hành động mực đặc mỗi màn; hành động phụ là nút viền có chữ.
-- **Do** để giao diện theo hệ điều hành mặc định, kèm menu Sáng / Tối / Theo hệ thống có chữ.
-- **Do** đổi bảng nhiều cột thành danh sách hai tầng dưới 640px.
+Null/unknown không quy về0. Không tạo điểm/ranking/analytics/màn mới từ planned, type hoặc minh họa. Nguồn tiêu chí không đồng nghĩa loại bằng chứng, không mặc định nguồn nào có điểm riêng.
 
-### Don't:
-- **Don't** dựng hàng thẻ KPI, thẻ lồng thẻ hay số khổng lồ.
-- **Don't** đổ bóng cho thẻ, nút hay khu; bóng chỉ thuộc về menu thả xuống.
-- **Don't** dùng teal, tím, cam cho trạng thái, danh mục, nền hay chữ.
-- **Don't** mã hoá trạng thái bằng màu hay hoạ tiết.
-- **Don't** để icon đứng một mình không có chữ.
-- **Don't** mang lại hoá trang bản vẽ kỹ thuật: khung viền bản đồ, nhãn lưới lộ, gạch chéo, thước tỉ lệ, lưới trắc địa. Evidence Triangle là sơ đồ, không phải tờ bản đồ.
-- **Don't** in hoa toàn bộ hay giãn chữ cho nhãn; nhãn là chữ thường 0.75rem.
+## 10. Dashboard & Data Visualization
+
+Mỗi panel trả lời một câu hỏi và dẫn đến action/màn đã có khi phù hợp. Không bắt số KPI; summary24px có nhãn/scope tốt hơn dãy card rời context.
+
+| Câu hỏi/dữ liệu thực | Ưu tiên | Tránh |
+|---|---|---|
+| Admin cần xử lý ai? | Attention list, counts table, notice, audit | Trend tháng từ audit7 ngày |
+| PM việc tiếp theo, mốc/khung? | Next steps, lifecycle/checklist, framework status | Readiness score tự tính/tiến độ khóa học |
+| GVHD việc chờ theo nhóm? | Assigned teams+duyệt/xác nhận/chốt | Ranking/risk score |
+| Student việc/phiếu/truy vết? | Todo, version, nhóm, summary hiện hữu | Điểm dự đoán/ranking thành viên |
+| Notice acknowledged/total cùng version | Số+thanh tỷ lệ tùy chọn | Trộn scope/version, ẩn mẫu số |
+| Frozen workflow/total workflow | n/N+thanh nhỏ tùy chọn | Gọi% hoàn thành đồ án |
+| FeaturesWithoutCompletedUseCase/inScopeFeatureCount | Số nhãn chính xác+list/matrix | Điểm chất lượng, cộng trạng thái chồng lấp |
+| Tiêu chí/nguồn/version | Table/matrix/comparison/diff | Radar ba nguồn chưa có điểm |
+| Tài khoản theo role | Bảng counts, bar bổ sung tùy chọn | Pie/stack coi role loại trừ nhau; tổng role thành tổng người |
+| OGA/score configuration | Bảng phần trăm/tổng hiện hữu | Trọng số thành kết quả học tập |
+
+Table cho giá trị chính xác; card/panel nhóm câu hỏi; matrix cho quan hệ; progress cho part/whole đã định nghĩa; chart khi so sánh/pattern rõ hơn bảng và đủ dữ liệu.
+
+Không tính verdict/chỉ số mới. Phép chia chỉ định dạng part/whole cùng phạm vi, không gọi KPI nghiệp vụ mới; gom nhóm/suy diễn mới cần đề xuất riêng. Ghi tử/mẫu, đơn vị, scope/version/time khi có. Mẫu số0: “Chưa có dữ liệu để tính tỷ lệ”, không0/100%; bất nhất không clamp âm thầm.
+
+Không stacked chart khi trạng thái chồng lấp, không3D/gauge trang trí/trend giả/dữ liệu mẫu luồng thật. Chart đơn giản HTML/CSS/SVG có tóm tắt chữ và dữ liệu tương đương; keyboard interaction, không tooltip hover-only. Không thêm chart library.
+
+## 11. Interaction & State Patterns
+
+- Nhãn đúng action hiện hữu; pending theo mutation, giữ disabled/callback; spinner không thay tên; không báo success trước response.
+- Motion fast120ms, standard180ms, overlay240ms; chỉ định color/opacity/transform, tránh transition-all/animate width-height; reduced motion bỏ trang trí, giữ feedback chữ.
+- Loading/empty/error/missing riêng; không spinner vô hạn thay lỗi. Không sửa retry/staleTime/invalidation/cache/auth/polling cùng hình thức.
+- Giữ dirty tracking/blocker Claims. Mở rộng unsaved protection, URL state mới hoặc refetch-error cache behavior là thay đổi hành vi cần duyệt riêng.
+- Privacy giữ nội dung server, consent bắt buộc/tùy chọn, version/payload/disabled trong visual-only; loading/error rõ. Fallback version/ready gating là issue hành vi riêng, không sửa lén cùng CSS.
+- Không khẳng định lượt đăng nhập còn lại/hiệu lực khi contract thiếu căn cứ; không đổi lockout/validation để khớp copy.
+
+## 12. Responsive Design
+
+Breakpoints Tailwind hiện có sm640/md768/lg1024/xl1280/2xl1536px, không thêm tùy tiện. Mobile auth form trước giới thiệu theo cả đọc/focus; không CSS reorder làm focus ngược; cuộn tự nhiên, không khóa viewport cắt form khi zoom/màn thấp.
+
+Tablet2 cột khi đủ chỗ, desktop ưu tiên đối chiếu; action wrap giữ nhãn. Bảng tra cứu có thể list, bảng so sánh giữ semantic table overflow-x-auto có tên và keyboard scroll khi cần; không ẩn cột điều kiện/verdict. Form dài cuộn cùng trang, tránh scroll lồng; notice không ô đọc quá thấp.
+
+Touch ưu tiên44×44 CSSpx; AA tối thiểu24×24 hoặc ngoại lệ hợp lệ, không coi mọi nút36px vi phạm; không hover-only. Test320/360, 768, 1024, 1280, 1440px, màn cao600px, zoom200%. Reflow320 CSSpx; bảng cần2 chiều overflow cục bộ, trang vẫn reflow.
+
+## 13. Accessibility
+
+Mục tiêu WCAG2.2AA khi triển khai, không tuyên bố đạt từ palette.
+
+- Native button/link/input/table trước ARIA; heading h1→h2→h3 đúng cấu trúc, một h1 chính; auth lấy form task làm heading chính.
+- Giữ skip link/main/route focus; h1 focus bằng code phải focusable; sticky/overlay không che focus; không bỏ outline thiếu thay thế.
+- Label/control liên kết; error aria-describedby/invalid; focus lỗi/summary theo validation hiện hữu; cho password manager/paste.
+- Icon trang trí aria-hidden; icon control có tên/trạng thái; tooltip không thay accessible name.
+- Caption/header scope; bảng phức tạp liên kết header; chart có chữ/số tương đương, không color-only.
+- Async status polite, error cần chú ý alert; tránh live region trùng/đọc từng skeleton.
+- Giữ Radix trap/restore/Escape/menu keyboard; test portal/drawer/menu; reduced motion/forced-colors không mất feedback/focus.
+- Chuẩn: [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), [tables](https://www.w3.org/WAI/tutorials/tables/).
+
+## 14. Dark Mode
+
+Giữ stores/theme.ts, key triassess.theme, system/light/dark, lớp .dark và bootstrap frontend/index.html; không thêm engine. Token§4, color-scheme theo theme resolved; native options/input/scrollbar/SVG/chart theo token.
+
+Không để prefers-color-scheme/data-theme prototype ghi đè lựa chọn light; hợp nhất CSS trong đợt test riêng, không đổi preference. Auth/privacy không hard-code trắng/đen rồi kế thừa chữ dark; surface tối có border, shadow hỗ trợ.
+
+Test OS sáng/tối×system/light/dark, reload, đổi OS, menu/drawer/error/hover/selected; contrast HEX không thay test composited.
+
+## 15. Design Do's & Don'ts
+
+**Do:** context/version cạnh dữ liệu; nhãn thật unknown; source riêng verdict; action theo quyền code; reuse; đọc đủ nội dung dài; tử/mẫu rõ; card nhóm nội dung.
+
+**Don't:** KPI/điểm/ranking giả; pie role nhiều-nhiều; radar nguồn chưa có điểm; trọng số thành kết quả; card lồng; màu-only; chữ10px cho dữ liệu; bảng vỡ trang; empty che lỗi; tooltip-only; wizard/modal đổi workflow; tự thêm chart package.
+
+## 16. Implementation Guidelines
+
+### Tương thích và mapping
+
+- React18.3.1, TypeScript, Tailwind4, Vite hiện có; CSS variables→@theme inline, class tĩnh, variant sẵn có; không thêm package/kiến trúc.
+- Giữ RHF/Zod, TanStack Query/Axios, Zustand, Radix, Lucide, cva và tiện ích class. Dùng forwardRef/useContext/Context.Provider; không React19 use/ref-as-prop/useEffectEvent/Activity, RSC hoặc Next.js.
+- Mapping đích→shadcn: surface→background/card/sidebar; surface-raised→popover; text→foreground; text-secondary→muted-foreground; surface-subtle→muted/secondary; selected-bg/fg→accent/accent-foreground; control-border→input; border-subtle→border; primary/on-primary→primary/primary-foreground; focus-ring→ring; status-error→destructive. Secondary foreground dùng text; không dùng disabled text làm hint.
+- Source token mới chỉ là tài liệu; code hiện có pillar/internal/external/industry aliases. Chỉ migrate CSS alias khi task UI được giao sau; không rename enum/interface/payload. Giữ alias chuyển tiếp nếu cần.
+- Reuse Page/Section/Field/Loaded/StatusTag/InlineConfirm/Pager/PillarLabel/editor. Giữ Field render prop ARIA; compound context khi thật sự chia sẻ state, không ép pattern.
+- Query giữ server state, Zustand client state, form giữ state hiện có. Không đổi auth/cache architecture. Memo/virtualization/route lazy/error boundary/dependency mới là đề xuất tùy chọn chưa phê duyệt, phải đo và có phạm vi riêng.
+
+### Thứ tự triển khai sau khi được giao
+
+| Ưu tiên | Phạm vi | File chính/rủi ro/cổng kiểm tra |
+|---|---|---|
+| P0-A | CSS layout | styles/globals.css/prototype.css: .grid/svg.lucide toàn cục ghi đè utility; không xóa cả prototype vì Section/Note/Tag còn phụ thuộc; test computed layout |
+| P0-B | Token/theme/primitive | Cam trắng, root/theme trùng, figma hard-code; test Button/Input/Field tất cả theme |
+| P1-A | Auth/privacy | Login/AuthLayout/ResetPassword/GoogleCallback/PrivacyNotice; giữ OAuth effect một lần, consent/version/disabled |
+| P1-B | Home/tra cứu | RoleDashboard/panels/Users/Teams/SupervisedTeams; giữ role/assignment/filter/page; error không thành empty |
+| P1-C | Form nhạy cảm | Account/UserDetail/Settings/Imports/TermDetail/TeamDetail; giữ payload/quyền/polling/trọng số/confirm |
+| P1-D | Editor/workflow | MilestonePage/FrameworkEditor/editors/PublishPanel/RegistrationScreen/DeclarationsScreen/UseCaseLedger/WorkflowList; giữ preflight/dirty/version/readonly/selection |
+| P2 | Đối chiếu/hoàn thiện | Audit/Terms/Milestones/Frameworks/CriteriaHistory/Traceability/error views; giữ verdict/source/diff; responsive/nội dung dài |
+
+Mỗi đợt một nhóm: CSS layout riêng, token riêng, component riêng, từng màn riêng. Commit nhỏ để revert độc lập, không reset thay đổi người dùng; không gộp data/API refactor.
+
+Cổng nghiệm thu triển khai: typecheck/lint/test liên quan bằng tool sẵn; smoke role/assignment; so request payload/số request ghi; keyboard/focus/theme/viewport/zoom; loading/empty/error/locked; nội dung dài và mẫu số0. Không sửa dữ liệu thật để lấy ảnh. Không cần chạy app test để chứng nhận tài liệu.
+
+## 17. Design Decisions & Constraints
+
+| Quyết định v2 | Lý do/thay đổi bản nháp |
+|---|---|
+| Enterprise shell + evidence học thuật | Phù hợp AUTH/USR/ACD/FWK/REG hiện có, bản sắc từ quan hệ dữ liệu |
+| Graphite primary, focus violet | Action độc lập với FPT Blue Industry; hover/pressed/selected/link cập nhật cùng hệ, không để cobalt cũ; focus có mục đích riêng |
+| Source FPT cam/xanh lá/xanh dương thích ứng | Internal/External/Industry theo yêu cầu, FG/BG đủ contrast; biến thể UI không đổi màu logo hoặc enum; thay palette cyan/violet/slate |
+| Success/info trung tính, warning amber, error đỏ | Không dùng source External làm success hoặc source Industry làm info; nhãn/icon quyết định nghĩa, không hue-only |
+| Một họ Geist | Dependency đã có, giảm lệch bảng/form; không duy trì nhiều font rải rác |
+| Panel/spacing/breakpoint theo tác vụ | Thay Flat Sign Rule, một cột dưới xl, Section vạch2px bắt buộc và cấm mọi KPI |
+| Primary theo ngữ cảnh, confirm giữ nguyên | Màn dài nhiều form, không đổi workflow xác nhận |
+| Table/list/chart theo câu hỏi | Không mọi bảng thành list, không bổ sung chỉ số/kết luận |
+| React18/theme hiện hữu | Không cần dependency/architecture mới, không Next.js |
+
+Skill tham chiếu: .agents/skills/ui-ux-pro-max/SKILL.md; .agents/skills/frontend-design/SKILL.md; .agents/skills/web-design-guidelines/SKILL.md; .agents/skills/vercel-react-best-practices/SKILL.md; .agents/skills/vercel-composition-patterns/SKILL.md. Dùng checklist web và quy tắc React18, bỏ React19/Next.js/native-only. Python CLI chưa có PATH trong audit; dùng checklist đã đọc, không cài công cụ. [Web Interface Guidelines](https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md) bổ trợ, không ghi đè nghiệp vụ/InlineConfirm.
+
+Giới hạn xác minh: đã đối chiếu code/tài liệu và tính contrast HEX đặc; chưa user testing, screenshot đa viewport, screen reader, forced-colors hoặc font tiếng Việt thực render. Chưa chứng nhận WCAG toàn UI. Token/pattern v2 chưa áp dụng code; issue hành vi ghi nhận không tự động được phép sửa.
+
+**Điểm dừng:** chỉ cập nhật DESIGN.md, chờ yêu cầu triển khai riêng. Không sửa frontend/backend/API/routing/workflow/phân quyền/package hoặc tạo màn mới.
