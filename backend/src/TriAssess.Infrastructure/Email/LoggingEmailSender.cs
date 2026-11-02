@@ -51,4 +51,42 @@ public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : IEm
 
         return Task.CompletedTask;
     }
+
+    public Task SendReviewScheduleAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        string role,
+        DateTime startAtUtc,
+        string? roomCode,
+        string? changeNote,
+        CancellationToken cancellationToken)
+    {
+        logger.LogInformation(
+            "[EMAIL CHƯA GỬI THẬT] Lịch {RoundName}: nhóm {ProjectCode}, vai {Role}, "
+            + "{StartAt:yyyy-MM-dd HH:mm} UTC, phòng {RoomCode}. {ChangeNote} "
+            + "Người nhận: {ToFullName} <{ToEmail}>",
+            roundName, projectCode, role, startAtUtc, roomCode ?? "(chưa có)",
+            changeNote ?? string.Empty, toFullName, toEmail);
+
+        return Task.CompletedTask;
+    }
+
+    public Task SendCouncilMemberReplacedAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string councilCode,
+        string councilRole,
+        string reason,
+        CancellationToken cancellationToken)
+    {
+        logger.LogInformation(
+            "[EMAIL CHƯA GỬI THẬT] Thay thành viên hội đồng {CouncilCode} ({CouncilRole}) của "
+            + "{RoundName}. Lý do: {Reason}. Người nhận: {ToFullName} <{ToEmail}>",
+            councilCode, councilRole, roundName, reason, toFullName, toEmail);
+
+        return Task.CompletedTask;
+    }
 }

@@ -51,11 +51,24 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(Registration.RegistrationFormStorageOptions.SectionName))
             .ValidateOnStart();
 
+        services.AddOptions<Evidence.ArtifactStorageOptions>()
+            .Bind(configuration.GetSection(Evidence.ArtifactStorageOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddOptions<Evidence.GitHubOptions>()
+            .Bind(configuration.GetSection(Evidence.GitHubOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddOptions<Evidence.SealingOptions>()
+            .Bind(configuration.GetSection(Evidence.SealingOptions.SectionName))
+            .ValidateOnStart();
+
         // Thời gian và người gọi được các interceptor dùng, nên phải đăng ký trước DbContext.
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
 
         services.AddScoped<AuditableEntityInterceptor>();
         services.AddScoped<AuditLogInterceptor>();
+        services.AddSingleton<ConcurrencyTokenInterceptor>();
 
         services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
         {
@@ -75,6 +88,7 @@ public static class DependencyInjection
 
             options.AddInterceptors(
                 serviceProvider.GetRequiredService<AuditableEntityInterceptor>(),
+                serviceProvider.GetRequiredService<ConcurrencyTokenInterceptor>(),
                 serviceProvider.GetRequiredService<AuditLogInterceptor>());
         });
 
@@ -96,6 +110,10 @@ public static class DependencyInjection
 
         // ── REG · Phiếu đăng ký và ma trận truy vết (FR-REG-03, FR-REG-10) ────
         services.AddSingleton<IRegistrationFormStore, Registration.FileSystemRegistrationFormStore>();
+
+        // Kho file minh chứng — RIÊNG với kho file phiều đăng ký và kho file import, vì nó là thứ
+        // sống lâu nhất và lớn nhất của hệ thống (xem IArtifactStore).
+        services.AddSingleton<IArtifactStore, Evidence.FileSystemArtifactStore>();
         services.AddSingleton<ITraceabilityMatrixExporter,
             Registration.ClosedXmlTraceabilityMatrixExporter>();
 
@@ -105,12 +123,19 @@ public static class DependencyInjection
         services.AddSingleton<IBackgroundJobQueue>(sp => sp.GetRequiredService<BackgroundJobQueue>());
         services.AddHostedService<BackgroundJobWorker>();
 
+        // FR-EVD-05 · job niêm phong mỗi 5 phút. Lớp này chỉ là bộ hẽn giờ; nghiệp vụ nằm ở
+        // SubmissionSealer của tầng Application, nên test gọi thẳng sealer mà không cần dựng host.
+        services.AddHostedService<Evidence.SubmissionSealingService>();
+
         // HttpClient riêng cho Google, có timeout ngắn: NFR-10 yêu cầu mọi lời gọi ra ngoài
         // phải có timeout, và một lần đăng nhập không được treo chờ Google quá lâu.
         services.AddHttpClient<IGoogleOAuthClient, GoogleOAuthClient>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(15);
         });
+
+        // GitHub — timeout và retry nằm trong chính client (NFR-10).
+        services.AddHttpClient<IGitHubRepositoryClient, Evidence.GitHubRepositoryClient>();
 
         return services;
     }

@@ -1,5 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
+using TriAssess.Domain.Academic;
+using TriAssess.Domain.Evidence;
 
 namespace TriAssess.Application.Registration.Common;
 
@@ -14,15 +17,16 @@ namespace TriAssess.Application.Registration.Common;
 /// hàng loạt, và gắn use case vào workflow.
 /// </para>
 /// <para>
-/// <b>Hiện trạng: điều kiện này chưa đọc được, và nó được xử lý như một mục <i>Deferred</i>.</b>
-/// Dữ liệu niêm phong nằm ở <c>Submissions.SealedAt</c> / <c>Submissions.Status = 'Sealed'</c>,
-/// thuộc module EVD (<c>FR-EVD-05</c>), chưa hiện thực. Hai cách xử lý đều tệ theo một kiểu —
-/// coi là ĐÃ niêm phong thì không nhóm nào khai được use case nào và cả pilot bị chặn; coi là
-/// chưa niêm phong mà không nói gì thì lặng lẽ nói dối. Cách ở đây là cách thứ ba, giống
-/// <c>RoundTransitionPreflight</c> của FR-ACD-08: <b>không chặn</b>, nhưng điều kiện được gom về
-/// MỘT chỗ duy nhất và nói rõ nó chưa kiểm được — để khi EVD lên thì chỉ phần đọc dữ liệu trong
-/// <see cref="FindSealedAtAsync"/> đổi, còn hợp đồng của <see cref="EnsureEditableAsync"/> và mã
-/// lỗi <c>USE_CASES_LOCKED</c> giữ nguyên.
+/// <b>Điều kiện này nay đã đọc được</b>: module EVD (<c>FR-EVD-05</c>) tạo ra
+/// <c>Submissions.SealedAt</c>, nên <see cref="FindSealedAtAsync"/> truy vấn thật thay vì trả
+/// <c>null</c> như lúc REG được hiện thực. Hợp đồng của <see cref="EnsureEditableAsync"/> và mã
+/// lỗi <c>USE_CASES_LOCKED</c> không đổi — đúng như đã ghi khi đó.
+/// </para>
+/// <para>
+/// <b>Vì sao là mốc Hội đồng 1.1 chứ không phải mốc gần nhất.</b> Sổ use case là căn cứ để Hội
+/// đồng 1.1 xét điều kiện bảo vệ (BR-33: use case chỉ tính hoàn thành khi demo đạt). Sau khi bộ
+/// minh chứng của mốc đó niêm phong, sửa sổ use case sẽ làm kết luận đã ra không còn giải thích
+/// được bằng dữ liệu hiện tại.
 /// </para>
 /// </remarks>
 public sealed class UseCaseEditWindow(IApplicationDbContext db)
@@ -31,20 +35,21 @@ public sealed class UseCaseEditWindow(IApplicationDbContext db)
     /// Thời điểm bộ minh chứng Hội đồng 1.1 của nhóm bị niêm phong, hoặc <c>null</c> nếu chưa.
     /// </summary>
     /// <remarks>
-    /// Khi làm module EVD, thay thân hàm bằng truy vấn thật: <c>Submissions</c> join
-    /// <c>ReviewSessions</c> → <c>AssessmentRounds</c>, lọc
-    /// <c>MilestoneType = EligibilityCommittee</c> và <c>Status = Sealed</c>, lấy <c>SealedAt</c>
-    /// nhỏ nhất của nhóm. KHÔNG đổi chữ ký và KHÔNG bỏ hàm này đi.
+    /// Lấy <c>SealedAt</c> NHỎ NHẤT: một nhóm chỉ có một bộ minh chứng mỗi mốc, nhưng một kỳ có
+    /// thể có nhiều mốc <c>EligibilityCommittee</c> (clone, thi lại), và cửa sổ phải đóng ở lần
+    /// niêm phong ĐẦU TIÊN — sau đó mọi kết luận đã dựa trên sổ use case lúc ấy.
     /// </remarks>
-    public Task<DateTime?> FindSealedAtAsync(int teamId, CancellationToken cancellationToken)
+    public async Task<DateTime?> FindSealedAtAsync(int teamId, CancellationToken cancellationToken)
     {
-        // `db` và `teamId` chưa dùng được: bảng Submissions của EVD chưa tồn tại (xem ghi chú của
-        // lớp). Giữ cả hai trong chữ ký để lần sửa khi EVD lên chỉ chạm vào thân hàm này.
-        _ = db;
-        _ = teamId;
-        _ = cancellationToken;
+        var sealedAt = await db.Submissions
+            .AsNoTracking()
+            .Where(s => s.TeamId == teamId
+                && s.Status == SubmissionStatuses.Sealed
+                && s.Round.MilestoneType == MilestoneTypes.EligibilityCommittee)
+            .Select(s => s.SealedAt)
+            .ToListAsync(cancellationToken);
 
-        return Task.FromResult<DateTime?>(null);
+        return sealedAt.Count == 0 ? null : sealedAt.Min();
     }
 
     /// <summary>Ném <c>423 USE_CASES_LOCKED</c> nếu bộ minh chứng của Hội đồng 1.1 đã niêm phong.</summary>

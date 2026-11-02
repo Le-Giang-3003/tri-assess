@@ -25,8 +25,8 @@
 | ACD — Thiết lập học vụ | [acd.md](acd.md) | 1.0.0 | ✅ Đã hiện thực | 27 | 2026-10-25 |
 | REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.0.0 | ✅ Đã hiện thực | 20 | 2026-10-26 |
 | FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.0.0 | ✅ Đã hiện thực | 17 | 2026-10-26 |
-| SCH — Xếp lịch | [sch.md](sch.md) | — | ⬜ Chưa có | — | — |
-| EVD — Minh chứng | [evd.md](evd.md) | — | ⬜ Chưa có | — | — |
+| SCH — Xếp lịch | [sch.md](sch.md) | 1.0.0 | ✅ Đã hiện thực | 27 | 2026-11-02 |
+| EVD — Minh chứng | [evd.md](evd.md) | 1.0.0 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-11-02 |
 | OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | — | ⬜ Chưa có | — | — |
 | AI — AI Assessment Service | [ai.md](ai.md) | — | ⬜ Chưa có | — | — |
 | ANL — Analytics Engine | [anl.md](anl.md) | — | ⬜ Chưa có | — | — |

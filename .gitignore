@@ -96,3 +96,9 @@ AGENT.md
 .cursor/
 .gemini/
 .vercel
+
+# File tạm của draw.io — nó ghi một bản cạnh file gốc mỗi khi mở file đang chỉnh.
+# `docs/.$TriAssess_Diagrams.drawio.dtmp` đã được commit từ trước nên hai dòng này
+# KHÔNG untrack nó; chạy `git rm --cached` nếu muốn bỏ nó khỏi danh sách theo dõi.
+.$*.drawio.bkp
+.$*.drawio.dtmp

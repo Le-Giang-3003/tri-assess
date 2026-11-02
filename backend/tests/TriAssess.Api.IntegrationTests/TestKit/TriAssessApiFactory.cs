@@ -8,10 +8,12 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
+using TriAssess.Domain.Scheduling;
 using TriAssess.Domain.SystemConfig;
 using TriAssess.Infrastructure.Persistence;
 
@@ -76,6 +78,12 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Auth:LoginRequestsPerMinutePerIp", "100000");
         builder.UseSetting("Auth:PasswordResetRequestsPerHourPerIp", "100000");
 
+        // FR-EVD-05 · TẮT job niêm phong trong test. Nó chạy nền với một DbContext riêng, và host
+        // test dùng MỘT SqliteConnection cho cả host — hai context cùng mở trên một connection sẽ
+        // chặn nhau (CLAUDE.md bẫy #13). Nghiệp vụ niêm phong được nghiệm thu ở unit test, nơi gọi
+        // thẳng SubmissionSealer và điều khiển được đồng hồ.
+        builder.UseSetting("Sealing:Enabled", "false");
+
         foreach (var (key, value) in _settingOverrides)
         {
             builder.UseSetting(key, value);
@@ -99,6 +107,8 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
                     serviceProvider.GetRequiredService<
                         Infrastructure.Persistence.Interceptors.AuditableEntityInterceptor>(),
                     serviceProvider.GetRequiredService<
+                        Infrastructure.Persistence.Interceptors.ConcurrencyTokenInterceptor>(),
+                    serviceProvider.GetRequiredService<
                         Infrastructure.Persistence.Interceptors.AuditLogInterceptor>());
             });
 
@@ -117,6 +127,16 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
             // SHA-256 vẫn được tính thật để NFR-12 được nghiệm thu.
             services.RemoveAll<IRegistrationFormStore>();
             services.AddSingleton<IRegistrationFormStore, InMemoryRegistrationFormStore>();
+
+            // EVD (FR-EVD-01, 03, 07): file minh chứng nằm trong bộ nhớ (SHA-256 vẫn tính thật để
+            // NFR-12 được nghiệm thu), và GitHub là stub — test phải chạy offline.
+            services.RemoveAll<IArtifactStore>();
+            services.AddSingleton<IArtifactStore, InMemoryArtifactStore>();
+
+            services.RemoveAll<IGitHubRepositoryClient>();
+            services.AddSingleton<StubGitHubRepositoryClient>();
+            services.AddSingleton<IGitHubRepositoryClient>(
+                sp => sp.GetRequiredService<StubGitHubRepositoryClient>());
         });
     }
 
@@ -437,6 +457,215 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         });
 
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Đổi trạng thái một mốc TRỰC TIẾP, không qua FR-ACD-08.
+    /// </summary>
+    /// <remarks>
+    /// Đi tắt có chủ ý: test của module SCH cần mốc ở <c>SlotRegistration</c> hay
+    /// <c>Scheduling</c> làm TIỀN ĐỀ, còn các điều kiện của từng bước chuyển đã có test riêng ở
+    /// FR-ACD-08. Đi qua đường chính thức ở đây chỉ làm mỗi test SCH phải dựng thêm nửa tá dữ liệu
+    /// không liên quan tới thứ nó đang kiểm.
+    /// </remarks>
+    public async Task SetRoundStatusAsync(int roundId, string status)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var round = await db.AssessmentRounds.FirstAsync(r => r.Id == roundId);
+        round.Status = status;
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Sinh slot cho một mốc bằng khuôn của BR-10 (FR-SCH-02).</summary>
+    public async Task<List<TimeSlot>> CreateTimeSlotsAsync(int roundId, int dayCount = 2)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var slots = new List<TimeSlot>();
+        var firstDay = new DateOnly(2026, 11, 10);
+
+        for (var day = 0; day < dayCount; day++)
+        {
+            foreach (var template in SlotTemplateSeed.Slots)
+            {
+                var date = firstDay.AddDays(day);
+
+                var slot = new TimeSlot
+                {
+                    RoundId = roundId,
+                    SlotNumber = template.SlotNumber,
+                    StartAt = DateTime.SpecifyKind(
+                        date.ToDateTime(template.Start) - ReviewScheduleMath.CampusUtcOffset,
+                        DateTimeKind.Utc),
+                    EndAt = DateTime.SpecifyKind(
+                        date.ToDateTime(template.End) - ReviewScheduleMath.CampusUtcOffset,
+                        DateTimeKind.Utc),
+                    CreatedAt = DateTime.UtcNow,
+                };
+
+                db.TimeSlots.Add(slot);
+                slots.Add(slot);
+            }
+        }
+
+        await db.SaveChangesAsync();
+
+        return slots.OrderBy(s => s.StartAt).ToList();
+    }
+
+    /// <summary>Khai một giảng viên rảnh ở các slot cho trước (FR-SCH-03).</summary>
+    public async Task AddLecturerAvailabilityAsync(int lecturerUserId, IEnumerable<int> timeSlotIds)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        foreach (var timeSlotId in timeSlotIds)
+        {
+            db.LecturerAvailabilities.Add(new LecturerAvailability
+            {
+                LecturerId = lecturerUserId,
+                TimeSlotId = timeSlotId,
+                CreatedAt = DateTime.UtcNow,
+            });
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Khai một nhóm rảnh ở các slot cho trước (FR-SCH-04).</summary>
+    public async Task AddTeamAvailabilityAsync(
+        int teamId,
+        int registeredByStudentId,
+        IEnumerable<int> timeSlotIds)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        foreach (var timeSlotId in timeSlotIds)
+        {
+            db.TeamAvailabilities.Add(new TeamAvailability
+            {
+                TeamId = teamId,
+                TimeSlotId = timeSlotId,
+                RegisteredByStudentId = registeredByStudentId,
+                CreatedAt = DateTime.UtcNow,
+            });
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Thêm một bộ minh chứng cho một nhóm ở một mốc (EVD §7.2).
+    /// </summary>
+    /// <remarks>
+    /// Đi tắt có chủ ý: bộ minh chứng được tạo khi lịch được áp dụng (FR-SCH-06), và dựng cả chuỗi
+    /// slot → lịch rảnh → lần chạy → áp dụng cho mỗi test EVD là nửa tá dữ liệu không liên quan
+    /// tới thứ nó đang kiểm. Đường chính thức đã có test riêng ở SCH.
+    /// </remarks>
+    public async Task<Submission> CreateSubmissionAsync(
+        int teamId,
+        int roundId,
+        string status = SubmissionStatuses.Draft,
+        DateTime? lockAt = null)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var now = DateTime.UtcNow;
+
+        var submission = new Submission
+        {
+            TeamId = teamId,
+            RoundId = roundId,
+            Status = status,
+            LockAt = lockAt ?? now.AddDays(7),
+            FinalizedAt = status == SubmissionStatuses.Draft ? null : now,
+            SealedAt = status == SubmissionStatuses.Sealed ? now : null,
+        };
+
+        db.Submissions.Add(submission);
+        await db.SaveChangesAsync();
+
+        return submission;
+    }
+
+    /// <summary>Khai tài liệu BẮT BUỘC của một mốc (FR-ACD-04).</summary>
+    public async Task AddRequiredArtifactTypesAsync(int roundId, params string[] codes)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        foreach (var code in codes)
+        {
+            db.RoundRequiredArtifactTypes.Add(new RoundRequiredArtifactType
+            {
+                RoundId = roundId,
+                ArtifactTypeCode = code,
+            });
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Dựng nội dung <c>multipart/form-data</c> để tải một tài liệu minh chứng lên (FR-EVD-01).
+    /// </summary>
+    /// <param name="fileBytes">
+    /// <c>null</c> = không gửi file; dùng để test nhánh <c>externalUrl</c> và nhánh thiếu nội dung.
+    /// </param>
+    public static MultipartFormDataContent ArtifactUpload(
+        string artifactTypeCode,
+        byte[]? fileBytes,
+        string fileName = "report.pdf",
+        string? externalUrl = null,
+        string? changeNote = null)
+    {
+        var content = new MultipartFormDataContent
+        {
+            { new StringContent(artifactTypeCode), "artifactTypeCode" },
+        };
+
+        if (externalUrl is not null) content.Add(new StringContent(externalUrl), "externalUrl");
+        if (changeNote is not null) content.Add(new StringContent(changeNote), "changeNote");
+
+        if (fileBytes is not null)
+        {
+            var file = new ByteArrayContent(fileBytes);
+            file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+                "application/octet-stream");
+
+            content.Add(file, "file", fileName);
+        }
+
+        return content;
+    }
+
+    /// <summary>Nội dung PDF hợp lệ — chữ ký <c>%PDF</c> là thứ NFR-07 kiểm.</summary>
+    public static byte[] PdfBytes(int sizeBytes = 2048)
+    {
+        var bytes = new byte[sizeBytes];
+        "%PDF-1.7\n"u8.CopyTo(bytes);
+
+        return bytes;
+    }
+
+    /// <summary>Thêm một phòng (FR-SCH-08).</summary>
+    public async Task<Room> CreateRoomAsync(string code, string? building = "Beta")
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var room = new Room { Code = code, Building = building, IsActive = true };
+
+        db.Rooms.Add(room);
+        await db.SaveChangesAsync();
+
+        return room;
     }
 
     /// <summary>

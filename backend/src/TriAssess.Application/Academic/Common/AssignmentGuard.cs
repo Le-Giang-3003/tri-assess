@@ -50,14 +50,70 @@ public sealed class AssignmentGuard(IApplicationDbContext db) : IAssignmentGuard
             })
             .ToListAsync(cancellationToken);
 
+        // Một truy vấn cho hội đồng, một cho các lượt của chúng. Không dùng Include lồng vì đường
+        // hội đồng → slot → lượt là quan hệ một-nhiều hai tầng: Include sẽ nhân dòng và kéo về
+        // nhiều lần cùng một hội đồng.
+        var memberships = await db.CouncilMembers
+            .Where(m => m.LecturerId == userId)
+            .OrderBy(m => m.Council.RoundId)
+            .ThenBy(m => m.Council.Code)
+            .Select(m => new
+            {
+                m.CouncilId,
+                m.Council.RoundId,
+                RoundName = m.Council.Round.Name,
+                m.Council.Round.MilestoneType,
+                m.Council.Round.OutcomeMode,
+                m.CouncilRole,
+            })
+            .ToListAsync(cancellationToken);
+
+        var councilIds = memberships.Select(m => m.CouncilId).ToList();
+
+        var sessions = await db.ReviewSessions
+            .Where(s => councilIds.Contains(s.CouncilSlot.CouncilId))
+            .OrderBy(s => s.CouncilSlot.TimeSlot.StartAt)
+            .ThenBy(s => s.Position)
+            .Select(s => new
+            {
+                CouncilId = s.CouncilSlot.CouncilId,
+                SessionId = s.Id,
+                s.TeamId,
+                ProjectCode = s.Team.ProjectCode,
+                s.Status,
+                s.JudgmentLockedAt,
+            })
+            .ToListAsync(cancellationToken);
+
+        var sessionsByCouncil = sessions
+            .GroupBy(s => s.CouncilId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<CouncilSessionDto>)g
+                .Select(s => new CouncilSessionDto
+                {
+                    SessionId = s.SessionId,
+                    TeamId = s.TeamId,
+                    ProjectCode = s.ProjectCode,
+                    Status = s.Status,
+                    JudgmentLockedAt = s.JudgmentLockedAt,
+                })
+                .ToList());
+
         return new AssignmentsDto
         {
             Teams = teams,
             SupervisedTeams = supervisedTeams,
-
-            // CouncilMembers thuộc module SCH, chưa có. Hợp đồng API đã khai đủ field nên frontend
-            // dựng được giao diện ngay và không phải sửa khi SCH lên (api doc §3.10).
-            CouncilMemberships = [],
+            CouncilMemberships = memberships
+                .Select(m => new CouncilMembershipDto
+                {
+                    CouncilId = m.CouncilId,
+                    RoundId = m.RoundId,
+                    RoundName = m.RoundName,
+                    MilestoneType = m.MilestoneType,
+                    OutcomeMode = m.OutcomeMode,
+                    CouncilRole = m.CouncilRole,
+                    Sessions = sessionsByCouncil.TryGetValue(m.CouncilId, out var list) ? list : [],
+                })
+                .ToList(),
         };
     }
 
@@ -91,5 +147,34 @@ public sealed class AssignmentGuard(IApplicationDbContext db) : IAssignmentGuard
             "Chỉ GVHD của nhóm thực hiện được",
             "Thao tác này dành cho giảng viên hướng dẫn của chính nhóm đó (BR-01).",
             internalReason: $"UserId={userId} không phải GVHD của TeamId={teamId}");
+    }
+
+    /// <remarks>
+    /// JOIN tường minh chứ không <c>SelectMany</c> qua navigation: <c>SelectMany</c> kèm điều kiện
+    /// dịch thành SQL APPLY, mà SQLite — provider của cả hai bộ test — không hỗ trợ.
+    /// </remarks>
+    public Task<string?> GetCouncilRoleForSessionAsync(
+        int userId, int reviewSessionId, CancellationToken cancellationToken) =>
+        db.ReviewSessions
+            .Where(s => s.Id == reviewSessionId)
+            .Join(
+                db.CouncilMembers.Where(m => m.LecturerId == userId),
+                session => session.CouncilSlot.CouncilId,
+                member => member.CouncilId,
+                (_, member) => member.CouncilRole)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<string> EnsureCouncilMemberOfSessionAsync(
+        int userId, int reviewSessionId, CancellationToken cancellationToken)
+    {
+        var role = await GetCouncilRoleForSessionAsync(userId, reviewSessionId, cancellationToken);
+
+        if (role is not null) return role;
+
+        throw new ForbiddenException(
+            ErrorCodes.ForbiddenAssignment,
+            "Chỉ thành viên hội đồng của lượt này thực hiện được",
+            "Thao tác này dành cho thành viên hội đồng được phân công cho lượt review đó (BR-09).",
+            internalReason: $"UserId={userId} không ở hội đồng của ReviewSessionId={reviewSessionId}");
     }
 }

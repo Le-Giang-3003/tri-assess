@@ -80,6 +80,25 @@ public static class DependencyInjection
         services.AddScoped<Frameworks.Common.FrameworkEditGuard>();
         services.AddScoped<Frameworks.Common.FrameworkPublishPreflight>();
 
+        // ── SCH ───────────────────────────────────────────────────────────────
+        // Bốn service dùng chung của module xếp lịch. SubmissionLockAt là chỗ DUY NHẤT tính
+        // LockAt (BR-18) cho ba function; ScheduleNotifier là chỗ duy nhất biết "ai liên quan tới
+        // một lượt review" cho ba function khác. ScheduleRunProcessor được việc nền lấy ra từ
+        // scope riêng của nó, nên nó phải đăng ký như ImportBatchProcessor.
+        services.AddScoped<Scheduling.Common.AvailabilityReader>();
+        services.AddScoped<Scheduling.Common.SubmissionLockAt>();
+        services.AddScoped<Scheduling.Common.ScheduleNotifier>();
+        services.AddScoped<Scheduling.Common.ScheduleRunProcessor>();
+
+        // ── EVD ───────────────────────────────────────────────────────
+        // SubmissionWriteGuard là cửa duy nhất mà ba command ghi đi qua để ép BR-18 và BR-19 — cùng
+        // lý do với FrameworkEditGuard của FWK. SubmissionSealer là job nền (FR-EVD-05), đăng ký ở
+        // đây để bộ hẽn giờ của Infrastructure lấy ra từ scope riêng của nó.
+        services.AddScoped<Evidence.Common.EvidenceAccess>();
+        services.AddScoped<Evidence.Common.SubmissionWriteGuard>();
+        services.AddScoped<Evidence.Common.SubmissionReader>();
+        services.AddScoped<Evidence.Common.SubmissionSealer>();
+
         return services;
     }
 }

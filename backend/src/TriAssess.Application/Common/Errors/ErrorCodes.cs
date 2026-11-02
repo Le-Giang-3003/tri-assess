@@ -386,4 +386,249 @@ public static class ErrorCodes
 
     /// <summary>400 · Tổng <c>weightPercent</c> của một khung khác 100 (FR-FWK-01 [v1.1]).</summary>
     public const string ScoreComponentWeightSumInvalid = "SCORE_COMPONENT_WEIGHT_SUM_INVALID";
+
+    // ── SCH · Khuôn slot và slot (FR-SCH-01, FR-SCH-02) ───────────────────────
+
+    /// <summary>400 · Hai khuôn slot trong ngày chồng giờ nhau (FR-SCH-01).</summary>
+    public const string SlotTemplateOverlap = "SLOT_TEMPLATE_OVERLAP";
+
+    /// <summary>409 · Không còn khuôn slot nào đang hoạt động nên không sinh được slot (FR-SCH-02).</summary>
+    public const string NoActiveSlotTemplate = "NO_ACTIVE_SLOT_TEMPLATE";
+
+    /// <summary>409 · Mốc đã có slot ở đúng giờ đó — khoá nghiệp vụ là (mốc, giờ bắt đầu).</summary>
+    public const string TimeSlotAlreadyExists = "TIME_SLOT_ALREADY_EXISTS";
+
+    /// <summary>400 · Slot gửi lên không thuộc mốc đang thao tác (FR-SCH-03, FR-SCH-04).</summary>
+    public const string TimeSlotNotInRound = "TIME_SLOT_NOT_IN_ROUND";
+
+    /// <summary>409 · Mốc đã xếp lịch nên không xoá hay sinh thêm slot được (FR-SCH-02).</summary>
+    public const string TimeSlotsLocked = "TIME_SLOTS_LOCKED";
+
+    // ── SCH · Đăng ký lịch rảnh (FR-SCH-03, FR-SCH-04) ────────────────────────
+
+    /// <summary>409 · Mốc không ở <c>SlotRegistration</c> nên cửa sổ đăng ký rảnh chưa/đã đóng.</summary>
+    public const string SlotRegistrationClosed = "SLOT_REGISTRATION_CLOSED";
+
+    /// <summary>400 · Đã quá hạn chung đăng ký slot của mốc (BR-04).</summary>
+    public const string SlotRegistrationDeadlinePassed = "SLOT_REGISTRATION_DEADLINE_PASSED";
+
+    /// <summary>400 · Nhóm không khai ĐÚNG <c>RequiredTeamSlots</c> slot (BR-04).</summary>
+    public const string TeamSlotCountInvalid = "TEAM_SLOT_COUNT_INVALID";
+
+    // ── SCH · Lần chạy xếp lịch (FR-SCH-05, FR-SCH-06, FR-SCH-09) ─────────────
+
+    /// <summary>409 · Mốc không ở <c>Scheduling</c> nên chưa/không còn chạy xếp lịch được.</summary>
+    public const string RoundNotScheduling = "ROUND_NOT_SCHEDULING";
+
+    /// <summary>409 · Áp dụng một lần chạy không ở <c>Succeeded</c> (FR-SCH-06).</summary>
+    public const string ScheduleRunNotSucceeded = "SCHEDULE_RUN_NOT_SUCCEEDED";
+
+    /// <summary>409 · Lần chạy này đã được áp dụng rồi (FR-SCH-06).</summary>
+    public const string ScheduleRunAlreadyApplied = "SCHEDULE_RUN_ALREADY_APPLIED";
+
+    /// <summary>409 · Pha này đã có một lần chạy khác được áp dụng — mỗi pha chỉ một (FR-SCH-06).</summary>
+    public const string SchedulePhaseAlreadyApplied = "SCHEDULE_PHASE_ALREADY_APPLIED";
+
+    /// <summary>409 · Chạy pha 2 khi pha 1 chưa có lần chạy được áp dụng (FR-SCH-09).</summary>
+    public const string SchedulePhase1NotApplied = "SCHEDULE_PHASE1_NOT_APPLIED";
+
+    // ── SCH · Hội đồng và lượt review (FR-SCH-07, 12, 13) ─────────────────────
+
+    /// <summary>409 · Mã hội đồng đã có trong mốc. Khoá nghiệp vụ là (mốc, mã).</summary>
+    public const string CouncilCodeTaken = "COUNCIL_CODE_TAKEN";
+
+    /// <summary>
+    /// 400 · Thành phần hội đồng hoặc việc xếp nhóm vi phạm ràng buộc cứng. Envelope kèm
+    /// <c>blockers</c> — mỗi phần tử nêu mã <c>H1</c>…<c>H9</c>, vì FR-SCH-05 đòi giải thích được.
+    /// </summary>
+    public const string ScheduleConstraintViolated = "SCHEDULE_CONSTRAINT_VIOLATED";
+
+    /// <summary>409 · Xoá một hội đồng còn lượt review treo vào (FR-SCH-07).</summary>
+    public const string CouncilHasSessions = "COUNCIL_HAS_SESSIONS";
+
+    /// <summary>409 · Thay thành viên khi hội đồng đã có lượt không còn <c>Scheduled</c> (FR-SCH-13).</summary>
+    public const string CouncilNotReplaceable = "COUNCIL_NOT_REPLACEABLE";
+
+    /// <summary>409 · Lượt đã <c>Completed</c> — không huỷ, không xếp lại (FR-SCH-12).</summary>
+    public const string SessionAlreadyCompleted = "SESSION_ALREADY_COMPLETED";
+
+    /// <summary>409 · Lượt đã <c>Cancelled</c> — huỷ lần hai hoặc xếp lại không có nghĩa (FR-SCH-12).</summary>
+    public const string SessionAlreadyCancelled = "SESSION_ALREADY_CANCELLED";
+
+    /// <summary>409 · Vị trí trong council slot đã có nhóm khác, hoặc slot đã đủ nhóm (H5, BR-11).</summary>
+    public const string CouncilSlotCapacityReached = "COUNCIL_SLOT_CAPACITY_REACHED";
+
+    // ── SCH · Phòng (FR-SCH-08, FR-SCH-09) ────────────────────────────────────
+
+    /// <summary>409 · Mã phòng đã có. <c>Code</c> là khoá nghiệp vụ của <c>Rooms</c>.</summary>
+    public const string RoomCodeTaken = "ROOM_CODE_TAKEN";
+
+    /// <summary>400 · Gán một phòng đang <c>IsActive = 0</c> (FR-SCH-08).</summary>
+    public const string RoomInactive = "ROOM_INACTIVE";
+
+    /// <summary>409 · Phòng đã có hội đồng khác ở slot đó — một phòng một hội đồng mỗi slot.</summary>
+    public const string RoomOccupied = "ROOM_OCCUPIED";
+
+    // ── SCH · Công bố lịch (FR-SCH-10) ────────────────────────────────────────
+
+    /// <summary>
+    /// 409 · Công bố khi chưa đủ điều kiện. Envelope kèm <c>blockers</c> — FR-SCH-10 đòi liệt kê
+    /// cái còn thiếu (chưa áp dụng pha 1, hoặc còn nhóm chưa có lượt).
+    /// </summary>
+    public const string ScheduleNotReadyToPublish = "SCHEDULE_NOT_READY_TO_PUBLISH";
+
+    // ── EVD · Tag tài liệu (FR-EVD-06) ────────────────────────────────────────
+
+    /// <summary>409 · Mã tag đã có. <c>Code</c> là khoá chính của <c>ArtifactTypes</c>.</summary>
+    public const string ArtifactTypeCodeTaken = "ARTIFACT_TYPE_CODE_TAKEN";
+
+    // ── EVD · Bộ minh chứng (FR-EVD-01, 04, 08) ───────────────────────────────
+
+    /// <summary>409 · Mốc chưa mở cửa sổ nộp nên nhóm chưa có bộ minh chứng nào.</summary>
+    public const string SubmissionWindowNotOpen = "SUBMISSION_WINDOW_NOT_OPEN";
+
+    /// <summary>423 · Bộ minh chứng đã niêm phong — CHỈ ĐỌC, không bao giờ đổi (BR-19).</summary>
+    public const string SubmissionSealed = "SUBMISSION_SEALED";
+
+    /// <summary>423 · Đã quá <c>LockAt</c> nên không tải lên hay huỷ finalize được nữa (BR-18).</summary>
+    public const string SubmissionLockPassed = "SUBMISSION_LOCK_PASSED";
+
+    /// <summary>409 · Bộ minh chứng không còn ở <c>Draft</c> nên không nhận tài liệu mới (FR-EVD-01).</summary>
+    public const string SubmissionNotDraft = "SUBMISSION_NOT_DRAFT";
+
+    /// <summary>409 · Finalize một bộ không ở <c>Draft</c>, hoặc huỷ finalize một bộ không ở <c>Finalized</c>.</summary>
+    public const string SubmissionStateConflict = "SUBMISSION_STATE_CONFLICT";
+
+    /// <summary>400 · Nhóm chưa tải lên tài liệu nào nên không có gì để finalize (FR-EVD-04).</summary>
+    public const string SubmissionEmpty = "SUBMISSION_EMPTY";
+
+    // ── EVD · Tải tài liệu (FR-EVD-01, 03) ────────────────────────────────────
+
+    /// <summary>400 · Request <c>multipart</c> không có file nào và cũng không có <c>externalUrl</c>.</summary>
+    public const string ArtifactContentRequired = "ARTIFACT_CONTENT_REQUIRED";
+
+    /// <summary>400 · Tag đang <c>IsActive = 0</c> — chỉ tải lên với tag đang hoạt động.</summary>
+    public const string ArtifactTypeInactiveForUpload = "ARTIFACT_TYPE_INACTIVE_FOR_UPLOAD";
+
+    /// <summary>
+    /// 415 · Chữ ký file KHÔNG khớp phần mở rộng (NFR-07) — dấu hiệu một file bị đổi tên.
+    /// Tách khỏi <see cref="UnsupportedMediaType"/> vì nguyên nhân khác hẳn: ở đây loại file nằm
+    /// trong danh sách cho phép, chỉ nội dung không phải thứ nó khai.
+    /// </summary>
+    public const string ArtifactSignatureMismatch = "ARTIFACT_SIGNATURE_MISMATCH";
+
+    /// <summary>409 · File trên kho không còn khớp SHA-256 đã lưu (NFR-12) — dữ liệu đã bị hỏng.</summary>
+    public const string ArtifactChecksumMismatch = "ARTIFACT_CHECKSUM_MISMATCH";
+
+    /// <summary>409 · Tài liệu này là liên kết ngoài, không có file để tải xuống.</summary>
+    public const string ArtifactHasNoFile = "ARTIFACT_HAS_NO_FILE";
+
+    // ── EVD · Repository GitHub (FR-EVD-07) ───────────────────────────────────
+
+    /// <summary>400 · Đường dẫn repository không đúng dạng <c>owner/name</c> hoặc URL GitHub.</summary>
+    public const string RepositoryUrlInvalid = "REPOSITORY_URL_INVALID";
+
+    /// <summary>400 · Hệ thống không đọc được repository đó — nhóm phải cấp quyền hoặc sửa đường dẫn.</summary>
+    public const string RepositoryNotAccessible = "REPOSITORY_NOT_ACCESSIBLE";
+
+    /// <summary>409 · Một nhóm KHÁC đã khai repository này. Không nói là nhóm nào.</summary>
+    public const string RepositoryTakenByAnotherTeam = "REPOSITORY_TAKEN_BY_ANOTHER_TEAM";
+
+    // ── OBS · Quan sát nhận định (FR-OBS-01, 04) ──────────────────────────────
+
+    /// <summary>423 · Quan sát Internal thành CHỈ ĐỌC khi bộ minh chứng đã niêm phong (BR-40).</summary>
+    public const string ObservationSealed = "OBSERVATION_SEALED";
+
+    /// <summary>400 · Nhận định không thuộc khung của mốc đang ghi.</summary>
+    public const string ClaimNotInRoundFramework = "CLAIM_NOT_IN_ROUND_FRAMEWORK";
+
+    /// <summary>
+    /// 400 · Nhận định này KHÔNG có nguồn ghi tay ở trụ đang ghi — nguồn của trụ đó là
+    /// <c>Derived</c>, do FR-TRI-01 tính (<c>ClaimSources.Origin</c>).
+    /// </summary>
+    public const string ClaimSourceNotManual = "CLAIM_SOURCE_NOT_MANUAL";
+
+    /// <summary>400 · Giá trị không dùng được cho <c>ValueType</c> của nhận định.</summary>
+    public const string ClaimValueInvalid = "CLAIM_VALUE_INVALID";
+
+    /// <summary>
+    /// 400 · Nhận định <c>Individual</c> thiếu <c>studentId</c>, hoặc nhận định <c>Team</c> lại
+    /// gửi <c>studentId</c>. Mã riêng vì hai chiều sai này đến từ hai lỗi hiểu khác nhau.
+    /// </summary>
+    public const string ClaimStudentScopeMismatch = "CLAIM_STUDENT_SCOPE_MISMATCH";
+
+    /// <summary>400 · Sửa quan sát External SAU khi khoá thì bắt buộc có ghi chú (FR-OBS-04).</summary>
+    public const string JudgmentNoteRequired = "JUDGMENT_NOTE_REQUIRED";
+
+    // ── OBS · Bảng đóng góp (FR-OBS-02) ───────────────────────────────────────
+
+    /// <summary>400 · Tổng tỉ lệ đóng góp của nhóm không bằng 100 (FR-OBS-02).</summary>
+    public const string ContributionShareSumInvalid = "CONTRIBUTION_SHARE_SUM_INVALID";
+
+    /// <summary>400 · Bảng đóng góp thiếu hoặc thừa thành viên so với danh sách nhóm.</summary>
+    public const string ContributionMembersMismatch = "CONTRIBUTION_MEMBERS_MISMATCH";
+
+    // ── OBS · Điểm OGA (FR-OBS-03) ────────────────────────────────────────────
+
+    /// <summary>
+    /// 423 · Phần OGA đã khoá vì buổi Council của nhóm đã bắt đầu — Report 1–6 khoá tại Council
+    /// 1.1, Report 7 khoá tại Council 1.2 (SRS §5.3 #24).
+    /// </summary>
+    public const string OgaScoresLocked = "OGA_SCORES_LOCKED";
+
+    // ── OBS · Kết quả demo và lỗi demo (FR-OBS-05, 06) ────────────────────────
+
+    /// <summary>400 · Use case hoặc workflow không thuộc nhóm của lượt review này.</summary>
+    public const string DemoTargetNotInTeam = "DEMO_TARGET_NOT_IN_TEAM";
+
+    // ── OBS · Điểm danh (FR-OBS-07) ───────────────────────────────────────────
+
+    /// <summary>400 · Sinh viên được điểm danh không thuộc nhóm của lượt review.</summary>
+    public const string AttendanceStudentNotInTeam = "ATTENDANCE_STUDENT_NOT_IN_TEAM";
+
+    // ── OBS · Vòng đời lượt review (FR-OBS-10) ────────────────────────────────
+
+    /// <summary>409 · Mở buổi khi lượt không còn ở <c>Scheduled</c>, hoặc đã <c>Cancelled</c>.</summary>
+    public const string ReviewSessionNotOpenable = "REVIEW_SESSION_NOT_OPENABLE";
+
+    /// <summary>409 · Mở buổi khi bộ minh chứng của nhóm chưa niêm phong (FR-OBS-10).</summary>
+    public const string SubmissionNotSealed = "SUBMISSION_NOT_SEALED";
+
+    /// <summary>409 · Thao tác cần lượt đang <c>InProgress</c>.</summary>
+    public const string ReviewSessionNotInProgress = "REVIEW_SESSION_NOT_IN_PROGRESS";
+
+    /// <summary>409 · Đánh giá ban đầu đã khoá — không khoá lại được (BR-31).</summary>
+    public const string JudgmentsAlreadyLocked = "JUDGMENTS_ALREADY_LOCKED";
+
+    /// <summary>409 · Đóng buổi khi chưa khoá đánh giá ban đầu (FR-OBS-10).</summary>
+    public const string JudgmentsNotLocked = "JUDGMENTS_NOT_LOCKED";
+
+    /// <summary>409 · Đóng buổi khi chưa điểm danh đủ thành viên nhóm (FR-OBS-10).</summary>
+    public const string AttendanceIncomplete = "ATTENDANCE_INCOMPLETE";
+
+    // ── OBS · Biên bản đồng thời (FR-OBS-11) ──────────────────────────────────
+
+    /// <summary>409 · Biên bản thành chỉ đọc khi lượt đã <c>Completed</c> hoặc <c>Cancelled</c>.</summary>
+    public const string MinutesReadOnly = "MINUTES_READ_ONLY";
+
+    /// <summary>
+    /// 428 · Thiếu header <c>If-Match</c> ở một thao tác sửa bắt buộc có nó.
+    /// </summary>
+    /// <remarks>
+    /// 428 chứ không 400: RFC 6585 đặt status này đúng cho <i>"server yêu cầu request có điều
+    /// kiện"</i>, và nó nói cho client biết cách sửa (gửi lại kèm <c>If-Match</c>) thay vì chỉ nói
+    /// request sai.
+    /// </remarks>
+    public const string PreconditionRequired = "PRECONDITION_REQUIRED";
+
+    /// <summary>
+    /// 409 · Dòng biên bản đã bị người khác sửa — trả kèm nội dung hiện hành, KHÔNG ghi đè
+    /// (FR-OBS-11).
+    /// </summary>
+    public const string MinuteEntryConflict = "MINUTE_ENTRY_CONFLICT";
+
+    // ── OBS · Hồ sơ minh chứng (FR-OBS-08) ────────────────────────────────────
+
+    /// <summary>409 · Hồ sơ minh chứng chỉ sinh được sau khi niêm phong (FR-OBS-08).</summary>
+    public const string DossierNotAvailable = "DOSSIER_NOT_AVAILABLE";
 }
