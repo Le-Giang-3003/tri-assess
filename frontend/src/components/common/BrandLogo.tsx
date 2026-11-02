@@ -3,15 +3,15 @@ import { cn } from '@/lib/utils';
 import { WORDMARK_GLYPHS } from './brand-glyphs';
 
 /**
- * Dấu TriAssess: ba mảnh = ba trụ. Hình học lấy nguyên từ logo/triassess-mark-color.svg;
- * màu đi qua token trụ nên tự đổi sang bản dark của logo.
+ * Dấu TriAssess: giữ hình học của public/favicon.svg.
+ * Màu logo theo các cặp source trong DESIGN.md, độc lập với token UI chưa migrate.
  */
 function MarkPaths() {
   return (
     <>
-      <path d="M22.24 4.33 L2.00 40.55 L22.24 28.48 Z" fill="var(--pillar-internal, #047857)" className="fill-internal" />
-      <path d="M3.64 43.67 L44.36 43.67 L24.00 31.53 Z" fill="var(--pillar-industry, #EA580C)" className="fill-industry" />
-      <path d="M46.00 40.55 L25.76 4.33 L25.76 28.48 Z" fill="var(--pillar-external, #6d3a95)" className="fill-external" />
+      <path d="M22.24 4.33 L2.00 40.55 L22.24 28.48 Z" fill="#9A3E0A" className="dark:fill-[#FDBA74]" />
+      <path d="M3.64 43.67 L44.36 43.67 L24.00 31.53 Z" fill="#005A9E" className="dark:fill-[#80C7FF]" />
+      <path d="M46.00 40.55 L25.76 4.33 L25.76 28.48 Z" fill="#087A35" className="dark:fill-[#86E5A8]" />
     </>
   );
 }
@@ -27,7 +27,7 @@ export function BrandMark({ className }: { className?: string }) {
 /**
  * Biểu tượng Tam giác hóa (Triangulation Emblem):
  * Dấu ấn nhận diện cốt lõi của TriAssess — ba mảnh tam giác tương ứng 3 trụ bằng chứng
- * (Internal teal, External purple, Industry orange) được đóng khung trang trọng.
+ * (Internal cam, External xanh lá, Industry xanh dương) được đóng khung trang trọng.
  */
 export function TriangulationEmblem({
   className,

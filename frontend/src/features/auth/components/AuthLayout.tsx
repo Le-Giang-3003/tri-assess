@@ -1,6 +1,8 @@
 import { Layers, Search, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { BrandMark } from '@/components/common/BrandLogo';
+
 import { AssessmentTriangle } from './AssessmentTriangle';
 
 /**
@@ -31,12 +33,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <aside className="relative flex flex-col justify-between px-8 py-5 sm:px-12 lg:col-span-7 lg:px-14 xl:px-16 lg:h-full">
           {/* Header: Logo TriAssess */}
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#FA6400] shadow-md shadow-orange-500/20">
-              <svg viewBox="0 0 48 48" className="size-5.5 text-white" aria-hidden="true">
-                <path d="M22.24 4.33 L2.00 40.55 L22.24 28.48 Z" fill="#FFFFFF" />
-                <path d="M3.64 43.67 L44.36 43.67 L24.00 31.53 Z" fill="#FFFFFF" opacity="0.85" />
-                <path d="M46.00 40.55 L25.76 4.33 L25.76 28.48 Z" fill="#FFFFFF" opacity="0.95" />
-              </svg>
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-white shadow-md shadow-orange-500/20 dark:bg-[#111827]">
+              <BrandMark className="size-5.5" />
             </div>
             <div>
               <span className="block text-xl font-bold leading-tight tracking-tight text-[#0F172A]">

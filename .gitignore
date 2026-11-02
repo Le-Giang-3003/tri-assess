@@ -102,3 +102,8 @@ AGENT.md
 # KHÔNG untrack nó; chạy `git rm --cached` nếu muốn bỏ nó khỏi danh sách theo dõi.
 .$*.drawio.bkp
 .$*.drawio.dtmp
+# ============================================================
+# Local AI Skills — Codex / UI UX Tools
+# ============================================================
+.agents/
+skills-lock.json
