@@ -49,6 +49,13 @@ public static class DatabaseStartupExtensions
 
             var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
             await seeder.SeedAsync();
+
+            if (app.Configuration.GetValue<bool>("Seed:DemoData"))
+            {
+                // Dữ liệu giả hỏng không được làm API không khởi động được.
+                try { await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().SeedAsync(); }
+                catch (Exception ex) { logger.LogError(ex, "Seed dữ liệu giả thất bại — API vẫn chạy."); }
+            }
         }
         catch (Exception ex)
         {
