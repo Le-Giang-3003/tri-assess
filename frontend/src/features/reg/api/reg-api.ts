@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useMe } from '@/features/auth/api/auth-api';
+import { pickMyTeam, useMyTeam } from '@/hooks/useMyTeam';
 import { apiDownload, apiRequest } from '@/lib/api-client';
+
+export { pickMyTeam, useMyTeam };
 
 import type {
   DemoWorkflow,
@@ -26,20 +29,6 @@ function useRegMutation<TVars, TData>(fn: (vars: TVars) => Promise<TData>) {
   });
 }
 
-/**
- * Nhóm của sinh viên đang đăng nhập, từ `assignments.teams` của `/auth/me`.
- * shortcut: sinh viên thuộc nhiều kỳ thì lấy nhóm của kỳ mới nhất (`termId` lớn nhất); thêm ô chọn
- * nhóm khi có sinh viên làm lại đồ án qua hai kỳ.
- */
-export function useMyTeam() {
-  const me = useMe();
-  return { me, team: pickMyTeam(me.data?.assignments.teams ?? []) };
-}
-
-/** Nhóm của kỳ mới nhất trong `assignments.teams` — xem ghi chú của `useMyTeam`. */
-export function pickMyTeam<T extends { termId: number }>(teams: T[]): T | undefined {
-  return [...teams].sort((a, b) => b.termId - a.termId)[0];
-}
 
 // ---- Phiên bản phiếu — FR-REG-01…05 ----
 

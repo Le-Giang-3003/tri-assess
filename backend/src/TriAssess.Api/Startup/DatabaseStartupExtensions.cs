@@ -49,14 +49,30 @@ public static class DatabaseStartupExtensions
 
             var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
             await seeder.SeedAsync();
+
+            if (app.Configuration.GetValue<bool>("Seed:DemoData"))
+                await SeedDemoDataSafelyAsync(scope.ServiceProvider, logger);
         }
         catch (Exception ex)
         {
-            logger.LogError(
-                ex,
+            // Host ghi log mọi exception thoát khỏi startup, nên bọc thêm ngữ cảnh thay vì log rồi throw lại.
+            throw new InvalidOperationException(
                 "Không áp được migration hoặc seed. Kiểm ConnectionStrings:Default trong "
-                + "appsettings.Development.json — xem CLAUDE.md §0.2.");
-            throw;
+                + "appsettings.Development.json — xem CLAUDE.md §0.2.",
+                ex);
+        }
+    }
+
+    /// <summary>Dữ liệu giả hỏng không được làm API không khởi động được.</summary>
+    private static async Task SeedDemoDataSafelyAsync(IServiceProvider services, ILogger logger)
+    {
+        try
+        {
+            await services.GetRequiredService<DemoDataSeeder>().SeedAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Seed dữ liệu giả thất bại — API vẫn chạy.");
         }
     }
 }
