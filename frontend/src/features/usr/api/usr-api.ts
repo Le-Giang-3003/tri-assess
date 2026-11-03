@@ -243,11 +243,12 @@ export function useAcknowledgePrivacyNotice() {
 }
 
 /** SCR-10 · Tra cứu người dùng — FR-USR-01, FR-USR-04 (tìm ai giữ một GitHub username). */
-export function useUsers(params: UserQuery) {
+export function useUsers(params: UserQuery, enabled = true) {
   return useQuery({
     queryKey: usrKeys.users(params),
     queryFn: () => apiPaged<UserListItem>('/users', params),
     placeholderData: (previous) => previous,
+    enabled,
   });
 }
 

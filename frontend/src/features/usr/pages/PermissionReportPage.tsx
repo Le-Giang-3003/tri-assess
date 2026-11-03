@@ -7,17 +7,15 @@ import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ROLE_LABEL } from '@/constants/roles';
-import { useRounds, useTerms } from '@/features/acd/api/acd-api';
+import { useRounds, useTeam, useTerms } from '@/features/acd/api/acd-api';
+import type { Term } from '@/features/acd/types';
 import { formatDateTime } from '@/lib/format';
-import { ApiError } from '@/lib/problem-details';
 import type { AccountRole } from '@/types/auth';
 
 import {
   ACCOUNT_ROLES,
   useDownloadPermissionReport,
-  usePermissionConflicts,
   usePermissionReportExport,
   usePermissionReportExports,
   useStartPermissionReport,
@@ -29,16 +27,20 @@ import type { PermissionReportExport, PermissionReportFormat } from '../types';
 const toId = (value: string) => Number(value) || undefined;
 
 /** Một dòng lịch sử xuất; dòng còn chạy tự poll tới khi xong. */
-function ExportRow({ report: initial }: { report: PermissionReportExport }) {
+function ExportRow({ report: initial, terms }: { report: PermissionReportExport; terms?: Term[] }) {
   const running = initial.status === 'Queued' || initial.status === 'Running';
   const polled = usePermissionReportExport(running ? initial.id : null);
   const report = polled.data ?? initial;
   const download = useDownloadPermissionReport();
+  // Phạm vi lưu bằng id; đọc tên từ cache dùng chung với bộ lọc phía trên.
+  const rounds = useRounds(report.roundId ? (report.termId ?? undefined) : undefined);
+  const team = useTeam(report.teamId ?? undefined);
 
   const scope = [
-    report.termId && `kỳ #${report.termId}`,
-    report.roundId && `mốc #${report.roundId}`,
-    report.teamId && `nhóm #${report.teamId}`,
+    report.termId && (terms?.find((t) => t.id === report.termId)?.code ?? `kỳ #${report.termId}`),
+    report.roundId &&
+      (rounds.data?.find((r) => r.id === report.roundId)?.name ?? `mốc #${report.roundId}`),
+    report.teamId && (team.data?.projectCode ?? `nhóm #${report.teamId}`),
     report.role && ROLE_LABEL[report.role],
   ].filter(Boolean);
 
@@ -93,8 +95,6 @@ function ExportRow({ report: initial }: { report: PermissionReportExport }) {
 export default function PermissionReportPage() {
   const [termId, setTermId] = useState<number>();
   const [roundId, setRoundId] = useState<number>();
-  const [teamId, setTeamId] = useState<number>();
-  const [teamDraft, setTeamDraft] = useState('');
   const [role, setRole] = useState<AccountRole>();
   const [page, setPage] = useState(1);
 
@@ -103,16 +103,13 @@ export default function PermissionReportPage() {
   const exports = usePermissionReportExports(page);
   const start = useStartPermissionReport();
 
-  const scope = { termId, roundId, teamId };
-  const hasScope = !!(termId || roundId || teamId);
-  // Cùng query key với PermissionConflictList nên không gọi thêm lần nào — chỉ để báo lỗi ngay dưới ô nhập.
-  const conflicts = usePermissionConflicts(scope);
-  const teamMissing =
-    !!teamId && conflicts.error instanceof ApiError && conflicts.error.code === 'NOT_FOUND';
-  const applyTeam = () => setTeamId(toId(teamDraft));
+  // Không lọc theo nhóm: Admin chưa đọc được danh sách nhóm (GET /terms/{id}/teams chỉ PM), và bắt
+  // người dùng gõ id nhóm là đoán mò. Kỳ + mốc đã đủ để kiểm xung đột.
+  const scope = { termId, roundId };
+  const hasScope = !!termId;
 
   const exportAs = (format: PermissionReportFormat) =>
-    start.mutate({ format, termId, roundId, teamId, role }, { onSuccess: () => setPage(1) });
+    start.mutate({ format, termId, roundId, role }, { onSuccess: () => setPage(1) });
 
   return (
     <Page
@@ -122,7 +119,7 @@ export default function PermissionReportPage() {
       <div
         role="search"
         aria-label="Phạm vi báo cáo"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
       >
         <Field label="Kỳ">
           {(a) => (
@@ -160,24 +157,6 @@ export default function PermissionReportPage() {
             </Select>
           )}
         </Field>
-        <Field
-          label="Số nhóm"
-          hint="Số cuối trong địa chỉ trang nhóm, ví dụ /pm/teams/12 thì nhập 12."
-          error={teamMissing ? `Không có nhóm số ${teamId}.` : undefined}
-        >
-          {(a) => (
-            <Input
-              {...a}
-              type="number"
-              min={1}
-              value={teamDraft}
-              onChange={(e) => setTeamDraft(e.target.value)}
-              onBlur={applyTeam}
-              onKeyDown={(e) => e.key === 'Enter' && applyTeam()}
-              className="figures h-9"
-            />
-          )}
-        </Field>
         <Field label="Role" hint="Chỉ áp cho file xuất.">
           {(a) => (
             <Select
@@ -201,7 +180,7 @@ export default function PermissionReportPage() {
           <PermissionConflictList params={scope} />
         ) : (
           <Note>
-            Chọn kỳ, mốc hoặc nhóm để kiểm tra xung đột. Muốn kiểm cả hệ thống thì xuất file.
+            Chọn kỳ (và mốc nếu cần) để kiểm tra xung đột. Muốn kiểm cả hệ thống thì xuất file.
           </Note>
         )}
       </Section>
@@ -248,7 +227,7 @@ export default function PermissionReportPage() {
                   </thead>
                   <tbody>
                     {items.map((r) => (
-                      <ExportRow key={r.id} report={r} />
+                      <ExportRow key={r.id} report={r} terms={terms.data} />
                     ))}
                   </tbody>
                 </table>
