@@ -59,6 +59,8 @@ public sealed class DemoDataSeeder(
             await LecturerAsync("demo.lec1@fpt.edu.vn", "Nguyễn Văn An", "LECD01", hash, now, ct),
             await LecturerAsync("demo.lec2@fpt.edu.vn", "Trần Thị Bình", "LECD02", hash, now, ct),
             await LecturerAsync("demo.lec3@fpt.edu.vn", "Lê Hoàng Cường", "LECD03", hash, now, ct),
+            // Không hướng dẫn nhóm nào: đủ người để Review 1 có 2 Phản biện mà không vi phạm BR-02.
+            await LecturerAsync("demo.lec4@fpt.edu.vn", "Phạm Minh Đức", "LECD04", hash, now, ct),
         };
 
         var students = new List<Student>
@@ -80,12 +82,20 @@ public sealed class DemoDataSeeder(
             Status = TermStatuses.Active,
         };
 
-        AssessmentRound Round(string type, string name, int seq, string status, AssessmentFramework f) => new()
+        AssessmentRound Round(string type, string name, int seq, string status, AssessmentFramework f)
         {
-            Term = term, MilestoneType = type, OutcomeMode = OutcomeModes.ClaimCeiling, Name = name,
-            Sequence = seq, Framework = f, Status = status, FinalizeCutoffHours = FinalizeCutoffHours,
-            SlotRegistrationDeadline = today.AddDays(-5),
-        };
+            var round = new AssessmentRound
+            {
+                Term = term, MilestoneType = type, OutcomeMode = OutcomeModes.ClaimCeiling, Name = name,
+                Sequence = seq, Framework = f, Status = status, FinalizeCutoffHours = FinalizeCutoffHours,
+                SlotRegistrationDeadline = today.AddDays(-5),
+            };
+            // Thành phần hội đồng theo SRS §4.2 (Review 1/2: 2 Phản biện; Council 1.1: Chủ tịch + Phản biện + Thư ký),
+            // cùng nguồn mặc định với CreateRoundCommand để H9 của SCH chạy đúng trên dữ liệu seed.
+            foreach (var (role, count) in AcademicDefaults.ByMilestoneType[type].CouncilRoleCounts)
+                round.CouncilRoles.Add(new RoundCouncilRole { CouncilRole = role, MemberCount = count });
+            return round;
+        }
         var r1 = Round(MilestoneTypes.ScopeReview, "Review 1", 1, RoundStatuses.Reviewing, fw1);
         var r2 = Round(MilestoneTypes.DesignReview, "Review 2", 2, RoundStatuses.SlotRegistration, fw2);
         var r3 = Round(MilestoneTypes.EligibilityCommittee, "Council 1.1", 3, RoundStatuses.Draft, fw3);
@@ -126,9 +136,9 @@ public sealed class DemoDataSeeder(
         db.TimeSlots.AddRange(s1, s2, Slot(r1, 0, 2, 9, 30), Slot(r1, 1, 2, 9, 30));
 
         var council = new Council { Round = r1, Code = "C1" };
-        council.Members.Add(new CouncilMember { Lecturer = lecturers[0], CouncilRole = CouncilRoles.Chair });
-        council.Members.Add(new CouncilMember { Lecturer = lecturers[1], CouncilRole = CouncilRoles.Reviewer });
-        council.Members.Add(new CouncilMember { Lecturer = lecturers[2], CouncilRole = CouncilRoles.Secretary });
+        // Review 1 = 2 Phản biện, không Chủ tịch/Thư ký (SRS §4.2); BR-02: không ai là GVHD của 4 nhóm này.
+        council.Members.Add(new CouncilMember { Lecturer = lecturers[3], CouncilRole = CouncilRoles.Reviewer });
+        council.Members.Add(new CouncilMember { Lecturer = lecturers[4], CouncilRole = CouncilRoles.Reviewer });
 #pragma warning disable S1075 // URL giả của dữ liệu demo
         var cs1 = new CouncilSlot { Council = council, TimeSlot = s1, Room = rooms[0], MeetingUrl = "https://meet.example.com/demo-c1" };
 #pragma warning restore S1075

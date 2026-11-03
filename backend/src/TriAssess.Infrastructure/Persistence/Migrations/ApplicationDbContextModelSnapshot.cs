@@ -3538,7 +3538,7 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.HasOne("TriAssess.Domain.Scheduling.ScheduleRun", "ScheduleRun")
                         .WithMany()
                         .HasForeignKey("ScheduleRunId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.ClientSetNull);
 
                     b.Navigation("Round");
 
