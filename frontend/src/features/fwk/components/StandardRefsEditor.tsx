@@ -126,7 +126,6 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
             onClick={() =>
               setRows([...rows, { key: `new-${++nextKey}`, standard: '', reference: '', note: '' }])
             }
-            className="h-9 px-3"
           >
             <Plus aria-hidden="true" />
             Thêm neo
@@ -146,7 +145,6 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
                 )
                 .catch(() => undefined)
             }
-            className="h-9 px-3"
           >
             Lưu neo tiêu chuẩn
           </Button>

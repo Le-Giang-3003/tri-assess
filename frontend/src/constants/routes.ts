@@ -10,6 +10,7 @@ export const ROUTES = {
   adminUsers: '/admin/users',
   adminUser: (id: number) => `/admin/users/${id}`,
   adminAudit: '/admin/audit',
+  adminPermissionReport: '/admin/permission-report',
   adminSettings: '/admin/settings',
   adminCatalogs: '/admin/catalogs',
   pmTerms: '/pm/terms',

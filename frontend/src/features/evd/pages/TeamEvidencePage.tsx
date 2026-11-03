@@ -12,6 +12,7 @@ import { useParams } from 'react-router';
 
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
+import { FileField } from '@/components/common/FileField';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
@@ -162,10 +163,10 @@ export default function TeamEvidencePage() {
   return (
     <Page
       title={sub ? `Minh chứng · ${sub.projectCode} · ${sub.roundName}` : 'Nộp minh chứng'}
-      description="Quản lý và nộp các tài liệu minh chứng theo tag bắt buộc của mốc. Tài liệu tải lên sẽ được niêm phong tại thời điểm LockAt."
+      description="Quản lý và nộp các tài liệu minh chứng theo tag bắt buộc của mốc. Tài liệu tải lên được niêm phong khi hết hạn nộp."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
-      <Loaded query={submission} rows={8}>
+      <Loaded query={submission} rows={8} messages={EVD_MESSAGES} waiting={['NOT_FOUND']}>
         {(data) => (
           <div className="space-y-8">
             <Section id="overview" title="Tình trạng bộ minh chứng">
@@ -181,7 +182,7 @@ export default function TeamEvidencePage() {
                     )}
                   </span>
                 </Row>
-                <Row label="Hạn nộp (LockAt)">
+                <Row label="Hạn nộp">
                   {data.lockAt ? (
                     <span className="figures">{formatDateTime(data.lockAt)}</span>
                   ) : (
@@ -242,7 +243,7 @@ export default function TeamEvidencePage() {
                     <InlineConfirm
                       label="Chốt tài liệu (Finalize)"
                       confirmLabel="Xác nhận chốt tài liệu"
-                      consequence="Chốt danh sách tài liệu minh chứng để sẵn sàng niêm phong. Sau khi chốt, nhóm vẫn có thể huỷ chốt trước hạn nộp (LockAt). Tại thời điểm LockAt, hệ thống sẽ tự động niêm phong vĩnh viễn và chụp commit code từ nhánh mặc định."
+                      consequence="Chốt danh sách tài liệu minh chứng để sẵn sàng niêm phong. Sau khi chốt, nhóm vẫn có thể huỷ chốt trước hạn nộp. Khi hết hạn nộp, hệ thống tự động niêm phong vĩnh viễn và chụp commit code từ nhánh mặc định."
                       disabled={data.artifacts.length === 0 || finalize.isPending}
                       pending={finalize.isPending}
                       onConfirm={() => finalize.mutateAsync()}
@@ -255,7 +256,6 @@ export default function TeamEvidencePage() {
                       variant="outline"
                       onClick={() => unfinalize.mutate()}
                       disabled={unfinalize.isPending}
-                      className="h-9 px-3"
                     >
                       {unfinalize.isPending ? 'Đang mở lại…' : 'Huỷ chốt (để tải thêm)'}
                     </Button>
@@ -323,12 +323,10 @@ export default function TeamEvidencePage() {
                         hint={`Hỗ trợ: ${ALLOWED_ARTIFACT_EXTENSIONS.join(' ')} (tối đa 50 MB)`}
                       >
                         {(a) => (
-                          <Input
+                          <FileField
                             {...a}
-                            type="file"
                             name="file"
                             accept={ALLOWED_ARTIFACT_EXTENSIONS.join(',')}
-                            className="h-9"
                           />
                         )}
                       </Field>
@@ -385,7 +383,6 @@ export default function TeamEvidencePage() {
                         type="button"
                         variant="outline"
                         onClick={() => setShowUploadForm(false)}
-                        className="h-9 px-3"
                       >
                         Huỷ
                       </Button>

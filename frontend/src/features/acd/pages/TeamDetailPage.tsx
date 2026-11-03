@@ -124,7 +124,7 @@ function EditTeam({ team }: { team: TeamDetail }) {
         />
       )}
       {update.isSuccess && <Note icon={CircleCheck}>Đã lưu nhóm {update.data.projectCode}.</Note>}
-      <Button type="submit" disabled={update.isPending} className="h-9 px-3">
+      <Button type="submit" disabled={update.isPending}>
         Lưu nhóm
       </Button>
     </form>
@@ -145,13 +145,13 @@ export default function TeamDetailPage() {
       actions={
         t && (
           <>
-            <Button asChild variant="outline" className="h-9 px-3">
+            <Button asChild variant="outline">
               <Link to={ROUTES.supRegistration(t.id)}>Phiếu đăng ký</Link>
             </Button>
-            <Button asChild variant="outline" className="h-9 px-3">
+            <Button asChild variant="outline">
               <Link to={ROUTES.supDeclarations(t.id)}>Use case & demo</Link>
             </Button>
-            <Button asChild variant="outline" className="h-9 px-3">
+            <Button asChild variant="outline">
               <Link to={ROUTES.supTraceability(t.id)}>Ma trận truy vết</Link>
             </Button>
           </>

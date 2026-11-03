@@ -116,31 +116,27 @@ function FieldName({ field }: { field: string }) {
 /** Bảng *Cột · Cũ · Mới* của một nhóm thay đổi. */
 function ChangeTable({ changes, caption }: { changes: FieldChange[]; caption: string }) {
   return (
-    <table className="w-full text-sm">
+    <table className="ledger">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr className="border-border text-muted-foreground border-b text-left text-xs">
-          <th scope="col" className="w-[38%] py-1.5 pr-3 font-medium">
+          <th scope="col" className="w-[38%]">
             Cột
           </th>
-          <th scope="col" className="px-3 py-1.5 font-medium">
-            Cũ
-          </th>
-          <th scope="col" className="py-1.5 pl-3 font-medium">
-            Mới
-          </th>
+          <th scope="col">Cũ</th>
+          <th scope="col">Mới</th>
         </tr>
       </thead>
       <tbody>
         {changes.map((c) => (
           <tr key={c.field} className="border-border border-b align-top">
-            <td className="py-2 pr-3">
+            <td>
               <FieldName field={c.field} />
             </td>
-            <td className="max-w-0 px-3 py-2">
+            <td className="max-w-0">
               <Value value={c.from} />
             </td>
-            <td className="max-w-0 py-2 pl-3">
+            <td className="max-w-0">
               <Value value={c.to} />
             </td>
           </tr>

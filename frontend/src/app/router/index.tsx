@@ -29,10 +29,12 @@ import ScheduleBoardPage from '@/features/sch/pages/ScheduleBoardPage';
 import SchedulePage from '@/features/sch/pages/SchedulePage';
 import TeamAvailabilityPage from '@/features/sch/pages/TeamAvailabilityPage';
 import AuditPage from '@/features/usr/pages/AuditPage';
+import PermissionReportPage from '@/features/usr/pages/PermissionReportPage';
 import SettingsPage from '@/features/usr/pages/SettingsPage';
 import UserDetailPage from '@/features/usr/pages/UserDetailPage';
 import UsersPage from '@/features/usr/pages/UsersPage';
 
+import { registerRoutes } from './landing';
 import {
   GuestOnly,
   NotFound,
@@ -85,6 +87,11 @@ export const routes = [
                 handle: { title: 'Nhật ký thao tác' },
               },
               {
+                path: ROUTES.adminPermissionReport,
+                element: <PermissionReportPage />,
+                handle: { title: 'Báo cáo phân quyền' },
+              },
+              {
                 path: ROUTES.adminSettings,
                 element: <SettingsPage />,
                 handle: { title: 'Thông báo quyền riêng tư' },
@@ -132,7 +139,11 @@ export const routes = [
                 handle: { title: 'Cấu hình mốc' },
               },
               { path: ROUTES.pmRooms, element: <RoomsPage />, handle: { title: 'Phòng hội đồng' } },
-              { path: '/pm/schedule', element: <SchedulePage />, handle: { title: 'Lượt xếp lịch' } },
+              {
+                path: '/pm/schedule',
+                element: <SchedulePage />,
+                handle: { title: 'Lượt xếp lịch' },
+              },
               {
                 path: '/pm/schedule/:roundId',
                 element: <SchedulePage />,
@@ -263,5 +274,7 @@ export const routes = [
     ],
   },
 ];
+
+registerRoutes(routes);
 
 export const router = createBrowserRouter(routes);

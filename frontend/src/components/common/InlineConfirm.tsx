@@ -73,7 +73,7 @@ export function InlineConfirm({
           close();
         }
       }}
-      className="border-border w-full space-y-3 rounded-md border px-3 py-3"
+      className="iconfirm border-border w-full space-y-3 rounded-md border px-3 py-3"
     >
       <p ref={consequenceRef} tabIndex={-1} className="max-w-[64ch] text-sm outline-none">
         {consequence}
@@ -87,18 +87,11 @@ export function InlineConfirm({
             // Lỗi đã hiện qua trạng thái mutation; giữ khung mở để người dùng thử lại.
             void Promise.resolve(onConfirm()).then(close, () => undefined);
           }}
-          className="h-9 px-3"
         >
           {pending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
           {confirmLabel}
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={close}
-          className="h-9 px-3"
-        >
+        <Button type="button" variant="outline" disabled={pending} onClick={close}>
           Huỷ
         </Button>
       </div>
