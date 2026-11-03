@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using Google.Apis.Auth;
@@ -116,6 +117,16 @@ public sealed class GoogleOAuthClient(
             logger.LogWarning(
                 "Google token endpoint trả {StatusCode}: {Body}",
                 (int)response.StatusCode, Truncate(body, 500));
+
+            // RFC 6749 §5.2: token endpoint chỉ trả 401 khi xác thực CLIENT thất bại (`invalid_client`) —
+            // ClientId/ClientSecret của server sai, không phải lỗi của người dùng. Trả 400 "thử đăng nhập
+            // lại" thì người dùng thử mãi không được; trả 503 để lỗi ra log mức Error cho người vận hành.
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                throw new ExternalServiceException(
+                    "Google OAuth",
+                    "Đăng nhập Google đang lỗi cấu hình phía hệ thống. Hãy báo quản trị viên.");
+            }
 
             throw AuthErrors.GoogleExchangeFailed($"TokenEndpointStatus={(int)response.StatusCode}");
         }
