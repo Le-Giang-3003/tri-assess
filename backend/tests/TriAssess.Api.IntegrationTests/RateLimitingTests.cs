@@ -87,3 +87,53 @@ public sealed class RateLimitingTests : IAsyncLifetime
             .StatusCode.Should().Be(HttpStatusCode.Unauthorized, "refresh không chịu hạn mức của login");
     }
 }
+
+/// <summary>
+/// Sau reverse proxy đã khai ở <c>ForwardedHeaders:KnownProxies</c>, hạn mức tính theo IP thật của
+/// người dùng (<c>X-Forwarded-For</c>) chứ không theo IP của proxy.
+/// </summary>
+/// <remarks>
+/// TestServer không có IP kết nối nên middleware nhận header mà không so với KnownProxies — test này
+/// chỉ chứng minh header được ĐỌC khi đã khai proxy, không chứng minh header lạ bị BỎ QUA.
+/// </remarks>
+public sealed class RateLimitingBehindProxyTests : IAsyncLifetime
+{
+    private const int LoginLimit = 2;
+
+    private readonly TriAssessApiFactory _factory = new(new Dictionary<string, string?>
+    {
+        ["Auth:LoginRequestsPerMinutePerIp"] = LoginLimit.ToString(),
+        ["ForwardedHeaders:KnownProxies:0"] = "10.0.0.5",
+    });
+
+    public Task InitializeAsync() => _factory.InitializeAsync();
+
+    public Task DisposeAsync()
+    {
+        _factory.Dispose();
+        return Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Hai_nguoi_dung_sau_cung_proxy_co_han_muc_rieng()
+    {
+        var client = _factory.CreateClient();
+        var body = new { email = "khong-ton-tai@fpt.edu.vn", password = "SaiMatKhau123" };
+
+        Task<HttpResponseMessage> LoginFrom(string ip)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/login")
+            {
+                Content = JsonContent.Create(body),
+            };
+            request.Headers.Add("X-Forwarded-For", ip);
+            return client.SendAsync(request);
+        }
+
+        for (var i = 0; i < LoginLimit; i++) await LoginFrom("203.0.113.1");
+
+        (await LoginFrom("203.0.113.1")).StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
+        (await LoginFrom("203.0.113.2")).StatusCode.Should().Be(
+            HttpStatusCode.Unauthorized, "người dùng khác sau cùng proxy không bị vạ lây");
+    }
+}

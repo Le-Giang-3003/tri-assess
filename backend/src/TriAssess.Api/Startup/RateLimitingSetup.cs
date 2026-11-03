@@ -20,9 +20,9 @@ namespace TriAssess.Api.Startup;
 /// NFR-21, và để integration test đổi được bằng <c>UseSetting</c>.
 /// </para>
 /// <para>
-/// IP lấy từ <c>Connection.RemoteIpAddress</c>. Khi deploy sau reverse proxy KHÁC máy, phải bật
-/// <c>UseForwardedHeaders</c> với <c>KnownProxies</c> của proxy đó — nếu không, mọi người dùng
-/// chung IP của proxy và chung một hạn mức.
+/// IP lấy từ <c>Connection.RemoteIpAddress</c>. Khi deploy sau reverse proxy KHÁC máy, phải khai
+/// IP proxy ở <c>ForwardedHeaders:KnownProxies</c> — <c>Program.cs</c> khi đó bật
+/// <c>UseForwardedHeaders</c>; nếu không, mọi người dùng chung IP của proxy và chung một hạn mức.
 /// </para>
 /// </remarks>
 public static class RateLimitingSetup
