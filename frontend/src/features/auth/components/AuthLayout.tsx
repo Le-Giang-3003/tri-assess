@@ -11,7 +11,7 @@ import { AssessmentTriangle } from './AssessmentTriangle';
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-svh w-full overflow-hidden bg-[#FFF8F3] lg:h-svh lg:max-h-svh font-sans">
+    <div data-palette="legacy" className="relative min-h-svh w-full overflow-hidden bg-[#FFF8F3] lg:h-svh lg:max-h-svh font-sans">
       {/* Vệt màu ambient glow mờ trong nền */}
       <div
         className="pointer-events-none absolute -top-24 -left-24 size-[550px] rounded-full bg-[#FED7AA]/35 blur-[120px]"

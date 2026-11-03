@@ -163,10 +163,10 @@ export default function TeamEvidencePage() {
   return (
     <Page
       title={sub ? `Minh chứng · ${sub.projectCode} · ${sub.roundName}` : 'Nộp minh chứng'}
-      description="Quản lý và nộp các tài liệu minh chứng theo tag bắt buộc của mốc. Tài liệu tải lên sẽ được niêm phong tại thời điểm LockAt."
+      description="Quản lý và nộp các tài liệu minh chứng theo tag bắt buộc của mốc. Tài liệu tải lên được niêm phong khi hết hạn nộp."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
-      <Loaded query={submission} rows={8}>
+      <Loaded query={submission} rows={8} messages={EVD_MESSAGES} waiting={['NOT_FOUND']}>
         {(data) => (
           <div className="space-y-8">
             <Section id="overview" title="Tình trạng bộ minh chứng">
@@ -182,7 +182,7 @@ export default function TeamEvidencePage() {
                     )}
                   </span>
                 </Row>
-                <Row label="Hạn nộp (LockAt)">
+                <Row label="Hạn nộp">
                   {data.lockAt ? (
                     <span className="figures">{formatDateTime(data.lockAt)}</span>
                   ) : (
@@ -243,7 +243,7 @@ export default function TeamEvidencePage() {
                     <InlineConfirm
                       label="Chốt tài liệu (Finalize)"
                       confirmLabel="Xác nhận chốt tài liệu"
-                      consequence="Chốt danh sách tài liệu minh chứng để sẵn sàng niêm phong. Sau khi chốt, nhóm vẫn có thể huỷ chốt trước hạn nộp (LockAt). Tại thời điểm LockAt, hệ thống sẽ tự động niêm phong vĩnh viễn và chụp commit code từ nhánh mặc định."
+                      consequence="Chốt danh sách tài liệu minh chứng để sẵn sàng niêm phong. Sau khi chốt, nhóm vẫn có thể huỷ chốt trước hạn nộp. Khi hết hạn nộp, hệ thống tự động niêm phong vĩnh viễn và chụp commit code từ nhánh mặc định."
                       disabled={data.artifacts.length === 0 || finalize.isPending}
                       pending={finalize.isPending}
                       onConfirm={() => finalize.mutateAsync()}

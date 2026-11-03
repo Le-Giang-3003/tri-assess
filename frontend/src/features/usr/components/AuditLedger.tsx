@@ -147,7 +147,7 @@ export function AuditLedger({
           </li>
         ))}
       </ol>
-      <div className="-mx-4 hidden overflow-x-auto px-4 sm:block">
+      <div className="relative -mx-4 hidden overflow-x-auto px-4 sm:block">
         <table className="ledger min-w-[640px]">
           <caption className="sr-only">{caption}, mới nhất trước</caption>
           <thead>

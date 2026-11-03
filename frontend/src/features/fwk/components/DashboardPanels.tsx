@@ -32,6 +32,9 @@ export function FrameworkReadinessPanel() {
     <Loaded query={frameworks} rows={4} messages={FWK_MESSAGES}>
       {({ items }) => (
         <div className="space-y-4">
+          <p className="text-muted-foreground max-w-[60ch] text-sm">
+            Mỗi loại mốc cần một khung đã công bố trước khi thêm mốc loại đó.
+          </p>
           <ul className="divide-border border-border divide-y border-y">
             {byMilestoneType(items).map(({ type, published, drafts }) => (
               <li
@@ -50,7 +53,7 @@ export function FrameworkReadinessPanel() {
                       {published.code} v{published.version}
                     </Link>
                   ) : (
-                    <Missing>Chưa có khung đã công bố — cần trước khi thêm mốc loại này</Missing>
+                    <Missing>Chưa có khung đã công bố</Missing>
                   )}
                   {drafts.map((d) => (
                     <span key={d.id} className="text-muted-foreground block text-xs">

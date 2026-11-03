@@ -344,7 +344,7 @@ export default function FrameworksPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="-mx-4 hidden overflow-x-auto px-4 sm:block">
+                <div className="relative -mx-4 hidden overflow-x-auto px-4 sm:block">
                   <table className="ledger min-w-[880px]">
                     <caption className="sr-only">Khung đánh giá khớp bộ lọc</caption>
                     <thead>

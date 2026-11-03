@@ -77,11 +77,14 @@ export function Loaded<T>({
   query,
   rows,
   messages,
+  waiting,
   children,
 }: {
   query: Pick<UseQueryResult<T>, 'data' | 'error' | 'refetch'>;
   rows?: number;
   messages?: Record<string, ReactNode>;
+  /** Mã lỗi mà ở đây nghĩa là "chưa mở" — xem `ProblemNotice`. */
+  waiting?: string[];
   children: (data: T) => ReactNode;
 }) {
   if (query.error) {
@@ -89,6 +92,7 @@ export function Loaded<T>({
       <ProblemNotice
         error={query.error}
         messages={messages}
+        waiting={waiting}
         action={<RetryButton onRetry={() => void query.refetch()} />}
       />
     );

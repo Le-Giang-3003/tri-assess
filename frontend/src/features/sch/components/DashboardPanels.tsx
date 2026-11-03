@@ -57,7 +57,7 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
       {!latestRun ? (
         <div className="space-y-3">
           <Note>Mốc chưa có lần chạy xếp lịch nào. Hãy chạy pha 1 để giải bài toán xếp nhóm.</Note>
-          <PanelLink to={ROUTES.pmSchedule(roundId)}>Mở màn xếp lịch (SCR-25)</PanelLink>
+          <PanelLink to={ROUTES.pmSchedule(roundId)}>Mở màn xếp lịch</PanelLink>
         </div>
       ) : (
         <div className="space-y-3">
@@ -107,7 +107,7 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
 
           <div className="pt-1">
             <PanelLink to={ROUTES.pmSchedule(roundId)}>
-              So sánh các lần chạy & áp dụng (SCR-25)
+              So sánh các lần chạy & áp dụng
             </PanelLink>
           </div>
         </div>
@@ -377,13 +377,13 @@ function StudentScheduleContent({
           <div className="flex items-center justify-between py-2">
             <dt className="text-muted-foreground">Tiến độ chọn slot</dt>
             <dd className="figures font-medium">
-              {formatCount(aData.selectedCount)}/{formatCount(aData.requiredSlotCount)} slot
+              {formatCount(aData.selectedCount)}/{formatCount(aData.requiredSlotCount)} slot{' '}
               {aData.selectedCount === aData.requiredSlotCount ? (
                 <StatusTag tone="strong" className="ml-2">
                   Đủ slot
                 </StatusTag>
               ) : (
-                <StatusTag tone="alert" className="ml-2">
+                <StatusTag tone="neutral" className="ml-2">
                   Chưa đủ
                 </StatusTag>
               )}

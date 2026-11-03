@@ -32,7 +32,7 @@ export function FeatureEditor({
     onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
     <div className="space-y-3">
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div className="relative -mx-4 overflow-x-auto px-4">
         <table className="ledger min-w-[720px]">
           <caption className="sr-only">Tính năng của phiếu đăng ký</caption>
           <thead>

@@ -188,7 +188,7 @@ export function ClaimLedger({
   // `@container`: form đang mở rộng đúng bằng khung cuộn và dính mép trái, nên vẫn đọc trọn khi
   // bảng rộng hơn màn hình và đang cuộn ngang.
   return (
-    <div className="@container -ml-4 overflow-x-auto pl-4">
+    <div className="@container relative -ml-4 overflow-x-auto pl-4">
       <table className={cn('w-full text-sm', ceilings ? 'min-w-[1060px]' : 'min-w-[900px]')}>
         <caption className="sr-only">
           Nhận định của khung, ba nguồn bằng chứng mỗi nhận định

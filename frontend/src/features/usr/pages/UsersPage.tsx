@@ -190,7 +190,7 @@ export default function UsersPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="-mx-4 hidden overflow-x-auto px-4 sm:block">
+                <div className="relative -mx-4 hidden overflow-x-auto px-4 sm:block">
                   <table className="ledger min-w-[760px]">
                     <caption className="sr-only">Người dùng khớp bộ lọc</caption>
                     <thead>

@@ -1,16 +1,16 @@
 ---
 name: TriAssess
-description: Hệ biển chỉ dẫn khuôn viên — mỗi màn đọc như biển chỉ dẫn của một trường đại học kiểu Swiss; ba trụ bằng chứng là ba tuyến màu.
+description: Hệ biển chỉ dẫn khuôn viên — mỗi màn đọc như biển chỉ dẫn của một trường đại học kiểu Swiss; ba trụ bằng chứng là ba tuyến màu; nền giấy ấm với nước đào nhạt.
 colors:
   ink-navy: "#141a23"
   sign-white: "#ffffff"
-  campus-grey: "#f4f5f7"
-  pale-wash: "#f1f3f6"
-  hover-wash: "#eef0f4"
+  campus-grey: "#FFFDF9"
+  pale-wash: "#FFF7ED"
+  hover-wash: "#FFF7ED"
   muted-ink: "#525c6b"
-  subtle-ink: "#6b7483"
-  hairline: "#e2e5ea"
-  input-stroke: "#c6ccd5"
+  subtle-ink: "#636c7a"
+  hairline: "#EBE3D9"
+  input-stroke: "#858b95"
   alert-red: "#b42318"
   route-internal: "#0f766e"
   route-external: "#6d3a95"
@@ -24,7 +24,7 @@ colors:
   muted-ink-dark: "#a3acb9"
   subtle-ink-dark: "#8a94a3"
   hairline-dark: "#262d38"
-  input-stroke-dark: "#3a4352"
+  input-stroke-dark: "#6b7483"
   alert-red-dark: "#f2786d"
   route-internal-dark: "#4fb8ab"
   route-external-dark: "#bd94dc"
@@ -149,7 +149,9 @@ Thế giới này thay thế toàn bộ bản "Tờ đo tam giác" trước đó
 
 ## Colors
 
-Bảng màu gần như đơn sắc: mực navy trên trắng, ba màu tuyến dành riêng cho ba trụ, một màu đỏ cho lỗi. Mọi màu có cặp sáng/tối, đổi qua lớp `.dark` trên `<html>`.
+Bảng màu gần như đơn sắc: mực navy trên trắng, đặt trên nền giấy ấm; một nước đào nhạt làm nền phụ; ba màu tuyến dành riêng cho ba trụ, một màu đỏ cho lỗi. Mọi màu có cặp sáng/tối, đổi qua **một** cơ chế duy nhất: lớp `.dark` trên `<html>` (`stores/theme.ts`). Không thêm khối `@media (prefers-color-scheme)` hay `[data-theme]` nào khác.
+
+Chọn ngày 2026-11-03 (sau critique 22/40): giữ cảm giác ấm của bản "cam đào" nhưng trả hành động chính về mực navy, vì chữ trắng trên cam đào `#FB923C` chỉ đạt 2.3:1 và cam đào trùng họ với tuyến Industry. Riêng cụm đăng nhập (`AuthLayout`) giữ bảng cam cũ qua `[data-palette='legacy']` cho tới khi được thiết kế lại.
 
 ### Primary
 - **Mực navy** (`ink-navy`; tối: `ink-navy-dark`): chữ, nút hành động chính (đăng nhập Google), vạch mở khu 2px, vòng focus 2px. Ở chế độ tối mực đảo thành gần-trắng và nút chính thành nền sáng chữ tối.
@@ -164,9 +166,8 @@ Bảng màu gần như đơn sắc: mực navy trên trắng, ba màu tuyến d�
 
 ### Neutral
 - **Trắng biển** (`sign-white`; tối: `sign-dark`): nền trang, header, sidebar, cột đăng nhập.
-- **Xám khuôn viên** (`campus-grey`; tối: `campus-dark`): nền phụ, chỉ cho cột giới thiệu của màn trước đăng nhập.
-- **Nước xám nhạt** (`pale-wash`; tối: `pale-wash-dark`): nền ghi chú trong dòng (thông tin, "chưa đăng nhập lần nào"), khung skeleton, nền rãnh của thanh tỉ lệ.
-- **Nước hover** (`hover-wash`; tối: `hover-wash-dark`): hover của nút viền, mục điều hướng đang chọn, mục menu được trỏ.
+- **Giấy ấm** (`campus-grey`; tối: `campus-dark`): nền trang phía sau các khu (`--canvas`).
+- **Nước đào** (`pale-wash`, `hover-wash`; tối: `pale-wash-dark`, `hover-wash-dark`): nền ghi chú trong dòng, khung skeleton, rãnh thanh tỉ lệ, dòng tổng; hover của nút viền, mục điều hướng đang chọn, mục menu được trỏ.
 - **Mực nhạt** (`muted-ink`; tối: `muted-ink-dark`): chữ phụ, tiêu đề cột bảng, email trong bảng tên, nhãn trạng thái.
 - **Mực mờ** (`subtle-ink`; tối: `subtle-ink-dark`): mục điều hướng không bấm được (màn chưa dựng).
 - **Kẻ tóc** (`hairline`; tối: `hairline-dark`): mọi viền 1px, đường phân dòng bảng và danh sách.
@@ -178,7 +179,9 @@ Bảng màu gần như đơn sắc: mực navy trên trắng, ba màu tuyến d�
 
 **The Route Line Rule.** Teal, tím, cam chỉ xuất hiện dưới dạng vạch tuyến cao 6px, bo tròn hai đầu, nằm ngay trên tên trụ in đậm. Hai ngoại lệ: ba mảnh của dấu logo TriAssess, và ba tia + ba mốc đỉnh của Evidence Triangle — cả hai chính là ba trụ. Không dùng ba màu này cho trạng thái, danh mục khác, nền, chữ hay trang trí.
 
-**The Red Means Wrong Rule.** Đỏ chỉ cho lỗi và người đang bị chặn. Không dùng đỏ để trang trí hay nhấn mạnh.
+**The Peach Wash Rule.** Cam đào chỉ là **nền** nhạt. Không bao giờ là chữ, vạch, viền, icon, nút hay vòng focus — để màu cam duy nhất mang nghĩa trong app là tuyến Industry.
+
+**The Red Means Wrong Rule.** Đỏ chỉ cho lỗi và người đang bị chặn. Không dùng đỏ để trang trí hay nhấn mạnh, và không dùng cho việc *chưa làm* hay *đang chờ* (đó là trạng thái trung tính).
 
 ## Typography
 
@@ -210,7 +213,7 @@ Nhịp dọc: vạch mực → tiêu đề 12px, tiêu đề → nội dung 16px
 
 ## Elevation & Depth
 
-Hệ thống phẳng. Vùng được tách bằng kẻ tóc 1px, vạch mực 2px hoặc một nền xám nhạt, không bằng độ cao. Header dính dùng nền trắng 95% với `backdrop-blur-sm` để chữ cuộn qua không tranh nhau; đó là lớp phủ chức năng, không phải bóng.
+Hệ thống phẳng. Vùng được tách bằng kẻ tóc 1px, vạch mực 2px hoặc một nền nước đào, không bằng độ cao. Một khu (Section) là tấm biển trắng có khung kẻ tóc đặt trên nền giấy ấm — khung chỉ để tách khỏi nền, không đổ bóng, không lồng khung trong khung. Header dính dùng nền trắng 95% với `backdrop-blur-sm` để chữ cuộn qua không tranh nhau; đó là lớp phủ chức năng, không phải bóng.
 
 ### Shadow Vocabulary
 - **Bóng menu thả xuống** (`box-shadow: 0 8px 24px -12px rgb(20 26 35 / 0.35)`): chỉ cho nội dung menu thả xuống (menu giao diện) để tách nó khỏi trang khi nó trôi trên nội dung.
@@ -253,7 +256,7 @@ Biển hướng dẫn bấm được: phẳng, viền mảnh, luôn có chữ.
 - **Nội dung:** menu thả xuống nền popover, viền kẻ tóc, bo 0.375rem, rộng tối thiểu 11rem, bóng menu thả xuống; nhãn "Giao diện", ba mục radio icon + chữ, dấu tích cho mục đang chọn.
 
 ### Section (signature)
-Đầu biển chỉ dẫn. Vạch mực 2px kéo hết bề ngang khu, cách 12px là tiêu đề Title căn trái; ghi chú phạm vi (Label, `.figures`, mực nhạt) nằm cuối hàng, căn theo đường chân chữ. Nội dung bắt đầu sau 16px.
+Đầu biển chỉ dẫn. Tấm trắng khung kẻ tóc bo 0.375rem; vạch mực 2px đặc (không gradient) kéo hết bề ngang khu, cách 12px là tiêu đề Title căn trái; ghi chú phạm vi (Label, `.figures`, mực nhạt) nằm cuối hàng, căn theo đường chân chữ. Nội dung bắt đầu sau 16px.
 
 ### Evidence Triangle (signature)
 Ở cột giới thiệu của màn trước đăng nhập, đứng bên trái danh sách ba trụ (danh sách làm chú giải). Ba đỉnh là mốc △ có chấm tâm (cùng hình dấu logo) màu trụ, nối nhau bằng cạnh nét đứt mực mờ; từ mỗi đỉnh một tia 2px màu trụ chụm về dấu cộng mực ở điểm nhận định, chú thích "Nhận định" kéo ra ngoài cạnh phải bằng đường dẫn 1px. Tên đỉnh là chữ mực 600, chữ thường. Khi tải, ba tia vẽ vào cùng nhịp 0 / 120 / 240ms với vạch tuyến bên cạnh. Không có lưới, thước tỉ lệ hay cung góc.
@@ -271,7 +274,7 @@ Lỗi API trong dòng: viền đỏ 40%, bo 0.375rem, đệm 10px × 12px, icon 
 Bảng kẻ tóc ngang, không viền dọc, không nền sọc: tiêu đề cột Label mực nhạt có kẻ dưới, mỗi dòng kẻ dưới, dòng tổng đậm 600 không kẻ. Cột số căn phải bằng `.figures`. Skeleton là thanh nước xám nhạt cao 12px nhấp nháy.
 
 ### Status Tag
-Trạng thái luôn là chữ trong khung kẻ tóc bo 0.375rem, Label 500. Ba giọng: trung tính (viền tóc, mực nhạt), `strong` (mực đặc, chữ trắng — trạng thái người xem cần chú ý như "Hoàn thành", "Baseline"), `alert` (viền đỏ 50%, chữ đỏ — chỉ cho lỗi hoặc mâu thuẫn như "Demo mâu thuẫn", "Chưa gắn").
+Trạng thái luôn là chữ trong khung kẻ tóc bo tròn hai đầu, Label 500, chấm 6px trước chữ. Ba giọng: trung tính (viền tóc, mực nhạt), `strong` (mực đặc, chữ trắng — trạng thái người xem cần chú ý như "Hoàn thành", "Baseline"), `alert` (viền đỏ 50%, chữ đỏ — chỉ cho lỗi hoặc mâu thuẫn như "Demo mâu thuẫn", "Chưa gắn").
 
 ### Inline Confirm
 Hành động khó đảo ngược không mở hộp thoại: bấm lần đầu, nút nở thành khung kẻ tóc chứa một câu nói rõ hậu quả (tối đa 64ch), ô nhập lý do nếu cần, nút xác nhận mực đặc và Huỷ. Lỗi giữ khung mở để thử lại.
