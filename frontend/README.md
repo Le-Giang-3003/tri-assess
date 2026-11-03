@@ -25,7 +25,7 @@ cứng origin `http://localhost:5173` ở `Cors:AllowedOrigins` và `Google:Allo
 Vite tự nhảy sang 5174 khi 5173 bị chiếm, Google trả `redirect_uri_mismatch` và CORS chặn mọi
 request — mà thông điệp lỗi hiện ra **không hề nhắc tới cổng**, nên sẽ mất rất nhiều thời gian để lần
 ra. Thà để Vite báo "port in use" ngay.
-
+test
 ---
 
 ## 2. Lệnh hay dùng cho FE
