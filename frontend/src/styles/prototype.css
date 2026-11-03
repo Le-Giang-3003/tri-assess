@@ -202,7 +202,8 @@ svg.lucide { stroke-width: 1.75; width: 1rem; height: 1rem; flex-shrink: 0; }
 }
 .section > header::before {
   content: ''; position: absolute; inset: 0 0 auto 0; height: 2px;
-  background: var(--foreground);
+  /* Dấu ấn FPT: cam FPT nhạt dần sang cam đào — chỉ ở vạch mở khu (DESIGN.md — Section). */
+  background: linear-gradient(90deg, #f37021, #fbb47a);
   transform-origin: left center;
 }
 .section > header h2 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.025em; }

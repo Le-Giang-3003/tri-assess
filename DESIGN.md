@@ -179,7 +179,7 @@ Chọn ngày 2026-11-03 (sau critique 22/40): giữ cảm giác ấm của bản
 
 **The Route Line Rule.** Teal, tím, cam chỉ xuất hiện dưới dạng vạch tuyến cao 6px, bo tròn hai đầu, nằm ngay trên tên trụ in đậm. Hai ngoại lệ: ba mảnh của dấu logo TriAssess, và ba tia + ba mốc đỉnh của Evidence Triangle — cả hai chính là ba trụ. Không dùng ba màu này cho trạng thái, danh mục khác, nền, chữ hay trang trí.
 
-**The Peach Wash Rule.** Cam đào chỉ là **nền** nhạt. Không bao giờ là chữ, vạch, viền, icon, nút hay vòng focus — để màu cam duy nhất mang nghĩa trong app là tuyến Industry.
+**The Peach Wash Rule.** Cam đào chỉ là **nền** nhạt. Không bao giờ là chữ, viền, icon, nút hay vòng focus. Ngoại lệ duy nhất: vạch mở khu 2px gradient cam FPT (dấu ấn trường) — nó luôn kéo hết bề ngang khu và không kèm tên trụ, nên không lẫn với vạch tuyến Industry 6px.
 
 **The Red Means Wrong Rule.** Đỏ chỉ cho lỗi và người đang bị chặn. Không dùng đỏ để trang trí hay nhấn mạnh, và không dùng cho việc *chưa làm* hay *đang chờ* (đó là trạng thái trung tính).
 
@@ -256,7 +256,7 @@ Biển hướng dẫn bấm được: phẳng, viền mảnh, luôn có chữ.
 - **Nội dung:** menu thả xuống nền popover, viền kẻ tóc, bo 0.375rem, rộng tối thiểu 11rem, bóng menu thả xuống; nhãn "Giao diện", ba mục radio icon + chữ, dấu tích cho mục đang chọn.
 
 ### Section (signature)
-Đầu biển chỉ dẫn. Tấm trắng khung kẻ tóc bo 0.375rem; vạch mực 2px đặc (không gradient) kéo hết bề ngang khu, cách 12px là tiêu đề Title căn trái; ghi chú phạm vi (Label, `.figures`, mực nhạt) nằm cuối hàng, căn theo đường chân chữ. Nội dung bắt đầu sau 16px.
+Đầu biển chỉ dẫn. Tấm trắng khung kẻ tóc bo 0.375rem; vạch 2px **gradient cam FPT** (`#f37021` → `#fbb47a`, dấu ấn FPT, chủ dự án chọn 2026-11-03) kéo hết bề ngang khu, cách 12px là tiêu đề Title căn trái; ghi chú phạm vi (Label, `.figures`, mực nhạt) nằm cuối hàng, căn theo đường chân chữ. Nội dung bắt đầu sau 16px.
 
 ### Evidence Triangle (signature)
 Ở cột giới thiệu của màn trước đăng nhập, đứng bên trái danh sách ba trụ (danh sách làm chú giải). Ba đỉnh là mốc △ có chấm tâm (cùng hình dấu logo) màu trụ, nối nhau bằng cạnh nét đứt mực mờ; từ mỗi đỉnh một tia 2px màu trụ chụm về dấu cộng mực ở điểm nhận định, chú thích "Nhận định" kéo ra ngoài cạnh phải bằng đường dẫn 1px. Tên đỉnh là chữ mực 600, chữ thường. Khi tải, ba tia vẽ vào cùng nhịp 0 / 120 / 240ms với vạch tuyến bên cạnh. Không có lưới, thước tỉ lệ hay cung góc.
