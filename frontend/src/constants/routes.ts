@@ -32,6 +32,8 @@ export const ROUTES = {
   supDeclarations: (teamId: number) => `/sup/teams/${teamId}/declarations`,
   // Không có trong sitemap SRS: GVHD xem SCR-55 (👁) của nhóm mình theo id nhóm.
   supTraceability: (teamId: number) => `/sup/teams/${teamId}/traceability`,
+  // SCR-53 (👁) của GVHD: route `/team/evidence` là của sinh viên, nhóm lấy từ phiên đăng nhập.
+  supEvidence: (teamId: number) => `/sup/teams/${teamId}/evidence`,
   meAvailability: (roundId: number) => `/me/availability/${roundId}`,
   meSchedule: '/me/schedule',
   cncSessions: '/cnc/sessions',
