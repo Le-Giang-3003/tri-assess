@@ -240,12 +240,7 @@ export default function TeamRepositoryPage() {
                       {register.isPending ? 'Đang kiểm tra & lưu…' : 'Xác nhận đăng ký'}
                     </Button>
                     {repo && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setShowForm(false)}
-                        className="h-9 px-3"
-                      >
+                      <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                         Huỷ
                       </Button>
                     )}

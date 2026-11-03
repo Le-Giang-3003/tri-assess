@@ -30,7 +30,7 @@ function CreateTerm() {
       <p className="text-sm font-medium">Kỳ mới — tạo sẵn 7 phần OGA theo syllabus</p>
       <TermFields />
       {create.error && <ProblemNotice error={create.error} messages={TERM_MESSAGES} />}
-      <Button type="submit" disabled={create.isPending} className="h-9 px-3">
+      <Button type="submit" disabled={create.isPending}>
         Tạo kỳ
       </Button>
     </form>
@@ -52,7 +52,6 @@ export default function TermsPage() {
           variant="outline"
           aria-expanded={creating}
           onClick={() => setCreating(!creating)}
-          className="h-9 px-3"
         >
           <Plus aria-hidden="true" />
           {creating ? 'Đóng form tạo kỳ' : 'Tạo kỳ'}
@@ -73,26 +72,18 @@ export default function TermsPage() {
           ) : (
             <Section id="terms" title="Các kỳ" aside="mới nhất trước">
               <div className="-mx-4 overflow-x-auto px-4">
-                <table className="w-full min-w-[720px] text-sm">
+                <table className="ledger min-w-[720px]">
                   <caption className="sr-only">Các kỳ học; mở một kỳ để sửa kỳ và phần OGA</caption>
                   <thead>
                     <tr className="border-border text-muted-foreground border-b text-left text-xs">
-                      <th scope="col" className="py-2 pr-3 font-medium">
-                        Kỳ
-                      </th>
-                      <th scope="col" className="px-3 py-2 font-medium">
-                        Thời gian
-                      </th>
-                      <th scope="col" className="px-3 py-2 font-medium">
-                        Hạn baseline
-                      </th>
-                      <th scope="col" className="px-3 py-2 font-medium">
-                        Trạng thái
-                      </th>
-                      <th scope="col" className="px-3 py-2 text-right font-medium">
+                      <th scope="col">Kỳ</th>
+                      <th scope="col">Thời gian</th>
+                      <th scope="col">Hạn baseline</th>
+                      <th scope="col">Trạng thái</th>
+                      <th scope="col" className="num">
                         Nhóm
                       </th>
-                      <th scope="col" className="py-2 pl-3 text-right font-medium">
+                      <th scope="col" className="num">
                         Mốc
                       </th>
                     </tr>
@@ -100,7 +91,7 @@ export default function TermsPage() {
                   <tbody>
                     {list.map((t) => (
                       <tr key={t.id} className="border-border border-b">
-                        <td className="py-2.5 pr-3">
+                        <td>
                           <Link
                             to={ROUTES.pmTerm(t.id)}
                             className="font-medium underline-offset-2 hover:underline"
@@ -108,27 +99,23 @@ export default function TermsPage() {
                             <span className="figures">{t.code}</span> · {t.name}
                           </Link>
                         </td>
-                        <td className="figures px-3 py-2.5 whitespace-nowrap">
+                        <td className="figures whitespace-nowrap">
                           {formatDate(t.startDate)} – {formatDate(t.endDate)}
                         </td>
-                        <td className="figures px-3 py-2.5 whitespace-nowrap">
+                        <td className="figures whitespace-nowrap">
                           {t.baselineDeadline ? (
                             formatDateTime(t.baselineDeadline)
                           ) : (
                             <Missing>Chưa đặt</Missing>
                           )}
                         </td>
-                        <td className="px-3 py-2.5">
+                        <td>
                           <StatusTag tone={t.status === 'Active' ? 'strong' : 'neutral'}>
                             {TERM_STATUS_LABEL[t.status]}
                           </StatusTag>
                         </td>
-                        <td className="figures px-3 py-2.5 text-right">
-                          {formatCount(t.teamCount)}
-                        </td>
-                        <td className="figures py-2.5 pl-3 text-right">
-                          {formatCount(t.roundCount)}
-                        </td>
+                        <td className="figures num">{formatCount(t.teamCount)}</td>
+                        <td className="figures num">{formatCount(t.roundCount)}</td>
                       </tr>
                     ))}
                   </tbody>

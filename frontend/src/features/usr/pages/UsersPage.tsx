@@ -133,7 +133,11 @@ export default function UsersPage() {
             </Select>
           )}
         </Field>
-        <Button type="submit" variant="outline" className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1">
+        <Button
+          type="submit"
+          variant="outline"
+          className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1"
+        >
           <Search aria-hidden="true" />
           Lọc
         </Button>
@@ -187,28 +191,18 @@ export default function UsersPage() {
                   ))}
                 </ul>
                 <div className="-mx-4 hidden overflow-x-auto px-4 sm:block">
-                  <table className="w-full min-w-[760px] text-sm">
+                  <table className="ledger min-w-[760px]">
                     <caption className="sr-only">Người dùng khớp bộ lọc</caption>
                     <thead>
                       <tr className="border-border text-muted-foreground border-b text-left text-xs">
-                        <th scope="col" className="w-[30%] py-2 pr-3 font-medium">
+                        <th scope="col" className="w-[30%]">
                           Người dùng
                         </th>
-                        <th scope="col" className="px-3 py-2 font-medium">
-                          Role
-                        </th>
-                        <th scope="col" className="px-3 py-2 font-medium">
-                          Mã
-                        </th>
-                        <th scope="col" className="px-3 py-2 font-medium">
-                          GitHub
-                        </th>
-                        <th scope="col" className="px-3 py-2 font-medium">
-                          Trạng thái
-                        </th>
-                        <th scope="col" className="py-2 pl-3 font-medium">
-                          Đăng nhập gần nhất
-                        </th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Mã</th>
+                        <th scope="col">GitHub</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Đăng nhập gần nhất</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -217,7 +211,7 @@ export default function UsersPage() {
                           key={u.id}
                           className="border-border hover:bg-accent/60 border-b align-top"
                         >
-                          <td className="max-w-0 py-2.5 pr-3">
+                          <td className="max-w-0">
                             <Link
                               to={ROUTES.adminUser(u.id)}
                               className="block truncate font-medium underline-offset-2 hover:underline"
@@ -228,21 +222,19 @@ export default function UsersPage() {
                               {u.email}
                             </span>
                           </td>
-                          <td className="px-3 py-2.5">
+                          <td>
                             {u.roles.map((r) => ROLE_LABEL[r]).join(', ') || (
                               <Missing>Chưa có</Missing>
                             )}
                           </td>
-                          <td className="figures px-3 py-2.5 whitespace-nowrap">
+                          <td className="figures whitespace-nowrap">
                             {codes(u) ?? <Missing>—</Missing>}
                           </td>
-                          <td className="figures max-w-[12rem] truncate px-3 py-2.5">
+                          <td className="figures max-w-[12rem] truncate">
                             {u.gitHubUsername ?? <Missing>—</Missing>}
                           </td>
-                          <td className="px-3 py-2.5">
-                            {u.isActive ? 'Hoạt động' : <StatusTag>Vô hiệu hoá</StatusTag>}
-                          </td>
-                          <td className="py-2.5 pl-3 whitespace-nowrap">
+                          <td>{u.isActive ? 'Hoạt động' : <StatusTag>Vô hiệu hoá</StatusTag>}</td>
+                          <td className="whitespace-nowrap">
                             <LastLogin value={u.lastLoginAt} />
                           </td>
                         </tr>

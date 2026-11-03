@@ -148,23 +148,19 @@ export function AuditLedger({
         ))}
       </ol>
       <div className="-mx-4 hidden overflow-x-auto px-4 sm:block">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="ledger min-w-[640px]">
           <caption className="sr-only">{caption}, mới nhất trước</caption>
           <thead>
             <tr className="border-border text-muted-foreground border-b text-left text-xs">
-              <th scope="col" className="w-28 py-2 pr-3 font-medium">
+              <th scope="col" className="w-28">
                 Thời điểm
               </th>
-              <th scope="col" className="w-[26%] px-3 py-2 font-medium">
+              <th scope="col" className="w-[26%]">
                 Người thực hiện
               </th>
-              <th scope="col" className="px-3 py-2 font-medium">
-                Hành động
-              </th>
-              <th scope="col" className="px-3 py-2 font-medium">
-                Đối tượng
-              </th>
-              <th scope="col" className="w-[32%] py-2 pl-3 font-medium">
+              <th scope="col">Hành động</th>
+              <th scope="col">Đối tượng</th>
+              <th scope="col" className="w-[32%]">
                 Thay đổi
               </th>
             </tr>
@@ -173,26 +169,22 @@ export function AuditLedger({
             {!loaded &&
               Array.from({ length: 5 }, (_, i) => (
                 <tr key={i} className="border-border border-b">
-                  <td colSpan={5} className="py-3">
+                  <td colSpan={5}>
                     <span className="bg-muted block h-3 w-full animate-pulse rounded" />
                   </td>
                 </tr>
               ))}
             {items?.map((item) => (
               <tr key={item.id} className="border-border border-b align-top">
-                <td className="figures py-2.5 pr-3 whitespace-nowrap">
-                  {formatShortDateTime(item.createdAt)}
-                </td>
-                <td className="max-w-0 px-3 py-2.5">
+                <td className="figures whitespace-nowrap">{formatShortDateTime(item.createdAt)}</td>
+                <td className="max-w-0">
                   <NamePlate person={item.user} meta={item.ipAddress ?? 'không có IP'} />
                 </td>
-                <td className="px-3 py-2.5 whitespace-nowrap">
-                  {ACTION_LABEL[item.action] ?? item.action}
-                </td>
-                <td className="figures px-3 py-2.5 whitespace-nowrap">
+                <td className="whitespace-nowrap">{ACTION_LABEL[item.action] ?? item.action}</td>
+                <td className="figures whitespace-nowrap">
                   <Entity item={item} />
                 </td>
-                <td className="max-w-0 py-2.5 pl-3 text-[13px]">
+                <td className="max-w-0 text-[13px]">
                   <ChangeSummary item={item} limit={fieldLimit} />
                 </td>
               </tr>

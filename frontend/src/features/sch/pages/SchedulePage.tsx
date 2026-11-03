@@ -1,3 +1,4 @@
+import { Plus, X } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -29,6 +30,7 @@ import {
   SCHEDULE_RUN_STATUS_LABEL,
   SCHEDULE_RUN_TYPE_LABEL,
 } from '../labels';
+import { rangeDays, viDate } from '../review-dates';
 import type { ScheduleRun, StartScheduleRunRequest } from '../types';
 
 const WEIGHTS: {
@@ -50,15 +52,16 @@ function RunCard({ run: initial }: { run: ScheduleRun }) {
   const polled = useScheduleRun(initial.status === 'Running' ? initial.id : null);
   const run = polled.data ?? initial;
   const apply = useApplyScheduleRun(run.id);
-  const canApply =
-    run.runType === 'TeamScheduling' && run.status === 'Succeeded' && !run.isApplied;
+  const canApply = run.runType === 'TeamScheduling' && run.status === 'Succeeded' && !run.isApplied;
   return (
     <li className="border-border space-y-2 rounded-md border p-4 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="figures font-medium">#{run.id}</span>
         <span>{SCHEDULE_RUN_TYPE_LABEL[run.runType]}</span>
         <StatusTag
-          tone={run.status === 'Succeeded' ? 'strong' : run.status === 'Running' ? 'neutral' : 'alert'}
+          tone={
+            run.status === 'Succeeded' ? 'strong' : run.status === 'Running' ? 'neutral' : 'alert'
+          }
         >
           {SCHEDULE_RUN_STATUS_LABEL[run.status]}
         </StatusTag>
@@ -118,6 +121,14 @@ export default function SchedulePage() {
   const phase2 = useStartRoomAssignmentRun(roundId);
   const [weights, setWeights] = useState<StartScheduleRunRequest>({});
   const [dates, setDates] = useState<string[]>([]);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+
+  const pickDays = () => {
+    setDates([...new Set([...dates, ...rangeDays(from, to)])].sort());
+    setFrom('');
+    setTo('');
+  };
 
   const body = Object.fromEntries(
     Object.entries(weights).filter(([, v]) => v !== undefined && !Number.isNaN(v)),
@@ -125,6 +136,11 @@ export default function SchedulePage() {
 
   const addDates = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Enter trong ô ngày cũng gửi form: chỉ coi là Thêm khi chưa có ngày nào trong danh sách.
+    if (dates.length === 0) {
+      if (from) pickDays();
+      return;
+    }
     void generate.mutateAsync({ reviewDates: dates }).then(
       () => setDates([]),
       () => undefined,
@@ -160,7 +176,7 @@ export default function SchedulePage() {
       actions={
         <>
           {picker}
-          <Button asChild variant="outline" className="h-9 px-3">
+          <Button asChild variant="outline">
             <Link to={ROUTES.pmScheduleBoard(roundId)}>Mở bảng lịch</Link>
           </Button>
         </>
@@ -178,44 +194,54 @@ export default function SchedulePage() {
         title="Slot của mốc"
         aside={slots.data ? `${formatCount(slots.data.length)} slot` : undefined}
       >
-        <form onSubmit={addDates} className="mb-4 flex flex-wrap items-end gap-3">
-          <Field
-            label="Thêm ngày review"
-            hint="Mỗi ngày sinh đủ số khuôn đang hoạt động; ngày đã có được bỏ qua"
-          >
-            {(a) => (
-              <Input
-                {...a}
-                type="date"
-                value=""
-                onChange={(e) =>
-                  e.target.value &&
-                  !dates.includes(e.target.value) &&
-                  setDates([...dates, e.target.value])
-                }
-              />
-            )}
-          </Field>
-          <div className="flex flex-wrap gap-2 text-sm">
-            {dates.map((d) => (
-              <button
-                key={d}
-                type="button"
-                className="tag"
-                onClick={() => setDates(dates.filter((x) => x !== d))}
-                aria-label={`Bỏ ngày ${d}`}
-              >
-                {d} ✕
-              </button>
-            ))}
+        <form onSubmit={addDates} className="mb-4 space-y-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label="Từ ngày">
+              {(a) => (
+                <Input {...a} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              )}
+            </Field>
+            <Field label="Đến ngày" hint="Bỏ trống nếu chỉ một ngày">
+              {(a) => (
+                <Input
+                  {...a}
+                  type="date"
+                  min={from || undefined}
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                />
+              )}
+            </Field>
+            <Button type="button" variant="outline" disabled={!from} onClick={pickDays}>
+              <Plus aria-hidden="true" />
+              Thêm vào danh sách
+            </Button>
           </div>
-          <Button
-            type="submit"
-            disabled={dates.length === 0 || generate.isPending}
-            className="h-9 px-3"
-          >
-            Sinh slot
-          </Button>
+          <p className="text-muted-foreground text-xs">
+            Mỗi ngày sinh đủ số khuôn đang hoạt động; ngày đã có slot được bỏ qua.
+          </p>
+          {dates.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <ul className="flex flex-wrap gap-2">
+                {dates.map((d) => (
+                  <li key={d}>
+                    <button
+                      type="button"
+                      onClick={() => setDates(dates.filter((x) => x !== d))}
+                      aria-label={`Bỏ ngày ${viDate(d)}`}
+                      className="figures border-border bg-background hover:bg-muted hover:border-destructive/50 inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm"
+                    >
+                      {viDate(d)}
+                      <X className="text-muted-foreground size-3.5" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <Button type="submit" disabled={generate.isPending}>
+                Sinh slot cho {formatCount(dates.length)} ngày
+              </Button>
+            </div>
+          )}
         </form>
         {generate.error && (
           <ProblemNotice error={generate.error} messages={SCH_MESSAGES} className="mb-3" />
@@ -263,12 +289,7 @@ export default function SchedulePage() {
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            type="button"
-            disabled={phase1.isPending}
-            onClick={() => phase1.mutate(body)}
-            className="h-9 px-3"
-          >
+          <Button type="button" disabled={phase1.isPending} onClick={() => phase1.mutate(body)}>
             Chạy pha 1 — xếp nhóm
           </Button>
           <Button
@@ -276,7 +297,6 @@ export default function SchedulePage() {
             variant="outline"
             disabled={phase2.isPending}
             onClick={() => phase2.mutate(body)}
-            className="h-9 px-3"
           >
             Chạy pha 2 — gán phòng
           </Button>
@@ -290,7 +310,11 @@ export default function SchedulePage() {
         )}
       </Section>
 
-      <Section id="runs" title="Các lần chạy" aside="Mới nhất trước — so sánh rồi áp dụng một phương án">
+      <Section
+        id="runs"
+        title="Các lần chạy"
+        aside="Mới nhất trước — so sánh rồi áp dụng một phương án"
+      >
         <Loaded query={runs} rows={3}>
           {(list) =>
             list.length === 0 ? (

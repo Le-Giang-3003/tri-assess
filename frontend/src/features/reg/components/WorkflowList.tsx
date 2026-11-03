@@ -218,14 +218,10 @@ function WorkflowForm({
       )}
       {mutation.error && <ProblemNotice error={mutation.error} messages={REG_MESSAGES} />}
       <div className="flex gap-2">
-        <Button
-          type="submit"
-          disabled={mutation.isPending || picked.size === 0}
-          className="h-9 px-3"
-        >
+        <Button type="submit" disabled={mutation.isPending || picked.size === 0}>
           {workflow ? 'Lưu workflow' : 'Thêm workflow'}
         </Button>
-        <Button type="button" variant="outline" onClick={onDone} className="h-9 px-3">
+        <Button type="button" variant="outline" onClick={onDone}>
           Huỷ
         </Button>
       </div>
@@ -305,12 +301,7 @@ export function WorkflowList({
 
             <div className="flex flex-wrap gap-2">
               {isLeader && !frozen && editing === null && s.workflows.length < s.maxWorkflows && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setEditing('new')}
-                  className="h-9 px-3"
-                >
+                <Button type="button" variant="outline" onClick={() => setEditing('new')}>
                   <Plus aria-hidden="true" />
                   Thêm workflow
                 </Button>

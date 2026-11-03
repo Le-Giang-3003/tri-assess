@@ -29,7 +29,6 @@ export function Pager({
           variant="outline"
           disabled={page <= 1}
           onClick={() => onPage(page - 1)}
-          className="h-9 px-3"
         >
           <ChevronLeft aria-hidden="true" />
           Trang trước
@@ -39,7 +38,6 @@ export function Pager({
           variant="outline"
           disabled={page >= totalPages}
           onClick={() => onPage(page + 1)}
-          className="h-9 px-3"
         >
           Trang sau
           <ChevronRight aria-hidden="true" />

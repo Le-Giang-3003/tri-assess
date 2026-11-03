@@ -8,7 +8,11 @@ import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
-import { useArtifactTypes, useCreateArtifactType, useUpdateArtifactType } from '@/features/evd/api/evd-api';
+import {
+  useArtifactTypes,
+  useCreateArtifactType,
+  useUpdateArtifactType,
+} from '@/features/evd/api/evd-api';
 import { EVD_MESSAGES } from '@/features/evd/labels';
 import type { ArtifactType } from '@/features/evd/types';
 import { formText } from '@/lib/utils';
@@ -32,12 +36,22 @@ function SlotTemplates({ templates }: { templates: SlotTemplate[] }) {
             <span className="figures w-16 pb-2 text-sm font-medium">Slot {t.slotNumber}</span>
             <Field label="Bắt đầu">
               {(a) => (
-                <Input {...a} type="time" value={t.startTime} onChange={(e) => set(i, { startTime: e.target.value })} />
+                <Input
+                  {...a}
+                  type="time"
+                  value={t.startTime}
+                  onChange={(e) => set(i, { startTime: e.target.value })}
+                />
               )}
             </Field>
             <Field label="Kết thúc">
               {(a) => (
-                <Input {...a} type="time" value={t.endTime} onChange={(e) => set(i, { endTime: e.target.value })} />
+                <Input
+                  {...a}
+                  type="time"
+                  value={t.endTime}
+                  onChange={(e) => set(i, { endTime: e.target.value })}
+                />
               )}
             </Field>
             <Checkbox
@@ -60,7 +74,9 @@ function SlotTemplates({ templates }: { templates: SlotTemplate[] }) {
       >
         Lưu khuôn slot
       </Button>
-      {replace.error && <ProblemNotice error={replace.error} messages={SCH_MESSAGES} className="mt-3" />}
+      {replace.error && (
+        <ProblemNotice error={replace.error} messages={SCH_MESSAGES} className="mt-3" />
+      )}
     </>
   );
 }
@@ -81,11 +97,12 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
         variant="outline"
         disabled={update.isPending}
         onClick={() => update.mutate({ isActive: !type.isActive })}
-        className="h-9 px-3"
       >
         {type.isActive ? 'Vô hiệu hoá' : 'Bật lại'}
       </Button>
-      {update.error && <ProblemNotice error={update.error} messages={EVD_MESSAGES} className="w-full" />}
+      {update.error && (
+        <ProblemNotice error={update.error} messages={EVD_MESSAGES} className="w-full" />
+      )}
     </li>
   );
 }
@@ -112,7 +129,11 @@ export default function CatalogsPage() {
       description="Hai danh mục dùng chung cho mọi mốc: khuôn giờ của slot hội đồng và các tag tài liệu minh chứng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
-      <Section id="slot-templates" title="Khuôn slot trong ngày" aside="Tối đa 5 khuôn, không chồng giờ">
+      <Section
+        id="slot-templates"
+        title="Khuôn slot trong ngày"
+        aside="Tối đa 5 khuôn, không chồng giờ"
+      >
         <Loaded query={templates} rows={3}>
           {(list) =>
             list.length === 0 ? (
@@ -124,15 +145,21 @@ export default function CatalogsPage() {
         </Loaded>
       </Section>
 
-      <Section id="artifact-types" title="Tag tài liệu" aside="Vô hiệu hoá, không xoá — bộ nộp cũ vẫn cần đọc được tag">
+      <Section
+        id="artifact-types"
+        title="Tag tài liệu"
+        aside="Vô hiệu hoá, không xoá — bộ nộp cũ vẫn cần đọc được tag"
+      >
         <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-3">
           <Field label="Mã tag">{(a) => <Input {...a} name="code" required />}</Field>
           <Field label="Tên hiển thị">{(a) => <Input {...a} name="name" required />}</Field>
-          <Button type="submit" disabled={create.isPending} className="h-9 px-3">
+          <Button type="submit" disabled={create.isPending}>
             Thêm tag
           </Button>
         </form>
-        {create.error && <ProblemNotice error={create.error} messages={EVD_MESSAGES} className="mb-3" />}
+        {create.error && (
+          <ProblemNotice error={create.error} messages={EVD_MESSAGES} className="mb-3" />
+        )}
         <Loaded query={types} rows={3}>
           {(list) => (
             <ul>

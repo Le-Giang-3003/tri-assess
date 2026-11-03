@@ -89,7 +89,6 @@ function Versions({
                 variant="outline"
                 aria-expanded={selected === v.version}
                 onClick={() => onSelect(selected === v.version ? null : v.version)}
-                className="h-9 px-3"
               >
                 {selected === v.version ? 'Ẩn nội dung' : 'Xem nội dung'}
               </Button>
@@ -301,7 +300,7 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
         <Field label="Tìm">
           {(a) => <Input {...a} name="q" className="h-9" maxLength={100} />}
         </Field>
-        <Button type="submit" variant="outline" className="h-9 px-3">
+        <Button type="submit" variant="outline">
           <Search aria-hidden="true" />
           Lọc
         </Button>
