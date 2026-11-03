@@ -215,6 +215,11 @@ export const routes = [
                 element: <SupervisorTeamPage screen="traceability" />,
                 handle: { title: 'Ma trận truy vết' },
               },
+              {
+                path: '/sup/teams/:teamId/evidence',
+                element: <SupervisorTeamPage screen="evidence" />,
+                handle: { title: 'Minh chứng' },
+              },
               // SCR-19 chỉ đọc: GVHD và thành viên hội đồng xem bộ tiêu chí họ sắp chấm theo (FR-FWK-07).
               {
                 path: '/frameworks/:id/history',

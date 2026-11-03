@@ -359,7 +359,7 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 50 | `/team/registration` | team | — | 👁 | — | 👁 | — | ✔ | 👁 | `REG-02`, `03` | ✅ | ✅ |
 | 51 | `/team/declarations` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `ACD-05`; `REG-06`, `08`; `OBS-02` | 🟡 | ✅ |
 | 52 | `/team/availability/:roundId` | team | — | 👁 | — | — | — | ✔ | 👁 | `SCH-04` | ✅ | ✅ |
-| 53 | `/team/evidence/:roundId` | team | — | — | — | 👁 *(cả nháp)* | 👁 *(chỉ `Sealed`)* | ✔ | 👁 | `EVD-01`…`04`, `08` | ✅ | ✅ |
+| 53 | `/team/evidence/:roundId` · GVHD/PM: `/sup/teams/:id/evidence?round=` | team | — | — | — | 👁 *(cả nháp)* | 👁 *(chỉ `Sealed`)* | ✔ | 👁 | `EVD-01`…`04`, `08` | ✅ | ✅ |
 | 54 | `/team/repository` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `EVD-07` | ✅ | ✅ |
 | 55 | `/team/traceability` | team | — | 👁 | — | 👁 | 👁 | ✔ | ✔ | `REG-10` | ✅ | ✅ |
 | 56 | `/team/analytics` | team | — | ✔ | — | ✔ | ⊘ *(tới khoá)* | ✔ | ✔ | `ANL-03` | ⬜ | ⬜ |

@@ -82,10 +82,11 @@ export const REG_MESSAGES = {
   DEMO_WORKFLOWS_NOT_READY_TO_FREEZE: 'Chưa chốt được. Các điều kiện còn thiếu nằm ngay bên dưới.',
 };
 
-export type TeamScreen = 'registration' | 'declarations' | 'traceability';
+export type TeamScreen = 'registration' | 'declarations' | 'traceability' | 'evidence';
 
 export const TEAM_SCREEN_TITLE: Record<TeamScreen, string> = {
   registration: 'Phiếu đăng ký',
   declarations: 'Use case & demo',
   traceability: 'Ma trận truy vết',
+  evidence: 'Minh chứng',
 };
