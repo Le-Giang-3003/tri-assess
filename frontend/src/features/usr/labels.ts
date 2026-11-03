@@ -56,4 +56,20 @@ export const AUDIT_ENTITY_LABEL: Record<string, string> = {
   RegistrationFormChange: 'Dòng Record of Changes',
   PrivacyNoticeAcknowledgement: 'Xác nhận thông báo',
   PrivacyNoticeVersion: 'Phiên bản thông báo',
+  GeneratedReport: 'Báo cáo đã xuất',
+};
+
+/** FR-USR-06 · Tên ngắn của bốn mục kiểm tra xung đột. */
+export const CONFLICT_TYPE_LABEL: Record<string, string> = {
+  SupervisorOnOwnCouncil: 'GVHD ngồi hội đồng nhóm mình',
+  CouncilRoleCountMismatch: 'Hội đồng lệch số vai',
+  TeamLeaderCountInvalid: 'Nhóm không đúng một leader',
+  InactiveUserWithAssignment: 'Tài khoản khoá còn phân công',
+};
+
+export const REPORT_STATUS_LABEL: Record<string, string> = {
+  Queued: 'Đang chờ',
+  Running: 'Đang dựng',
+  Succeeded: 'Sẵn sàng',
+  Failed: 'Lỗi',
 };

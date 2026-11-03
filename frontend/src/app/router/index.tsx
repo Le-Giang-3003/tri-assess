@@ -29,6 +29,7 @@ import ScheduleBoardPage from '@/features/sch/pages/ScheduleBoardPage';
 import SchedulePage from '@/features/sch/pages/SchedulePage';
 import TeamAvailabilityPage from '@/features/sch/pages/TeamAvailabilityPage';
 import AuditPage from '@/features/usr/pages/AuditPage';
+import PermissionReportPage from '@/features/usr/pages/PermissionReportPage';
 import SettingsPage from '@/features/usr/pages/SettingsPage';
 import UserDetailPage from '@/features/usr/pages/UserDetailPage';
 import UsersPage from '@/features/usr/pages/UsersPage';
@@ -84,6 +85,11 @@ export const routes = [
                 path: ROUTES.adminAudit,
                 element: <AuditPage />,
                 handle: { title: 'Nhật ký thao tác' },
+              },
+              {
+                path: ROUTES.adminPermissionReport,
+                element: <PermissionReportPage />,
+                handle: { title: 'Báo cáo phân quyền' },
               },
               {
                 path: ROUTES.adminSettings,

@@ -9,12 +9,13 @@
 > `+council(session)`, `+chair(session)`, `+member(team)`, `+judgment-locked` (phải là GVHD / thành viên hội
 > đồng / Chair / thành viên nhóm; lượt đã khoá đánh giá).
 
-## USR — hai function lùi lại
+## USR — một function lùi lại
 
 | Function | Endpoint dự kiến | Làm khi |
 | --- | --- | --- |
 | `FR-USR-02` cấu hình (`Should`) | `GET /settings` · `GET /settings/{key}` · `PUT /settings/{key}` | Module AI — khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) |
-| `FR-USR-06` báo cáo phân quyền | `POST /reports/permission` · `GET /reports/permission/{id}` · `GET /reports/permission/{id}/file`; PM xem mục xung đột ở màn hình xếp lịch | **Sẵn sàng** — ACD và SCH đã xong |
+
+`FR-USR-06` đã hiện thực — xem [usr.md](usr.md).
 
 **Endpoint đã bỏ so với API 1.3** — frontend **không** dựng: `PATCH /users/{id}` (hồ sơ chỉ đến từ import) · `PUT /users/{id}/roles` thay cả tập (thay bằng cấp/thu hồi từng role, usr.md) · `PUT /privacy-notice` (thay bằng `/privacy-notice/versions`, usr.md). Và như trước: `POST /users`, `DELETE /users/{id}`, sửa email, mọi endpoint ghi vào audit log hay token.
 

@@ -94,9 +94,9 @@ export const NAV_GROUPS: NavGroup[] = [
         title: 'Báo cáo phân quyền',
         description:
           'Ai giữ role và phân công nào; kiểm xung đột như GVHD ngồi hội đồng của nhóm mình.',
-        path: '/admin/permission-report',
+        path: ROUTES.adminPermissionReport,
         icon: KeyRound,
-        status: 'planned',
+        status: 'ready',
       },
       {
         screen: 'SCR-16',

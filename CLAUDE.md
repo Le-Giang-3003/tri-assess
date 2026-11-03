@@ -176,13 +176,13 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | Module | Function | Trạng thái |
 | --- | --- | --- |
 | **AUTH** | 6 | ✅ **Xong** — 9 endpoint, migration `InitialAuthSchema`, `RefreshTokenRevokedAtConcurrencyToken`, `UserLoginCountersConcurrencyTokens`. Đã rà lại theo SRS 1.1 và API doc 1.3 ngày 2026-10-21: bộ đếm đăng nhập sai nay đúng cả khi gửi song song (`NFR-06`) |
-| **USR** | 6 | ✅ **4/6 xong** — `FR-USR-01`, `03`, `04`, `05`: 17 endpoint (`docs/api/usr.md`), migration `PrivacyNoticeVersions`. `FR-USR-02` lùi tới module AI; `FR-USR-06` làm sau ACD và SCH (SRS 1.2 §3.2.2) |
+| **USR** | 6 | ✅ **5/6 xong** — `FR-USR-01`, `03`, `04`, `05`, `06`: 22 endpoint (`docs/api/usr.md`), migration `PrivacyNoticeVersions`, `UsrPermissionReport` (bảng `GeneratedReports` của TRI, migrate sớm). `FR-USR-02` lùi tới module AI (SRS 1.2 §3.2.2) |
 | **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (`docs/api/acd.md`), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate` |
 | **REG** | 10 | ✅ **Xong** — `FR-REG-01`…`10`: 20 endpoint (`docs/api/reg.md`), migration `RegScopeAndTraceability` (6 bảng). Bổ sung `IAssignmentGuard.EnsureTeamSupervisorAsync` — lớp 2 cho mọi thao tác của GVHD |
 | **FWK** | 7 | ✅ **Xong** — `FR-FWK-01`…`07`: 17 endpoint (`docs/api/fwk.md`), migration `FwkClaimCatalog` (4 bảng). `FR-FWK-06` là **seeder**, không có endpoint: nạp 3 khung của Fall 2026 ở trạng thái `Draft` |
 | **SCH** | 13 | ✅ **Xong** — `FR-SCH-01`…`13`: 27 endpoint (`docs/api/sch.md`), migration `SchSchedulingSchema` (11 bảng, gồm `Submissions` của EVD vì `LockAt` là tiêu chí của `FR-SCH-06`). Điền `councilMemberships` thật cho `IAssignmentGuard` và thêm `EnsureCouncilMemberOfSessionAsync` — lớp 2 của `NFR-05` cho mọi endpoint của OBS và TRI |
 | **EVD** | 8 | ✅ **7/8 xong** — `FR-EVD-01`…`04`, `06`…`08`: 11 endpoint (`docs/api/evd.md`), migration `EvdEvidenceSchema` (2 bảng). `FR-EVD-05` là **job nền** mỗi 5 phút, không có endpoint — đã hiện thực đầy đủ (idempotent, tự bù, lỗi GitHub không chặn). Mở được `USE_CASES_LOCKED` của REG và dựng `IArtifactStore` + `IGitHubRepositoryClient` |
-| *Test* | — | **992 test xanh** (767 unit + 225 integration). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG, FWK, SCH và EVD chưa chạy E2E trên SQL Server thật** |
+| *Test* | — | **1021 test xanh** (784 unit + 237 integration, 2026-11-03). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG, FWK, SCH và EVD chưa chạy E2E trên SQL Server thật** |
 | 5 module còn lại | 39 | Chưa — `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
@@ -198,7 +198,6 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | Niêm phong **chưa kích hoạt** snapshot Analytics và hồ sơ minh chứng | `SubmissionSealer` chỉ chuyển trạng thái và chụp `CommitSha` | Cùng `FR-ANL-02` và `FR-OBS-08` — thêm một lần đẩy vào hàng đợi nền sau khi đã commit | SRS `FR-EVD-05` |
 | Phân biệt sâu `.docx` / `.pptx` / `.xlsx` / `.zip` | Bốn định dạng dùng cùng chữ ký `PK` nên không tách được | Khi cần chặt hơn — phải mở gói và đọc `[Content_Types].xml`. Mục tiêu của NFR-07 là chặn file thực thi đổi tên, không phải phân loại ba biến thể của một container | NFR-07 |
 | `FR-USR-02` Quản lý cấu hình hệ thống (`Should`) | **Chưa làm** — chỉ có khoá `ai.enabled` do seeder tạo, chưa có endpoint | Cùng module AI, khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) | SRS 1.2 §3.2.2 · `docs/api/planned-endpoints.md` |
-| `FR-USR-06` Báo cáo phân quyền | **Chưa làm** | Sau ACD và SCH — 4/5 mục kiểm tra xung đột đọc bảng của hai module đó | SRS 1.2 §3.2.2 · `docs/api/planned-endpoints.md` |
 | Gửi email / thông báo khi gỡ GitHub username, khi đăng phiên bản thông báo mới | Chưa có — module RPT (`FR-RPT-04`) chưa làm | Cùng `FR-RPT-04` | SRS `FR-RPT-04` |
 | Xác minh GitHub username là của chính sinh viên | Chỉ tự khai + ADM gỡ khi bị chiếm | Cùng GitHub App (`FR-EVD-07`) | SRS §5.3 #29 |
 | Thời hạn lưu dữ liệu (audit log, bản xác nhận) | Chưa chốt, chưa có job dọn | Sau khi chốt nội dung thông báo phiên bản thật | SRS §5.3 #28 |
@@ -263,5 +262,6 @@ mốc. Nếu phần bạn làm nằm trong danh sách đó, hỏi GVHD hoặc nh
 
 **Một bảng của module khác vẫn còn migrate sớm mà chưa có endpoint**, đánh dấu 🟡 ở DB doc §1:
 `OgaScores` (OBS). Khi làm module đó, **đừng tạo lại bảng**: thêm cột và endpoint lên bảng đã có.
+Tương tự, `GeneratedReports` (TRI) đã migrate cùng `FR-USR-06`: `FR-OBS-08`, `FR-TRI-09`, `FR-TRI-13`, `FR-RPT-02`, `05` **dùng lại** bảng đó, kho `IGeneratedReportStore` và mẫu job của `PermissionReportExportProcessor` — chỉ thêm loại báo cáo.
 `OgaComponents` thuộc chính `FR-ACD-07` nên đã xong hẳn; `AssessmentFrameworks` (FWK),
 `ArtifactTypes` và `Submissions` (EVD) nay đều đã có chủ sở hữu hiện thực nên không còn 🟡.

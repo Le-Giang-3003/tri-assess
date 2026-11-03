@@ -328,7 +328,7 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 05 | `/notifications` | chung | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | `RPT-04` | ⬜ | ⬜ |
 | 10 | `/admin/users` | admin | ✔ | — | — | — | — | — | — | `USR-01` | ✅ | ✅ |
 | 11 | `/admin/users/:id` | admin | ✔ | — | — | — | — | — | — | `USR-01`, `USR-04` | ✅ | ✅ |
-| 12 | `/admin/permission-report` | admin | ✔ | — | — | — | — | — | — | `USR-06` | ⬜ | ⬜ |
+| 12 | `/admin/permission-report` | admin | ✔ | — | — | — | — | — | — | `USR-06` | ✅ | ✅ |
 | 13 | `/admin/audit` | admin | ✔ | — | — | — | — | — | — | `USR-03` | ✅ | ✅ |
 | 14 | `/admin/settings` | admin | ✔ | — | — | — | — | — | — | `USR-05`; `AI-05`; `USR-02` | 🟡 | 🟡 |
 | 15 | `/pm/terms` | pm | — | ✔ | — | — | — | — | — | `ACD-01`, `07` | ✅ | ✅ |
