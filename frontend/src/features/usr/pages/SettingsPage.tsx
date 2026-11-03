@@ -1,0 +1,402 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CircleCheck, Info, Search } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
+
+import { Missing, Note, StatusTag } from '@/components/common/DataList';
+import { Field, Select, Textarea } from '@/components/common/Field';
+import { InlineConfirm } from '@/components/common/InlineConfirm';
+import { NamePlate } from '@/components/common/NamePlate';
+import { Loaded, Page } from '@/components/common/Page';
+import { Pager } from '@/components/common/Pager';
+import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { Section } from '@/components/common/Section';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ROLE_LABEL } from '@/constants/roles';
+import { formatCount, formatDateTime } from '@/lib/format';
+import { formText } from '@/lib/utils';
+import type { AccountRole } from '@/types/auth';
+
+import {
+  ACCOUNT_ROLES,
+  type AckQuery,
+  usePrivacyNoticeAcknowledgements,
+  usePrivacyNoticeVersion,
+  usePrivacyNoticeVersions,
+  usePublishPrivacyNotice,
+  useWithdrawPrivacyNotice,
+} from '../api/usr-api';
+import { NoticeMarkdown } from '../components/NoticeMarkdown';
+import type { PrivacyNoticeStatus, PrivacyNoticeVersionSummary } from '../types';
+
+const STATUS_LABEL: Record<PrivacyNoticeStatus, string> = {
+  Current: 'Hiện hành',
+  Pending: 'Chờ hiệu lực',
+  Superseded: 'Đã bị thay',
+  Withdrawn: 'Đã rút',
+};
+
+const NOTICE_MESSAGES = {
+  PRIVACY_NOTICE_PENDING_EXISTS:
+    'Đang có một phiên bản chờ hiệu lực. Rút bản đó trước khi đăng bản mới.',
+  PRIVACY_NOTICE_ALREADY_EFFECTIVE: 'Phiên bản này đã hiệu lực nên không rút được.',
+};
+
+function Versions({
+  versions,
+  selected,
+  onSelect,
+}: {
+  versions: PrivacyNoticeVersionSummary[];
+  selected: number | null;
+  onSelect: (version: number | null) => void;
+}) {
+  const withdraw = useWithdrawPrivacyNotice();
+  return (
+    <div className="space-y-4">
+      <ul className="divide-border border-border divide-y border-y">
+        {versions.map((v) => (
+          <li
+            key={v.version}
+            className="grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-start"
+          >
+            <p className="flex items-center gap-2">
+              <span className="figures text-base font-semibold">v{v.version}</span>
+            </p>
+            <div className="min-w-0 space-y-1 text-sm">
+              <p className="flex flex-wrap items-center gap-2">
+                <StatusTag tone={v.status === 'Current' ? 'strong' : 'neutral'}>
+                  {STATUS_LABEL[v.status]}
+                </StatusTag>
+                <span className="figures text-muted-foreground">
+                  {v.status === 'Withdrawn' && v.withdrawnAt
+                    ? `rút lúc ${formatDateTime(v.withdrawnAt)}`
+                    : `hiệu lực ${formatDateTime(v.effectiveAt)}`}
+                </span>
+              </p>
+              <p className="text-muted-foreground text-xs">
+                Đăng {formatDateTime(v.publishedAt)} bởi{' '}
+                {v.publishedBy?.fullName ?? 'hệ thống (bản cài đặt ban đầu)'} ·{' '}
+                <span className="figures">{formatCount(v.acknowledgedCount)}</span> người đã xác
+                nhận
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                aria-expanded={selected === v.version}
+                onClick={() => onSelect(selected === v.version ? null : v.version)}
+              >
+                {selected === v.version ? 'Ẩn nội dung' : 'Xem nội dung'}
+              </Button>
+              {v.status === 'Pending' && (
+                <InlineConfirm
+                  label="Rút bản chờ"
+                  confirmLabel={`Rút v${v.version}`}
+                  consequence="Bản này sẽ không bao giờ hiệu lực. Người đã xác nhận trước bản này không bị ảnh hưởng."
+                  pending={withdraw.isPending}
+                  onConfirm={() => withdraw.mutateAsync(v.version)}
+                />
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {withdraw.error && <ProblemNotice error={withdraw.error} messages={NOTICE_MESSAGES} />}
+    </div>
+  );
+}
+
+function VersionContent({ version }: { version: number }) {
+  const detail = usePrivacyNoticeVersion(version);
+  return (
+    <Loaded query={detail} rows={6}>
+      {(d) => (
+        <article className="border-border max-w-[70ch] rounded-md border px-5 py-4">
+          <NoticeMarkdown source={d.contentMarkdown} />
+        </article>
+      )}
+    </Loaded>
+  );
+}
+
+const sections = [
+  ['dataCollected', 'Lưu những dữ liệu gì', 2000],
+  ['purposes', 'Dùng để làm gì', 2000],
+  ['retention', 'Lưu bao lâu', 1000],
+  ['llmDisclosure', 'Dữ liệu gửi cho nhà cung cấp AI nào', 2000],
+  ['contact', 'Liên hệ ai', 500],
+] as const;
+
+const text = (max: number) =>
+  z.string().trim().min(1, 'Không được để trống.').max(max, `Tối đa ${max} ký tự.`);
+const publishSchema = z.object({
+  dataCollected: text(2000),
+  purposes: text(2000),
+  retention: text(1000),
+  llmDisclosure: text(2000),
+  contact: text(500),
+  effectiveAt: z
+    .string()
+    .refine((v) => !v || Date.parse(`${v}:00+07:00`) > Date.now(), 'Không được ở quá khứ.'),
+});
+type PublishValues = z.infer<typeof publishSchema>;
+
+/** Soạn phiên bản mới: năm mục văn bản (cho phép Markdown), server ghép và đánh số. */
+function PublishForm({
+  blockedByPending,
+}: {
+  blockedByPending: PrivacyNoticeVersionSummary | undefined;
+}) {
+  const publish = usePublishPrivacyNotice();
+  const form = useForm<PublishValues>({
+    resolver: zodResolver(publishSchema),
+    defaultValues: {
+      dataCollected: '',
+      purposes: '',
+      retention: '',
+      llmDisclosure: '',
+      contact: '',
+      effectiveAt: '',
+    },
+  });
+  const effectiveAt = useWatch({ control: form.control, name: 'effectiveAt' });
+
+  if (blockedByPending) {
+    return (
+      <Note icon={Info}>
+        Đang có <span className="figures font-semibold">v{blockedByPending.version}</span> chờ hiệu
+        lực từ <span className="figures">{formatDateTime(blockedByPending.effectiveAt)}</span>. Rút
+        bản đó ở trên trước khi soạn bản mới.
+      </Note>
+    );
+  }
+
+  const submit = async (values: PublishValues) => {
+    await publish.mutateAsync({
+      ...values,
+      effectiveAt: values.effectiveAt
+        ? new Date(`${values.effectiveAt}:00+07:00`).toISOString()
+        : undefined,
+    });
+    form.reset();
+  };
+
+  return (
+    <form noValidate className="max-w-3xl space-y-4" onSubmit={(e) => e.preventDefault()}>
+      {sections.map(([name, label, max]) => (
+        <Field
+          key={name}
+          label={label}
+          hint={`Markdown: đoạn văn, gạch đầu dòng, **đậm**. Tối đa ${max} ký tự.`}
+          error={form.formState.errors[name]?.message}
+        >
+          {(a) => <Textarea {...a} rows={4} {...form.register(name)} />}
+        </Field>
+      ))}
+      <Field
+        label="Hiệu lực từ (giờ Việt Nam)"
+        hint="Bỏ trống = hiệu lực ngay. Đặt ngày sau để người dùng xác nhận trước, không bị chặn đột ngột."
+        error={form.formState.errors.effectiveAt?.message}
+        className="max-w-xs"
+      >
+        {(a) => (
+          <Input
+            {...a}
+            type="datetime-local"
+            className="figures h-9"
+            {...form.register('effectiveAt')}
+          />
+        )}
+      </Field>
+      {publish.error && <ProblemNotice error={publish.error} messages={NOTICE_MESSAGES} />}
+      {publish.isSuccess && (
+        <Note icon={CircleCheck}>
+          Đã đăng <span className="figures font-semibold">v{publish.data.version}</span> —{' '}
+          {publish.data.status === 'Current'
+            ? 'hiệu lực ngay.'
+            : `chờ hiệu lực từ ${formatDateTime(publish.data.effectiveAt)}.`}
+        </Note>
+      )}
+      <InlineConfirm
+        variant="default"
+        label="Đăng phiên bản"
+        confirmLabel="Đăng phiên bản"
+        consequence={
+          effectiveAt
+            ? 'Bản mới chờ hiệu lực. Từ thời điểm đó, ai chưa xác nhận sẽ bị chặn ở màn thông báo tới khi xác nhận.'
+            : 'Bản mới hiệu lực ngay: MỌI người dùng bị chặn ở màn thông báo ở request kế tiếp, tới khi xác nhận lại.'
+        }
+        pending={publish.isPending}
+        onConfirm={() => form.handleSubmit(submit)()}
+      />
+    </form>
+  );
+}
+
+function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[] }) {
+  const [query, setQuery] = useState<AckQuery>({ acknowledged: false, page: 1, pageSize: 20 });
+  const acks = usePrivacyNoticeAcknowledgements(query);
+  const effective = versions.filter(
+    (v) => v.status === 'Current' || v.status === 'Pending' || v.status === 'Superseded',
+  );
+
+  const apply = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setQuery({
+      version: Number(f.get('version')) || undefined,
+      acknowledged: f.get('acknowledged') === 'true',
+      role: (f.get('role') as AccountRole) || undefined,
+      q: formText(f, 'q') || undefined,
+      page: 1,
+      pageSize: 20,
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <form
+        onSubmit={apply}
+        role="search"
+        aria-label="Lọc người xác nhận"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)_auto] xl:items-end"
+      >
+        <Field label="Phiên bản">
+          {(a) => (
+            <Select {...a} name="version" defaultValue="">
+              <option value="">Hiện hành</option>
+              {effective.map((v) => (
+                <option key={v.version} value={v.version}>
+                  v{v.version} · {STATUS_LABEL[v.status]}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label="Đã xác nhận?">
+          {(a) => (
+            <Select {...a} name="acknowledged" defaultValue="false">
+              <option value="false">Chưa — đang bị chặn</option>
+              <option value="true">Đã xác nhận</option>
+            </Select>
+          )}
+        </Field>
+        <Field label="Role">
+          {(a) => (
+            <Select {...a} name="role" defaultValue="">
+              <option value="">Mọi role</option>
+              {ACCOUNT_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {ROLE_LABEL[r]}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label="Tìm">
+          {(a) => <Input {...a} name="q" className="h-9" maxLength={100} />}
+        </Field>
+        <Button type="submit" variant="outline">
+          <Search aria-hidden="true" />
+          Lọc
+        </Button>
+      </form>
+
+      <Loaded query={acks} rows={6}>
+        {({ data, pagination }) => (
+          <div>
+            <p className="text-sm">
+              <span className="figures font-semibold">v{data.version}</span>:{' '}
+              <span className="figures font-semibold">{formatCount(data.acknowledgedCount)}</span>{' '}
+              đã xác nhận ·{' '}
+              <span className="figures font-semibold">
+                {formatCount(data.notAcknowledgedCount)}
+              </span>{' '}
+              chưa
+              <span className="text-muted-foreground">
+                {' '}
+                (chỉ tính tài khoản đang hoạt động, không phụ thuộc bộ lọc)
+              </span>
+            </p>
+            {data.items.length === 0 ? (
+              <p className="text-muted-foreground border-border mt-4 border-t py-6 text-sm">
+                Không có ai khớp bộ lọc.
+              </p>
+            ) : (
+              <ul className="divide-border border-border mt-4 divide-y border-y">
+                {data.items.map((item) => (
+                  <li
+                    key={item.user.id}
+                    className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 py-2.5"
+                  >
+                    <NamePlate
+                      person={item.user}
+                      meta={item.user.roles.map((r) => ROLE_LABEL[r]).join(', ')}
+                    />
+                    <span className="figures text-sm">
+                      {item.acknowledgedAt ? (
+                        formatDateTime(item.acknowledgedAt)
+                      ) : (
+                        <Missing>Chưa xác nhận</Missing>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Pager pagination={pagination} onPage={(page) => setQuery({ ...query, page })} />
+          </div>
+        )}
+      </Loaded>
+    </div>
+  );
+}
+
+/**
+ * SCR-14 · Cài đặt hệ thống — phần thông báo xử lý dữ liệu (FR-USR-05): lịch sử phiên bản, soạn
+ * bản mới, ai chưa xác nhận. Công tắc AI theo kỳ (AI-05) và cấu hình hệ thống (USR-02) chưa có API.
+ */
+export default function SettingsPage() {
+  const versions = usePrivacyNoticeVersions();
+  const [selected, setSelected] = useState<number | null>(null);
+
+  return (
+    <Page
+      title="Thông báo xử lý dữ liệu"
+      description="Người dùng chưa xác nhận phiên bản hiện hành bị chặn ở màn thông báo cho tới khi xác nhận. Công tắc AI theo kỳ và cấu hình hệ thống sẽ có ở đây sau."
+    >
+      <Loaded query={versions} rows={6}>
+        {(list) => (
+          <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+            <Section
+              id="versions"
+              title="Phiên bản"
+              aside="mới nhất trước"
+              className="xl:col-span-12"
+            >
+              <Versions versions={list} selected={selected} onSelect={setSelected} />
+              {selected !== null && (
+                <div className="mt-6">
+                  <p className="text-muted-foreground pb-2 text-xs">
+                    Nội dung v{selected}, đúng như người dùng đọc
+                  </p>
+                  <VersionContent version={selected} />
+                </div>
+              )}
+            </Section>
+            <Section id="publish" title="Đăng phiên bản mới" className="xl:col-span-6">
+              <PublishForm blockedByPending={list.find((v) => v.status === 'Pending')} />
+            </Section>
+            <Section id="acks" title="Ai đã / chưa xác nhận" className="xl:col-span-6">
+              <Acknowledgements versions={list} />
+            </Section>
+          </div>
+        )}
+      </Loaded>
+    </Page>
+  );
+}

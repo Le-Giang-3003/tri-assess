@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\TriAssess.Application\TriAssess.Application.csproj" />
+    <ProjectReference Include="..\TriAssess.Infrastructure\TriAssess.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+
+    <!--
+      Chỉ để `dotnet ef` chạy được với Api làm startup project. PrivateAssets=all nên nó
+      KHÔNG đi vào output khi deploy.
+    -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <!-- Add-Migration / Update-Database trong Package Manager Console của Visual Studio. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- File mẫu CÓ commit; mỗi người copy nó thành appsettings.Development.json (CLAUDE.md §0.2). -->
+    <None Update="appsettings.Example.json" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+
+  <!-- Cho integration test truy cập được Program để dựng WebApplicationFactory. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="TriAssess.Api.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,110 @@
+using System.Reflection;
+using FluentValidation;
+using MediatR;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using TriAssess.Application.Auth.Commands;
+using TriAssess.Application.Auth.Common;
+using TriAssess.Application.Common.Behaviors;
+using TriAssess.Application.Common.Options;
+
+namespace TriAssess.Application;
+
+/// <summary>Đăng ký mọi thứ của tầng Application.</summary>
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Đăng ký MediatR, FluentValidation, pipeline behavior và các option của Application.
+    /// </summary>
+    /// <remarks>
+    /// Thứ tự behavior có ý nghĩa: <see cref="PerformanceBehavior{TRequest,TResponse}"/> bọc
+    /// NGOÀI để đo cả thời gian validate, <see cref="ValidationBehavior{TRequest,TResponse}"/>
+    /// chạy TRƯỚC handler để handler không bao giờ nhận đầu vào sai hình dạng.
+    /// </remarks>
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var assembly = Assembly.GetExecutingAssembly();
+
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(assembly);
+            cfg.AddOpenBehavior(typeof(PerformanceBehavior<,>));
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
+
+        services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
+
+        services.AddOptions<AuthOptions>()
+            .Bind(configuration.GetSection(AuthOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddOptions<GoogleSignInPolicy>()
+            .Bind(configuration.GetSection(GoogleSignInPolicy.SectionName))
+            .ValidateOnStart();
+
+        // Dùng chung bởi ba command đăng nhập — không phải interface vì chỉ có một
+        // implementation và không cần fake trong test (CLAUDE.md §2.4).
+        services.AddScoped<SessionIssuer>();
+        services.AddScoped<AccountGate>();
+        services.AddScoped<Users.Common.UserDetailReader>();
+        services.AddScoped<PrivacyNotice.Common.PrivacyNoticeVersionReader>();
+
+        // ── ACD ───────────────────────────────────────────────────────────────
+        // IAssignmentGuard là LỚP 2 của NFR-05 và dùng chung bởi mọi module sau. Có interface vì
+        // các module khác phải fake được nó trong unit test (CLAUDE.md §2.4 điều kiện (b)).
+        services.AddScoped<Common.Abstractions.IAssignmentGuard, Academic.Common.AssignmentGuard>();
+
+        services.AddScoped<Academic.Common.RoundTransitionPreflight>();
+
+        // Import (FR-ACD-02, FR-ACD-06). Processor được việc nền lấy ra từ scope riêng của nó, nên
+        // cả ba phải đăng ký — không phải interface vì mỗi thứ chỉ có một hiện thực và unit test
+        // dựng chúng trực tiếp với SQLite in-memory (CLAUDE.md §2.4).
+        services.AddScoped<Academic.Common.ImportBatchProcessor>();
+        services.AddScoped<Academic.Common.LecturerListImporter>();
+        services.AddScoped<Academic.Common.TeamListImporter>();
+
+        // ── REG ───────────────────────────────────────────────────────────────
+        // Bốn service dùng chung bởi nhiều handler của REG, không phải interface vì mỗi thứ chỉ
+        // có một hiện thực và unit test dựng chúng trực tiếp với SQLite in-memory (CLAUDE.md §2.4).
+        services.AddScoped<Registration.Common.RegistrationAccess>();
+        services.AddScoped<Registration.Common.UseCaseEditWindow>();
+        services.AddScoped<Registration.Common.DemoWorkflowFreezeCheck>();
+        services.AddScoped<Registration.Common.TraceabilityMatrixBuilder>();
+
+        // ── FWK ───────────────────────────────────────────────────────────────
+        // FrameworkEditGuard là cửa duy nhất mà tám command ghi của FWK đi qua để ép BR-21; viết
+        // lại lần kiểm đó ở từng handler là bảo đảm sẽ có một handler quên. FrameworkPublishPreflight
+        // dùng chung bởi endpoint preflight và command publish, nên hai bên không bao giờ lệch.
+        services.AddScoped<Frameworks.Common.FrameworkEditGuard>();
+        services.AddScoped<Frameworks.Common.FrameworkPublishPreflight>();
+
+        // ── SCH ───────────────────────────────────────────────────────────────
+        // Bốn service dùng chung của module xếp lịch. SubmissionLockAt là chỗ DUY NHẤT tính
+        // LockAt (BR-18) cho ba function; ScheduleNotifier là chỗ duy nhất biết "ai liên quan tới
+        // một lượt review" cho ba function khác. ScheduleRunProcessor được việc nền lấy ra từ
+        // scope riêng của nó, nên nó phải đăng ký như ImportBatchProcessor.
+        services.AddScoped<Scheduling.Common.AvailabilityReader>();
+        services.AddScoped<Scheduling.Common.SubmissionLockAt>();
+        services.AddScoped<Scheduling.Common.ScheduleNotifier>();
+        services.AddScoped<Scheduling.Common.ScheduleRunProcessor>();
+
+        // ── EVD ───────────────────────────────────────────────────────
+        // SubmissionWriteGuard là cửa duy nhất mà ba command ghi đi qua để ép BR-18 và BR-19 — cùng
+        // lý do với FrameworkEditGuard của FWK. SubmissionSealer là job nền (FR-EVD-05), đăng ký ở
+        // đây để bộ hẽn giờ của Infrastructure lấy ra từ scope riêng của nó.
+        services.AddScoped<Evidence.Common.EvidenceAccess>();
+        services.AddScoped<Evidence.Common.SubmissionWriteGuard>();
+        services.AddScoped<Evidence.Common.SubmissionReader>();
+        services.AddScoped<Evidence.Common.SubmissionSealer>();
+
+        // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────
+        // Builder dùng chung bởi job xuất file và endpoint xem xung đột của PM, nên hai bên luôn là
+        // MỘT phép kiểm. Processor được việc nền lấy ra từ scope riêng của nó.
+        services.AddScoped<PermissionReports.Common.PermissionReportBuilder>();
+        services.AddScoped<PermissionReports.Common.PermissionReportExportProcessor>();
+
+        return services;
+    }
+}

@@ -1,0 +1,50 @@
+<Project>
+
+  <!-- Thuộc tính dùng chung cho mọi project. Giữ ngắn — chỉ những gì thật sự dùng chung. -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+
+    <!--
+      GHIM Ở 12.0 — ĐỪNG đổi về `latest`.
+
+      `latest` trên SDK 10 bật "first-class span conversions" của C# 14. Khi đó
+      `mangString.Contains(x)` trong một LINQ query KHÔNG còn bind vào
+      `Enumerable.Contains` mà bind vào `MemoryExtensions.Contains(ReadOnlySpan<T>, T)`.
+      EF Core phải compile expression tree đó và nổ ở runtime:
+
+        System.ArgumentException: GenericArguments[1], 'System.ReadOnlySpan`1[System.String]',
+        on 'FuncCallInstruction`2[T0,TRet]' violates the constraint of type parameter 'TRet'
+
+      Lỗi chỉ xuất hiện LÚC CHẠY, không có cảnh báo lúc build, và thông điệp không hề nhắc
+      tới `Contains` — rất khó lần ra. Đã gặp thật một lần ở `CachedPrivacyNoticeProvider`.
+
+      12.0 là mặc định của net8.0 và đủ cho mọi thứ repo này dùng (collection expression,
+      primary constructor). Có test hồi quy khoá hành vi này lại:
+      `EfLinqLanguageVersionTests` trong TriAssess.Application.UnitTests.
+    -->
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Warning là lỗi: nợ kỹ thuật không được tích lũy âm thầm (checklist PR mục 9). -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- Bắt buộc có XML doc trên public API của Application và Domain (CLAUDE.md §2.2). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!--
+      CS1591 = thiếu XML comment trên thành phần public.
+      CS1573 = đã document một param thì phải document MỌI param.
+
+      Tắt cả hai vì không phải mọi DTO đều cần doc, và document có chọn lọc là hợp lý:
+      ta giải thích param KHÓ HIỂU (ví dụ `rotatedFrom`) mà không phải viết một dòng
+      vô nghĩa cho `cancellationToken`.
+
+      Yêu cầu comment trên Command / Query / Handler (CLAUDE.md §2.2) được kiểm ở
+      CODE REVIEW, không bằng compiler — compiler không biết comment nào có nội dung.
+    -->
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,247 @@
+import { Plus, X } from 'lucide-react';
+
+import { Select } from '@/components/common/Field';
+import { FileField } from '@/components/common/FileField';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+
+import type { FeatureInput } from '../api/reg-api';
+import { CHANGE_TYPE_LABEL, PRIORITY_LABEL } from '../labels';
+import type { FeaturePriority, RegistrationChangeType } from '../types';
+import { changeMissingReason, type ChangeRow, emptyChange, emptyFeature } from '../version-rows';
+
+function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button type="button" variant="ghost" title={label} onClick={onClick} className="h-8 px-2">
+      <X aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+    </Button>
+  );
+}
+
+/** Tính năng của phiếu — gộp theo `code`: đổi mã là bỏ tính năng cũ, use case đang gắn sẽ mất liên kết. */
+export function FeatureEditor({
+  rows,
+  onChange,
+}: {
+  rows: FeatureInput[];
+  onChange: (rows: FeatureInput[]) => void;
+}) {
+  const set = (i: number, patch: Partial<FeatureInput>) =>
+    onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  return (
+    <div className="space-y-3">
+      <div className="relative -mx-4 overflow-x-auto px-4">
+        <table className="ledger min-w-[720px]">
+          <caption className="sr-only">Tính năng của phiếu đăng ký</caption>
+          <thead>
+            <tr className="border-border text-muted-foreground border-b text-left text-xs">
+              <th scope="col" className="w-28">
+                Mã
+              </th>
+              <th scope="col">Tính năng (theo hành vi của actor)</th>
+              <th scope="col" className="w-36">
+                Actor
+              </th>
+              <th scope="col" className="w-28">
+                Ưu tiên
+              </th>
+              <th scope="col" className="w-24">
+                Ngoài phạm vi
+              </th>
+              <th scope="col" className="w-10">
+                <span className="sr-only">Bỏ</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i} className="border-border border-b">
+                <td>
+                  <Input
+                    aria-label={`Mã tính năng dòng ${i + 1}`}
+                    value={r.code}
+                    maxLength={20}
+                    required
+                    onChange={(e) => set(i, { code: e.target.value })}
+                    className="figures h-8 uppercase"
+                  />
+                </td>
+                <td>
+                  <Input
+                    aria-label={`Tính năng dòng ${i + 1}`}
+                    value={r.title}
+                    maxLength={300}
+                    required
+                    onChange={(e) => set(i, { title: e.target.value })}
+                    className="h-8"
+                  />
+                </td>
+                <td>
+                  <Input
+                    aria-label={`Actor dòng ${i + 1}`}
+                    value={r.actorName}
+                    maxLength={100}
+                    required
+                    onChange={(e) => set(i, { actorName: e.target.value })}
+                    className="h-8"
+                  />
+                </td>
+                <td>
+                  <Select
+                    aria-label={`Ưu tiên dòng ${i + 1}`}
+                    value={r.priority}
+                    onChange={(e) => set(i, { priority: e.target.value as FeaturePriority })}
+                    className="h-8"
+                  >
+                    {(Object.keys(PRIORITY_LABEL) as FeaturePriority[]).map((p) => (
+                      <option key={p} value={p}>
+                        {PRIORITY_LABEL[p]}
+                      </option>
+                    ))}
+                  </Select>
+                </td>
+                <td className="text-center">
+                  <input
+                    type="checkbox"
+                    aria-label={`Dòng ${i + 1} ngoài phạm vi`}
+                    checked={r.isOutOfScope}
+                    onChange={(e) => set(i, { isOutOfScope: e.target.checked })}
+                    className="accent-foreground size-4"
+                  />
+                </td>
+                <td>
+                  <RemoveButton
+                    label={`Bỏ tính năng dòng ${i + 1}`}
+                    onClick={() => onChange(rows.filter((_, j) => j !== i))}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => onChange([...rows, emptyFeature()])}
+        className="h-8 px-2.5"
+      >
+        <Plus aria-hidden="true" />
+        Thêm tính năng
+      </Button>
+    </div>
+  );
+}
+
+/** Record of Changes — mỗi dòng một thay đổi phạm vi có căn cứ. `badRow` = dòng server báo lỗi. */
+export function ChangeEditor({
+  rows,
+  onChange,
+  badRow,
+}: {
+  rows: ChangeRow[];
+  onChange: (rows: ChangeRow[]) => void;
+  badRow?: number;
+}) {
+  const set = (i: number, patch: Partial<ChangeRow>) =>
+    onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  return (
+    <div className="space-y-3">
+      {rows.length === 0 && <p className="text-muted-foreground text-sm">Chưa có dòng nào.</p>}
+      <ol className="space-y-3">
+        {rows.map((r, i) => {
+          const missing = changeMissingReason(r) || badRow === i + 1;
+          return (
+            <li
+              key={i}
+              className={cn(
+                'border-border grid gap-2 rounded-md border p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto]',
+                missing && 'border-destructive/50',
+              )}
+            >
+              <Select
+                aria-label={`Loại thay đổi dòng ${i + 1}`}
+                value={r.changeType}
+                onChange={(e) => set(i, { changeType: e.target.value as RegistrationChangeType })}
+                className="h-8"
+              >
+                {(Object.keys(CHANGE_TYPE_LABEL) as RegistrationChangeType[]).map((t) => (
+                  <option key={t} value={t}>
+                    {CHANGE_TYPE_LABEL[t]}
+                  </option>
+                ))}
+              </Select>
+              <Input
+                aria-label={`Mô tả thay đổi dòng ${i + 1}`}
+                placeholder="Thay đổi phạm vi, ví dụ: thu hẹp FR-01 chỉ còn nộp theo tag bắt buộc"
+                value={r.description}
+                maxLength={1000}
+                required
+                onChange={(e) => set(i, { description: e.target.value })}
+                className="h-8"
+              />
+              <RemoveButton
+                label={`Bỏ dòng ${i + 1}`}
+                onClick={() => onChange(rows.filter((_, j) => j !== i))}
+              />
+              <div className="grid gap-2 sm:col-span-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <Input
+                  aria-label={`Mã mục cần xử lý dòng ${i + 1}`}
+                  type="number"
+                  min={1}
+                  placeholder="Mã mục cần xử lý"
+                  value={r.reasonActionItemId}
+                  onChange={(e) => set(i, { reasonActionItemId: e.target.value })}
+                  className="figures h-8"
+                />
+                <Input
+                  aria-label={`Căn cứ dòng ${i + 1}`}
+                  placeholder="hoặc căn cứ, ví dụ: Biên bản Review 1, mục 3"
+                  value={r.reference}
+                  maxLength={200}
+                  onChange={(e) => set(i, { reference: e.target.value })}
+                  className="h-8"
+                />
+              </div>
+              {missing && (
+                <p className="text-destructive text-xs sm:col-span-3">
+                  Cần mã mục cần xử lý của Review 1, hoặc một căn cứ dạng chữ.
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => onChange([...rows, emptyChange()])}
+        className="h-8 px-2.5"
+      >
+        <Plus aria-hidden="true" />
+        Thêm dòng
+      </Button>
+    </div>
+  );
+}
+
+/** File phiếu: .docx hoặc .pdf, ≤ 50 MB. */
+export function RegistrationFileInput({
+  id,
+  onChange,
+}: {
+  id: string;
+  onChange: (file: File | null) => void;
+}) {
+  return (
+    <FileField
+      id={id}
+      hint=".docx hoặc .pdf, tối đa 50 MB"
+      accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      onChange={(e) => onChange(e.target.files?.[0] ?? null)}
+      className="max-w-md"
+    />
+  );
+}

@@ -1,0 +1,104 @@
+# ============================================================
+# IDE / Editor
+# ============================================================
+.vs/
+.idea/
+.vscode/*
+# giữ gợi ý extension cho cả nhóm
+!.vscode/extensions.json
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# ============================================================
+# .NET build output
+# ============================================================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+publish/
+*.pdb
+*.cache
+
+# Test & coverage
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+coverage*.info
+*.trx
+# snapshot test diff
+*.received.*
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+!packages/build/
+
+# ============================================================
+# Secrets — tuyệt đối không commit
+# ============================================================
+#
+# LƯU Ý CÚ PHÁP: git KHÔNG bỏ comment ở cuối dòng. Viết
+#   !appsettings.Example.json   # file mẫu
+# thì cả phần comment thành một phần của pattern và dòng đó VÔ HIỆU.
+# Comment phải nằm trên dòng riêng.
+#
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Staging.json
+appsettings.Local.json
+appsettings.*.Local.json
+# file mẫu CÓ commit — mỗi người copy nó thành appsettings.Development.json
+!appsettings.Example.json
+*.pfx
+*.p12
+*.key
+secrets.json
+.env
+.env.*
+!.env.example
+
+# ============================================================
+# Frontend (React + Vite)
+# ============================================================
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/.vercel/
+frontend/coverage/
+# Playwright: báo cáo HTML, trace, video, screenshot của lần chạy thất bại
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+frontend/.playwright/
+*.local
+.eslintcache
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ============================================================
+# OS
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+.impeccable/
+AGENT.md
+.cursor/
+.gemini/
+.vercel
+
+# File tạm của draw.io — nó ghi một bản cạnh file gốc mỗi khi mở file đang chỉnh.
+# `docs/.$TriAssess_Diagrams.drawio.dtmp` đã được commit từ trước nên hai dòng này
+# KHÔNG untrack nó; chạy `git rm --cached` nếu muốn bỏ nó khỏi danh sách theo dõi.
+.$*.drawio.bkp
+.$*.drawio.dtmp

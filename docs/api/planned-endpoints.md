@@ -1,0 +1,173 @@
+# Endpoint dự kiến — chưa hiện thực
+
+> **⚠ Đây KHÔNG phải hợp đồng cho frontend.** Đây là danh sách endpoint *dự kiến* ở mức signature
+> (method, path, quyền, FR, ràng buộc chính), chuyển nguyên từ `triassess-api-v1.0.md` bản 1.5 để backend
+> lên kế hoạch. Hình dạng có thể đổi khi hiện thực. Dấu ⚠ = còn phụ thuộc việc chưa chốt với GVHD (SRS §5.3).
+>
+> **Khi hiện thực một module:** viết file `<module>.md` theo [\_template.md](_template.md) **từ code**, rồi
+> **xoá** phần của module đó khỏi file này. Ký hiệu quyền ở đây theo bản cũ: `+supervisor(team)`,
+> `+council(session)`, `+chair(session)`, `+member(team)`, `+judgment-locked` (phải là GVHD / thành viên hội
+> đồng / Chair / thành viên nhóm; lượt đã khoá đánh giá).
+
+## USR — một function lùi lại
+
+| Function | Endpoint dự kiến | Làm khi |
+| --- | --- | --- |
+| `FR-USR-02` cấu hình (`Should`) | `GET /settings` · `GET /settings/{key}` · `PUT /settings/{key}` | Module AI — khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) |
+
+`FR-USR-06` đã hiện thực — xem [usr.md](usr.md).
+
+**Endpoint đã bỏ so với API 1.3** — frontend **không** dựng: `PATCH /users/{id}` (hồ sơ chỉ đến từ import) · `PUT /users/{id}/roles` thay cả tập (thay bằng cấp/thu hồi từng role, usr.md) · `PUT /privacy-notice` (thay bằng `/privacy-notice/versions`, usr.md). Và như trước: `POST /users`, `DELETE /users/{id}`, sửa email, mọi endpoint ghi vào audit log hay token.
+
+## OBS — Ghi nhận của các nguồn (11 function)
+
+| Method | Path | Auth | FR | Pri | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/internal-judgments` | `Lecturer +supervisor(team)` | `FR-OBS-01` | Must | **`423 LOCKED` sau khi niêm phong** (`BR-40`); gồm tỉ lệ dự họp (claim S2) |
+| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/contributions` | `Student +leader(team)` | `FR-OBS-02` | Must | **Tổng tỉ lệ = 100**; `ownedPaths` là glob, nuôi claim A1 |
+| `POST` | `/rounds/{roundId}/teams/{teamId}/contributions/confirm` | `Lecturer +supervisor(team)` | `FR-OBS-01` | Must | |
+| `GET` · `PUT` | `/teams/{teamId}/oga-scores` | `Lecturer +supervisor(team)` | `FR-OBS-03` | Must | Thang 0–10; hiện OGA hiện tại (`BR-36`), **cảnh báo dưới điểm sàn** |
+| `GET` · `PUT` | `/review-sessions/{id}/external-judgments` | `Lecturer +council(session)` | `FR-OBS-04` | Must | Bằng chứng công cụ **ẩn tới khi khoá**; sửa sau khi khoá **giữ `initialValue`** + bắt buộc ghi chú |
+| `GET` · `PUT` | `/review-sessions/{id}/demo-results` | `Lecturer +council(session)` | `FR-OBS-05` | Must | Đề xuất **3 use case `Completed` ngẫu nhiên**; **cảnh báo khi SHA bản demo lệch commit đã niêm phong** (`BR-42`) |
+| `GET` · `POST` · `PATCH` · `DELETE` | `/review-sessions/{id}/demo-issues` | `Lecturer +council(session)` | `FR-OBS-06` | Must | `Minor` · `LogicError` · `ShowStopper`; nuôi claim B3, B4 |
+| `GET` · `PUT` | `/review-sessions/{id}/attendance` | `Lecturer +council(session)` | `FR-OBS-07` | Must | Nuôi claim C5 |
+| `POST` | `/review-sessions/{id}/open` | `Lecturer +chair(session)` | `FR-OBS-10` | Must | Bộ minh chứng phải `Sealed`; `409` khi lượt `Cancelled` |
+| `POST` | `/review-sessions/{id}/lock-judgments` | `Lecturer +chair(session)` | `FR-OBS-10` | Must | Đặt `judgmentLockedAt`, **chụp `initialValue`**, rồi **mới** hiện Industry (`BR-31`) |
+| `POST` | `/review-sessions/{id}/close` | `Lecturer +chair(session)` | `FR-OBS-10` | Must | Yêu cầu **đã điểm danh và đã khoá**; `Completed` **không mở lại được** ⚠ (SRS §5.3 #9) |
+| `GET` · `POST` | `/review-sessions/{id}/minutes` | `Lecturer +council(session)` | **`FR-OBS-11`** | Must | Danh sách **dòng có thứ tự**, mỗi dòng có `authorUserId` và `rowVersion` |
+| `PATCH` · `DELETE` | `/minutes/{entryId}` | `Lecturer +council(session)` | **`FR-OBS-11`** | Must | `If-Match` **bắt buộc**; `409 CONFLICT` kèm nội dung hiện hành, **không ghi đè**. Dòng người khác: chỉ `Chair`/`Secretary` |
+
+| `GET` | `/submissions/{id}/dossier` | `+council(session)` \| `+supervisor(team)` | `FR-OBS-08` | Must | Phần Industry **bị che** tới `JudgmentLockedAt` (`BR-31`) |
+
+`FR-OBS-09` (điều kiện cá nhân) **không có endpoint ghi** — job nền tính lại khi OGA hoặc điểm danh đổi.
+
+## AI — AI Assessment Service (5 function)
+
+| Method | Path | Auth | FR | Pri | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| `POST` · `GET` | `/submissions/{id}/ai-runs` · `/ai-runs/{id}` | `+supervisor(team)` \| `+council(session)` | `FR-AI-01` | Must | Chỉ khi AI bật và bộ đã `Sealed` (`BR-14`); **dùng lại** run `Succeeded` cùng model + prompt version; `202`. **Hội đồng chỉ thấy `status`** khi chưa khoá |
+| `GET` | `/ai-runs/{id}/claim-results` | `+supervisor(team)`; `+council(session) +judgment-locked` | `FR-AI-02` | Must | Mỗi kết quả có **lý do, độ tự tin, ≥ 1 vị trí minh chứng**, nhãn AI-generated (`NFR-15`) |
+| `GET` | `/ai-runs/{id}/findings` | như trên | `FR-AI-03` | Must | `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` cho hội đồng trước khi khoá |
+| `POST` | `/ai-findings/{id}/confirm` · `/dismiss` | `+supervisor(team)`; `+council(session) +judgment-locked` | `FR-AI-04` | Must | Ghi ai và lúc nào; nuôi `NFR-22` |
+| `GET` · `PUT` | `/terms/{id}/ai-settings` | `Admin` | `FR-AI-05` | Must | Lưu ở `Terms.AiEnabled` (DB v3.8). Tắt → quan sát Industry AI là `Unavailable`, **không phải lỗi** (`BR-34`) |
+
+## ANL — Analytics Engine (4 function)
+
+| Method | Path | Auth | FR | Pri | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| `POST` | `/teams/{id}/repository/sync` | `ProgramManager` \| `+supervisor(team)` | `FR-ANL-01` | Must | Theo yêu cầu; job nền mỗi 6 giờ; **tăng dần**, biết rate limit |
+| `GET` | `/submissions/{id}/analytics-snapshot` | `+supervisor(team)` \| `ProgramManager`; `+council(session) +judgment-locked` | `FR-ANL-02` | Must | Ghi lại **phiên bản công cụ** |
+| `GET` | `/teams/{id}/analytics` | `+supervisor(team)` \| `ProgramManager` \| `+member(team)`; `+council(session) +judgment-locked` | `FR-ANL-03` | Must | **Loại trừ commit merge**; nhóm chỉ xem nhóm mình. **`403 FORBIDDEN_BEFORE_JUDGMENT_LOCK`** cho hội đồng của nhóm chưa khoá (`BR-31`) |
+| `GET` | `/metric-definitions` | `any` | `FR-ANL-03` | Must | Công thức, đơn vị, hướng tốt, nhận định được nuôi (ISO/IEC/IEEE 15939) |
+| `GET` | `/teams/{id}/early-warnings` | `+supervisor(team)` \| `+member(team)` \| `ProgramManager` | `FR-ANL-04` | Should | |
+
+## TRI — Triangulation và quyết định (14 function)
+
+| Method | Path | Auth | FR | Pri | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | `/review-sessions/{id}/triangulation-matrix` | `+council(session)` \| `+supervisor(team)` \| `ProgramManager` | `FR-TRI-03` | Must | **Cột Industry bị che** với hội đồng tới `judgmentLockedAt`; mỗi ô mở minh chứng ≤ 3 lần bấm (`NFR-14`) |
+| `GET` | `/review-sessions/{id}/claim-results` | như trên | `FR-TRI-02` | Must | `Pending` · `SingleSource` · `Consistent` · `Conflict` · `Resolved`; kèm `algorithmVersion` |
+| `POST` | `/claim-results/{id}/resolve` | `+council(session) +judgment-locked` | `FR-TRI-04` | Must | Chốt giá trị cuối **kèm ghi chú**; theo `BR-41` |
+| `GET` | `/review-sessions/{id}/suggested-outcome` | `+council(session)` | `FR-TRI-05` | Must | **Chỉ mốc `outcomeMode = ClaimCeiling`**; liệt kê nhận định gây ra từng mức trần |
+| `GET` · `POST` · `PATCH` | `/review-sessions/{id}/decision` | `+council(session)` | `FR-TRI-06` | Must | **Không chọn tốt hơn gợi ý** → `400 BUSINESS_RULE_VIOLATED` (`BR-28`); lưu `frameworkId` + `frameworkVersion` |
+| `GET` · `POST` · `PATCH` · `DELETE` | `/decisions/{id}/action-items` | `+council(session)` | `FR-TRI-07` | Must | Chỉ khi quyết định `Draft`; `Mandatory` / `Recommended` |
+| `POST` | `/decisions/{id}/submit-for-approval` | `+council(session)` | `FR-TRI-06` | Must | `400` khi còn claim bắt buộc ở `Pending`/`Conflict` (`BR-32`) |
+| `POST` | `/decisions/{id}/approve` · `/reject` | `+council(session)` | `FR-TRI-08` | Must | `Approved` khi **mọi** thành viên duyệt (`BR-09`); từ chối hoặc sửa **xoá sạch chữ ký** |
+| `POST` | `/decisions/{id}/publish` | `+council(session)` | `FR-TRI-09` | Must | Cảnh báo PM khi quá `decisionPublishHours` (`BR-29`) |
+| `GET` | `/decisions/{id}/minutes-document` | `+council(session)` \| `+supervisor(team)` \| `ProgramManager` | `FR-TRI-09` | Must | Biên bản hoặc bảng yêu cầu chỉnh sửa |
+| `POST` | `/action-items/{id}/responses` | `Student +leader(team)` | `FR-TRI-11` | Must | Trước `dueAt`; kèm minh chứng |
+| `POST` | `/action-items/{id}/verify` · `/reject` | `+council(session)`; `+supervisor(team)` ở Review 1/2 | `FR-TRI-12` | Must | Từ chối **phải có ghi chú** ⚠ (SRS §5.3 #11) |
+| `GET` · `PUT` | `/review-sessions/{id}/defense-scores` | `+council(session) +judgment-locked` | **`FR-TRI-13`** | Must | **Chỉ mốc `outcomeMode = ScoreMatrix`**; **mỗi người chỉ thấy và sửa điểm của chính mình**, `Chair` thấy cả ma trận ⚠ (SRS §5.3 #3) |
+| `GET` | `/review-sessions/{id}/defense-scores/aggregate` | `+chair(session)` \| `ProgramManager` | **`FR-TRI-13`** | Must | Trung bình **có trọng số** trên các thành phần đã có điểm; kèm `scoreFormulaVersion` |
+| `GET` | `/decisions/{id}/score-sheet` | `+council(session)` \| `ProgramManager`; nhóm sau `Published` | **`FR-TRI-13`** | Must | Sinh viên chỉ thấy **điểm của chính mình**, không thấy điểm từng thành viên hội đồng đã cho |
+| `GET` | `/rounds/{id}/carry-over-candidates` | `ProgramManager` | **`FR-TRI-14`** | Must | Nhóm và sinh viên phải vào Council 2, **lọc theo lý do** ⚠ (SRS §5.3 #23) |
+| `POST` · `GET` | `/rounds/{targetRoundId}/carry-overs` | `ProgramManager`; `+council(session)` đọc | **`FR-TRI-14`** | Must | Nguồn phải là quyết định đã `Published`; `Pending` · `Scheduled` · `Resolved` · `Failed`. Tiêu chí của mỗi hạng mục đọc từ `frameworkId` của **quyết định nguồn** ⚠ (SRS §5.3 #23) |
+
+`FR-TRI-01`, `FR-TRI-02`, `FR-TRI-05`, `FR-TRI-10` chạy ở tầng trong: `01` và `02` là job tính lại khi dữ liệu gốc đổi, `05` là phép tính đọc, `10` là job tại `RevisionDueAt`.
+
+## RPT — Báo cáo (5 function)
+
+| Method | Path | Auth | FR | Pri | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | `/rounds/{id}/progress` | `ProgramManager` | `FR-RPT-01` | Must | Slot, bộ minh chứng, quan sát, xung đột, quyết định, kết luận |
+| `POST` · `GET` | `/reports/round-summary` · `/{id}` · `/{id}/file` | `ProgramManager` | `FR-RPT-02` | Should | Xlsx các kết luận và mục cần xử lý |
+| `GET` | `/me/results` | `Student +self` | `FR-RPT-03` | Must | **Không thấy gì trước `Published`** (`BR-23`); chỉ kết luận của nhóm và **của chính mình** |
+| `GET` · `POST` | `/me/notifications` · `/{id}/read` | `any +self` | `FR-RPT-04` | Should | |
+| `POST` · `GET` | `/reports/research-dataset` · `/{id}` · `/{id}/file` | `ProgramManager` | `FR-RPT-05` | Should | Giá trị các nguồn, trạng thái đồng thuận, **External ban đầu so với cuối**, xác nhận AI; **không tên, không mã số** ⚠ (SRS §5.3 #12) |
+
+## OBS — Realtime (SignalR hub) cho `FR-OBS-11`
+
+Chỉ **một** hub, phục vụ `FR-OBS-11` (biên bản đồng thời) và cập nhật ma trận triangulation sau khi khoá đánh giá. **Không thuộc phạm vi giai đoạn 1** — ghi ở đây để frontend biết trước hình dạng.
+
+### Kết nối
+
+```
+wss://{host}/hubs/session?access_token={accessToken}
+```
+
+Hub xác thực bằng **cùng access token** của REST API. Kết nối bị từ chối khi token sai, hết hạn, hoặc chưa xác nhận privacy notice.
+
+### Group và phân quyền
+
+Một group cho mỗi lượt review: `session:{reviewSessionId}`.
+
+**Tham gia group phải qua cùng assignment guard với REST** — `EnsureCouncilMemberOfSessionAsync`. **Đây là chỗ dễ quên nhất**: hub không đi qua middleware của controller, nên phải gọi guard tường minh.
+
+### Client → server
+
+| Phương thức | Tham số | Tác dụng |
+| --- | --- | --- |
+| `JoinSession` | `sessionId: number` | Vào group; server trả danh sách người đang mở cùng lượt |
+| `LeaveSession` | `sessionId: number` | Rời group |
+| `SetTyping` | `sessionId: number`, `isTyping: boolean` | Chỉ báo đang nhập |
+
+**Không có phương thức nào ghi dữ liệu qua hub.** Thêm, sửa, xoá dòng biên bản đều qua REST (mục OBS ở trên) — để một đường ghi duy nhất đi qua handler, validator và audit interceptor (`NFR-13`). Hub chỉ **phát lại** thay đổi.
+
+### Server → client
+
+| Sự kiện | Payload | Khi nào |
+| --- | --- | --- |
+| `PresenceChanged` | `{ sessionId, users: [{ userId, fullName, councilRole }] }` | Có người vào hoặc rời group |
+| `MinuteEntryAdded` | `{ sessionId, entry: { id, sequence, authorUserId, authorName, content, createdAt, rowVersion } }` | Sau `POST /review-sessions/{id}/minutes` |
+| `MinuteEntryUpdated` | `{ sessionId, entry: {…} }` | Sau `PATCH /minutes/{entryId}` |
+| `MinuteEntryDeleted` | `{ sessionId, entryId }` | Sau `DELETE /minutes/{entryId}` |
+| `TypingChanged` | `{ sessionId, userId, isTyping }` | |
+| `JudgmentsLocked` | `{ sessionId, judgmentLockedAt }` | Sau `POST /review-sessions/{id}/lock-judgments`. Client **nạp lại** ma trận, dashboard Analytics và kết quả AI — ba thứ vừa được mở (`BR-31`) |
+| `ClaimResultsRecomputed` | `{ sessionId, changedClaimCodes: string[] }` | Sau khi TRI-2 tính lại (`FR-TRI-02`) |
+| `SessionStatusChanged` | `{ sessionId, status }` | Mở, đóng, hoặc huỷ lượt |
+
+**Ngưỡng ≤ 2 s** (`NFR-03` mở rộng) áp cho ba sự kiện `MinuteEntry*`: từ lúc server nhận request REST tới lúc client khác nhận sự kiện.
+
+### Mất kết nối
+
+Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client **không** dựa vào sự kiện đã mất mà gọi lại `GET /review-sessions/{id}/minutes` để đồng bộ toàn bộ. Bản nháp chưa gửi được giữ ở local và gửi lại — `FR-OBS-11` yêu cầu **không mất dòng đã được server nhận**.
+
+## Function không có endpoint
+
+| Function | Vì sao |
+| --- | --- |
+| `FR-AUTH-02` | Cơ chế kỹ thuật bên trong `/auth/google/callback` và `/auth/refresh` |
+| `FR-EVD-05` | Job nền niêm phong, mỗi 5 phút *(đã hiện thực — [evd.md](evd.md))* |
+| `FR-FWK-06` | Database seeder lúc deploy |
+| `FR-OBS-09` | Job nền tính điều kiện cá nhân |
+| `FR-TRI-01` | Job nền dẫn xuất quan sát |
+| `FR-TRI-10` | Job nền tại `RevisionDueAt` |
+| `FR-ANL-01`, `FR-ANL-02` *(phần tự động)* | Job nền; chỉ có endpoint kích hoạt theo yêu cầu và endpoint đọc |
+| `FR-AI-02`, `FR-AI-03` *(phần thực thi)* | Chạy trong `AiAssessmentService`; chỉ có endpoint đọc kết quả |
+
+## Việc còn mở làm đổi hình dạng endpoint (SRS §5.3)
+
+| # | Việc | Endpoint bị ảnh hưởng |
+| --- | --- | --- |
+| 1 | Thành phần hội đồng và `ReviewerPolicy` của Council 1.2, Council 2 | `PUT /rounds/{id}/council-roles` |
+| 3 | Bộ `ScoreComponents` của `SE-DEFENSE-1.2` | `PUT /frameworks/{id}/score-components` *(đã hiện thực — [fwk.md](fwk.md))*, `PUT /review-sessions/{id}/defense-scores`, `GET /decisions/{id}/score-sheet` |
+| 5 | `CheckKey` cho C1a và C3 | `PUT /claims/{claimId}/sources` *(đã hiện thực — [fwk.md](fwk.md); đang dùng tên key do nhóm đề xuất)* |
+| 9 | Điểm danh có bắt buộc để đóng lượt ở Review 1/2 | `POST /review-sessions/{id}/close` |
+| 10 | Thay thành viên hội đồng khi lượt `InProgress` | `PUT /councils/{id}/members/{lecturerId}` *(đã hiện thực — [sch.md](sch.md); hiện CHẬN khi lượt không còn `Scheduled`)* |
+| 11 | Ai xác nhận action item khi phản biện không còn | `POST /action-items/{id}/verify` |
+| 12 | Cách ẩn danh id trong bộ dữ liệu nghiên cứu | `POST /reports/research-dataset` |
+| 22 | Tag bắt buộc của từng mốc | `PUT /rounds/{id}/required-artifact-types` (chỉ giá trị seed, không đổi hình dạng) |
+| 23 | Council 2: nhiều mốc nguồn, `OutcomeMode`, nguồn `FR-TRI-10 = Failed` | `PATCH /rounds/{id}` (`sourceRoundId`), `GET /rounds/{id}/carry-over-candidates`, `POST /rounds/{targetRoundId}/carry-overs` |
+| 25 | Độ ưu tiên của `FR-FWK-03` | `PUT /claims/{claimId}/standard-refs` *(đã hiện thực đầy đủ — [fwk.md](fwk.md))* |
+
+Việc #7 (*ai gia hạn `BaselineDeadline`*) **đã chốt** ở SRS 1.1: Program Manager.
