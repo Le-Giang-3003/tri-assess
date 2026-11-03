@@ -59,3 +59,26 @@ public sealed class ListPrivacyNoticeAcknowledgementsRequest
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = Paging.DefaultPageSize;
 }
+
+/// <summary>Body của <c>POST /reports/permission</c> — <c>docs/api/usr.md</c> (FR-USR-06).</summary>
+public sealed record StartPermissionReportRequest(
+    int? TermId,
+    int? RoundId,
+    int? TeamId,
+    string? Role,
+    string? Format);
+
+/// <summary>Query của <c>GET /reports/permission/conflicts</c> — <c>docs/api/usr.md</c> (FR-USR-06).</summary>
+public sealed class PermissionConflictsRequest
+{
+    public int? TermId { get; init; }
+    public int? RoundId { get; init; }
+    public int? TeamId { get; init; }
+}
+
+/// <summary>Query của <c>GET /reports/permission</c> — <c>docs/api/usr.md</c> (FR-USR-06).</summary>
+public sealed class ListPermissionReportsRequest
+{
+    public int Page { get; init; } = 1;
+    public int PageSize { get; init; } = Paging.DefaultPageSize;
+}

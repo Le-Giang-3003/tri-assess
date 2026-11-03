@@ -271,6 +271,55 @@
   }
 }
 
+/* Dữ liệu vào chỗ: dòng bảng hiện dần lần lượt (10 dòng đầu so le, sau đó cùng lúc), ghi chú và lỗi
+   hạ xuống. Chỉ phát khi phần tử gắn vào DOM — refetch giữ nguyên key nên không nháy lại. Keyframe
+   `pop`, `settle`, `unfold` và `--ease` ở prototype.css. */
+.ledger tbody tr {
+  animation: pop 280ms var(--ease) both;
+  animation-delay: 300ms;
+}
+.ledger tbody tr:nth-child(1) {
+  animation-delay: 0ms;
+}
+.ledger tbody tr:nth-child(2) {
+  animation-delay: 30ms;
+}
+.ledger tbody tr:nth-child(3) {
+  animation-delay: 60ms;
+}
+.ledger tbody tr:nth-child(4) {
+  animation-delay: 90ms;
+}
+.ledger tbody tr:nth-child(5) {
+  animation-delay: 120ms;
+}
+.ledger tbody tr:nth-child(6) {
+  animation-delay: 150ms;
+}
+.ledger tbody tr:nth-child(7) {
+  animation-delay: 180ms;
+}
+.ledger tbody tr:nth-child(8) {
+  animation-delay: 210ms;
+}
+.ledger tbody tr:nth-child(9) {
+  animation-delay: 240ms;
+}
+.ledger tbody tr:nth-child(10) {
+  animation-delay: 270ms;
+}
+.note,
+.problem {
+  animation: settle 320ms var(--ease) both;
+}
+.iconfirm {
+  animation: unfold 220ms var(--ease);
+}
+/* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */
+.pop-in {
+  animation: pop 240ms var(--ease) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

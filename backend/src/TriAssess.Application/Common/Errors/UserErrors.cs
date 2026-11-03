@@ -1,7 +1,7 @@
 namespace TriAssess.Application.Common.Errors;
 
 /// <summary>
-/// Lỗi của module USR (FR-USR-01, 04, 05). Mỗi nguyên nhân một mã riêng (CLAUDE.md §3.2) —
+/// Lỗi của module USR (FR-USR-01, 04, 05, 06). Mỗi nguyên nhân một mã riêng (CLAUDE.md §3.2) —
 /// danh sách đầy đủ ở api doc §4.1.
 /// </summary>
 public static class UserErrors
@@ -60,4 +60,19 @@ public static class UserErrors
         $"Phiên bản {version} đã hiệu lực nên không rút được. Đăng một phiên bản mới thay nó.",
         ErrorCodes.PrivacyNoticeAlreadyEffective,
         "Phiên bản đã hiệu lực");
+
+    // ── FR-USR-06 · Báo cáo phân quyền ──────────────────────────────────────────
+
+    /// <summary>409 · File chưa dựng xong. Client poll <c>GET /reports/permission/{id}</c> rồi tải lại.</summary>
+    public static ConflictException ReportNotReady(string status) => new(
+        $"Báo cáo đang ở trạng thái {status}, chưa có file để tải. Thử lại khi trạng thái là Succeeded.",
+        ErrorCodes.ReportNotReady,
+        "Báo cáo chưa sẵn sàng",
+        new Dictionary<string, object?> { ["currentStatus"] = status });
+
+    /// <summary>409 · Lần xuất đã lỗi nên không có file. Tạo một lần xuất mới.</summary>
+    public static ConflictException ReportFailed() => new(
+        "Lần xuất này đã lỗi nên không có file. Hãy tạo một lần xuất mới.",
+        ErrorCodes.ReportFailed,
+        "Lần xuất báo cáo đã lỗi");
 }

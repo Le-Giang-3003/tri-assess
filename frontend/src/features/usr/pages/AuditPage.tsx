@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -11,6 +11,7 @@ import { formatDate } from '@/lib/format';
 
 import type { AuditQuery } from '../api/usr-api';
 import { AuditLedger } from '../components/AuditLedger';
+import { UserPicker } from '../components/UserPicker';
 import { ACTION_LABEL, AUDIT_ENTITY_LABEL } from '../labels';
 
 const DAY_MS = 86_400_000;
@@ -45,13 +46,14 @@ export default function AuditPage() {
         ? `Mỗi lần tra tối đa ${MAX_DAYS} ngày — đang chọn ${days} ngày.`
         : undefined;
   const entityType = params.get('entityType') || undefined;
+  const entityId = entityType ? params.get('entityId') || undefined : undefined;
 
   const query: AuditQuery = {
     fromAt: startOf(from),
     toAt: endOf(to),
     action: params.get('action') || undefined,
     entityType,
-    entityId: entityType ? params.get('entityId') || undefined : undefined,
+    entityId,
     userId: Number(params.get('userId')) || undefined,
     page: Number(params.get('page')) || 1,
     pageSize: 30,
@@ -63,13 +65,21 @@ export default function AuditPage() {
     for (const [key, value] of new FormData(e.currentTarget)) {
       if (typeof value === 'string' && value.trim()) next.set(key, value.trim());
     }
+    // Id đối tượng chỉ có nghĩa với đúng loại đã bấm; đổi loại mà giữ id là lọc sang một đối tượng khác.
+    if (next.get('entityType') !== (entityType ?? null)) next.delete('entityId');
     setParams(next);
   };
-  const goPage = (page: number) => {
+  /** Đổi một vài khoá của bộ lọc, giữ phần còn lại; mọi thay đổi bộ lọc quay về trang 1. */
+  const patch = (changes: Record<string, string | undefined>) => {
     const next = new URLSearchParams(params);
-    next.set('page', String(page));
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    if (!('page' in changes)) next.delete('page');
     setParams(next);
   };
+  const goPage = (page: number) => patch({ page: String(page) });
 
   return (
     <Page
@@ -120,39 +130,43 @@ export default function AuditPage() {
           )}
         </Field>
         <Field
-          label="Số đối tượng"
-          hint="Số sau dấu # trong bảng, ví dụ 17. Cần chọn loại đối tượng. Khoá kép viết 17|2."
-        >
-          {(a) => (
-            <Input
-              {...a}
-              name="entityId"
-              defaultValue={query.entityId}
-              spellCheck={false}
-              className="h-9"
-            />
-          )}
-        </Field>
-        <Field
           label="Người thực hiện"
-          hint="Số cuối trong địa chỉ trang người đó, ví dụ /admin/users/17 thì nhập 17."
+          hint="Hoặc bấm vào tên một người trong bảng."
+          className="xl:col-span-2"
         >
-          {(a) => (
-            <Input
-              {...a}
-              type="number"
-              min={1}
-              name="userId"
-              defaultValue={query.userId}
-              className="figures h-9"
-            />
-          )}
+          {(a) => <UserPicker {...a} name="userId" defaultUserId={query.userId} />}
         </Field>
-        <Button type="submit" variant="outline" className="h-9 justify-self-start px-3">
+        <Button
+          type="submit"
+          variant="outline"
+          className="h-9 justify-self-start px-3 xl:mt-[1.375rem]"
+        >
           <Search aria-hidden="true" />
           Lọc
         </Button>
+        {entityId && <input type="hidden" name="entityId" value={entityId} />}
       </form>
+      {entityId && entityType ? (
+        <p className="pop-in mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Chỉ xem lịch sử của</span>
+          <span className="border-border inline-flex items-center gap-1 rounded-md border py-0.5 pr-1 pl-2">
+            {AUDIT_ENTITY_LABEL[entityType] ?? entityType}{' '}
+            <span className="figures text-muted-foreground">#{entityId}</span>
+            <button
+              type="button"
+              onClick={() => patch({ entityId: undefined })}
+              aria-label="Bỏ lọc theo đối tượng này"
+              className="text-muted-foreground hover:text-foreground rounded p-0.5"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          </span>
+        </p>
+      ) : (
+        <p className="text-muted-foreground mt-3 text-xs">
+          Muốn xem lịch sử của một đối tượng cụ thể thì bấm vào nó trong bảng.
+        </p>
+      )}
 
       <Section
         id="audit-results"
@@ -167,8 +181,9 @@ export default function AuditPage() {
             params={query}
             caption="Thay đổi dữ liệu khớp bộ lọc"
             empty="Không có thay đổi nào khớp bộ lọc trong khoảng này."
-            fieldLimit={20}
             onPage={goPage}
+            onPickEntity={(item) => patch({ entityType: item.entityType, entityId: item.entityId })}
+            onPickUser={(user) => patch({ userId: String(user.id) })}
           />
         )}
       </Section>

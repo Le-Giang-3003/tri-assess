@@ -2759,6 +2759,74 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.SystemConfig.GeneratedReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int?>("GeneratedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Parameters")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReportType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("RoundId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("StorageKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("TeamId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GeneratedByUserId");
+
+                    b.HasIndex("RoundId");
+
+                    b.HasIndex("TeamId");
+
+                    b.HasIndex("ReportType", "CreatedAt")
+                        .HasDatabaseName("IX_GeneratedReports_ReportType_CreatedAt");
+
+                    b.ToTable("GeneratedReports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GeneratedReports_ReportType", "[ReportType] IN ('EvidenceDossier', 'Minutes', 'RevisionRequests', 'RoundSummary', 'ResearchDataset', 'PermissionReport', 'ScoreSheet')");
+
+                            t.HasCheckConstraint("CK_GeneratedReports_Status", "[Status] IN ('Queued', 'Running', 'Succeeded', 'Failed')");
+
+                            t.HasCheckConstraint("CK_GeneratedReports_SucceededHasFile", "[Status] <> 'Succeeded' OR ([StorageKey] IS NOT NULL AND [FileName] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("TriAssess.Domain.SystemConfig.PrivacyNoticeAcknowledgement", b =>
                 {
                     b.Property<int>("UserId")
@@ -3537,8 +3605,7 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
 
                     b.HasOne("TriAssess.Domain.Scheduling.ScheduleRun", "ScheduleRun")
                         .WithMany()
-                        .HasForeignKey("ScheduleRunId")
-                        .OnDelete(DeleteBehavior.ClientSetNull);
+                        .HasForeignKey("ScheduleRunId");
 
                     b.Navigation("Round");
 
@@ -3691,6 +3758,30 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Round");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.SystemConfig.GeneratedReport", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.User", "GeneratedByUser")
+                        .WithMany()
+                        .HasForeignKey("GeneratedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Academic.AssessmentRound", "Round")
+                        .WithMany()
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TriAssess.Domain.Academic.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("GeneratedByUser");
+
+                    b.Navigation("Round");
+
+                    b.Navigation("Team");
                 });
 
             modelBuilder.Entity("TriAssess.Domain.SystemConfig.PrivacyNoticeAcknowledgement", b =>

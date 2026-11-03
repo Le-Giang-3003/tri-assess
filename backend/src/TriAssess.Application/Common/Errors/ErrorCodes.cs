@@ -145,6 +145,14 @@ public static class ErrorCodes
     /// <summary>409 · Gỡ GitHub username của sinh viên chưa khai.</summary>
     public const string GitHubUsernameNotSet = "GITHUB_USERNAME_NOT_SET";
 
+    // ── USR · Báo cáo phân quyền (FR-USR-06) ────────────────────────────────────
+
+    /// <summary>409 · Tải file của lần xuất còn <c>Queued</c> hoặc <c>Running</c>.</summary>
+    public const string ReportNotReady = "REPORT_NOT_READY";
+
+    /// <summary>409 · Tải file của lần xuất đã <c>Failed</c> — không có file nào.</summary>
+    public const string ReportFailed = "REPORT_FAILED";
+
     // ── ACD · Kỳ học và các phần OGA (FR-ACD-01, FR-ACD-07) ─────────────────────
 
     /// <summary>409 · Mã kỳ đã có. <c>Code</c> là khoá nghiệp vụ của <c>Terms</c>.</summary>

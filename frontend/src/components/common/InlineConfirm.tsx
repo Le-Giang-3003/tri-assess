@@ -73,7 +73,7 @@ export function InlineConfirm({
           close();
         }
       }}
-      className="border-border w-full space-y-3 rounded-md border px-3 py-3"
+      className="iconfirm border-border w-full space-y-3 rounded-md border px-3 py-3"
     >
       <p ref={consequenceRef} tabIndex={-1} className="max-w-[64ch] text-sm outline-none">
         {consequence}

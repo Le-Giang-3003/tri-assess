@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-10-25 |
-| Trạng thái | ✅ Đã hiện thực — 17 endpoint cho `FR-USR-01`, `03`, `04`, `05`. Chưa có: `FR-USR-02` (cấu hình), `FR-USR-06` (báo cáo phân quyền) |
+| Phiên bản | **1.1.0** · 2026-11-03 |
+| Trạng thái | ✅ Đã hiện thực — 22 endpoint cho `FR-USR-01`, `03`, `04`, `05`, `06`. Chưa có: `FR-USR-02` (cấu hình, lùi tới module AI) |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
 **Không có API tạo, sửa hồ sơ hay xoá người dùng.** Tài khoản và hồ sơ (họ tên, ngành, khoá, bộ môn) chỉ
@@ -33,6 +33,11 @@ Mọi endpoint ở đây đi qua màn chặn `PRIVACY_NOTICE_REQUIRED`, **trừ*
 | `POST` | `/privacy-notice/versions` | `Admin` | Đăng phiên bản mới | `201` `PrivacyNoticeVersionDetail` | `SCR-14` |
 | `POST` | `/privacy-notice/versions/{version}/withdraw` | `Admin` | Rút phiên bản chờ | `200` `PrivacyNoticeVersionDetail` | `SCR-14` |
 | `GET` | `/privacy-notice/acknowledgements` | `Admin` | Ai đã / chưa xác nhận | `200` *(phân trang)* | `SCR-14` |
+| `POST` | `/reports/permission` | `Admin` | Yêu cầu xuất báo cáo phân quyền | `202` `PermissionReportExport` | `SCR-12` |
+| `GET` | `/reports/permission` | `Admin` | Các lần xuất, mới nhất trước | `200` `PermissionReportExport[]` *(phân trang)* | `SCR-12` |
+| `GET` | `/reports/permission/{id}` | `Admin` | Poll trạng thái một lần xuất | `200` `PermissionReportExport` | `SCR-12` |
+| `GET` | `/reports/permission/{id}/file` | `Admin` | Tải file `.xlsx` / `.csv` | `200` file | `SCR-12` |
+| `GET` | `/reports/permission/conflicts` | `Admin`, `ProgramManager` | Mục kiểm tra xung đột (không xuất file) | `200` `PermissionConflict[]` | `SCR-12`, màn hình xếp lịch |
 
 ---
 
@@ -406,6 +411,124 @@ dùng** phải xác nhận lại) hoặc `Pending`.
 
 ---
 
+## Báo cáo phân quyền — `FR-USR-06`
+
+Ai đang giữ role nào và phân công nào, ở nhóm nào và mốc nào, kèm **mục kiểm tra xung đột**. Xuất file là việc
+**bất đồng bộ** (`README.md` §1.10): `POST` trả `202`, client poll tới `Succeeded` rồi tải.
+
+**Không có lớp 2 của `NFR-05`**: báo cáo là dữ liệu toàn hệ thống; PM không được phân công theo mốc nên mọi PM xem
+được xung đột của mọi mốc. Mục xung đột không chứa dữ liệu Industry nên không kiểm `JudgmentLockedAt`.
+
+### `PermissionReportExport`
+
+| Field | Kiểu | Null | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `int` | | |
+| `status` | `enum` | | `Queued` · `Running` · `Succeeded` · `Failed` |
+| `format` | `enum` | | `Xlsx` · `Csv` |
+| `termId`, `roundId`, `teamId` | `int` | ✔ | Bộ lọc đã dùng; `null` = không lọc |
+| `role` | `AccountRole` | ✔ | Bộ lọc role đã dùng |
+| `fileName` | `string` | ✔ | Chỉ có khi `Succeeded` |
+| `errorMessage` | `string` | ✔ | Chỉ có khi `Failed` — Admin tạo lần xuất mới |
+| `generatedByUserId` | `int` | ✔ | |
+| `generatedByEmail` | `string` | ✔ | |
+| `createdAt` | `datetime` | | |
+| `completedAt` | `datetime` | ✔ | Lúc chuyển `Succeeded` hoặc `Failed` |
+
+### `PermissionConflict`
+
+| Field | Kiểu | Null | Ý nghĩa |
+| --- | --- | --- | --- |
+| `type` | `enum` | | Xem bảng dưới |
+| `detail` | `string` | | Câu tiếng Việt hiển thị được ngay |
+| `userId`, `email`, `fullName` | | ✔ | Người liên quan (mục 1, 4) |
+| `teamId`, `projectCode` | | ✔ | Nhóm liên quan (mục 1, 3, 4) |
+| `roundId`, `roundName`, `councilId`, `councilCode` | | ✔ | Hội đồng liên quan (mục 1, 2, 4) |
+| `councilRole` | `string` | ✔ | Vai (mục 1, 2) |
+| `expectedCount`, `actualCount` | `int` | ✔ | Mục 2 và 3 |
+
+| `type` | Phát hiện gì | Sửa ở đâu |
+| --- | --- | --- |
+| `SupervisorOnOwnCouncil` | GVHD ngồi (ở vai bất kỳ) trong hội đồng có lượt chấm nhóm mình — vi phạm `BR-02` | PM thay thành viên (`FR-SCH-13`) |
+| `CouncilRoleCountMismatch` | Số thành viên một vai của hội đồng khác `RoundCouncilRoles`; vai có trong hội đồng mà mốc không khai cũng tính (mong đợi 0) | PM sửa hội đồng hoặc cấu hình vai của mốc |
+| `TeamLeaderCountInvalid` | Nhóm không có đúng một leader | Import lại danh sách nhóm (`FR-ACD-02`) |
+| `InactiveUserWithAssignment` | Tài khoản bị vô hiệu hoá còn phân công **đang hiệu lực**: thành viên / GVHD của nhóm `Active` trong kỳ chưa `Closed`, hoặc thành viên hội đồng của mốc chưa `Closed` | PM thay người, hoặc Admin kích hoạt lại |
+
+Lượt review `Cancelled` không tính vào mục 1 và không kéo hội đồng vào phạm vi khi lọc theo nhóm.
+
+### `POST /reports/permission`
+
+**Quyền** `Admin` · `FR-USR-06`
+
+**Body**
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `format` | `enum` | ✔ | `Xlsx` · `Csv` |
+| `termId` | `int` | | Lọc theo kỳ |
+| `roundId` | `int` | | Lọc theo mốc. Phân công nhóm không gắn mốc nên lấy **nhóm của kỳ chứa mốc**; hội đồng thì đúng của mốc đó |
+| `teamId` | `int` | | Lọc theo nhóm; chỉ giữ hội đồng có lượt chấm nhóm này |
+| `role` | `AccountRole` | | Chỉ giữ dòng của người **đang giữ** role tài khoản này |
+
+Nhiều bộ lọc thì lấy **giao**. Không lọc gì = toàn hệ thống. Có lọc kỳ / mốc / nhóm thì dòng role tài khoản chỉ
+của người có phân công trong phạm vi đó.
+
+**Response `202`** — `PermissionReportExport` ở `Queued`.
+
+**Nội dung file** — một dòng cho mỗi cặp *người × (role hoặc phân công)*: email, họ tên, mã SV/GV, tài khoản hoạt
+động, loại (`AccountRole` · `TeamMember` · `TeamSupervisor` · `CouncilMember`), role / vai (`Leader` · `Member` ·
+`Primary` · `Secondary` · vai hội đồng), kỳ, mã nhóm, mốc, hội đồng, ngày cấp (trống với GVHD và hội đồng — hai
+bảng đó không lưu ngày). `.xlsx` có ba sheet *Phân quyền*, *Xung đột*, *Thông tin*; `.csv` (UTF-8 có BOM) ghi
+bảng xung đột nối sau một dòng `# Xung đột`.
+
+**Lỗi riêng**
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | `format` hoặc `role` sai giá trị, id ≤ 0 |
+| 404 | `NOT_FOUND` | Kỳ, mốc hoặc nhóm trong bộ lọc không tồn tại |
+
+### `GET /reports/permission`
+
+**Quyền** `Admin` · **có phân trang**, mới nhất trước. `data: PermissionReportExport[]`. Dùng để hiện lịch sử
+xuất ở `SCR-12` và để quay lại một lần xuất sau khi tải lại trang.
+
+### `GET /reports/permission/{id}`
+
+**Quyền** `Admin` · poll trạng thái. `404 NOT_FOUND` nếu id không phải một lần xuất báo cáo phân quyền.
+
+### `GET /reports/permission/{id}/file`
+
+**Quyền** `Admin` · trả **file** (không envelope), `Content-Disposition: attachment`. **Mỗi lần tải** ghi một
+dòng `AuditLogs` với `action = Export`, `entityType = GeneratedReport`.
+
+**Lỗi riêng**
+
+| HTTP | `code` | Khi nào | Frontend nên |
+| --- | --- | --- | --- |
+| 409 | `REPORT_NOT_READY` | Còn `Queued` / `Running`; field phụ `currentStatus` | Tiếp tục poll |
+| 409 | `REPORT_FAILED` | Lần xuất đã `Failed` | Hiện `errorMessage`, cho tạo lần xuất mới |
+| 404 | `NOT_FOUND` | | |
+
+### `GET /reports/permission/conflicts`
+
+**Quyền** `Admin`, `ProgramManager` · chạy bốn mục kiểm tra **đồng bộ**, không xuất file. PM gọi với `roundId`
+của mốc đang xếp lịch.
+
+**Query** — `termId`, `roundId`, `teamId` (`int`, đều tuỳ chọn, **phải có ít nhất một**; cùng ý nghĩa như body của
+`POST`).
+
+**Response `200`** — `data: PermissionConflict[]`, rỗng nghĩa là không phát hiện xung đột nào.
+
+**Lỗi riêng**
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Không có bộ lọc nào (`errors.roundId`) |
+| 404 | `NOT_FOUND` | Kỳ, mốc hoặc nhóm không tồn tại |
+
+---
+
 ## TypeScript
 
 ```ts
@@ -465,10 +588,38 @@ export interface PrivacyNoticeAcknowledgementList {
   items: Array<{ user: UserReference & { roles: AccountRole[] }; acknowledgedAt: string | null }>;
 }
 
+export type GeneratedReportStatus = 'Queued' | 'Running' | 'Succeeded' | 'Failed';
+export type PermissionReportFormat = 'Xlsx' | 'Csv';
+
+export interface StartPermissionReportRequest {
+  format: PermissionReportFormat; termId?: number | null; roundId?: number | null; teamId?: number | null;
+  role?: AccountRole | null;
+}
+
+export interface PermissionReportExport {
+  id: number; status: GeneratedReportStatus; format: PermissionReportFormat;
+  termId: number | null; roundId: number | null; teamId: number | null; role: AccountRole | null;
+  fileName: string | null; errorMessage: string | null;
+  generatedByUserId: number | null; generatedByEmail: string | null;
+  createdAt: string; completedAt: string | null;
+}
+
+export type PermissionConflictType =
+  | 'SupervisorOnOwnCouncil' | 'CouncilRoleCountMismatch' | 'TeamLeaderCountInvalid' | 'InactiveUserWithAssignment';
+
+export interface PermissionConflict {
+  type: PermissionConflictType; detail: string;
+  userId: number | null; email: string | null; fullName: string | null;
+  teamId: number | null; projectCode: string | null;
+  roundId: number | null; roundName: string | null; councilId: number | null; councilCode: string | null;
+  councilRole: string | null; expectedCount: number | null; actualCount: number | null;
+}
+
 export type UsrErrorCode =
   | 'ROLE_NOT_GRANTABLE' | 'PROGRAM_MANAGER_REQUIRES_LECTURER' | 'ADMIN_NOT_ALLOWED_FOR_STUDENT'
   | 'LAST_ACTIVE_ADMIN' | 'GITHUB_USERNAME_TAKEN' | 'GITHUB_USERNAME_NOT_SET'
-  | 'PRIVACY_NOTICE_PENDING_EXISTS' | 'PRIVACY_NOTICE_ALREADY_EFFECTIVE' | 'NOTICE_VERSION_MISMATCH';
+  | 'PRIVACY_NOTICE_PENDING_EXISTS' | 'PRIVACY_NOTICE_ALREADY_EFFECTIVE' | 'NOTICE_VERSION_MISMATCH'
+  | 'REPORT_NOT_READY' | 'REPORT_FAILED';
 ```
 
 ---
@@ -477,4 +628,5 @@ export type UsrErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-11-03 | **`FR-USR-06` báo cáo phân quyền**: 5 endpoint `/reports/permission` (xuất bất đồng bộ, poll, tải file ghi `AuditLogs` `Export`, lịch sử xuất, mục xung đột cho Admin và PM). Object mới `PermissionReportExport`, `PermissionConflict`; mã lỗi mới `REPORT_NOT_READY`, `REPORT_FAILED` | Dựng `SCR-12`; thêm khối xung đột vào màn hình xếp lịch của PM |
 | 1.0.0 | 2026-10-25 | Tách từ `triassess-api-v1.0.md` bản 1.5 (§4.1). Hợp đồng **không đổi**. **Sửa cho khớp code:** ví dụ của các endpoint danh sách trước đây còn ghi `{ items, page, … }` trong `data` — thực tế `data` là mảng và phần đếm ở `meta.pagination` (từ bản 1.5); `assignments` **không còn** luôn rỗng — `teams`, `supervisedTeams` đã có dữ liệu thật; ghi rõ `action` của audit log có thể là `Logout`, `RoundTransitioned`, `TermRoundsCloned` dù bộ lọc không nhận ba giá trị này. Endpoint dự kiến của `FR-USR-02`, `06` chuyển sang `planned-endpoints.md` | Nếu đã viết theo ví dụ cũ: đọc danh sách từ `data` (mảng) và `meta.pagination` |

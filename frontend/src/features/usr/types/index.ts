@@ -120,3 +120,61 @@ export interface PrivacyNoticeAcknowledgementList {
   notAcknowledgedCount: number;
   items: Array<{ user: UserReference & { roles: AccountRole[] }; acknowledgedAt: string | null }>;
 }
+
+// ---- Báo cáo phân quyền — FR-USR-06 ----
+
+export type GeneratedReportStatus = 'Queued' | 'Running' | 'Succeeded' | 'Failed';
+export type PermissionReportFormat = 'Xlsx' | 'Csv';
+
+export interface StartPermissionReportRequest {
+  format: PermissionReportFormat;
+  termId?: number | null;
+  roundId?: number | null;
+  teamId?: number | null;
+  role?: AccountRole | null;
+}
+
+export interface PermissionReportExport {
+  id: number;
+  status: GeneratedReportStatus;
+  format: PermissionReportFormat;
+  termId: number | null;
+  roundId: number | null;
+  teamId: number | null;
+  role: AccountRole | null;
+  fileName: string | null;
+  errorMessage: string | null;
+  generatedByUserId: number | null;
+  generatedByEmail: string | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export type PermissionConflictType =
+  | 'SupervisorOnOwnCouncil'
+  | 'CouncilRoleCountMismatch'
+  | 'TeamLeaderCountInvalid'
+  | 'InactiveUserWithAssignment';
+
+export interface PermissionConflict {
+  type: PermissionConflictType;
+  detail: string;
+  userId: number | null;
+  email: string | null;
+  fullName: string | null;
+  teamId: number | null;
+  projectCode: string | null;
+  roundId: number | null;
+  roundName: string | null;
+  councilId: number | null;
+  councilCode: string | null;
+  councilRole: string | null;
+  expectedCount: number | null;
+  actualCount: number | null;
+}
+
+export interface PermissionConflictQuery {
+  termId?: number;
+  roundId?: number;
+  teamId?: number;
+}

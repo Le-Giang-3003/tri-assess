@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
 import { ROUND_STATUS_LABEL } from '@/features/acd/labels';
+import { PermissionConflictList } from '@/features/usr/components/PermissionConflictList';
 import { formatCount, formatDate, formatDateTime } from '@/lib/format';
 
 import {
@@ -337,6 +338,14 @@ export default function SchedulePage() {
             )
           }
         </Loaded>
+      </Section>
+
+      <Section
+        id="conflicts"
+        title="Xung đột phân quyền"
+        aside="FR-USR-06 — kiểm trước khi công bố lịch"
+      >
+        <PermissionConflictList params={{ roundId }} />
       </Section>
     </Page>
   );
