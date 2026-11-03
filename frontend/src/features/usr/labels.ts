@@ -1,3 +1,5 @@
+import { ROLE_LABEL } from '@/constants/roles';
+
 // docs/api/usr.md — `action` gồm 6 giá trị lọc được và 3 giá trị chỉ xuất hiện trong kết quả.
 export const ACTION_LABEL: Record<string, string> = {
   Create: 'Tạo',
@@ -35,6 +37,42 @@ export const AUDIT_FIELD_LABEL: Record<string, string> = {
   Name: 'Tên',
   Code: 'Mã',
   FileName: 'Tên file',
+  // Audit ghi tay (tải báo cáo, chuyển mốc, chốt workflow, nhân bản kỳ, gỡ GitHub username)
+  // và cột text chứa JSON như `Parameters`.
+  ReportType: 'Loại báo cáo',
+  Parameters: 'Tham số',
+  Format: 'Định dạng',
+  Role: 'Role',
+  TermId: 'Kỳ',
+  RoundId: 'Mốc',
+  TeamId: 'Nhóm',
+  SourceTermId: 'Kỳ nguồn',
+  TargetTermId: 'Kỳ đích',
+  FrameworkStrategy: 'Cách lấy khung',
+  CreatedRoundCount: 'Số mốc đã tạo',
+  Reason: 'Lý do',
+  MilestoneType: 'Loại mốc',
+  Sequence: 'Thứ tự',
+  DeferredChecks: 'Điều kiện chưa kiểm được',
+  Key: 'Điều kiện',
+  PendingFunction: 'Chờ function',
+  FrozenAt: 'Chốt lúc',
+  WorkflowCount: 'Số workflow',
+  Workflows: 'Workflow',
+  HasExceptionBranch: 'Có nhánh ngoại lệ',
+  UseCaseCount: 'Số use case',
+  ChangeNote: 'Ghi chú thay đổi',
+  StorageKey: 'Khoá lưu trữ',
+  ErrorMessage: 'Lỗi',
+  CompletedAt: 'Xong lúc',
+  GeneratedByUserId: 'Người xuất',
+};
+
+/** Nhãn của giá trị enum theo field (khoá PascalCase như `AUDIT_FIELD_LABEL`); không có thì hiện nguyên. */
+export const AUDIT_VALUE_LABEL: Record<string, Record<string, string>> = {
+  ReportType: { PermissionReport: 'Báo cáo phân quyền' },
+  Format: { Xlsx: 'Excel', Csv: 'CSV' },
+  Role: ROLE_LABEL,
 };
 
 /** Tên đọc được của loại đối tượng trong audit log; không có thì hiện nguyên tên. */

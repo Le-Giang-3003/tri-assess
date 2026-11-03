@@ -400,7 +400,11 @@ export function useStartPermissionReport() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: StartPermissionReportRequest) =>
-      apiRequest<PermissionReportExport>({ method: 'POST', url: '/reports/permission', data: body }),
+      apiRequest<PermissionReportExport>({
+        method: 'POST',
+        url: '/reports/permission',
+        data: body,
+      }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...PERMISSION, 'exports'] }),
   });
 }

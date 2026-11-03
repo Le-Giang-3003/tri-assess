@@ -167,7 +167,6 @@ export default function AuditPage() {
             params={query}
             caption="Thay đổi dữ liệu khớp bộ lọc"
             empty="Không có thay đổi nào khớp bộ lọc trong khoảng này."
-            fieldLimit={20}
             onPage={goPage}
           />
         )}

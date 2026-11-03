@@ -47,6 +47,8 @@ function ExportRow({ report: initial }: { report: PermissionReportExport }) {
       <td className="figures">#{report.id}</td>
       <td>
         <StatusTag
+          key={report.status}
+          className="pop-in"
           tone={
             report.status === 'Failed'
               ? 'alert'
@@ -70,6 +72,7 @@ function ExportRow({ report: initial }: { report: PermissionReportExport }) {
           <Button
             size="sm"
             variant="outline"
+            className="pop-in"
             disabled={download.isPending}
             onClick={() => download.mutate(report)}
           >
