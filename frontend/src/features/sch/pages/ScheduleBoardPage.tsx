@@ -59,7 +59,7 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
             aria-label={`Chuyển ${session.projectCode} tới`}
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            className="w-auto min-w-[12rem]"
+            className="w-full sm:w-auto sm:min-w-[12rem]"
           >
             <option value="">Chuyển tới…</option>
             {options.map((o) => (
@@ -98,7 +98,7 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
       )}
       {move.data?.submissionKeptSealed && (
         <Note>
-          Bộ minh chứng của nhóm đã niêm phong nên LockAt không đổi — nhóm vẫn được chấm trên bản đã
+          Bộ minh chứng của nhóm đã niêm phong nên hạn nộp không đổi — nhóm vẫn được chấm trên bản đã
           niêm phong dù buổi review đã lùi lại.
         </Note>
       )}
@@ -138,7 +138,7 @@ function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] 
           aria-label="Phòng"
           value={roomId}
           onChange={(e) => setRoomId(e.target.value)}
-          className="w-auto min-w-[10rem]"
+          className="w-full sm:w-auto sm:min-w-[10rem]"
         >
           <option value="">Không phòng</option>
           {(rooms.data ?? []).map((r) => (
@@ -154,7 +154,7 @@ function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] 
           maxLength={500}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          className="w-auto min-w-[16rem]"
+          className="w-full sm:w-auto sm:min-w-[16rem]"
         />
         <Button
           type="button"
@@ -303,7 +303,7 @@ export default function ScheduleBoardPage() {
   return (
     <Page
       title="Bảng xếp lịch"
-      description="Hội đồng → slot → lượt review. Chỉnh tay đi qua cùng bộ ràng buộc cứng H1–H9 với thuật toán."
+      description="Hội đồng → slot → lượt review. Chỉnh tay phải thoả cùng các ràng buộc cứng mà thuật toán xếp lịch dùng."
       back={{ to: ROUTES.pmSchedule(roundId), label: 'Lượt xếp lịch' }}
       actions={
         <>
@@ -319,10 +319,16 @@ export default function ScheduleBoardPage() {
           label="Công bố lịch"
           confirmLabel="Công bố"
           variant="default"
-          consequence="Thông báo mọi thành viên hội đồng và nhóm, bảo đảm mọi nhóm có LockAt, rồi chuyển mốc Scheduling → Submission — cửa sổ nộp minh chứng mở ra."
+          consequence="Thông báo mọi thành viên hội đồng và nhóm, chốt hạn nộp cho mọi nhóm, rồi chuyển mốc từ “Xếp lịch” sang “Nộp minh chứng” — cửa sổ nộp minh chứng mở ra."
           pending={publish.isPending}
+          disabled={!councils.data?.length}
           onConfirm={() => publish.mutateAsync()}
         />
+        {councils.data?.length === 0 && (
+          <p className="text-muted-foreground text-sm">
+            Chưa có hội đồng nào để công bố — chạy xếp lịch và áp dụng một lần chạy trước.
+          </p>
+        )}
         {publish.error && (
           <ProblemNotice
             error={publish.error}

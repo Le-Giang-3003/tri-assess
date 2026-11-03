@@ -37,6 +37,8 @@ export interface NavSheet {
   title: string;
   description: string;
   path: string;
+  /** Khi hai mục có đường dẫn lồng nhau, regex này quyết định mục nào sáng (mặc định: tiền tố của `path`). */
+  activeWhen?: RegExp;
   status: SheetStatus;
   /** Icon luôn đi kèm `title`, không bao giờ đứng một mình. */
   icon: LucideIcon;
@@ -163,6 +165,7 @@ export const NAV_GROUPS: NavGroup[] = [
         title: 'Lượt xếp lịch',
         description: 'Sinh slot, chạy thuật toán xếp nhóm pha 1 và gán phòng pha 2.',
         path: '/pm/schedule',
+        activeWhen: /^\/pm\/schedule(\/\d+)?\/?$/,
         icon: CalendarClock,
         status: 'ready',
       },
@@ -171,6 +174,7 @@ export const NAV_GROUPS: NavGroup[] = [
         title: 'Bảng xếp lịch',
         description: 'Xem bảng lịch, điều chỉnh thủ công, thay người và công bố.',
         path: '/pm/schedule/board',
+        activeWhen: /^\/pm\/schedule(\/\d+)?\/board\/?$/,
         icon: ListChecks,
         status: 'ready',
       },

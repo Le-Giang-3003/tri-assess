@@ -9,7 +9,7 @@ export function TeamTabs({ paths }: { paths: Record<TeamScreen, string> }) {
   return (
     <nav
       aria-label="Màn của nhóm"
-      className="border-border -mt-4 mb-10 flex gap-6 overflow-x-auto border-b text-sm"
+      className="border-border -mt-4 mb-10 flex gap-6 overflow-x-auto overflow-y-hidden border-b text-sm"
     >
       {(Object.keys(TEAM_SCREEN_TITLE) as TeamScreen[]).map((s) => (
         <NavLink

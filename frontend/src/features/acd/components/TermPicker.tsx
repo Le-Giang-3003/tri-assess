@@ -13,12 +13,12 @@ export function TermPicker({
   onChange: (id: number) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex w-full items-center gap-2 text-sm sm:w-auto">
       <span className="text-muted-foreground">Kỳ</span>
       <Select
         value={term?.id ?? ''}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-auto min-w-[12rem]"
+        className="w-full sm:w-auto sm:min-w-[12rem]"
         disabled={terms.length === 0}
       >
         {terms.length === 0 && <option value="">Chưa có kỳ nào</option>}

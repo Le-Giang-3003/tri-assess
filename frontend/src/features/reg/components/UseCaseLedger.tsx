@@ -274,7 +274,7 @@ export function UseCaseLedger({
               {canWrite && ' Thêm use case đầu tiên và gắn nó với một tính năng của phiếu.'}
             </p>
           ) : (
-            <div className="-mx-4 overflow-x-auto px-4">
+            <div className="relative -mx-4 overflow-x-auto px-4">
               <table className="ledger min-w-[900px]">
                 <caption className="sr-only">Sổ use case của nhóm, ba nguồn mỗi use case</caption>
                 <thead>
@@ -289,7 +289,7 @@ export function UseCaseLedger({
                       Tính năng
                     </th>
                     <th scope="col" className="num w-20">
-                      Trans.
+                      Transaction
                     </th>
                     <th scope="col" className="w-44">
                       <PillarLabel pillar="Internal" note="nhóm khai" />

@@ -83,7 +83,7 @@ function BatchResult({ batch }: { batch: ImportBatch }) {
         )}
       </p>
       {batch.errors.length > 0 && (
-        <div className="-mx-4 overflow-x-auto px-4">
+        <div className="relative -mx-4 overflow-x-auto px-4">
           <table className="ledger min-w-[520px]">
             <caption className="sr-only">Lỗi theo dòng của file {batch.fileName}</caption>
             <thead>

@@ -25,7 +25,7 @@ export const EVD_MESSAGES: Record<string, string> = {
     'Định dạng file không được hỗ trợ. Chỉ chấp nhận .pdf, .docx, .pptx, .xlsx, .md, .zip.',
   ARTIFACT_SIGNATURE_MISMATCH:
     'Nội dung file không khớp với phần mở rộng — vui lòng kiểm tra lại file.',
-  SUBMISSION_LOCK_PASSED: 'Đã quá hạn nộp tài liệu (LockAt).',
+  SUBMISSION_LOCK_PASSED: 'Đã quá hạn nộp tài liệu.',
   SUBMISSION_SEALED: 'Bộ minh chứng đã được niêm phong — không thể thay đổi tài liệu.',
   ARTIFACT_HAS_NO_FILE: 'Tài liệu này là liên kết ngoài, không có file để tải xuống.',
   ARTIFACT_CHECKSUM_MISMATCH:

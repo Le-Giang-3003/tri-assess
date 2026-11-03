@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { Dialog, Tooltip } from 'radix-ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation, useMatches } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useMatches } from 'react-router';
 
 import { BrandLogo, BrandMark } from '@/components/common/BrandLogo';
 import { SHEET_STATUS_LABEL, visibleGroups } from '@/constants/nav';
@@ -59,6 +59,7 @@ function Tip({
 function NavItem({
   to,
   end,
+  activeWhen,
   icon: Icon,
   label,
   collapsed,
@@ -66,24 +67,39 @@ function NavItem({
 }: {
   to: string;
   end?: boolean;
+  activeWhen?: RegExp;
   icon: LucideIcon;
   label: string;
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
+  const { pathname } = useLocation();
+  const style = (active: boolean) =>
+    cn(itemBase, active ? itemActive : itemIdle, collapsed && 'justify-center px-0');
+  const body = (
+    <>
+      <Icon className="size-4 shrink-0" aria-hidden="true" />
+      <span className={cn('truncate', collapsed && 'sr-only')}>{label}</span>
+    </>
+  );
+  // NavLink tự gắn aria-current theo tiền tố; mục có `activeWhen` cần cả màu lẫn aria-current theo regex.
+  const active = activeWhen?.test(pathname);
   return (
     <Tip content={collapsed && label}>
-      <NavLink
-        to={to}
-        end={end}
-        onClick={onNavigate}
-        className={({ isActive }) =>
-          cn(itemBase, isActive ? itemActive : itemIdle, collapsed && 'justify-center px-0')
-        }
-      >
-        <Icon className="size-4 shrink-0" aria-hidden="true" />
-        <span className={cn('truncate', collapsed && 'sr-only')}>{label}</span>
-      </NavLink>
+      {activeWhen ? (
+        <Link
+          to={to}
+          onClick={onNavigate}
+          aria-current={active ? 'page' : undefined}
+          className={style(!!active)}
+        >
+          {body}
+        </Link>
+      ) : (
+        <NavLink to={to} end={end} onClick={onNavigate} className={({ isActive }) => style(isActive)}>
+          {body}
+        </NavLink>
+      )}
     </Tip>
   );
 }
@@ -120,11 +136,12 @@ function SideNav({
             <p className="text-muted-foreground px-3 pb-2 text-xs font-medium">{group.label}</p>
           )}
           <ul className="space-y-0.5">
-            {group.sheets.map(({ screen, title, description, path, status, icon: Icon }) => (
+            {group.sheets.map(({ screen, title, description, path, activeWhen, status, icon: Icon }) => (
               <li key={screen}>
                 {status === 'ready' ? (
                   <NavItem
                     to={path}
+                    activeWhen={activeWhen}
                     icon={Icon}
                     label={title}
                     collapsed={collapsed}

@@ -12,7 +12,7 @@ import { useSlotTemplatesSummary } from '@/hooks/useSlotTemplates';
 import { formatCount, formatDateTime } from '@/lib/format';
 
 import { useArtifactTypes, useSubmission, useTeamRepository } from '../api/evd-api';
-import { SUBMISSION_STATUS_LABEL } from '../labels';
+import { EVD_MESSAGES, SUBMISSION_STATUS_LABEL } from '../labels';
 
 // ---- Admin: Tag tài liệu & khuôn slot (FR-EVD-06, FR-SCH-01) ----
 
@@ -101,7 +101,7 @@ export function AdminCatalogsPanel() {
       </div>
 
       <div className="pt-2">
-        <PanelLink to="/admin/catalogs">Quản lý tag tài liệu & khuôn slot (SCR-16)</PanelLink>
+        <PanelLink to="/admin/catalogs">Quản lý tag tài liệu & khuôn slot</PanelLink>
       </div>
     </div>
   );
@@ -126,6 +126,9 @@ function StudentEvidenceContent({
     return (
       <ProblemNotice
         error={failed}
+        // Bộ minh chứng chỉ có sau khi PM công bố lịch: NOT_FOUND của nó là "chưa mở", không phải lỗi.
+        messages={submission.error ? EVD_MESSAGES : undefined}
+        waiting={submission.error ? ['NOT_FOUND'] : undefined}
         action={
           <RetryButton
             what="minh chứng của nhóm"

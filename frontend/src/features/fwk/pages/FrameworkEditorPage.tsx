@@ -81,7 +81,10 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
           <span className="figures">{formatDateTime(framework.createdAt)}</span>
         </Row>
       </dl>
-      <fieldset disabled={!framework.isEditable} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <fieldset
+        disabled={!framework.isEditable}
+        className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2"
+      >
         <Field label="Tên" error={fieldError(update.error, 'name')} className="sm:col-span-2">
           {(a) => (
             <Input
@@ -98,6 +101,8 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
           label="Văn bản căn cứ"
           hint="Xoá trống để gỡ"
           error={fieldError(update.error, 'sourceDocument')}
+          // Không có ô ngưỡng điểm bên cạnh thì chiếm cả hàng, khỏi cắt tên văn bản.
+          className={framework.allowsScoreComponents ? undefined : 'sm:col-span-2'}
         >
           {(a) => (
             <Input

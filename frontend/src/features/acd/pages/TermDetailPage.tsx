@@ -88,7 +88,7 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
           điểm OGA nên bộ phần điểm bị khoá — sửa sẽ làm sai điểm đã nhập.
         </Note>
       )}
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div className="relative -mx-4 overflow-x-auto px-4">
         <table className="ledger min-w-[460px]">
           <caption className="sr-only">Phần điểm OGA của kỳ</caption>
           <thead>

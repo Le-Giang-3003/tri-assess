@@ -11,6 +11,7 @@ import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
+import { ROUND_STATUS_LABEL } from '@/features/acd/labels';
 import { formatCount, formatDate, formatDateTime } from '@/lib/format';
 
 import {
@@ -95,7 +96,7 @@ function RunCard({ run: initial }: { run: ScheduleRun }) {
           label="Áp dụng phương án"
           confirmLabel="Áp dụng"
           variant="default"
-          consequence="Tạo hội đồng, lượt review và tính LockAt cho mọi nhóm được xếp. Mỗi pha chỉ áp dụng được một lần; mốc chưa chuyển trạng thái cho tới khi công bố."
+          consequence="Tạo hội đồng, lượt review và tính hạn nộp cho mọi nhóm được xếp. Mỗi pha chỉ áp dụng được một lần; mốc chưa chuyển trạng thái cho tới khi công bố."
           pending={apply.isPending}
           onConfirm={() => apply.mutateAsync()}
         />
@@ -184,8 +185,8 @@ export default function SchedulePage() {
     >
       {round && round.status !== 'Scheduling' && round.status !== 'SlotRegistration' && (
         <Note className="mb-6">
-          Mốc đang ở trạng thái {round.status}. Chạy xếp lịch cần mốc ở Scheduling; sinh slot chỉ
-          được khi chưa qua SlotRegistration.
+          Mốc đang ở trạng thái “{ROUND_STATUS_LABEL[round.status]}”. Chạy xếp lịch cần mốc ở “Xếp
+          lịch”; sinh slot chỉ được khi mốc chưa qua “Đăng ký slot”.
         </Note>
       )}
 

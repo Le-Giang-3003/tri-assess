@@ -71,7 +71,7 @@ export default function TermsPage() {
             </p>
           ) : (
             <Section id="terms" title="Các kỳ" aside="mới nhất trước">
-              <div className="-mx-4 overflow-x-auto px-4">
+              <div className="relative -mx-4 overflow-x-auto px-4">
                 <table className="ledger min-w-[720px]">
                   <caption className="sr-only">Các kỳ học; mở một kỳ để sửa kỳ và phần OGA</caption>
                   <thead>
