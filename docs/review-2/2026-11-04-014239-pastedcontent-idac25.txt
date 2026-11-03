@@ -1,0 +1,788 @@
+ ▐▛███▛█   Claude Code v2.1.317
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   D:\Coding\01_Projects\School\tri-assess\backend\src
+
+  Sonnet 5.5 is here, and it's faster and excels at well-scoped tasks. Opus 5.5 is still your default. Switch with /model.
+
+❯ Context for the task I will give you next. Do not start yet.                  
+                                                                                
+  Treat these exact files as the review inputs:                                 
+  - Registration form (proposed final, with its Record of Changes merged in):   
+      docs/review-2/SWP490_FA26SE121_R2_Registration.pdf                        
+  - SRS:                                                                        
+      docs/Report3_Software_Requirement_Specification.md                        
+  - SDD, including all diagrams:                                                
+      docs/Report4_Software_Design_Document.md                                  
+    The architecture, ERD, state machine and activity diagrams are Mermaid      
+    code blocks inside this file. Read them as the diagrams.                    
+  - Database script:                                                            
+      docs/review-2/db-schema-review-2.sql                                      
+  - Source code: backend/ and frontend/                                         
+                                                                                
+  Ignore docs/old/, DESIGN.md, docs/notes/, docs/plans/, docs/samples/ and the  
+  .drawio files. Those are superseded or working copies, not part of this       
+  submission.                                                                   
+                                                                                
+  Reply "ready" and nothing else.                                               
+
+● ready
+
+✻ Sautéed for 3s · done 1:35 AM
+
+❯ You are reviewing the SRS and SDD of a software capstone project against its  
+  registration form and source code. Report only; do not change any file.       
+                                                                                
+  Inputs: the registration form, SRS, SDD (with diagrams), source code and      
+  database script in this repository.                                           
+                                                                                
+  Check:                                                                        
+  1. Scope: FRs in the SRS not covered by the registration form, and            
+     registration items with no FR.                                             
+  2. Requirements: FRs without an actor or testable acceptance criteria;        
+     NFRs without metric, threshold and measurement method.                     
+  3. Data: entities missing from the Logical ERD; ERD entities or attributes    
+     missing from the database script, and tables not in the ERD.               
+  4. States: for each main entity, states used in code but missing from its     
+     state machine; transitions with no triggering FR; states with no exit.     
+  5. Flows: main business flows in activity diagrams with no implementation     
+     or no test.                                                                
+  6. Architecture: components or third-party services in code but not in the    
+     architecture diagram, and the reverse.                                     
+  7. Design vs code: modules, APIs or business rules implemented differently    
+     from the SDD.                                                              
+                                                                                
+  Output one table: ID | Category | Location | Finding | Severity               
+  (High/Medium/Low) | Evidence. Then list the 5 most important findings.        
+  If something cannot be verified from the repository, say so; do not guess.    
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess"; ls docs docs/review-2; wc
+      -l docs/Report3_Software_Requirement_Specification.md
+      docs/Report4_Software_Design_Docum…)
+  ⎿  Error: PreToolUse:Bash hook error: [Fact-Forcing Gate]
+
+     Before the first Bash command this session, present these facts:
+
+     1. The current user request in one sentence
+     2. What this specific command verifies or produces
+
+     Present the facts, then retry the same operation.
+
+     Narrow recovery: set `GATEGUARD_BASH_ROUTINE_DISABLED=1`; destructive Bash 
+     checks remain active.
+     … +2 lines (ctrl+o to expand)
+
+● I've checked the sizes of the SRS/SDD, registration form, source code, and DB
+  script to plan how I'll review them against each other.
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess"; ls docs docs/review-2; wc
+      -l docs/Report3_Software_Requirement_Specification.md
+      docs/Report4_Software_Design_Docum…)
+  ⎿  docs:
+     Capstone_Huong-dan-chuan-bi-Review-va-Hoi-dong_v1.3.md
+     FA26SE121_TRIASSESS_Capstone-Project-Register_v1.1_EN.docx
+     … +60 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess";
+      S="C:/Users/LEGIAN~1/AppData/Local/Temp/claude/2c02fb14d24e0187/cf0a0349-e
+      96d-434a-b4c6-8f016e71cb87/scratchpad";…)
+  ⎿  /mingw64/bin/pdftotext
+     /c/Users/Le Giang/AppData/Local/Programs/Python/Python314/python
+     412 C:/Users/LEGIAN~1/AppData/Local/Temp/claude/2c02fb14d24e0187/cf0a0
+     349-e96d-434a-b4c6-8f016e71cb87/scratchpad/reg.txt
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs"; grep -n '^#'
+      Report3_Software_Requirement_Specification.md | head -150; echo ----; grep
+      -n '^#' Report4_Softw…)
+  ⎿  9:# I. Record of Changes
+     17:# II. Software Requirement Specification
+     19:## 1. Product Overview
+     … +135 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs"; wc -c
+      Report3_Software_Requirement_Specification.md
+      Report4_Software_Design_Document.md review-2/db-schema-re…)
+  ⎿  221870 Report3_Software_Requirement_Specification.md
+     136151 Report4_Software_Design_Document.md
+      95450 review-2/db-schema-review-2.sql
+     453471 total
+
+  Read 1 file (ctrl+o to expand)
+
+● Status: I've read the registration form and the start of the SRS. Next I'm
+  reading the FR tables, then the NFRs, the SDD diagrams, the SQL script and the
+  code.
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs";
+      F=Report3_Software_Requirement_Specification.md; grep -oE '^\|
+      FR-[A-Z]+-[0-9]+ \| [^|]+\| [^|]+\| (Must|Shou…)
+  ⎿        1 Could
+          85 Must
+          12 Should
+     … +27 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs";
+      F=Report3_Software_Requirement_Specification.md; sed -n 240,282p $F | cut
+      -c1-260)
+  ⎿  #### 2.2.2 Descriptions
+
+     | **ID**                                       | **Use Case**
+     … +139 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs";
+      F=Report3_Software_Requirement_Specification.md; python - "$F" <<'EOF'
+      import re,sys…)
+  ⎿  98 89
+     not in UC: ['FR-AUTH-02', 'FR-FWK-06', 'FR-EVD-05', 'FR-OBS-09', 'FR-A
+     NL-02', 'FR-ANL-04', 'FR-TRI-01', 'FR-TRI-10', 'FR-RPT-04']
+     UC refs not FR: []
+
+● Status: SRS done (98 FRs: 85 Must / 12 Should / 1 Could; traceability counts
+  check out). Now reading the SDD architecture and diagrams.
+
+  Read 1 file (ctrl+o to expand)
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess"; find . -name "*.csproj"
+      -not -path "*/node_modules/*"; ls -a; ls .github .github/workflows 2>&1;
+      find . -iname "do…)
+  ⎿  ./backend/src/TriAssess.Api/TriAssess.Api.csproj
+     ./backend/src/TriAssess.Application/TriAssess.Application.csproj
+     ./backend/src/TriAssess.Domain/TriAssess.Domain.csproj
+     … +43 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess"; ls backend/src/*/ ; ls
+      backend/src/TriAssess.Application/*/ | head -80; grep -rn
+      "AddHostedService\|BackgroundServ…)
+  ⎿  backend/src/TriAssess.Api/:
+     Authorization
+     Contracts
+     … +136 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; sed -n 90,170p
+      TriAssess.Infrastructure/DependencyInjection.cs; find
+      TriAssess.Application/Observation…)
+  ⎿                  options.UseSqlServer(connectionString, sql => sql.Enab
+     leRetryOnFailure());
+                 }
+     … +85 lines (ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; grep -rn -A12
+      "public enum" TriAssess.Domain --include=*.cs | grep -E
+      "enum|^\S+-\s+[A-Z][A-Za-z0-9]+(…)
+  ⎿  (No output)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; grep -rln "enum
+      " TriAssess.Domain --include=*.cs | head -40; grep -rhn "public enum
+      \w*Status\|public…)
+  ⎿  No matches found
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; ls
+      TriAssess.Domain/*; grep -rn "static class \w*Status\|class \w*Statuses"
+      TriAssess.Domain --include…)
+  ⎿  TriAssess.Domain/TriAssess.Domain.csproj
+
+     TriAssess.Domain/Academic:
+     … +86 lines (ctrl+o to expand)
+
+● Bash(cd
+      "D:/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Domain";
+      for f in Academic/ImportBatch.cs Academic/MilestoneLifecycle.cs
+      Academic/Team.cs Acad…)
+  ⎿  == Academic/ImportBatch.cs
+         public const string Processing = "Processing";
+         public const string Completed = "Completed";
+     … +54 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; grep -rn
+      "TeamStatuses\.\(Suspended\|Completed\)\|TermStatuses\.\(Active\|Closed\)\
+      |ScheduleRunStatuse…)
+  ⎿  ./TriAssess.Application/PermissionReports/Common/PermissionReportBuild
+     er.cs:355:        var liveTeams = scope.Teams.Where(t => t.Status == T
+     eamStatuses.Active && t.Term.Status != TermStatuses.Closed);
+     … +63 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; grep -rn
+      "\.Status = \|Status = TermStatuses\|Status = TeamStatuses"
+      TriAssess.Application --include=*…)
+  ⎿  TriAssess.Application/Academic/Commands/CreateTeamCommand.cs:149:
+            Status = TeamStatuses.Active,
+     TriAssess.Application/Academic/Commands/TransitionRoundCommand.cs:159:
+     … +44 lines (ctrl+o to expand)
+
+● Status: state checks are partly done. Term, Team and ScheduleRun have statuses
+  in code but no state machine. Next I'm checking milestone transitions, then
+  the SQL script and ERD.
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; grep -rn
+      "RoundStatuses.Reviewing\|RoundStatuses.Closed" --include=*.cs . | grep -v
+      /obj/ | head; grep…)
+  ⎿  ./TriAssess.Application/Academic/Common/RoundConfigurationRules.cs:163
+     :        if (round.Status == RoundStatuses.Closed) throw AcademicError
+     s.RoundClosed();
+     … +88 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; sed -n 60,130p
+      TriAssess.Application/Academic/Common/RoundTransitionPreflight.cs; grep -n
+      "Deferred" T…)
+  ⎿          };
+         }
+     … +78 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; sed -n 130,320p
+      TriAssess.Application/Academic/Common/RoundTransitionPreflight.cs | grep
+      -v "^\s*///" )
+  ⎿              ? TransitionCheckDto.Passed(
+                     "slotRegistrationDeadline.set",
+                     "Đã đặt hạn đăng ký slot",
+     … +162 lines (ctrl+o to expand)
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; grep -n
+      "DbSet<" TriAssess.Infrastructure/Persistence/ApplicationDbContext.cs |
+      sed 's/.*DbSet<\(\w*\)…)
+  ⎿  Users Roles UserRoles RefreshTokens PasswordResetTokens Students Lectu
+     rers SystemSettings PrivacyNoticeAcknowledgements AuditLogs PrivacyNot
+     iceVersions GeneratedReports Terms ImportBatches Teams TeamMembers Tea
+     … +17 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs/review-2"; head -40
+      db-schema-review-2.sql; grep -oE "CREATE TABLE \[?(dbo\]?\.)?\[?\w+"
+      db-schema-review-2.sql…)
+  ⎿  IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
+     BEGIN
+         CREATE TABLE [__EFMigrationsHistory] (
+     … +38 lines (ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+● Status: I've read the SDD table catalogue (70 tables). Now diffing it against
+  the SQL script and the Logical ERD.
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs";
+      S="C:/Users/LEGIAN~1/AppData/Local/Temp/claude/2c02fb14d24e0187/cf0a0349-e
+      96d-434a-b4c6-8f016e71cb87/scratchp…)
+  ⎿  70
+     SDD not in SQL:
+     ActionItems AiAssessmentRuns AiClaimResults AiFindings AnalyticsSnapsh
+     … +11 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs"; sed -n 1247,1300p
+      Report4_Software_Design_Document.md)
+  ⎿  ### 3.14 Logical ERD (Mermaid source)
+
+     This subsection holds the logical ERD as Mermaid source so that every
+     … +51 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs/review-2"; python -
+      db-schema-review-2.sql <<'EOF'
+      import re,sys…)
+  ⎿  Terms : Id, Code, Name, StartDate, EndDate, BaselineDeadline, AiEnable
+     d, Status, CreatedAt, UpdatedAt
+     TeamRepositories : Id, TeamId, Provider, Owner, Name, DefaultBranch, I
+     … +52 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs/review-2"; grep -oE
+      "CREATE UNIQUE INDEX \[\w+\] ON
+      \[(TeamRepositories|ClaimObservations|SessionMinuteEntries|…)
+  ⎿  CREATE UNIQUE INDEX [UX_OgaScores_TeamId_StudentId_ReportNo] ON [OgaSc
+     ores] ([TeamId], [StudentId], [ReportNo])
+     CREATE UNIQUE INDEX [UX_RegistrationFormVersions_TeamId_Baseline] ON [
+     … +22 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs/review-2"; grep -n
+      "ClaimObservations\]" db-schema-review-2.sql | grep -i "index"; grep -n
+      "StudentId\] IS NULL…)
+  ⎿  2282:    CREATE INDEX [IX_ClaimObservations_ClaimDefinitionId] ON [Cla
+     imObservations] ([ClaimDefinitionId]);
+     2291:    CREATE INDEX [IX_ClaimObservations_ConfirmedByLecturerId] ON
+     … +12 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; grep -rn -B2
+      -A4 "UX_ClaimObservations_BusinessKey"
+      TriAssess.Infrastructure/Persistence/Configuration…)
+  ⎿  TriAssess.Infrastructure/Persistence/Configurations/ObservationConfigu
+     rations.cs-51-        builder.HasIndex(x => new { x.TeamId, x.RoundId,
+      x.ClaimDefinitionId, x.StudentId, x.Source })
+     … +12 lines (ctrl+o to expand)
+
+● Status: found that team-scoped ClaimObservations have no uniqueness in the DB.
+  Now checking code against the design: GitHub auth, framework seed counts,
+  tests and frontend.
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess"; grep -n
+      "AccessToken\|Bearer\|installation\|App"
+      backend/src/TriAssess.Infrastructure/Evidence/GitHubRepositoryCli…)
+  ⎿  7:using TriAssess.Application.Common.Abstractions;
+     24:    /// bao giờ ở <c>appsettings.json</c> (NFR-08). Khi GitHub App
+     được cấu hình
+     … +56 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess"; grep -rln
+      "UseSqlite\|UseInMemoryDatabase\|Testcontainers\|MsSqlContainer"
+      backend/tests --include=*.cs | head; gr…)
+  ⎿  backend/tests/TriAssess.Api.IntegrationTests/TestKit/TriAssessApiFacto
+     ry.cs
+     backend/tests/TriAssess.Application.UnitTests/TestKit/TestDatabase.cs
+     … +12 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/frontend"; for d in obs ai
+      anl tri rpt; do f=$(find src/features/$d -type f); echo "== $f"; head -c
+      600 $f; echo; do…)
+  ⎿  == src/features/obs/.gitkeep
+
+     == src/features/ai/.gitkeep
+     … +23 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess"; grep -n
+      "UseHsts\|UseHttpsRedirection\|AddRateLimiter\|MapHealthChecks\|AddHealthC
+      hecks\|MapHub\|UseCors\|Swagger"…)
+  ⎿  backend/src/TriAssess.Api/Program.cs:97:builder.Services.AddTriAssessS
+     wagger();
+     backend/src/TriAssess.Api/Program.cs:110:    app.UseSwagger();
+     … +40 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs"; sed -n 645,890p
+      Report4_Software_Design_Document.md | grep -c '```mermaid'; sed -n
+      645,890p Report4_Software_…)  ⎿  0
+     32
+     ## 3. Detailed Design
+     … +92 lines (ctrl+o to expand)
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/docs"; sed -n 645,890p
+      Report4_Software_Design_Document.md | grep -c '!\[image'; sed -n 645,890p
+      Report4_Software_De…)
+  ⎿  1
+     #### 3.1.3 Export Permission Report Sequence Diagram
+     8
+
+● Bash(cd "D:/Coding/01_Projects/School/tri-assess/backend/src"; sed -n 236,262p
+      TriAssess.Application/Scheduling/Commands/ReviewSessionCommands.cs; grep
+      -rn "FiveSlot…)
+  ⎿  {
+         public async Task<ReviewSessionChangeDto> Handle(
+             CancelReviewSessionCommand request,
+     … +25 lines (ctrl+o to expand)
+
+● Review finished. I changed no files.
+
+  Scope note: the database script is EF Core's migration output and holds 53
+  business tables. The SDD describes 70. In the code, OBS, AI, ANL, TRI and RPT
+  have no endpoints, and their frontend folders contain only a placeholder file
+  (.gitkeep). Under the registration form's plan those modules belong to
+  iterations 2 and 3, so I report them as differences between design and code,
+  not as defects in iteration 1.
+
+  ID: S-1
+  Category: Scope
+  Location: Registration §3.2 c (Administrator) vs SRS FR-USR-02
+  Finding: The registration form commits the Administrator to "configure system
+  settings". The SRS makes this FR Should and "Deferred to the AI module". The
+  extensions list in the registration form does not mention it.
+  Severity: Medium
+  Evidence: Registration p.2 "Administrator … configure system settings"; SRS
+  L695; no settings endpoint in code (only seeded ai.enabled)
+  ────────────────────────────────────────
+  ID: S-2
+  Category: Scope
+  Location: Registration §3.2 b (1), (4), f vs SRS FR-FWK-03
+  Finding: The registration form promises "anchor documents" in every framework
+  and a "standards reference register" deliverable. The only FR for this,
+  FR-FWK-03, is Should, and the registration form does not list it as an
+  extension.
+  Severity: Medium
+  Evidence: SRS L802; Registration "Fall 2026 configuration package: … standards
+
+  reference register, metric catalog"
+  ────────────────────────────────────────
+  ID: S-3
+  Category: Scope
+  Location: Registration §3.2 b (4), f "metric catalog"
+  Finding: No FR creates, publishes or shows the metric catalog (formula, unit,
+  direction). MetricDefinitions appears only as a table.
+  Severity: Medium
+  Evidence: SRS §3.11 has FR-ANL-01…04 only; SDD 2.3 #53
+  ────────────────────────────────────────
+  ID: S-4
+  Category: Scope
+  Location: SRS §1 extensions vs registration "Extensions"
+  Finding: 5 Should/Could FRs are named as extensions in the SRS but not in the
+  registration form: FR-ACD-03, FR-ACD-05, FR-FWK-03, FR-SCH-08, FR-USR-02. The
+   MVP counts match (79 + 6 = 85 Must).
+  Severity: Low
+  Evidence: SRS L45 vs Registration "Extensions: automatic room assignment,
+  early
+  warnings, …"
+  ────────────────────────────────────────
+  ID: S-5
+  Category: Scope
+  Location: Registration §3.2 d Security
+  Finding: The committed "lockout after 5 failed logins" only applies to
+  password
+  sign-in (FR-AUTH-04), which is a Should extension.
+  Severity: Low
+  Evidence: SRS L684, NFR-06
+  ────────────────────────────────────────
+  ID: R-1
+  Category: Requirements
+  Location: FR-TRI-01, FR-AI-02
+  Finding: Not testable from the SRS. "Follows the derivation table of the
+  framework": that table is not in the SRS (§5.5.5 gives claims only).
+  "Authenticity of the test report" is not defined.
+  Severity: High
+  Evidence: SRS L1090, L1028
+  ────────────────────────────────────────
+  ID: R-2
+  Category: Requirements
+  Location: FR-TRI-14, FR-OBS-03, FR-FWK-06
+  Finding: The acceptance criteria contain open decisions ("pending supervisor
+  decision/confirmation"), so the expected result is undefined.
+  Severity: Medium
+  Evidence: SRS L1103, L971, L805; open issues #3, #7, #9
+  ────────────────────────────────────────
+  ID: R-3
+  Category: Requirements
+  Location: FR-RPT-01, FR-ANL-01, FR-ANL-02, FR-ACD-05, FR-REG-04
+  Finding: The criteria list content only ("Slots, evidence sets…", "aware of
+  rate limits", "records the tool versions") or are missing (ACD-05). There is
+  no pass/fail condition.
+  Severity: Medium
+  Evidence: SRS L1191, L1059–1060, L731, L766
+  ────────────────────────────────────────
+  ID: R-4
+  Category: Requirements
+  Location: FR-REG-10 actor "Assigned users"
+  Finding: The actor is not one of the defined actor abbreviations, so it is
+  ambiguous which roles may see the matrix.
+  Severity: Low
+  Evidence: SRS L772 vs L673
+  ────────────────────────────────────────
+  ID: R-5
+  Category: Requirements
+  Location: NFR-09, NFR-10, NFR-24, NFR-28
+  Finding: No numeric threshold: catch-up time, timeout and retry values,
+  robustness pass criteria, RPO/RTO.
+  Severity: Medium
+  Evidence: SRS L1251–1254, L1282
+  ────────────────────────────────────────
+  ID: R-6
+  Category: Requirements
+  Location: NFR-16, NFR-25
+  Finding: A verification method exists but no pass criterion: "usability test
+  with 5 lecturers" (pass when?); "kept for the term" has no retention metric.
+  Severity: Low
+  Evidence: SRS L1269, L1284
+  ────────────────────────────────────────
+  ID: D-1
+  Category: Data
+  Location: SDD §2 / 2.3 / ERD vs SQL script
+  Finding: 17 ERD tables are not in the script: ActionItems, AiAssessmentRuns,
+  AiClaimResults, AiFindings, AnalyticsSnapshots, ClaimResults,
+  DecisionApprovals, DecisionStudentOutcomes, DefenseScoreAggregates,
+  DefenseScores, MetricDefinitions, MetricValues, MilestoneCarryOvers,
+  MilestoneDecisions, Notifications, RepoCommits, RepoPullRequests. The SDD
+  says the database "contains 70 tables".
+  Severity: High
+  Evidence: Script: 53 CREATE TABLE plus __EFMigrationsHistory; SDD L285,
+  L497–570
+  ────────────────────────────────────────
+  ID: D-2
+  Category: Data
+  Location: ERD relationships vs script FKs
+  Finding: The ERD draws relationships whose FK columns exist in the script with
+
+  no FK constraint: ClaimObservations.AiRunId and .SnapshotId,
+  UseCases.AiRunId, RegistrationFormChanges.ReasonActionItemId.
+  Severity: Medium
+  Evidence: SDD L340, L344, L402–403; script FK lists for these tables
+  ────────────────────────────────────────
+  ID: D-3
+  Category: Data
+  Location: ClaimObservations business key
+  Finding: The unique index has WHERE [StudentId] IS NOT NULL (EF adds this
+  automatically for nullable columns). Team-scoped observations, which are most
+   claims, can therefore be duplicated. This contradicts the SDD business key.
+  Severity: Medium
+  Evidence: Script L2336; ObservationConfigurations.cs:51; SDD 2.3 #42
+  ────────────────────────────────────────
+  ID: D-4
+  Category: Data
+  Location: Logical ERD Fig 7/8 vs 2.3
+  Finding: FKs listed in 2.3 are missing from the ERD:
+  MilestoneCarryOvers.SourceDecisionId (only ResolvedByDecision is drawn),
+  MilestoneDecisions.PreparedByLecturer,
+  SessionMinuteEntries.Author/LastEditedBy, ScheduleRuns.TriggeredByUser.
+  Severity: Low
+  Evidence: SDD L416–417, L449–468 vs L548, L559, L564
+  ────────────────────────────────────────
+  ID: D-5
+  Category: Data
+  Location: SDD 2.2 Physical ERD
+  Finding: All 5 physical ERD figures are placeholders. Technical tables are
+  said
+  to appear "only at physical level", yet ImportBatches and ScheduleRuns
+  (marked technical) appear in the logical ERD.
+  Severity: Medium
+  Evidence: SDD L475–495, L317, L371
+  ────────────────────────────────────────
+  ID: D-6
+  Category: Data
+  Location: SRS 3.8.2 vs TeamRepositories
+  Finding: The data fields "installation status, verification time" have no
+  columns.
+  Severity: Low
+  Evidence: SRS L955; script TeamRepositories columns
+  ────────────────────────────────────────
+  ID: ST-1
+  Category: States
+  Location: Term, Team
+  Finding: Statuses exist in code and DB (Upcoming/Active/Closed;
+  Active/Suspended/Completed) but have no state machine, no row in SRS Entity
+  States and no owning FR. The PM can set any value through update. Scheduling
+  depends on Suspended.
+  Severity: Medium
+  Evidence: UpdateTermCommand.cs:86, UpdateTeamCommand.cs:135,
+  PublishScheduleCommand.cs:123
+  ────────────────────────────────────────
+  ID: ST-2
+  Category: States
+  Location: ScheduleRuns, ImportBatches, GeneratedReports
+  Finding: Status columns with no state machine. SDD 2.4 says the status columns
+
+  are "exactly the states of the state machine diagrams".
+  Severity: Low
+  Evidence: ScheduleRun.cs:127, ImportBatch.cs:69; SDD L574, L592
+  ────────────────────────────────────────
+  ID: ST-3
+  Category: States
+  Location: Framework: Published → Archived
+  Finding: No FR triggers the transition: the owners FR-FWK-04/05 only publish
+  and copy. Code has no endpoint for it.
+  Severity: Medium
+  Evidence: SDD L917; SRS L658
+  ────────────────────────────────────────
+  ID: ST-4
+  Category: States
+  Location: Claim Result (Fig 53)
+  Finding: SingleSource and Consistent have no exits, although FR-TRI-02
+  recomputes on every observation change. There is no final state.
+  Severity: Medium
+  Evidence: SDD L997–1005; SRS L1091
+  ────────────────────────────────────────
+  ID: ST-5
+  Category: States
+  Location: Claim Observation (Fig 52)
+  Finding: Declared has no exit if the supervisor never confirms. Unavailable
+  has
+  no path to Recorded when the tool recovers (SRS: "Unavailable until it is
+  fixed"). No transition names an FR.
+  Severity: Low
+  Evidence: SDD L973–991; SRS L961
+  ────────────────────────────────────────
+  ID: ST-6
+  Category: States
+  Location: Action Item, Carry-over, Decision follow-up
+  Finding: Rejected is terminal with no re-response path. Open and Pending have
+  no exit when the due date passes or the team is never scheduled.
+  FollowUpResult (Completed/Failed) is in SRS Entity States but has no diagram.
+  Severity: Low
+  Evidence: SDD L1052–1090; SRS L669
+  ────────────────────────────────────────
+  ID: ST-7
+  Category: States / Design vs code
+  Location: Milestone lifecycle (FR-ACD-08)
+  Finding: The preflight still returns Deferred (non-blocking) for checks whose
+  tables now exist (SCH was migrated 2026-11-01). Allowed today:
+  Draft→SlotRegistration without time slots; SlotRegistration→Draft with
+  availability registered; a manual Scheduling→Submission without a published
+  schedule; Reviewing→Closed without the session check.
+  Severity: High
+  Evidence: RoundTransitionPreflight.cs:139, 245, 251, 264, 277, 303; SRS L734
+  ────────────────────────────────────────
+  ID: ST-8
+  Category: States
+  Location: Milestone: Submission → Reviewing
+  Finding: "When the earliest slot starts" has no job. The only hosted services
+  are sealing and the job queue, so only the PM can make this move.
+  Severity: Medium
+  Evidence: Infrastructure/DependencyInjection.cs:133–137
+  ────────────────────────────────────────
+  ID: F-1
+  Category: Flows
+  Location: Fig 64, Fig 65 (Decision; Follow-up and Council 2)
+  Finding: Placeholders with no diagram, and not implemented.
+  Severity: High
+  Evidence: SDD L1239–1245
+  ────────────────────────────────────────
+  ID: F-2
+  Category: Flows
+  Location: Fig 63 Council session; Fig 60 steps after sealing
+  Finding: No implementation and no tests: Application/Observations holds only
+  DTOs, there is no OBS/TRI controller, and nothing sets ReviewSession
+  InProgress/Completed. Planned for TP4.
+  Severity: Medium
+  Evidence: Application/Observations/Common/ObservationDtos.cs; Controllers
+  folder
+  ────────────────────────────────────────
+  ID: F-3
+  Category: Flows
+  Location: Fig 62 Evidence
+  Finding: Implemented and tested, except the "Take analytics snapshot and
+  generate dossier" step. The sealer only seals and captures the SHA.
+  Severity: Medium
+  Evidence: SDD L1190; CLAUDE.md status table (SubmissionSealer)
+  ────────────────────────────────────────
+  ID: F-4
+  Category: Flows / tests
+  Location: Fig 61 Scheduling, Fig 62
+  Finding: Integration tests run on SQLite, not the containerized SQL Server the
+
+  SDD claims, so filtered indexes and rowversion are not exercised. E2E is one
+  Playwright smoke test. There are no k6 scripts.
+  Severity: Medium
+  Evidence: TriAssessApiFactory.cs:105 UseSqlite; frontend/e2e/smoke.spec.ts;
+  SDD
+  L188, L221
+  ────────────────────────────────────────
+  ID: A-1
+  Category: Architecture
+  Location: Package diagram: Tools.GitHubActivity, Tools.CodeQuality (constraint
+
+  C-2)
+  Finding: Neither package exists. The GitHub client is in
+  Infrastructure/Evidence.
+  Severity: High
+  Evidence: Only 4 src + 2 test .csproj; SDD L147–187
+  ────────────────────────────────────────
+  ID: A-2
+  Category: Architecture
+  Location: GitHub App (Fig 1, NFR-20, FR-EVD-07)
+  Finding: Code authenticates with a static personal access token (PAT), not a
+  GitHub App.
+  Severity: High
+  Evidence: GitHubRepositoryClient.cs:51, 79; SRS L920, L957
+  ────────────────────────────────────────
+  ID: A-3
+  Category: Architecture
+  Location: CI/CD and containers (DevOps table, NFR-19, NFR-08 verification)
+  Finding: No .github/workflows, Dockerfile or compose file. The coverage gate,
+  secret scan and "docker compose up" cannot run.
+  Severity: High
+  Evidence: Repo root listing; SDD L229–239
+  ────────────────────────────────────────
+  ID: A-4
+  Category: Architecture
+  Location: SignalR hub (Fig 1, Fig 3, tech table)
+  Finding: No hub on the backend (no MapHub or hub class). The frontend has only
+
+  the @microsoft/signalr package.
+  Severity: Medium
+  Evidence: Program.cs; frontend/package.json
+  ────────────────────────────────────────
+  ID: A-5
+  Category: Architecture
+  Location: Email Service (SMTP)
+  Finding: LoggingEmailSender writes emails to the log; nothing is sent.
+  Severity: Medium
+  Evidence: Infrastructure/DependencyInjection.cs:110
+  ────────────────────────────────────────
+  ID: A-6
+  Category: Architecture
+  Location: Deployment Fig 3 (Vercel hosts React SPA)
+  Finding: vercel.json and netlify.toml both serve /prototype/index.html, not
+  the
+  SPA. Netlify is not in the SDD.
+  Severity: Low
+  Evidence: vercel.json, netlify.toml
+  ────────────────────────────────────────
+  ID: A-7
+  Category: Architecture
+  Location: In code, not in diagram
+  Finding: In-process BackgroundJobQueue/Worker, rate limiter, OAuth state
+  cache,
+  ClosedXML, MediatR/FluentValidation, DemoDataSeeder.
+  Severity: Low
+  Evidence: Infrastructure/DependencyInjection.cs:129–147;
+  Startup/RateLimitingSetup.cs:38
+  ────────────────────────────────────────
+  ID: A-8
+  Category: Architecture
+  Location: NFR-28 health endpoint; NFR-17 architecture tests
+  Finding: Neither exists. There is also no Domain test project.
+  Severity: Low
+  Evidence: Program.cs; backend/tests listing
+  ────────────────────────────────────────
+  ID: DC-1
+  Category: Design vs code
+  Location: FR-FWK-06 seed
+  Finding: SE-REVIEW-1 v1 is seeded with 12 claims, including R1-12, which the
+  SRS marks as proposed. The SRS says 11.
+  Severity: Medium
+  Evidence: FrameworkCatalog.cs:62, 130; SRS L805, L1550
+  ────────────────────────────────────────
+  ID: DC-2
+  Category: Design vs code
+  Location: FR-SCH-12 / SDD rule #32
+  Finding: Cancelling a session does not check the decision status
+  (Approved/Published), because MilestoneDecisions does not exist yet.
+  Severity: Medium
+  Evidence: ReviewSessionCommands.cs:245–258
+  ────────────────────────────────────────
+  ID: DC-3
+  Category: Design vs code
+  Location: SDD §3 detailed design
+  Finding: 32 of 33 class and sequence diagrams are placeholders. Only Fig 16 is
+
+  drawn, so the design of modules and APIs cannot be checked against code.
+  Severity: High
+  Evidence: SDD L645–890 (32 placeholders, 1 image)
+  ────────────────────────────────────────
+  ID: DC-4
+  Category: Design vs code
+  Location: Module sub-packages
+  Finding: The SDD says Application and Domain each contain the same 12 modules.
+
+  Code uses different folders (Frameworks, AuditLogs, PermissionReports,
+  PrivacyNotice, Identity, SystemConfig) and has no
+  Ai/Analytics/Triangulation/Reporting.
+  Severity: Low
+  Evidence: SDD L173; ls Application, ls Domain
+  ────────────────────────────────────────
+  ID: DC-5
+  Category: Design vs code
+  Location: NFR-21 / BR-10
+  Finding: SlotsPerDay = 5 is a constant, while slot templates are data.
+  Deferred
+  checks cite the wrong FRs (FR-SCH-11, FR-TRI-07).
+  Severity: Low
+  Evidence: SlotCalendar.cs:45; RoundTransitionPreflight.cs:303–309
+
+  Could not verify from the repository:
+  - The BM03 checkbox state ("No changes to the current registration form") and
+    its header field values: the PDF text extracts with scrambled layout.
+  - MonsterASP hosting, uptime (NFR-11), backups and restore drill (NFR-28).
+  - Load and performance thresholds (NFR-01/02/23): no scripts or results exist.
+
+  The 5 most important findings
+  1. ST-7: Milestone lifecycle guards are stale. SCH is implemented, but
+     FR-ACD-08 preconditions are still non-blocking. A PM can open the
+     submission window before any schedule exists, so LockAt is never computed.
+     This breaks the "schedule before submission" invariant.
+  2. D-1: SDD says 70 tables, the script has 53. All triangulation, decision, AI
+     and analytics tables are missing. Either label those 17 tables as "planned
+     (TP4/TP5)" in SDD §2, or the reviewer will read it as a design/database
+     mismatch.
+  3. A-1, A-2, A-3: Architecture claims not in the repo. There are no Tools.*
+     libraries, GitHub access uses a PAT instead of a GitHub App (an NFR-20
+     Must), and there is no CI or Docker. The SDD describes all of these as
+     existing.
+  4. DC-3 and F-1: Most design diagrams are placeholders. 32 class and sequence
+     diagrams, 5 physical ERDs and 2 activity diagrams are placeholders. This
+     directly fails review claims R2-07 and R2-11 and blocks any design-vs-code
+     check.
+  5. R-1 and D-3: Core triangulation data is underspecified. FR-TRI-01 depends
+     on a derivation table that isn't in the SRS. Separately, the DB doesn't
+     stop duplicate team-scoped claim observations, which TRI-2 will consume.
+
+✻ Worked for 6m 12s · done 1:42 AM
