@@ -1,3 +1,5 @@
+import './login.css';
+
 import { Info } from 'lucide-react';
 import { useState } from 'react';
 
@@ -12,16 +14,7 @@ import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { PasswordSignInForm } from '../components/PasswordSignInForm';
 import { useLandAfterSignIn } from '../hooks/useLandAfterSignIn';
 
-/**
- * SCR-01 · Đăng nhập hệ thống TriAssess
- * Áp dụng chuẩn thiết kế Figma:
- * - Panel phải: Thẻ trắng 500px viền 0.8px solid #000000, bo góc 14px, đổ bóng nhẹ.
- * - Tiêu đề 24px "Đăng nhập Hệ thống" + phụ đề 14px "Dành cho Sinh viên, Giảng viên, Hội đồng và Quản trị viên."
- * - Nút Google Workspace màu cam #FB923C cao 52px bo góc 10px.
- * - Vạch ngăn cách "HOẶC ĐĂNG NHẬP KHẨN CẤP".
- * - Form đăng nhập khẩn cấp tài khoản quản trị.
- * - Cam kết quy chế TriAssess ở chân thẻ.
- */
+/** SCR-01 · Login presentation; authentication and landing rules stay in existing hooks. */
 export default function LoginPage() {
   const land = useLandAfterSignIn();
   const [endedReason] = useState(() => useSession.getState().consumeEndedReason());
@@ -41,13 +34,11 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthLayout>
-      <div className="w-full max-w-[450px] rounded-[32px] border border-white bg-white p-8 sm:p-10 shadow-2xl shadow-orange-950/8 space-y-6">
-        {/* Tiêu đề thẻ đăng nhập theo thiết kế mới */}
-        <div className="space-y-1">
-          <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-[#0F172A]">
-            Đăng nhập
-          </h2>
+    <AuthLayout variant="login">
+      <div className="login-panel">
+        <div className="login-panel-heading">
+          <h1>{mode === 'forgot' ? 'Quên mật khẩu?' : 'Đăng nhập'}</h1>
+          {mode === 'forgot' && <p>Khôi phục quyền truy cập tài khoản của bạn.</p>}
         </div>
 
         {endedReason && (
@@ -60,10 +51,10 @@ export default function LoginPage() {
         {mode === 'forgot' ? (
           <ForgotPasswordForm onBack={() => setMode('password')} />
         ) : (
-          <div className="space-y-5">
-            {/* Nút đăng nhập Google Workspace */}
+          <div className="login-options">
             <div className="space-y-2">
               <GoogleSignInButton pending={googlePending} onClick={() => void signInWithGoogle()} />
+              <p className="login-google-hint">Sử dụng tài khoản Google Workspace của bạn.</p>
 
               {googleError && (
                 <ProblemNotice
@@ -78,28 +69,16 @@ export default function LoginPage() {
               )}
             </div>
 
-            {/* Vạch ngăn cách "HOẶC ĐĂNG NHẬP" */}
-            <div className="relative flex items-center justify-center py-1">
-              <div className="w-full border-t border-slate-200" />
-              <span className="bg-white px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
-                HOẶC ĐĂNG NHẬP
-              </span>
-              <div className="w-full border-t border-slate-200" />
+            <div className="login-divider">
+              <span>Hoặc đăng nhập bằng tài khoản</span>
             </div>
 
             {/* Form tài khoản quản trị / khẩn cấp */}
-            <PasswordSignInForm
-              onSignedIn={land}
-              onForgot={() => setMode('forgot')}
-            />
+            <PasswordSignInForm onSignedIn={land} onForgot={() => setMode('forgot')} />
 
-            {/* Điều khoản TriAssess chân thẻ */}
-            <p className="pt-2 text-center text-[11px] font-normal leading-4 text-slate-500">
-              Bằng việc tiếp tục, bạn đồng ý với{' '}
-              <a href="/privacy-notice" className="underline hover:text-slate-800 transition-colors">
-                quy chế sử dụng
-              </a>{' '}
-              TriAssess.
+            <p className="login-privacy">
+              Tìm hiểu cách TriAssess xử lý dữ liệu trong{' '}
+              <a href="/privacy-notice">thông báo quyền riêng tư</a>.
             </p>
           </div>
         )}

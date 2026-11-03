@@ -1,0 +1,606 @@
+/* Warm Academic: local Login colors. Shared app tokens and callback/reset styles stay untouched. */
+.login-shell {
+  --canvas: #f5e8dc;
+  --surface: #fff9f3;
+  --surface-subtle: #f1e2d5;
+  --text: #292524;
+  --text-secondary: #665b53;
+  --border-subtle: #d9c6b8;
+  --control-border: #8a7366;
+  --primary: #a9472d;
+  --on-primary: #ffffff;
+  --primary-hover: #8e3824;
+  --primary-pressed: #742f20;
+  --link: #8e3824;
+  --login-field-bg: #fffcf7;
+  --login-secondary-bg: #f0e0d1;
+  --login-secondary-hover: #e8d2bf;
+  --login-secondary-pressed: #e1c4ad;
+  --login-wash: #efdece;
+  --login-illustration-glow: #f0cdb7;
+  --foreground: var(--text);
+  --muted-foreground: var(--text-secondary);
+  --background: var(--surface);
+  --muted: var(--surface-subtle);
+  --primary-foreground: var(--on-primary);
+  min-height: 100svh;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+.dark .login-shell {
+  --canvas: #241f1c;
+  --surface: #302822;
+  --surface-subtle: #3e322a;
+  --text: #f5e9de;
+  --text-secondary: #cbbcaf;
+  --border-subtle: #57483d;
+  --control-border: #a48c79;
+  --primary: #efb196;
+  --on-primary: #2b1b17;
+  --primary-hover: #f6c8b1;
+  --primary-pressed: #ffe1d0;
+  --link: #efb196;
+  --login-field-bg: #382e27;
+  --login-secondary-bg: #48392f;
+  --login-secondary-hover: #584334;
+  --login-secondary-pressed: #654c3b;
+  --login-wash: #2c241f;
+  --login-illustration-glow: #704932;
+}
+.login-frame {
+  width: 100%;
+  max-width: 1248px;
+  min-height: 100svh;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 56px;
+  align-items: stretch;
+  padding: 0 40px 28px;
+}
+.login-brand {
+  --foreground: var(--text);
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  width: 100%;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.login-brand > span {
+  padding-left: 20px;
+  border-left: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+.login-main {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  padding: 20px 0 0;
+}
+.login-intro {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px 0 0;
+  /* Ambient wash stays inside branding; the second glow already sits behind the triangle. */
+  background: radial-gradient(
+    ellipse 50% 40% at 48% 35%,
+    color-mix(in srgb, var(--login-wash) 70%, transparent),
+    transparent 75%
+  );
+}
+.login-intro-copy,
+.login-highlights {
+  width: 100%;
+  max-width: 500px;
+}
+.login-eyebrow {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.login-intro-copy h2 {
+  margin-block: 12px;
+  font-family: Cambria, 'Times New Roman', serif;
+  font-size: clamp(40px, 3.7vw, 52px);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.login-intro-copy > p:last-child {
+  max-width: 43ch;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 24px;
+}
+.login-discipline {
+  display: block;
+  margin-top: 8px;
+  color: var(--primary);
+  font-family: Cambria, 'Times New Roman', serif;
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: normal;
+}
+.login-illustration {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 268px);
+  margin: 0 auto;
+  padding-top: 8px;
+}
+.login-illustration::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -20px 32px;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    color-mix(in srgb, var(--login-illustration-glow) 55%, transparent),
+    color-mix(in srgb, var(--login-illustration-glow) 28%, transparent) 40%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+.login-illustration figcaption {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+}
+.login-highlights {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.login-highlights li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+.login-panel {
+  width: 100%;
+  max-width: 444px;
+  padding: 24px 28px;
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid var(--primary);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px rgb(74 43 25 / 0.09);
+}
+.dark .login-panel {
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.18);
+}
+.login-panel-heading {
+  margin-bottom: 24px;
+}
+.login-panel-heading h1 {
+  margin-block: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+.login-panel-heading > p:last-child {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+.login-panel > .note {
+  margin-bottom: 20px;
+}
+.login-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.login-shell .login-google-button,
+.login-shell .login-primary-button,
+.login-shell .login-secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  white-space: normal;
+  transition:
+    background-color 160ms,
+    border-color 160ms,
+    color 160ms,
+    box-shadow 160ms;
+}
+.login-shell .login-google-button,
+.login-shell .login-primary-button {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.login-shell .login-google-button:hover:not(:disabled),
+.login-shell .login-primary-button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.login-shell .login-google-button:hover:not(:disabled) {
+  box-shadow: 0 2px 6px rgb(74 43 25 / 0.12);
+}
+.login-shell .login-google-button:active:not(:disabled),
+.login-shell .login-primary-button:active:not(:disabled) {
+  background: var(--primary-pressed);
+}
+.login-shell .login-google-button:active:not(:disabled) {
+  box-shadow: none;
+}
+/* Shared Button presses translate by 1px; Login keeps every control stationary. */
+.login-shell :is(.login-google-button, .login-primary-button, .login-secondary-button):active {
+  translate: none;
+  transform: none;
+}
+/* Fixed white tile belongs to Google's multicolor mark, not to the application palette. */
+.login-google-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: #fff;
+  color: #334155;
+}
+.login-google-hint {
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border-subtle);
+}
+.login-divider span {
+  max-width: 80%;
+}
+.login-shell .login-label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.login-shell .login-input {
+  height: 48px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--login-field-bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 24px;
+  box-shadow: none;
+  transition:
+    border-color 140ms,
+    background-color 140ms;
+}
+/* Keep browser autofill warm without changing its value or suppressing the focus outline. */
+.login-shell .login-input:is(:autofill, :-webkit-autofill) {
+  box-shadow: inset 0 0 0 1000px var(--login-field-bg);
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+}
+.login-shell .login-input[aria-invalid='true'] {
+  border-color: var(--status-error);
+}
+.login-shell .login-input:hover:not(:disabled):not(:focus-visible):not([aria-invalid='true']) {
+  border-color: var(--text-secondary);
+}
+.login-shell .login-input:focus-visible:not([aria-invalid='true']) {
+  border-color: var(--focus-ring);
+}
+.login-field-icon {
+  color: var(--text-secondary);
+}
+.login-password-toggle {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  transition:
+    background-color 160ms,
+    color 160ms;
+}
+.login-password-toggle:hover {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+.login-password-toggle:active {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+.login-password-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+}
+.login-shell .login-secondary-button {
+  border-color: var(--control-border);
+  background: var(--login-secondary-bg);
+  color: var(--text);
+}
+.login-shell .login-secondary-button:hover:not(:disabled) {
+  background: var(--login-secondary-hover);
+  border-color: var(--text-secondary);
+}
+.login-shell .login-secondary-button:active:not(:disabled) {
+  background: var(--login-secondary-pressed);
+  border-color: var(--text);
+}
+.login-shell .login-secondary-button:focus-visible {
+  border-color: var(--focus-ring);
+}
+.login-shell .login-text-button {
+  min-height: 44px;
+  align-self: flex-end;
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.login-shell .login-text-button:hover {
+  color: var(--primary-hover);
+  text-decoration-thickness: 2px;
+}
+.login-shell button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.login-shell :is(button, input, a):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.login-privacy {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 16px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+.login-privacy a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.login-privacy a:hover {
+  text-decoration-thickness: 2px;
+}
+.login-shell .login-text-button,
+.login-privacy a {
+  transition:
+    color 140ms,
+    text-decoration-color 140ms;
+}
+.login-shell .problem {
+  overflow-wrap: anywhere;
+}
+.login-shell .problem .whitespace-nowrap {
+  white-space: normal;
+}
+.login-skip {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  z-index: 1;
+  padding: 12px;
+  background: var(--surface);
+  transform: translateY(-200%);
+}
+.login-skip:focus {
+  transform: translateY(0);
+}
+/* Give the headline its natural width while preserving the form's comfortable size. */
+@media (min-width: 1366px) {
+  .login-frame {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  .login-intro-copy {
+    max-width: 100%;
+  }
+  .login-intro {
+    padding-bottom: 24px;
+  }
+}
+@media (min-width: 1600px) {
+  .login-frame {
+    padding-block: 12px 36px;
+  }
+  .login-illustration {
+    width: min(100%, 300px);
+  }
+}
+@media (max-width: 1023px) {
+  .login-frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 0;
+    padding: 0 32px 32px;
+  }
+  .login-main {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 24px 0;
+  }
+  .login-intro {
+    grid-row: 3;
+    gap: 20px;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .login-intro-copy h2 {
+    font-size: 36px;
+  }
+  .login-highlights {
+    justify-content: center;
+  }
+}
+@media (max-width: 479px) {
+  .login-frame {
+    padding-inline: 16px;
+  }
+  .login-brand > span {
+    display: none;
+  }
+  .login-panel {
+    padding: 24px 20px;
+  }
+  .login-panel-heading h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .login-intro-copy h2 {
+    font-size: 32px;
+  }
+  .login-intro-copy > p:last-child {
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .login-illustration {
+    width: min(72%, 210px);
+  }
+  .login-illustration::before {
+    inset: 0 -16px 32px;
+  }
+  .login-illustration figcaption {
+    margin-inline: -24px;
+  }
+  .login-highlights {
+    gap: 12px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  .login-frame {
+    padding-bottom: 20px;
+  }
+  .login-main,
+  .login-intro {
+    padding-top: 16px;
+  }
+}
+/* Entrance styles are opt-in: disabling CSS animation never leaves content hidden.
+ * Backwards fill only covers the brief stagger; completed animations release transforms. */
+@keyframes login-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes login-triangle-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--login-triangle-offset));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes login-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--login-card-offset));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-shell {
+    --login-triangle-offset: 10px;
+    --login-card-offset: 6px;
+  }
+  .login-shell .login-headline {
+    animation: login-fade-in 420ms ease-out 1 backwards;
+  }
+  .login-shell .login-discipline {
+    animation: login-fade-in 420ms ease-out 50ms 1 backwards;
+  }
+  .login-shell .login-intro-copy > p:last-child {
+    animation: login-fade-in 420ms ease-out 100ms 1 backwards;
+  }
+  .login-shell .login-illustration {
+    animation: login-triangle-in 600ms ease-out 60ms 1 backwards;
+  }
+  .login-shell .login-panel {
+    animation: login-card-in 480ms ease-out 1 backwards;
+  }
+  @media (max-width: 767px) {
+    .login-shell {
+      --login-triangle-offset: 8px;
+      --login-card-offset: 4px;
+    }
+    .login-shell .login-illustration {
+      animation-duration: 500ms;
+      animation-delay: 40ms;
+    }
+    .login-shell .login-panel {
+      animation-duration: 400ms;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-shell *,
+  .login-shell *::before,
+  .login-shell *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

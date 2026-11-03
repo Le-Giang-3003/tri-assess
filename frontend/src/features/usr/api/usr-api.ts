@@ -208,10 +208,13 @@ export function useAcknowledgePrivacyNotice() {
         data: body,
       }),
     onSuccess: async () => {
-      const notice = await queryClient.query({
+      const notice = await queryClient.fetchQuery({
         queryKey: usrKeys.noticeCurrent,
         queryFn: () =>
           apiRequest<CurrentPrivacyNotice>({ method: 'GET', url: '/privacy-notice/current' }),
+        // The POST changed server state; a fresh cached pre-acknowledgement notice
+        // must not keep the session behind the privacy gate.
+        staleTime: 0,
       });
       const session = useSession.getState().session;
       if (session) {

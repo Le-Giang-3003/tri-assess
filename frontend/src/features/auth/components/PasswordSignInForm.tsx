@@ -50,7 +50,8 @@ export function PasswordSignInForm({
 
   useEffect(() => {
     if (initialEmail !== undefined) form.setValue('email', initialEmail, { shouldValidate: true });
-    if (initialPassword !== undefined) form.setValue('password', initialPassword, { shouldValidate: true });
+    if (initialPassword !== undefined)
+      form.setValue('password', initialPassword, { shouldValidate: true });
   }, [initialEmail, initialPassword, form]);
 
   const lockoutEndAt =
@@ -68,17 +69,21 @@ export function PasswordSignInForm({
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="email" className="text-xs font-semibold text-slate-700">
-          Tài khoản quản trị
+        <Label htmlFor="email" className="login-label">
+          Tài khoản
         </Label>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Mail
+            className="login-field-icon pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+            aria-hidden="true"
+          />
           <Input
             id="email"
             type="email"
             placeholder="admin@fpt.edu.vn"
             autoComplete="username"
-            className="h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm font-medium text-slate-900 focus-visible:border-[#FA6400] focus-visible:ring-1 focus-visible:ring-[#FA6400]"
+            className="login-input pr-3.5 pl-10"
+            spellCheck={false}
             aria-invalid={!!form.formState.errors.email}
             aria-describedby={form.formState.errors.email ? 'email-error' : undefined}
             {...form.register('email')}
@@ -92,17 +97,20 @@ export function PasswordSignInForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="password" className="text-xs font-semibold text-slate-700">
+        <Label htmlFor="password" className="login-label">
           Mật khẩu
         </Label>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Lock
+            className="login-field-icon pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+            aria-hidden="true"
+          />
           <Input
             id="password"
             type={showPassword ? 'text' : 'password'}
             placeholder="••••••••••••"
             autoComplete="current-password"
-            className="h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 focus-visible:border-[#FA6400] focus-visible:ring-1 focus-visible:ring-[#FA6400]"
+            className="login-input pr-12 pl-10"
             aria-invalid={!!form.formState.errors.password}
             aria-describedby={form.formState.errors.password ? 'password-error' : undefined}
             {...form.register('password')}
@@ -110,10 +118,15 @@ export function PasswordSignInForm({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute top-1/2 right-3 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+            className="login-password-toggle"
+            aria-pressed={showPassword}
             aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
           >
-            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {showPassword ? (
+              <EyeOff className="size-4" aria-hidden="true" />
+            ) : (
+              <Eye className="size-4" aria-hidden="true" />
+            )}
           </button>
         </div>
         {form.formState.errors.password && (
@@ -127,7 +140,8 @@ export function PasswordSignInForm({
         <ProblemNotice
           error={signIn.error}
           messages={{
-            INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng. Còn 3 lần thử trước khi tạm khóa 15 phút.',
+            INVALID_CREDENTIALS:
+              'Email hoặc mật khẩu không đúng. Còn 3 lần thử trước khi tạm khóa 15 phút.',
             ACCOUNT_LOCKED: locked
               ? `Sai mật khẩu quá 5 lần. Tài khoản tạm khoá tới ${formatTime(lockoutEndAt!)} — còn ${Math.floor(lockedSeconds / 60)}:${String(lockedSeconds % 60).padStart(2, '0')}.`
               : 'Đã hết thời gian khoá tạm. Bạn có thể đăng nhập lại.',
@@ -135,23 +149,19 @@ export function PasswordSignInForm({
         />
       )}
 
-      {/* Hàng nút Đăng nhập và link Quên mật khẩu nằm cùng một hàng */}
-      <div className="flex items-center justify-between pt-1">
+      <div className="login-password-actions">
         <Button
           type="submit"
           disabled={signIn.isPending || locked}
-          className="h-10 min-w-[130px] rounded-full border-2 border-[#FA6400] bg-white px-5 text-sm font-bold text-[#FA6400] shadow-xs transition-colors hover:bg-orange-50 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+          className="login-secondary-button"
+          aria-busy={signIn.isPending}
         >
-          {signIn.isPending && <LoaderCircle className="size-4 animate-spin text-[#FA6400]" aria-hidden="true" />}
-          <span>Đăng nhập</span>
-          <ArrowRight className="size-4 text-[#FA6400]" aria-hidden="true" />
+          {signIn.isPending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+          <span>{signIn.isPending ? 'Đang đăng nhập…' : 'Đăng nhập'}</span>
+          <ArrowRight className="size-4" aria-hidden="true" />
         </Button>
 
-        <button
-          type="button"
-          onClick={onForgot}
-          className="text-xs font-semibold text-blue-600 underline underline-offset-2 transition-colors hover:text-blue-700 cursor-pointer"
-        >
+        <button type="button" onClick={onForgot} className="login-text-button">
           Quên mật khẩu?
         </button>
       </div>
