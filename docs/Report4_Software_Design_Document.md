@@ -24,7 +24,7 @@ TriAssess is a web application built as a single-page frontend and a RESTful bac
 
 **System Architecture Diagram:**
 
-[Diagram placeholder – to be drawn] Figure 1 – System Architecture (Component Diagram) • Client: React 18 + TypeScript single-page application with four areas (Administration, Program Manager, Lecturer with Supervisor and Council Member views, Student); SignalR client for the live session. • Backend (ASP.NET Core, .NET 8): Api layer (REST controllers per module, OpenAPI, authentication and authorization, data-processing notice gate, SignalR session hub) → Application layer (use cases per module, validators, assignment guard) → Domain layer (entities, rules, TRI-2, outcome ceiling, score aggregation) ← Infrastructure layer (EF Core persistence with audit interceptor, integration adapters, background jobs). • Platform modules inside the backend: System Scheduler (sealing, revision follow-up, synchronization jobs), Analytics Engine, AI Assessment Service. • Data: SQL Server database (70 tables) and file storage behind an interface. • External systems (secondary actors): Google OAuth, GitHub API (GitHub App), SonarQube and coverage reports, LLM Provider, Email Service (SMTP). • Show provided and required interfaces between components.
+Figure 1 – System Architecture (Component Diagram) • Client: React 18 + TypeScript single-page application with four areas (Administration, Program Manager, Lecturer with Supervisor and Council Member views, Student); SignalR client for the live session. • Backend (ASP.NET Core, .NET 8): Api layer (REST controllers per module, OpenAPI, authentication and authorization, data-processing notice gate, SignalR session hub) → Application layer (use cases per module, validators, assignment guard) → Domain layer (entities, rules, TRI-2, outcome ceiling, score aggregation) ← Infrastructure layer (EF Core persistence with audit interceptor, integration adapters, background jobs). • Platform modules inside the backend: System Scheduler (sealing, revision follow-up, synchronization jobs), Analytics Engine, AI Assessment Service. • Data: SQL Server database (70 tables) and file storage behind an interface. • External systems (secondary actors): Google OAuth, GitHub API (GitHub App), SonarQube and coverage reports, LLM Provider, Email Service (SMTP). • Show provided and required interfaces between components.
 
 ```mermaid
 flowchart TB
@@ -144,7 +144,7 @@ Below is a detailed explanation of the structural layers, sub-systems, external 
 
 ### 1.2 Package Diagram
 
-[Diagram placeholder – to be drawn] Figure 2 – Package Diagram • Packages: frontend, TriAssess.Api, TriAssess.Application, TriAssess.Domain, TriAssess.Infrastructure, Tools.GitHubActivity, Tools.CodeQuality, Test projects. • Dependencies: frontend → TriAssess.Api (HTTP/JSON, SignalR); Api → Application, Infrastructure (composition root); Application → Domain; Infrastructure → Application, Domain, Tools.GitHubActivity, Tools.CodeQuality; Tools.* → no TriAssess package. • Inside Application and Domain, show the twelve module sub-packages: Auth, Users, Academic, Registration, Framework, Scheduling, Evidence, Observations, Ai, Analytics, Triangulation, Reporting.
+Figure 2 – Package Diagram • Packages: frontend, TriAssess.Api, TriAssess.Application, TriAssess.Domain, TriAssess.Infrastructure, Tools.GitHubActivity, Tools.CodeQuality, Test projects. • Dependencies: frontend → TriAssess.Api (HTTP/JSON, SignalR); Api → Application, Infrastructure (composition root); Application → Domain; Infrastructure → Application, Domain, Tools.GitHubActivity, Tools.CodeQuality; Tools.* → no TriAssess package. • Inside Application and Domain, show the twelve module sub-packages: Auth, Users, Academic, Registration, Framework, Scheduling, Evidence, Observations, Ai, Analytics, Triangulation, Reporting.
 
 ```mermaid
 flowchart LR
@@ -240,7 +240,7 @@ Tools.* depend on no TriAssess package. Application and Domain each contain the 
 | Staging                     | Deployed API with SQL Server and Docker; test data and sample repositories                              | Integration, end-to-end (Playwright), load (k6), usability and AI robustness tests |
 | Production (demo and pilot) | Backend and SQL Server hosted on MonsterASP; frontend hosted on Vercel; object storage; HTTPS with HSTS | Deployed demo environment and pilot on a binding milestone                         |
 
-[Diagram placeholder – to be drawn] Figure 3 – Deployment Diagram • Nodes: user browser; frontend host (Vercel); backend host (MonsterASP) running the ASP.NET Core application with background jobs and SignalR hub; SQL Server; object storage. • External nodes: Google OAuth, GitHub API, SonarQube, LLM Provider, Email Service. • Label communication paths with protocols (HTTPS, WebSocket for SignalR, SMTP over TLS).
+Figure 3 – Deployment Diagram • Nodes: user browser; frontend host (Vercel); backend host (MonsterASP) running the ASP.NET Core application with background jobs and SignalR hub; SQL Server; object storage. • External nodes: Google OAuth, GitHub API, SonarQube, LLM Provider, Email Service. • Label communication paths with protocols (HTTPS, WebSocket for SignalR, SMTP over TLS).
 
 ```mermaid
 flowchart TB
@@ -305,7 +305,7 @@ The database runs on SQL Server through Entity Framework Core 8 and contains 70 
 
 The logical ERD shows entities with their identifiers and relationships with multiplicities, without physical data types. It is drawn in the same five clusters as the conceptual ERD.
 
-[Diagram placeholder – to be drawn] Figure 4 – Logical ERD, Identity & Academic Setup • Entities: Users, Roles, UserRoles, Students, Lecturers, Terms, Teams, TeamMembers, TeamSupervisors, AssessmentRounds (self-reference SourceRoundId), RoundCouncilRoles, RoundRequiredArtifactTypes, ArtifactTypes, OgaComponents. • Show identifiers (business keys) and relationship multiplicities; no data types.
+Figure 4 – Logical ERD, Identity & Academic Setup • Entities: Users, Roles, UserRoles, Students, Lecturers, Terms, Teams, TeamMembers, TeamSupervisors, AssessmentRounds (self-reference SourceRoundId), RoundCouncilRoles, RoundRequiredArtifactTypes, ArtifactTypes, OgaComponents. • Show identifiers (business keys) and relationship multiplicities; no data types.
 
 ```mermaid
 erDiagram
@@ -330,7 +330,7 @@ erDiagram
 
 *Figure 4 – Logical ERD, Identity & Academic Setup*
 
-[Diagram placeholder – to be drawn] Figure 5 – Logical ERD, Scope & Assessment Framework • Entities: RegistrationFormVersions, RegistrationFormChanges (→ ActionItems), RegisteredFeatures, UseCases, DemoWorkflows, DemoWorkflowUseCases, AssessmentFrameworks (self-reference SupersedesFrameworkId; used by AssessmentRounds), ClaimDefinitions, ClaimSources, ClaimStandardRefs, ScoreComponents. • Show identifiers (business keys) and relationship multiplicities; no data types.
+Figure 5 – Logical ERD, Scope & Assessment Framework • Entities: RegistrationFormVersions, RegistrationFormChanges (→ ActionItems), RegisteredFeatures, UseCases, DemoWorkflows, DemoWorkflowUseCases, AssessmentFrameworks (self-reference SupersedesFrameworkId; used by AssessmentRounds), ClaimDefinitions, ClaimSources, ClaimStandardRefs, ScoreComponents. • Show identifiers (business keys) and relationship multiplicities; no data types.
 
 ```mermaid
 erDiagram
@@ -357,7 +357,7 @@ erDiagram
 
 *Figure 5 – Logical ERD, Scope & Assessment Framework*
 
-[Diagram placeholder – to be drawn] Figure 6 – Logical ERD, Scheduling & Evidence • Entities: TimeSlots, LecturerAvailabilities, TeamAvailabilities, Councils, CouncilMembers, CouncilSlots, Rooms, ReviewSessions, Submissions, SubmissionArtifacts, ArtifactTypes, TeamRepositories. • Show identifiers (business keys) and relationship multiplicities; no data types.
+Figure 6 – Logical ERD, Scheduling & Evidence • Entities: TimeSlots, LecturerAvailabilities, TeamAvailabilities, Councils, CouncilMembers, CouncilSlots, Rooms, ReviewSessions, Submissions, SubmissionArtifacts, ArtifactTypes, TeamRepositories. • Show identifiers (business keys) and relationship multiplicities; no data types.
 
 ```mermaid
 erDiagram
@@ -389,7 +389,7 @@ erDiagram
 
 *Figure 6 – Logical ERD, Scheduling & Evidence*
 
-[Diagram placeholder – to be drawn] Figure 7 – Logical ERD, Observations, AI & Analytics • Entities: ClaimObservations (→ AiAssessmentRuns, AnalyticsSnapshots), ContributionDeclarations, DemoIssues, OgaScores, AttendanceRecords, SessionMinuteEntries, DefenseScores, AiAssessmentRuns, AiClaimResults, AiFindings, RepoCommits, RepoPullRequests, AnalyticsSnapshots, MetricValues, MetricDefinitions. • Show identifiers (business keys) and relationship multiplicities; no data types.
+Figure 7 – Logical ERD, Observations, AI & Analytics • Entities: ClaimObservations (→ AiAssessmentRuns, AnalyticsSnapshots), ContributionDeclarations, DemoIssues, OgaScores, AttendanceRecords, SessionMinuteEntries, DefenseScores, AiAssessmentRuns, AiClaimResults, AiFindings, RepoCommits, RepoPullRequests, AnalyticsSnapshots, MetricValues, MetricDefinitions. • Show identifiers (business keys) and relationship multiplicities; no data types.
 
 ```mermaid
 erDiagram
@@ -437,7 +437,7 @@ erDiagram
 
 *Figure 7 – Logical ERD, Observations, AI & Analytics*
 
-[Diagram placeholder – to be drawn] Figure 8 – Logical ERD, Triangulation & Decision • Entities: ClaimResults, MilestoneDecisions (→ AssessmentFrameworks used), DecisionApprovals, DecisionStudentOutcomes, ActionItems (→ SubmissionArtifacts), DefenseScoreAggregates, MilestoneCarryOvers (source decision, target milestone). • Show identifiers (business keys) and relationship multiplicities; no data types.
+Figure 8 – Logical ERD, Triangulation & Decision • Entities: ClaimResults, MilestoneDecisions (→ AssessmentFrameworks used), DecisionApprovals, DecisionStudentOutcomes, ActionItems (→ SubmissionArtifacts), DefenseScoreAggregates, MilestoneCarryOvers (source decision, target milestone). • Show identifiers (business keys) and relationship multiplicities; no data types.
 
 ```mermaid
 erDiagram
@@ -892,7 +892,7 @@ Provides the milestone progress dashboard, the published results of each team an
 
 One state machine diagram is drawn for every main entity with a status; the state names are exactly the values stored in the database (Section 2.4).
 
-[Diagram placeholder – to be drawn] Figure 47 – State Machine Diagram: Milestone (AssessmentRounds) • Transitions: Draft → SlotRegistration (framework, council roles, slots and deadline set); SlotRegistration → Draft (only without availability); SlotRegistration → Scheduling (registration closed); Scheduling → Submission (schedule published); Submission → Reviewing (earliest slot starts or PM); Reviewing → Closed (all sessions Completed or Cancelled and all decisions Published).
+Figure 47 – State Machine Diagram: Milestone (AssessmentRounds) • Transitions: Draft → SlotRegistration (framework, council roles, slots and deadline set); SlotRegistration → Draft (only without availability); SlotRegistration → Scheduling (registration closed); Scheduling → Submission (schedule published); Submission → Reviewing (earliest slot starts or PM); Reviewing → Closed (all sessions Completed or Cancelled and all decisions Published).
 
 ```mermaid
 stateDiagram-v2
@@ -908,23 +908,67 @@ stateDiagram-v2
 
 *Figure 47 – State Machine Diagram: Milestone (AssessmentRounds)*
 
-[Diagram placeholder – to be drawn] Figure 48 – State Machine Diagram: Assessment Framework • Transitions: Draft → Published (validation passed); Published → Archived (version retired). A new version starts in Draft.
+Figure 48 – State Machine Diagram: Assessment Framework • Transitions: Draft → Published (validation passed); Published → Archived (version retired). A new version starts in Draft.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft : a new version starts in Draft
+    Draft --> Published : validation passed
+    Published --> Archived : version retired
+    Archived --> [*]
+```
 
 *Figure 48 – State Machine Diagram: Assessment Framework*
 
-[Diagram placeholder – to be drawn] Figure 49 – State Machine Diagram: Registration Version • Transitions: Draft → Submitted (with file); Submitted → Approved; Submitted → Draft (returned with comment); Approved → Baseline (before the deadline). Version 1.0 is created directly as Approved.
+Figure 49 – State Machine Diagram: Registration Version • Transitions: Draft → Submitted (with file); Submitted → Approved; Submitted → Draft (returned with comment); Approved → Baseline (before the deadline). Version 1.0 is created directly as Approved.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    [*] --> Approved : version 1.0 is created<br/>directly as Approved
+    Draft --> Submitted : submitted with file
+    Submitted --> Approved : approved
+    Submitted --> Draft : returned with comment
+    Approved --> Baseline : before the deadline
+    Baseline --> [*]
+```
 
 *Figure 49 – State Machine Diagram: Registration Version*
 
-[Diagram placeholder – to be drawn] Figure 50 – State Machine Diagram: Submission • Transitions: Draft → Finalized (finalize); Finalized → Draft (unfinalize before LockAt); Draft or Finalized → Sealed (sealing job at LockAt; auto-finalized and incomplete are flags, not states).
+Figure 50 – State Machine Diagram: Submission • Transitions: Draft → Finalized (finalize); Finalized → Draft (unfinalize before LockAt); Draft or Finalized → Sealed (sealing job at LockAt; auto-finalized and incomplete are flags, not states).
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Finalized : finalize
+    Finalized --> Draft : unfinalize before LockAt
+    Draft --> Sealed : sealing job at LockAt
+    Finalized --> Sealed : sealing job at LockAt
+    Sealed --> [*]
+    note right of Sealed
+        Auto-finalized and incomplete
+        are flags, not states.
+    end note
+```
 
 *Figure 50 – State Machine Diagram: Submission*
 
-[Diagram placeholder – to be drawn] Figure 51 – State Machine Diagram: Review Session • Transitions: Scheduled → InProgress (open); InProgress → Completed (close after attendance and judgment lock); Scheduled or InProgress → Cancelled (with reason, not after the decision is Approved or Published).
+Figure 51 – State Machine Diagram: Review Session • Transitions: Scheduled → InProgress (open); InProgress → Completed (close after attendance and judgment lock); Scheduled or InProgress → Cancelled (with reason, not after the decision is Approved or Published).
+
+```mermaid
+stateDiagram-v2
+    [*] --> Scheduled
+    Scheduled --> InProgress : open
+    InProgress --> Completed : close after attendance<br/>and judgment lock
+    Scheduled --> Cancelled : cancelled with reason<br/>(not after the decision is<br/>Approved or Published)
+    InProgress --> Cancelled : cancelled with reason<br/>(not after the decision is<br/>Approved or Published)
+    Completed --> [*]
+    Cancelled --> [*]
+```
 
 *Figure 51 – State Machine Diagram: Review Session*
 
-[Diagram placeholder – to be drawn] Figure 52 – State Machine Diagram: Claim Observation • Transitions: Internal: Declared → Confirmed (supervisor confirms) or Recorded directly; External: Recorded; Industry: Recorded or Unavailable (tool not run, AI off, failure).
+Figure 52 – State Machine Diagram: Claim Observation • Transitions: Internal: Declared → Confirmed (supervisor confirms) or Recorded directly; External: Recorded; Industry: Recorded or Unavailable (tool not run, AI off, failure).
 
 ```mermaid
 stateDiagram-v2
@@ -948,7 +992,7 @@ stateDiagram-v2
 
 *Figure 52 – State Machine Diagram: Claim Observation*
 
-[Diagram placeholder – to be drawn] Figure 53 – State Machine Diagram: Claim Result • Transitions: Pending → SingleSource, Consistent or Conflict (TRI-2); Conflict → Resolved (council note); Resolved → Conflict (new observation still deviating).
+Figure 53 – State Machine Diagram: Claim Result • Transitions: Pending → SingleSource, Consistent or Conflict (TRI-2); Conflict → Resolved (council note); Resolved → Conflict (new observation still deviating).
 
 ```mermaid
 stateDiagram-v2
@@ -962,27 +1006,88 @@ stateDiagram-v2
 
 *Figure 53 – State Machine Diagram: Claim Result*
 
-[Diagram placeholder – to be drawn] Figure 54 – State Machine Diagram: AI Run • Transitions: Queued → Running → Succeeded or Failed.
+Figure 54 – State Machine Diagram: AI Run • Transitions: Queued → Running → Succeeded or Failed.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Queued
+    Queued --> Running : run picked up
+    Running --> Succeeded : output valid against the JSON schema
+    Running --> Failed : error, timeout or invalid output
+    Succeeded --> [*]
+    Failed --> [*]
+```
 
 *Figure 54 – State Machine Diagram: AI Run*
 
-[Diagram placeholder – to be drawn] Figure 55 – State Machine Diagram: AI Finding • Transitions: Open → Confirmed or Dismissed (human review).
+Figure 55 – State Machine Diagram: AI Finding • Transitions: Open → Confirmed or Dismissed (human review).
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open
+    Open --> Confirmed : human review
+    Open --> Dismissed : human review
+    Confirmed --> [*]
+    Dismissed --> [*]
+```
 
 *Figure 55 – State Machine Diagram: AI Finding*
 
-[Diagram placeholder – to be drawn] Figure 56 – State Machine Diagram: Milestone Decision • Transitions: Draft → PendingApproval (send for approval); PendingApproval → Draft (rejection or edit clears signatures); PendingApproval → Approved (all members approve); Approved → Published.
+Figure 56 – State Machine Diagram: Milestone Decision • Transitions: Draft → PendingApproval (send for approval); PendingApproval → Draft (rejection or edit clears signatures); PendingApproval → Approved (all members approve); Approved → Published.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> PendingApproval : send for approval
+    PendingApproval --> Draft : rejection or edit<br/>clears all signatures
+    PendingApproval --> Approved : all members approve
+    Approved --> Published : published
+    Published --> [*]
+```
 
 *Figure 56 – State Machine Diagram: Milestone Decision*
 
-[Diagram placeholder – to be drawn] Figure 57 – State Machine Diagram: Action Item • Transitions: Open → Submitted (team response) → Verified or Rejected.
+Figure 57 – State Machine Diagram: Action Item • Transitions: Open → Submitted (team response) → Verified or Rejected.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open
+    Open --> Submitted : team response
+    Submitted --> Verified : verified
+    Submitted --> Rejected : rejected
+    Verified --> [*]
+    Rejected --> [*]
+```
 
 *Figure 57 – State Machine Diagram: Action Item*
 
-[Diagram placeholder – to be drawn] Figure 58 – State Machine Diagram: Use Case (team status) • Transitions: NotStarted → InProgress → Completed; any state → Dropped (note required).
+Figure 58 – State Machine Diagram: Use Case (team status) • Transitions: NotStarted → InProgress → Completed; any state → Dropped (note required).
+
+```mermaid
+stateDiagram-v2
+    [*] --> NotStarted
+    NotStarted --> InProgress : work started
+    InProgress --> Completed : completed
+    NotStarted --> Dropped : note required
+    InProgress --> Dropped : note required
+    Completed --> Dropped : note required
+    Completed --> [*]
+    Dropped --> [*]
+```
 
 *Figure 58 – State Machine Diagram: Use Case (team status)*
 
-[Diagram placeholder – to be drawn] Figure 59 – State Machine Diagram: Carry-over • Transitions: Pending → Scheduled (team scheduled in Council 2) → Resolved or Failed (Council 2 decision).
+Figure 59 – State Machine Diagram: Carry-over • Transitions: Pending → Scheduled (team scheduled in Council 2) → Resolved or Failed (Council 2 decision).
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Scheduled : team scheduled in Council 2
+    Scheduled --> Resolved : Council 2 decision
+    Scheduled --> Failed : Council 2 decision
+    Resolved --> [*]
+    Failed --> [*]
+```
 
 *Figure 59 – State Machine Diagram: Carry-over*
 
@@ -990,7 +1095,7 @@ stateDiagram-v2
 
 Activity diagrams with swimlanes describe the main business flows; each demo workflow of the team is also traced to one of these flows.
 
-[Diagram placeholder – to be drawn] Figure 60 – Activity Diagram: Common Procedure of a Milestone • Swimlanes: Program Manager, Lecturer, Student Leader, Platform, Council, Supervisor. • Flow: Configure milestone → register availability → schedule and publish → upload and finalize → seal at LockAt → record judgments → lock and reveal → resolve conflicts → decide, approve and publish → follow-up or transfer.
+Figure 60 – Activity Diagram: Common Procedure of a Milestone • Swimlanes: Program Manager, Lecturer, Student Leader, Platform, Council, Supervisor. • Flow: Configure milestone → register availability → schedule and publish → upload and finalize → seal at LockAt → record judgments → lock and reveal → resolve conflicts → decide, approve and publish → follow-up or transfer.
 
 ```mermaid
 flowchart TB
@@ -1031,15 +1136,73 @@ flowchart TB
 
 *Figure 60 – Activity Diagram: Common Procedure of a Milestone*
 
-[Diagram placeholder – to be drawn] Figure 61 – Activity Diagram: Scheduling • Swimlanes: Program Manager, Lecturer, Student Leader, Platform. • Flow: Generate slots → open registration → lecturers and leaders register → close registration → run solver → infeasible? (explain, adjust, rerun or form manually) → apply → room assignment (optional) → publish → submission window opens.
+Figure 61 – Activity Diagram: Scheduling • Swimlanes: Program Manager, Lecturer, Student Leader, Platform. • Flow: Generate slots → open registration → lecturers and leaders register → close registration → run solver → infeasible? (explain, adjust, rerun or form manually) → apply → room assignment (optional) → publish → submission window opens.
+
+```mermaid
+flowchart TB
+    subgraph PM["Program Manager"]
+        P1["Generate slots"]
+        P2["Open registration"]
+        P3["Close registration"]
+        P4["Run solver"]
+        P5["Adjust and rerun,<br/>or form councils manually"]
+        P6["Apply schedule"]
+        P7["Run room assignment<br/>(optional)"]
+        P8["Publish schedule"]
+    end
+    subgraph Lec["Lecturer"]
+        L1["Register availability"]
+    end
+    subgraph Stu["Student Leader"]
+        S1["Register team availability"]
+    end
+    subgraph Plat["Platform"]
+        T1{"Infeasible?"}
+        T2["Explain unscheduled teams<br/>and conflicts"]
+        T3["Submission window opens"]
+    end
+
+    P1 --> P2
+    P2 --> L1
+    P2 --> S1
+    L1 --> P3
+    S1 --> P3
+    P3 --> P4 --> T1
+    T1 -->|yes| T2 --> P5 --> P4
+    T1 -->|no| P6 --> P7 --> P8 --> T3
+```
 
 *Figure 61 – Activity Diagram: Scheduling*
 
-[Diagram placeholder – to be drawn] Figure 62 – Activity Diagram: Evidence Submission and Sealing • Swimlanes: Student Leader, Platform, GitHub. • Flow: Register repository → upload tagged documents → finalize (warning on missing tags) → unfinalize if needed → LockAt → seal (incomplete if documents missing) → capture commit → snapshot and dossier.
+Figure 62 – Activity Diagram: Evidence Submission and Sealing • Swimlanes: Student Leader, Platform, GitHub. • Flow: Register repository → upload tagged documents → finalize (warning on missing tags) → unfinalize if needed → LockAt → seal (incomplete if documents missing) → capture commit → snapshot and dossier.
+
+```mermaid
+flowchart TB
+    subgraph Stu["Student Leader"]
+        S1["Register repository"]
+        S2["Upload tagged documents"]
+        S3["Finalize<br/>(warning on missing tags)"]
+        S4["Unfinalize if needed"]
+    end
+    subgraph Plat["Platform"]
+        T1["LockAt reached"]
+        T2["Seal submission<br/>(incomplete if documents<br/>are missing)"]
+        T3["Take analytics snapshot<br/>and generate dossier"]
+    end
+    subgraph GH["GitHub"]
+        G1["Capture commit SHA"]
+    end
+
+    S1 --> S2 --> S3
+    S3 --> S4 --> S2
+    S3 --> T1
+    S4 --> T1
+    T1 --> T2 --> G1 --> T3
+```
 
 *Figure 62 – Activity Diagram: Evidence Submission and Sealing*
 
-[Diagram placeholder – to be drawn] Figure 63 – Activity Diagram: Council Session with Blind-then-Reveal • Swimlanes: Chair, Reviewer, Secretary, Platform. • Flow: Open session → attendance → demo and defects → External judgments and minutes → lock → reveal Industry → TRI-2 → resolve conflicts → (defense: scoring) → close session.
+Figure 63 – Activity Diagram: Council Session with Blind-then-Reveal • Swimlanes: Chair, Reviewer, Secretary, Platform. • Flow: Open session → attendance → demo and defects → External judgments and minutes → lock → reveal Industry → TRI-2 → resolve conflicts → (defense: scoring) → close session.
 
 ```mermaid
 flowchart TB
@@ -1080,3 +1243,255 @@ flowchart TB
 [Diagram placeholder – to be drawn] Figure 65 – Activity Diagram: Revision Follow-up and Transfer to Council 2 • Swimlanes: Student Leader, Reviewer or Supervisor, Platform, Program Manager. • Flow: Respond to action items → verify or reject → due date reached → all mandatory verified? (yes: Completed; no: Failed, effective outcome Redo) → RetakeDefense2 items → Program Manager transfers to Council 2 → schedule → Council 2 decision resolves items.
 
 *Figure 65 – Activity Diagram: Revision Follow-up and Transfer to Council 2*
+
+### 3.14 Logical ERD (Mermaid source)
+
+This subsection holds the logical ERD as Mermaid source so that every diagram of the
+document is versioned in the repository. It is the same schema as Section 2.1 and the
+same 70 tables as Section 2.3, regrouped per detailed-design module (Sections 3.1 to
+3.11) instead of the five conceptual clusters of Section 2.1; a schema change must be
+applied in both places. Each diagram shows only the relationships whose two ends are
+in the same module; the sentence under each diagram names the foreign keys that leave
+the module. Every table appears in exactly one diagram.
+
+#### 3.14.1 Authentication & User Administration
+
+```mermaid
+erDiagram
+    Users ||--o{ UserRoles : "User"
+    Roles ||--o{ UserRoles : "Role"
+    Users ||--|| Students : "User"
+    Users ||--|| Lecturers : "User"
+    Users ||--o{ RefreshTokens : "User"
+    RefreshTokens ||--o{ RefreshTokens : "ReplacedByToken"
+    Users ||--o{ PasswordResetTokens : "User"
+    Users ||--o{ Notifications : "User"
+    Users ||--o{ PrivacyNoticeVersions : "PublishedByUser"
+    Users ||--o{ PrivacyNoticeVersions : "WithdrawnByUser"
+    Users ||--o{ PrivacyNoticeAcknowledgements : "User"
+    PrivacyNoticeVersions ||--o{ PrivacyNoticeAcknowledgements : "NoticeVersion"
+    AuditLogs {
+    }
+    SystemSettings {
+    }
+```
+
+No foreign key leaves this module. Users, Students and Lecturers are the targets of
+almost every other module instead; AuditLogs holds no foreign key on purpose
+(Section 2.3, table 66) and SystemSettings none at all.
+
+*Figure 66 – Logical ERD per module: Authentication & User Administration*
+
+#### 3.14.2 Academic Setup & Milestone Chain
+
+```mermaid
+erDiagram
+    Terms ||--o{ ImportBatches : "Term"
+    Terms ||--o{ Teams : "Term"
+    ImportBatches ||--o{ Teams : "ImportBatch"
+    Teams ||--o{ TeamMembers : "Team"
+    Teams ||--o{ TeamSupervisors : "Team"
+    Terms ||--o{ AssessmentRounds : "Term"
+    AssessmentRounds ||--o{ AssessmentRounds : "SourceRound"
+    AssessmentRounds ||--o{ RoundCouncilRoles : "Round"
+    AssessmentRounds ||--o{ RoundRequiredArtifactTypes : "Round"
+    ArtifactTypes ||--o{ RoundRequiredArtifactTypes : "ArtifactTypeCode"
+    Terms ||--o{ OgaComponents : "Term"
+    Terms ||--o{ TermClones : "SourceTerm"
+    Terms ||--o{ TermClones : "TargetTerm"
+```
+
+Foreign keys leaving the module: AssessmentRounds.FrameworkId → AssessmentFrameworks
+(3.4, empty only for SecondDefense); TeamMembers.StudentId → Students,
+TeamSupervisors.LecturerId → Lecturers, ImportBatches.ImportedByUserId → Users and
+TermClones.ClonedByUserId → Users (3.1). ArtifactTypes is also the target of
+SubmissionArtifacts.ArtifactTypeCode (3.6).
+
+*Figure 67 – Logical ERD per module: Academic Setup & Milestone Chain*
+
+#### 3.14.3 Scope & Traceability
+
+```mermaid
+erDiagram
+    RegistrationFormVersions ||--o{ RegistrationFormChanges : "FormVersion"
+    RegistrationFormVersions ||--o{ RegisteredFeatures : "FormVersion"
+    RegisteredFeatures ||--o{ UseCases : "Feature"
+    DemoWorkflows ||--o{ DemoWorkflowUseCases : "Workflow"
+    UseCases ||--o{ DemoWorkflowUseCases : "UseCase"
+```
+
+Foreign keys leaving the module: RegistrationFormVersions.TeamId, UseCases.TeamId and
+DemoWorkflows.TeamId → Teams (3.2); RegistrationFormVersions.ApprovedByLecturerId →
+Lecturers and DemoWorkflows.PresenterStudentId → Students (3.1);
+RegistrationFormChanges.ReasonActionItemId → ActionItems (3.10); UseCases.AiRunId →
+AiAssessmentRuns (3.8).
+
+*Figure 68 – Logical ERD per module: Scope & Traceability*
+
+#### 3.14.4 Assessment Framework
+
+```mermaid
+erDiagram
+    AssessmentFrameworks ||--o{ AssessmentFrameworks : "SupersedesFramework"
+    AssessmentFrameworks ||--o{ ClaimDefinitions : "Framework"
+    ClaimDefinitions ||--o{ ClaimSources : "ClaimDefinition"
+    ClaimDefinitions ||--o{ ClaimStandardRefs : "ClaimDefinition"
+    AssessmentFrameworks ||--o{ ScoreComponents : "Framework"
+```
+
+Foreign keys leaving the module: AssessmentFrameworks.CreatedByUserId and
+.PublishedByUserId → Users (3.1). The module is read by many others:
+AssessmentRounds.FrameworkId (3.2), MilestoneDecisions.FrameworkId (3.10),
+ClaimDefinitionId from ClaimObservations (3.7), AiClaimResults and AiFindings (3.8),
+ClaimResults and ActionItems (3.10), and ScoreComponentId from DefenseScores (3.7)
+and DefenseScoreAggregates (3.10).
+
+*Figure 69 – Logical ERD per module: Assessment Framework*
+
+#### 3.14.5 Scheduling
+
+```mermaid
+erDiagram
+    TimeSlots ||--o{ LecturerAvailabilities : "TimeSlot"
+    TimeSlots ||--o{ TeamAvailabilities : "TimeSlot"
+    ScheduleRuns ||--o{ Councils : "ScheduleRun"
+    Councils ||--o{ CouncilMembers : "Council"
+    Councils ||--o{ CouncilSlots : "Council"
+    TimeSlots ||--o{ CouncilSlots : "TimeSlot"
+    Rooms ||--o{ CouncilSlots : "Room"
+    DailySlotTemplates {
+    }
+```
+
+Foreign keys leaving the module: TimeSlots.RoundId, ScheduleRuns.RoundId and
+Councils.RoundId → AssessmentRounds, TeamAvailabilities.TeamId → Teams (3.2);
+LecturerAvailabilities.LecturerId and CouncilMembers.LecturerId → Lecturers,
+TeamAvailabilities.RegisteredByStudentId → Students, ScheduleRuns.TriggeredByUserId →
+Users (3.1). CouncilSlots is the target of ReviewSessions.CouncilSlotId (3.7).
+DailySlotTemplates holds no foreign key.
+
+*Figure 70 – Logical ERD per module: Scheduling*
+
+#### 3.14.6 Evidence Management
+
+```mermaid
+erDiagram
+    Submissions ||--o{ SubmissionArtifacts : "Submission"
+    TeamRepositories {
+    }
+```
+
+Foreign keys leaving the module: Submissions.TeamId and TeamRepositories.TeamId →
+Teams, Submissions.RoundId → AssessmentRounds, SubmissionArtifacts.ArtifactTypeCode →
+ArtifactTypes (3.2); Submissions.FinalizedByStudentId,
+SubmissionArtifacts.UploadedByStudentId and TeamRepositories.RegisteredByStudentId →
+Students (3.1). The module is read by AiAssessmentRuns.SubmissionId (3.8),
+RepoCommits, RepoPullRequests and AnalyticsSnapshots (3.9), and
+ActionItems.ResponseArtifactId (3.10).
+
+*Figure 71 – Logical ERD per module: Evidence Management*
+
+#### 3.14.7 Council Session & Observations
+
+```mermaid
+erDiagram
+    ReviewSessions ||--o{ AttendanceRecords : "ReviewSession"
+    ReviewSessions ||--o{ DemoIssues : "ReviewSession"
+    ReviewSessions ||--o{ SessionMinuteEntries : "ReviewSession"
+    ReviewSessions ||--o{ DefenseScores : "ReviewSession"
+    ClaimObservations {
+    }
+    ContributionDeclarations {
+    }
+    OgaScores {
+    }
+```
+
+Foreign keys leaving the module: ReviewSessions.CouncilSlotId → CouncilSlots (3.5);
+ReviewSessions.RoundId, ClaimObservations.RoundId and ContributionDeclarations.RoundId
+→ AssessmentRounds, and the TeamId of ReviewSessions, ClaimObservations,
+ContributionDeclarations and OgaScores → Teams (3.2);
+ClaimObservations.ClaimDefinitionId → ClaimDefinitions and
+DefenseScores.ScoreComponentId → ScoreComponents (3.4); DemoIssues.WorkflowId →
+DemoWorkflows (3.3); ClaimObservations.AiRunId → AiAssessmentRuns (3.8);
+ClaimObservations.SnapshotId → AnalyticsSnapshots (3.9); and the StudentId, LecturerId
+and UserId columns of all seven tables → Students, Lecturers and Users (3.1).
+OgaScores matches its OgaComponents row (3.2) by ReportNo, without a foreign key.
+
+*Figure 72 – Logical ERD per module: Council Session & Observations*
+
+#### 3.14.8 AI Assessment
+
+```mermaid
+erDiagram
+    AiAssessmentRuns ||--o{ AiClaimResults : "Run"
+    AiAssessmentRuns ||--o{ AiFindings : "Run"
+```
+
+Foreign keys leaving the module: AiAssessmentRuns.SubmissionId → Submissions (3.6);
+AiClaimResults.ClaimDefinitionId and AiFindings.ClaimDefinitionId → ClaimDefinitions
+(3.4); AiAssessmentRuns.TriggeredByUserId and AiFindings.ReviewedByUserId → Users
+(3.1). AiAssessmentRuns is also the target of ClaimObservations.AiRunId (3.7) and
+UseCases.AiRunId (3.3).
+
+*Figure 73 – Logical ERD per module: AI Assessment*
+
+#### 3.14.9 Analytics Engine
+
+```mermaid
+erDiagram
+    AnalyticsSnapshots ||--o{ MetricValues : "Snapshot"
+    MetricDefinitions ||--o{ MetricValues : "MetricKey"
+    RepoCommits {
+    }
+    RepoPullRequests {
+    }
+```
+
+Foreign keys leaving the module: the RepositoryId of RepoCommits, RepoPullRequests and
+AnalyticsSnapshots → TeamRepositories and AnalyticsSnapshots.SubmissionId →
+Submissions (3.6); MetricValues.StudentId → Students (3.1). AnalyticsSnapshots is the
+target of ClaimObservations.SnapshotId (3.7).
+
+*Figure 74 – Logical ERD per module: Analytics Engine*
+
+#### 3.14.10 Triangulation & Decision
+
+```mermaid
+erDiagram
+    MilestoneDecisions ||--o{ DecisionApprovals : "Decision"
+    MilestoneDecisions ||--o{ DecisionStudentOutcomes : "Decision"
+    MilestoneDecisions ||--o{ ActionItems : "Decision"
+    MilestoneDecisions ||--o{ DefenseScoreAggregates : "Decision"
+    MilestoneDecisions ||--o{ MilestoneCarryOvers : "SourceDecision"
+    MilestoneDecisions ||--o{ MilestoneCarryOvers : "ResolvedByDecision"
+    ClaimResults {
+    }
+```
+
+Foreign keys leaving the module: the TeamId of ClaimResults, MilestoneDecisions and
+MilestoneCarryOvers → Teams, ClaimResults.RoundId and MilestoneDecisions.RoundId and
+MilestoneCarryOvers.TargetRoundId → AssessmentRounds (3.2);
+MilestoneDecisions.FrameworkId → AssessmentFrameworks, ClaimResults.ClaimDefinitionId
+and ActionItems.ClaimDefinitionId → ClaimDefinitions,
+DefenseScoreAggregates.ScoreComponentId → ScoreComponents (3.4);
+ActionItems.ResponseArtifactId → SubmissionArtifacts (3.6); and the StudentId,
+LecturerId and UserId columns of all seven tables → Students, Lecturers and Users
+(3.1). ActionItems is also the target of RegistrationFormChanges.ReasonActionItemId
+(3.3).
+
+*Figure 75 – Logical ERD per module: Triangulation & Decision*
+
+#### 3.14.11 Reporting
+
+```mermaid
+erDiagram
+    GeneratedReports {
+    }
+```
+
+The module holds one table, so it has no internal relationship. Foreign keys leaving
+the module: GeneratedReports.TeamId → Teams and .RoundId → AssessmentRounds (3.2),
+.GeneratedByUserId → Users (3.1).
+
+*Figure 76 – Logical ERD per module: Reporting*
