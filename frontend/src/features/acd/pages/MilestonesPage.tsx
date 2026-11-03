@@ -116,10 +116,10 @@ function AddRound({
       </div>
       {create.error && <ProblemNotice error={create.error} messages={ROUND_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={create.isPending} className="h-9 px-3">
+        <Button type="submit" disabled={create.isPending}>
           Thêm mốc
         </Button>
-        <Button type="button" variant="outline" onClick={onCancel} className="h-9 px-3">
+        <Button type="button" variant="outline" onClick={onCancel}>
           Huỷ
         </Button>
       </div>
@@ -284,7 +284,6 @@ export default function MilestonesPage() {
               variant="outline"
               aria-expanded={adding}
               onClick={() => setAdding(!adding)}
-              className="h-9 px-3"
             >
               <Plus aria-hidden="true" />
               Thêm mốc

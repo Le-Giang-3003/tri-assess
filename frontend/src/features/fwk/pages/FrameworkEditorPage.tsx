@@ -133,7 +133,7 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
       {update.error && <ProblemNotice error={update.error} messages={FWK_MESSAGES} />}
       {framework.isEditable && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" variant="outline" disabled={update.isPending} className="h-9 px-3">
+          <Button type="submit" variant="outline" disabled={update.isPending}>
             Lưu thông tin khung
           </Button>
           {update.isSuccess && !update.isPending && (
@@ -192,27 +192,17 @@ function Claims({ framework }: { framework: Framework }) {
               Còn nhận định đang sửa mà chưa lưu. Đi tiếp sẽ bỏ các thay đổi đó.
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={() => blocker.proceed()} className="h-9 px-3">
+              <Button type="button" onClick={() => blocker.proceed()}>
                 Bỏ thay đổi và đi tiếp
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => blocker.reset()}
-                className="h-9 px-3"
-              >
+              <Button type="button" variant="outline" onClick={() => blocker.reset()}>
                 Ở lại sửa tiếp
               </Button>
             </div>
           </div>
         )}
         {framework.isEditable && !adding && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setAdding(true)}
-            className="h-9 px-3"
-          >
+          <Button type="button" variant="outline" onClick={() => setAdding(true)}>
             <Plus aria-hidden="true" />
             Thêm nhận định
           </Button>
@@ -357,7 +347,7 @@ export default function FrameworkEditorPage() {
       }
       actions={
         f && (
-          <Button asChild variant="outline" className="h-9 px-3">
+          <Button asChild variant="outline">
             <Link to={ROUTES.frameworkHistory(f.id)}>
               <History aria-hidden="true" />
               Lịch sử tiêu chí

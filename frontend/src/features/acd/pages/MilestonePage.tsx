@@ -385,7 +385,7 @@ function Config({ round, rounds }: { round: Round; rounds: Round[] }) {
       {update.error && <ProblemNotice error={update.error} messages={ROUND_MESSAGES} />}
       {update.isSuccess && <Note icon={CircleCheck}>Đã lưu cấu hình mốc.</Note>}
       {!locked && (
-        <Button type="submit" disabled={update.isPending} className="h-9 px-3">
+        <Button type="submit" disabled={update.isPending}>
           Lưu cấu hình
         </Button>
       )}
@@ -438,7 +438,6 @@ function CouncilRoles({ round }: { round: Round }) {
           variant="outline"
           disabled={roles.length === 0 || save.isPending}
           onClick={() => save.mutate(roles)}
-          className="h-9 px-3"
         >
           Lưu thành phần hội đồng
         </Button>
@@ -504,7 +503,6 @@ function RequiredArtifacts({ roundId }: { roundId: number }) {
                 variant="outline"
                 disabled={!picked || save.isPending}
                 onClick={() => save.mutate([...current])}
-                className="h-9 px-3"
               >
                 Lưu tài liệu bắt buộc
               </Button>

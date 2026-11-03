@@ -37,7 +37,10 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
   const options = councils.flatMap((c) =>
     c.slots
       .filter((s) => s.id !== session.councilSlotId)
-      .map((s) => ({ key: `${c.id}:${s.timeSlotId}`, label: `${c.code} · ${formatShortDateTime(s.startAt)}` })),
+      .map((s) => ({
+        key: `${c.id}:${s.timeSlotId}`,
+        label: `${c.code} · ${formatShortDateTime(s.startAt)}`,
+      })),
   );
   return (
     <li className="border-border space-y-2 border-t py-2 text-sm">
@@ -69,7 +72,6 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
             type="button"
             variant="outline"
             disabled={!target || move.isPending}
-            className="h-9 px-3"
             onClick={() => {
               const [councilId, timeSlotId] = target.split(':').map(Number) as [number, number];
               move.mutate({ councilId, timeSlotId }, { onSuccess: () => setTarget('') });
@@ -124,7 +126,11 @@ function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] 
           {formatShortDateTime(slot.startAt)}–{formatClock(slot.endAt)}
         </span>
         <span>
-          {slot.roomCode ? `${slot.roomCode}${slot.building ? ` (${slot.building})` : ''}` : <Missing>Chưa gán phòng</Missing>}
+          {slot.roomCode ? (
+            `${slot.roomCode}${slot.building ? ` (${slot.building})` : ''}`
+          ) : (
+            <Missing>Chưa gán phòng</Missing>
+          )}
         </span>
       </div>
       <div className="flex flex-wrap items-end gap-2">
@@ -154,7 +160,6 @@ function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] 
           type="button"
           variant="outline"
           disabled={assign.isPending}
-          className="h-9 px-3"
           onClick={() =>
             assign.mutate({
               roomId: roomId ? Number(roomId) : undefined,
@@ -200,12 +205,23 @@ function ReplaceMember({ council, lecturerId }: { council: Council; lecturerId: 
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="ID giảng viên mới">
             {(a) => (
-              <Input {...a} type="number" min={1} value={newId} onChange={(e) => setNewId(e.target.value)} />
+              <Input
+                {...a}
+                type="number"
+                min={1}
+                value={newId}
+                onChange={(e) => setNewId(e.target.value)}
+              />
             )}
           </Field>
           <Field label="Lý do">
             {(a) => (
-              <Textarea {...a} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+              <Textarea
+                {...a}
+                maxLength={500}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
             )}
           </Field>
         </div>
@@ -254,7 +270,9 @@ function CouncilCard({ council, councils }: { council: Council; councils: Counci
             pending={del.isPending}
             onConfirm={() => del.mutateAsync(council.id)}
           />
-          {del.error && <ProblemNotice error={del.error} messages={SCH_MESSAGES} className="mt-2" />}
+          {del.error && (
+            <ProblemNotice error={del.error} messages={SCH_MESSAGES} className="mt-2" />
+          )}
         </div>
       )}
     </Section>
@@ -290,7 +308,7 @@ export default function ScheduleBoardPage() {
       actions={
         <>
           {picker}
-          <Button asChild variant="outline" className="h-9 px-3">
+          <Button asChild variant="outline">
             <Link to={ROUTES.pmRooms}>Phòng</Link>
           </Button>
         </>
@@ -314,8 +332,9 @@ export default function ScheduleBoardPage() {
         )}
         {publish.data && (
           <Note>
-            Đã công bố {publish.data.sessionCount} lượt; thông báo {publish.data.notifiedLecturerCount}{' '}
-            giảng viên và {publish.data.notifiedStudentCount} sinh viên.
+            Đã công bố {publish.data.sessionCount} lượt; thông báo{' '}
+            {publish.data.notifiedLecturerCount} giảng viên và {publish.data.notifiedStudentCount}{' '}
+            sinh viên.
             {publish.data.councilSlotsWithoutRoom > 0 &&
               ` Còn ${publish.data.councilSlotsWithoutRoom} slot chưa có phòng.`}
           </Note>

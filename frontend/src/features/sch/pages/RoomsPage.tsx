@@ -45,10 +45,10 @@ function RoomRow({ room }: { room: Room }) {
               <Input {...a} name="building" defaultValue={room.building ?? ''} maxLength={50} />
             )}
           </Field>
-          <Button type="submit" disabled={update.isPending} className="h-9 px-3">
+          <Button type="submit" disabled={update.isPending}>
             Lưu
           </Button>
-          <Button type="button" variant="outline" onClick={() => setEditing(false)} className="h-9 px-3">
+          <Button type="button" variant="outline" onClick={() => setEditing(false)}>
             Huỷ
           </Button>
         </form>
@@ -62,7 +62,7 @@ function RoomRow({ room }: { room: Room }) {
             </StatusTag>
           </div>
           <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={() => setEditing(true)} className="h-9 px-3">
+            <Button type="button" variant="outline" onClick={() => setEditing(true)}>
               Sửa
             </Button>
             <Button
@@ -70,7 +70,6 @@ function RoomRow({ room }: { room: Room }) {
               variant="outline"
               disabled={update.isPending}
               onClick={() => update.mutate({ isActive: !room.isActive })}
-              className="h-9 px-3"
             >
               {room.isActive ? 'Vô hiệu hoá' : 'Bật lại'}
             </Button>
@@ -105,19 +104,31 @@ export default function RoomsPage() {
       description="Danh mục phòng họp. Phòng chỉ bị vô hiệu hoá, không xoá — lịch của mốc đã đóng vẫn phải đọc được tên phòng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
-      <Section id="add-room" title="Thêm phòng" aside="Thêm được bất kỳ lúc nào, kể cả sau khi công bố lịch">
+      <Section
+        id="add-room"
+        title="Thêm phòng"
+        aside="Thêm được bất kỳ lúc nào, kể cả sau khi công bố lịch"
+      >
         <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
           <Field label="Mã phòng">
             {(a) => <Input {...a} name="code" maxLength={20} required />}
           </Field>
-          <Field label="Toà nhà" hint="Không bắt buộc">
+          <Field
+            label={
+              <>
+                Toà nhà <span className="text-muted-foreground font-normal">(không bắt buộc)</span>
+              </>
+            }
+          >
             {(a) => <Input {...a} name="building" maxLength={50} />}
           </Field>
-          <Button type="submit" disabled={create.isPending} className="h-9 px-3">
+          <Button type="submit" disabled={create.isPending}>
             Thêm phòng
           </Button>
         </form>
-        {create.error && <ProblemNotice error={create.error} messages={SCH_MESSAGES} className="mt-3" />}
+        {create.error && (
+          <ProblemNotice error={create.error} messages={SCH_MESSAGES} className="mt-3" />
+        )}
       </Section>
 
       <Section id="rooms" title="Danh sách phòng">

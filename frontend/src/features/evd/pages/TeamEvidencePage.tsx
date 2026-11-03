@@ -12,6 +12,7 @@ import { useParams } from 'react-router';
 
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
+import { FileField } from '@/components/common/FileField';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
@@ -255,7 +256,6 @@ export default function TeamEvidencePage() {
                       variant="outline"
                       onClick={() => unfinalize.mutate()}
                       disabled={unfinalize.isPending}
-                      className="h-9 px-3"
                     >
                       {unfinalize.isPending ? 'Đang mở lại…' : 'Huỷ chốt (để tải thêm)'}
                     </Button>
@@ -323,12 +323,10 @@ export default function TeamEvidencePage() {
                         hint={`Hỗ trợ: ${ALLOWED_ARTIFACT_EXTENSIONS.join(' ')} (tối đa 50 MB)`}
                       >
                         {(a) => (
-                          <Input
+                          <FileField
                             {...a}
-                            type="file"
                             name="file"
                             accept={ALLOWED_ARTIFACT_EXTENSIONS.join(',')}
-                            className="h-9"
                           />
                         )}
                       </Field>
@@ -385,7 +383,6 @@ export default function TeamEvidencePage() {
                         type="button"
                         variant="outline"
                         onClick={() => setShowUploadForm(false)}
-                        className="h-9 px-3"
                       >
                         Huỷ
                       </Button>

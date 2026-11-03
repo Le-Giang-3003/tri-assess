@@ -221,7 +221,6 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
                 },
               ])
             }
-            className="h-9 px-3"
           >
             <Plus aria-hidden="true" />
             Thêm thành phần
@@ -231,7 +230,6 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
             variant="outline"
             disabled={!canSaveComponents(rows) || save.isPending}
             onClick={() => void save.mutateAsync(toComponentRequests(rows)).catch(() => undefined)}
-            className="h-9 px-3"
           >
             Lưu ma trận điểm
           </Button>

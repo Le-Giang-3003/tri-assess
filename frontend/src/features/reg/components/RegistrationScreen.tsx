@@ -198,7 +198,6 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
             changes: changes.map(toChangeInput),
           })
         }
-        className="h-9 px-3"
       >
         Lưu bản nháp
       </Button>
@@ -480,80 +479,82 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
               <div className="note">
                 <Lock className="lucide shrink-0" aria-hidden="true" />
                 <p className="text-sm font-medium">
-                  Bạn là Member — chỉ Leader ghi được ở màn này. Bạn có quyền xem toàn bộ các phiên bản và tiến độ duyệt của nhóm.
+                  Bạn là Member — chỉ Leader ghi được ở màn này. Bạn có quyền xem toàn bộ các phiên
+                  bản và tiến độ duyệt của nhóm.
                 </p>
               </div>
             )}
             <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
-            <Section
-              id="versions"
-              title="Phiên bản"
-              aside={baseline ? `baseline v${baseline.versionLabel}` : 'chưa có baseline'}
-              className="xl:col-span-4"
-            >
-              {list.length === 0 ? (
-                access.isPm || access.isSupervisor ? (
-                  <p className="text-muted-foreground text-sm">
-                    Chưa có phiên bản nào. Nạp phiếu gốc ở bên cạnh.
-                  </p>
+              <Section
+                id="versions"
+                title="Phiên bản"
+                aside={baseline ? `baseline v${baseline.versionLabel}` : 'chưa có baseline'}
+                className="xl:col-span-4"
+              >
+                {list.length === 0 ? (
+                  access.isPm || access.isSupervisor ? (
+                    <p className="text-muted-foreground text-sm">
+                      Chưa có phiên bản nào. Nạp phiếu gốc ở bên cạnh.
+                    </p>
+                  ) : (
+                    <p className="text-muted-foreground text-sm">
+                      Nhóm chưa có phiếu gốc v1.0 — Program Manager hoặc GVHD sẽ nạp.
+                    </p>
+                  )
                 ) : (
-                  <p className="text-muted-foreground text-sm">
-                    Nhóm chưa có phiếu gốc v1.0 — Program Manager hoặc GVHD sẽ nạp.
-                  </p>
-                )
-              ) : (
-                <Timeline versions={list} selected={current} onSelect={setSelected} />
-              )}
-              {access.isLeader && list.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={!!pending || !!baseline || create.isPending}
-                    onClick={() =>
-                      void create.mutateAsync().then(
-                        (d) => setSelected(d.version.id),
-                        () => undefined,
-                      )
-                    }
-                    className="h-9 px-3"
-                  >
-                    <FilePlus2 aria-hidden="true" />
-                    Tạo phiên bản mới
-                  </Button>
-                  <p className="text-muted-foreground text-xs">
-                    {baseline
-                      ? `Đã chốt baseline v${baseline.versionLabel} — phạm vi đã đóng.`
-                      : pending
-                        ? `v${pending.versionLabel} đang ${pending.status === 'Draft' ? 'là nháp' : 'chờ GVHD'} — mỗi lúc chỉ một bản chưa chốt.`
-                        : 'Tính năng được chép từ bản gần nhất; Record of Changes bắt đầu rỗng.'}
-                  </p>
-                  {create.error && <ProblemNotice error={create.error} messages={REG_MESSAGES} />}
-                </div>
-              )}
-            </Section>
-            <Section
-              id="version"
-              title={current ? `v${list.find((v) => v.id === current)?.versionLabel}` : 'Phiếu gốc'}
-              className="xl:col-span-8"
-            >
-              {current ? (
-                <VersionPanel
-                  id={current}
-                  canWrite={access.isLeader}
-                  canReview={access.isSupervisor}
-                  baselineDeadline={baselineDeadline}
-                  hasBaseline={!!baseline}
-                />
-              ) : access.isPm || access.isSupervisor ? (
-                <InitialUpload teamId={teamId} />
-              ) : (
-                <p className="text-muted-foreground text-sm">Chưa có gì để xem.</p>
-              )}
-            </Section>
+                  <Timeline versions={list} selected={current} onSelect={setSelected} />
+                )}
+                {access.isLeader && list.length > 0 && (
+                  <div className="mt-4 space-y-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={!!pending || !!baseline || create.isPending}
+                      onClick={() =>
+                        void create.mutateAsync().then(
+                          (d) => setSelected(d.version.id),
+                          () => undefined,
+                        )
+                      }
+                    >
+                      <FilePlus2 aria-hidden="true" />
+                      Tạo phiên bản mới
+                    </Button>
+                    <p className="text-muted-foreground text-xs">
+                      {baseline
+                        ? `Đã chốt baseline v${baseline.versionLabel} — phạm vi đã đóng.`
+                        : pending
+                          ? `v${pending.versionLabel} đang ${pending.status === 'Draft' ? 'là nháp' : 'chờ GVHD'} — mỗi lúc chỉ một bản chưa chốt.`
+                          : 'Tính năng được chép từ bản gần nhất; Record of Changes bắt đầu rỗng.'}
+                    </p>
+                    {create.error && <ProblemNotice error={create.error} messages={REG_MESSAGES} />}
+                  </div>
+                )}
+              </Section>
+              <Section
+                id="version"
+                title={
+                  current ? `v${list.find((v) => v.id === current)?.versionLabel}` : 'Phiếu gốc'
+                }
+                className="xl:col-span-8"
+              >
+                {current ? (
+                  <VersionPanel
+                    id={current}
+                    canWrite={access.isLeader}
+                    canReview={access.isSupervisor}
+                    baselineDeadline={baselineDeadline}
+                    hasBaseline={!!baseline}
+                  />
+                ) : access.isPm || access.isSupervisor ? (
+                  <InitialUpload teamId={teamId} />
+                ) : (
+                  <p className="text-muted-foreground text-sm">Chưa có gì để xem.</p>
+                )}
+              </Section>
+            </div>
           </div>
-        </div>
-      );
+        );
       }}
     </Loaded>
   );

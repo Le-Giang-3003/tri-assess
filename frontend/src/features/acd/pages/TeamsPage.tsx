@@ -93,14 +93,10 @@ function CreateTeam({ termId, onCancel }: { termId: number; onCancel: () => void
       </div>
       {create.error && <ProblemNotice error={create.error} messages={TEAM_MESSAGES} />}
       <div className="flex gap-2">
-        <Button
-          type="submit"
-          disabled={create.isPending || validRows(members).length === 0}
-          className="h-9 px-3"
-        >
+        <Button type="submit" disabled={create.isPending || validRows(members).length === 0}>
           Tạo nhóm
         </Button>
-        <Button type="button" variant="outline" onClick={onCancel} className="h-9 px-3">
+        <Button type="button" variant="outline" onClick={onCancel}>
           Huỷ
         </Button>
       </div>
@@ -151,7 +147,6 @@ export default function TeamsPage() {
               variant="outline"
               aria-expanded={creating}
               onClick={() => setCreating(!creating)}
-              className="h-9 px-3"
             >
               <Plus aria-hidden="true" />
               Tạo nhóm
@@ -203,7 +198,11 @@ export default function TeamsPage() {
           label="Chỉ nhóm thiếu GVHD"
           className="xl:h-9 xl:items-center"
         />
-        <Button type="submit" variant="outline" className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1">
+        <Button
+          type="submit"
+          variant="outline"
+          className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1"
+        >
           <Search aria-hidden="true" />
           Lọc
         </Button>
