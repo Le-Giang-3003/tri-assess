@@ -182,7 +182,7 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | **FWK** | 7 | ✅ **Xong** — `FR-FWK-01`…`07`: 17 endpoint (`docs/api/fwk.md`), migration `FwkClaimCatalog` (4 bảng). `FR-FWK-06` là **seeder**, không có endpoint: nạp 3 khung của Fall 2026 ở trạng thái `Draft` |
 | **SCH** | 13 | ✅ **Xong** — `FR-SCH-01`…`13`: 27 endpoint (`docs/api/sch.md`), migration `SchSchedulingSchema` (11 bảng, gồm `Submissions` của EVD vì `LockAt` là tiêu chí của `FR-SCH-06`). Điền `councilMemberships` thật cho `IAssignmentGuard` và thêm `EnsureCouncilMemberOfSessionAsync` — lớp 2 của `NFR-05` cho mọi endpoint của OBS và TRI |
 | **EVD** | 8 | ✅ **7/8 xong** — `FR-EVD-01`…`04`, `06`…`08`: 11 endpoint (`docs/api/evd.md`), migration `EvdEvidenceSchema` (2 bảng). `FR-EVD-05` là **job nền** mỗi 5 phút, không có endpoint — đã hiện thực đầy đủ (idempotent, tự bù, lỗi GitHub không chặn). Mở được `USE_CASES_LOCKED` của REG và dựng `IArtifactStore` + `IGitHubRepositoryClient` |
-| *Test* | — | **1021 test xanh** (784 unit + 237 integration, 2026-11-03). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG, FWK, SCH và EVD chưa chạy E2E trên SQL Server thật** |
+| *Test* | — | **1031 test xanh** (786 unit + 245 integration, 2026-11-03). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG, FWK, SCH và EVD chưa chạy E2E trên SQL Server thật** |
 | 5 module còn lại | 39 | Chưa — `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
@@ -242,8 +242,8 @@ sau nó. Endpoint mới chỉ cần `[Authorize(Roles = ...)]`; miễn trừ dù
 `[AllowInactiveAccount]` (hiện chỉ `/auth/logout`). Muốn kiểm hành vi pipeline mà chưa có endpoint thật thì thêm
 action vào `tests/TriAssess.Api.IntegrationTests/TestKit/ProbeController.cs`.
 
-**Khi deploy sau reverse proxy khác máy**: phải bật `UseForwardedHeaders` với `KnownProxies` của proxy đó. Nếu
-không, hạn mức theo IP của `/auth/login` và `/auth/password/forgot` thấy mọi người dùng chung IP của proxy.
+**Khi deploy sau reverse proxy khác máy**: khai IP proxy ở `ForwardedHeaders:KnownProxies` (`Program.cs` khi đó
+bật `UseForwardedHeaders`). Nếu không, hạn mức theo IP của `/auth/login` và `/auth/password/forgot` thấy mọi người dùng chung IP của proxy.
 
 **Tài liệu đã đổi sau khi AUTH xong — phần code chưa theo** (SRS 1.1, API 1.3, DB v3.8, ngày 2026-10-21):
 **không còn chỗ nào**. Đồng ý nghiên cứu (`FR-USR-05` [v1.1]) đã vào code từ đợt USR, và việc cuối cùng của
