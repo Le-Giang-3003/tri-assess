@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
+import { landingFor } from '@/app/router/landing';
 import { ROUTES } from '@/constants/routes';
 import { useSession } from '@/stores/session';
 
@@ -18,7 +19,7 @@ export function useLandAfterSignIn() {
     if (!session) return;
     const target = session.privacyNotice.acknowledgementRequired
       ? ROUTES.privacyNotice
-      : (from ?? ROUTES.home);
+      : landingFor(from, session.user.roles);
     if (window.location.pathname !== target) {
       void navigate(target, { replace: true });
     }

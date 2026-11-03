@@ -9,6 +9,8 @@ import PrivacyNoticePage from '@/features/usr/pages/PrivacyNoticePage';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
 
+import { landingFor } from './landing';
+
 /** Trang chỉ dành cho người chưa đăng nhập. */
 export function GuestOnly() {
   const session = useSession((s) => s.session);
@@ -18,7 +20,7 @@ export function GuestOnly() {
     const from = (location.state as { from?: string } | null)?.from;
     const target = session.privacyNotice?.acknowledgementRequired
       ? ROUTES.privacyNotice
-      : (from ?? ROUTES.home);
+      : landingFor(from, session.user.roles);
     return <Navigate to={target} replace />;
   }
 

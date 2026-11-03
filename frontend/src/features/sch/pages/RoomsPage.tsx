@@ -113,7 +113,13 @@ export default function RoomsPage() {
           <Field label="Mã phòng">
             {(a) => <Input {...a} name="code" maxLength={20} required />}
           </Field>
-          <Field label="Toà nhà" hint="Không bắt buộc">
+          <Field
+            label={
+              <>
+                Toà nhà <span className="text-muted-foreground font-normal">(không bắt buộc)</span>
+              </>
+            }
+          >
             {(a) => <Input {...a} name="building" maxLength={50} />}
           </Field>
           <Button type="submit" disabled={create.isPending}>

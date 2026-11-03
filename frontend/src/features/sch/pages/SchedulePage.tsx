@@ -201,7 +201,13 @@ export default function SchedulePage() {
                 <Input {...a} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
               )}
             </Field>
-            <Field label="Đến ngày" hint="Bỏ trống nếu chỉ một ngày">
+            <Field
+              label={
+                <>
+                  Đến ngày <span className="text-muted-foreground font-normal">(tuỳ chọn)</span>
+                </>
+              }
+            >
               {(a) => (
                 <Input
                   {...a}
@@ -249,7 +255,9 @@ export default function SchedulePage() {
         <Loaded query={slots} rows={2}>
           {() =>
             slotsByDay.size === 0 ? (
-              <Note>Mốc chưa có slot nào. Chọn ngày review rồi bấm Sinh slot.</Note>
+              <Note>
+                Mốc chưa có slot nào. Chọn ngày review, thêm vào danh sách rồi bấm Sinh slot.
+              </Note>
             ) : (
               <ul className="figures flex flex-wrap gap-2 text-sm">
                 {[...slotsByDay].map(([d, n]) => (

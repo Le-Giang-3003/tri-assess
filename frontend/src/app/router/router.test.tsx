@@ -148,3 +148,38 @@ describe('trang chủ theo role (SCR-03)', () => {
     expect(screen.queryByRole('heading', { name: 'Sẽ gắn vào bảng này' })).not.toBeInTheDocument();
   });
 });
+
+describe('trang đích sau đăng nhập', () => {
+  afterEach(() => useSession.setState({ session: null, endedReason: null }));
+
+  const landAt = (from: string, roles: AccountRole[]) => {
+    useSession.setState({ session: session({}, roles) });
+    const router = createMemoryRouter(routes, {
+      initialEntries: [{ pathname: '/login', state: { from } }],
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, enabled: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    return router.state.location.pathname;
+  };
+
+  it('giữ trang cũ khi role mới mở được nó', () => {
+    expect(landAt('/team/registration', ['Student'])).toBe('/team/registration');
+  });
+
+  it('về trang chủ khi trang cũ là của role khác, không đáp xuống "Không có quyền"', () => {
+    expect(landAt('/team/registration', ['Lecturer'])).toBe('/');
+    expect(
+      screen.queryByRole('heading', { name: 'Không có quyền mở màn này' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('một trong nhiều role mở được là đủ', () => {
+    expect(landAt('/pm/frameworks', ['Lecturer', 'ProgramManager'])).toBe('/pm/frameworks');
+  });
+});
