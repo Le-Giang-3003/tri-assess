@@ -1,0 +1,1006 @@
+ ▐▛███▛█   Claude Code v2.1.317
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   D:\Coding\01_Projects\School\tri-assess\backend\src
+
+
+> Context for the task I will give you next. Do not start yet.                  
+                                                                                
+  Treat these exact files as the review inputs:                                 
+  - Registration form (proposed final, with its Record of Changes merged in):   
+      docs/review-2/SWP490_FA26SE121_R2_Registration.pdf                        
+  - SRS:                                                                        
+      docs/Report3_Software_Requirement_Specification.md                        
+  - SDD, including all diagrams:                                                
+      docs/Report4_Software_Design_Document.md                                  
+    The architecture, ERD, state machine and activity diagrams are Mermaid      
+    code blocks inside this file. Read them as the diagrams.                    
+  - Diagram source files: the .drawio files. draw.io is the team's single       
+    diagramming tool and the .drawio files are the diagram sources; the         
+    Mermaid blocks in the SDD are the rendered form of the same diagrams.       
+    Treat a disagreement between a .drawio file and its Mermaid block as a      
+    finding.                                                                    
+  - Database script:                                                            
+      docs/review-2/db-schema-review-2.sql                                      
+  - Source code: backend/ and frontend/                                         
+                                                                                
+  Ignore docs/old/, DESIGN.md, docs/notes/, docs/plans/ and docs/samples/.      
+  Those are superseded or working copies, not part of this submission.          
+                                                                                
+  Reply "ready" and nothing else.                                               
+
+● ready
+
+✻ Brewed for 6s · done 10:08 AM
+
+> You are reviewing the SRS and SDD of a software capstone project against its  
+  registration form and source code. Report only; do not change any file.       
+                                                                                
+  Inputs: the registration form, SRS, SDD (with diagrams), diagram source       
+  files, source code and database script in this repository.                    
+                                                                                
+  Check:                                                                        
+  1. Scope: FRs in the SRS not covered by the registration form, and            
+     registration items with no FR.                                             
+  2. Requirements: FRs without an actor or testable acceptance criteria;        
+     NFRs without metric, threshold and measurement method.                     
+  3. Data: entities missing from the Logical ERD; ERD entities or attributes    
+     missing from the database script, and tables not in the ERD.               
+  4. States: for each main entity, states used in code but missing from its     
+     state machine; transitions with no triggering FR; states with no exit.     
+  5. Flows: main business flows in activity diagrams with no implementation     
+     or no test.                                                                
+  6. Architecture: components or third-party services in code but not in the    
+     architecture diagram, and the reverse.                                     
+  7. Design vs code: modules, APIs or business rules implemented differently    
+     from the SDD.                                                              
+                                                                                
+  Output one table: ID | Category | Location | Finding | Severity               
+  (High/Medium/Low) | Evidence. Then list the 5 most important findings.        
+  If something cannot be verified from the repository, say so; do not guess.    
+                                                                                
+  OUTPUT LANGUAGE — this overrides any default:                                 
+  Write the entire report in Vietnamese. This includes the Finding and          
+  Evidence text, the category names, the "cannot be verified" list, the         
+  five-finding summary, and every status line you print while working.          
+                                                                                
+  Keep these in English, never translate them:                                  
+  - requirement identifiers: FR-, BR-, NFR-, UC-, R1-, R2-                      
+  - table, column, class, method, file and folder names                         
+  - status and enum values (Draft, Sealed, PassWithRevisions, ...)              
+  - API routes, code snippets, file paths                                       
+  - the severity words High / Medium / Low                                      
+                                                                                
+  Do not produce an English version alongside. If you notice yourself           
+  drifting back to English partway through, switch back to Vietnamese and       
+  continue; do not restart.                                                     
+
+● Đang kiểm tra các file đầu vào.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess; ls docs docs/review-2; wc -l
+      docs/Report3_Software_Requirement_Specification.md
+      docs/Report4_Software_Design_Documen…)
+  ⎿  Error: PreToolUse:Bash hook error: [Fact-Forcing Gate]
+
+     Before the first Bash command this session, present these facts:
+
+     1. The current user request in one sentence
+     2. What this specific command verifies or produces
+
+     Present the facts, then retry the same operation.
+
+     Narrow recovery: set `GATEGUARD_BASH_ROUTINE_DISABLED=1`; destructive Bash 
+     checks remain active.
+     … +2 lines (ctrl+o to expand)
+
+● Tôi sẽ rà soát SRS/SDD so với phiếu đăng ký, mã nguồn và script DB ở chế độ
+  chỉ báo cáo, không sửa file. Trước tiên tôi liệt kê các file đầu vào, đếm số
+  dòng và tìm các file .drawio.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess; ls docs docs/review-2; wc -l
+      docs/Report3_Software_Requirement_Specification.md
+      docs/Report4_Software_Design_Documen…)
+  ⎿  docs:
+     Capstone_Huong-dan-chuan-bi-Review-va-Hoi-dong_v1.3.md
+     FA26SE121_TRIASSESS_Capstone-Project-Register_v1.1_EN.docx
+     … +45 lines (ctrl+o to expand)
+
+● Đang đọc phiếu đăng ký (PDF).
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs/review-2; which pdftotext
+      python; pdftotext -layout SWP490_FA26SE121_R2_Registration.pdf
+      /c/Users/LEGIAN~1/AppDa…)
+  ⎿  /mingw64/bin/pdftotext
+     /c/Users/Le Giang/AppData/Local/Programs/Python/Python314/python
+     412 /c/Users/LEGIAN~1/AppData/Local/Temp/claude/2c02fb14d24e0187/a5e39
+     b3d-3930-4f90-8079-cffb77b02c3e/scratchpad/reg.txt
+
+  Read 1 file (ctrl+o to expand)
+
+● Đang đọc cấu trúc SRS.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs; grep -n "^#"
+      Report3_Software_Requirement_Specification.md | head -150)
+  ⎿  9:# I. Record of Changes
+     17:# II. Software Requirement Specification
+     19:## 1. Product Overview
+     … +63 lines (ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+● Đang đếm FR theo mức ưu tiên trong SRS.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs; grep -oE "^\|
+      FR-[A-Z]+-[0-9]+ \| [^|]+ \| [^|]+ \| (Must|Should|Could)"
+      Report3_Software_Requirement_Specifica…)
+  ⎿        1  Could
+          85  Must
+          12  Should
+     … +14 lines (ctrl+o to expand)
+
+● Đang đọc cấu trúc SDD.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs; grep -n
+      "^#\|^\`\`\`mermaid\|^\*Figure" Report4_Software_Design_Document.md)
+  ⎿  9:# I. Record of Changes
+     17:# II. Software Design Document
+     19:## 1. System Design
+     … +180 lines (ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+● Đang khảo sát cấu trúc mã nguồn backend/frontend.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess; ls backend backend/src
+      backend/tests 2>/dev/null; find backend -name "*.csproj" | grep -v obj; ls
+      frontend frontend/…)
+  ⎿  backend:
+     CLAUDE.md
+     Directory.Build.props
+     … +52 lines (ctrl+o to expand)
+● Bash(cd /d/Coding/01_Projects/School/tri-assess; ls -a; ls .github
+      2>/dev/null; cat backend/Directory.Packages.props | grep -i
+      "PackageVersion" ; grep -rl --include=…)
+  ⎿  .
+     ..
+     .claude
+     … +52 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess; grep -rn --include=*.cs -i
+      "signalr" backend/src | head -3; echo "--- infra dirs"; ls
+      backend/src/TriAssess.Infrastr…)
+  ⎿  --- infra dirs
+     backend/src/TriAssess.Api:
+     Authorization
+     … +151 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend; grep -rn
+      "UseSqlite\|UseSqlServer\|UseInMemory\|Testcontainers" --include=*.cs
+      tests src | head; grep -rn "S…)
+  ⎿  tests/TriAssess.Api.IntegrationTests/TestKit/TriAssessApiFactory.cs:10
+     5:                options.UseSqlite(_connection);
+     tests/TriAssess.Application.UnitTests/TestKit/TestDatabase.cs:40:
+     … +62 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend; find
+      src/TriAssess.Application/Observations src/TriAssess.Domain/Observations
+      -name "*.cs"; echo; find src/T…)
+  ⎿  src/TriAssess.Application/Observations/Common/ObservationDtos.cs
+     src/TriAssess.Domain/Observations/ClaimObservation.cs
+     src/TriAssess.Domain/Observations/ContributionDeclaration.cs
+     … +24 lines (ctrl+o to expand)
+
+● Đang trích các enum trạng thái trong Domain.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Domain;
+      grep -rn -A12 "public enum" --include=*.cs . | grep -v "///" | grep -v
+      "^\-\-$" | head…)
+  ⎿  (No output)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Domain;
+      grep -rn "enum \|Status\b.*=\|class .*Status" --include=*.cs . | grep -v
+      "obj/" | head…)
+  ⎿  ./Academic/AssessmentRound.cs:76:    public string Status { get; set;
+     } = RoundStatuses.Draft;
+     ./Academic/ImportBatch.cs:35:    public string Status { get; set; } =
+     … +60 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Domain;
+      for f in Academic/MilestoneLifecycle.cs:RoundStatuses
+      Academic/ImportBatch.cs:ImportBat…)
+  ⎿  == RoundStatuses
+     const string Draft = "Draft"
+     const string SlotRegistration = "SlotRegistration"
+     … +54 lines (ctrl+o to expand)
+
+● Đang đọc phần CSDL, state machine và activity diagram của SDD.
+
+  Read 1 file (ctrl+o to expand)
+
+● Đang đối chiếu danh sách bảng trong script SQL với ERD.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs/review-2; head -40
+      db-schema-review-2.sql; grep -oiE "CREATE TABLE
+      \[?[a-z]*\]?\.?\[?[A-Za-z]+\]?" db-schema-rev…)
+  ⎿  IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
+     BEGIN
+         CREATE TABLE [__EFMigrationsHistory] (
+     … +39 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs/review-2; python -
+      <<'EOF'
+      import re…)
+  ⎿  Terms : Id Code Name StartDate EndDate BaselineDeadline AiEnabled Stat
+     us CreatedAt UpdatedAt
+     Teams : Id TermId ProjectCode NameEn NameVi Description Status ImportB
+     … +54 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs/review-2; grep -n
+      "AiRunId\|SnapshotId\|ReasonActionItemId" db-schema-review-2.sql | grep -i
+      "FOREIGN\|INDEX" ;…)
+  ⎿  ---
+     Lecturers ([LecturerCode]);
+     PasswordResetTokens ([TokenHash]);
+     … +55 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs/review-2; grep -n
+      "INDEX.*ON \[ClaimObservations\]\|INDEX.*ON
+      \[AttendanceRecords\]\|INDEX.*ON \[DefenseScores\]…)
+  ⎿  2264:    CREATE INDEX [IX_AttendanceRecords_RecordedByLecturerId] ON [
+     AttendanceRecords] ([RecordedByLecturerId]);
+     2273:    CREATE INDEX [IX_AttendanceRecords_StudentId] ON [AttendanceR
+     … +59 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src; grep -rn
+      "HasIndex\|HasFilter\|IsUnique"
+      TriAssess.Infrastructure/Persistence/Configurations/*Observatio…)
+  ⎿  51:        builder.HasIndex(x => new { x.TeamId, x.RoundId, x.ClaimDef
+     initionId, x.StudentId, x.Source })
+     52:            .IsUnique()
+     … +15 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src; grep -n -B3 -A14
+      "ClaimObservation>"
+      TriAssess.Infrastructure/Persistence/Configurations/ObsObservationC…)  ⎿  grep: TriAssess.Infrastructure/Persistence/Configurations/ObsObservati
+     onConfigurations.cs: No such file or directory
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Infrastr
+      ucture/Persistence/Configurations; sed -n 40,60p
+      ObservationConfigurations.cs)
+  ⎿          builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
+             builder.Property(x => x.Value).HasPrecision(18, 4);
+             builder.Property(x => x.InitialValue).HasPrecision(18, 4);
+     … +18 lines (ctrl+o to expand)
+
+● Đang kiểm chỉ mục và cột RowVersion; tiếp theo là state machine trong code và
+  các file .drawio.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess; grep -n "\[RowVersion\]"
+      docs/review-2/db-schema-review-2.sql | head; echo ---; sed -n 1,80p
+      backend/src/TriAssess.D…)
+  ⎿  1607:        [RowVersion] int NOT NULL DEFAULT 1,
+     2155:        [RowVersion] int NOT NULL DEFAULT 1,
+     2247:        [RowVersion] int NOT NULL DEFAULT 1,
+     … +39 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src; grep -rln
+      "MilestoneLifecycle.IsAllowed\|RoundStatuses.Submission"
+      TriAssess.Application | head; grep -r…)
+  ⎿  TriAssess.Application/Academic/Commands/TransitionRoundCommand.cs
+     TriAssess.Application/Academic/Common/RoundTransitionPreflight.cs
+     TriAssess.Application/bin/Debug/net8.0/TriAssess.Domain.xml
+     … +4 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Applicat
+      ion/Academic/Common; grep -n -A25 "CheckReadyForSubmission()"
+      RoundTransitionPreflight.…)
+  ⎿  79:            (RoundStatuses.Scheduling, RoundStatuses.Submission) =>
+      CheckReadyForSubmission(),
+     81-            (RoundStatuses.Submission, RoundStatuses.Reviewing) =>
+     … +51 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Applicat
+      ion/Academic/Common; sed -n 130,150p RoundTransitionPreflight.cs; sed -n
+      238,320p Round…)
+  ⎿              ? TransitionCheckDto.Passed(
+                     "slotRegistrationDeadline.set",
+                     "Đã đặt hạn đăng ký slot",
+     … +101 lines (ctrl+o to expand)
+
+● Đã phát hiện preflight vòng đời mốc vẫn để "Deferred" dù SCH đã xong — đang
+  xác minh command chuyển trạng thái.
+
+● Bash(cd
+      /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Application;
+      grep -n "Availabilit\|TimeSlots\|ReviewSessions\|Preflight\|CanTransition
+      \|IsAllow…)
+  ⎿  36:    /// lỗi — xem ghi chú của <see cref="RoundTransitionPreflight"/
+     >. Chúng cũng được ghi vào lý do
+     88:    RoundTransitionPreflight preflight,
+     … +7 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/tests; grep -rln
+      "availabilities.none\|reviewSessions.allCompletedOrCancelled\|schedule.pub
+      lished\|Deferred"…)
+  ⎿  ./TriAssess.Api.IntegrationTests/AcdEndpointTests.cs
+     ./TriAssess.Application.UnitTests/Academic/RoundLifecycleTests.cs
+     ./TriAssess.Application.UnitTests/Registration/UseCaseTests.cs
+     … +12 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src; sed -n 87,175p
+      TriAssess.Domain/Registration/UseCase.cs | grep -v "^\s*///"; grep -rn
+      "Status !=\|Status…)
+  ⎿  public static class UseCaseTeamStatuses
+     {
+         public const string NotStarted = "NotStarted";
+     … +48 lines (ctrl+o to expand)
+
+● Bash(cd
+      /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Application;
+      grep -rn "TeamStatus" Registration --include=*.cs | grep -v "Dto\|///" |
+      head -12;…)
+  ⎿  Registration/Commands/CreateUseCaseCommand.cs:29:    string? TeamStatu
+     s,
+     Registration/Commands/CreateUseCaseCommand.cs:47:        RuleFor(x =>
+     … +34 lines (ctrl+o to expand)
+
+● Bash(cd
+      /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Application;
+      sed -n 225,262p Scheduling/Commands/ReviewSessionCommands.cs; grep -n
+      "TeamStatus"…)
+  ⎿  /// ROUND_CLOSED · NOT_FOUND · FORBIDDEN_ROLE.</para>
+     /// <para>
+     /// ⚠ Tiêu chí <i>"không huỷ được khi <c>MilestoneDecisions</c> của nh
+     … +41 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src; grep -n
+      "\"R1-[0-9]*\"" TriAssess.Domain/Framework/FrameworkCatalog.cs | head -20;
+      grep -c "\"R2-[0-9]*\…)
+  ⎿  71:            Condition("R1-01", "Slide tổng quan có đủ bốn phần: Con
+     text, Problems, Functional Requirements, Non-Functional Requirements",
+     74:            Condition("R1-02", "Danh sách tính năng có mã (FR-01…)
+     … +24 lines (ctrl+o to expand)
+
+● Đang đọc các file .drawio để so với khối Mermaid.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs; for f in *.drawio; do
+      echo "== $f"; python -I - "$f" <<'EOF'
+      import sys,re,zlib,base64,urllib.parse,html…)
+  ⎿  == TriAssess_Conceptual_ERD_ Diagrams.drawio
+      page: Identity & academic setup vertices 8 edges 9
+      page: Scope & assessment framework vertices 12 edges 10
+     … +15 lines (ctrl+o to expand)
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs; cat >
+      /c/Users/LEGIAN~1/AppData/Local/Temp/claude/2c02fb14d24e0187/a5e39b3d-3930
+      -4f90-8079-cffb77b02c3e/scratch…)
+  ⎿  ### page: Component Diagram
+       V �component� TriAssess Client SPA
+       V �component� TriAssess.Api
+     … +154 lines (ctrl+o to expand)
+
+● Bash(cd
+      /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Application;
+      ls Common/Abstractions | tr '\n' ' '; echo; cd ../../tests; grep -rln
+      "NetArchTest…)
+  ⎿  IApplicationDbContext.cs IArtifactStore.cs IAssignmentGuard.cs IBackgr
+     oundJobQueue.cs ICurrentUser.cs IDateTimeProvider.cs IEmailSender.cs I
+     GeneratedReportStore.cs IGitHubRepositoryClient.cs IGoogleOAuthClient.
+     … +4 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs; python -I
+      /c/Users/LEGIAN~1/AppData/Local/Temp/claude/2c02fb14d24e0187/a5e39b3d-3930
+      -4f90-8079-cffb77b02c3e/scr…)
+  ⎿  ### page: Identity & academic setup
+      tables: USER, , , , , , , USER_ROLE, , , , ACCOUNT_ROLE, , , STUDENT,
+      , , , , , LECTURER, , , , TERM, , , , , TEAM, , , , , , , MILESTONE,
+     … +27 lines (ctrl+o to expand)
+
+● Đang kiểm luồng nghiệp vụ đã có code/test và phía frontend.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess; ls frontend/src/features; ls
+      frontend/e2e; grep -rn "\[Http\(Get\|Post\|Put\|Patch\|Delete\)"
+      backend/src/TriAssess.…)
+  ⎿  acd
+     ai
+     anl
+     … +23 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/frontend/src/features; for d
+      in *; do printf "%s: %s files; " $d $(find $d -type f | wc -l); done;
+      echo; find obs tri…)
+  ⎿  acd: 19 files; ai: 1 files; anl: 1 files; auth: 17 files; evd: 10 file
+     s; fwk: 20 files; obs: 1 files; reg: 16 files; rpt: 1 files; sch: 17 f
+     iles; tri: 1 files; usr: 24 files;
+     … +3 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/frontend; cat
+      e2e/smoke.spec.ts | head -30; grep -rn "path:" src/app/*.tsx
+      src/app/**/*.tsx 2>/dev/null | wc -l; ls s…)
+  ⎿  import { expect, test } from '@playwright/test';
+
+     /** Chưa đăng nhập: mở `/` phải về SCR-01 với nút đăng nhập Google. */
+     … +14 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs; python -I
+      /c/Users/LEGIAN~1/AppData/Local/Temp/claude/2c02fb14d24e0187/a5e39b3d-3930
+      -4f90-8079-cffb77b02c3e/scr…)
+  ⎿  ### page: Scope & assessment framework
+       V TEAM
+       V REGISTRATION_VERSION
+     … +21 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs; sed -n 1247,1260p
+      Report4_Software_Design_Document.md; grep -n
+      "SourceDecision\|AuthorUser\|LastEditedBy\|Prepa…)
+  ⎿  ### 3.14 Logical ERD (Mermaid source)
+
+     This subsection holds the logical ERD as Mermaid source so that every
+     … +28 lines (ctrl+o to expand)
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/docs; sed -n 1257,1497p
+      Report4_Software_Design_Document.md | python -I -c "
+      import sys,re…)
+  ⎿  70
+     in ERD not SQL: ['ActionItems', 'AiAssessmentRuns', 'AiClaimResults',
+     'AiFindings', 'AnalyticsSnapshots', 'ClaimResults', 'DecisionApprovals
+     … +4 lines (ctrl+o to expand)
+
+● Bash(cd
+      /d/Coding/01_Projects/School/tri-assess/backend/src/TriAssess.Application;
+      grep -rn "TermStatuses\.\(Active\|Closed\)\|TeamStatuses\.\(Suspended\|Co
+      mpleted\)…)
+  ⎿  ./PermissionReports/Common/PermissionReportBuilder.cs:355:        var
+     liveTeams = scope.Teams.Where(t => t.Status == TeamStatuses.Active &&
+     t.Term.Status != TermStatuses.Closed);
+     … +4 lines (ctrl+o to expand)
+
+● Đang xác minh ai đặt trạng thái Term/Team, rồi tổng hợp báo cáo.
+
+● Bash(cd /d/Coding/01_Projects/School/tri-assess/backend/src; grep -rn
+      "\.Status = \|Status = request\|Status = Term\|Status = Team"
+      --include=*.cs TriAssess.Applicat…)
+  ⎿  TriAssess.Application/Academic/Commands/CreateTeamCommand.cs:149:
+            Status = TeamStatuses.Active,
+     TriAssess.Application/Academic/Commands/CreateTermCommand.cs:92:
+     … +12 lines (ctrl+o to expand)
+
+● Tôi đã rà xong toàn bộ đầu vào. Báo cáo bên dưới; tôi không sửa file nào.
+
+  Báo cáo rà soát SRS/SDD so với phiếu đăng ký và mã nguồn
+
+  Cách rà: đọc phiếu đăng ký PDF (trích text), Report 3, Report 4 kèm toàn bộ
+  khối Mermaid, giải mã 4 file .drawio, phân tích db-schema-review-2.sql (12
+  migration), đọc backend/ và frontend/. Tôi không chạy dotnet test hay npm 
+  test.
+
+  ID: F01
+  Hạng mục: Thiết kế–code
+  Vị trí: RoundTransitionPreflight.cs
+  Phát hiện: Module SCH đã hiện thực, nhưng các điều kiện chuyển trạng thái mốc
+  vẫn trả Deferred, mà Deferred thì không chặn. Hậu quả: (a) Reviewing  → 
+  Closed đi được khi còn session Scheduled; (b) quay lui SlotRegistration → 
+  Draft đi được khi đã có availability; (c) Draft →  SlotRegistration không
+  kiểm đã sinh TimeSlots; (d) PM chuyển tay được Scheduling → Submission mà
+  không cần công bố lịch. Cả bốn đều trái FR-ACD-08
+  Mức độ: High
+  Bằng chứng: RoundTransitionPreflight.cs:139-143, 245-256, 264-268, 275-283, 
+  300-313 ("thuộc module SCH, chưa hiện thực"); TransitionRoundCommand.cs:129
+  chỉ kiểm MilestoneLifecycle.IsAllowed; trong khi PublishScheduleCommand.cs:73
+   đã tự chuyển sang Submission
+  ────────────────────────────────────────
+  ID: F02
+  Hạng mục: Dữ liệu
+  Vị trí: db-schema-review-2.sql
+  Phát hiện: Script chỉ có 53/70 bảng. Thiếu 17 bảng có trong ERD và trong SDD
+  §2.3: ActionItems, AiAssessmentRuns, AiClaimResults, AiFindings,
+  AnalyticsSnapshots, ClaimResults, DecisionApprovals, DecisionStudentOutcomes,
+   DefenseScoreAggregates, DefenseScores, MetricDefinitions, MetricValues,
+  MilestoneCarryOvers, MilestoneDecisions, Notifications, RepoCommits,
+  RepoPullRequests. SDD vẫn ghi "SQL Server — 70 tables" mà không nói rõ phần
+  nào chưa migrate
+  Mức độ: High
+  Bằng chứng: Đối chiếu tự động §3.14 (70 bảng) với các CREATE TABLE; SDD:53,
+  SDD:285
+  ────────────────────────────────────────
+  ID: F03
+  Hạng mục: Dữ liệu
+  Vị trí: Script, dòng 2336; ObservationConfigurations.cs:48-53
+  Phát hiện: Business key của ClaimObservations bị EF tự thêm WHERE [StudentId] 
+  IS NOT NULL. Vì vậy quan sát cấp nhóm (StudentId NULL), tức phần lớn claim,
+  không được chặn trùng. Comment trong code nói ngược lại ("hai dòng cấp nhóm …
+   vẫn bị chặn"). Trái SDD §2.3 #42
+  Mức độ: High
+  Bằng chứng: CREATE UNIQUE INDEX [UX_ClaimObservations_BusinessKey] … WHERE 
+  [StudentId] IS NOT NULL
+  ────────────────────────────────────────
+  ID: F04
+  Hạng mục: Dữ liệu
+  Vị trí: SDD §2.2 (dòng 477-495); TriAssess_Physical_ERD_ Diagrams.drawio
+  Phát hiện: Physical ERD không tồn tại: 5 hình đều là "[Diagram placeholder –
+  to
+  be drawn]", còn file .drawio chỉ có 1 trang với 1 vertex, 0 edge. Các bảng kỹ
+   thuật (AuditLogs, RefreshTokens, TermClones, DailySlotTemplates,
+  GeneratedReports, SystemSettings, PrivacyNotice*) không xuất hiện ở sơ đồ cấp
+   physical nào
+  Mức độ: High
+  Bằng chứng: Kết quả giải mã drawio: page: Identity & academic setup vertices 1
+   
+  edges 0
+  ────────────────────────────────────────
+  ID: F05
+  Hạng mục: Luồng / Thiết kế
+  Vị trí: SDD §3.1–§3.11, §3.13
+  Phát hiện: Toàn bộ 11 class diagram và 32/33 sequence diagram là placeholder;
+  chỉ Fig 16 có ảnh. Activity diagram Fig 64 (Decision, Approval and
+  Publication) và Fig 65 (Revision Follow-up and Transfer to Council 2) cũng là
+   placeholder, không có Mermaid. Record of Changes của SDD tự ghi "Diagrams
+  left as placeholders"
+  Mức độ: High
+  Bằng chứng: SDD:13, 655-889, 1239, 1243
+  ────────────────────────────────────────
+  ID: F06
+  Hạng mục: Kiến trúc
+  Vị trí: SDD §1.1, §1.3, NFR-20
+  Phát hiện: SDD ghi "the external systems actually used … GitHub App", nhưng
+  code dùng một personal access token tĩnh (GitHub:AccessToken); repository
+  riêng tư chỉ đọc được nếu token có quyền. Trái FR-EVD-07 ("not a personal
+  access token") và NFR-20 (Must)
+  Mức độ: High
+  Bằng chứng: GitHubRepositoryClient.cs:20-28, 51
+  ────────────────────────────────────────
+  ID: F07
+  Hạng mục: Kiến trúc
+  Vị trí: SDD §1.1, Fig 1, Fig 3, drawio Component
+  Phát hiện: Sơ đồ kiến trúc có các thành phần chưa có trong code: SignalR
+  session hub, Tools.GitHubActivity, Tools.CodeQuality, SonarQube, LLM
+  Provider, Analytics Engine, AI Assessment Service, object storage. Không có
+  package SignalR, không có project Tools.*; TriAssess.slnx chỉ có 4 project
+  src và 2 project test
+  Mức độ: Medium
+  Bằng chứng: Directory.Packages.props (không có SignalR); find backend -name 
+  *.csproj; frontend/src/features/{obs,tri,ai,anl,rpt} chỉ có .gitkeep
+  ────────────────────────────────────────
+  ID: F08
+  Hạng mục: Kiến trúc
+  Vị trí: SDD §1.1 (Email SMTP over TLS)
+  Phát hiện: Email Service chỉ có LoggingEmailSender: nội dung email được ghi
+  vào
+  log, không gửi. Mọi thông báo của FR-SCH-10, FR-SCH-12, FR-SCH-13 và email
+  reset mật khẩu của FR-AUTH-05 hiện không đến người nhận
+  Mức độ: Medium
+  Bằng chứng: backend/src/TriAssess.Infrastructure/Email/LoggingEmailSender.cs
+  (file duy nhất trong Email/)
+  ────────────────────────────────────────
+  ID: F09
+  Hạng mục: Kiến trúc
+  Vị trí: Code ↔ Fig 1, drawio Component
+  Phát hiện: Có trong code nhưng không có trên sơ đồ kiến trúc: hàng đợi job nền
+
+  BackgroundJobQueue/BackgroundJobWorker (import, export báo cáo), Excel
+  import/export bằng ClosedXML (ISpreadsheetReader, IPermissionReportExporter,
+  ITraceabilityMatrixExporter), rate limiting, AccountGateMiddleware, OAuth
+  state lưu trong MemoryCache (không chạy được nhiều instance). Tên interface
+  trên drawio (IClock, IFileStorage, IGitHubActivityClient, ICodeQualityClient)
+   không khớp code (IDateTimeProvider; bốn store riêng IArtifactStore,
+  IImportFileStore, IGeneratedReportStore, IRegistrationFormStore;
+  IGitHubRepositoryClient)
+  Mức độ: Medium
+  Bằng chứng: Infrastructure/DependencyInjection.cs:133-137;
+  Application/Common/Abstractions/*; MemoryCacheOAuthStateStore.cs
+  ────────────────────────────────────────
+  ID: F10
+  Hạng mục: Kiến trúc
+  Vị trí: .drawio Component ↔ Mermaid Fig 1
+  Phát hiện: Hai bản vẽ lệch nhau. Drawio không có component
+  TriAssess.Infrastructure, nhưng có Tools.*; Mermaid có Infrastructure nhưng
+  không có Tools.*. Drawio vẽ Platform modules dùng TriAssess.Application,
+  Mermaid vẽ Platform --> Inf. Drawio còn có TriAssess.Application bị vẽ hai
+  lần
+  Mức độ: Medium
+  Bằng chứng: Giải mã TriAssesss_System_Architecture_Diagrams.drawio; SDD:29-79
+  ────────────────────────────────────────
+  ID: F11
+  Hạng mục: Kiến trúc
+  Vị trí: SDD §1.3 DevOps, §1.4; NFR-17, NFR-19
+  Phát hiện: Không có .github/workflows (CI, coverage gate, secret scan), không
+  có Docker/docker compose, không có k6 script, không có architecture test.
+  NFR-17 (Must) yêu cầu "Architecture tests for layer boundaries"
+  Mức độ: Medium
+  Bằng chứng: Thư mục gốc không có .github; không tìm thấy file Docker; grep
+  NetArchTest/Types.InAssembly không ra kết quả
+  ────────────────────────────────────────
+  ID: F12
+  Hạng mục: Thiết kế–code
+  Vị trí: SDD §1.2 Package Descriptions (08)
+  Phát hiện: SDD ghi "integration tests against a containerized SQL Server",
+  nhưng cả hai bộ test chạy trên SQLite. Ngữ nghĩa NULL trong unique/filtered
+  index khác SQL Server, nên lỗi kiểu F03 không lộ ra khi test
+  Mức độ: Medium
+  Bằng chứng: TriAssessApiFactory.cs:105 UseSqlite; TestDatabase.cs:40
+  ────────────────────────────────────────
+  ID: F13
+  Hạng mục: Thiết kế–code
+  Vị trí: SDD §1.2
+  Phát hiện: SDD nói Application và Domain "each contain the same twelve module
+  sub-packages". Thực tế Application có AuditLogs, PermissionReports,
+  PrivacyNotice, Frameworks (không phải Framework); Domain có Identity,
+  SystemConfig và chỉ 9 thư mục
+  Mức độ: Low
+  Bằng chứng: ls backend/src/TriAssess.Application, ls 
+  backend/src/TriAssess.Domain
+  ────────────────────────────────────────
+  ID: F14
+  Hạng mục: Thiết kế–code
+  Vị trí: SDD §2 Design Conventions
+  Phát hiện: SDD quy ước "RowVersion (rowversion)", nhưng DB dùng int NOT NULL 
+  DEFAULT 1 (concurrency token tự tăng)
+  Mức độ: Low
+  Bằng chứng: Script dòng 1607, 2155, 2247; ObservationConfigurations.cs:45
+  ────────────────────────────────────────
+  ID: F15
+  Hạng mục: Thiết kế–code
+  Vị trí: FR-FWK-06; SRS §5.5.5
+  Phát hiện: SRS ghi SE-REVIEW-1 v1 có 11 claims, R1-12 chỉ là đề xuất chờ GVHD
+  duyệt (Open Issue #5). Seeder nạp luôn R1-12, thành 12 claims
+  Mức độ: Medium
+  Bằng chứng: FrameworkCatalog.cs:130 Condition("R1-12", …); SRS:805, 1462
+  ────────────────────────────────────────
+  ID: F16
+  Hạng mục: Thiết kế–code
+  Vị trí: FR-SCH-12; SDD §2.4 #32
+  Phát hiện: SDD và SRS: không được huỷ session khi decision đã
+  Approved/Published. Code không kiểm điều này, comment thừa nhận chưa áp được
+  Mức độ: Medium
+  Bằng chứng: ReviewSessionCommands.cs:227-229
+  ────────────────────────────────────────
+  ID: F17
+  Hạng mục: Trạng thái
+  Vị trí: USE_CASE; SDD Fig 58
+  Phát hiện: State machine coi Dropped là trạng thái cuối và chỉ có thứ tự tiến
+  NotStarted→InProgress→Completed. Code cho tạo và cập nhật bất kỳ giá trị hợp
+  lệ nào (Completed → NotStarted, Dropped → InProgress…), chỉ kiểm có note khi
+  Dropped
+  Mức độ: Medium
+  Bằng chứng: UpdateUseCaseCommand.cs:97-123; CreateUseCaseCommand.cs:91
+  ────────────────────────────────────────
+  ID: F18
+  Hạng mục: Trạng thái
+  Vị trí: Terms.Status, Teams.Status
+  Phát hiện: Có trạng thái trong code và DB nhưng không có state machine, không
+  có trong bảng Entity States của SRS và không FR nào làm chủ: Term (Upcoming,
+  Active, Closed), Team (Active, Suspended, Completed). Hai trạng thái này đặt
+  tự do qua update. Suspended ảnh hưởng xếp lịch (FR-SCH-05) mà không FR nào
+  định nghĩa cách đặt
+  Mức độ: Medium
+  Bằng chứng: UpdateTermCommand.cs:86; UpdateTeamCommand.cs:135;
+  SchedulingData.cs:115; CHECK ở script dòng 614, 785
+  ────────────────────────────────────────
+  ID: F19
+  Hạng mục: Trạng thái
+  Vị trí: ScheduleRuns, ImportBatches, GeneratedReports
+  Phát hiện: Ba bảng có cột trạng thái nhưng không có state machine. SDD §2.4
+  liệt kê GeneratedReports.Status, trong khi tự khẳng định "exactly the states
+  of the state machine diagrams in Section 3.12"
+  Mức độ: Low
+  Bằng chứng: ScheduleRunStatuses, ImportBatchStatuses, GeneratedReportStatuses;
+
+  SDD:574, 592
+  ────────────────────────────────────────
+  ID: F20
+  Hạng mục: Trạng thái
+  Vị trí: ASSESSMENT_FRAMEWORK; Fig 48
+  Phát hiện: Chuyển Published → Archived không có FR kích hoạt: FR-FWK-04/05
+  không nói đến archive, và code không có endpoint nào đặt Archived. Trong khi
+  đó SRS FR-ACD-09 còn mô tả trường hợp "referenced framework has been
+  archived"
+  Mức độ: Medium
+  Bằng chứng: SRS:755, 803-804; grep FrameworkStatuses.Archived trong
+  Application
+  không ra kết quả
+  ────────────────────────────────────────
+  ID: F21
+  Hạng mục: Trạng thái
+  Vị trí: CLAIM_RESULT; Fig 53
+  Phát hiện: SingleSource và Consistent không có chuyển trạng thái ra, dù
+  FR-TRI-02 tính lại mỗi khi observation đổi: nguồn thứ hai đến, hoặc giá trị
+  đổi sinh Conflict. Cũng không có Conflict → Consistent. Sơ đồ không có trạng
+  thái kết thúc
+  Mức độ: Medium
+  Bằng chứng: SDD:997-1005; SRS:1091, 1121
+  ────────────────────────────────────────
+  ID: F22
+  Hạng mục: Trạng thái
+  Vị trí: CLAIM_OBSERVATION; Fig 52
+  Phát hiện: Không có thoát khỏi Confirmed (FR-REG-07: "a later status change
+  clears the confirmation"), cũng không có Unavailable → Recorded khi tool chạy
+   lại, và không có trạng thái kết thúc
+  Mức độ: Low
+  Bằng chứng: SDD:973-991; SRS:769
+  ────────────────────────────────────────
+  ID: F23
+  Hạng mục: Trạng thái
+  Vị trí: ACTION_ITEM; Fig 57
+  Phát hiện: Rejected là trạng thái cuối, nên nhóm không nộp lại được sau khi bị
+
+  từ chối. Open không có lối ra theo thời gian khi tới due date (do FR-TRI-10
+  xử lý). SRS không nêu rõ có cho nộp lại hay không
+  Mức độ: Medium
+  Bằng chứng: SDD:1052-1060; SRS:1099-1101
+  ────────────────────────────────────────
+  ID: F24
+  Hạng mục: Trạng thái
+  Vị trí: MILESTONE_DECISION (follow-up), CARRY_OVER, REGISTRATION_VERSION
+  Phát hiện: Kết quả follow-up (Completed · Failed, SRS:669) không có state
+  machine. Carry-over Pending không có lối ra nếu nhóm không được xếp Council
+  2. Sau khi một version thành Baseline, các version Draft/Submitted/Approved
+  khác bị kẹt (không có kết thúc)
+  Mức độ: Low
+  Bằng chứng: SRS:669; SDD:925-934, 1082-1090
+  ────────────────────────────────────────
+  ID: F25
+  Hạng mục: Luồng
+  Vị trí: Fig 63, 64, 65; FR-OBS-*, FR-TRI-*
+  Phát hiện: Luồng phiên hội đồng (blind-then-reveal), quyết định/phê duyệt/công
+
+  bố và follow-up/chuyển Council 2 chưa có code và chưa có test: không có
+  controller OBS/TRI, frontend obs/tri rỗng. Iteration plan (TP4/TP5) đã dự
+  kiến, nhưng cần nói rõ trong Review 2
+  Mức độ: Medium
+  Bằng chứng: Api/Controllers/* (không có Observations/Triangulation);
+  Application/Observations chỉ có ObservationDtos.cs
+  ────────────────────────────────────────
+  ID: F26
+  Hạng mục: Luồng
+  Vị trí: Fig 62, 60
+  Phát hiện: Luồng Evidence đã có code và test (SubmissionSealingTests,
+  EvdEndpointTests), trừ bước "Take analytics snapshot and generate dossier"
+  (FR-ANL-02, FR-OBS-08): chưa có. Luồng Scheduling (Fig 61) có code và test,
+  nhưng bước Open/Close registration phụ thuộc preflight lỗi ở F01. E2E chỉ có
+  1 smoke test đăng nhập
+  Mức độ: Medium
+  Bằng chứng: frontend/e2e/smoke.spec.ts; CLAUDE.md §6 ("Niêm phong chưa kích
+  hoạt snapshot…")
+  ────────────────────────────────────────
+  ID: F27
+  Hạng mục: Luồng
+  Vị trí: Fig 60, Fig 63
+  Phát hiện: Activity diagram lệch SRS. Fig 60 để Supervisor verify follow-up
+  của
+  PassWithRevisions, nhưng PassWithRevisions chỉ có ở Council 1.1 (binding),
+  nơi FR-TRI-12 giao cho Reviewer. Fig 63 để Reviewer ghi attendance
+  (FR-OBS-07: SEC), để chỉ Secretary viết minutes (FR-OBS-11: mọi CNC), và để
+  Chair mở/khoá ở cả Review 1/2 (FR-OBS-10: mọi thành viên)
+  Mức độ: Medium
+  Bằng chứng: SDD:1124-1133, 1209-1234; SRS:975, 978-979, 1101
+  ────────────────────────────────────────
+  ID: F28
+  Hạng mục: Dữ liệu
+  Vị trí: Logical ERD Fig 4
+  Phát hiện: Ghi Users ||--|| Students và Users ||--|| Lecturers, tức mọi user
+  đều bắt buộc vừa là sinh viên vừa là giảng viên. Conceptual ERD là ||--o|.
+  AssessmentFrameworks ||--o{ AssessmentRounds cũng sai, phải là |o
+  (FrameworkId NULL với SecondDefense)
+  Mức độ: Medium
+  Bằng chứng: SDD:314-315, 323; SRS:498-499
+  ────────────────────────────────────────
+  ID: F29
+  Hạng mục: Dữ liệu
+  Vị trí: Logical ERD §2.1 ↔ §3.14
+  Phát hiện: Hai bản logical ERD trong cùng SDD lệch nhau. Fig 8 thiếu
+  SourceDecision của MilestoneCarryOvers (có ở §3.14.10) và PreparedByLecturer.
+   Fig 7 thiếu AuthorUserId/LastEditedByUserId của SessionMinuteEntries. §2.1
+  tuyên bố chỉ vẽ entity nghiệp vụ nhưng lại vẽ ImportBatches, ScheduleRuns
+  Mức độ: Low
+  Bằng chứng: SDD:464-468 so với 1466; SDD:416-417; SDD:285
+  ────────────────────────────────────────
+  ID: F30
+  Hạng mục: Dữ liệu
+  Vị trí: TriAssess_Logical_ERD_ Diagrams.drawio ↔ Mermaid §2.1
+  Phát hiện: Drawio dùng tên mức conceptual (USER, MILESTONE, ARTIFACT,
+  ARTIFACT_TAG…) và các cụm "Scheduling & session", "Evidence & observations".
+  Mermaid dùng tên bảng (Users, AssessmentRounds…) và các cụm "Scheduling &
+  Evidence", "Observations, AI & Analytics". Số quan hệ: drawio 78, Mermaid
+  126. Drawio thiếu RoundRequiredArtifactTypes, ImportBatches, ScheduleRuns
+  Mức độ: Medium
+  Bằng chứng: Giải mã drawio (12+12+15+23+16 edges)
+  ────────────────────────────────────────
+  ID: F31
+  Hạng mục: Dữ liệu
+  Vị trí: Conceptual drawio ↔ SRS Fig 10
+  Phát hiện: Drawio thiếu entity REQUIRED_DOCUMENT và quan hệ tự thân
+  ASSESSMENT_FRAMEWORK supersedes; Mermaid có cả hai (SRS entity #15)
+  Mức độ: Low
+  Bằng chứng: Drawio page "Scope & assessment framework": 10 edges; SRS:520-521
+  ────────────────────────────────────────
+  ID: F32
+  Hạng mục: Dữ liệu
+  Vị trí: Script ↔ ERD
+  Phát hiện: Các FK có trong ERD không có trong script:
+  RegistrationFormChanges.ReasonActionItemId, UseCases.AiRunId,
+  ClaimObservations.AiRunId, ClaimObservations.SnapshotId. Cột có nhưng không
+  ràng buộc, vì bảng đích chưa tồn tại (F02). SDD không ghi chỗ lệch này
+  Mức độ: Medium
+  Bằng chứng: grep FOREIGN KEY trên các cột này trong script không ra kết quả
+  ────────────────────────────────────────
+  ID: F33
+  Hạng mục: Luồng / Kiến trúc
+  Vị trí: Thiếu nguồn .drawio
+  Phát hiện: Use case diagram (SRS Fig 3-8, chỉ có ảnh), screen flow, state
+  machine, activity, class và sequence diagram đều không có file .drawio. Chỉ 4
+   file .drawio tồn tại (Conceptual, Logical, Physical rỗng, Architecture).
+  Trái quy ước "draw.io is the single tool" và claim R2-12
+  Mức độ: Medium
+  Bằng chứng: find . -name "*.drawio"
+  ────────────────────────────────────────
+  ID: F34
+  Hạng mục: Phạm vi
+  Vị trí: SRS §1 ↔ phiếu §3.2 b
+  Phát hiện: Phiếu chỉ liệt kê 5 nhóm extension. SRS có thêm 5 FR Should/Could
+  mà
+  phiếu không nêu là extension: FR-USR-02, FR-ACD-03, FR-ACD-05 (Could),
+  FR-FWK-03, FR-SCH-08
+  Mức độ: Medium
+  Bằng chứng: SRS:45; phiếu "Extensions: automatic room assignment, early
+  warnings, …"
+  ────────────────────────────────────────
+  ID: F35
+  Hạng mục: Phạm vi
+  Vị trí: Phiếu §3.2 c, f, g ↔ SRS
+  Phát hiện: Phiếu cam kết như phần cốt lõi: Admin "configure system settings",
+  deliverable "standards reference register", TP5 "standards register". Trong
+  SRS, các FR tương ứng (FR-USR-02, FR-FWK-03) chỉ là Should, và FR-USR-02 còn
+  bị "Deferred to the AI module"
+  Mức độ: Medium
+  Bằng chứng: SRS:695, 802; phiếu dòng 212-214, 270, 291
+  ────────────────────────────────────────
+  ID: F36
+  Hạng mục: Phạm vi
+  Vị trí: Phiếu §3.2 b(4), f
+  Phát hiện: Phiếu cam kết "metric catalog" (deliverable) và "each metric has a
+  published definition". Không FR nào tạo, công bố hay xem danh mục metric;
+  MetricDefinitions chỉ xuất hiện trong ERD
+  Mức độ: Medium
+  Bằng chứng: SRS §3.11 (FR-ANL-01…04); phiếu dòng 188-189, 271
+  ────────────────────────────────────────
+  ID: F37
+  Hạng mục: Phạm vi
+  Vị trí: Phiếu §3.3 c (RQ2) ↔ SRS Open Issue #8
+  Phát hiện: Phiếu cam kết đo "council agreement before and after reveal
+  (Krippendorff's α)". SRS tự thừa nhận mô hình hiện tại chỉ giữ một giá trị
+  External cho mỗi claim, nên không tính được độ đồng thuận giữa các thành
+  viên. Hạng mục đã cam kết này chưa có FR
+  Mức độ: High
+  Bằng chứng: SRS:1465; phiếu dòng 316-317
+  ────────────────────────────────────────
+  ID: F38
+  Hạng mục: Phạm vi
+  Vị trí: Phiếu (Review 1 criteria) ↔ SRS ↔ code
+  Phát hiện: Phiếu đưa "repository declared" vào tiêu chí Review 1. SRS để R1-12
+
+  là "proposed". Seeder đã nạp R1-12 (xem F15). Ba nguồn mâu thuẫn nhau
+  Mức độ: Medium
+  Bằng chứng: Phiếu dòng 143-147; SRS:1500, 1565
+  ────────────────────────────────────────
+  ID: F39
+  Hạng mục: Yêu cầu
+  Vị trí: FR-ACD-05, FR-SCH-11, FR-TRI-07, FR-ANL-01, FR-ANL-02
+  Phát hiện: Tiêu chí chấp nhận thiếu hoặc không kiểm thử được: ACD-05 không có
+  tiêu chí nào; SCH-11 chỉ một câu; TRI-07 chỉ nêu loại; ANL-01 "aware of rate
+  limits" và ANL-02 "records the tool versions" không có ngưỡng
+  Mức độ: Medium
+  Bằng chứng: SRS:731, 864, 1096, 1059-1060
+  ────────────────────────────────────────
+  ID: F40
+  Hạng mục: Yêu cầu
+  Vị trí: FR-REG-10; FR-OBS-03, FR-TRI-14, FR-FWK-06
+  Phát hiện: Actor của FR-REG-10 là "Assigned users", không xác định. FR-OBS-03
+  có "(pending supervisor confirmation)", FR-TRI-14 có "pending supervisor
+  decision", FR-FWK-06 hoãn SE-DEFENSE-1.2: tiêu chí chấp nhận chưa chốt
+  Mức độ: Medium
+  Bằng chứng: SRS:772, 971, 1103, 805
+  ────────────────────────────────────────
+  ID: F41
+  Hạng mục: Yêu cầu
+  Vị trí: NFR-09, NFR-10, NFR-16, NFR-24, NFR-28
+  Phát hiện: Thiếu ngưỡng đo: NFR-09 không có thời hạn bù sau restart; NFR-10
+  không có giá trị timeout/retry; NFR-16 test với 5 giảng viên nhưng không có
+  tiêu chí đạt; NFR-24 "stays usable"; NFR-28 không có RPO/RTO. Bảng NFR cũng
+  không có cột Metric riêng
+  Mức độ: Medium
+  Bằng chứng: SRS:1251-1254, 1269, 1282
+  ────────────────────────────────────────
+  ID: F42
+  Hạng mục: Yêu cầu
+  Vị trí: NFR-04, NFR-05, NFR-13, NFR-18–NFR-20, NFR-22
+  Phát hiện: Dạng có/không, không có metric: NFR-04 không nêu max-age của HSTS,
+  NFR-05 và NFR-13 không có tỷ lệ bao phủ. NFR-22 không nêu cỡ mẫu pilot
+  Mức độ: Low
+  Bằng chứng: SRS:1241-1242, 1261, 1271-1273, 1280
+  ────────────────────────────────────────
+  ID: F43
+  Hạng mục: Yêu cầu
+  Vị trí: SRS §5.5.1
+  Phát hiện: Council 2 có outcome mode "Score matrix" nhưng lại dùng "criteria
+  of
+  the failed milestone". Nếu milestone nguồn là Council 1.1 thì tiêu chí là
+  claim ceiling, không phải score matrix. Mâu thuẫn chưa giải (Open Issue #7)
+  Mức độ: Medium
+  Bằng chứng: SRS:1482, 1464
+  ────────────────────────────────────────
+  ID: F44
+  Hạng mục: Kiến trúc
+  Vị trí: vercel.json, netlify.toml ↔ SDD §1.4
+  Phát hiện: SDD ghi frontend React được host trên Vercel. Cấu hình Vercel và
+  Netlify trong repo chỉ rewrite / về /prototype/index.html (bản prototype
+  tĩnh), không build frontend/
+  Mức độ: Medium
+  Bằng chứng: vercel.json (rewrites → /prototype/index.html)
+  ────────────────────────────────────────
+  ID: F45
+  Hạng mục: Thiết kế–code
+  Vị trí: Comment trong code ↔ Report 3
+  Phát hiện: Code tham chiếu "SRS §5.3 #29" và "SRS 1.2 §3.2.2", tức theo
+  docs/triassess-srs-v1.0.md. Report 3 nộp cho Review 2 chỉ có Open Issues
+  #1–#11. Preflight còn ghi FR làm chủ sai: FR-SCH-11 cho review sessions,
+  FR-TRI-07 cho publish decision (đúng ra là FR-TRI-09)
+  Mức độ: Low
+  Bằng chứng: GitHubRepositoryClient.cs:25; RoundTransitionPreflight.cs:306, 311
+  ────────────────────────────────────────
+  ID: F46
+  Hạng mục: Phạm vi
+  Vị trí: Phiếu, Record of Changes
+  Phát hiện: Các dòng bị xếp lệch thứ tự thời gian: dòng duyệt v1.1 (01/11) nằm
+  sau dòng v1.2 (04/11). Dòng v1.2 không có ngày ở dòng Supervisor
+  Mức độ: Low
+  Bằng chứng: SWP490_FA26SE121_R2_Registration.pdf, trang 1
+
+  Đối chiếu đã khớp, không ghi thành phát hiện:
+  - 98 FR: 85 Must, 12 Should, 1 Could. Khớp với "79 Must + 6" của phiếu, và cả
+    6 FR thêm sau Review 1 đều là Must.
+  - Mọi FR đều có actor.
+  - 53 bảng trong script đều có trong ERD §3.14, kể cả bảng kỹ thuật.
+  - Các giá trị trạng thái của Milestone, Framework, Registration, Submission,
+    ReviewSession, ClaimObservation và UseCase trong code khớp đúng tên trên
+    state machine.
+
+  Những điểm không kiểm chứng được từ repository
+
+  - BM03 có đánh dấu ô "No changes to the current registration form" hay không,
+    và các ô Current/Proposed version chứa gì: bản trích text PDF bị lệch bố
+    cục. Chữ ký và tình trạng duyệt v1.2 cũng không xác định được.
+  - Nội dung các ảnh: use case Fig 3–8 trong SRS, Fig 16 trong SDD. Tôi chưa đối
+    chiếu chi tiết với code.
+  - Bản .docx của Report 3/4 có thể có sơ đồ đã vẽ mà bản .md không có. Tôi chỉ
+    dùng .md theo phạm vi bạn giao.
+  - Môi trường triển khai thật (MonsterASP/Vercel), HSTS trên production, uptime
+    99%, backup hằng ngày, hiệu năng k6, độ chính xác AI ≥ 0.70.
+  - Kết quả test và độ bao phủ ≥ 70%: tôi không chạy dotnet test hay coverage.
+    Con số "1031 test xanh" trong CLAUDE.md chưa được xác minh trong phiên này.
+  - Từng endpoint có thật sự gọi assignment guard (NFR-05) hay không: tôi chỉ
+    kiểm mẫu, chưa rà hết.
+
+  5 phát hiện quan trọng nhất
+
+  1. F01 – Vòng đời mốc mở cửa sai. Các điều kiện thuộc SCH vẫn là Deferred dù
+     SCH đã xong, nên mốc có thể Closed khi còn session Scheduled, quay về Draft
+     khi đã có availability, và PM chuyển tay mở cửa sổ nộp bài mà không cần
+     công bố lịch. Đây là lỗi nghiệp vụ trong code đang chạy.
+  2. F04 + F05 – Thiếu sơ đồ bắt buộc của Review 2. Physical ERD không có (file
+     .drawio rỗng). Toàn bộ class diagram, gần hết sequence diagram, và activity
+     diagram Fig 64/65 đều là placeholder. Phần này rơi thẳng vào các claim
+     R2-04, R2-07, R2-11, R2-12.
+  3. F02 + F32 – Script DB chỉ có 53/70 bảng. Toàn bộ dữ liệu TRI, AI, ANL và
+     decision chưa có bảng; nhiều FK trong ERD chưa ràng buộc. SDD lại trình bày
+     như thể đủ 70 bảng.
+  4. F03 – Business key của ClaimObservations không chặn được trùng ở cấp nhóm,
+     do EF tự thêm filter StudentId IS NOT NULL. Test chạy trên SQLite (F12) nên
+     lỗi này không lộ ra.
+  5. F06 + F07 + F08 – Kiến trúc mô tả dịch vụ "actually used" mà code chưa có.
+     GitHub App thực tế là PAT, SMTP thực tế chỉ ghi log, chưa có SignalR, chưa
+     có Tools.*. Bản drawio và Mermaid của component diagram cũng lệch nhau
+     (F10). Liền sau đó là F37: phiếu cam kết đo Krippendorff's α cho RQ2 nhưng
+     SRS tự nhận mô hình dữ liệu chưa hỗ trợ.
+
+  Nếu cần chia sẻ với nhóm hoặc GVHD, tôi có thể đăng báo cáo này thành một
+  trang riêng.
+
+✻ Churned for 10m 4s · done 10:19 AM
