@@ -1,0 +1,18 @@
+- chưa rõ nghiệp vụ phân tích nghiệp vụ (đứng trên nhiều vai trò khác nhau trong hệ thống). Cần xác định flow, tập trung vào các flow đó.
+- xem xét scope, flow, cần khác với f-cap
+- f-cap chưa có module upload biên bản rv
+- cần xác định lại là sử dụng AI tự build hoặc là api bên thứ 3 (đánh giá trên tốc độ phản hồi)
+- có thể đối chiếu với f-cap để xác định func, scope của dự án của nhóm.
+- Đang nhìn nhận vấn đề bị thái quá, cường độ hóa so với đồ án thông thường.
+- Mong muốn 1 cái minh bạch, giải thích được. 
+- Note lại cái flow sẽ demo ngoài 1.1
+
+**Vấn đề nói/thuyết trình
+- chưa làm nổi bật được phần cốt lỗi (mô hình tam giác)
+- Cần nói, làm nổi bật về cái AI mà nhóm tự build, để hội đồng thấy là có thật sự làm.
+
+**Vấn đề trình bày
+- flow nên trình bày đơn giản, cơ bản, dễ hiểu. Tránh quá dài, tốn nhiều thời gian để demo.
+- 1 slide có thể nhìn rõ từ lúc bắt đầu - kết thúc.
+- các flow hiện tại có vấn đề... Cần xác định lại. Tránh lặp không cần thiết
+- flow chưa hoàn chỉnh về mặt nghiệp vụ 
