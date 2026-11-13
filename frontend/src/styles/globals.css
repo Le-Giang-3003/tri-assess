@@ -10,13 +10,39 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Thế giới "Hệ biển chỉ dẫn khuôn viên" (.impeccable/surfaces/…loginpage-tsx.md):
- * mặt trắng, chữ navy căn trái trên lưới, mỗi khu mở bằng một vạch mực 2px.
- * Ba màu trụ CHỈ là vạch tuyến của Internal / External / Industry, luôn kèm tên.
- * Token của shadcn được map lại để component sinh bởi CLI tự theo thế giới này.
- */
+/* V2 semantic colors feed both Tailwind/shadcn and the legacy aliases below.
+ * Source colors identify Internal / External / Industry, never a verdict. */
 @theme inline {
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-raised: var(--surface-raised);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-disabled: var(--text-disabled);
+  --color-border-subtle: var(--border-subtle);
+  --color-control-border: var(--control-border);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-selected-bg: var(--selected-bg);
+  --color-selected-fg: var(--selected-fg);
+  --color-link: var(--link);
+  --color-focus-ring: var(--focus-ring);
+  --color-source-internal: var(--source-internal);
+  --color-source-internal-bg: var(--source-internal-bg);
+  --color-source-external: var(--source-external);
+  --color-source-external-bg: var(--source-external-bg);
+  --color-source-industry: var(--source-industry);
+  --color-source-industry-bg: var(--source-industry-bg);
+  --color-status-success: var(--status-success);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-error: var(--status-error);
+  --color-status-error-bg: var(--status-error-bg);
+  --color-status-info: var(--status-info);
+  --color-status-info-bg: var(--status-info-bg);
+  --color-status-neutral: var(--status-neutral);
+  --color-status-neutral-bg: var(--status-neutral-bg);
   --font-heading: 'Lexend', var(--font-sans);
   --font-lexend: 'Lexend', sans-serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
@@ -66,102 +92,132 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/*
- * Nguồn token DUY NHẤT (DESIGN.md — Colors). Sáng/tối chỉ đổi qua lớp `.dark` trên <html>
- * (stores/theme.ts); prototype.css không được khai lại token hay thêm khối theme riêng.
- * Mực navy là hành động chính; cam đào chỉ là nền nhạt (The Peach Wash Rule).
- */
+/* Canonical v2 colors. Legacy aliases below keep existing components compatible. */
 :root {
-  --canvas: #FFFDF9;
-  --background: #ffffff;
-  --foreground: #141a23;
-  --card: #ffffff;
-  --card-foreground: #141a23;
-  --popover: #ffffff;
-  --popover-foreground: #141a23;
-  --primary: #141a23;
-  --primary-foreground: #ffffff;
-  --primary-hover: #2b3442;
-  --secondary: #FFF7ED;
-  --secondary-foreground: #141a23;
-  --muted: #FFF7ED;
-  --muted-foreground: #525c6b;
-  --subtle: #636c7a;
-  --accent: #FFF7ED;
-  --accent-foreground: #141a23;
-  --destructive: #b42318;
-  --danger-bg: #FEF2F2;
-  --danger-border: #F3B8B2;
-  --border: #EBE3D9;
-  --rule: #EBE3D9;
-  --input: #858b95;
-  --ring: #141a23;
-  --pillar-internal: #0f766e;
-  --pillar-external: #6d3a95;
-  --pillar-industry: #a34a06;
-  --internal: var(--pillar-internal);
-  --external: var(--pillar-external);
-  --industry: var(--pillar-industry);
-  --chart-1: #0f766e;
-  --chart-2: #6d3a95;
-  --chart-3: #a34a06;
-  --chart-4: #525c6b;
-  --chart-5: #141a23;
-  --menu-shadow: 0 8px 24px -12px rgb(20 26 35 / 0.35);
+  --canvas: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-subtle: #F1F5F9;
+  --surface-raised: #FFFFFF;
+  --text: #0F172A;
+  --text-secondary: #475569;
+  --text-disabled: #64748B;
+  --border-subtle: #E2E8F0;
+  --control-border: #64748B;
+  --primary: #334155;
+  --on-primary: #FFFFFF;
+  --primary-hover: #1E293B;
+  --primary-pressed: #0F172A;
+  --selected-bg: #F1F5F9;
+  --selected-fg: #0F172A;
+  --link: #334155;
+  --focus-ring: #7C3AED;
+  --source-internal: #9A3E0A;
+  --source-internal-bg: #FFF4ED;
+  --source-external: #087A35;
+  --source-external-bg: #EFFCF3;
+  --source-industry: #005A9E;
+  --source-industry-bg: #EFF7FF;
+  /* Illustration regions use the source foreground as a solid fill. */
+  --on-source-solid: #FFFFFF;
+  --status-success: #334155;
+  --status-success-bg: #F1F5F9;
+  --status-warning: #92400E;
+  --status-warning-bg: #FFFBEB;
+  --status-error: #B91C1C;
+  --status-error-bg: #FEF2F2;
+  --status-info: #334155;
+  --status-info-bg: #F1F5F9;
+  --status-neutral: #334155;
+  --status-neutral-bg: #F1F5F9;
+
+  --background: var(--surface);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--surface-subtle);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-subtle);
+  --muted-foreground: var(--text-secondary);
+  --subtle: var(--text-secondary);
+  --accent: var(--selected-bg);
+  --accent-foreground: var(--selected-fg);
+  --destructive: var(--status-error);
+  --border: var(--border-subtle);
+  --rule: var(--border-subtle);
+  --input: var(--control-border);
+  --ring: var(--focus-ring);
+  --primary-light: var(--selected-bg);
+  --pillar-internal: var(--source-internal);
+  --pillar-external: var(--source-external);
+  --pillar-industry: var(--source-industry);
+  --internal: var(--source-internal);
+  --external: var(--source-external);
+  --industry: var(--source-industry);
+  --success: var(--status-success);
+  --success-bg: var(--status-success-bg);
+  --success-border: var(--status-success);
+  --warning: var(--status-warning);
+  --warning-bg: var(--status-warning-bg);
+  --warning-border: var(--status-warning);
+  --danger-bg: var(--status-error-bg);
+  --danger-border: var(--status-error);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--on-primary);
+  --sidebar-accent: var(--selected-bg);
+  --sidebar-accent-foreground: var(--selected-fg);
+  --sidebar-border: var(--border-subtle);
+  --sidebar-ring: var(--focus-ring);
+  --chart-1: var(--source-internal);
+  --chart-2: var(--source-external);
+  --chart-3: var(--source-industry);
+  --chart-4: var(--text-secondary);
+  --chart-5: var(--primary);
   --radius: 0.375rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #141a23;
-  --sidebar-primary: #141a23;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #FFF7ED;
-  --sidebar-accent-foreground: #141a23;
-  --sidebar-border: #EBE3D9;
-  --sidebar-ring: #141a23;
+  --menu-shadow: 0 8px 24px -12px rgba(251, 146, 60, 0.2);
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #0b0e13;
-  --background: #12161d;
-  --foreground: #e8ebf0;
-  --card: #12161d;
-  --card-foreground: #e8ebf0;
-  --popover: #181d26;
-  --popover-foreground: #e8ebf0;
-  --primary: #e8ebf0;
-  --primary-foreground: #12161d;
-  --primary-hover: #cfd4dc;
-  --secondary: #1b212b;
-  --secondary-foreground: #e8ebf0;
-  --muted: #1b212b;
-  --muted-foreground: #a3acb9;
-  --subtle: #8a94a3;
-  --accent: #1d2430;
-  --accent-foreground: #e8ebf0;
-  --destructive: #f2786d;
-  --danger-bg: #2a1414;
-  --danger-border: #7f2a24;
-  --border: #262d38;
-  --rule: #262d38;
-  --input: #6b7483;
-  --ring: #e8ebf0;
-  --pillar-internal: #4fb8ab;
-  --pillar-external: #bd94dc;
-  --pillar-industry: #e5a65c;
-  --chart-1: #4fb8ab;
-  --chart-2: #bd94dc;
-  --chart-3: #e5a65c;
-  --chart-4: #a3acb9;
-  --chart-5: #e8ebf0;
+  --canvas: #0B1220;
+  --surface: #111827;
+  --surface-subtle: #1E293B;
+  --surface-raised: #1E293B;
+  --text: #E2E8F0;
+  --text-secondary: #94A3B8;
+  --text-disabled: #94A3B8;
+  --border-subtle: #334155;
+  --control-border: #64748B;
+  --primary: #E2E8F0;
+  --on-primary: #0F172A;
+  --primary-hover: #F1F5F9;
+  --primary-pressed: #FFFFFF;
+  --selected-bg: #1E293B;
+  --selected-fg: #E2E8F0;
+  --link: #E2E8F0;
+  --focus-ring: #C4B5FD;
+  --source-internal: #FDBA74;
+  --source-internal-bg: #431407;
+  --source-external: #86E5A8;
+  --source-external-bg: #052E16;
+  --source-industry: #80C7FF;
+  --source-industry-bg: #082F49;
+  --on-source-solid: #0F172A;
+  --status-success: #CBD5E1;
+  --status-success-bg: #1E293B;
+  --status-warning: #FCD34D;
+  --status-warning-bg: #451A03;
+  --status-error: #FCA5A5;
+  --status-error-bg: #450A0A;
+  --status-info: #CBD5E1;
+  --status-info-bg: #1E293B;
+  --status-neutral: #CBD5E1;
+  --status-neutral-bg: #1E293B;
   --menu-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.7);
-  --sidebar: #12161d;
-  --sidebar-foreground: #e8ebf0;
-  --sidebar-primary: #e8ebf0;
-  --sidebar-primary-foreground: #12161d;
-  --sidebar-accent: #1d2430;
-  --sidebar-accent-foreground: #e8ebf0;
-  --sidebar-border: #262d38;
-  --sidebar-ring: #e8ebf0;
   color-scheme: dark;
 }
 
@@ -223,8 +279,10 @@
 }
 
 /* Một nét icon cho cả hệ: lucide mặc định 2, hệ biển chỉ dẫn dùng 1.75. */
-.lucide {
-  stroke-width: 1.75;
+@layer base {
+  .lucide {
+    stroke-width: 1.75;
+  }
 }
 
 /* Tooltip của thanh bên: mực đảo (nền chữ, chữ nền), cùng bo góc với hệ. */

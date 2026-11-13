@@ -212,13 +212,13 @@ export function useAcknowledgePrivacyNotice() {
         data: body,
       }),
     onSuccess: async () => {
-      const notice = await queryClient.query({
-        // staleTime 0: màn SCR-02 vừa nạp `/current` (acknowledgementRequired = true) vài giây trước, cache
-        // 30s còn "tươi" nên không ép thì nhận lại đúng bản cũ và người dùng kẹt ở màn chặn.
-        staleTime: 0,
+      const notice = await queryClient.fetchQuery({
         queryKey: usrKeys.noticeCurrent,
         queryFn: () =>
           apiRequest<CurrentPrivacyNotice>({ method: 'GET', url: '/privacy-notice/current' }),
+        // The POST changed server state; a fresh cached pre-acknowledgement notice
+        // must not keep the session behind the privacy gate.
+        staleTime: 0,
       });
       const session = useSession.getState().session;
       if (session) {

@@ -2,6 +2,7 @@ import { LoaderCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { BrandMark } from '@/components/common/BrandLogo';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { ROUTES } from '@/constants/routes';
 import type { ApiError } from '@/lib/problem-details';
@@ -49,12 +50,8 @@ export default function GoogleCallbackPage() {
           aria-hidden="true"
         />
         <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-[#FA6400] shadow-lg shadow-orange-500/25">
-            <svg viewBox="0 0 48 48" className="size-8 text-white" aria-hidden="true">
-              <path d="M22.24 4.33 L2.00 40.55 L22.24 28.48 Z" fill="#FFFFFF" />
-              <path d="M3.64 43.67 L44.36 43.67 L24.00 31.53 Z" fill="#FFFFFF" opacity="0.85" />
-              <path d="M46.00 40.55 L25.76 4.33 L25.76 28.48 Z" fill="#FFFFFF" opacity="0.95" />
-            </svg>
+          <div className="flex size-14 items-center justify-center rounded-2xl bg-white shadow-lg shadow-orange-500/25 dark:bg-[#111827]">
+            <BrandMark className="size-8" />
           </div>
           <div className="space-y-1.5">
             <h2 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center justify-center gap-2">

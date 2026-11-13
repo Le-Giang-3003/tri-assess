@@ -23,7 +23,7 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
       <button
         type="button"
         onClick={onBack}
-        className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm"
+        className="login-text-button inline-flex items-center gap-1.5"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Quay lại đăng nhập
@@ -51,7 +51,8 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
               id="forgot-email"
               type="email"
               autoComplete="username"
-              className="h-10"
+              className="login-input"
+              spellCheck={false}
               aria-invalid={!!form.formState.errors.email}
               aria-describedby={form.formState.errors.email ? 'forgot-email-error' : undefined}
               {...form.register('email')}
@@ -63,7 +64,12 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
             )}
           </div>
           {forgot.error && <ProblemNotice error={forgot.error} />}
-          <Button type="submit" disabled={forgot.isPending} className="h-10 w-full font-medium">
+          <Button
+            type="submit"
+            disabled={forgot.isPending}
+            aria-busy={forgot.isPending}
+            className="login-primary-button"
+          >
             {forgot.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
             Gửi liên kết đặt lại
           </Button>
