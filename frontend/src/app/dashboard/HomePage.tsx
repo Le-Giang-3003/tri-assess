@@ -43,7 +43,7 @@ function RoleSwitcher({ roles, active }: { roles: AccountRole[]; active: Account
   return (
     <nav
       aria-label="Bảng theo role"
-      className="border-border mb-8 flex gap-6 overflow-x-auto border-b text-sm"
+      className="border-border mb-8 flex gap-6 overflow-x-auto overflow-y-hidden border-b text-sm"
     >
       {roles.map((r) => (
         <Link

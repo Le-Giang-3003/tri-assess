@@ -21,6 +21,7 @@
 // của role gọi được endpoint của nó, và panel theo phân công tự đọc `assignments` của `/auth/me`.
 
 import { MilestoneChainPanel, PmNextStepsPanel } from '@/features/acd/components/DashboardPanels';
+import { AdminCatalogsPanel, StudentEvidencePanel } from '@/features/evd/components/DashboardPanels';
 import { FrameworkReadinessPanel } from '@/features/fwk/components/DashboardPanels';
 import {
   MyRegistrationPanel,
@@ -29,6 +30,12 @@ import {
   StudentTodoPanel,
   SupervisedTeamsPanel,
 } from '@/features/reg/components/DashboardPanels';
+import {
+  LecturerAvailabilityPanel,
+  LecturerSchedulePanel,
+  PmSchedulePanel,
+  StudentSchedulePanel,
+} from '@/features/sch/components/DashboardPanels';
 import {
   AccountsPanel,
   AdminAttentionPanel,
@@ -83,6 +90,14 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 12,
         Component: RecentActivityPanel,
       },
+      {
+        id: 'catalogs',
+        title: 'Tag tài liệu & khuôn slot',
+        module: 'EVD',
+        functions: ['FR-EVD-06', 'FR-SCH-01'],
+        span: 12,
+        Component: AdminCatalogsPanel,
+      },
     ],
     planned: [
       {
@@ -92,13 +107,6 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         functions: ['FR-USR-06'],
         description:
           'Ai giữ role và phân công nào; xung đột như GVHD ngồi hội đồng của chính nhóm mình.',
-      },
-      {
-        id: 'catalogs',
-        title: 'Tag tài liệu & khuôn slot',
-        module: 'EVD',
-        functions: ['FR-EVD-06', 'FR-SCH-01'],
-        description: 'Tag minh chứng đang dùng và khuôn giờ slot hội đồng trong ngày.',
       },
       {
         id: 'settings',
@@ -141,6 +149,14 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 5,
         Component: FrameworkReadinessPanel,
       },
+      {
+        id: 'schedule',
+        title: 'Xếp lịch hội đồng',
+        module: 'SCH',
+        functions: ['FR-SCH-05', 'FR-SCH-06', 'FR-SCH-10'],
+        span: 12,
+        Component: PmSchedulePanel,
+      },
     ],
     planned: [
       {
@@ -150,13 +166,6 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         functions: ['FR-RPT-01'],
         description:
           'Theo từng mốc: slot đã xếp, bộ minh chứng đã niêm phong, quan sát, xung đột, quyết định, kết luận.',
-      },
-      {
-        id: 'schedule',
-        title: 'Xếp lịch hội đồng',
-        module: 'SCH',
-        functions: ['FR-SCH-05', 'FR-SCH-06', 'FR-SCH-10'],
-        description: 'Lần chạy xếp lịch gần nhất, xung đột còn lại và lịch đã công bố chưa.',
       },
       {
         id: 'early-warnings',
@@ -191,22 +200,24 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 12,
         Component: SupervisedTeamsPanel,
       },
-    ],
-    planned: [
       {
         id: 'availability',
         title: 'Lịch rảnh',
         module: 'SCH',
         functions: ['FR-SCH-03'],
-        description: 'Mốc nào đang mở đăng ký lịch rảnh và bạn đã đăng ký bao nhiêu slot.',
+        span: 5,
+        Component: LecturerAvailabilityPanel,
       },
       {
         id: 'my-schedule',
         title: 'Lịch của tôi',
         module: 'SCH',
         functions: ['FR-SCH-11'],
-        description: 'Các buổi hội đồng sắp tới: giờ, phòng, vai của bạn.',
+        span: 7,
+        Component: LecturerSchedulePanel,
       },
+    ],
+    planned: [
       {
         id: 'councils',
         title: 'Lượt chấm được phân công',
@@ -248,6 +259,14 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         Component: StudentTodoPanel,
       },
       {
+        id: 'evidence',
+        title: 'Minh chứng',
+        module: 'EVD',
+        functions: ['FR-EVD-01', 'FR-EVD-04', 'FR-EVD-07'],
+        span: 7,
+        Component: StudentEvidencePanel,
+      },
+      {
         id: 'traceability',
         title: 'Truy vết',
         aside: 'tính năng → use case → workflow',
@@ -255,6 +274,14 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         functions: ['FR-REG-10'],
         span: 7,
         Component: MyTraceabilityPanel,
+      },
+      {
+        id: 'schedule',
+        title: 'Lịch bảo vệ',
+        module: 'SCH',
+        functions: ['FR-SCH-04', 'FR-SCH-11'],
+        span: 5,
+        Component: StudentSchedulePanel,
       },
       {
         id: 'registration',
@@ -274,20 +301,6 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
       },
     ],
     planned: [
-      {
-        id: 'evidence',
-        title: 'Minh chứng',
-        module: 'EVD',
-        functions: ['FR-EVD-01', 'FR-EVD-04', 'FR-EVD-07'],
-        description: 'Tag bắt buộc của mốc đã nộp đủ chưa, hạn niêm phong, repository đã đăng ký.',
-      },
-      {
-        id: 'schedule',
-        title: 'Lịch bảo vệ',
-        module: 'SCH',
-        functions: ['FR-SCH-04', 'FR-SCH-11'],
-        description: 'Lịch rảnh nhóm đã đăng ký và buổi hội đồng của nhóm: giờ, phòng.',
-      },
       {
         id: 'contribution',
         title: 'Bảng đóng góp',

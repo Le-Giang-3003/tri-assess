@@ -1,3 +1,5 @@
+using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using TriAssess.Api.Authorization;
 using TriAssess.Api.Errors;
@@ -79,6 +81,19 @@ builder.Services.AddCors(options => options.AddPolicy(frontendCorsPolicy, policy
         .AllowCredentials();
 }));
 
+// ── Reverse proxy ─────────────────────────────────────────────────────────────
+// Sau proxy, Connection.RemoteIpAddress là IP của proxy: hạn mức theo IP của /auth/login và
+// /auth/password/forgot sẽ áp chung cho MỌI người dùng. Chỉ tin X-Forwarded-* từ proxy đã khai —
+// tin từ bất kỳ ai thì kẻ dò mật khẩu tự đặt header là thoát hạn mức.
+// shortcut: chỉ nhận IP đơn lẻ, chưa nhận dải CIDR (KnownNetworks) — thêm khi proxy đổi IP theo mỗi lần deploy.
+var knownProxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [];
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    foreach (var proxy in knownProxies) options.KnownProxies.Add(IPAddress.Parse(proxy));
+});
+
 builder.Services.AddTriAssessSwagger();
 
 var app = builder.Build();
@@ -86,6 +101,9 @@ var app = builder.Build();
 // ── Pipeline ──────────────────────────────────────────────────────────────────
 // Đứng đầu để bắt được cả lỗi của những middleware sau nó.
 app.UseExceptionHandler();
+
+// Trước HTTPS redirection và rate limiter: cả hai cần IP và scheme THẬT của người dùng.
+if (knownProxies.Length > 0) app.UseForwardedHeaders();
 
 if (app.Environment.IsDevelopment())
 {

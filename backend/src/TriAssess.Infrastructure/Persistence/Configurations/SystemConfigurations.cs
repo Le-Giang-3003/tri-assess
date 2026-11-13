@@ -109,3 +109,37 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         // và UserId = null là hợp lệ (hành động của hệ thống).
     }
 }
+
+/// <summary>Bảng <c>GeneratedReports</c> — Database Design §11.8.</summary>
+internal sealed class GeneratedReportConfiguration : IEntityTypeConfiguration<GeneratedReport>
+{
+    public void Configure(EntityTypeBuilder<GeneratedReport> builder)
+    {
+        builder.ToTable("GeneratedReports", t =>
+        {
+            t.HasCheckConstraint("CK_GeneratedReports_ReportType", EnumCheck.In("ReportType", GeneratedReportTypes.All));
+            t.HasCheckConstraint("CK_GeneratedReports_Status", EnumCheck.In("Status", GeneratedReportStatuses.All));
+
+            // Dòng Succeeded mà không trỏ được tới file là dòng không tải được — chặn ở database.
+            t.HasCheckConstraint(
+                "CK_GeneratedReports_SucceededHasFile",
+                $"[Status] <> '{GeneratedReportStatuses.Succeeded}' OR ([StorageKey] IS NOT NULL AND [FileName] IS NOT NULL)");
+        });
+
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.ReportType).HasMaxLength(30).IsRequired();
+        builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
+        builder.Property(x => x.FileName).HasMaxLength(255);
+        builder.Property(x => x.StorageKey).HasMaxLength(500);
+
+        builder.HasOne(x => x.Team).WithMany().HasForeignKey(x => x.TeamId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.Round).WithMany().HasForeignKey(x => x.RoundId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.GeneratedByUser).WithMany().HasForeignKey(x => x.GeneratedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Dùng khi liệt kê các lần xuất của một loại báo cáo, mới nhất trước.
+        builder.HasIndex(x => new { x.ReportType, x.CreatedAt })
+            .HasDatabaseName("IX_GeneratedReports_ReportType_CreatedAt");
+    }
+}

@@ -9,6 +9,7 @@ import { useTeam, useUpdateTeamDescription } from '@/features/acd/api/acd-api';
 import { formText } from '@/lib/utils';
 
 import { useTeamAccess } from '../api/reg-api';
+import { REG_MESSAGES } from '../labels';
 import { UseCaseLedger } from './UseCaseLedger';
 import { WorkflowList } from './WorkflowList';
 
@@ -43,13 +44,8 @@ function TeamDescription({ teamId, canWrite }: { teamId: number; canWrite: boole
           />
         )}
       </Field>
-      {update.error && <ProblemNotice error={update.error} />}
-      <Button
-        type="submit"
-        variant="outline"
-        disabled={update.isPending || !team.data}
-        className="h-9 px-3"
-      >
+      {update.error && <ProblemNotice error={update.error} messages={REG_MESSAGES} />}
+      <Button type="submit" variant="outline" disabled={update.isPending || !team.data}>
         Lưu mô tả
       </Button>
     </form>

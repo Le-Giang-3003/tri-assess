@@ -221,6 +221,31 @@
   color-scheme: dark;
 }
 
+/* Cụm đăng nhập (AuthLayout) chưa thiết kế lại: giữ bảng cam cũ, luôn sáng như trước. */
+[data-palette='legacy'] {
+  --foreground: #1E293B;
+  --primary: #FB923C;
+  --primary-foreground: #ffffff;
+  --muted: #FFF7ED;
+  --muted-foreground: #64748B;
+  --accent: #FFF7ED;
+  --accent-foreground: #EA580C;
+  --destructive: #DC2626;
+  --border: #FED7AA;
+  --input: #FED7AA;
+  --ring: #FB923C;
+}
+.dark [data-palette='legacy'] {
+  --foreground: #e8ebf0;
+  --muted: #1b212b;
+  --muted-foreground: #a3acb9;
+  --accent: #1d2430;
+  --accent-foreground: #FB923C;
+  --destructive: #f2786d;
+  --border: #262d38;
+  --input: #3a4352;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -304,6 +329,55 @@
   }
 }
 
+/* Dữ liệu vào chỗ: dòng bảng hiện dần lần lượt (10 dòng đầu so le, sau đó cùng lúc), ghi chú và lỗi
+   hạ xuống. Chỉ phát khi phần tử gắn vào DOM — refetch giữ nguyên key nên không nháy lại. Keyframe
+   `pop`, `settle`, `unfold` và `--ease` ở prototype.css. */
+.ledger tbody tr {
+  animation: pop 280ms var(--ease) both;
+  animation-delay: 300ms;
+}
+.ledger tbody tr:nth-child(1) {
+  animation-delay: 0ms;
+}
+.ledger tbody tr:nth-child(2) {
+  animation-delay: 30ms;
+}
+.ledger tbody tr:nth-child(3) {
+  animation-delay: 60ms;
+}
+.ledger tbody tr:nth-child(4) {
+  animation-delay: 90ms;
+}
+.ledger tbody tr:nth-child(5) {
+  animation-delay: 120ms;
+}
+.ledger tbody tr:nth-child(6) {
+  animation-delay: 150ms;
+}
+.ledger tbody tr:nth-child(7) {
+  animation-delay: 180ms;
+}
+.ledger tbody tr:nth-child(8) {
+  animation-delay: 210ms;
+}
+.ledger tbody tr:nth-child(9) {
+  animation-delay: 240ms;
+}
+.ledger tbody tr:nth-child(10) {
+  animation-delay: 270ms;
+}
+.note,
+.problem {
+  animation: settle 320ms var(--ease) both;
+}
+.iconfirm {
+  animation: unfold 220ms var(--ease);
+}
+/* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */
+.pop-in {
+  animation: pop 240ms var(--ease) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -313,31 +387,7 @@
   }
 }
 
-/* ==========================================================================
-   FIGMA DESIGN SYSTEM UTILITIES (SCR-01 Login & SCR-02 BR-38 Chặn)
-   ========================================================================== */
-.figma-card {
-  box-sizing: border-box;
-  background: #FFFFFF !important;
-  border: 0.8px solid #000000 !important;
-  box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1), 0px 1px 3px rgba(0, 0, 0, 0.1) !important;
-  border-radius: 14px !important;
-}
-
-.figma-input {
-  box-sizing: border-box;
-  height: 44px !important;
-  background: #FFFFFF !important;
-  border: 0.8px solid #000000 !important;
-  border-radius: 10px !important;
-  color: #000000 !important;
-  font-family: 'Inter', sans-serif !important;
-}
-
-.figma-input::placeholder {
-  color: #999999 !important;
-}
-
+/* Nút Google của màn đăng nhập (chưa thiết kế lại — xem [data-palette='legacy']). */
 .figma-btn-google {
   box-sizing: border-box;
   height: 52px !important;
@@ -354,49 +404,3 @@
 .figma-btn-google:hover:not(:disabled) {
   background: #EA580C !important;
 }
-
-.figma-btn-outline {
-  box-sizing: border-box;
-  height: 42px !important;
-  background: #FFFFFF !important;
-  border: 0.8px solid #000000 !important;
-  border-radius: 10px !important;
-  color: #000000 !important;
-  font-weight: 600 !important;
-  font-size: 14px !important;
-  transition: background-color 0.2s ease;
-}
-.figma-btn-outline:hover:not(:disabled) {
-  background: #F4F4F5 !important;
-}
-
-.figma-btn-agree {
-  box-sizing: border-box;
-  background: #FB923C !important;
-  border-radius: 10px !important;
-  color: #FFFFFF !important;
-  font-weight: 600 !important;
-  font-size: 14px !important;
-  transition: all 0.2s ease;
-}
-.figma-btn-agree:hover:not(:disabled) {
-  background: #F97316 !important;
-}
-.figma-btn-agree:disabled {
-  opacity: 0.5 !important;
-  cursor: not-allowed !important;
-}
-
-.figma-readbox {
-  box-sizing: border-box;
-  background: #FFFDF9 !important;
-  border: 0.8px solid #000000 !important;
-  border-radius: 14px !important;
-}
-
-.figma-badge-pill {
-  box-sizing: border-box;
-  border: 0.8px solid #000000 !important;
-  border-radius: 9999px !important;
-}
-

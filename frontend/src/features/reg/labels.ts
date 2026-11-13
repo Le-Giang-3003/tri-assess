@@ -69,7 +69,8 @@ export const REG_MESSAGES = {
   USE_CASE_CODE_TAKEN: 'Mã use case này đã có trong nhóm.',
   USE_CASE_FEATURE_NOT_IN_BASELINE: 'Tính năng không thuộc bản baseline của nhóm.',
   USE_CASE_CHANGE_NOTE_REQUIRED: 'Bỏ một use case phải kèm ghi chú lý do.',
-  USE_CASES_LOCKED: 'Bộ minh chứng Hội đồng 1.1 đã niêm phong — sổ use case chỉ đọc.',
+  USE_CASES_LOCKED:
+    'Bộ minh chứng của mốc Hội đồng 1.1 đã niêm phong — sổ use case đã bị khoá ở chế độ chỉ đọc.',
   DEMO_WORKFLOW_CODE_TAKEN: 'Mã workflow này đã có trong nhóm.',
   DEMO_WORKFLOW_LIMIT_REACHED:
     'Đã đủ số workflow tối đa. Sửa hoặc xoá một workflow có sẵn thay vì thêm mới.',
@@ -81,10 +82,11 @@ export const REG_MESSAGES = {
   DEMO_WORKFLOWS_NOT_READY_TO_FREEZE: 'Chưa chốt được. Các điều kiện còn thiếu nằm ngay bên dưới.',
 };
 
-export type TeamScreen = 'registration' | 'declarations' | 'traceability';
+export type TeamScreen = 'registration' | 'declarations' | 'traceability' | 'evidence';
 
 export const TEAM_SCREEN_TITLE: Record<TeamScreen, string> = {
   registration: 'Phiếu đăng ký',
   declarations: 'Use case & demo',
   traceability: 'Ma trận truy vết',
+  evidence: 'Minh chứng',
 };

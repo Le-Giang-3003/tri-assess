@@ -41,7 +41,7 @@ function EditTerm({ term }: { term: Term }) {
       {update.error && <ProblemNotice error={update.error} messages={TERM_MESSAGES} />}
       {update.isSuccess && <Note icon={CircleCheck}>Đã lưu kỳ {update.data.code}.</Note>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={update.isPending} className="h-9 px-3">
+        <Button type="submit" disabled={update.isPending}>
           Lưu kỳ
         </Button>
         {term.teamCount === 0 && (
@@ -88,21 +88,19 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
           điểm OGA nên bộ phần điểm bị khoá — sửa sẽ làm sai điểm đã nhập.
         </Note>
       )}
-      <div className="-mx-4 overflow-x-auto px-4">
-        <table className="w-full min-w-[460px] text-sm">
+      <div className="relative -mx-4 overflow-x-auto px-4">
+        <table className="ledger min-w-[460px]">
           <caption className="sr-only">Phần điểm OGA của kỳ</caption>
           <thead>
             <tr className="border-border text-muted-foreground border-b text-left text-xs">
-              <th scope="col" className="w-12 py-2 pr-2 font-medium">
+              <th scope="col" className="w-12">
                 Report
               </th>
-              <th scope="col" className="px-2 py-2 font-medium">
-                Tên
-              </th>
-              <th scope="col" className="w-24 px-2 py-2 text-right font-medium">
+              <th scope="col">Tên</th>
+              <th scope="col" className="num w-24">
                 Trọng số %
               </th>
-              <th scope="col" className="w-24 py-2 pl-2 text-right font-medium">
+              <th scope="col" className="num w-24">
                 Điểm tối thiểu
               </th>
             </tr>
@@ -110,8 +108,8 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.reportNo} className="border-border border-b">
-                <td className="figures py-1.5 pr-2">{r.reportNo}</td>
-                <td className="px-2 py-1.5">
+                <td className="figures">{r.reportNo}</td>
+                <td>
                   <Input
                     aria-label={`Tên phần ${r.reportNo}`}
                     value={r.name}
@@ -121,7 +119,7 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
                     className="h-8"
                   />
                 </td>
-                <td className="px-2 py-1.5">
+                <td>
                   <Input
                     aria-label={`Trọng số phần ${r.reportNo}`}
                     type="number"
@@ -134,7 +132,7 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
                     className="figures h-8 text-right"
                   />
                 </td>
-                <td className="py-1.5 pl-2">
+                <td>
                   <Input
                     aria-label={`Điểm tối thiểu phần ${r.reportNo}`}
                     type="number"
@@ -152,7 +150,7 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
           </tbody>
           <tfoot>
             <tr className="font-semibold">
-              <th scope="row" colSpan={2} className="py-2.5 pr-2 text-left">
+              <th scope="row" colSpan={2}>
                 Tổng trọng số
               </th>
               <td className={cn('figures px-2 py-2.5 text-right', !totalOk && 'text-destructive')}>
@@ -192,7 +190,6 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
               })),
             )
           }
-          className="h-9 px-3"
         >
           Lưu phần OGA
         </Button>
@@ -217,13 +214,13 @@ export default function TermDetailPage() {
       actions={
         t && (
           <>
-            <Button asChild variant="outline" className="h-9 px-3">
+            <Button asChild variant="outline">
               <Link to={inTerm(ROUTES.pmTeams)}>Nhóm</Link>
             </Button>
-            <Button asChild variant="outline" className="h-9 px-3">
+            <Button asChild variant="outline">
               <Link to={inTerm(ROUTES.pmMilestones)}>Chuỗi mốc</Link>
             </Button>
-            <Button asChild variant="outline" className="h-9 px-3">
+            <Button asChild variant="outline">
               <Link to={inTerm(ROUTES.pmImports)}>Import</Link>
             </Button>
           </>

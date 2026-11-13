@@ -160,10 +160,10 @@ function UseCaseForm({
       )}
       {mutation.error && <ProblemNotice error={mutation.error} messages={REG_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={mutation.isPending} className="h-9 px-3">
+        <Button type="submit" disabled={mutation.isPending}>
           {useCase ? 'Lưu use case' : 'Thêm use case'}
         </Button>
-        <Button type="button" variant="outline" onClick={onDone} className="h-9 px-3">
+        <Button type="button" variant="outline" onClick={onDone}>
           Huỷ
         </Button>
       </div>
@@ -175,7 +175,7 @@ function UseCaseForm({
 function Sources({ uc }: { uc: UseCase }) {
   return (
     <>
-      <td className="px-3 py-2.5">
+      <td>
         {TEAM_STATUS_LABEL[uc.teamStatus]}
         <span className="text-muted-foreground block text-xs">
           {uc.supervisorConfirmedAt ? (
@@ -196,7 +196,7 @@ function Sources({ uc }: { uc: UseCase }) {
           </span>
         )}
       </td>
-      <td className="px-3 py-2.5">{AI_EVIDENCE_LABEL[uc.aiCodeEvidence]}</td>
+      <td>{AI_EVIDENCE_LABEL[uc.aiCodeEvidence]}</td>
     </>
   );
 }
@@ -230,12 +230,7 @@ export function UseCaseLedger({
         />
         <div className="flex flex-wrap gap-2">
           {canWrite && editing === null && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setEditing('new')}
-              className="h-9 px-3"
-            >
+            <Button type="button" variant="outline" onClick={() => setEditing('new')}>
               <Plus aria-hidden="true" />
               Thêm use case
             </Button>
@@ -252,7 +247,6 @@ export function UseCaseLedger({
                     () => undefined,
                   )
                 }
-                className="h-9 px-3"
               >
                 Xác nhận {picked.size > 0 ? `${picked.size} đã chọn` : 'đã chọn'}
               </Button>
@@ -280,39 +274,37 @@ export function UseCaseLedger({
               {canWrite && ' Thêm use case đầu tiên và gắn nó với một tính năng của phiếu.'}
             </p>
           ) : (
-            <div className="-mx-4 overflow-x-auto px-4">
-              <table className="w-full min-w-[900px] text-sm">
+            <div className="relative -mx-4 overflow-x-auto px-4">
+              <table className="ledger min-w-[900px]">
                 <caption className="sr-only">Sổ use case của nhóm, ba nguồn mỗi use case</caption>
                 <thead>
                   <tr className="border-border text-muted-foreground border-b text-left align-bottom text-xs">
                     {canConfirm && (
-                      <th scope="col" className="w-8 py-2 pr-2">
+                      <th scope="col" className="w-8">
                         <span className="sr-only">Chọn</span>
                       </th>
                     )}
-                    <th scope="col" className="py-2 pr-3 font-medium">
-                      Use case
-                    </th>
-                    <th scope="col" className="w-28 px-3 py-2 font-medium">
+                    <th scope="col">Use case</th>
+                    <th scope="col" className="w-28">
                       Tính năng
                     </th>
-                    <th scope="col" className="w-20 px-3 py-2 text-right font-medium">
-                      Trans.
+                    <th scope="col" className="num w-20">
+                      Transaction
                     </th>
-                    <th scope="col" className="w-44 px-3 py-2 font-medium">
+                    <th scope="col" className="w-44">
                       <PillarLabel pillar="Internal" note="nhóm khai" />
                     </th>
-                    <th scope="col" className="w-32 px-3 py-2 font-medium">
+                    <th scope="col" className="w-32">
                       <PillarLabel pillar="External" note="hội đồng demo" />
                     </th>
-                    <th scope="col" className="w-36 px-3 py-2 font-medium">
+                    <th scope="col" className="w-36">
                       <PillarLabel pillar="Industry" note="đọc code" />
                     </th>
-                    <th scope="col" className="w-36 py-2 pl-3 font-medium">
+                    <th scope="col" className="w-36">
                       Kết luận
                     </th>
                     {canWrite && (
-                      <th scope="col" className="w-12 py-2">
+                      <th scope="col" className="w-12">
                         <span className="sr-only">Sửa</span>
                       </th>
                     )}
@@ -322,7 +314,7 @@ export function UseCaseLedger({
                   {list.map((uc) =>
                     editing === uc.id ? (
                       <tr key={uc.id}>
-                        <td colSpan={9} className="py-2">
+                        <td colSpan={9}>
                           <UseCaseForm
                             teamId={teamId}
                             useCase={uc}
@@ -339,7 +331,7 @@ export function UseCaseLedger({
                         )}
                       >
                         {canConfirm && (
-                          <td className="py-2.5 pr-2">
+                          <td>
                             <input
                               type="checkbox"
                               aria-label={`Chọn ${uc.code}`}
@@ -355,7 +347,7 @@ export function UseCaseLedger({
                             />
                           </td>
                         )}
-                        <td className="py-2.5 pr-3">
+                        <td>
                           <span className="figures font-medium">{uc.code}</span> {uc.name}
                           {uc.teamStatus === 'Dropped' && uc.changeNote && (
                             <span className="block text-xs">Lý do bỏ: {uc.changeNote}</span>
@@ -366,12 +358,12 @@ export function UseCaseLedger({
                             </span>
                           )}
                         </td>
-                        <td className="figures px-3 py-2.5">
+                        <td className="figures">
                           {uc.featureCode ?? <StatusTag tone="alert">Chưa gắn</StatusTag>}
                         </td>
-                        <td className="figures px-3 py-2.5 text-right">{uc.transactionCount}</td>
+                        <td className="figures num">{uc.transactionCount}</td>
                         <Sources uc={uc} />
-                        <td className="py-2.5 pl-3">
+                        <td>
                           {uc.isContradictedByDemo ? (
                             <StatusTag tone="alert">Demo mâu thuẫn</StatusTag>
                           ) : uc.isCompleted ? (
@@ -386,7 +378,7 @@ export function UseCaseLedger({
                           </span>
                         </td>
                         {canWrite && (
-                          <td className="py-2">
+                          <td>
                             <Button
                               type="button"
                               variant="ghost"

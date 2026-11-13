@@ -99,6 +99,12 @@ public static class DependencyInjection
         services.AddScoped<Evidence.Common.SubmissionReader>();
         services.AddScoped<Evidence.Common.SubmissionSealer>();
 
+        // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────
+        // Builder dùng chung bởi job xuất file và endpoint xem xung đột của PM, nên hai bên luôn là
+        // MỘT phép kiểm. Processor được việc nền lấy ra từ scope riêng của nó.
+        services.AddScoped<PermissionReports.Common.PermissionReportBuilder>();
+        services.AddScoped<PermissionReports.Common.PermissionReportExportProcessor>();
+
         return services;
     }
 }

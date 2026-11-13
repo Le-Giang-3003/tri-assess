@@ -467,7 +467,6 @@ export function ClaimEditor({
                 type="submit"
                 variant="outline"
                 disabled={definition.isPending || (!!claim && !definitionDirty)}
-                className="h-9 px-3"
               >
                 {claim ? 'Lưu định nghĩa' : 'Thêm nhận định'}
               </Button>
@@ -501,7 +500,6 @@ export function ClaimEditor({
                       .mutateAsync(toSourceRequests(sources, claim.valueType))
                       .catch(rememberKnownKeys)
                   }
-                  className="h-9 px-3"
                 >
                   Lưu nguồn
                 </Button>
@@ -532,7 +530,7 @@ export function ClaimEditor({
             onConfirm={() => leave(onClose)}
           />
         ) : (
-          <Button type="button" variant="outline" onClick={onClose} className="h-9 px-3">
+          <Button type="button" variant="outline" onClick={onClose}>
             Đóng
           </Button>
         )}

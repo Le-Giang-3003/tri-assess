@@ -166,10 +166,10 @@ function CreateFramework({ onCancel }: { onCancel: () => void }) {
       )}
       {create.error && !taken && <ProblemNotice error={create.error} messages={FWK_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={create.isPending} className="h-9 px-3">
+        <Button type="submit" disabled={create.isPending}>
           Tạo khung
         </Button>
-        <Button type="button" variant="outline" onClick={onCancel} className="h-9 px-3">
+        <Button type="button" variant="outline" onClick={onCancel}>
           Huỷ
         </Button>
       </div>
@@ -232,7 +232,6 @@ export default function FrameworksPage() {
           variant="outline"
           aria-expanded={adding}
           onClick={() => setAdding(!adding)}
-          className="h-9 px-3"
         >
           <Plus aria-hidden="true" />
           Tạo khung
@@ -295,7 +294,11 @@ export default function FrameworksPage() {
             </Select>
           )}
         </Field>
-        <Button type="submit" variant="outline" className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1">
+        <Button
+          type="submit"
+          variant="outline"
+          className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1"
+        >
           <Search aria-hidden="true" />
           Lọc
         </Button>
@@ -341,33 +344,27 @@ export default function FrameworksPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="-mx-4 hidden overflow-x-auto px-4 sm:block">
-                  <table className="w-full min-w-[880px] text-sm">
+                <div className="relative -mx-4 hidden overflow-x-auto px-4 sm:block">
+                  <table className="ledger min-w-[880px]">
                     <caption className="sr-only">Khung đánh giá khớp bộ lọc</caption>
                     <thead>
                       <tr className="border-border text-muted-foreground border-b text-left text-xs">
-                        <th scope="col" className="py-2 pr-3 font-medium">
-                          Khung
-                        </th>
-                        <th scope="col" className="w-[32%] px-3 py-2 font-medium">
+                        <th scope="col">Khung</th>
+                        <th scope="col" className="w-[32%]">
                           Tên
                         </th>
-                        <th scope="col" className="px-3 py-2 text-right font-medium">
+                        <th scope="col" className="num">
                           Nhận định
                         </th>
-                        <th scope="col" className="px-3 py-2 text-right font-medium">
+                        <th scope="col" className="num">
                           Thành phần điểm
                         </th>
-                        <th scope="col" className="px-3 py-2 text-right font-medium">
+                        <th scope="col" className="num">
                           Mốc dùng
                         </th>
-                        <th scope="col" className="px-3 py-2 font-medium">
-                          Trạng thái
-                        </th>
-                        <th scope="col" className="px-3 py-2 font-medium">
-                          Publish lúc
-                        </th>
-                        <th scope="col" className="py-2 pl-3">
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Publish lúc</th>
+                        <th scope="col">
                           <span className="sr-only">Lịch sử</span>
                         </th>
                       </tr>
@@ -378,10 +375,10 @@ export default function FrameworksPage() {
                           key={f.id}
                           className="border-border hover:bg-accent/60 border-b align-top"
                         >
-                          <td className="py-2.5 pr-3">
+                          <td>
                             <FrameworkLink f={f} />
                           </td>
-                          <td className="max-w-0 px-3 py-2.5">
+                          <td className="max-w-0">
                             <span className="block truncate" title={f.name}>
                               {f.name}
                             </span>
@@ -389,25 +386,25 @@ export default function FrameworksPage() {
                               {FRAMEWORK_MILESTONE_TYPE_LABEL[f.milestoneType]}
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 text-right">
+                          <td className="num">
                             <Count value={f.claimCount} />
                           </td>
-                          <td className="px-3 py-2.5 text-right">
+                          <td className="num">
                             <Count
                               value={f.scoreComponentCount}
                               empty={f.milestoneType !== 'DefenseCommittee'}
                             />
                           </td>
-                          <td className="px-3 py-2.5 text-right">
+                          <td className="num">
                             <Count value={f.usedByRoundCount} />
                           </td>
-                          <td className="px-3 py-2.5">
+                          <td>
                             <FrameworkStatusTag status={f.status} />
                           </td>
-                          <td className="px-3 py-2.5">
+                          <td>
                             <PublishedAt value={f.publishedAt} />
                           </td>
-                          <td className="py-2.5 pl-3 text-right">
+                          <td className="num">
                             <Link
                               to={ROUTES.frameworkHistory(f.id)}
                               className="underline-offset-2 hover:underline"

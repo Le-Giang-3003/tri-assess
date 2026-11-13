@@ -187,7 +187,7 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                         column: x => x.ScheduleRunId,
                         principalTable: "ScheduleRuns",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(

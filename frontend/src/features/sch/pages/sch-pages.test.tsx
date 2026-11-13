@@ -1,0 +1,165 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { routes } from '@/app/router';
+import { useSession } from '@/stores/session';
+import type { AccountRole, AuthSession, Me } from '@/types/auth';
+
+import type { LecturerAvailability, TeamAvailability } from '../types';
+
+function session(roles: AccountRole[]): AuthSession {
+  return {
+    accessToken: 'a',
+    tokenType: 'Bearer',
+    expiresIn: 900,
+    accessTokenExpiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+    refreshToken: 'r',
+    refreshTokenExpiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+    user: { id: 7, email: 'sv@fpt.edu.vn', fullName: 'Sinh viên', roles, isFirstSignIn: false },
+    privacyNotice: {
+      currentVersion: 1,
+      acknowledgedVersion: 1,
+      acknowledgementRequired: false,
+      researchConsent: false,
+      upcoming: null,
+    },
+  };
+}
+
+const term = { id: 1, status: 'Active' };
+const round = { id: 5, termId: 1, sequence: 1, name: 'Hội đồng 1.1', status: 'SlotRegistration' };
+
+const slot = (id: number, n: number, on: boolean) => ({
+  id,
+  timeSlotId: id,
+  slotNumber: n,
+  startAt: `2026-11-10T0${n}:00:00Z`,
+  endAt: `2026-11-10T0${n}:45:00Z`,
+  isAvailable: on,
+});
+
+const lecturerAvailability: LecturerAvailability = {
+  roundId: 5,
+  roundName: 'Hội đồng 1.1',
+  roundStatus: 'SlotRegistration',
+  deadline: '2026-11-08T17:00:00Z',
+  isOpen: true,
+  selectedCount: 0,
+  slots: [slot(1, 1, false), slot(2, 2, false)],
+};
+
+const teamAvailability: TeamAvailability = {
+  ...lecturerAvailability,
+  teamId: 9,
+  projectCode: 'FA26SE121',
+  requiredSlotCount: 2,
+  registeredByStudentId: null,
+  registeredAt: null,
+};
+
+const me = (isLeader: boolean): Me =>
+  ({
+    user: { id: 7, email: 'sv@fpt.edu.vn', fullName: 'Sinh viên' },
+    roles: ['Student'],
+    assignments: {
+      teams: [{ teamId: 9, projectCode: 'FA26SE121', termId: 1, isLeader }],
+      supervisedTeams: [],
+      councilMemberships: [],
+    },
+  }) as unknown as Me;
+
+function renderAt(path: string, role: AccountRole, seed: (c: QueryClient) => void) {
+  useSession.setState({ session: session([role]) });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, enabled: false, staleTime: Infinity } },
+  });
+  seed(client);
+  render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
+    </QueryClientProvider>,
+  );
+}
+
+afterEach(() => useSession.setState({ session: null, endedReason: null }));
+
+describe('SCR-30 · lịch rảnh giảng viên', () => {
+  it('kỳ chưa có mốc nào: nói rõ thay vì quay Skeleton mãi', () => {
+    renderAt('/me/availability', 'Lecturer', (c) => {
+      c.setQueryData(['acd', 'terms'], [term]);
+      c.setQueryData(['acd', 'rounds', 1], []);
+    });
+    expect(screen.getByText(/chưa có mốc nào/)).toBeInTheDocument();
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
+  it('không giới hạn số slot: Lưu chỉ bật sau khi người dùng đổi lựa chọn', () => {
+    renderAt('/me/availability', 'Lecturer', (c) => {
+      c.setQueryData(['acd', 'terms'], [term]);
+      c.setQueryData(['acd', 'rounds', 1], [round]);
+      c.setQueryData(['sch', 'my-availability', 5], lecturerAvailability);
+    });
+    const save = screen.getByRole('button', { name: 'Lưu lịch rảnh' });
+    expect(save).toBeDisabled();
+    fireEvent.click(screen.getAllByRole('checkbox')[0]!);
+    expect(save).toBeEnabled();
+  });
+});
+
+describe('SCR-52 · lịch rảnh nhóm', () => {
+  const seed = (leader: boolean) => (c: QueryClient) => {
+    c.setQueryData(['auth', 'me'], me(leader));
+    c.setQueryData(['acd', 'terms'], [term]);
+    c.setQueryData(['acd', 'rounds', 1], [round]);
+    c.setQueryData(['sch', 'team-availability', 5, 9], teamAvailability);
+  };
+
+  it('leader: chỉ lưu được khi khai ĐÚNG requiredSlotCount, ít hay nhiều đều bị chặn (FR-SCH-04)', () => {
+    renderAt('/team/availability', 'Student', seed(true));
+    const save = screen.getByRole('button', { name: 'Lưu lịch rảnh nhóm' });
+    const [a, b] = screen.getAllByRole('checkbox');
+    fireEvent.click(a!);
+    expect(save).toBeDisabled(); // 1/2
+    fireEvent.click(b!);
+    expect(save).toBeEnabled(); // 2/2
+  });
+
+  it('thành viên không phải leader: không có nút ghi (lớp 2 của NFR-05)', () => {
+    renderAt('/team/availability', 'Student', seed(false));
+    expect(screen.queryByRole('button', { name: 'Lưu lịch rảnh nhóm' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Phân quyền màn SCH (lớp 1 của NFR-05)', () => {
+  const denied = /Không có quyền mở màn này/;
+  const seed = (c: QueryClient) => {
+    c.setQueryData(['acd', 'terms'], [term]);
+    c.setQueryData(['acd', 'rounds', 1], [round]);
+  };
+
+  it.each([
+    ['/pm/rooms', 'Student'],
+    ['/pm/rooms', 'Lecturer'],
+    ['/pm/schedule', 'Lecturer'],
+    ['/pm/schedule/5/board', 'Student'],
+    ['/admin/catalogs', 'ProgramManager'],
+    ['/cnc/sessions', 'Student'],
+  ] as [string, AccountRole][])('%s chặn role %s', (path, role) => {
+    renderAt(path, role, seed);
+    expect(screen.getByText(denied)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['/pm/rooms', 'ProgramManager', 'Phòng hội đồng'],
+    ['/pm/schedule/5', 'ProgramManager', 'Lượt xếp lịch'],
+    ['/pm/schedule/5/board', 'ProgramManager', 'Bảng xếp lịch'],
+    ['/admin/catalogs', 'Admin', 'Tag tài liệu & khuôn slot'],
+    ['/cnc/sessions', 'Lecturer', 'Lịch của tôi'],
+  ] as [string, AccountRole, string][])('%s mở được với %s', (path, role, title) => {
+    renderAt(path, role, seed);
+    expect(screen.queryByText(denied)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+  });
+});

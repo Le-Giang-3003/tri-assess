@@ -133,7 +133,7 @@
 | 62 | `ActionItems` | TRI | nghiệp vụ [audit] | — | |
 | 63 | `DefenseScoreAggregates` | TRI | dẫn xuất | — | 🆕 |
 | 64 | `MilestoneCarryOvers` | TRI | nghiệp vụ [audit] | — | 🆕 |
-| 65 | `GeneratedReports` | TRI | [technical] | — | ✏️ trạng thái job |
+| 65 | `GeneratedReports` | TRI | [technical] | ✅ | ✏️ trạng thái job · migrate sớm ở `UsrPermissionReport` cho `FR-USR-06` |
 | 66 | `AuditLogs` | SYS | [technical] | ✅ | |
 | 67 | `Notifications` | SYS | [technical] | — | |
 | 68 | `SystemSettings` | SYS | [technical] | ✅ | *(code có thêm `IsRequired`)* |
@@ -1413,7 +1413,7 @@ Khoá nghiệp vụ: `TargetRoundId`, `TeamId`, `StudentId`, `ItemCode`
 Index: UNIQUE (TargetRoundId, TeamId, StudentId, ItemCode).
 *(app)* Bộ minh chứng đã `Sealed` của mốc nguồn vẫn truy cập được, **không mở lại** niêm phong (`BR-19`); Council 2 chỉ chấm hạng mục đã chuyển. ⚠ Hai mốc nguồn, `OutcomeMode` của Council 2, và nguồn `FR-TRI-10 = Failed` còn mở — SRS §5.3 #23.
 
-### 11.8 `GeneratedReports` [technical] ✏️
+### 11.8 `GeneratedReports` [technical] ✏️ ✅
 
 File hệ thống sinh ra, và **job xuất bất đồng bộ** sinh ra chúng. · Phục vụ: `FR-OBS-08`, `FR-TRI-09`, `FR-TRI-13`, `FR-USR-06`, `FR-RPT-02`, `FR-RPT-05`
 
@@ -1432,7 +1432,9 @@ File hệ thống sinh ra, và **job xuất bất đồng bộ** sinh ra chúng.
 | CreatedAt | datetime2 | NOT NULL | |
 | CompletedAt | datetime2 | NULL | 🆕 |
 
-CHECK: `Status <> 'Succeeded' OR (StorageKey IS NOT NULL AND FileName IS NOT NULL)`.
+CHECK: `Status <> 'Succeeded' OR (StorageKey IS NOT NULL AND FileName IS NOT NULL)`; `ReportType` và `Status` trong danh sách giá trị ở trên (khai đủ 7 loại ngay để module sau không phải đổi CHECK).
+Index: (ReportType, CreatedAt) — liệt kê các lần xuất của một loại, mới nhất trước. FK `TeamId`, `RoundId`, `GeneratedByUserId` đều `Restrict`.
+*Hiện thực (migration `UsrPermissionReport`)*: `FR-USR-06` là chủ đầu tiên. Với `PermissionReport`, `Parameters` = `{termId, roundId, teamId, role, format}`; `TeamId`, `RoundId` lấy từ bộ lọc.
 *(app)* Lần tải file `PermissionReport` và `ResearchDataset` ghi `AuditLogs` với `Action = Export` (API §1.9).
 
 ---

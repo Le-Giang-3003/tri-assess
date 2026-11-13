@@ -317,7 +317,7 @@ function LecturerDashboardHub() {
         <Button variant="outline" size="sm" asChild>
           <Link to={ROUTES.supTeams}>
             <Users className="mr-1.5 size-4" />
-            Xem nhóm hướng dẫn (SCR-32)
+            Xem nhóm hướng dẫn
           </Link>
         </Button>
       }
@@ -575,10 +575,10 @@ function PmDashboardHub() {
       actions={
         <div className="flex gap-2">
           <Button variant="outline" size="sm" asChild>
-            <Link to={ROUTES.pmTeams}>Xem nhóm (SCR-21)</Link>
+            <Link to={ROUTES.pmTeams}>Xem nhóm</Link>
           </Button>
           <Button variant="outline" size="sm" asChild>
-            <Link to={ROUTES.pmTerms}>Kỳ học & OGA (SCR-15)</Link>
+            <Link to={ROUTES.pmTerms}>Kỳ học & OGA</Link>
           </Button>
         </div>
       }
@@ -826,10 +826,10 @@ function AdminDashboardHub() {
       actions={
         <div className="flex gap-2">
           <Button variant="outline" size="sm" asChild>
-            <Link to={ROUTES.adminUsers}>Người dùng & role (SCR-10)</Link>
+            <Link to={ROUTES.adminUsers}>Người dùng & role</Link>
           </Button>
           <Button variant="outline" size="sm" asChild>
-            <Link to={ROUTES.adminAudit}>Audit log (SCR-13)</Link>
+            <Link to={ROUTES.adminAudit}>Audit log</Link>
           </Button>
         </div>
       }

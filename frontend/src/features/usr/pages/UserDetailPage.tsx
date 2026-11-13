@@ -338,7 +338,14 @@ export default function UserDetailPage() {
               to={`${ROUTES.adminAudit}?entityType=User&entityId=${u.id}`}
               className="underline underline-offset-2 hover:no-underline"
             >
-              xem audit log của tài khoản này
+              lịch sử tài khoản
+            </Link>{' '}
+            ·{' '}
+            <Link
+              to={`${ROUTES.adminAudit}?userId=${u.id}`}
+              className="underline underline-offset-2 hover:no-underline"
+            >
+              việc người này đã làm
             </Link>
           </>
         )

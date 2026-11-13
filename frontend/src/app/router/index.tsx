@@ -14,16 +14,27 @@ import AccountPage from '@/features/auth/pages/AccountPage';
 import GoogleCallbackPage from '@/features/auth/pages/GoogleCallbackPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage';
+import TeamEvidencePage from '@/features/evd/pages/TeamEvidencePage';
+import TeamRepositoryPage from '@/features/evd/pages/TeamRepositoryPage';
 import CriteriaHistoryPage from '@/features/fwk/pages/CriteriaHistoryPage';
 import FrameworkEditorPage from '@/features/fwk/pages/FrameworkEditorPage';
 import FrameworksPage from '@/features/fwk/pages/FrameworksPage';
 import SupervisedTeamsPage from '@/features/reg/pages/SupervisedTeamsPage';
 import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
+import CatalogsPage from '@/features/sch/pages/CatalogsPage';
+import LecturerAvailabilityPage from '@/features/sch/pages/LecturerAvailabilityPage';
+import MySchedulePage from '@/features/sch/pages/MySchedulePage';
+import RoomsPage from '@/features/sch/pages/RoomsPage';
+import ScheduleBoardPage from '@/features/sch/pages/ScheduleBoardPage';
+import SchedulePage from '@/features/sch/pages/SchedulePage';
+import TeamAvailabilityPage from '@/features/sch/pages/TeamAvailabilityPage';
 import AuditPage from '@/features/usr/pages/AuditPage';
+import PermissionReportPage from '@/features/usr/pages/PermissionReportPage';
 import SettingsPage from '@/features/usr/pages/SettingsPage';
 import UserDetailPage from '@/features/usr/pages/UserDetailPage';
 import UsersPage from '@/features/usr/pages/UsersPage';
 
+import { registerRoutes } from './landing';
 import {
   GuestOnly,
   NotFound,
@@ -55,6 +66,11 @@ export const routes = [
             element: <AccountPage />,
             handle: { title: 'Tài khoản của tôi' },
           },
+          {
+            path: ROUTES.meSchedule,
+            element: <MySchedulePage />,
+            handle: { title: 'Lịch của tôi' },
+          },
           // Lớp 1 của SRS §3.1.3 ở phía client — chỉ để không mở màn chắc chắn bị 403; server vẫn kiểm.
           {
             element: <RequireRole roles={['Admin']} />,
@@ -71,9 +87,19 @@ export const routes = [
                 handle: { title: 'Nhật ký thao tác' },
               },
               {
+                path: ROUTES.adminPermissionReport,
+                element: <PermissionReportPage />,
+                handle: { title: 'Báo cáo phân quyền' },
+              },
+              {
                 path: ROUTES.adminSettings,
                 element: <SettingsPage />,
                 handle: { title: 'Thông báo quyền riêng tư' },
+              },
+              {
+                path: ROUTES.adminCatalogs,
+                element: <CatalogsPage />,
+                handle: { title: 'Tag tài liệu & khuôn slot' },
               },
             ],
           },
@@ -112,6 +138,27 @@ export const routes = [
                 element: <MilestonePage />,
                 handle: { title: 'Cấu hình mốc' },
               },
+              { path: ROUTES.pmRooms, element: <RoomsPage />, handle: { title: 'Phòng hội đồng' } },
+              {
+                path: '/pm/schedule',
+                element: <SchedulePage />,
+                handle: { title: 'Lượt xếp lịch' },
+              },
+              {
+                path: '/pm/schedule/:roundId',
+                element: <SchedulePage />,
+                handle: { title: 'Lượt xếp lịch' },
+              },
+              {
+                path: '/pm/schedule/board',
+                element: <ScheduleBoardPage />,
+                handle: { title: 'Bảng xếp lịch' },
+              },
+              {
+                path: '/pm/schedule/:roundId/board',
+                element: <ScheduleBoardPage />,
+                handle: { title: 'Bảng xếp lịch' },
+              },
               {
                 path: ROUTES.pmFrameworks,
                 element: <FrameworksPage />,
@@ -132,6 +179,22 @@ export const routes = [
                 element: <SupervisedTeamsPage />,
                 handle: { title: 'Nhóm hướng dẫn' },
               },
+              // SCR-40: cùng dữ liệu `/me/schedule` với SCR-31, vào từ khu hội đồng.
+              {
+                path: ROUTES.cncSessions,
+                element: <MySchedulePage />,
+                handle: { title: 'Buổi hội đồng của tôi' },
+              },
+              {
+                path: '/me/availability',
+                element: <LecturerAvailabilityPage />,
+                handle: { title: 'Đăng ký lịch rảnh' },
+              },
+              {
+                path: '/me/availability/:roundId',
+                element: <LecturerAvailabilityPage />,
+                handle: { title: 'Đăng ký lịch rảnh' },
+              },
             ],
           },
           {
@@ -151,6 +214,11 @@ export const routes = [
                 path: '/sup/teams/:teamId/traceability',
                 element: <SupervisorTeamPage screen="traceability" />,
                 handle: { title: 'Ma trận truy vết' },
+              },
+              {
+                path: '/sup/teams/:teamId/evidence',
+                element: <SupervisorTeamPage screen="evidence" />,
+                handle: { title: 'Minh chứng' },
               },
               // SCR-19 chỉ đọc: GVHD và thành viên hội đồng xem bộ tiêu chí họ sắp chấm theo (FR-FWK-07).
               {
@@ -178,6 +246,31 @@ export const routes = [
                 element: <MyTeamPage screen="traceability" />,
                 handle: { title: 'Ma trận truy vết' },
               },
+              {
+                path: '/team/availability',
+                element: <TeamAvailabilityPage />,
+                handle: { title: 'Lịch rảnh nhóm' },
+              },
+              {
+                path: '/team/availability/:roundId',
+                element: <TeamAvailabilityPage />,
+                handle: { title: 'Lịch rảnh nhóm' },
+              },
+              {
+                path: '/team/evidence',
+                element: <TeamEvidencePage />,
+                handle: { title: 'Nộp minh chứng' },
+              },
+              {
+                path: '/team/evidence/:roundId',
+                element: <TeamEvidencePage />,
+                handle: { title: 'Nộp minh chứng' },
+              },
+              {
+                path: ROUTES.teamRepository,
+                element: <TeamRepositoryPage />,
+                handle: { title: 'Repository GitHub' },
+              },
             ],
           },
           { path: '*', element: <NotFound />, handle: { title: 'Không tìm thấy' } },
@@ -186,5 +279,7 @@ export const routes = [
     ],
   },
 ];
+
+registerRoutes(routes);
 
 export const router = createBrowserRouter(routes);

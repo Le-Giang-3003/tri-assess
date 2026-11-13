@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiPaged, apiRequest, apiWithPagination } from '@/lib/api-client';
+import { apiDownload, apiPaged, apiRequest, apiWithPagination } from '@/lib/api-client';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
 
@@ -8,10 +8,14 @@ import { isRoutine } from '../audit-routine';
 import type {
   AuditLogItem,
   CurrentPrivacyNotice,
+  PermissionConflict,
+  PermissionConflictQuery,
+  PermissionReportExport,
   PrivacyNoticeAcknowledgement,
   PrivacyNoticeAcknowledgementList,
   PrivacyNoticeVersionDetail,
   PrivacyNoticeVersionSummary,
+  StartPermissionReportRequest,
   UserActivation,
   UserDetail,
   UserListItem,
@@ -239,11 +243,12 @@ export function useAcknowledgePrivacyNotice() {
 }
 
 /** SCR-10 · Tra cứu người dùng — FR-USR-01, FR-USR-04 (tìm ai giữ một GitHub username). */
-export function useUsers(params: UserQuery) {
+export function useUsers(params: UserQuery, enabled = true) {
   return useQuery({
     queryKey: usrKeys.users(params),
     queryFn: () => apiPaged<UserListItem>('/users', params),
     placeholderData: (previous) => previous,
+    enabled,
   });
 }
 
@@ -352,5 +357,81 @@ export function useWithdrawPrivacyNotice() {
         url: `/privacy-notice/versions/${version}/withdraw`,
       }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['usr', 'privacy-notice'] }),
+  });
+}
+
+// ---- Báo cáo phân quyền — FR-USR-06 (xuất chạy nền, README §1.10) ----
+
+const PERMISSION = ['usr', 'permission-report'] as const;
+const POLL_MS = 1500;
+
+/** Các lần xuất, mới nhất trước — lịch sử của SCR-12. */
+export function usePermissionReportExports(page: number) {
+  return useQuery({
+    queryKey: [...PERMISSION, 'exports', page],
+    queryFn: () => apiPaged<PermissionReportExport>('/reports/permission', { page, pageSize: 10 }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** Một lần xuất; poll tới khi rời `Queued` / `Running`, rồi làm mới lịch sử. */
+export function usePermissionReportExport(id: number | null) {
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: [...PERMISSION, 'export', id],
+    queryFn: async () => {
+      const report = await apiRequest<PermissionReportExport>({
+        method: 'GET',
+        url: `/reports/permission/${id}`,
+      });
+      if (report.status === 'Succeeded' || report.status === 'Failed') {
+        void queryClient.invalidateQueries({ queryKey: [...PERMISSION, 'exports'] });
+      }
+      return report;
+    },
+    enabled: id !== null,
+    refetchInterval: (query) =>
+      query.state.data?.status === 'Queued' || query.state.data?.status === 'Running'
+        ? POLL_MS
+        : false,
+  });
+}
+
+export function useStartPermissionReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: StartPermissionReportRequest) =>
+      apiRequest<PermissionReportExport>({
+        method: 'POST',
+        url: '/reports/permission',
+        data: body,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...PERMISSION, 'exports'] }),
+  });
+}
+
+/** Tải file — mỗi lần tải là một dòng `Export` trong audit log. */
+export function useDownloadPermissionReport() {
+  return useMutation({
+    mutationFn: (report: PermissionReportExport) =>
+      apiDownload(
+        `/reports/permission/${report.id}/file`,
+        report.fileName ?? `permission-report-${report.id}.${report.format.toLowerCase()}`,
+      ),
+  });
+}
+
+/** Mục kiểm tra xung đột — Admin (SCR-12) và PM (màn xếp lịch). Cần ít nhất một bộ lọc. */
+export function usePermissionConflicts(params: PermissionConflictQuery) {
+  const hasScope = !!(params.termId || params.roundId || params.teamId);
+  return useQuery({
+    queryKey: [...PERMISSION, 'conflicts', params],
+    queryFn: () =>
+      apiRequest<PermissionConflict[]>({
+        method: 'GET',
+        url: '/reports/permission/conflicts',
+        params,
+      }),
+    enabled: hasScope,
   });
 }

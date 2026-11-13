@@ -63,6 +63,10 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(Evidence.SealingOptions.SectionName))
             .ValidateOnStart();
 
+        services.AddOptions<Reports.GeneratedReportStorageOptions>()
+            .Bind(configuration.GetSection(Reports.GeneratedReportStorageOptions.SectionName))
+            .ValidateOnStart();
+
         // Thời gian và người gọi được các interceptor dùng, nên phải đăng ký trước DbContext.
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
 
@@ -94,6 +98,7 @@ public static class DependencyInjection
 
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
         services.AddScoped<DatabaseSeeder>();
+        services.AddScoped<DemoDataSeeder>();
 
         services.AddSingleton<IPasswordHasher, AspNetPasswordHasher>();
         services.AddSingleton<ISecureTokenService, Sha256SecureTokenService>();
@@ -116,6 +121,10 @@ public static class DependencyInjection
         services.AddSingleton<IArtifactStore, Evidence.FileSystemArtifactStore>();
         services.AddSingleton<ITraceabilityMatrixExporter,
             Registration.ClosedXmlTraceabilityMatrixExporter>();
+
+        // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────
+        services.AddSingleton<IGeneratedReportStore, Reports.FileSystemGeneratedReportStore>();
+        services.AddSingleton<IPermissionReportExporter, Reports.PermissionReportExporter>();
 
         // Hàng đợi là Singleton (một kho việc duy nhất của tiến trình) và được đăng ký hai lần có
         // chủ ý: một lần làm interface cho handler, một lần làm kiểu cụ thể cho worker đọc nó.

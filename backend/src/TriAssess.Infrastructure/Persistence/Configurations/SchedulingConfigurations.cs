@@ -192,12 +192,15 @@ internal sealed class CouncilConfiguration : IEntityTypeConfiguration<Council>
             .HasForeignKey(x => x.RoundId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // SetNull chứ không Cascade: xoá một lần chạy KHÔNG được xoá hội đồng đã áp dụng —
+        // Không Cascade: xoá một lần chạy KHÔNG được xoá hội đồng đã áp dụng —
         // lượt review, quan sát và quyết định treo vào đó.
+        // ClientSetNull chứ không SetNull: SQL Server từ chối SET NULL ở đây vì Councils đã có đường
+        // cascade tới AssessmentRounds qua RoundId, và ScheduleRuns cũng cascade từ AssessmentRounds
+        // (lỗi 1785 "multiple cascade paths"). DB để NO ACTION; hiện chưa có code nào xoá ScheduleRuns.
         builder.HasOne(x => x.ScheduleRun)
             .WithMany()
             .HasForeignKey(x => x.ScheduleRunId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.ClientSetNull);
     }
 }
 

@@ -23,20 +23,18 @@ export function AccountLedger() {
 
   return (
     <div className="space-y-4">
-      <table className="figures w-full text-sm">
+      <table className="ledger figures">
         <caption className="sr-only">Số tài khoản theo role và trạng thái</caption>
         <thead>
           <tr className="border-border text-muted-foreground border-b text-left text-xs">
-            <th scope="col" className="py-2 pr-3 font-medium">
-              Role
-            </th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">
+            <th scope="col">Role</th>
+            <th scope="col" className="num">
               Tài khoản
             </th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">
+            <th scope="col" className="num">
               Hoạt động
             </th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">
+            <th scope="col" className="num">
               Vô hiệu hoá
             </th>
           </tr>
@@ -46,21 +44,15 @@ export function AccountLedger() {
             const row = data?.byRole[role];
             return (
               <tr key={role} className="border-border border-b">
-                <th scope="row" className="py-2.5 pr-3 text-left font-medium">
-                  {ROLE_LABEL[role]}
-                </th>
+                <th scope="row">{ROLE_LABEL[role]}</th>
                 {row ? (
                   <>
-                    <td className="px-3 py-2.5 text-right">{formatCount(row.total)}</td>
-                    <td className="px-3 py-2.5 text-right">
-                      {formatCount(row.total - row.inactive)}
-                    </td>
-                    <td className="text-muted-foreground px-3 py-2.5 text-right">
-                      {formatCount(row.inactive)}
-                    </td>
+                    <td className="num">{formatCount(row.total)}</td>
+                    <td className="num">{formatCount(row.total - row.inactive)}</td>
+                    <td className="text-muted-foreground num">{formatCount(row.inactive)}</td>
                   </>
                 ) : (
-                  <td colSpan={3} className="py-2.5 pl-3">
+                  <td colSpan={3}>
                     <span className="bg-muted block h-3 w-full animate-pulse rounded" />
                   </td>
                 )}
@@ -70,21 +62,15 @@ export function AccountLedger() {
         </tbody>
         <tfoot>
           <tr className="font-semibold">
-            <th scope="row" className="py-2.5 pr-3 text-left">
-              Tổng tài khoản
-            </th>
+            <th scope="row">Tổng tài khoản</th>
             {data ? (
               <>
-                <td className="px-3 py-2.5 text-right">{formatCount(data.total)}</td>
-                <td className="px-3 py-2.5 text-right">
-                  {formatCount(data.total - data.inactive)}
-                </td>
-                <td className="text-muted-foreground px-3 py-2.5 text-right">
-                  {formatCount(data.inactive)}
-                </td>
+                <td className="num">{formatCount(data.total)}</td>
+                <td className="num">{formatCount(data.total - data.inactive)}</td>
+                <td className="text-muted-foreground num">{formatCount(data.inactive)}</td>
               </>
             ) : (
-              <td colSpan={3} className="py-2.5 pl-3">
+              <td colSpan={3}>
                 <span className="bg-muted block h-3 w-full animate-pulse rounded" />
               </td>
             )}

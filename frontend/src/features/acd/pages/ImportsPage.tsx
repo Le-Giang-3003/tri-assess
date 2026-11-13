@@ -2,6 +2,7 @@ import { FileUp, Info, LoaderCircle } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 import { Note, StatusTag } from '@/components/common/DataList';
+import { FileField } from '@/components/common/FileField';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
@@ -82,30 +83,26 @@ function BatchResult({ batch }: { batch: ImportBatch }) {
         )}
       </p>
       {batch.errors.length > 0 && (
-        <div className="-mx-4 overflow-x-auto px-4">
-          <table className="w-full min-w-[520px] text-sm">
+        <div className="relative -mx-4 overflow-x-auto px-4">
+          <table className="ledger min-w-[520px]">
             <caption className="sr-only">Lỗi theo dòng của file {batch.fileName}</caption>
             <thead>
               <tr className="border-border text-muted-foreground border-b text-left text-xs">
-                <th scope="col" className="w-20 py-2 pr-3 text-right font-medium">
+                <th scope="col" className="num w-20">
                   Dòng
                 </th>
-                <th scope="col" className="w-52 px-3 py-2 font-medium">
+                <th scope="col" className="w-52">
                   Mã lỗi
                 </th>
-                <th scope="col" className="py-2 pl-3 font-medium">
-                  Chi tiết
-                </th>
+                <th scope="col">Chi tiết</th>
               </tr>
             </thead>
             <tbody>
               {batch.errors.map((e, i) => (
                 <tr key={i} className="border-border border-b align-top">
-                  <td className="figures py-2 pr-3 text-right">
-                    {e.rowNumber === 0 ? 'cả file' : e.rowNumber}
-                  </td>
-                  <td className="figures px-3 py-2 text-xs">{e.code}</td>
-                  <td className="py-2 pl-3">{e.message}</td>
+                  <td className="figures num">{e.rowNumber === 0 ? 'cả file' : e.rowNumber}</td>
+                  <td className="figures text-xs">{e.code}</td>
+                  <td>{e.message}</td>
                 </tr>
               ))}
             </tbody>
@@ -160,18 +157,16 @@ function Uploader({
         <dd className="figures text-xs leading-5">{info.optional.join(', ')}</dd>
       </dl>
       <div className="flex flex-wrap items-center gap-3">
-        <label className="sr-only" htmlFor={`file-${kind}`}>
-          File {info.title.toLowerCase()}
-        </label>
-        <input
+        <FileField
           id={`file-${kind}`}
           name="file"
-          type="file"
+          aria-label={`File ${info.title.toLowerCase()}`}
+          hint=".xlsx hoặc .csv, tối đa 50 MB"
           required
           accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-          className="file:border-border file:bg-background hover:file:bg-accent max-w-full text-sm file:mr-3 file:h-9 file:rounded-md file:border file:px-3 file:text-sm"
+          className="min-w-0 flex-1 basis-64"
         />
-        <Button type="submit" disabled={start.isPending} className="h-9 px-3">
+        <Button type="submit" disabled={start.isPending}>
           {start.isPending ? (
             <LoaderCircle className="animate-spin" aria-hidden="true" />
           ) : (

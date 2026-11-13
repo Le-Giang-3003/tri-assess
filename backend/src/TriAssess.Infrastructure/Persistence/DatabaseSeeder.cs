@@ -27,6 +27,24 @@ public sealed class SeedOptions
     /// Để trống thì Admin đăng nhập bằng Google như mọi người.
     /// </summary>
     public string? FirstAdminPassword { get; set; }
+
+    /// <summary>
+    /// Tài khoản thử theo role để xem dashboard của từng vai. CHỈ khai ở
+    /// <c>appsettings.Development.json</c> (gitignored); để trống thì không seed gì.
+    /// </summary>
+    public List<DevAccountSeed> DevAccounts { get; set; } = [];
+
+    /// <summary>Seed dữ liệu giả (kỳ, nhóm, hội đồng…) — xem <see cref="DemoDataSeeder"/>. Chỉ bật ở dev.</summary>
+    public bool DemoData { get; set; }
+}
+
+/// <summary>Một tài khoản thử: <c>Role</c> là một trong <see cref="RoleNames"/>.</summary>
+public sealed class DevAccountSeed
+{
+    public string Email { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string Role { get; set; } = "";
+    public string Password { get; set; } = "";
 }
 
 /// <summary>
@@ -58,6 +76,7 @@ public sealed class DatabaseSeeder(
         await SeedPrivacyNoticeAsync(cancellationToken);
         await SeedFirstAdminAsync(cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
+        await SeedDevAccountsAsync(cancellationToken);
 
         // Sau SaveChanges vì khung cần một Users.Id thật làm CreatedByUserId.
         await SeedAssessmentFrameworksAsync(cancellationToken);
@@ -295,7 +314,52 @@ public sealed class DatabaseSeeder(
         logger.LogInformation("Đã seed tài khoản Admin đầu tiên: {Email}", email);
     }
 
-    private const string DraftMarker = "[BẢN NHÁP do hệ thống seed — Admin phải thay trước pilot] ";
+    /// <summary>
+    /// Seed tài khoản thử theo <c>Seed:DevAccounts</c>. Idempotent theo email: đã có thì bỏ qua,
+    /// không đụng role hay mật khẩu đã sửa. Student/Lecturer được tạo kèm hồ sơ vì dashboard
+    /// của hai vai đó đọc từ bảng hồ sơ.
+    /// </summary>
+    private async Task SeedDevAccountsAsync(CancellationToken cancellationToken)
+    {
+        var now = clock.UtcNow;
+
+        foreach (var acc in _seed.DevAccounts)
+        {
+            var roleId = acc.Role switch
+            {
+                RoleNames.Admin => RoleNames.Ids.Admin,
+                RoleNames.ProgramManager => RoleNames.Ids.ProgramManager,
+                RoleNames.Lecturer => RoleNames.Ids.Lecturer,
+                RoleNames.Student => RoleNames.Ids.Student,
+                _ => 0,
+            };
+
+            if (roleId == 0 || string.IsNullOrWhiteSpace(acc.Email) || string.IsNullOrWhiteSpace(acc.Password))
+            {
+                logger.LogWarning("Bỏ qua DevAccount không hợp lệ: {Email} / {Role}", acc.Email, acc.Role);
+                continue;
+            }
+
+            var email = acc.Email.Trim();
+            var lower = email.ToLowerInvariant();
+            if (await db.Users.AnyAsync(u => u.Email.ToLower() == lower, cancellationToken)) continue;
+
+            var code = lower.Split('@')[0].ToUpperInvariant();
+            var user = new User { Email = email, FullName = acc.FullName, IsActive = true };
+            user.SetPassword(passwordHasher.Hash(acc.Password), now);
+            user.UserRoles.Add(new UserRole { RoleId = roleId, AssignedAt = now });
+
+            if (roleId == RoleNames.Ids.Student) user.Student = new Student { StudentCode = code };
+            if (roleId == RoleNames.Ids.Lecturer) user.Lecturer = new Lecturer { LecturerCode = code };
+
+            db.Users.Add(user);
+            logger.LogInformation("Đã seed tài khoản thử {Role}: {Email}", acc.Role, email);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private const string DraftMarker ="[BẢN NHÁP do hệ thống seed — Admin phải thay trước pilot] ";
 
     private const string DraftDataCollected = DraftMarker
         + "Tài liệu nhóm nộp, mã nguồn và lịch sử commit, điểm quá trình, biên bản, nhận định của các nguồn đánh giá.";

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-10-25 |
+| Phiên bản | **1.1.0** · 2026-11-03 |
 | Trạng thái | ✅ Đã hiện thực — 9/9 endpoint |
 | FR | `FR-AUTH-01`…`06` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, kiểu dữ liệu |
@@ -69,7 +69,7 @@ Phân công hiện tại của một người. Dùng ở `GET /auth/me` và ở 
 | --- | --- | --- |
 | `teams[]` | array | Nhóm mà người này **là sinh viên thành viên**: `{ teamId, projectCode, termId, isLeader }` |
 | `supervisedTeams[]` | array | Nhóm mà người này **là GVHD**: `{ teamId, projectCode, termId, isPrimary }` |
-| `councilMemberships[]` | array | Hội đồng mà người này tham gia — xem dưới. **Hiện luôn `[]`** cho tới khi module SCH được hiện thực; hình dạng giữ nguyên |
+| `councilMemberships[]` | array | Hội đồng mà người này tham gia — xem dưới. Lấy từ `CouncilMembers` (module SCH) |
 
 `councilMemberships[]`:
 
@@ -149,6 +149,7 @@ Phân công hiện tại của một người. Dùng ở `GET /auth/me` và ở 
 | 400 | `GOOGLE_EXCHANGE_FAILED` | Google từ chối `code`, hoặc email Google chưa xác minh | Về `SCR-01`, bắt đầu lại |
 | 403 | `ACCOUNT_NOT_PROVISIONED` | Đăng nhập Google được nhưng **chưa được cấp quyền trong hệ thống** (chưa import, hoặc không thuộc tên miền cho phép) | Hiện *"Tài khoản chưa được cấp quyền"* + hướng dẫn liên hệ Program Manager |
 | 403 | `ACCOUNT_INACTIVE` | Tài khoản đã bị vô hiệu hoá | Hiện *"Tài khoản đã bị vô hiệu hoá"* |
+| 503 | `DEPENDENCY_UNAVAILABLE` | Không kết nối được tới Google, **hoặc Google từ chối chính server** (`invalid_client` — `Google:ClientSecret` sai). Thử lại không có ích cho tới khi quản trị viên sửa cấu hình | Hiện `detail` của response, **không** mời thử lại ngay |
 
 ---
 
@@ -408,4 +409,5 @@ export type AuthErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-11-03 | `POST /auth/google/callback`: thêm 503 `DEPENDENCY_UNAVAILABLE` vào bảng lỗi riêng. Google trả `invalid_client` (cấu hình server sai) trước đây ra 400 `GOOGLE_EXCHANGE_FAILED` mời người dùng thử lại, nay ra 503. Sửa mô tả `councilMemberships` — đã có dữ liệu thật từ SCH | Không bắt buộc — `ProblemNotice` đã hiện `detail` của 503 |
 | 1.0.0 | 2026-10-25 | Tách từ `triassess-api-v1.0.md` bản 1.5 (§3). Hợp đồng **không đổi**. Bỏ phần hiện thực phía backend; `Assignments` chuyển về đây làm object dùng chung; ghi rõ `councilMemberships` hiện luôn rỗng | Không |

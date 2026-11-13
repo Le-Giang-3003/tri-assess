@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import { Page, Skeleton } from '@/components/common/Page';
 import { ROUTES } from '@/constants/routes';
 import { useTeam } from '@/features/acd/api/acd-api';
+import { TeamEvidenceScreen } from '@/features/evd/components/TeamEvidenceScreen';
 
 import { useMyTeam, useTeamAccess } from '../api/reg-api';
 import { DeclarationsScreen } from '../components/DeclarationsScreen';
@@ -18,11 +19,14 @@ const DESCRIPTION: Record<TeamScreen, string> = {
   declarations: 'Nhóm khai, GVHD xác nhận, hội đồng demo kiểm — ba nguồn đặt cạnh nhau, không gộp.',
   traceability:
     'Mỗi tính năng của phiếu được chứng minh bằng use case nào, và use case đó được demo bằng workflow nào.',
+  evidence:
+    'Tài liệu nhóm nộp cho từng mốc, kể cả bản nháp. Chỉ đọc — nhóm trưởng tải lên và chốt; hệ thống niêm phong tại hạn nộp.',
 };
 
 function Screen({ screen, teamId }: { screen: TeamScreen; teamId: number }) {
   if (screen === 'registration') return <RegistrationScreen teamId={teamId} />;
   if (screen === 'declarations') return <DeclarationsScreen teamId={teamId} />;
+  if (screen === 'evidence') return <TeamEvidenceScreen teamId={teamId} />;
   return <TraceabilityScreen teamId={teamId} />;
 }
 
@@ -36,7 +40,7 @@ function Frame({
   screen: TeamScreen;
   code?: string;
   back?: { to: string; label: string };
-  tabs: Record<TeamScreen, string>;
+  tabs: Partial<Record<TeamScreen, string>>;
   children: ReactNode;
 }) {
   return (
@@ -51,7 +55,7 @@ function Frame({
   );
 }
 
-/** SCR-33, SCR-34 và SCR-55 (👁) của GVHD — `/sup/teams/:teamId/*`. PM mở cùng đường này từ màn Nhóm. */
+/** SCR-33, SCR-34, SCR-53 (👁) và SCR-55 (👁) của GVHD — `/sup/teams/:teamId/*`. PM mở cùng đường này từ màn Nhóm. */
 export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
   const teamId = Number(useParams().teamId);
   const team = useTeam(teamId);
@@ -64,6 +68,7 @@ export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
     registration: ROUTES.supRegistration(teamId),
     declarations: ROUTES.supDeclarations(teamId),
     traceability: ROUTES.supTraceability(teamId),
+    evidence: ROUTES.supEvidence(teamId),
   };
   return (
     <Frame screen={screen} code={team.data?.projectCode} back={back} tabs={tabs}>

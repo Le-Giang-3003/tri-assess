@@ -1,6 +1,7 @@
 import { Plus, X } from 'lucide-react';
 
 import { Select } from '@/components/common/Field';
+import { FileField } from '@/components/common/FileField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -31,27 +32,25 @@ export function FeatureEditor({
     onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
     <div className="space-y-3">
-      <div className="-mx-4 overflow-x-auto px-4">
-        <table className="w-full min-w-[720px] text-sm">
+      <div className="relative -mx-4 overflow-x-auto px-4">
+        <table className="ledger min-w-[720px]">
           <caption className="sr-only">Tính năng của phiếu đăng ký</caption>
           <thead>
             <tr className="border-border text-muted-foreground border-b text-left text-xs">
-              <th scope="col" className="w-28 py-2 pr-2 font-medium">
+              <th scope="col" className="w-28">
                 Mã
               </th>
-              <th scope="col" className="px-2 py-2 font-medium">
-                Tính năng (theo hành vi của actor)
-              </th>
-              <th scope="col" className="w-36 px-2 py-2 font-medium">
+              <th scope="col">Tính năng (theo hành vi của actor)</th>
+              <th scope="col" className="w-36">
                 Actor
               </th>
-              <th scope="col" className="w-28 px-2 py-2 font-medium">
+              <th scope="col" className="w-28">
                 Ưu tiên
               </th>
-              <th scope="col" className="w-24 px-2 py-2 font-medium">
+              <th scope="col" className="w-24">
                 Ngoài phạm vi
               </th>
-              <th scope="col" className="w-10 py-2">
+              <th scope="col" className="w-10">
                 <span className="sr-only">Bỏ</span>
               </th>
             </tr>
@@ -59,7 +58,7 @@ export function FeatureEditor({
           <tbody>
             {rows.map((r, i) => (
               <tr key={i} className="border-border border-b">
-                <td className="py-1.5 pr-2">
+                <td>
                   <Input
                     aria-label={`Mã tính năng dòng ${i + 1}`}
                     value={r.code}
@@ -69,7 +68,7 @@ export function FeatureEditor({
                     className="figures h-8 uppercase"
                   />
                 </td>
-                <td className="px-2 py-1.5">
+                <td>
                   <Input
                     aria-label={`Tính năng dòng ${i + 1}`}
                     value={r.title}
@@ -79,7 +78,7 @@ export function FeatureEditor({
                     className="h-8"
                   />
                 </td>
-                <td className="px-2 py-1.5">
+                <td>
                   <Input
                     aria-label={`Actor dòng ${i + 1}`}
                     value={r.actorName}
@@ -89,7 +88,7 @@ export function FeatureEditor({
                     className="h-8"
                   />
                 </td>
-                <td className="px-2 py-1.5">
+                <td>
                   <Select
                     aria-label={`Ưu tiên dòng ${i + 1}`}
                     value={r.priority}
@@ -103,7 +102,7 @@ export function FeatureEditor({
                     ))}
                   </Select>
                 </td>
-                <td className="px-2 py-1.5 text-center">
+                <td className="text-center">
                   <input
                     type="checkbox"
                     aria-label={`Dòng ${i + 1} ngoài phạm vi`}
@@ -112,7 +111,7 @@ export function FeatureEditor({
                     className="accent-foreground size-4"
                   />
                 </td>
-                <td className="py-1.5">
+                <td>
                   <RemoveButton
                     label={`Bỏ tính năng dòng ${i + 1}`}
                     onClick={() => onChange(rows.filter((_, j) => j !== i))}
@@ -237,12 +236,12 @@ export function RegistrationFileInput({
   onChange: (file: File | null) => void;
 }) {
   return (
-    <input
+    <FileField
       id={id}
-      type="file"
+      hint=".docx hoặc .pdf, tối đa 50 MB"
       accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       onChange={(e) => onChange(e.target.files?.[0] ?? null)}
-      className="file:border-border file:bg-background hover:file:bg-accent max-w-full text-sm file:mr-3 file:h-9 file:rounded-md file:border file:px-3 file:text-sm"
+      className="max-w-md"
     />
   );
 }
