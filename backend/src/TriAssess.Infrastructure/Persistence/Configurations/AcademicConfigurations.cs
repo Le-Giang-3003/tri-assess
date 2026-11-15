@@ -183,7 +183,7 @@ internal sealed class AssessmentRoundConfiguration : IEntityTypeConfiguration<As
     {
         builder.ToTable("AssessmentRounds", t =>
         {
-            // Bất biến quan trọng nhất của bảng này (SRS §4.1): mốc SecondDefense KHÔNG có khung
+            // Bất biến quan trọng nhất của bảng này (SRS §5.5.1): mốc SecondDefense KHÔNG có khung
             // riêng mà trỏ về mốc nguồn; mọi mốc khác thì ngược lại. Ở tầng database vì nó quyết
             // định ý nghĩa của hai cột và không được phép có dòng nào vi phạm.
             t.HasCheckConstraint(

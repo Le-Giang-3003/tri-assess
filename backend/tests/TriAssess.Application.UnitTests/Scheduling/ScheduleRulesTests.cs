@@ -8,7 +8,7 @@ using TriAssess.Domain.Scheduling;
 namespace TriAssess.Application.UnitTests.Scheduling;
 
 /// <summary>
-/// SRS §3.2.6.1 · Chín ràng buộc CỨNG H1–H9, từng cái một.
+/// SRS §5.4 · Chín ràng buộc CỨNG H1–H9, từng cái một.
 /// </summary>
 /// <remarks>
 /// Test trực tiếp <see cref="ScheduleRules"/> chứ không qua handler, vì đây là <i>bộ kiểm tra dùng

@@ -16,16 +16,17 @@ khi niêm phong).
 
 | Sắp làm gì | Phải đọc |
 | --- | --- |
-| **Bất kỳ module hay function nào** | `docs/triassess-srs-v1.0.md` §3.2 — tìm đúng `FR-xxx-nn`, đọc **cả cột Tiêu chí chấp nhận**. File rất dài: **không đọc cả file** — grep mã FR hoặc tiêu đề § rồi chỉ đọc đúng đoạn đó |
+| **Bất kỳ module hay function nào** | `docs/srs/1x-fr-<module>.md` hoặc `2x-fr-<module>.md` — tìm đúng `FR-xxx-nn`, đọc **cả cột Acceptance criteria**. Bảng "việc đang làm → nạp file nào" ở `docs/srs/00-index.md`; **đừng nạp cả SRS** |
 | **Bất kỳ endpoint nào** | `docs/api/README.md` (quy ước chung) rồi `docs/api/<module>.md` của module đó. Module chưa hiện thực: endpoint dự kiến ở `docs/api/planned-endpoints.md` |
-| Màn hình, phân quyền màn hình | SRS §3.1.1 (screen flow), §3.1.2 (screen descriptions), §3.1.3 (**Screen Authorization**) |
-| Phân quyền endpoint | SRS §2.1 + `docs/api/README.md` §1.6 — **phân quyền hai lớp**, ba mã 403 khác nhau |
-| Quy tắc nghiệp vụ | SRS §2.3 (42 BR) — cột **Tầng** cho biết quy tắc đó sống ở Domain, Application hay Infrastructure. Quy tắc *(app)* cần unit test: **45 dòng** ở `docs/triassess-database-design-v3.8.md` §14.2 |
-| Trạng thái của một entity | SRS §3.1.6 — **mọi chuyển trạng thái phải có một FR làm chủ** (bảng cột ↔ FR: DB doc §14.1) |
-| Bảng, cột, kiểu dữ liệu, khoá nghiệp vụ, index | `docs/triassess-database-design-v3.8.md` — **70 bảng**, đã áp delta SRS §3.2.14. Bảng có ✅ thì **migration là nguồn đúng**; bảng chưa hiện thực thì **file DB là nguồn đúng** |
-| Ngưỡng hiệu năng, bảo mật, AI | SRS §3.3 (28 NFR) — mỗi NFR có **một con số** và **một cách kiểm chứng** |
-| Mô hình đánh giá, 5 mốc, claim | SRS §4 — quy trình chung của mọi mốc §4.1.1, chuỗi Fall 2026 §4.2, kết quả nối giữa các mốc §4.2.1 |
-| Function này thuộc iteration nào | SRS §5.1.5 (function → TP3/TP4/TP5 của phiếu) |
+| Màn hình, phân quyền màn hình | `docs/srs/04-screens.md` (SRS §3.1.1–3.1.3) — screen flow, mô tả `SCR-*`, **bảng Screen Authorization** và 4 điều kiện truy cập A–D |
+| Phân quyền endpoint | `docs/srs/02-actors.md` (SRS §2.1) + `docs/api/README.md` §1.6 — **phân quyền hai lớp**, ba mã 403 khác nhau |
+| Quy tắc nghiệp vụ | `docs/srs/31-business-rules.md` (SRS §5.1) — 42 BR. Bảng BR của Report 3 **không còn cột Tầng**; muốn biết quy tắc sống ở Domain / Application / Infrastructure thì tra `docs/archive/triassess-srs-v1.0.md` §2.3. Quy tắc *(app)* cần unit test: **45 dòng** ở `docs/reports/Report4_Software_Design_Document.md` §2.4 |
+| Trạng thái của một entity | `docs/srs/06-erd-conceptual.md` (SRS §3.1.5) — **mọi chuyển trạng thái phải có một FR làm chủ** (bảng cột ↔ FR: Report 4 §2.4) |
+| Bảng, cột, kiểu dữ liệu, khoá nghiệp vụ, index | `docs/reports/Report4_Software_Design_Document.md` §2 — **70 bảng**: §2.1 logical ERD, §2.2 physical ERD, §2.3 mô tả từng bảng (khoá chính, khoá ngoại, khoá nghiệp vụ), §2.4 cột trạng thái. Bảng đã hiện thực thì **migration là nguồn đúng**. Cần kiểu dữ liệu từng cột thì tra `docs/archive/triassess-database-design-v3.8.md` — nó **đã đóng băng**, không cập nhật nữa |
+| Ngưỡng hiệu năng, bảo mật, AI | `docs/srs/30-nfr.md` (SRS §4) — 28 NFR, mỗi NFR có **một con số** và **một cách kiểm chứng** |
+| Mô hình đánh giá, 5 mốc, claim | `docs/srs/35-assessment-model.md` (SRS §5.5.1–5.5.4, 5.5.6) + `docs/srs/36-claim-catalogue.md` (SRS §5.5.5) |
+| Ràng buộc xếp lịch, giả định, việc chờ GVHD | `docs/srs/34-constraints-assumptions.md` (SRS §5.4) — C-1…C-9, A-1…A-9, **H1–H9** và **11 open issue** |
+| Function này thuộc iteration nào | `docs/archive/triassess-srs-v1.0.md` §5.1.5 (function → TP3/TP4/TP5) — Report 3 **không mang bảng này**, nên đây là nơi duy nhất còn có |
 
 **Ba thứ phải kiểm trước khi mở PR**, vì chúng ràng buộc **mọi** function:
 
@@ -113,32 +114,91 @@ của LLM, token của GitHub App, file `.pfx` / `.key`, hay dữ liệu thật 
 
 | File | Nội dung | Khi nào đọc |
 | --- | --- | --- |
-| `../FA26SE121_TRIASSESS_Capstone-Project-Register_v1.1_EN.md` *(thư mục cha)* | Phiếu đăng ký v1.1 — **mốc tham chiếu và căn cứ cao nhất về phạm vi**. SRS bản 1.1 đã được rà theo từng mục của phiếu | Khi tranh luận cái gì in/out of scope |
-| `docs/triassess-srs-v1.0.md` *(bản 1.2)* | **Nguồn duy nhất** của 98 function, 28 NFR, 44 màn hình, Screen Authorization, 29 use case, Conceptual ERD, mô hình 5 mốc | Trước mọi việc |
+| `docs/README.md` | **Bản đồ của `docs/`** — 12 thư mục, mỗi thư mục làm gì, thứ tự ưu tiên khi tài liệu nói khác nhau | Khi không biết một tài liệu nằm ở đâu |
+| `docs/register/FA26SE121_TRIASSESS_Capstone-Project-Register_v1.2_EN.docx` | Phiếu đăng ký v1.2 — **căn cứ cao nhất về phạm vi**. §3.2 b chốt baseline là **98 FR trong 12 module đặc tả ở Report 3**, và đưa Committee 1.2 + Committee 2 **vào** scope | Khi tranh luận cái gì in/out of scope |
+| `docs/reports/Report3_Software_Requirement_Specification.md` | **SRS — nguồn duy nhất** của 98 function, 28 NFR, 44 màn hình, Screen Authorization, 29 use case, Conceptual ERD, mô hình 5 mốc. 222 KB: **đọc qua `docs/srs/`** thay vì mở cả file | Trước mọi việc |
+| `docs/srs/` — `00-index.md` + 26 file trích | SRS tách theo mục để nạp đúng phần cần (file lớn nhất 13 KB). `00-index.md` có bảng *việc đang làm → nạp file nào*. **Trích nguyên văn**: lệch thì Report 3 đúng | Mỗi lần bắt đầu một việc |
 | `docs/api/` — `README.md` + một file mỗi module | Hợp đồng API cho frontend. **`README.md` §1.3 envelope thành công `{success, data, meta}`** — đọc trước khi viết controller đầu tiên; §2 quy tắc tăng phiên bản. AUTH, USR, ACD, REG đầy đủ input/output; 8 module còn lại để trống, endpoint dự kiến ở `planned-endpoints.md` | Trước khi viết controller |
-| `docs/triassess-database-design-v3.8.md` | **70 bảng**, data dictionary, quan hệ, cột trạng thái ↔ FR, checklist **45** quy tắc *(app)*, chỗ lệch giữa tài liệu và migration (§15) | Trước khi thêm entity, EF configuration hay migration |
-| `docs/FA26SE121_TRIASSESS_Functional-Requirements_full_VI_v1.1.md` | Annex của phiếu: **bản xuất nguyên văn FR v2.4** (92 FR). **Không** có 6 FR thêm sau Review 1 và còn lệch actor — khi lệch, SRS §3.2 đúng | Không cần khi code |
-| `docs/frontend-flows.md` | **Flow của hệ thống nhìn từ FE**: 3 luật nền, 5 khu điều hướng, vòng đời một mốc, ba khoá, hành trình từng vai, bảng 44 màn hình (route · quyền · trạng thái API/màn), thứ tự dựng màn. Dẫn xuất từ SRS §3.1 và §4 — **SRS thắng khi lệch** | Trước khi dựng một màn hình |
-| `docs/notes/RV1_Notes.txt` | Biên bản Review 1 — lý do của mọi thay đổi `[v1.1]` | Khi cần biết *vì sao* một yêu cầu tồn tại |
+| `docs/reports/Report4_Software_Design_Document.md` | **SDD** — §1 system design, **§2 database design** (70 bảng, logical + physical ERD, mô tả từng bảng, cột trạng thái ↔ FR, checklist **45** quy tắc *(app)*), §3 detailed design | Trước khi thêm entity, EF configuration hay migration |
+| `docs/register/FA26SE121_TRIASSESS_Functional-Requirements_full_VI_v2.0.md` | Annex của phiếu: **98 FR · 12 module**, xuất từ Report 3 §3. Thay `v1.1` (92 FR, xuất từ `triassess-functional-requirements` v2.4, coi Committee 1.2 và 2 là out of scope) | Không cần khi code |
+| `docs/design/frontend-flows.md` | **Flow của hệ thống nhìn từ FE**: 3 luật nền, 5 khu điều hướng, vòng đời một mốc, ba khoá, hành trình từng vai, bảng 44 màn hình (route · quyền · trạng thái API/màn), thứ tự dựng màn. Dẫn xuất từ SRS §3.1 và §5.5 — **SRS thắng khi lệch** | Trước khi dựng một màn hình |
+| `docs/reviews/review-1/RV1_Notes.txt`, `docs/reviews/review-2/` | Biên bản từng mốc — lý do của mọi thay đổi `[v1.1]`, action item và bản đã nộp của Review 2 | Khi cần biết *vì sao* một yêu cầu tồn tại |
 
 **API doc đã tách theo module** (2026-10-25) — `docs/triassess-api-v1.0.md` không còn. Comment trong code còn
 ghi `api doc §x` theo bản một-file cũ (ví dụ `api doc §4.2` = `docs/api/acd.md`); tra bảng ở `docs/api/README.md` §3.
 Viết comment mới thì ghi tên file, ví dụ `docs/api/acd.md`.
 
-**`docs/old/` — không dùng làm căn cứ.** Đó là tài liệu dựng trên phiếu đăng ký cũ, nhiều chỗ đã sai (ví dụ: bản cũ
-nói hệ thống dừng ở Hội đồng 1.1 và **không có điểm số**; phiếu v1.1 thêm Council 1.2 có ma trận điểm; bản cũ
-giao khung đánh giá cho Admin, phiếu v1.1 giao cho Program Manager). Nội dung của business rules, actors, use
-cases đã được gộp vào SRS. **Ngoại lệ duy nhất** — chưa có bản mới nên vẫn phải đọc, và **SRS thắng khi lệch**:
+**`docs/archive/` — không dùng làm căn cứ.** Đó là tài liệu dựng trên phiếu đăng ký cũ, nhiều chỗ đã sai (ví dụ: bản cũ
+nói hệ thống dừng ở Hội đồng 1.1 và **không có điểm số**; phiếu v1.2 thêm Council 1.2 có ma trận điểm; bản cũ
+giao khung đánh giá cho Admin, phiếu v1.2 giao cho Program Manager), cộng với các bản đã bị thay thế
+(Report 2 v1.3, FR v1.1, phiếu đăng ký v1.1). Nội dung của business rules, actors, use cases đã được gộp vào
+SRS. **Ngoại lệ** — chưa có bản mới nên vẫn phải đọc, và **SRS thắng khi lệch**:
 
-| File trong `docs/old/` | Chỉ đọc phần | Khi nào |
+| File trong `docs/archive/` | Chỉ đọc phần | Khi nào |
 | --- | --- | --- |
-| `triassess-committee-1-1.md`, `triassess-review-1-2.md` | Ngưỡng, dung sai, bảng dẫn xuất, rule key của 11 + 13 + 25 nhận định (SRS §4.3 chỉ có danh mục) | Khi làm FWK seed, OBS, TRI |
+| `triassess-committee-1-1.md`, `triassess-review-1-2.md` | Ngưỡng, dung sai, bảng dẫn xuất, rule key của 11 + 13 + 25 nhận định (`docs/srs/36-claim-catalogue.md` chỉ có danh mục) | Khi làm FWK seed, OBS, TRI |
 | `triassess-use-cases-v2.2.md` | 8 use case specification `UC-01`…`UC-08` (luồng chính, luồng ngoại lệ) | Khi làm một luồng hoàn chỉnh |
-| `triassess-database-design-v3.7.md` | Không đọc — v3.8 đã thay | — |
+| `triassess-srs-v1.0.md` | **Chỉ hai thứ Report 3 không mang theo**: cột **Tầng** của 42 BR (§2.3) và bảng function → iteration TP3/TP4/TP5 (§5.1.5) | Khi cần đúng hai thứ đó |
+| `triassess-database-design-v3.8.md` | Kiểu dữ liệu từng cột (data dictionary), và §15 — chỗ lệch giữa tài liệu và migration tính tới 2026-11-03. **Đã đóng băng**: thêm cột thì cập nhật Report 4 §2.3, không sửa file này | Khi cần kiểu dữ liệu chính xác của một cột |
+| `triassess-database-design-v3.4.md`, `triassess-database-design.md`, `triassess-erd-v2*.md` | Không đọc — đã bị thay | — |
 
-**Khi tài liệu nói khác nhau**, thứ tự ưu tiên: Syllabus SEP490 → phiếu đăng ký v1.1 → Hướng dẫn v1.3 của
-GVHD → SRS → API doc → database design v3.8 → các file còn lại. SRS §5.3 liệt kê **28 việc còn mở** (#1–#29,
-#7 đã chốt); nếu phần bạn làm nằm trong đó, hỏi trước khi code.
+**Khi tài liệu nói khác nhau**, thứ tự ưu tiên: Syllabus SEP490 → phiếu đăng ký v1.2 → Hướng dẫn v1.3 của
+GVHD → Report 3 (SRS) → API doc → Report 4 §2 (database design) → các file còn lại.
+
+### 1.1 Số § của SRS đã đổi — bảng ánh xạ
+
+Report 3 đánh số khác `triassess-srs-v1.0.md`. **Mọi `SRS §…` trong file này đã theo số của Report 3.** Khi
+đọc một tài liệu trong `docs/archive/`, một comment trong code hay một biên bản cũ còn ghi số cũ, tra bảng này:
+
+| Nội dung | SRS v1.0 (archive) | **Report 3** | File ở `docs/srs/` |
+| --- | --- | --- | --- |
+| Actor và phân công | §2.1 | §2.1 | `02-actors.md` |
+| Use case | §2.2 | §2.2 | `03-use-cases.md` |
+| **Business rule (42 BR)** | §2.3 | **§5.1** | `31-business-rules.md` |
+| Giả định, phụ thuộc, ràng buộc công nghệ | §2.4, §2.5 | **§5.4** | `34-constraints-assumptions.md` |
+| Màn hình, Screen Authorization | §3.1.1–3.1.3 | §3.1.1–3.1.3 | `04-screens.md` |
+| Chức năng chạy nền | §3.1.4 | §3.1.4 | `05-non-screen-functions.md` |
+| Conceptual ERD, trạng thái entity | §3.1.5 | §3.1.5 | `06-erd-conceptual.md` |
+| **Yêu cầu chức năng (98 FR)** | §3.2 | **§3** | `1x-`, `2x-fr-<module>.md` |
+| Delta schema | §3.2.14 | **không còn** — đã gộp vào Report 4 §2 | — |
+| **NFR (28)** | §3.3 | **§4** | `30-nfr.md` |
+| **Mô hình đánh giá, 5 mốc, ba khoá, TRI-2** | §4.1–4.6 | **§5.5** | `35-assessment-model.md` |
+| **Danh mục nhận định, ma trận điểm** | §4.3 | **§5.5.5** | `36-claim-catalogue.md` |
+| **Truy vết use case → FR** | §5.1 | **§5.6** | `37-traceability.md` |
+| Quy ước chung (xoá, timezone, audit, upload) | — | §5.2 | `32-common-requirements.md` |
+| Thông báo `MSG-*` | — | §5.3 | `33-messages.md` |
+| **Việc chờ GVHD** | §5.3 — **29 mục** | **§5.4 — 11 mục** | `34-constraints-assumptions.md` |
+| Function → iteration TP3/TP4/TP5 | §5.1.5 | **không còn** | — |
+| Mapping ISO/IEC/IEEE 29148:2018 | §5.2 | **không còn** | — |
+
+> **Hai số trùng nhau nhưng nghĩa khác hẳn** — chỗ dễ đọc sai nhất:
+> `§5.1` cũ là **truy vết**, mới là **business rule**; `§5.3` cũ là **việc chờ GVHD**, mới là **thông báo
+> `MSG-*`**. Thấy `SRS §5.3 #10` ở đâu thì đó là số **cũ**: danh sách việc chờ GVHD nay là §5.4.
+
+**Việc chờ GVHD: 29 mục cũ → 11 mục mới.** Report 3 gộp và bỏ bớt, nên số `#nn` **không** giữ nguyên:
+
+| Cũ (`archive` §5.3) | Mới (§5.4) | Việc |
+| --- | --- | --- |
+| #1 | **#1** | Thành phần hội đồng và `ReviewerPolicy` của Council 1.2 và Council 2 |
+| #2 | **#2** | Mức trần của A1 và A2 — syllabus `RetakeDefense2` vs hướng dẫn 1.1 `Redo` |
+| #3 | **#3** | `ScoreComponents` và ngưỡng đạt của `SE-DEFENSE-1.2` |
+| #4 + #5 | **#4** | Ngưỡng quy đổi TC2 và metric Industry, dung sai B1/B2/C4, `CheckKey` của C1a và C3 |
+| #6 | **#5** | Duyệt bộ 11 + 13 nhận định Review, ngưỡng `R2-05`, nhận định đề xuất `R1-12` |
+| #22 | **#6** | Tag tài liệu bắt buộc của từng mốc |
+| #23 | **#7** | Council 2 chưa tự nhất quán — hai mốc nguồn, claim vs thành phần điểm, kết quả khi trượt |
+| #27 | **#8** | RQ2 cần đánh giá của **từng** thành viên hội đồng (Krippendorff α) |
+| #24 | **#9** | Hạn nhập điểm OGA của Report 7 |
+| #11 | **#10** | Ai xác nhận mục cần xử lý khi phản biện không còn |
+| #12 + #28 + #29 | **#11** | Ẩn danh id bộ dữ liệu nghiên cứu · thời hạn lưu dữ liệu · xác minh GitHub username |
+| #7 | **đã chốt** | Ai gia hạn `Terms.BaselineDeadline` → Program Manager |
+| #8, #9, #10 | **không còn** | `ReviewerPolicy = AllNew` áp lên vai nào · điểm danh có bắt buộc để đóng lượt Review 1/2 · thay thành viên hội đồng khi lượt đang `InProgress` |
+| #13–#21, #25, #26 | **không còn** | Lỗi hành chính của phiếu đăng ký **v1.1** — phiếu v1.2 đã thay |
+
+Ba mục `#8`, `#9`, `#10` cũ **không** có nghĩa là đã chốt: Report 3 chỉ không liệt kê chúng nữa. Code hiện
+đang theo một lựa chọn cụ thể cho cả ba (xem bảng *FR chưa làm* ở §6); muốn đổi thì vẫn phải hỏi GVHD.
+
+**"DB doc §x" ở các bảng dưới đây** = `docs/archive/triassess-database-design-v3.8.md` §x — file đã đóng băng,
+chỉ còn dùng để tra. Tài liệu DB đang sống là `docs/reports/Report4_Software_Design_Document.md` §2.
 
 ---
 
@@ -154,7 +214,7 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 
 | # | Việc |
 | --- | --- |
-| 1 | Đã đọc đúng `FR-xxx-nn` trong SRS §3.2 và endpoint tương ứng trong API doc? |
+| 1 | Đã đọc đúng `FR-xxx-nn` trong `docs/srs/1x-`/`2x-fr-<module>.md` (Report 3 §3) và endpoint tương ứng trong API doc? |
 | 2 | Mọi Command, Query và Handler có `<summary>` nêu **mã FR** và việc nó làm? |
 | 3 | Mọi endpoint có `[Authorize]` đúng role **và** gọi assignment guard? (`NFR-05`) |
 | 4 | Endpoint trả dữ liệu Industry có kiểm `JudgmentLockedAt`? (`BR-31`) |
@@ -165,7 +225,7 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | 8 | Không hard-code ngưỡng, giờ, trọng số? (`NFR-21`) |
 | 9 | `dotnet build` không warning, `dotnet test` xanh |
 | 10 | `git status` không có file bí mật nào; `appsettings.json` không chứa giá trị của máy mình |
-| 11 | Nếu thêm cột hay bảng: đã tạo migration, đã cập nhật `docs/triassess-database-design-v3.8.md` (bảng cột, §1 cột **Hiện thực** thành ✅, §15 nếu lệch), và ghi delta vào SRS §3.2.14 nếu thay đổi do function kéo theo |
+| 11 | Nếu thêm cột hay bảng: đã tạo migration, đã cập nhật `docs/reports/Report4_Software_Design_Document.md` §2.3 (mô tả bảng) và §2.4 nếu thêm cột trạng thái hay quy tắc *(app)*, **và xuất lại `.docx`** trước khi nộp. Thay đổi do function kéo theo thì ghi vào Report 3 §3 của module đó rồi sinh lại `docs/srs/`. **Không** sửa `docs/archive/triassess-database-design-v3.8.md` — nó đã đóng băng |
 | 12 | Nếu thêm hay đổi endpoint: đã cập nhật `docs/api/<module>.md` **từ code**, tăng phiên bản đúng quy tắc (`docs/api/README.md` §2), thêm dòng *Lịch sử phiên bản* và sửa bảng *Mục lục module*? Module đầu tiên viết theo `docs/api/_template.md` |
 | 13 | Thao tác *kiểm rồi ghi* hoặc ghi nhiều bảng: đã có ràng buộc DB / concurrency token / transaction đủ chặt? Chỗ nào đánh đổi ACID đã ghi `// ACID tradeoff:` kèm lý do? (`backend/CLAUDE.md` §2.5) |
 
@@ -176,7 +236,7 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | Module | Function | Trạng thái |
 | --- | --- | --- |
 | **AUTH** | 6 | ✅ **Xong** — 9 endpoint, migration `InitialAuthSchema`, `RefreshTokenRevokedAtConcurrencyToken`, `UserLoginCountersConcurrencyTokens`. Đã rà lại theo SRS 1.1 và API doc 1.3 ngày 2026-10-21: bộ đếm đăng nhập sai nay đúng cả khi gửi song song (`NFR-06`) |
-| **USR** | 6 | ✅ **5/6 xong** — `FR-USR-01`, `03`, `04`, `05`, `06`: 22 endpoint (`docs/api/usr.md`), migration `PrivacyNoticeVersions`, `UsrPermissionReport` (bảng `GeneratedReports` của TRI, migrate sớm). `FR-USR-02` lùi tới module AI (SRS 1.2 §3.2.2) |
+| **USR** | 6 | ✅ **5/6 xong** — `FR-USR-01`, `03`, `04`, `05`, `06`: 22 endpoint (`docs/api/usr.md`), migration `PrivacyNoticeVersions`, `UsrPermissionReport` (bảng `GeneratedReports` của TRI, migrate sớm). `FR-USR-02` lùi tới module AI (`docs/srs/11-fr-usr.md`) |
 | **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (`docs/api/acd.md`), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate` |
 | **REG** | 10 | ✅ **Xong** — `FR-REG-01`…`10`: 20 endpoint (`docs/api/reg.md`), migration `RegScopeAndTraceability` (6 bảng). Bổ sung `IAssignmentGuard.EnsureTeamSupervisorAsync` — lớp 2 cho mọi thao tác của GVHD |
 | **FWK** | 7 | ✅ **Xong** — `FR-FWK-01`…`07`: 17 endpoint (`docs/api/fwk.md`), migration `FwkClaimCatalog` (4 bảng). `FR-FWK-06` là **seeder**, không có endpoint: nạp 3 khung của Fall 2026 ở trạng thái `Draft` |
@@ -193,16 +253,16 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | Chốt danh sách demo workflow tự động | Chỉ GVHD chốt bằng tay | `FR-TRI-06` gọi chính `FreezeDemoWorkflowsCommand` sau khi công bố quyết định Review 2 | SRS `FR-REG-09` |
 | Huỷ lượt review khi quyết định đã `Approved`/`Published` | **Không chặn** — `CancelReviewSessionCommand` chỉ kiểm trạng thái lượt | Cùng `FR-TRI-06`, khi có bảng `MilestoneDecisions` — thêm MỘT phép kiểm, mã lỗi không đổi | SRS `FR-SCH-12` · `docs/api/sch.md` |
 | Thông báo lịch review là **email ghi ra log** | `LoggingEmailSender` ghi nội dung vào log thay vì gửi thật | Cùng `FR-RPT-04` (thông báo trong ứng dụng) và khi có cấu hình SMTP — `ScheduleNotifier` đã là chỗ duy nhất biết danh sách người nhận | SRS `FR-SCH-10`, `FR-SCH-13` |
-| Thay thành viên hội đồng khi lượt đang `InProgress` | **Chặn** — `COUNCIL_NOT_REPLACEABLE` | Khi GVHD chốt SRS §5.3 #10 | SRS `FR-SCH-13` · `docs/api/sch.md` |
-| Xác minh quyền repository bằng **GitHub App** | Dùng một personal access token tĩnh (`GitHub:AccessToken`); repository riêng tư chỉ đọc được nếu token có quyền | Khi GVHD chốt SRS §5.3 #29 — chỉ phần xác thực của `GitHubRepositoryClient` đổi, hợp đồng `IGitHubRepositoryClient` giữ nguyên | SRS `FR-EVD-07` · `docs/api/evd.md` |
+| Thay thành viên hội đồng khi lượt đang `InProgress` | **Chặn** — `COUNCIL_NOT_REPLACEABLE` | Khi GVHD chốt việc này — Report 3 §5.4 **không còn liệt kê** nó, nội dung ở `docs/archive/triassess-srs-v1.0.md` §5.3 #10 | `docs/srs/15-fr-sch.md` `FR-SCH-13` · `docs/api/sch.md` |
+| Xác minh quyền repository bằng **GitHub App** | Dùng một personal access token tĩnh (`GitHub:AccessToken`); repository riêng tư chỉ đọc được nếu token có quyền | Khi GVHD chốt Report 3 §5.4 #11 — chỉ phần xác thực của `GitHubRepositoryClient` đổi, hợp đồng `IGitHubRepositoryClient` giữ nguyên | SRS `FR-EVD-07` · `docs/api/evd.md` |
 | Niêm phong **chưa kích hoạt** snapshot Analytics và hồ sơ minh chứng | `SubmissionSealer` chỉ chuyển trạng thái và chụp `CommitSha` | Cùng `FR-ANL-02` và `FR-OBS-08` — thêm một lần đẩy vào hàng đợi nền sau khi đã commit | SRS `FR-EVD-05` |
 | Phân biệt sâu `.docx` / `.pptx` / `.xlsx` / `.zip` | Bốn định dạng dùng cùng chữ ký `PK` nên không tách được | Khi cần chặt hơn — phải mở gói và đọc `[Content_Types].xml`. Mục tiêu của NFR-07 là chặn file thực thi đổi tên, không phải phân loại ba biến thể của một container | NFR-07 |
-| `FR-USR-02` Quản lý cấu hình hệ thống (`Should`) | **Chưa làm** — chỉ có khoá `ai.enabled` do seeder tạo, chưa có endpoint | Cùng module AI, khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) | SRS 1.2 §3.2.2 · `docs/api/planned-endpoints.md` |
+| `FR-USR-02` Quản lý cấu hình hệ thống (`Should`) | **Chưa làm** — chỉ có khoá `ai.enabled` do seeder tạo, chưa có endpoint | Cùng module AI, khi biết đủ khoá (`ai.model`, `ai.round_token_budget`) | `docs/srs/11-fr-usr.md` · `docs/api/planned-endpoints.md` |
 | Gửi email / thông báo khi gỡ GitHub username, khi đăng phiên bản thông báo mới | Chưa có — module RPT (`FR-RPT-04`) chưa làm | Cùng `FR-RPT-04` | SRS `FR-RPT-04` |
-| Xác minh GitHub username là của chính sinh viên | Chỉ tự khai + ADM gỡ khi bị chiếm | Cùng GitHub App (`FR-EVD-07`) | SRS §5.3 #29 |
-| Thời hạn lưu dữ liệu (audit log, bản xác nhận) | Chưa chốt, chưa có job dọn | Sau khi chốt nội dung thông báo phiên bản thật | SRS §5.3 #28 |
-| Khung seed của FWK đứng ở `Draft`, chưa khung nào `Published` | Seeder nạp `SE-REVIEW-1 v1` (12 nhận định), `SE-REVIEW-2 v1` (13), `SE-COMMITTEE-1.1 v1` (25) nhưng **không publish** | Khi GVHD chốt SRS §5.3 #2 (mức trần A1/A2), #4 (ngưỡng R2-05, C4, TC2), #5 (tên `CheckKey` của C1a, C3) — rồi PM sửa qua API và tự publish | `docs/api/fwk.md` · `FrameworkCatalog` |
-| Khung `SE-DEFENSE-1.2` **chưa được seed** | Không có dòng nào; khung `DefenseCommittee` rỗng không publish được | Khi GVHD chốt bộ thành phần điểm (SRS §5.3 #3) — PM tạo qua `POST /frameworks` rồi `PUT .../score-components` | SRS §4.3.4 |
+| Xác minh GitHub username là của chính sinh viên | Chỉ tự khai + ADM gỡ khi bị chiếm | Cùng GitHub App (`FR-EVD-07`) | Report 3 §5.4 #11 |
+| Thời hạn lưu dữ liệu (audit log, bản xác nhận) | Chưa chốt, chưa có job dọn | Sau khi chốt nội dung thông báo phiên bản thật | Report 3 §5.4 #11 |
+| Khung seed của FWK đứng ở `Draft`, chưa khung nào `Published` | Seeder nạp `SE-REVIEW-1 v1` (12 nhận định), `SE-REVIEW-2 v1` (13), `SE-COMMITTEE-1.1 v1` (25) nhưng **không publish** | Khi GVHD chốt Report 3 §5.4 #2 (mức trần A1/A2), #4 (ngưỡng TC2, dung sai C4, tên `CheckKey` của C1a và C3) và #5 (ngưỡng `R2-05`) — rồi PM sửa qua API và tự publish | `docs/api/fwk.md` · `FrameworkCatalog` |
+| Khung `SE-DEFENSE-1.2` **chưa được seed** | Không có dòng nào; khung `DefenseCommittee` rỗng không publish được | Khi GVHD chốt bộ thành phần điểm (Report 3 §5.4 #3) — PM tạo qua `POST /frameworks` rồi `PUT .../score-components` | `docs/srs/36-claim-catalogue.md` (Report 3 §5.5.5) |
 | `decisions` của `GET /frameworks/{id}/usages` | **Luôn rỗng**, kèm `decisionsNotAvailableYet = true` | Cùng `FR-TRI-06`, khi có bảng `MilestoneDecisions` — chỉ đổi phần đọc dữ liệu, hợp đồng API giữ nguyên | `docs/api/fwk.md` · SRS `FR-FWK-07` |
 | Danh mục `CheckKey` tra bằng hằng số, chưa tra bảng | `FrameworkCheckKeys.IsKnown` so với 15 rule key + 6 metric key + 6 AI check key khai trong code | Khi ANL có `MetricDefinitions` và AI có bộ check key của `FR-AI-02` — chỉ nới `IsKnown`, mã lỗi không đổi | DB doc §5.3 · `docs/api/fwk.md` |
 | Trạng thái `Archived` của khung | Có trong enum và CHECK, **chưa có endpoint** nào đặt nó | Khi cần ngưng dùng một khung cho mốc mới mà vẫn giữ quyết định cũ trỏ về được | DB doc §5.1 |
@@ -253,12 +313,13 @@ bảng này — phân quyền module FWK là `ProgramManager` chứ không còn 
 Hai bảng đã migrate lệch v3.7 nhưng **code đúng**, đã ghi vào DB doc §15: `SystemSettings.IsRequired`; `AuditLogs.UserId`
 và `SystemSettings.UpdatedByUserId` không có FK.
 
-**28 việc còn mở** ở SRS §5.3 (#1–#29, #7 đã chốt). Không việc nào chặn AUTH, USR hay ACD — ba việc liên quan
-tới ACD đều là **dữ liệu cấu hình**, nên code chạy được với giá trị đề xuất và PM sửa khi GVHD chốt:
-**#1** thành phần hội đồng Council 1.2 và Council 2 (sửa bằng `PUT /rounds/{id}/council-roles`), **#22** bộ tag
-bắt buộc theo mốc (mốc mới **không** tự có tag nào; PM khai bằng `PUT /rounds/{id}/required-artifact-types`),
-**#23** `SourceRoundId` của Council 2 hiện trỏ **một** mốc nguồn trong khi Council 2 nhận hạng mục từ **hai**
-mốc. Nếu phần bạn làm nằm trong danh sách đó, hỏi GVHD hoặc nhóm trưởng trước khi code.
+**11 việc còn mở** ở Report 3 §5.4 (`docs/srs/34-constraints-assumptions.md`) — trước đây là 29 mục, ánh xạ
+số cũ sang số mới ở §1.1. Không việc nào chặn AUTH, USR hay ACD — ba việc liên quan tới ACD đều là **dữ liệu
+cấu hình**, nên code chạy được với giá trị đề xuất và PM sửa khi GVHD chốt:
+**#1** thành phần hội đồng Council 1.2 và Council 2 (sửa bằng `PUT /rounds/{id}/council-roles`), **#6** *(cũ #22)*
+bộ tag bắt buộc theo mốc (mốc mới **không** tự có tag nào; PM khai bằng `PUT /rounds/{id}/required-artifact-types`),
+**#7** *(cũ #23)* `SourceRoundId` của Council 2 hiện trỏ **một** mốc nguồn trong khi Council 2 nhận hạng mục từ
+**hai** mốc. Nếu phần bạn làm nằm trong danh sách đó, hỏi GVHD hoặc nhóm trưởng trước khi code.
 
 **Một bảng của module khác vẫn còn migrate sớm mà chưa có endpoint**, đánh dấu 🟡 ở DB doc §1:
 `OgaScores` (OBS). Khi làm module đó, **đừng tạo lại bảng**: thêm cột và endpoint lên bảng đã có.

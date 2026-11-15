@@ -19,7 +19,7 @@ namespace TriAssess.Application.UnitTests.Registration;
 /// chỉ được áp LÚC CHỐT. Áp sớm hơn thì nhóm không tạo được workflow thứ nhất; không áp thì
 /// danh sách demo có thể gồm một workflow đường thuận lợi duy nhất, và buổi demo không kiểm được
 /// gì. Sau khi chốt, danh sách là hợp đồng demo: tính năng bắt buộc của Hội đồng 1.1 được suy ra
-/// từ chính tập đó (SRS §4.2.1).
+/// từ chính tập đó (SRS §5.5.4).
 /// </remarks>
 public sealed class DemoWorkflowTests : IDisposable
 {

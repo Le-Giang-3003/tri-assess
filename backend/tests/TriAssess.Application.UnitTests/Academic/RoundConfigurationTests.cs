@@ -15,7 +15,7 @@ namespace TriAssess.Application.UnitTests.Academic;
 /// <remarks>
 /// Trọng tâm là luật ghép mốc với khung — <b>khung phải <c>Published</c> và CÙNG loại mốc</b>
 /// (BR-21) — và trường hợp riêng của mốc <c>SecondDefense</c>, mốc duy nhất KHÔNG có khung mà có
-/// mốc nguồn (SRS §4.1).
+/// mốc nguồn (SRS §5.5.1).
 /// </remarks>
 public sealed class RoundConfigurationTests : IDisposable
 {
@@ -43,7 +43,7 @@ public sealed class RoundConfigurationTests : IDisposable
             null, null, null, null, null, null, null,
             requiredArtifactTypes);
 
-    // ── Mặc định theo loại mốc (SRS §4.2) ───────────────────────────────────────
+    // ── Mặc định theo loại mốc (SRS §5.5.3) ───────────────────────────────────────
 
     [Theory]
     [InlineData(MilestoneTypes.ScopeReview, OutcomeModes.None, ReviewerPolicies.Free, 1)]
@@ -164,7 +164,7 @@ public sealed class RoundConfigurationTests : IDisposable
         await act.Should().ThrowAsync<NotFoundException>();
     }
 
-    // ── Mốc SecondDefense: không khung, có mốc nguồn (SRS §4.1) ────────────────
+    // ── Mốc SecondDefense: không khung, có mốc nguồn (SRS §5.5.1) ────────────────
 
     [Fact]
     public async Task Moc_SecondDefense_phai_tro_toi_mot_moc_binding_cung_ky()

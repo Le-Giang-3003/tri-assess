@@ -271,7 +271,7 @@ public sealed class CancelReviewSessionCommandHandler(
 /// </summary>
 /// <remarks>
 /// <para>
-/// Chỉ được khi MỌI lượt của hội đồng còn <c>Scheduled</c> ⚠ (SRS §5.3 #10 — việc thay người khi
+/// Chỉ được khi MỌI lượt của hội đồng còn <c>Scheduled</c> ⚠ (SRS v1.0 §5.3 #10 (Report 3 bỏ) — việc thay người khi
 /// lượt đang <c>InProgress</c> chưa chốt). Lý do rất cụ thể: nếu buổi đã mở, người mới không có
 /// mặt ở phần đã diễn ra, và những quan sát đã ghi không quy được cho ai (NFR-14).
 /// </para>

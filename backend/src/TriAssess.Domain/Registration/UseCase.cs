@@ -38,7 +38,7 @@ public class UseCase : IAuditable
     /// </remarks>
     public int? FeatureId { get; set; }
 
-    /// <summary>Có đăng ký ở Report 3 — tính vào mẫu số của <c>B1</c> (SRS §4.3).</summary>
+    /// <summary>Có đăng ký ở Report 3 — tính vào mẫu số của <c>B1</c> (SRS §5.5.5).</summary>
     public bool RegisteredInReport3 { get; set; } = true;
 
     /// <summary>Nhóm khai; <c>B2</c> đếm use case 3–7 transaction. Ràng buộc database: ≥ 1.</summary>
@@ -134,7 +134,7 @@ public static class AiCodeEvidenceStates
 /// </summary>
 /// <remarks>
 /// <para>
-/// Ở Domain vì đây là một quy tắc thuần, không cần truy vấn gì (SRS §2.3 cột Tầng ghi
+/// Ở Domain vì đây là một quy tắc thuần, không cần truy vấn gì (SRS §5.1 cột Tầng ghi
 /// <c>Domain</c> cho BR-33), và vì nó được đọc ở ba nơi khác nhau: ma trận truy vết
 /// (FR-REG-10), các số dẫn xuất <c>B1</c>/<c>B2</c> của Hội đồng 1.1 (FR-OBS-05), và thuật toán
 /// đồng thuận TRI-2 (FR-TRI-02). Ba nơi đó phải cho cùng một câu trả lời.

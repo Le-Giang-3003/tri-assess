@@ -6,10 +6,10 @@
 >
 > | Cần gì | Đọc gốc ở |
 > | --- | --- |
-> | Sitemap, mô tả màn, phân quyền màn | SRS §3.1.1, §3.1.2, §3.1.3 |
-> | Tiêu chí chấp nhận của một function | SRS §3.2 (tìm `FR-xxx-nn`, đọc cả cột *Tiêu chí chấp nhận*) |
-> | Vòng đời mốc, 5 mốc, ba khoá | SRS §4.1.1, §4.2, §4.2.1, §4.5 |
-> | Trạng thái của entity | SRS §3.1.6 |
+> | Sitemap, mô tả màn, phân quyền màn | SRS §3.1.1–3.1.3 (`docs/srs/04-screens.md`) |
+> | Tiêu chí chấp nhận của một function | SRS §3 (`docs/srs/1x-`/`2x-fr-<module>.md` — tìm `FR-xxx-nn`, đọc cả cột *Acceptance criteria*) |
+> | Vòng đời mốc, 5 mốc, ba khoá | SRS §5.5 (`docs/srs/35-assessment-model.md`) |
+> | Trạng thái của entity | SRS §3.1.5 (`docs/srs/06-erd-conceptual.md`) |
 > | Request / response thật | `docs/api/README.md` rồi `docs/api/<module>.md` |
 
 ---
@@ -69,7 +69,7 @@ Sidebar chia theo **khu**, mỗi khu gắn với một account role. Một ngư�
 
 **Ranh giới Admin ↔ Program Manager là chỗ hay làm sai nhất.** Admin giữ cấu hình **kỹ thuật** (tài khoản,
 role, tag tài liệu, khuôn slot, bật/tắt AI, audit log). Program Manager giữ cấu hình **nghiệp vụ** (kỳ, mốc,
-khung đánh giá, ngưỡng, ma trận điểm, xếp lịch, công bố lịch). Tài liệu cũ trong `docs/old/` giao khung đánh
+khung đánh giá, ngưỡng, ma trận điểm, xếp lịch, công bố lịch). Tài liệu cũ trong `docs/archive/` giao khung đánh
 giá cho Admin — **sai**, phiếu v1.1 đã chuyển cho PM.
 
 `/sup/*` và `/cnc/*` đều là role `Lecturer`; thứ phân biệt là **assignment**. Cùng một giảng viên có thể là
@@ -81,7 +81,7 @@ một nhóm. Sidebar nên hiện khu `/sup` khi `assignments.supervisedTeams` kh
 
 ## 3. Flow trục chính: vòng đời một mốc
 
-**Cả 5 mốc chạy đúng một quy trình** (SRS §4.1.1). Thứ khác nhau giữa các mốc là **dữ liệu** (khung đánh
+**Cả 5 mốc chạy đúng một quy trình** (SRS §5.5). Thứ khác nhau giữa các mốc là **dữ liệu** (khung đánh
 giá, vai hội đồng, tài liệu bắt buộc, cách ra kết quả), **không phải luồng**. Dựng UI một lần, tái dùng cho
 cả 5 mốc — đừng viết `if (milestone === 'Council 1.1')`.
 
@@ -141,7 +141,7 @@ Review 1 ──► Review 2 ──► Council 1.1
  Kết quả cuối
 ```
 
-Cái gì thật sự chuyền sang mốc sau (`FR-TRI-14`, SRS §4.2.1) — UI của mốc sau phải đọc lại được:
+Cái gì thật sự chuyền sang mốc sau (`FR-TRI-14`, SRS §5.5) — UI của mốc sau phải đọc lại được:
 
 | Từ | Sang | Cái gì |
 | --- | --- | --- |
@@ -371,8 +371,9 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 một mốc** (bước 1–6 ở §3), và backend cũng chưa có endpoint cho các module đó.
 
 **Cột Function là *function chính* của màn, không phải danh sách đủ.** Nó lấy nguyên từ SRS §3.1.2, nên một
-màn có thể còn function phụ không ghi ở đây. Bản đối chiếu đủ hai chiều là **SRS §5.1.1** (function → use
-case) — khi dựng một màn, đọc §5.1.1 để chắc không bỏ sót function nào thuộc màn đó. §7.2 dưới đây là phần
+màn có thể còn function phụ không ghi ở đây. Bản đối chiếu đủ hai chiều là **SRS §5.6**
+(`docs/srs/37-traceability.md`, use case → FR) — khi dựng một màn, đọc nó để chắc không bỏ sót function nào
+thuộc màn đó. §7.2 dưới đây là phần
 đối chiếu tổng để biết **mọi** function đều đã có chỗ.
 
 ### 7.1 Function không có màn hình
@@ -394,7 +395,7 @@ mốc thời gian thay vì giả định "state chỉ đổi khi tôi mutate".
 
 ### 7.2 Đối chiếu 98 function
 
-Mọi function của SRS §3.2 đều có chỗ: **44 màn ở §7** + **14 function chạy nền ở §7.1**. Hai chỗ file này ghi
+Mọi function của SRS §3 đều có chỗ: **44 màn ở §7** + **14 function chạy nền ở §7.1**. Hai chỗ file này ghi
 **khác** SRS §3.1.2, có chủ ý:
 
 | Function | SRS §3.1.2 | File này | Vì sao |
@@ -418,7 +419,7 @@ nên hãy dựng UI đọc đúng field ngay từ đầu, chỉ cần xử lý t
 | Khung `SE-DEFENSE-1.2` (ma trận điểm Council 1.2) | **chưa seed** | khi GVHD chốt bộ thành phần điểm |
 | 3 khung đã seed | đứng ở `Draft`, **chưa khung nào `Published`** | khi GVHD chốt ngưỡng, rồi PM publish qua API |
 
-Thêm nữa, SRS §5.3 còn **28 việc mở**. Ba việc ảnh hưởng trực tiếp tới UI sắp dựng: thành phần hội đồng của
+Thêm nữa, Report 3 §5.4 còn **11 việc mở** (`docs/srs/34-constraints-assumptions.md`). Ba việc ảnh hưởng trực tiếp tới UI sắp dựng: thành phần hội đồng của
 Council 1.2 và Council 2, bộ tag tài liệu bắt buộc theo mốc, và việc Council 2 nhận hạng mục từ **hai** mốc
 nguồn trong khi schema còn trỏ **một**. Cả ba đều là **dữ liệu cấu hình** — UI đọc từ API, không hard-code.
 
@@ -458,7 +459,7 @@ Xếp theo **backend đã có endpoint hay chưa**, vì dựng màn trước khi
 
 | # | Việc |
 | --- | --- |
-| 1 | Đã đọc đúng `FR-xxx-nn` trong SRS §3.2, **cả cột Tiêu chí chấp nhận**? |
+| 1 | Đã đọc đúng `FR-xxx-nn` trong `docs/srs/1x-`/`2x-fr-<module>.md` (SRS §3), **cả cột Acceptance criteria**? |
 | 2 | Đã đọc `docs/api/<module>.md` của module đó? *(File trống = backend **chưa có** endpoint. `planned-endpoints.md` chỉ là dự kiến, đừng code theo.)* |
 | 3 | Route khớp SRS §3.1.1 và đã khai trong `src/constants/routes.ts`? |
 | 4 | Guard role (lớp 1) trong router, và màn tự xử `FORBIDDEN_ASSIGNMENT` (lớp 2) với **thông điệp riêng**? |
@@ -473,7 +474,7 @@ Xếp theo **backend đã có endpoint hay chưa**, vì dựng màn trước khi
 
 ## Phụ lục — bộ prototype 16 màn ↔ màn thật
 
-`docs/triassess-16-screens-master-prompt.md` là prompt sinh prototype, **không phải spec**. Đối chiếu để khỏi
+`docs/design/triassess-16-screens-master-prompt.md` là prompt sinh prototype, **không phải spec**. Đối chiếu để khỏi
 lẫn mã màn:
 
 | Prototype | Màn thật | Lệch cần biết |

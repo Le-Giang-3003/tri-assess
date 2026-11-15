@@ -1,6 +1,6 @@
 # TriAssess — SRS đã tách nhỏ để nạp context
 
-**Nguồn:** `Report3_Software_Requirement_Specification.docx`, Record of Changes **29/10/2026** (SRS không ghi số phiên bản bên trong). 26 file dưới đây là **bản trích nguyên văn tiếng Anh**, không dịch, không diễn giải, không bổ sung. Nếu một file lệch so với SRS thì SRS đúng và file phải sinh lại.
+**Nguồn:** `../reports/Report3_Software_Requirement_Specification.docx` (bản `.md` cùng thư mục, để grep), Record of Changes **29/10/2026** (SRS không ghi số phiên bản bên trong). 26 file dưới đây là **bản trích nguyên văn tiếng Anh**, không dịch, không diễn giải, không bổ sung. Nếu một file lệch so với SRS thì SRS đúng và file phải sinh lại.
 
 **Mục đích:** nạp đúng phần cần, thay vì nhồi cả SRS 63 trang vào context. Tổng bộ ~208 KB; file lớn nhất 13 KB.
 
@@ -70,5 +70,5 @@ Mỗi file FR chứa bảng FR của module **và** các mục đặc tả chi t
 
 - **Không có hình.** Mọi figure trong SRS là ảnh hoặc placeholder; file trích chỉ giữ caption và phần chữ của placeholder. ERD và use case diagram xem ở `.drawio` trong project knowledge.
 - **Phần bìa, mục lục và Record of Changes của SRS bị bỏ** có chủ ý — không mang thông tin yêu cầu.
-- **Không sinh ra con số mới.** Mọi con số trong các file này đều có trong SRS. Nếu cần một con số không có ở đây (số bảng dữ liệu, ví dụ) thì đọc Report 4 / `triassess-database-design`.
-- **Khi SRS được sửa**, sinh lại cả bộ bằng `scripts/split_srs.py` thay vì sửa tay từng file; sửa tay là cách nhanh nhất để bộ này lệch khỏi SRS.
+- **Không sinh ra con số mới.** Mọi con số trong các file này đều có trong SRS. Nếu cần một con số không có ở đây (số bảng dữ liệu, ví dụ) thì đọc `../reports/Report4_Software_Design_Document.md` §2.
+- **Khi SRS được sửa**, sinh lại cả bộ thay vì sửa tay từng file; sửa tay là cách nhanh nhất để bộ này lệch khỏi SRS. Script tách (`scripts/split_srs.py`) **chưa có trong repo** — bộ này được tách bằng tay lần đầu, nên khi sinh lại phải viết script trước, hoặc tách lại cả 26 file chứ không sửa lẻ.

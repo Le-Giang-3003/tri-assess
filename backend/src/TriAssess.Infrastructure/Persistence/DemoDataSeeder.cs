@@ -244,9 +244,9 @@ public sealed class DemoDataSeeder(
         var drafts = ordered.Where(f => f.Status == FrameworkStatuses.Draft).ToList();
         foreach (var claim in drafts.SelectMany(f => f.Claims).Where(c => c.NeedsComparatorAndThreshold && c.Threshold is null))
         {
-            // R2-05 và C4 để trống ngưỡng có chủ ý (SRS §5.3 #4); DB UAT cần khung Published nên điền giá trị tạm.
+            // R2-05 và C4 để trống ngưỡng có chủ ý (SRS §5.4 #4); DB UAT cần khung Published nên điền giá trị tạm.
             claim.Threshold = UatContributionGapThreshold;
-            claim.Description = $"Ngưỡng {UatContributionGapThreshold} là giá trị TẠM của dữ liệu UAT — SRS §5.3 #4 chưa chốt.";
+            claim.Description = $"Ngưỡng {UatContributionGapThreshold} là giá trị TẠM của dữ liệu UAT — SRS §5.4 #4 chưa chốt.";
         }
 
         var blocked = drafts.Select(f => (f.Code, Blockers: FrameworkPublishPreflight.Evaluate(f))).Where(x => x.Blockers.Count > 0).ToList();

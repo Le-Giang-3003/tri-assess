@@ -16,14 +16,14 @@ namespace TriAssess.Domain.Observations;
 /// </para>
 /// <para>
 /// <b>Vì sao biên bản là danh sách DÒNG chứ không phải một ô văn bản.</b> Ở Review 1 và Review 2
-/// KHÔNG có Thư ký, hai phản biện phải tự ghi (SRS §3.2 ghi chú của FR-OBS-11). Một ô văn bản
+/// KHÔNG có Thư ký, hai phản biện phải tự ghi (SRS §3 ghi chú của FR-OBS-11). Một ô văn bản
 /// dùng chung thì người này lưu sẽ đè mất đoạn người kia đang viết — nên biên bản phải chia nhỏ
 /// tới mức mà hai người không bao giờ sửa cùng một đơn vị dữ liệu, và mỗi đơn vị mang tên tác giả
 /// của nó để FR-TRI-06 nạp vào quyết định mà vẫn giữ được ai nói gì.
 /// </para>
 /// <para>
 /// <b>Xoá là XOÁ MỀM.</b> FR-OBS-11 cho tác giả xoá dòng của mình, nhưng quy ước <i>"không xoá
-/// cứng dữ liệu đánh giá"</i> vẫn áp (SRS §3.2.14): một dòng đã bị người khác đọc trong buổi
+/// cứng dữ liệu đánh giá"</i> vẫn áp (Report 4 §2): một dòng đã bị người khác đọc trong buổi
 /// không được biến mất khỏi dấu vết. <see cref="DeletedAt"/> ẩn nó khỏi biên bản; audit log vẫn
 /// giữ nội dung.
 /// </para>

@@ -344,7 +344,7 @@ thì minh chứng code và bản demo lệch nhau: nhóm còn đẩy code tới 
 mà bản demo chạy trên đó. Vì vậy `commitSha` vẫn `null` sau khi finalize.
 
 **Thiếu tag bắt buộc KHÔNG chặn** (FR-EVD-04 [v1.1]): response trả `missingRequiredTags` để frontend cảnh
-báo, và nhóm vẫn chốt được. ⚠ Bộ tag bắt buộc của từng mốc còn chưa chốt với GVHD (SRS §5.3 #22), nên chặn
+báo, và nhóm vẫn chốt được. ⚠ Bộ tag bắt buộc của từng mốc còn chưa chốt với GVHD (SRS §5.4 #6), nên chặn
 theo một bộ đoán trước sẽ khoá nhóm khỏi việc nộp.
 
 **Response `200`** — `Submission` *(với `status = "Finalized"`)*
@@ -421,7 +421,7 @@ xoá: những commit đã dùng để chấm ở mốc trước phải còn truy
 **Hai mã 400 và 503 tách nhau có chủ ý:** "không thấy repository" và "GitHub đang lỗi" dẫn tới hai việc khác
 nhau cho nhóm — một bên phải sửa đường dẫn hoặc cấp quyền, bên kia chỉ cần thử lại sau.
 
-⚠ Xác thực hiện dùng một token tĩnh, chưa phải GitHub App (SRS §5.3 #29). Hệ quả thực tế: repository riêng
+⚠ Xác thực hiện dùng một token tĩnh, chưa phải GitHub App (SRS §5.4 #11). Hệ quả thực tế: repository riêng
 tư của nhóm chỉ đọc được nếu token của hệ thống có quyền trên đó.
 
 ## TypeScript

@@ -19,7 +19,7 @@ namespace TriAssess.Application.Evidence.Commands;
 /// <para>
 /// <b>Thiếu tag bắt buộc KHÔNG chặn finalize</b> (FR-EVD-04 [v1.1]): response trả
 /// <c>missingRequiredTags</c> để frontend cảnh báo, và nhóm vẫn chốt được. Lý do là bộ tag bắt
-/// buộc của từng mốc còn chưa chốt với GVHD (SRS §5.3 #22) — chặn theo một bộ đoán trước sẽ khoá
+/// buộc của từng mốc còn chưa chốt với GVHD (SRS §5.4 #6) — chặn theo một bộ đoán trước sẽ khoá
 /// nhóm khỏi việc nộp.
 /// </para>
 /// </remarks>

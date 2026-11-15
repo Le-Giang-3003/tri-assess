@@ -34,7 +34,7 @@ public static class RoundStatuses
 /// <remarks>
 /// <para>
 /// Ở Domain vì đây là một BẤT BIẾN của nghiệp vụ, không phải một ngưỡng cấu hình: thứ tự
-/// <c>Draft → SlotRegistration → Scheduling → Submission → Reviewing → Closed</c> được SRS §3.1.6
+/// <c>Draft → SlotRegistration → Scheduling → Submission → Reviewing → Closed</c> được SRS §3.1.5
 /// định nghĩa và áp dụng NGUYÊN VẸN cho cả 5 loại mốc. NFR-21 yêu cầu <i>ngưỡng, trọng số, thành
 /// phần hội đồng</i> là dữ liệu — không yêu cầu thứ tự vòng đời là dữ liệu, và biến nó thành dữ
 /// liệu sẽ cho phép dựng ra những chuỗi trạng thái vô nghĩa.
@@ -42,7 +42,7 @@ public static class RoundStatuses
 /// <para>
 /// Lớp này chỉ trả lời <i>bước nào hợp lệ về hình dạng</i>. Việc <i>đã đủ điều kiện để bước
 /// chưa</i> (có khung, có vai hội đồng, có slot…) do Application kiểm, vì nó cần truy vấn
-/// database (SRS §2.3 cột Tầng).
+/// database (SRS §5.1 cột Tầng).
 /// </para>
 /// </remarks>
 public static class MilestoneLifecycle
@@ -73,7 +73,7 @@ public static class MilestoneLifecycle
 }
 
 /// <summary>
-/// Giá trị MẶC ĐỊNH khi tạo một mốc hoặc một nhóm — Database Design §3.6, SRS §4.2.
+/// Giá trị MẶC ĐỊNH khi tạo một mốc hoặc một nhóm — Database Design §3.6, SRS §5.5.3.
 /// </summary>
 /// <remarks>
 /// Đây là giá trị KHỞI TẠO, không phải ngưỡng cố định: sau khi mốc được tạo, mọi con số ở đây sống
@@ -96,9 +96,9 @@ public static class AcademicDefaults
     public const int MaxSupervisorsPerTeam = 2;
 
     /// <summary>
-    /// Mặc định theo loại mốc của Fall 2026 (SRS §4.2, Database Design §3.6). PM sửa được từng
+    /// Mặc định theo loại mốc của Fall 2026 (SRS §5.5.3, Database Design §3.6). PM sửa được từng
     /// mốc sau khi tạo; hai dòng Council 1.2 và Council 2 là ĐỀ XUẤT của nhóm, chờ GVHD duyệt
-    /// (SRS §5.3 #1, #23).
+    /// (SRS §5.4 #1, #23).
     /// </summary>
     public static readonly IReadOnlyDictionary<string, MilestoneTypeDefaults> ByMilestoneType =
         new Dictionary<string, MilestoneTypeDefaults>

@@ -427,7 +427,7 @@ function CouncilRoles({ round }: { round: Round }) {
         ))}
       </fieldset>
       <p className="text-muted-foreground text-xs">
-        Để 0 nếu hội đồng của mốc không có vai đó. Thành phần chính thức chờ GVHD chốt (SRS §5.3
+        Để 0 nếu hội đồng của mốc không có vai đó. Thành phần chính thức chờ GVHD chốt (SRS §5.4
         #1).
       </p>
       {save.error && <ProblemNotice error={save.error} messages={ROUND_MESSAGES} />}

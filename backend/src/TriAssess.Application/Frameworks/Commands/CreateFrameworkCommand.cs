@@ -42,7 +42,7 @@ internal sealed class CreateFrameworkCommandValidator : AbstractValidator<Create
             .MaximumLength(300).WithMessage("Văn bản căn cứ tối đa 300 ký tự.");
 
         // SecondDefense bị loại có chủ ý: mốc Council 2 KHÔNG có khung riêng mà kế thừa tiêu chí
-        // từ mốc nguồn (SRS §4.1), và CHECK constraint của bảng cũng chỉ nhận bốn giá trị.
+        // từ mốc nguồn (SRS §5.5.1), và CHECK constraint của bảng cũng chỉ nhận bốn giá trị.
         RuleFor(x => x.MilestoneType)
             .Must(value => value is not null && MilestoneTypes.WithOwnFramework.Contains(value))
             .WithMessage($"`milestoneType` phải là một trong: {string.Join(", ", MilestoneTypes.WithOwnFramework)}. "

@@ -19,7 +19,7 @@ namespace TriAssess.Application.UnitTests.Frameworks;
 /// đúng ranh giới đó.
 /// </para>
 /// <para>
-/// ⚠ Bộ thành phần cụ thể chưa có văn bản nào quy định (SRS §5.3 #3), nên không có test nào ở đây
+/// ⚠ Bộ thành phần cụ thể chưa có văn bản nào quy định (SRS §5.4 #3), nên không có test nào ở đây
 /// khoá một bộ giá trị cố định — chỉ khoá LUẬT: tổng trọng số bằng 100, và điểm sàn không lớn hơn
 /// điểm tối đa.
 /// </para>

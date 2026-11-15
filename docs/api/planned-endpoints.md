@@ -2,7 +2,7 @@
 
 > **⚠ Đây KHÔNG phải hợp đồng cho frontend.** Đây là danh sách endpoint *dự kiến* ở mức signature
 > (method, path, quyền, FR, ràng buộc chính), chuyển nguyên từ `triassess-api-v1.0.md` bản 1.5 để backend
-> lên kế hoạch. Hình dạng có thể đổi khi hiện thực. Dấu ⚠ = còn phụ thuộc việc chưa chốt với GVHD (SRS §5.3).
+> lên kế hoạch. Hình dạng có thể đổi khi hiện thực. Dấu ⚠ = còn phụ thuộc việc chưa chốt với GVHD (SRS §5.4).
 >
 > **Khi hiện thực một module:** viết file `<module>.md` theo [\_template.md](_template.md) **từ code**, rồi
 > **xoá** phần của module đó khỏi file này. Ký hiệu quyền ở đây theo bản cũ: `+supervisor(team)`,
@@ -33,7 +33,7 @@
 | `GET` · `PUT` | `/review-sessions/{id}/attendance` | `Lecturer +council(session)` | `FR-OBS-07` | Must | Nuôi claim C5 |
 | `POST` | `/review-sessions/{id}/open` | `Lecturer +chair(session)` | `FR-OBS-10` | Must | Bộ minh chứng phải `Sealed`; `409` khi lượt `Cancelled` |
 | `POST` | `/review-sessions/{id}/lock-judgments` | `Lecturer +chair(session)` | `FR-OBS-10` | Must | Đặt `judgmentLockedAt`, **chụp `initialValue`**, rồi **mới** hiện Industry (`BR-31`) |
-| `POST` | `/review-sessions/{id}/close` | `Lecturer +chair(session)` | `FR-OBS-10` | Must | Yêu cầu **đã điểm danh và đã khoá**; `Completed` **không mở lại được** ⚠ (SRS §5.3 #9) |
+| `POST` | `/review-sessions/{id}/close` | `Lecturer +chair(session)` | `FR-OBS-10` | Must | Yêu cầu **đã điểm danh và đã khoá**; `Completed` **không mở lại được** ⚠ (SRS v1.0 §5.3 #9 (Report 3 bỏ)) |
 | `GET` · `POST` | `/review-sessions/{id}/minutes` | `Lecturer +council(session)` | **`FR-OBS-11`** | Must | Danh sách **dòng có thứ tự**, mỗi dòng có `authorUserId` và `rowVersion` |
 | `PATCH` · `DELETE` | `/minutes/{entryId}` | `Lecturer +council(session)` | **`FR-OBS-11`** | Must | `If-Match` **bắt buộc**; `409 CONFLICT` kèm nội dung hiện hành, **không ghi đè**. Dòng người khác: chỉ `Chair`/`Secretary` |
 
@@ -76,12 +76,12 @@
 | `POST` | `/decisions/{id}/publish` | `+council(session)` | `FR-TRI-09` | Must | Cảnh báo PM khi quá `decisionPublishHours` (`BR-29`) |
 | `GET` | `/decisions/{id}/minutes-document` | `+council(session)` \| `+supervisor(team)` \| `ProgramManager` | `FR-TRI-09` | Must | Biên bản hoặc bảng yêu cầu chỉnh sửa |
 | `POST` | `/action-items/{id}/responses` | `Student +leader(team)` | `FR-TRI-11` | Must | Trước `dueAt`; kèm minh chứng |
-| `POST` | `/action-items/{id}/verify` · `/reject` | `+council(session)`; `+supervisor(team)` ở Review 1/2 | `FR-TRI-12` | Must | Từ chối **phải có ghi chú** ⚠ (SRS §5.3 #11) |
-| `GET` · `PUT` | `/review-sessions/{id}/defense-scores` | `+council(session) +judgment-locked` | **`FR-TRI-13`** | Must | **Chỉ mốc `outcomeMode = ScoreMatrix`**; **mỗi người chỉ thấy và sửa điểm của chính mình**, `Chair` thấy cả ma trận ⚠ (SRS §5.3 #3) |
+| `POST` | `/action-items/{id}/verify` · `/reject` | `+council(session)`; `+supervisor(team)` ở Review 1/2 | `FR-TRI-12` | Must | Từ chối **phải có ghi chú** ⚠ (SRS §5.4 #10) |
+| `GET` · `PUT` | `/review-sessions/{id}/defense-scores` | `+council(session) +judgment-locked` | **`FR-TRI-13`** | Must | **Chỉ mốc `outcomeMode = ScoreMatrix`**; **mỗi người chỉ thấy và sửa điểm của chính mình**, `Chair` thấy cả ma trận ⚠ (SRS §5.4 #3) |
 | `GET` | `/review-sessions/{id}/defense-scores/aggregate` | `+chair(session)` \| `ProgramManager` | **`FR-TRI-13`** | Must | Trung bình **có trọng số** trên các thành phần đã có điểm; kèm `scoreFormulaVersion` |
 | `GET` | `/decisions/{id}/score-sheet` | `+council(session)` \| `ProgramManager`; nhóm sau `Published` | **`FR-TRI-13`** | Must | Sinh viên chỉ thấy **điểm của chính mình**, không thấy điểm từng thành viên hội đồng đã cho |
-| `GET` | `/rounds/{id}/carry-over-candidates` | `ProgramManager` | **`FR-TRI-14`** | Must | Nhóm và sinh viên phải vào Council 2, **lọc theo lý do** ⚠ (SRS §5.3 #23) |
-| `POST` · `GET` | `/rounds/{targetRoundId}/carry-overs` | `ProgramManager`; `+council(session)` đọc | **`FR-TRI-14`** | Must | Nguồn phải là quyết định đã `Published`; `Pending` · `Scheduled` · `Resolved` · `Failed`. Tiêu chí của mỗi hạng mục đọc từ `frameworkId` của **quyết định nguồn** ⚠ (SRS §5.3 #23) |
+| `GET` | `/rounds/{id}/carry-over-candidates` | `ProgramManager` | **`FR-TRI-14`** | Must | Nhóm và sinh viên phải vào Council 2, **lọc theo lý do** ⚠ (SRS §5.4 #7) |
+| `POST` · `GET` | `/rounds/{targetRoundId}/carry-overs` | `ProgramManager`; `+council(session)` đọc | **`FR-TRI-14`** | Must | Nguồn phải là quyết định đã `Published`; `Pending` · `Scheduled` · `Resolved` · `Failed`. Tiêu chí của mỗi hạng mục đọc từ `frameworkId` của **quyết định nguồn** ⚠ (SRS §5.4 #7) |
 
 `FR-TRI-01`, `FR-TRI-02`, `FR-TRI-05`, `FR-TRI-10` chạy ở tầng trong: `01` và `02` là job tính lại khi dữ liệu gốc đổi, `05` là phép tính đọc, `10` là job tại `RevisionDueAt`.
 
@@ -93,7 +93,7 @@
 | `POST` · `GET` | `/reports/round-summary` · `/{id}` · `/{id}/file` | `ProgramManager` | `FR-RPT-02` | Should | Xlsx các kết luận và mục cần xử lý |
 | `GET` | `/me/results` | `Student +self` | `FR-RPT-03` | Must | **Không thấy gì trước `Published`** (`BR-23`); chỉ kết luận của nhóm và **của chính mình** |
 | `GET` · `POST` | `/me/notifications` · `/{id}/read` | `any +self` | `FR-RPT-04` | Should | |
-| `POST` · `GET` | `/reports/research-dataset` · `/{id}` · `/{id}/file` | `ProgramManager` | `FR-RPT-05` | Should | Giá trị các nguồn, trạng thái đồng thuận, **External ban đầu so với cuối**, xác nhận AI; **không tên, không mã số** ⚠ (SRS §5.3 #12) |
+| `POST` · `GET` | `/reports/research-dataset` · `/{id}` · `/{id}/file` | `ProgramManager` | `FR-RPT-05` | Should | Giá trị các nguồn, trạng thái đồng thuận, **External ban đầu so với cuối**, xác nhận AI; **không tên, không mã số** ⚠ (SRS §5.4 #11) |
 
 ## OBS — Realtime (SignalR hub) cho `FR-OBS-11`
 
@@ -155,7 +155,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | `FR-ANL-01`, `FR-ANL-02` *(phần tự động)* | Job nền; chỉ có endpoint kích hoạt theo yêu cầu và endpoint đọc |
 | `FR-AI-02`, `FR-AI-03` *(phần thực thi)* | Chạy trong `AiAssessmentService`; chỉ có endpoint đọc kết quả |
 
-## Việc còn mở làm đổi hình dạng endpoint (SRS §5.3)
+## Việc còn mở làm đổi hình dạng endpoint (SRS §5.4)
 
 | # | Việc | Endpoint bị ảnh hưởng |
 | --- | --- | --- |

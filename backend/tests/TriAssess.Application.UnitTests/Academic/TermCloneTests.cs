@@ -44,7 +44,7 @@ public sealed class TermCloneTests : IDisposable
     private GetCloneRoundsPreviewQueryHandler Preview() => new(_db.Context);
 
     /// <summary>
-    /// Dựng chuỗi 5 mốc của Fall 2026 (SRS §4.2) trong một kỳ, kèm tài liệu bắt buộc ở mốc đầu.
+    /// Dựng chuỗi 5 mốc của Fall 2026 (SRS §5.5.3) trong một kỳ, kèm tài liệu bắt buộc ở mốc đầu.
     /// </summary>
     private (Term Term, IReadOnlyList<AssessmentRound> Rounds) SeedFallChain(string code = "FA26")
     {

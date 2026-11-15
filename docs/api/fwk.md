@@ -782,7 +782,7 @@ export interface FrameworkVersionCreated {
 
 ## Việc còn mở ảnh hưởng tới giao diện
 
-| # (SRS §5.3) | Việc | Biểu hiện trên API |
+| # (SRS §5.4) | Việc | Biểu hiện trên API |
 | --- | --- | --- |
 | **#2** | Mức trần của `A1`, `A2` — syllabus nói `RetakeDefense2`, hướng dẫn 1.1 nói `Redo` | Bộ seed dùng `Redo`; `description` của hai nhận định ghi cảnh báo |
 | **#3** | Bộ thành phần điểm của Council 1.2 | `SE-DEFENSE-1.2` **chưa được seed**; PM tự tạo qua `POST /frameworks` |

@@ -139,7 +139,7 @@ public static class ObservationErrors
         ErrorCodes.OgaScoresLocked,
         "Điểm OGA đã khoá",
         $"Buổi hội đồng của nhóm đã bắt đầu lúc {lockedAt:yyyy-MM-dd HH:mm} UTC nên các phần "
-        + $"{string.Join(", ", lockedReportNumbers)} không sửa được nữa (SRS §5.3 #24). Điểm quá "
+        + $"{string.Join(", ", lockedReportNumbers)} không sửa được nữa (SRS §5.4 #9). Điểm quá "
         + "trình phải cố định trước khi hội đồng đọc nó.",
         new Dictionary<string, object?>
         {
@@ -224,7 +224,7 @@ public static class ObservationErrors
     /// <summary>409 · Đóng buổi khi chưa điểm danh đủ.</summary>
     public static ConflictException AttendanceIncomplete(IReadOnlyCollection<int> missingStudentIds) => new(
         $"Còn {missingStudentIds.Count} thành viên chưa được điểm danh. Đóng buổi yêu cầu đã điểm "
-        + "danh đủ nhóm (FR-OBS-10) ⚠ SRS §5.3 #9 — tài liệu Review 1–2 nói điểm danh là tuỳ chọn, "
+        + "danh đủ nhóm (FR-OBS-10) ⚠ SRS v1.0 §5.3 #9 (Report 3 bỏ) — tài liệu Review 1–2 nói điểm danh là tuỳ chọn, "
         + "FR-OBS-10 nói bắt buộc, và hệ thống đang theo FR-OBS-10.",
         ErrorCodes.AttendanceIncomplete,
         "Chưa điểm danh đủ nhóm",

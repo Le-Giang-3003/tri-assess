@@ -13,7 +13,7 @@ namespace TriAssess.Application.Academic.Commands;
 /// </summary>
 /// <remarks>
 /// Field nào để <c>null</c> thì nhận MẶC ĐỊNH theo loại mốc (<c>AcademicDefaults.ByMilestoneType</c>,
-/// SRS §4.2) — PM không phải điền lại bảy con số cho mỗi mốc, nhưng vẫn ghi đè được từng con.
+/// SRS §5.5.3) — PM không phải điền lại bảy con số cho mỗi mốc, nhưng vẫn ghi đè được từng con.
 /// </remarks>
 public sealed record CreateRoundCommand(
     int TermId,
@@ -91,7 +91,7 @@ internal sealed class CreateRoundCommandValidator : AbstractValidator<CreateRoun
 /// <para>
 /// Vì sao tạo luôn vai hội đồng mặc định: <c>Draft → SlotRegistration</c> đòi mốc đã cấu hình
 /// <c>RoundCouncilRoles</c> (FR-ACD-08). Mốc mới không có vai nào là mốc chắc chắn bị chặn ở bước
-/// đầu tiên, nên mặc định của SRS §4.2 được áp ngay; PM thay bằng <c>PUT council-roles</c>.
+/// đầu tiên, nên mặc định của SRS §5.5.3 được áp ngay; PM thay bằng <c>PUT council-roles</c>.
 /// </para>
 /// <para>
 /// Mốc, vai hội đồng và tài liệu bắt buộc vào database trong MỘT <c>SaveChangesAsync</c>: EF bọc

@@ -95,7 +95,7 @@ public sealed class FrameworksController(ISender sender) : ApiControllerBase
     /// </summary>
     /// <remarks>
     /// <c>milestoneType</c> KHÔNG nhận <c>SecondDefense</c>: mốc Council 2 kế thừa tiêu chí từ mốc
-    /// nguồn (SRS §4.1).
+    /// nguồn (SRS §5.5.1).
     /// Lỗi: VALIDATION_FAILED · FRAMEWORK_CODE_VERSION_TAKEN ·
     /// FRAMEWORK_PASS_SCORE_THRESHOLD_NOT_ALLOWED · FORBIDDEN_ROLE.
     /// </remarks>
@@ -219,7 +219,7 @@ public sealed class FrameworksController(ISender sender) : ApiControllerBase
     /// <c>weightPercent</c> phải bằng 100.
     /// </summary>
     /// <remarks>
-    /// ⚠ Bộ thành phần cụ thể của Council 1.2 chưa được văn bản nào quy định (SRS §5.3 #3); vì nó
+    /// ⚠ Bộ thành phần cụ thể của Council 1.2 chưa được văn bản nào quy định (SRS §5.4 #3); vì nó
     /// là dữ liệu nên PM sửa được ở đây mà không cần redeploy (NFR-21).
     /// Lỗi: VALIDATION_FAILED · FRAMEWORK_NOT_EDITABLE · SCORE_COMPONENTS_NOT_ALLOWED ·
     /// SCORE_COMPONENT_WEIGHT_SUM_INVALID · FORBIDDEN_ROLE · NOT_FOUND.

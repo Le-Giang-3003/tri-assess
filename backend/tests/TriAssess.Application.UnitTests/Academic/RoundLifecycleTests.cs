@@ -18,7 +18,7 @@ namespace TriAssess.Application.UnitTests.Academic;
 /// <remarks>
 /// Vòng đời áp dụng NGUYÊN VẸN cho cả 5 loại mốc (FR-ACD-08 [v1.1]), nên các test ở đây không rẽ
 /// nhánh theo <c>MilestoneType</c> — trừ đúng một chỗ: điều kiện về khung của mốc
-/// <c>SecondDefense</c> khác các mốc còn lại (SRS §4.1).
+/// <c>SecondDefense</c> khác các mốc còn lại (SRS §5.5.1).
 /// </remarks>
 public sealed class RoundLifecycleTests : IDisposable
 {

@@ -1,4 +1,4 @@
-// Nhãn hiển thị của enum ACD — docs/api/acd.md (Giá trị enum), SRS §4.1–4.2.
+// Nhãn hiển thị của enum ACD — docs/api/acd.md (Giá trị enum), SRS §5.5.1–5.5.3.
 
 import type { MilestoneType, OutcomeMode } from '@/types/auth';
 

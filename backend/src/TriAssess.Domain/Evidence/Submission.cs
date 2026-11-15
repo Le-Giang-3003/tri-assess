@@ -93,7 +93,7 @@ public class Submission : IAuditable, IVersioned
         Status == SubmissionStatuses.Draft && (LockAt is null || utcNow < LockAt);
 }
 
-/// <summary>Ba trạng thái của một bộ minh chứng — Database Design §7.2, SRS §3.1.6.</summary>
+/// <summary>Ba trạng thái của một bộ minh chứng — Database Design §7.2, SRS §3.1.5.</summary>
 /// <remarks>
 /// Chủ sở hữu chuyển trạng thái: FR-EVD-04 (<c>Draft → Finalized</c>), FR-EVD-08 (quay lui),
 /// FR-EVD-05 (<c>→ Sealed</c>, job nền).

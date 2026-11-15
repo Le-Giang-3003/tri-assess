@@ -21,7 +21,7 @@ namespace TriAssess.Domain.Observations;
 /// một dòng là xoá mất chính thứ cần so sánh.
 /// </para>
 /// <para>
-/// <b>Hai khoá ngược chiều cùng bảo vệ một điều</b> (SRS §2.3): dòng <c>Internal</c> +
+/// <b>Hai khoá ngược chiều cùng bảo vệ một điều</b> (SRS §5.1): dòng <c>Internal</c> +
 /// <c>Manual</c> thành chỉ đọc khi bộ minh chứng của nhóm được niêm phong (BR-40), còn dòng
 /// <c>Industry</c> KHÔNG được trả cho thành viên hội đồng khi <c>JudgmentLockedAt</c> còn
 /// <c>null</c> (BR-31). Không ai được sửa trụ của mình sau khi nhìn thấy trụ khác.
@@ -132,7 +132,7 @@ public class ClaimObservation : IAuditable, IVersioned
 }
 
 /// <summary>
-/// Bốn trạng thái của một quan sát — Database Design §8.1, SRS §3.1.6.
+/// Bốn trạng thái của một quan sát — Database Design §8.1, SRS §3.1.5.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -164,7 +164,7 @@ public static class ClaimObservationStatuses
 
     /// <summary>
     /// Nguồn này không có số liệu. Giao diện hiện nhãn Insufficient evidence kèm lý do, KHÔNG
-    /// hiện như lỗi (BR-34, SRS §4.4 bước 2).
+    /// hiện như lỗi (BR-34, SRS §3.12.1 bước 2).
     /// </summary>
     public const string Unavailable = "Unavailable";
 

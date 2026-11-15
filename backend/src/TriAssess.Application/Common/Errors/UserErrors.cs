@@ -8,7 +8,7 @@ public static class UserErrors
 {
     // ── FR-USR-01 · Role ─────────────────────────────────────────────────────────
 
-    /// <summary>400 · <c>Lecturer</c>, <c>Student</c> chỉ do import gán (SRS §3.2.2).</summary>
+    /// <summary>400 · <c>Lecturer</c>, <c>Student</c> chỉ do import gán (SRS §3.3).</summary>
     public static BusinessRuleException RoleNotGrantable(string role) => new(
         $"Role {role} chỉ được gán qua import danh sách (FR-ACD-02, FR-ACD-06); Admin chỉ cấp và thu hồi Admin, ProgramManager.",
         ErrorCodes.RoleNotGrantable,

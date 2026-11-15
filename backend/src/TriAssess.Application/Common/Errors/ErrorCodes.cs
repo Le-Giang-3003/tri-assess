@@ -212,7 +212,7 @@ public static class ErrorCodes
     /// <summary>400 · Khung được chọn thuộc một <c>MilestoneType</c> khác (FR-ACD-04).</summary>
     public const string FrameworkMilestoneTypeMismatch = "FRAMEWORK_MILESTONE_TYPE_MISMATCH";
 
-    /// <summary>400 · Mốc <c>SecondDefense</c> gửi lên <c>frameworkId</c> — nó kế thừa từ mốc nguồn (SRS §4.1).</summary>
+    /// <summary>400 · Mốc <c>SecondDefense</c> gửi lên <c>frameworkId</c> — nó kế thừa từ mốc nguồn (SRS §5.5.1).</summary>
     public const string FrameworkNotAllowedForSecondDefense = "FRAMEWORK_NOT_ALLOWED_FOR_SECOND_DEFENSE";
 
     /// <summary>400 · Mốc <c>SecondDefense</c> thiếu <c>sourceRoundId</c>.</summary>
@@ -226,7 +226,7 @@ public static class ErrorCodes
 
     /// <summary>
     /// 400 · Mốc nguồn không phải mốc binding. Mốc binding là mốc RA KẾT LUẬN, tức
-    /// <c>OutcomeMode ≠ None</c> (SRS §4.1) — Review 1 và Review 2 không làm nguồn được.
+    /// <c>OutcomeMode ≠ None</c> (SRS §5.5.1) — Review 1 và Review 2 không làm nguồn được.
     /// </summary>
     public const string SourceRoundNotBinding = "SOURCE_ROUND_NOT_BINDING";
 
@@ -580,7 +580,7 @@ public static class ErrorCodes
 
     /// <summary>
     /// 423 · Phần OGA đã khoá vì buổi Council của nhóm đã bắt đầu — Report 1–6 khoá tại Council
-    /// 1.1, Report 7 khoá tại Council 1.2 (SRS §5.3 #24).
+    /// 1.1, Report 7 khoá tại Council 1.2 (SRS §5.4 #9).
     /// </summary>
     public const string OgaScoresLocked = "OGA_SCORES_LOCKED";
 

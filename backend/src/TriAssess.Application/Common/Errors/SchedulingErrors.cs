@@ -132,7 +132,7 @@ public static class SchedulingErrors
     /// </summary>
     public static BusinessRuleException ConstraintViolated(IReadOnlyList<ScheduleBlocker> blockers) => new(
         "Thao tác vi phạm ràng buộc cứng của việc xếp lịch; xem `blockers` để biết ràng buộc nào "
-        + "(SRS §3.2.6.1).",
+        + "(SRS §5.4).",
         ErrorCodes.ScheduleConstraintViolated,
         "Vi phạm ràng buộc xếp lịch",
         new Dictionary<string, object?>
@@ -160,7 +160,7 @@ public static class SchedulingErrors
     /// </summary>
     public static ConflictException CouncilNotReplaceable(IReadOnlyList<string> blockingStatuses) => new(
         "Chỉ thay được thành viên khi mọi lượt review của hội đồng còn ở Scheduled; hội đồng này đã có "
-        + $"lượt ở {string.Join(", ", blockingStatuses.Distinct())} (FR-SCH-13) ⚠ SRS §5.3 #10.",
+        + $"lượt ở {string.Join(", ", blockingStatuses.Distinct())} (FR-SCH-13) ⚠ SRS v1.0 §5.3 #10 (Report 3 bỏ).",
         ErrorCodes.CouncilNotReplaceable,
         "Hội đồng đã bắt đầu làm việc",
         new Dictionary<string, object?> { ["blockingStatuses"] = blockingStatuses.Distinct().ToList() });

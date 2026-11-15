@@ -32,7 +32,7 @@ Mọi thứ cần kiểm là một **claim** (nhận định), được xác min
 
 ## Capabilities and Constraints
 
-- Nguồn sự thật: `docs/triassess-srs-v1.0.md` (98 function, 44 màn hình, Screen Authorization), `docs/api/`.
+- Nguồn sự thật: `docs/reports/Report3_Software_Requirement_Specification.md` (98 function, 44 màn hình, Screen Authorization) — đọc qua `docs/srs/` — và `docs/api/`.
 - Backend đã có: AUTH (9 endpoint), USR (`FR-USR-01`, `03`, `04`, `05`), ACD, REG, FWK (`FR-FWK-01`…`05`, `07`). Chưa có: báo cáo phân quyền (`FR-USR-06`), cấu hình hệ thống (`FR-USR-02`), danh mục tag/slot (`EVD-06`, `SCH-01`).
 - Stack frontend: React 18, TypeScript, Vite, Tailwind v4, shadcn/ui (radix), TanStack Query, Zustand, react-hook-form + zod, lucide.
 - Ba mã 403 (`FORBIDDEN_ROLE`, `FORBIDDEN_ASSIGNMENT`, `FORBIDDEN_BEFORE_JUDGMENT_LOCK`) phải hiển thị khác nhau. Lỗi bắt theo `code`, không theo `title`.

@@ -15,7 +15,7 @@ namespace TriAssess.Application.Common.Behaviors;
 /// </para>
 /// <para>
 /// Validator chỉ kiểm HÌNH DẠNG đầu vào. Quy tắc cần truy vấn database thuộc handler —
-/// xem SRS §2.3 cột Tầng.
+/// xem SRS §5.1 cột Tầng.
 /// </para>
 /// </remarks>
 public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)

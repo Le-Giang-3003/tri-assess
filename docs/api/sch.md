@@ -657,7 +657,7 @@ Chỉ xoá được hội đồng **chưa có lượt review nào**.
 Thay **một** thành viên; người mới **giữ nguyên vai** của người cũ. Chỉ được khi **mọi** lượt của hội đồng
 còn `Scheduled`. Hệ thống thông báo cho người cũ, người mới và các nhóm liên quan.
 
-⚠ Việc thay người khi lượt đang `InProgress` **chưa được chốt** (SRS §5.3 #10); hiện tại bị chặn.
+⚠ Việc thay người khi lượt đang `InProgress` **chưa được chốt** (SRS v1.0 §5.3 #10 (Report 3 bỏ)); hiện tại bị chặn.
 
 **Body**
 

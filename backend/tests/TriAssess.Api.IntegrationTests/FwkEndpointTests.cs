@@ -253,7 +253,7 @@ public sealed class FwkEndpointTests(ApiTestFixture fixture)
     [Fact]
     public async Task milestoneType_la_SecondDefense_thi_bi_VALIDATION_FAILED()
     {
-        // Mốc Council 2 KHÔNG có khung riêng — nó kế thừa tiêu chí từ mốc nguồn (SRS §4.1).
+        // Mốc Council 2 KHÔNG có khung riêng — nó kế thừa tiêu chí từ mốc nguồn (SRS §5.5.1).
         var pm = await ProgramManagerAsync("second-defense");
 
         var response = await pm.PostAsJsonAsync("/api/v1/frameworks", new

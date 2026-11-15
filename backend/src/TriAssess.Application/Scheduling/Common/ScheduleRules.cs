@@ -5,7 +5,7 @@ using TriAssess.Domain.Scheduling;
 namespace TriAssess.Application.Scheduling.Common;
 
 /// <summary>
-/// Chín ràng buộc cứng H1–H9 của pha 1 (SRS §3.2.6.1), ở MỘT chỗ.
+/// Chín ràng buộc cứng H1–H9 của pha 1 (SRS §5.4), ở MỘT chỗ.
 /// </summary>
 /// <remarks>
 /// <para>

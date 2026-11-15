@@ -22,7 +22,7 @@ public sealed class GitHubOptions
     /// <remarks>
     /// <b>Là secret</b> — chỉ đặt ở <c>appsettings.Development.json</c> hoặc biến môi trường, không
     /// bao giờ ở <c>appsettings.json</c> (NFR-08). Khi GitHub App được cấu hình
-    /// (SRS §5.3 #29) thì chỗ này thành installation token và repository riêng tư của nhóm cũng
+    /// (SRS §5.4 #11) thì chỗ này thành installation token và repository riêng tư của nhóm cũng
     /// đọc được.
     /// </remarks>
     public string? AccessToken { get; set; }
@@ -48,7 +48,7 @@ public sealed class GitHubOptions
 /// lời dứt khoát — thử lại chúng chỉ làm người dùng chờ lâu hơn để nhận cùng một kết quả.
 /// </para>
 /// <para>
-/// ⚠ Xác thực bằng một token tĩnh, chưa phải GitHub App (SRS §5.3 #29). Hệ quả thực tế: repository
+/// ⚠ Xác thực bằng một token tĩnh, chưa phải GitHub App (SRS §5.4 #11). Hệ quả thực tế: repository
 /// riêng tư của nhóm chỉ đọc được nếu token có quyền trên đó. Hợp đồng
 /// <see cref="IGitHubRepositoryClient"/> không đổi khi App lên.
 /// </para>

@@ -163,7 +163,7 @@ public sealed class FrameworkHistoryTests : IDisposable
 
         diff.ChangedClaims.Single().Changes.Should().Contain(
             c => c.Field == "ceilingOnNotMet" && c.From == "Redo" && c.To == "RetakeDefense2",
-            "đây đúng là thay đổi mà SRS §5.3 #2 đang chờ GVHD chốt");
+            "đây đúng là thay đổi mà SRS §5.4 #2 đang chờ GVHD chốt");
     }
 
     [Fact]

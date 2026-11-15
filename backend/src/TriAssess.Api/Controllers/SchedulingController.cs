@@ -121,7 +121,7 @@ public sealed class CouncilsController(ISender sender) : ApiControllerBase
     /// </summary>
     /// <remarks>
     /// Bắt buộc có lý do; thông báo cho người cũ, người mới và các nhóm liên quan
-    /// ⚠ SRS §5.3 #10.
+    /// ⚠ SRS v1.0 §5.3 #10 (Report 3 bỏ).
     /// Lỗi: VALIDATION_FAILED · COUNCIL_NOT_REPLACEABLE · SCHEDULE_CONSTRAINT_VIOLATED ·
     /// ROUND_CLOSED · NOT_FOUND · FORBIDDEN_ROLE.
     /// </remarks>
