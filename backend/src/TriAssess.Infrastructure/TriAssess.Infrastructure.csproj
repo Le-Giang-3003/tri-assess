@@ -37,6 +37,9 @@
 
     <!-- Đọc file Excel của hai endpoint import (FR-ACD-02, FR-ACD-06). -->
     <PackageReference Include="ClosedXML" />
+
+    <!-- Gửi email qua SMTP — xem ghi chú ở Directory.Packages.props. -->
+    <PackageReference Include="MailKit" />
   </ItemGroup>
 
 </Project>

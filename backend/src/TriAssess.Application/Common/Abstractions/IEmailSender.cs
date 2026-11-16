@@ -5,9 +5,13 @@ namespace TriAssess.Application.Common.Abstractions;
 /// gửi thư thật.
 /// </summary>
 /// <remarks>
-/// Giai đoạn này implementation ghi nội dung ra log thay vì gửi SMTP — FR-AUTH-05 ở độ ưu tiên
-/// <c>Should</c> và cấu hình SMTP chưa có. Luồng nghiệp vụ vẫn đúng: token đặt lại mật khẩu vẫn
-/// được sinh, lưu hash và hết hạn sau 30 phút.
+/// Có hai implementation, chọn theo cấu hình: khai <c>Email:SmtpHost</c> thì gửi thật qua SMTP
+/// (<c>SmtpEmailSender</c>), để trống thì ghi nội dung ra log (<c>LoggingEmailSender</c>) — đủ cho
+/// máy dev, luồng nghiệp vụ vẫn đúng và test được.
+/// <para>
+/// <b>Không implementation nào ném lỗi khi gửi thất bại.</b> Chỗ gọi không cần try/catch, và cũng
+/// KHÔNG được coi việc gọi xong là bằng chứng thư đã tới. Lý do ở <c>SmtpEmailSender</c>.
+/// </para>
 /// </remarks>
 public interface IEmailSender
 {
@@ -27,8 +31,8 @@ public interface IEmailSender
     /// lại: nhóm không tạo được phiên bản phiếu nào nữa (BR-25). Biết điều đó muộn là điều đắt
     /// nhất có thể xảy ra với một nhóm đang định sửa phạm vi.
     /// <para>
-    /// Hiện thực hiện tại ghi ra log (xem <c>LoggingEmailSender</c>). Khi FR-RPT-04 lên, thông
-    /// báo trong ứng dụng dùng chung dữ liệu này; hợp đồng ở đây không đổi.
+    /// Khi FR-RPT-04 lên, thông báo trong ứng dụng dùng chung dữ liệu này; hợp đồng ở đây
+    /// không đổi.
     /// </para>
     /// </remarks>
     Task SendRegistrationBaselineSetAsync(

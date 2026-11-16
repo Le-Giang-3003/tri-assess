@@ -22,7 +22,7 @@ namespace TriAssess.Application.Scheduling.Common;
 /// nguồn sự thật là database chứ không phải hộp thư.
 /// </para>
 /// <para>
-/// Hiện thực <see cref="IEmailSender"/> của giai đoạn này ghi ra log; thông báo trong ứng dụng đến
+/// <see cref="IEmailSender"/> gửi thật khi đã khai <c>Email:SmtpHost</c>; thông báo trong ứng dụng đến
 /// cùng FR-RPT-04 và sẽ dùng chính danh sách người nhận này.
 /// </para>
 /// </remarks>

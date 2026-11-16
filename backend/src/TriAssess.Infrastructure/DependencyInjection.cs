@@ -67,6 +67,13 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(Reports.GeneratedReportStorageOptions.SectionName))
             .ValidateOnStart();
 
+        services.AddOptions<EmailOptions>()
+            .Bind(configuration.GetSection(EmailOptions.SectionName))
+            .Validate(
+                o => string.IsNullOrWhiteSpace(o.SmtpHost) || !string.IsNullOrWhiteSpace(o.FromAddress),
+                "Đã khai Email:SmtpHost thì phải khai cả Email:FromAddress.")
+            .ValidateOnStart();
+
         // Thời gian và người gọi được các interceptor dùng, nên phải đăng ký trước DbContext.
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
 
@@ -106,8 +113,18 @@ public static class DependencyInjection
         services.AddSingleton<IOAuthStateStore, MemoryCacheOAuthStateStore>();
         services.AddScoped<IPrivacyNoticeProvider, CachedPrivacyNoticeProvider>();
 
-        // Chưa có SMTP: implementation hiện tại ghi ra log. KHÔNG dùng ở Production — xem lớp đó.
-        services.AddScoped<IEmailSender, LoggingEmailSender>();
+        // Khai `Email:SmtpHost` thì gửi thật; để trống thì ghi ra log. Chọn ở đây chứ không bằng
+        // một cờ riêng: cấu hình SMTP có mặt hay không CHÍNH LÀ câu trả lời, và một cờ thứ hai chỉ
+        // thêm một cách để hai thứ lệch nhau. Production phải khai SmtpHost — LoggingEmailSender
+        // ghi link đặt lại mật khẩu vào log.
+        if (string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:SmtpHost"]))
+        {
+            services.AddScoped<IEmailSender, LoggingEmailSender>();
+        }
+        else
+        {
+            services.AddScoped<IEmailSender, SmtpEmailSender>();
+        }
 
         // ── Import danh sách (FR-ACD-02, FR-ACD-06) ───────────────────────────
         services.AddSingleton<ISpreadsheetReader, SpreadsheetReader>();

@@ -8,14 +8,14 @@ namespace TriAssess.Infrastructure.Email;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Dùng tạm cho giai đoạn này: FR-AUTH-05 ở độ ưu tiên <c>Should</c> và cấu hình SMTP của
-/// chương trình chưa có. Luồng nghiệp vụ vẫn đúng và test được — token vẫn được sinh, lưu hash
-/// và hết hạn sau 30 phút; chỉ việc chuyển phát là chưa thật.
+/// Dùng khi <c>Email:SmtpHost</c> để trống — mặc định ở máy dev. Luồng nghiệp vụ vẫn đúng và
+/// test được: token vẫn được sinh, lưu hash và hết hạn sau 30 phút; chỉ việc chuyển phát là
+/// chưa thật.
 /// </para>
 /// <para>
-/// Khi có SMTP thì thêm một implementation mới của <see cref="IEmailSender"/> và đổi đăng ký
-/// trong DI. KHÔNG dùng lớp này ở Production: nó ghi LINK ĐẶT LẠI MẬT KHẨU vào log, và log
-/// không phải nơi an toàn để giữ thứ đó.
+/// KHÔNG dùng lớp này ở Production: nó ghi LINK ĐẶT LẠI MẬT KHẨU vào log, và log không phải nơi
+/// an toàn để giữ thứ đó. Khai <c>Email:SmtpHost</c> thì DI tự chuyển sang
+/// <see cref="SmtpEmailSender"/>.
 /// </para>
 /// </remarks>
 public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : IEmailSender
