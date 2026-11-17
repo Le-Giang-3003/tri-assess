@@ -366,12 +366,13 @@ export default function SettingsPage() {
 
   return (
     <Page
+      className="usr-workspace"
       title="Thông báo xử lý dữ liệu"
       description="Người dùng chưa xác nhận phiên bản hiện hành bị chặn ở màn thông báo cho tới khi xác nhận. Công tắc AI theo kỳ và cấu hình hệ thống sẽ có ở đây sau."
     >
       <Loaded query={versions} rows={6}>
         {(list) => (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
             <Section
               id="versions"
               title="Phiên bản"

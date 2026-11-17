@@ -17,6 +17,7 @@ export function Page({
   actions,
   back,
   width = 'wide',
+  className,
   children,
 }: {
   title: ReactNode;
@@ -24,6 +25,7 @@ export function Page({
   actions?: ReactNode;
   back?: { to: string; label: string };
   width?: 'wide' | 'narrow';
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -31,6 +33,7 @@ export function Page({
       className={cn(
         'mx-auto px-4 pt-8 pb-16 sm:px-8 lg:px-10',
         width === 'wide' ? 'max-w-[1400px]' : 'max-w-[1100px]',
+        className,
       )}
     >
       {back && (
@@ -42,9 +45,12 @@ export function Page({
           {back.label}
         </Link>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="page-heading flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
-          <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight text-balance outline-none">
+          <h1
+            tabIndex={-1}
+            className="text-3xl font-semibold tracking-tight text-balance outline-none"
+          >
             {title}
           </h1>
           {description && (
@@ -53,7 +59,7 @@ export function Page({
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      <div className="mt-10">{children}</div>
+      <div className="page-body mt-10">{children}</div>
     </div>
   );
 }

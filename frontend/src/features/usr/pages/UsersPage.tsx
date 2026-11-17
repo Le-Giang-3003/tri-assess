@@ -77,6 +77,7 @@ export default function UsersPage() {
 
   return (
     <Page
+      className="usr-workspace"
       title="Người dùng & role"
       description="Tài khoản đến từ import, không tự đăng ký. Mở một người để cấp Admin / Program Manager, vô hiệu hoá, hoặc gỡ GitHub username bị chiếm."
     >
@@ -85,87 +86,90 @@ export default function UsersPage() {
         onSubmit={apply}
         role="search"
         aria-label="Lọc người dùng"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))_minmax(0,1.5fr)_auto] xl:items-end"
+        className="usr-filter-panel"
       >
-        <Field label="Tìm" className="sm:col-span-3 xl:col-span-1">
-          {(a) => (
-            <Input
-              {...a}
-              name="q"
-              defaultValue={query.q}
-              maxLength={100}
-              placeholder="Email, họ tên, mã SV hoặc mã GV"
-              className="h-9"
-            />
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <Field label="Tìm" className="sm:col-span-2">
+            {(a) => (
+              <Input
+                {...a}
+                name="q"
+                defaultValue={query.q}
+                maxLength={100}
+                placeholder="Email, họ tên, mã SV hoặc mã GV"
+                className="h-9"
+              />
+            )}
+          </Field>
+          <Field label="Role">
+            {(a) => (
+              <Select {...a} name="role" defaultValue={query.role ?? ''}>
+                <option value="">Mọi role</option>
+                {ACCOUNT_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {ROLE_LABEL[r]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Trạng thái">
+            {(a) => (
+              <Select
+                {...a}
+                name="isActive"
+                defaultValue={query.isActive === undefined ? '' : String(query.isActive)}
+              >
+                <option value="">Cả hai</option>
+                <option value="true">Đang hoạt động</option>
+                <option value="false">Đã vô hiệu hoá</option>
+              </Select>
+            )}
+          </Field>
+          <Field label="Sắp xếp">
+            {(a) => (
+              <Select {...a} name="sort" defaultValue={query.sort ?? 'email'}>
+                {SORTS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
+        <details className="usr-advanced" open={query.gitHubUsername ? true : undefined}>
+          <summary>Tra cứu GitHub username</summary>
+          <Field
+            label="Ai đang giữ GitHub username"
+            hint="Khớp chính xác — dùng khi sinh viên báo username của mình bị chiếm"
+            className="mt-4 max-w-xl"
+          >
+            {(a) => (
+              <Input
+                {...a}
+                name="gitHubUsername"
+                defaultValue={query.gitHubUsername}
+                spellCheck={false}
+                className="h-9"
+              />
+            )}
+          </Field>
+        </details>
+        <div className="usr-filter-actions">
+          <Button type="submit" className="h-10 px-4">
+            <Search aria-hidden="true" />
+            Lọc
+          </Button>
+          {params.size > 0 && (
+            <Button type="button" variant="ghost" className="h-10" onClick={() => setParams({})}>
+              Xóa bộ lọc và về trang đầu
+            </Button>
           )}
-        </Field>
-        <Field label="Role">
-          {(a) => (
-            <Select {...a} name="role" defaultValue={query.role ?? ''}>
-              <option value="">Mọi role</option>
-              {ACCOUNT_ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {ROLE_LABEL[r]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Trạng thái">
-          {(a) => (
-            <Select
-              {...a}
-              name="isActive"
-              defaultValue={query.isActive === undefined ? '' : String(query.isActive)}
-            >
-              <option value="">Cả hai</option>
-              <option value="true">Đang hoạt động</option>
-              <option value="false">Đã vô hiệu hoá</option>
-            </Select>
-          )}
-        </Field>
-        <Field label="Sắp xếp">
-          {(a) => (
-            <Select {...a} name="sort" defaultValue={query.sort ?? 'email'}>
-              {SORTS.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Button
-          type="submit"
-          variant="outline"
-          className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1"
-        >
-          <Search aria-hidden="true" />
-          Lọc
-        </Button>
-        <Field
-          label="Ai đang giữ GitHub username"
-          hint="Khớp chính xác — dùng khi sinh viên báo username của mình bị chiếm"
-          className="sm:col-span-3 xl:col-span-2"
-        >
-          {(a) => (
-            <Input
-              {...a}
-              name="gitHubUsername"
-              defaultValue={query.gitHubUsername}
-              spellCheck={false}
-              className="h-9"
-            />
-          )}
-        </Field>
+        </div>
       </form>
-      {params.size > 0 && (
-        <Button type="button" variant="ghost" className="mt-3" onClick={() => setParams({})}>
-          Xóa bộ lọc và về trang đầu
-        </Button>
-      )}
 
-      <div className="mt-8">
+      <div className="usr-results mt-6">
         <Loaded query={users} rows={8}>
           {({ items, pagination }) =>
             items.length === 0 ? (
@@ -174,6 +178,10 @@ export default function UsersPage() {
               </p>
             ) : (
               <>
+                <div className="usr-results-heading">
+                  <h2>Danh sách tài khoản</h2>
+                  <span className="figures">{pagination.totalItems} tài khoản khớp bộ lọc</span>
+                </div>
                 {/* Dưới sm: danh sách hai tầng — bảng sáu cột không vừa 360px (NFR-16). */}
                 <ul className="divide-border border-border divide-y border-y sm:hidden">
                   {items.map((u) => (
@@ -203,7 +211,7 @@ export default function UsersPage() {
                     <caption className="sr-only">Người dùng khớp bộ lọc</caption>
                     <thead>
                       <tr className="border-border text-muted-foreground border-b text-left text-xs">
-                        <th scope="col" className="w-[30%]">
+                        <th scope="col" className="w-[36%]">
                           Người dùng
                         </th>
                         <th scope="col">Role</th>
@@ -223,23 +231,34 @@ export default function UsersPage() {
                             <Link
                               to={ROUTES.adminUser(u.id)}
                               state={{ usersSearch: params.toString() }}
-                              className="block truncate font-medium underline-offset-2 hover:underline"
+                              className="usr-person-link font-medium underline-offset-2 hover:underline"
                             >
-                              {u.fullName}
+                              <span className="usr-person-mark" aria-hidden="true">
+                                {u.fullName.trim().charAt(0) || '?'}
+                              </span>
+                              <span className="min-w-0 wrap-anywhere">{u.fullName}</span>
                             </Link>
-                            <span className="text-muted-foreground block truncate text-xs">
+                            <span className="text-muted-foreground mt-1 block pl-11 text-[13px] wrap-anywhere">
                               {u.email}
                             </span>
                           </td>
                           <td>
-                            {u.roles.map((r) => ROLE_LABEL[r]).join(', ') || (
+                            {u.roles.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {u.roles.map((r) => (
+                                  <span key={r} className="usr-role-chip">
+                                    {ROLE_LABEL[r]}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
                               <Missing>Chưa có</Missing>
                             )}
                           </td>
                           <td className="figures whitespace-nowrap">
                             {codes(u) ?? <Missing>—</Missing>}
                           </td>
-                          <td className="figures max-w-[12rem] truncate">
+                          <td className="figures max-w-[12rem] wrap-anywhere">
                             {u.gitHubUsername ?? <Missing>—</Missing>}
                           </td>
                           <td>{u.isActive ? 'Hoạt động' : <StatusTag>Vô hiệu hoá</StatusTag>}</td>

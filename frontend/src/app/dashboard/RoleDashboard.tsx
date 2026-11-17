@@ -68,9 +68,14 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
   };
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 pt-8 pb-16 sm:px-8 lg:px-10">
+    <div
+      className={cn(
+        'mx-auto max-w-[1400px] px-4 pt-8 pb-16 sm:px-8 lg:px-10',
+        def.role === 'Admin' && 'usr-workspace',
+      )}
+    >
       {switcher}
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="page-heading flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
           <h1 className="text-3xl font-semibold tracking-tight">{def.title}</h1>
           <p className="text-muted-foreground mt-1.5 max-w-[64ch] text-sm">{def.description}</p>
@@ -96,7 +101,7 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
       </div>
 
       <DashboardClock.Provider value={clock}>
-        <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+        <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
           {def.panels.map(({ id, title, aside, span, Component }) => (
             <Section key={id} id={id} title={title} aside={aside} className={SPAN[span]}>
               <Component />
