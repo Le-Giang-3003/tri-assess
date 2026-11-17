@@ -1,6 +1,6 @@
 import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 
 import { Missing, Note, Row } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
@@ -322,7 +322,13 @@ function Profile({ user }: { user: UserDetail }) {
 export default function UserDetailPage() {
   const id = Number(useParams().id);
   const user = useUser(id);
-  const back = { to: ROUTES.adminUsers, label: 'Người dùng & role' };
+  const location = useLocation();
+  const state = location.state as { usersSearch?: unknown } | null;
+  const search = typeof state?.usersSearch === 'string' ? state.usersSearch : '';
+  const back = {
+    to: `${ROUTES.adminUsers}${search ? `?${search}` : ''}`,
+    label: 'Người dùng & role',
+  };
 
   const u = user.data;
 

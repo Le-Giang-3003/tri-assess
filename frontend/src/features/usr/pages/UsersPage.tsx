@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 import { formatShortDateTime } from '@/lib/format';
-import type { AccountRole } from '@/types/auth';
 
 import { ACCOUNT_ROLES, type UserQuery, useUsers } from '../api/usr-api';
 import type { UserListItem } from '../types';
@@ -29,13 +28,16 @@ const SORTS: Array<[string, string]> = [
 /** Bộ lọc sống trên URL: quay lại từ SCR-11 vẫn giữ đúng chỗ đang tra. */
 function readQuery(params: URLSearchParams): UserQuery {
   const active = params.get('isActive');
+  const role = ACCOUNT_ROLES.find((value) => value === params.get('role'));
+  const sort = SORTS.find(([value]) => value === params.get('sort'))?.[0];
+  const page = Number(params.get('page'));
   return {
     q: params.get('q') || undefined,
-    role: (params.get('role') as AccountRole | null) || undefined,
-    isActive: active === null ? undefined : active === 'true',
+    role,
+    isActive: active === 'true' ? true : active === 'false' ? false : undefined,
     gitHubUsername: params.get('gitHubUsername') || undefined,
-    sort: params.get('sort') || undefined,
-    page: Number(params.get('page')) || 1,
+    sort,
+    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
     pageSize: PAGE_SIZE,
   };
 }
@@ -157,6 +159,11 @@ export default function UsersPage() {
           )}
         </Field>
       </form>
+      {params.size > 0 && (
+        <Button type="button" variant="ghost" className="mt-3" onClick={() => setParams({})}>
+          Xóa bộ lọc và về trang đầu
+        </Button>
+      )}
 
       <div className="mt-8">
         <Loaded query={users} rows={8}>
@@ -173,11 +180,12 @@ export default function UsersPage() {
                     <li key={u.id} className="space-y-1 py-2.5 text-sm">
                       <Link
                         to={ROUTES.adminUser(u.id)}
+                        state={{ usersSearch: params.toString() }}
                         className="block font-medium underline-offset-2 hover:underline"
                       >
                         {u.fullName}
                       </Link>
-                      <p className="text-muted-foreground truncate text-xs">{u.email}</p>
+                      <p className="text-muted-foreground text-xs wrap-anywhere">{u.email}</p>
                       <p className="flex flex-wrap items-center gap-2 text-xs">
                         {u.roles.map((r) => ROLE_LABEL[r]).join(', ') || (
                           <Missing>Chưa có role</Missing>
@@ -214,6 +222,7 @@ export default function UsersPage() {
                           <td className="max-w-0">
                             <Link
                               to={ROUTES.adminUser(u.id)}
+                              state={{ usersSearch: params.toString() }}
                               className="block truncate font-medium underline-offset-2 hover:underline"
                             >
                               {u.fullName}

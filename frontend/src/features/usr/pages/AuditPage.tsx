@@ -32,6 +32,11 @@ function vnDay(offsetDays = 0) {
 }
 const startOf = (day: string) => new Date(`${day}T00:00:00+07:00`).toISOString();
 const endOf = (day: string) => new Date(`${day}T23:59:59.999+07:00`).toISOString();
+const validDay = (day: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const timestamp = Date.parse(`${day}T00:00:00Z`);
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === day;
+};
 
 /** SCR-13 · Audit log — FR-USR-03. Mỗi lần tra tối đa 31 ngày; mới nhất trước. */
 export default function AuditPage() {
@@ -39,8 +44,10 @@ export default function AuditPage() {
   const from = params.get('from') ?? vnDay(-6);
   const to = params.get('to') ?? vnDay();
   const days = (Date.parse(to) - Date.parse(from)) / DAY_MS + 1;
-  const rangeError =
-    days < 1
+  const validDates = validDay(from) && validDay(to);
+  const rangeError = !validDates
+    ? 'Ngày không hợp lệ. Hãy chọn lại ngày bắt đầu và kết thúc.'
+    : days < 1
       ? 'Ngày kết thúc phải sau ngày bắt đầu.'
       : days > MAX_DAYS
         ? `Mỗi lần tra tối đa ${MAX_DAYS} ngày — đang chọn ${days} ngày.`
@@ -49,8 +56,8 @@ export default function AuditPage() {
   const entityId = entityType ? params.get('entityId') || undefined : undefined;
 
   const query: AuditQuery = {
-    fromAt: startOf(from),
-    toAt: endOf(to),
+    fromAt: startOf(validDates ? from : vnDay(-6)),
+    toAt: endOf(validDates ? to : vnDay()),
     action: params.get('action') || undefined,
     entityType,
     entityId,
@@ -171,7 +178,7 @@ export default function AuditPage() {
       <Section
         id="audit-results"
         title="Thay đổi"
-        aside={`${formatDate(query.fromAt)} – ${formatDate(query.toAt)}`}
+        aside={validDates ? `${formatDate(query.fromAt)} – ${formatDate(query.toAt)}` : undefined}
         className="mt-10"
       >
         {rangeError ? (
