@@ -6,12 +6,12 @@ import { z } from 'zod';
 
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ROUTES } from '@/constants/routes';
 
 import { useResetPassword } from '../api/auth-api';
 import { AuthLayout } from '../components/AuthLayout';
+import { PasswordInput } from '../components/PasswordInput';
 import { newPasswordField, PASSWORD_HINT } from '../validation';
 
 const schema = z
@@ -39,7 +39,7 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthLayout>
-      <div className="space-y-6">
+      <div className="login-panel space-y-6">
         <div className="space-y-1.5">
           <h1 className="text-3xl font-semibold tracking-tight">Đặt lại mật khẩu</h1>
           <p className="text-muted-foreground text-sm">
@@ -56,7 +56,7 @@ export default function ResetPasswordPage() {
             <Link
               to={ROUTES.login}
               replace
-              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 w-full items-center justify-center rounded-md text-sm font-medium"
+              className="login-primary-button inline-flex items-center justify-center"
             >
               Đăng nhập
             </Link>
@@ -81,13 +81,13 @@ export default function ResetPasswordPage() {
           >
             <div className="space-y-1.5">
               <Label htmlFor="new-password">Mật khẩu mới</Label>
-              <Input
+              <PasswordInput
                 id="new-password"
                 type="password"
                 autoComplete="new-password"
-                className="h-10"
+                className="login-input"
                 aria-invalid={!!errors.newPassword || !!serverErrors}
-                aria-describedby="new-password-hint"
+                aria-describedby={`new-password-hint${errors.newPassword || serverErrors ? ' new-password-error' : ''}`}
                 {...form.register('newPassword')}
               />
               <p id="new-password-hint" className="text-muted-foreground text-xs">
@@ -101,16 +101,19 @@ export default function ResetPasswordPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="confirm-password">Nhập lại mật khẩu mới</Label>
-              <Input
+              <PasswordInput
                 id="confirm-password"
                 type="password"
                 autoComplete="new-password"
-                className="h-10"
+                className="login-input"
                 aria-invalid={!!errors.confirm}
+                aria-describedby={errors.confirm ? 'confirm-password-error' : undefined}
                 {...form.register('confirm')}
               />
               {errors.confirm && (
-                <p className="text-destructive text-xs">{errors.confirm.message}</p>
+                <p id="confirm-password-error" className="text-destructive text-xs">
+                  {errors.confirm.message}
+                </p>
               )}
             </div>
             {reset.error && reset.error.code !== 'VALIDATION_FAILED' && (
@@ -123,11 +126,21 @@ export default function ResetPasswordPage() {
                 }}
               />
             )}
-            <Button type="submit" disabled={reset.isPending} className="h-10 w-full font-medium">
+            <Button
+              type="submit"
+              disabled={reset.isPending}
+              className="login-primary-button"
+              aria-busy={reset.isPending}
+            >
               {reset.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
               Đặt mật khẩu mới
             </Button>
           </form>
+        )}
+        {!reset.isSuccess && (
+          <Link to={`${ROUTES.login}?mode=forgot`} className="login-text-button inline-flex">
+            Xin liên kết đặt lại mới
+          </Link>
         )}
       </div>
     </AuthLayout>

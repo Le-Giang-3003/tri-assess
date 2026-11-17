@@ -2,6 +2,7 @@ import './login.css';
 
 import { Info } from 'lucide-react';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import type { ApiError } from '@/lib/problem-details';
@@ -20,7 +21,10 @@ export default function LoginPage() {
   const [endedReason] = useState(() => useSession.getState().consumeEndedReason());
   const [googlePending, setGooglePending] = useState(false);
   const [googleError, setGoogleError] = useState<ApiError | null>(null);
-  const [mode, setMode] = useState<'password' | 'forgot'>('password');
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<'password' | 'forgot'>(
+    params.get('mode') === 'forgot' ? 'forgot' : 'password',
+  );
 
   const signInWithGoogle = async () => {
     setGoogleError(null);
@@ -34,7 +38,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthLayout variant="login">
+    <AuthLayout>
       <div className="login-panel">
         <div className="login-panel-heading">
           <h1>{mode === 'forgot' ? 'Quên mật khẩu?' : 'Đăng nhập'}</h1>

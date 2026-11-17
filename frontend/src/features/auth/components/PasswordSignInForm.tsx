@@ -140,8 +140,7 @@ export function PasswordSignInForm({
         <ProblemNotice
           error={signIn.error}
           messages={{
-            INVALID_CREDENTIALS:
-              'Email hoặc mật khẩu không đúng. Còn 3 lần thử trước khi tạm khóa 15 phút.',
+            INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.',
             ACCOUNT_LOCKED: locked
               ? `Sai mật khẩu quá 5 lần. Tài khoản tạm khoá tới ${formatTime(lockoutEndAt!)} — còn ${Math.floor(lockedSeconds / 60)}:${String(lockedSeconds % 60).padStart(2, '0')}.`
               : 'Đã hết thời gian khoá tạm. Bạn có thể đăng nhập lại.',

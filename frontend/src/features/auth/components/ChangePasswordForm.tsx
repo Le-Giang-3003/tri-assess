@@ -6,11 +6,11 @@ import { z } from 'zod';
 
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import type { useChangePassword } from '../api/auth-api';
 import { newPasswordField, PASSWORD_HINT } from '../validation';
+import { PasswordInput } from './PasswordInput';
 
 const makeSchema = (hasPassword: boolean) =>
   z
@@ -48,11 +48,11 @@ const Field = forwardRef<
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input
+      <PasswordInput
         ref={ref}
         id={id}
         type="password"
-        className="h-10"
+        className="h-12"
         aria-invalid={!!error}
         aria-describedby={
           [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
