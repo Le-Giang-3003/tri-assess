@@ -443,9 +443,15 @@
   border-radius: 0.75rem;
   background: var(--surface);
 }
-.usr-filter-panel :is(input:not([type='hidden']), select) {
+.usr-filter-panel :is(input:not([type='hidden']), select),
+.usr-notice-filter :is(input:not([type='hidden']), select) {
   height: 2.5rem;
   background-color: var(--surface);
+}
+.usr-notice-filter { container-type: inline-size; }
+.usr-notice-filter-fields { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1rem; }
+@container (min-width: 26rem) {
+  .usr-notice-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .usr-filter-actions {
   display: flex;
@@ -530,6 +536,7 @@
 @media (max-width: 639px) {
   .usr-workspace .page-heading h1 { font-size: 1.5rem; line-height: 2rem; }
   .usr-workspace :is(.section, .usr-filter-panel, .usr-results) { padding: 1rem; }
-  .usr-filter-panel :is(input:not([type='hidden']), select) { font-size: 1rem; min-height: 2.75rem; }
+  .usr-filter-panel :is(input:not([type='hidden']), select),
+  .usr-notice-filter :is(input:not([type='hidden']), select) { font-size: 1rem; min-height: 2.75rem; }
   .usr-filter-actions > button { min-height: 2.75rem; }
 }
