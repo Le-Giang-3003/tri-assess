@@ -367,8 +367,9 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 58 | `/team/action-items` | team | — | 👁 | — | ✔ *(R1/R2)* | ✔ *(mốc binding)* | ✔ | 👁 | `TRI-11`; **`TRI-12`** | ⬜ | ⬜ |
 
 **Đọc bảng:** `✅` xong · `🟡` có một phần (xem cột Function để biết phần nào) · `⬜` chưa có.
-20/44 màn đã dựng. Phần còn lại tập trung ở **SCH, EVD, OBS, TRI, ANL, RPT** — tức là **nửa sau của vòng đời
-một mốc** (bước 1–6 ở §3), và backend cũng chưa có endpoint cho các module đó.
+**31/44 màn đã dựng**, 2 màn có một phần (SCR-03 dashboard tạm, SCR-14 settings), 11 màn chưa có. Phần còn
+lại tập trung ở **OBS, TRI, ANL, RPT** — tức là **nửa sau của vòng đời một mốc** (bước 1–6 ở §3), và backend
+cũng chưa có endpoint cho các module đó. SCH và EVD **đã xong cả hai bên** (27 + 11 endpoint).
 
 **Cột Function là *function chính* của màn, không phải danh sách đủ.** Nó lấy nguyên từ SRS §3.1.2, nên một
 màn có thể còn function phụ không ghi ở đây. Bản đối chiếu đủ hai chiều là **SRS §5.6**
@@ -395,13 +396,14 @@ mốc thời gian thay vì giả định "state chỉ đổi khi tôi mutate".
 
 ### 7.2 Đối chiếu 98 function
 
-Mọi function của SRS §3 đều có chỗ: **44 màn ở §7** + **14 function chạy nền ở §7.1**. Hai chỗ file này ghi
-**khác** SRS §3.1.2, có chủ ý:
+Mọi function của SRS §3 đều có chỗ: **44 màn ở §7** + **14 function chạy nền ở §7.1**. SRS §3.1.4 chỉ liệt
+kê **12** function chạy nền; §7.1 thêm hai cái nữa. Ba chỗ file này ghi **khác** SRS §3.1.2 / §3.1.4, có chủ ý:
 
 | Function | SRS §3.1.2 | File này | Vì sao |
 | --- | --- | --- | --- |
 | `TRI-12` xác nhận phản hồi | không gắn màn nào | SCR-58 | SRS §3.1.3 cho SUP và CNC quyền **ghi** ở SCR-58 — tức là chính việc xác nhận/từ chối phản hồi. Không có màn khác để làm việc đó |
 | `AUTH-02` xoay vòng token | không gắn màn nào | §7.1, có ghi chú | Không có màn, nhưng `api-client` phải hiện thực |
+| `AI-03` báo phát hiện của AI | §3.1.4 không liệt kê, §3.1.2 không gắn màn nào | §7.1 | Actor là `SYS` và không màn nào nhận nó; kết quả hiện ở SCR-42 cùng `AI-01`…`04`. Để ngoài §7.1 thì function này không có chỗ nào |
 
 ---
 

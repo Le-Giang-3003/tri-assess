@@ -16,6 +16,10 @@ Function của TP3 (48): `AUTH-*`; `USR-01, 03, 04, 05`; `ACD-*`; `FWK-01, 02, 0
 | Test | 1028 xanh (784 unit + 244 integration) | 95 xanh (14 file) |
 | Lỗi thật còn mở | 1 (job niêm phong, §2.1) | 1 nhỏ (§3.2) |
 
+> **Mọi con số ở đây là ảnh chụp ngày 2026-11-03.** Con số đang đúng nằm ở `/CLAUDE.md` §6 (1031 test =
+> 786 unit + 245 integration). `docs/notes/` là ghi chú, **không phải căn cứ** — đừng sửa số cũ ở đây cho
+> khớp hiện tại, nó là bản ghi của hôm đó.
+
 **Đáp ứng đủ về chức năng.** Phần chưa đạt là quy trình của gate Review 2 (§4).
 
 ## 2. Backend

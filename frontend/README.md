@@ -2,9 +2,12 @@
 
 React 18 + TypeScript + Vite. Nói chuyện với `backend/` qua REST `api/v1` và (giai đoạn sau) SignalR.
 
-> **Trạng thái: MỚI CHỈ CÓ BỘ KHUNG.** Chưa có màn hình, route, hay lệnh gọi API nào được hiện thực.
-> Những gì đã xong là: cấu hình build, lint, test, cấu trúc thư mục, và `.env.example`.
-> `src/App.tsx` là trang tạm, người làm màn hình đầu tiên sẽ thay nó.
+> **Trạng thái: 31/44 màn đã dựng** (2 màn một phần, 11 chưa có). Router thật ở `src/app/router/`,
+> 12 thư mục `features/` khớp 12 module backend, `lib/api-client.ts` đã viết, bộ token của `/DESIGN.md` v2
+> đã vào `src/styles/globals.css`.
+> **Màn nào xong, màn nào chưa: bảng §7 của `docs/design/frontend-flows.md`** — đó là nơi duy nhất giữ
+> trạng thái từng màn, file này không nhắc lại để khỏi lệch.
+> Phần chưa có tập trung ở **OBS, AI, ANL, TRI, RPT**; backend cũng chưa có endpoint cho năm module đó.
 
 ---
 
@@ -56,8 +59,7 @@ frontend/
 ├── e2e/                      Playwright spec (.spec.ts). KHÔNG để file test Vitest ở đây.
 ├── public/                   Asset phục vụ nguyên trạng (favicon, robots.txt). Không qua bundler.
 └── src/
-    ├── main.tsx              Điểm vào: tạo root, nạp globals.css
-    ├── App.tsx               Trang tạm — sẽ bị thay bằng <RouterProvider>
+    ├── main.tsx              Điểm vào: tạo root, nạp globals.css, gắn <RouterProvider>
     ├── vite-env.d.ts         Khai kiểu cho biến môi trường (xem §6)
     │
     ├── app/                  Khởi tạo app — KHÔNG chứa logic nghiệp vụ
@@ -152,7 +154,7 @@ Phân vai rõ, đừng trộn:
 **Không copy dữ liệu từ Query sang Zustand.** Đó là nguồn của bug "dữ liệu cũ sau khi mutation" —
 cache của Query đã là nguồn sự thật, và nó tự invalidate được.
 
-### 4.1 Những thứ `lib/api-client.ts` phải lo (chưa viết)
+### 4.1 Những thứ `lib/api-client.ts` phải lo
 
 1. `baseURL` lấy từ `config/env.ts`, không hard-code.
 2. Gắn `Authorization: Bearer {accessToken}`.

@@ -260,7 +260,9 @@ Code và tài liệu khác còn ghi `api doc §x` theo bản một-file cũ (`tr
 | §4.2, §4.2.x *(ACD)* | [acd.md](acd.md) |
 | §4.3, §4.3.x *(REG)* | [reg.md](reg.md) |
 | §4.4, §4.4.x *(FWK)* | [fwk.md](fwk.md) |
-| §4.5–§4.11, §5 *(SignalR)*, §6 | [planned-endpoints.md](planned-endpoints.md) |
+| §4.5, §4.5.x *(SCH)* | [sch.md](sch.md) |
+| §4.6, §4.6.x *(EVD)* | [evd.md](evd.md) |
+| §4.7–§4.11, §5 *(SignalR)*, §6 | [planned-endpoints.md](planned-endpoints.md) |
 
 ---
 

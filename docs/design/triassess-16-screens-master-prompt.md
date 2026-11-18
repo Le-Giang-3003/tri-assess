@@ -1,5 +1,10 @@
 # TriAssess — Bộ Prompt Master 16 Màn Hình Chuẩn Đồ Án (v0.dev ➔ Figma)
 
+> ⚠️ **File này là prompt sinh prototype, KHÔNG phải spec.** Palette cam đào bên dưới **đã bị thay** bởi
+> `/DESIGN.md` v2 (action graphite `#334155` + ba màu nguồn), là bộ đang chạy thật trong
+> `frontend/src/styles/globals.css`. **Đừng lấy màu ở đây vào code.** Bộ 16 màn cũng không phải phạm vi:
+> hệ thống có 44 màn, đối chiếu mã màn ở phụ lục của `frontend-flows.md`.
+
 > **Màu sắc chuẩn (Warm Minimalist)**: Cam Pastel Đào (`#FB923C`) · Trắng tinh khôi (`#FFFFFF`) · Trắng kem sữa (`#FFFDF9` & `#FFF7ED`) · Viền đào mảnh (`#FED7AA`) · Chữ xám than mềm (`#1E293B`).  
 > **Ngôn ngữ**: 100% Tiếng Việt chuẩn học thuật.  
 > **Quy mô**: 16 Màn hình bao quát trọn vẹn 4 vai trò: Sinh viên (STU), GVHD (SUP), Hội đồng (CNC), Chủ nhiệm bộ môn (PM) và Quản trị viên (ADM).

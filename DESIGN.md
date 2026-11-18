@@ -2,7 +2,7 @@
 
 ## 1. Project & Design Vision
 
-**Modern Enterprise SaaS + Academic Analytics:** giúp người dùng tìm việc cần làm, hiểu trạng thái và đối chiếu bằng chứng trong đúng kỳ, nhóm, mốc và phiên bản. Đây là đặc tả đích, chưa triển khai vào UI. Lần cập nhật này chỉ sửa DESIGN.md.
+**Modern Enterprise SaaS + Academic Analytics:** giúp người dùng tìm việc cần làm, hiểu trạng thái và đối chiếu bằng chứng trong đúng kỳ, nhóm, mốc và phiên bản. Bộ token ở §4 **đã triển khai**: `frontend/src/styles/globals.css` hiện thực đúng từng biến (`--canvas`, `--surface`, `--primary`, `--source-*`). Các mục còn lại là đặc tả đích — khi UI lệch file này thì file này đúng.
 
 Ưu tiên: nghiệp vụ/phân quyền thực → usability/accessibility → nhất quán sản phẩm → thẩm mỹ → skill. Không tự điền giả định khi chưa rõ contract.
 

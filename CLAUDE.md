@@ -118,11 +118,13 @@ của LLM, token của GitHub App, file `.pfx` / `.key`, hay dữ liệu thật 
 | `docs/register/FA26SE121_TRIASSESS_Capstone-Project-Register_v1.2_EN.docx` | Phiếu đăng ký v1.2 — **căn cứ cao nhất về phạm vi**. §3.2 b chốt baseline là **98 FR trong 12 module đặc tả ở Report 3**, và đưa Committee 1.2 + Committee 2 **vào** scope | Khi tranh luận cái gì in/out of scope |
 | `docs/reports/Report3_Software_Requirement_Specification.md` | **SRS — nguồn duy nhất** của 98 function, 28 NFR, 44 màn hình, Screen Authorization, 29 use case, Conceptual ERD, mô hình 5 mốc. 222 KB: **đọc qua `docs/srs/`** thay vì mở cả file | Trước mọi việc |
 | `docs/srs/` — `00-index.md` + 26 file trích | SRS tách theo mục để nạp đúng phần cần (file lớn nhất 13 KB). `00-index.md` có bảng *việc đang làm → nạp file nào*. **Trích nguyên văn**: lệch thì Report 3 đúng | Mỗi lần bắt đầu một việc |
-| `docs/api/` — `README.md` + một file mỗi module | Hợp đồng API cho frontend. **`README.md` §1.3 envelope thành công `{success, data, meta}`** — đọc trước khi viết controller đầu tiên; §2 quy tắc tăng phiên bản. AUTH, USR, ACD, REG đầy đủ input/output; 8 module còn lại để trống, endpoint dự kiến ở `planned-endpoints.md` | Trước khi viết controller |
+| `docs/api/` — `README.md` + một file mỗi module | Hợp đồng API cho frontend. **`README.md` §1.3 envelope thành công `{success, data, meta}`** — đọc trước khi viết controller đầu tiên; §2 quy tắc tăng phiên bản. AUTH, USR, ACD, REG, FWK, SCH, EVD đầy đủ input/output; 5 module còn lại (OBS, AI, ANL, TRI, RPT) để trống, endpoint dự kiến ở `planned-endpoints.md` | Trước khi viết controller |
 | `docs/reports/Report4_Software_Design_Document.md` | **SDD** — §1 system design, **§2 database design** (70 bảng, logical + physical ERD, mô tả từng bảng, cột trạng thái ↔ FR, checklist **45** quy tắc *(app)*), §3 detailed design | Trước khi thêm entity, EF configuration hay migration |
 | `docs/register/FA26SE121_TRIASSESS_Functional-Requirements_full_VI_v2.0.md` | Annex của phiếu: **98 FR · 12 module**, xuất từ Report 3 §3. Thay `v1.1` (92 FR, xuất từ `triassess-functional-requirements` v2.4, coi Committee 1.2 và 2 là out of scope) | Không cần khi code |
 | `docs/design/frontend-flows.md` | **Flow của hệ thống nhìn từ FE**: 3 luật nền, 5 khu điều hướng, vòng đời một mốc, ba khoá, hành trình từng vai, bảng 44 màn hình (route · quyền · trạng thái API/màn), thứ tự dựng màn. Dẫn xuất từ SRS §3.1 và §5.5 — **SRS thắng khi lệch** | Trước khi dựng một màn hình |
 | `docs/reviews/review-1/RV1_Notes.txt`, `docs/reviews/review-2/` | Biên bản từng mốc — lý do của mọi thay đổi `[v1.1]`, action item và bản đã nộp của Review 2 | Khi cần biết *vì sao* một yêu cầu tồn tại |
+| `/PRODUCT.md`, `/DESIGN.md` | Hai file ở **gốc repo**, không nằm trong `docs/`. `PRODUCT.md` — người dùng, mục đích, bối cảnh vận hành, ràng buộc UI. `DESIGN.md` — **design system v2 đang chạy**: `frontend/src/styles/globals.css` hiện thực đúng bộ token ở §4 | Trước khi dựng hoặc sửa UI |
+| `/frontend/README.md`, `/backend/CLAUDE.md` | Hợp đồng kỹ thuật của từng bên — cấu trúc thư mục, tầng data, ba mã 403, checklist PR | Khi code bên đó |
 
 **API doc đã tách theo module** (2026-10-25) — `docs/triassess-api-v1.0.md` không còn. Comment trong code còn
 ghi `api doc §x` theo bản một-file cũ (ví dụ `api doc §4.2` = `docs/api/acd.md`); tra bảng ở `docs/api/README.md` §3.
@@ -143,7 +145,16 @@ SRS. **Ngoại lệ** — chưa có bản mới nên vẫn phải đọc, và **
 | `triassess-database-design-v3.4.md`, `triassess-database-design.md`, `triassess-erd-v2*.md` | Không đọc — đã bị thay | — |
 
 **Khi tài liệu nói khác nhau**, thứ tự ưu tiên: Syllabus SEP490 → phiếu đăng ký v1.2 → Hướng dẫn v1.3 của
-GVHD → Report 3 (SRS) → API doc → Report 4 §2 (database design) → các file còn lại.
+GVHD → Report 3 (SRS) → `docs/api/` → Report 4 §2 (database design) → `docs/design/` → `docs/archive/`
+(không dùng làm căn cứ). **`docs/README.md` phải ghi đúng dãy này** — sửa một chỗ thì sửa cả hai.
+
+Hai chỗ hay bị tưởng là xung đột, nhưng chúng không chồng phạm vi nên không phải:
+
+- **`docs/api/` thắng về hợp đồng HTTP** — tên field, mã lỗi, HTTP status. Nó được cập nhật *từ code* trong
+  cùng PR (checklist §5 #12), nên luôn gần code hơn một báo cáo nộp theo mốc.
+- **Report 4 §2 thắng về thiết kế dữ liệu** — bảng, cột, khoá nghiệp vụ, index, cột trạng thái ↔ FR.
+- **Bảng đã migrate thì migration thắng cả hai.** Report 4 §2 là nơi *ghi lại* schema, không phải nơi quyết
+  định nó; chỗ đã biết lệch nằm ở `docs/archive/triassess-database-design-v3.8.md` §15.
 
 ### 1.1 Số § của SRS đã đổi — bảng ánh xạ
 
