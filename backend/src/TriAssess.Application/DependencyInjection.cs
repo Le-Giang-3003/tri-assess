@@ -105,6 +105,22 @@ public static class DependencyInjection
         services.AddScoped<Evidence.Common.SubmissionReader>();
         services.AddScoped<Evidence.Common.SubmissionSealer>();
 
+        // ── OBS ───────────────────────────────────────────────────────────────
+        // ObservationAccess là cửa phân quyền duy nhất của module: ba nhóm chủ sở hữu khác nhau
+        // (GVHD, leader, thành viên hội đồng theo VAI) cộng hai khoá ngược chiều BR-40 và BR-31 —
+        // viết lại ở từng handler là bảo đảm một đường ghi sẽ lọt qua một trong hai khoá.
+        // ManualJudgmentWriter là đường ghi DUY NHẤT của hai trụ ghi tay, nên hai trụ không bao
+        // giờ nhận hai bộ luật khác nhau cho cùng một giá trị.
+        services.AddScoped<Observations.Common.ObservationAccess>();
+        services.AddScoped<Observations.Common.ClaimSlotReader>();
+        services.AddScoped<Observations.Common.ManualJudgmentWriter>();
+        services.AddScoped<Observations.Common.OgaReader>();
+        services.AddScoped<Observations.Common.IndividualEligibilityCalculator>();
+        services.AddScoped<Observations.Common.EvidenceDossierBuilder>();
+        services.AddScoped<Observations.Commands.DemoResultReader>();
+        services.AddScoped<Observations.Commands.DemoIssueReader>();
+        services.AddScoped<Observations.Commands.MinuteReader>();
+
         // ── ANL ───────────────────────────────────────────────────────────────
         // AnalyticsAccess là chỗ DUY NHẤT hiện thực lớp thứ ba của NFR-05 (BR-31: hội đồng chờ
         // khoá đánh giá) — viết lại nó ở từng query là bảo đảm một query sẽ để lộ số liệu sớm.

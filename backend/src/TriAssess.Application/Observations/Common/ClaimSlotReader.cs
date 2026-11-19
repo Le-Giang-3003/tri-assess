@@ -53,12 +53,19 @@ public sealed class ClaimSlotReader(IApplicationDbContext db)
 
         if (frameworkId is null) return [];
 
-        return await db.ClaimDefinitions
+        // JOIN tường minh chứ không SelectMany qua navigation: SelectMany kèm điều kiện dịch thành
+        // SQL APPLY, mà SQLite — provider của cả hai bộ test — không hỗ trợ (cùng mẫu với
+        // EvidenceAccess của EVD).
+        var rows = await db.ClaimDefinitions
             .AsNoTracking()
             .Where(c => c.FrameworkId == frameworkId)
-            .SelectMany(
-                c => c.Sources.Where(s => s.Source == pillar && s.Origin == ClaimSourceOrigins.Manual),
-                (claim, source) => new ManualClaim(
+            .Join(
+                db.ClaimSources
+                    .Where(s => s.Source == pillar && s.Origin == ClaimSourceOrigins.Manual),
+                claim => claim.Id,
+                source => source.ClaimDefinitionId,
+                (claim, source) => new
+                {
                     claim.Id,
                     claim.Code,
                     claim.Title,
@@ -68,10 +75,27 @@ public sealed class ClaimSlotReader(IApplicationDbContext db)
                     claim.Comparator,
                     claim.Threshold,
                     source.InputHint,
-                    claim.SortOrder))
+                    claim.SortOrder,
+                })
             .OrderBy(c => c.SortOrder)
             .ThenBy(c => c.Code)
             .ToListAsync(cancellationToken);
+
+        // Dựng record SAU khi đã đọc: EF không sắp xếp được trên thuộc tính của một record vừa
+        // khởi tạo trong câu truy vấn, nên thứ tự phải áp lên cột gốc rồi mới map.
+        return rows
+            .Select(r => new ManualClaim(
+                r.Id,
+                r.Code,
+                r.Title,
+                r.Category,
+                r.ValueType,
+                r.Scope,
+                r.Comparator,
+                r.Threshold,
+                r.InputHint,
+                r.SortOrder))
+            .ToList();
     }
 
     /// <summary>
