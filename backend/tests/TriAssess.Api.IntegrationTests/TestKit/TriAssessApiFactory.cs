@@ -84,6 +84,11 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         // thẳng SubmissionSealer và điều khiển được đồng hồ.
         builder.UseSetting("Sealing:Enabled", "false");
 
+        // FR-ANL-01, FR-ANL-02 · TẮT hai job của Analytics trong test, cùng lý do bẫy #13 với job
+        // niêm phong. Thêm một lý do nữa ở đây: job đồng bộ gọi GitHub THẬT qua mạng, nên để nó
+        // chạy trong test là một lời gọi ra ngoài không ai muốn và nó tiêu hạn mức API.
+        builder.UseSetting("Analytics:JobsEnabled", "false");
+
         foreach (var (key, value) in _settingOverrides)
         {
             builder.UseSetting(key, value);

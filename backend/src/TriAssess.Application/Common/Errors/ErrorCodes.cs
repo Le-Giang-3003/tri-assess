@@ -639,4 +639,43 @@ public static class ErrorCodes
 
     /// <summary>409 · Hồ sơ minh chứng chỉ sinh được sau khi niêm phong (FR-OBS-08).</summary>
     public const string DossierNotAvailable = "DOSSIER_NOT_AVAILABLE";
+
+    // ── ANL · Analytics Engine (FR-ANL-01…04) ─────────────────────────────────
+
+    /// <summary>
+    /// 409 · Nhóm chưa khai repository đang hoạt động nên không có gì để đồng bộ hay chụp
+    /// (FR-EVD-07 là tiền đề của FR-ANL-01).
+    /// </summary>
+    /// <remarks>
+    /// Mã riêng, không dùng lại <c>NOT_FOUND</c>: nhóm TỒN TẠI và người gọi được phép biết điều
+    /// đó; thứ còn thiếu là một bước mà chính nhóm phải làm, và thông điệp phải nói đúng bước đó.
+    /// </remarks>
+    public const string RepositoryNotRegistered = "REPOSITORY_NOT_REGISTERED";
+
+    /// <summary>
+    /// 503 · GitHub lỗi hoặc quá hạn mức nên lần đồng bộ theo yêu cầu không chạy được
+    /// (FR-ANL-01, NFR-10).
+    /// </summary>
+    /// <remarks>
+    /// Chỉ đường ĐỒNG BỘ THEO YÊU CẦU trả mã này — người bấm nút phải biết nó không chạy. Job nền
+    /// và việc chụp lúc niêm phong thì KHÔNG ném: chúng ghi snapshot <c>Failed</c> và để quan sát
+    /// Industry thành <c>Unavailable</c> (BR-34), vì niêm phong không được bị chặn.
+    /// </remarks>
+    public const string AnalyticsProviderUnavailable = "ANALYTICS_PROVIDER_UNAVAILABLE";
+
+    /// <summary>
+    /// 429 · Lần đồng bộ theo yêu cầu trước đó còn quá gần (FR-ANL-01 <i>"aware of rate
+    /// limits"</i>).
+    /// </summary>
+    /// <remarks>
+    /// Mã riêng chứ không dùng <c>RATE_LIMITED</c> của hạn mức HTTP: nguyên nhân khác hẳn — ở đây
+    /// không ai lạm dụng API của TriAssess, chỉ là hạn mức của GITHUB phải được tôn trọng. Hai
+    /// nguyên nhân thì hai thông điệp (CLAUDE.md §3.2).
+    /// </remarks>
+    public const string RepositorySyncTooSoon = "REPOSITORY_SYNC_TOO_SOON";
+
+    /// <summary>
+    /// 409 · Bộ minh chứng chưa niêm phong nên chưa có snapshot nào của nó (FR-ANL-02).
+    /// </summary>
+    public const string AnalyticsSnapshotNotAvailable = "ANALYTICS_SNAPSHOT_NOT_AVAILABLE";
 }

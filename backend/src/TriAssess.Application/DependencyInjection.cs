@@ -44,6 +44,12 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(GoogleSignInPolicy.SectionName))
             .ValidateOnStart();
 
+        // ANL · chu kỳ job và chặn trên số bản ghi (FR-ANL-01). Mặc định đã là giá trị của đặc
+        // tả, nên thiếu section `Analytics` thì hệ thống vẫn chạy đúng.
+        services.AddOptions<AnalyticsOptions>()
+            .Bind(configuration.GetSection(AnalyticsOptions.SectionName))
+            .ValidateOnStart();
+
         // Dùng chung bởi ba command đăng nhập — không phải interface vì chỉ có một
         // implementation và không cần fake trong test (CLAUDE.md §2.4).
         services.AddScoped<SessionIssuer>();
@@ -98,6 +104,20 @@ public static class DependencyInjection
         services.AddScoped<Evidence.Common.SubmissionWriteGuard>();
         services.AddScoped<Evidence.Common.SubmissionReader>();
         services.AddScoped<Evidence.Common.SubmissionSealer>();
+
+        // ── ANL ───────────────────────────────────────────────────────────────
+        // AnalyticsAccess là chỗ DUY NHẤT hiện thực lớp thứ ba của NFR-05 (BR-31: hội đồng chờ
+        // khoá đánh giá) — viết lại nó ở từng query là bảo đảm một query sẽ để lộ số liệu sớm.
+        // MetricCalculator là cửa duy nhất giữa dữ liệu đã đồng bộ và các công thức ở Domain, nên
+        // snapshot, dashboard và cảnh báo sớm không bao giờ cho ba con số khác nhau.
+        // RepositorySyncService và AnalyticsSnapshotService là job nền, đăng ký ở đây để bộ hẹn
+        // giờ của Infrastructure lấy ra từ scope riêng của nó — cùng mẫu với SubmissionSealer.
+        services.AddScoped<Analytics.Common.AnalyticsAccess>();
+        services.AddScoped<Analytics.Common.CommitFactReader>();
+        services.AddScoped<Analytics.Common.MetricCalculator>();
+        services.AddScoped<Analytics.Common.EarlyWarningThresholds>();
+        services.AddScoped<Analytics.Common.RepositorySyncService>();
+        services.AddScoped<Analytics.Common.AnalyticsSnapshotService>();
 
         // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────
         // Builder dùng chung bởi job xuất file và endpoint xem xung đột của PM, nên hai bên luôn là

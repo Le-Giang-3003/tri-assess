@@ -451,6 +451,329 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Analytics.AnalyticsSnapshot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CollectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CommitSha")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nchar(40)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RepositoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("SubmissionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ToolVersions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubmissionId")
+                        .HasDatabaseName("IX_AnalyticsSnapshots_SubmissionId")
+                        .HasFilter("[SubmissionId] IS NOT NULL");
+
+                    b.HasIndex("RepositoryId", "CommitSha", "CollectedAt")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AnalyticsSnapshots_RepositoryId_CommitSha_CollectedAt");
+
+                    b.ToTable("AnalyticsSnapshots", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AnalyticsSnapshots_ErrorMessage", "[Status] <> 'Failed' OR [ErrorMessage] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_AnalyticsSnapshots_Status", "[Status] IN ('Running', 'Succeeded', 'Failed')");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.MetricDefinition", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("HigherIsBetter")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("MetricDefinitions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MetricDefinitions_Provider", "[Provider] IN ('GitHub', 'SonarQube', 'Coverage')");
+
+                            t.HasCheckConstraint("CK_MetricDefinitions_Scope", "[Scope] IN ('Team', 'Individual')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Key = "commit_share",
+                            Description = "Số commit KHÔNG phải merge của sinh viên (ghép theo GitHub username) chia tổng số commit không phải merge của nhóm, × 100. Commit merge bị loại vì chúng không mang thay đổi của riêng ai (FR-ANL-03). Nuôi nhận định C4 và R2-05.",
+                            HigherIsBetter = true,
+                            Name = "Tỉ lệ commit của sinh viên",
+                            Provider = "GitHub",
+                            Scope = "Individual",
+                            Unit = "percent"
+                        },
+                        new
+                        {
+                            Key = "owned_path_commit_share",
+                            Description = "Số commit không phải merge của sinh viên chia tổng số commit không phải merge của nhóm, tính TRÊN TẬP commit chạm vào các mẫu glob mà chính sinh viên đó khai ở bảng đóng góp (FR-OBS-02), × 100. Khai mà để trống `ownedPaths` thì metric này không có giá trị. Nuôi nhận định A1.",
+                            HigherIsBetter = true,
+                            Name = "Tỉ lệ commit trong đường dẫn đã khai phụ trách",
+                            Provider = "GitHub",
+                            Scope = "Individual",
+                            Unit = "percent"
+                        },
+                        new
+                        {
+                            Key = "commit_week_concentration",
+                            Description = "Số commit không phải merge trong 3 tuần cuối trước mốc chụp, chia tổng số commit không phải merge của nhóm, × 100. Cao nghĩa là nhóm làm dồn cuối kỳ. Nuôi nhận định TC2.",
+                            HigherIsBetter = false,
+                            Name = "Tỉ lệ commit dồn vào ba tuần cuối",
+                            Provider = "GitHub",
+                            Scope = "Team",
+                            Unit = "percent"
+                        },
+                        new
+                        {
+                            Key = "active_weeks",
+                            Description = "Số tuần ISO khác nhau có ít nhất một commit không phải merge, tính từ commit đầu tiên tới mốc chụp. Nuôi nhận định TC2 và quy tắc cảnh báo sớm (FR-ANL-04).",
+                            HigherIsBetter = true,
+                            Name = "Số tuần có commit",
+                            Provider = "GitHub",
+                            Scope = "Team",
+                            Unit = "week"
+                        },
+                        new
+                        {
+                            Key = "pr_review_ratio",
+                            Description = "Số pull request có ít nhất một review chia tổng số pull request đã đồng bộ, × 100. Nhóm không dùng pull request thì metric này không có giá trị, KHÔNG phải 0 — \"không dùng\" và \"dùng mà không ai review\" là hai việc khác nhau. Tham khảo cho nhận định TC2.",
+                            HigherIsBetter = true,
+                            Name = "Tỉ lệ pull request có review",
+                            Provider = "GitHub",
+                            Scope = "Team",
+                            Unit = "percent"
+                        },
+                        new
+                        {
+                            Key = "line_coverage",
+                            Description = "Độ phủ dòng đọc từ báo cáo Cobertura XML mà CI của nhóm sinh ra, tại commit đã niêm phong. Chưa có nguồn phủ thì metric này không có giá trị (BR-34). Tham khảo cho nhận định TC5.",
+                            HigherIsBetter = true,
+                            Name = "Độ phủ dòng",
+                            Provider = "Coverage",
+                            Scope = "Team",
+                            Unit = "percent"
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.MetricValue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("MetricKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("SnapshotId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("MetricKey", "StudentId")
+                        .HasDatabaseName("IX_MetricValues_MetricKey_StudentId");
+
+                    b.HasIndex("SnapshotId", "MetricKey", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_MetricValues_SnapshotId_MetricKey_StudentId")
+                        .HasFilter("[StudentId] IS NOT NULL");
+
+                    b.ToTable("MetricValues", (string)null);
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.RepoCommit", b =>
+                {
+                    b.Property<int>("RepositoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sha")
+                        .HasMaxLength(40)
+                        .HasColumnType("nchar(40)")
+                        .IsFixedLength();
+
+                    b.Property<int>("Additions")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AuthorEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("AuthorLogin")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CommittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Deletions")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsMerge")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("RepositoryId", "Sha");
+
+                    b.HasIndex("RepositoryId", "AuthorLogin")
+                        .HasDatabaseName("IX_RepoCommits_RepositoryId_AuthorLogin");
+
+                    b.HasIndex("RepositoryId", "CommittedAt")
+                        .HasDatabaseName("IX_RepoCommits_RepositoryId_CommittedAt");
+
+                    b.ToTable("RepoCommits", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RepoCommits_Additions", "[Additions] >= 0");
+
+                            t.HasCheckConstraint("CK_RepoCommits_Deletions", "[Deletions] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.RepoCommitFile", b =>
+                {
+                    b.Property<int>("RepositoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sha")
+                        .HasMaxLength(40)
+                        .HasColumnType("nchar(40)")
+                        .IsFixedLength();
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.HasKey("RepositoryId", "Sha", "Path");
+
+                    b.ToTable("RepoCommitFiles", (string)null);
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.RepoPullRequest", b =>
+                {
+                    b.Property<int>("RepositoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AuthorLogin")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CommentCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("MergedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReviewCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("SyncedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("RepositoryId", "Number");
+
+                    b.HasIndex("RepositoryId", "CreatedAt")
+                        .HasDatabaseName("IX_RepoPullRequests_RepositoryId_CreatedAt");
+
+                    b.ToTable("RepoPullRequests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RepoPullRequests_CommentCount", "[CommentCount] >= 0");
+
+                            t.HasCheckConstraint("CK_RepoPullRequests_MergedAt", "[State] <> 'Merged' OR [MergedAt] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_RepoPullRequests_ReviewCount", "[ReviewCount] >= 0");
+
+                            t.HasCheckConstraint("CK_RepoPullRequests_State", "[State] IN ('Open', 'Merged', 'Closed')");
+                        });
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Evidence.ArtifactType", b =>
                 {
                     b.Property<string>("Code")
@@ -3105,6 +3428,83 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("TargetTerm");
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.Analytics.AnalyticsSnapshot", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Evidence.TeamRepository", "Repository")
+                        .WithMany()
+                        .HasForeignKey("RepositoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Evidence.Submission", "Submission")
+                        .WithMany()
+                        .HasForeignKey("SubmissionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Repository");
+
+                    b.Navigation("Submission");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.MetricValue", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Analytics.MetricDefinition", "Metric")
+                        .WithMany()
+                        .HasForeignKey("MetricKey")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Analytics.AnalyticsSnapshot", "Snapshot")
+                        .WithMany("Values")
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Identity.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Metric");
+
+                    b.Navigation("Snapshot");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.RepoCommit", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Evidence.TeamRepository", "Repository")
+                        .WithMany()
+                        .HasForeignKey("RepositoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Repository");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.RepoCommitFile", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Analytics.RepoCommit", "Commit")
+                        .WithMany()
+                        .HasForeignKey("RepositoryId", "Sha")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Commit");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.RepoPullRequest", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Evidence.TeamRepository", "Repository")
+                        .WithMany()
+                        .HasForeignKey("RepositoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Repository");
+                });
+
             modelBuilder.Entity("TriAssess.Domain.Evidence.Submission", b =>
                 {
                     b.HasOne("TriAssess.Domain.Identity.Student", "FinalizedByStudent")
@@ -3837,6 +4237,11 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("Rounds");
 
                     b.Navigation("Teams");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.Analytics.AnalyticsSnapshot", b =>
+                {
+                    b.Navigation("Values");
                 });
 
             modelBuilder.Entity("TriAssess.Domain.Evidence.Submission", b =>

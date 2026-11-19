@@ -129,6 +129,37 @@ public static class AiCodeEvidenceStates
 }
 
 /// <summary>
+/// Dải transaction định nghĩa một use case cỡ TRUNG — nhận định <c>B2</c> của
+/// <c>SE-COMMITTEE-1.1</c> (SRS §5.5.5).
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Hai con số này KHÔNG phải ngưỡng mà NFR-21 cấm.</b> Chúng là phần ĐỊNH NGHĨA của nhận
+/// định — <i>"≥ 20 use case cỡ trung (3–7 transaction) đã hoàn thành"</i> — còn con số mà PM cấu
+/// hình là chính cái <i>20</i>, và nó sống ở <c>ClaimDefinitions.Threshold</c>. Đổi dải 3–7 là
+/// đổi nghĩa của nhận định, nên nó đi cùng một lần sửa khung ở tài liệu, không phải một lần sửa
+/// dữ liệu.
+/// </para>
+/// <para>
+/// Ở Domain vì ba chỗ phải đếm giống nhau: hồ sơ minh chứng (FR-OBS-08), cảnh báo sớm
+/// (FR-ANL-04) và quan sát dẫn xuất của <c>B2</c> (FR-TRI-01). Ba dải khác nhau là ba con số
+/// khác nhau về cùng một nhóm.
+/// </para>
+/// </remarks>
+public static class UseCaseSizes
+{
+    /// <summary>Số transaction nhỏ nhất để một use case tính là cỡ TRUNG.</summary>
+    public const int MediumMinTransactions = 3;
+
+    /// <summary>Số transaction lớn nhất để một use case tính là cỡ TRUNG.</summary>
+    public const int MediumMaxTransactions = 7;
+
+    /// <summary>Use case này có cỡ TRUNG không — mẫu số của nhận định <c>B2</c>.</summary>
+    public static bool IsMedium(int transactionCount) =>
+        transactionCount is >= MediumMinTransactions and <= MediumMaxTransactions;
+}
+
+/// <summary>
 /// BR-33 · Một use case chỉ tính là HOÀN THÀNH khi demo đạt; khi các trụ nói khác nhau thì
 /// <b>External thắng</b>.
 /// </summary>

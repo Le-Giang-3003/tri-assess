@@ -63,6 +63,12 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(Evidence.SealingOptions.SectionName))
             .ValidateOnStart();
 
+        // Cùng section `Analytics` với AnalyticsOptions của tầng Application — người vận hành chỉ
+        // sửa một chỗ, còn hai lớp tách ra vì Application không được biết có job nền nào tồn tại.
+        services.AddOptions<Analytics.AnalyticsJobOptions>()
+            .Bind(configuration.GetSection(Analytics.AnalyticsJobOptions.SectionName))
+            .ValidateOnStart();
+
         services.AddOptions<Reports.GeneratedReportStorageOptions>()
             .Bind(configuration.GetSection(Reports.GeneratedReportStorageOptions.SectionName))
             .ValidateOnStart();
@@ -162,6 +168,16 @@ public static class DependencyInjection
 
         // GitHub — timeout và retry nằm trong chính client (NFR-10).
         services.AddHttpClient<IGitHubRepositoryClient, Evidence.GitHubRepositoryClient>();
+
+        // ANL · đọc commit và pull request (FR-ANL-01). HttpClient RIÊNG dù cùng cấu hình
+        // GitHubOptions: hai client có hợp đồng khác nhau (một cái không bao giờ ném, một cái phải
+        // báo lỗi được), nên gộp chúng vào một lớp sẽ buộc một bên phá cam kết của mình.
+        services.AddHttpClient<IGitHubActivityClient, Analytics.GitHubActivityClient>();
+
+        // FR-ANL-01 và FR-ANL-02 · hai job nền. Như SubmissionSealingService, hai lớp này chỉ là
+        // bộ hẹn giờ; nghiệp vụ nằm ở tầng Application nên test gọi thẳng service.
+        services.AddHostedService<Analytics.RepositorySyncBackgroundService>();
+        services.AddHostedService<Analytics.AnalyticsSnapshotBackgroundService>();
 
         return services;
     }

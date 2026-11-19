@@ -29,7 +29,7 @@
 | EVD — Minh chứng | [evd.md](evd.md) | 1.0.0 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-11-02 |
 | OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | — | ⬜ Chưa có | — | — |
 | AI — AI Assessment Service | [ai.md](ai.md) | — | ⬜ Chưa có | — | — |
-| ANL — Analytics Engine | [anl.md](anl.md) | — | ⬜ Chưa có | — | — |
+| ANL — Analytics Engine | [anl.md](anl.md) | 1.0.0 | ✅ Đã hiện thực | 5 | 2026-11-19 |
 | TRI — Triangulation và quyết định | [tri.md](tri.md) | — | ⬜ Chưa có | — | — |
 | RPT — Báo cáo | [rpt.md](rpt.md) | — | ⬜ Chưa có | — | — |
 
