@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react';
 
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Field } from '@/components/common/Field';
+import { Hint } from '@/components/common/Hint';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
@@ -190,11 +191,11 @@ export default function TeamRepositoryPage() {
                   onSubmit={handleSubmit}
                   className="border-border max-w-[700px] space-y-4 rounded-lg border p-5"
                 >
-                  <p className="text-muted-foreground text-xs">
+                  <Hint label="Quy tắc repository">
                     Mỗi nhóm có đúng <strong>một</strong> repository hoạt động. Đăng ký repository
                     mới sẽ lưu bản cũ vào lịch sử (không bị xoá). Hệ thống sẽ kiểm tra quyền truy
                     cập của repository trước khi chấp nhận.
-                  </p>
+                  </Hint>
 
                   <Field
                     label="Đường dẫn hoặc tên repository"

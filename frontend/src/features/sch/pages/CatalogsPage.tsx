@@ -132,7 +132,7 @@ export default function CatalogsPage() {
       <Section
         id="slot-templates"
         title="Khuôn slot trong ngày"
-        aside="Tối đa 5 khuôn, không chồng giờ"
+        hint="Tối đa 5 khuôn, không chồng giờ"
       >
         <Loaded query={templates} rows={3}>
           {(list) =>
@@ -148,7 +148,7 @@ export default function CatalogsPage() {
       <Section
         id="artifact-types"
         title="Tag tài liệu"
-        aside="Vô hiệu hoá, không xoá — bộ nộp cũ vẫn cần đọc được tag"
+        hint="Vô hiệu hoá, không xoá — bộ nộp cũ vẫn cần đọc được tag"
       >
         <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-3">
           <Field label="Mã tag">{(a) => <Input {...a} name="code" required />}</Field>

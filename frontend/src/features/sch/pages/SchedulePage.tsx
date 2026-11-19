@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Field } from '@/components/common/Field';
+import { Hint } from '@/components/common/Hint';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -225,9 +226,9 @@ export default function SchedulePage() {
               Thêm vào danh sách
             </Button>
           </div>
-          <p className="text-muted-foreground text-xs">
+          <Hint label="Cách sinh slot">
             Mỗi ngày sinh đủ số khuôn đang hoạt động; ngày đã có slot được bỏ qua.
-          </p>
+          </Hint>
           {dates.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <ul className="flex flex-wrap gap-2">
@@ -273,7 +274,7 @@ export default function SchedulePage() {
         </Loaded>
       </Section>
 
-      <Section id="run" title="Chạy thuật toán" aside="Để trống = dùng trọng số mặc định">
+      <Section id="run" title="Chạy thuật toán" hint="Để trống = dùng trọng số mặc định">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {WEIGHTS.map((w) => (
             <Field
@@ -323,7 +324,7 @@ export default function SchedulePage() {
       <Section
         id="runs"
         title="Các lần chạy"
-        aside="Mới nhất trước — so sánh rồi áp dụng một phương án"
+        hint="Mới nhất trước — so sánh rồi áp dụng một phương án"
       >
         <Loaded query={runs} rows={3}>
           {(list) =>
@@ -343,7 +344,7 @@ export default function SchedulePage() {
       <Section
         id="conflicts"
         title="Xung đột phân quyền"
-        aside="FR-USR-06 — kiểm trước khi công bố lịch"
+        hint="FR-USR-06 — kiểm trước khi công bố lịch"
       >
         <PermissionConflictList params={{ roundId }} />
       </Section>

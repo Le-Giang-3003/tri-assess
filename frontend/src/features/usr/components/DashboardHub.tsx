@@ -183,7 +183,7 @@ function StudentDashboardHub({
           <Section
             id="eligibility-table"
             title="Điều kiện cá nhân của nhóm (FA26SE108)"
-            aside="Tính lại khi OGA hoặc điểm danh đổi"
+            hint="Tính lại khi OGA hoặc điểm danh đổi"
           >
             <div className="tbl-wrap">
               <table className="ledger">
@@ -234,7 +234,7 @@ function StudentDashboardHub({
 
         {/* Lối vào các màn của nhóm */}
         <div className="lg:col-span-12">
-          <Section id="quick-links" title="Màn hình sinh viên (FA26SE108)" aside="Thao tác nhanh">
+          <Section id="quick-links" title="Màn hình sinh viên (FA26SE108)" hint="Thao tác nhanh">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Link
                 to={ROUTES.teamRegistration}
@@ -325,7 +325,7 @@ function LecturerDashboardHub() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Cần xử lý */}
         <div className="lg:col-span-7">
-          <Section id="lec-todo" title="Cần xử lý" aside="Ưu tiên cao">
+          <Section id="lec-todo" title="Cần xử lý" hint="Ưu tiên cao">
             <ul className="list">
               <li className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -380,7 +380,7 @@ function LecturerDashboardHub() {
 
         {/* Buổi sắp tới */}
         <div className="lg:col-span-5">
-          <Section id="lec-sessions" title="Buổi sắp tới" aside="Lịch hội đồng">
+          <Section id="lec-sessions" title="Buổi sắp tới" hint="Lịch hội đồng">
             <div className="tbl-wrap">
               <table className="ledger">
                 <thead>
@@ -609,7 +609,7 @@ function PmDashboardHub() {
 
         {/* Cần xử lý */}
         <div className="lg:col-span-7">
-          <Section id="pm-todo" title="Cần xử lý" aside="Việc của PM">
+          <Section id="pm-todo" title="Cần xử lý" hint="Việc của PM">
             <ul className="list">
               <li className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -871,7 +871,7 @@ function AdminDashboardHub() {
 
         {/* Thông báo quyền riêng tư */}
         <div className="lg:col-span-5">
-          <Section id="admin-privacy" title="Thông báo xử lý dữ liệu" aside="Chưa xác nhận thì bị chặn">
+          <Section id="admin-privacy" title="Thông báo xử lý dữ liệu" hint="Chưa xác nhận thì bị chặn">
             <p className="text-xl font-semibold">6 người đang bị chặn</p>
             <p className="text-muted-foreground mt-1 text-xs">
               Chưa xác nhận v2, hiệu lực 20/11/2026

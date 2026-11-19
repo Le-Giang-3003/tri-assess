@@ -188,7 +188,7 @@ export default function PermissionReportPage() {
       <Section
         id="export"
         title="Xuất file"
-        aside="Một dòng cho mỗi cặp người × role hoặc phân công"
+        hint="Một dòng cho mỗi cặp người × role hoặc phân công"
         className="mt-10"
       >
         <div className="flex flex-wrap gap-3">

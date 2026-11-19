@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router';
 
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
+import { Hint } from '@/components/common/Hint';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -426,10 +427,10 @@ function CouncilRoles({ round }: { round: Round }) {
           </Field>
         ))}
       </fieldset>
-      <p className="text-muted-foreground text-xs">
+      <Hint label="Lưu ý">
         Để 0 nếu hội đồng của mốc không có vai đó. Thành phần chính thức chờ GVHD chốt (SRS §5.4
         #1).
-      </p>
+      </Hint>
       {save.error && <ProblemNotice error={save.error} messages={ROUND_MESSAGES} />}
       {save.isSuccess && <Note icon={CircleCheck}>Đã lưu thành phần hội đồng.</Note>}
       {round.isConfigurable && (
@@ -569,7 +570,7 @@ export default function MilestonePage() {
                   round={r}
                 />
               </Section>
-              <Section id="artifacts" title="Tài liệu bắt buộc" aside="tag minh chứng">
+              <Section id="artifacts" title="Tài liệu bắt buộc" hint="tag minh chứng">
                 <RequiredArtifacts roundId={r.id} />
               </Section>
             </div>

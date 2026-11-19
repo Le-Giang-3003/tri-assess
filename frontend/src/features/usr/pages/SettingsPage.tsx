@@ -375,7 +375,7 @@ export default function SettingsPage() {
             <Section
               id="versions"
               title="Phiên bản"
-              aside="mới nhất trước"
+              hint="mới nhất trước"
               className="xl:col-span-12"
             >
               <Versions versions={list} selected={selected} onSelect={setSelected} />
