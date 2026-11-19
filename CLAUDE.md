@@ -250,13 +250,21 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | **USR** | 6 | ✅ **5/6 xong** — `FR-USR-01`, `03`, `04`, `05`, `06`: 22 endpoint (`docs/api/usr.md`), migration `PrivacyNoticeVersions`, `UsrPermissionReport` (bảng `GeneratedReports` của TRI, migrate sớm). `FR-USR-02` lùi tới module AI (`docs/srs/11-fr-usr.md`) |
 | **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (`docs/api/acd.md`), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate` |
 | **REG** | 10 | ✅ **Xong** — `FR-REG-01`…`10`: 20 endpoint (`docs/api/reg.md`), migration `RegScopeAndTraceability` (6 bảng). Bổ sung `IAssignmentGuard.EnsureTeamSupervisorAsync` — lớp 2 cho mọi thao tác của GVHD |
-| **FWK** | 7 | ✅ **Xong** — `FR-FWK-01`…`07`: 17 endpoint (`docs/api/fwk.md`), migration `FwkClaimCatalog` (4 bảng). `FR-FWK-06` là **seeder**, không có endpoint: nạp 3 khung của Fall 2026 ở trạng thái `Draft` |
+| **FWK** | 7 | ✅ **Xong** — `FR-FWK-01`…`07`: **18 endpoint** (`docs/api/fwk.md` gộp còn 17 mục), migration `FwkClaimCatalog` (4 bảng). `FR-FWK-06` là **seeder**, không có endpoint: nạp 3 khung của Fall 2026 ở trạng thái `Draft` |
 | **SCH** | 13 | ✅ **Xong** — `FR-SCH-01`…`13`: 27 endpoint (`docs/api/sch.md`), migration `SchSchedulingSchema` (11 bảng, gồm `Submissions` của EVD vì `LockAt` là tiêu chí của `FR-SCH-06`). Điền `councilMemberships` thật cho `IAssignmentGuard` và thêm `EnsureCouncilMemberOfSessionAsync` — lớp 2 của `NFR-05` cho mọi endpoint của OBS và TRI |
 | **EVD** | 8 | ✅ **7/8 xong** — `FR-EVD-01`…`04`, `06`…`08`: 11 endpoint (`docs/api/evd.md`), migration `EvdEvidenceSchema` (2 bảng). `FR-EVD-05` là **job nền** mỗi 5 phút, không có endpoint — đã hiện thực đầy đủ (idempotent, tự bù, lỗi GitHub không chặn). Mở được `USE_CASES_LOCKED` của REG và dựng `IArtifactStore` + `IGitHubRepositoryClient` |
-| **OBS** | 11 | ✅ **Xong** — `FR-OBS-01`…`11`: 20 endpoint (`docs/api/obs.md`). **Không có migration mới**: `ObsObservationSchema` (5 bảng) đã migrate từ trước cùng SCH/EVD. Dựng `ObservationAccess` — ba cửa phân quyền của module — và `ManualJudgmentWriter`, đường ghi DUY NHẤT của hai trụ ghi tay. `FR-OBS-11` **còn thiếu kênh realtime** (xem bảng dưới) |
+| **OBS** | 11 | ✅ **Xong** — `FR-OBS-01`…`11`: **26 endpoint** (`docs/api/obs.md` gộp còn 20 mục). **Không có migration mới**: `ObsObservationSchema` (5 bảng) đã migrate từ trước cùng SCH/EVD. Dựng `ObservationAccess` — ba cửa phân quyền của module — và `ManualJudgmentWriter`, đường ghi DUY NHẤT của hai trụ ghi tay. `FR-OBS-11` **còn thiếu kênh realtime** (xem bảng dưới) |
 | **ANL** | 4 | ✅ **Xong** — `FR-ANL-01`…`04`: 5 endpoint (`docs/api/anl.md`), migration `AnlAnalyticsSchema` (6 bảng, seed 6 `MetricDefinitions`). Hai job nền: đồng bộ repository mỗi 6 giờ và chụp snapshot sau niêm phong. `AnalyticsAccess` là chỗ **duy nhất** hiện thực lớp thứ ba của `NFR-05` (`BR-31`) |
 | *Test* | — | **1227 test xanh** (947 unit + 280 integration, 2026-11-19). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **ACD, REG, FWK, SCH, EVD, OBS và ANL chưa chạy E2E trên SQL Server thật** |
 | 3 module còn lại | 24 | Chưa — AI, TRI, RPT. `docs/api/<module>.md` để trống; endpoint dự kiến ở `docs/api/planned-endpoints.md`. **Viết file module theo `_template.md`, từ code, cùng PR hiện thực** |
+
+**Cột "endpoint" đếm theo ACTION của controller**, tức một `[HttpGet|Post|Put|Patch|Delete]` là một endpoint — tổng cộng **165 action** trên 33 controller class trong 22 file. `docs/api/<module>.md` đếm theo **mục tài liệu**, và nó gộp các action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues` thành một mục). Hai cách đếm đều đúng cho việc của mình; **đừng "sửa" cái này cho khớp cái kia**. Đếm lại từ code:
+
+```bash
+grep -rcE '^\s*\[Http(Get|Post|Put|Patch|Delete)' backend/src/TriAssess.Api/Controllers/*.cs
+```
+
+**Test tay trên Swagger / Postman**: `docs/plans/be-manual-test-plan.md` — thứ tự test 9 đợt, dữ liệu vào/ra của ~150 ca, ma trận allow/deny của `NFR-05`, và bảng *triệu chứng → nguyên nhân → cách sửa* cho từng module.
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
 
