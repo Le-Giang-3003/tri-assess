@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Analytics;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
@@ -93,6 +94,14 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
     public DbSet<SessionMinuteEntry> SessionMinuteEntries => Set<SessionMinuteEntry>();
     public DbSet<OgaScore> OgaScores => Set<OgaScore>();
+
+    // ── ANL — Analytics Engine ─────────────────────────────────────────────────
+    public DbSet<MetricDefinition> MetricDefinitions => Set<MetricDefinition>();
+    public DbSet<RepoCommit> RepoCommits => Set<RepoCommit>();
+    public DbSet<RepoCommitFile> RepoCommitFiles => Set<RepoCommitFile>();
+    public DbSet<RepoPullRequest> RepoPullRequests => Set<RepoPullRequest>();
+    public DbSet<AnalyticsSnapshot> AnalyticsSnapshots => Set<AnalyticsSnapshot>();
+    public DbSet<MetricValue> MetricValues => Set<MetricValue>();
 
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
     public DbSet<ArtifactType> ArtifactTypes => Set<ArtifactType>();

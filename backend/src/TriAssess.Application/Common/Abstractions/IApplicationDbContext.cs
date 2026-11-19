@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Analytics;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
@@ -153,6 +154,36 @@ public interface IApplicationDbContext
     /// của kỳ chưa (FR-ACD-07).
     /// </summary>
     DbSet<OgaScore> OgaScores { get; }
+
+    // ── ANL — Analytics Engine ─────────────────────────────────────────────────
+
+    /// <summary>
+    /// Định nghĩa công bố của từng số đo — công thức, đơn vị, hướng tốt (FR-ANL-03). Lookup seed
+    /// bằng <c>HasData</c>; không endpoint nào ghi vào bảng này.
+    /// </summary>
+    DbSet<MetricDefinition> MetricDefinitions { get; }
+
+    /// <summary>Commit đã đồng bộ từ repository của nhóm (FR-ANL-01).</summary>
+    DbSet<RepoCommit> RepoCommits { get; }
+
+    /// <summary>
+    /// Đường dẫn mà mỗi commit chạm vào — nền của metric <c>owned_path_commit_share</c> và nhận
+    /// định <c>A1</c> (FR-ANL-01, FR-ANL-03).
+    /// </summary>
+    DbSet<RepoCommitFile> RepoCommitFiles { get; }
+
+    /// <summary>Pull request đã đồng bộ; nuôi <c>pr_review_ratio</c> (FR-ANL-01).</summary>
+    DbSet<RepoPullRequest> RepoPullRequests { get; }
+
+    /// <summary>Lần chụp số đo tại một commit, kèm phiên bản công cụ (FR-ANL-02).</summary>
+    DbSet<AnalyticsSnapshot> AnalyticsSnapshots { get; }
+
+    /// <summary>
+    /// Giá trị một số đo cho nhóm hoặc cho một sinh viên trong một snapshot (FR-ANL-02,
+    /// FR-TRI-01). Dashboard dựng trên bảng này bị che với hội đồng tới <c>JudgmentLockedAt</c>
+    /// (BR-31).
+    /// </summary>
+    DbSet<MetricValue> MetricValues { get; }
 
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
 
