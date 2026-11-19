@@ -1,5 +1,6 @@
 import { Calendar, ExternalLink, MapPin, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Checkbox } from '@/components/common/Field';
@@ -88,6 +89,11 @@ export default function MySchedulePage() {
                               </StatusTag>
                             </div>
 
+                            {item.role !== 'TeamLeader' && item.role !== 'TeamMember' && item.status !== 'Cancelled' && (
+                              <Link to={ROUTES.cncSession(item.reviewSessionId)} className="text-sm underline">
+                                Mở phiên
+                              </Link>
+                            )}
                             <span className="figures text-muted-foreground text-xs">
                               Hội đồng{' '}
                               <span className="text-foreground font-medium">

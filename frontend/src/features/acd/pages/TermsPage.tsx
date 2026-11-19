@@ -70,7 +70,7 @@ export default function TermsPage() {
               Chưa có kỳ nào. Tạo kỳ đầu tiên để bắt đầu import và dựng chuỗi mốc.
             </p>
           ) : (
-            <Section id="terms" title="Các kỳ" aside="mới nhất trước">
+            <Section id="terms" title="Các kỳ" hint="mới nhất trước">
               <div className="relative -mx-4 overflow-x-auto px-4">
                 <table className="ledger min-w-[720px]">
                   <caption className="sr-only">Các kỳ học; mở một kỳ để sửa kỳ và phần OGA</caption>

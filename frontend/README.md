@@ -7,7 +7,8 @@ React 18 + TypeScript + Vite. Nói chuyện với `backend/` qua REST `api/v1` v
 > đã vào `src/styles/globals.css`.
 > **Màn nào xong, màn nào chưa: bảng §7 của `docs/design/frontend-flows.md`** — đó là nơi duy nhất giữ
 > trạng thái từng màn, file này không nhắc lại để khỏi lệch.
-> Phần chưa có tập trung ở **OBS, AI, ANL, TRI, RPT**; backend cũng chưa có endpoint cho năm module đó.
+> **Backend (2026-11-19) xong 9/12 module** — chỉ còn **AI, TRI, RPT** chưa có endpoint. FE chưa dựng
+> `features/obs/` và `features/anl/` dù API đã sẵn (`docs/api/obs.md`, `anl.md`): đây là việc kế tiếp.
 
 ---
 
@@ -112,21 +113,21 @@ mục code chỉ bằng mắt.
 | Thư mục          | Module                      | Function | Trạng thái backend                                       |
 | ---------------- | --------------------------- | -------- | -------------------------------------------------------- |
 | `features/auth/` | Xác thực                    | 6        | **Xong** — 9 endpoint, API doc §3 có input/output đầy đủ |
-| `features/usr/`  | Người dùng và hệ thống      | 6        | Chỉ `FR-USR-05` (privacy notice) đã có                   |
-| `features/acd/`  | Thiết lập học vụ            | 9        | Chưa                                                     |
-| `features/reg/`  | Phạm vi và truy vết         | 10       | Chưa                                                     |
-| `features/fwk/`  | Khung đánh giá              | 7        | Chưa                                                     |
-| `features/sch/`  | Xếp lịch                    | 13       | Chưa                                                     |
-| `features/evd/`  | Minh chứng                  | 8        | Chưa                                                     |
-| `features/obs/`  | Ghi nhận của các nguồn      | 11       | Chưa                                                     |
-| `features/ai/`   | AI Assessment Service       | 5        | Chưa                                                     |
-| `features/anl/`  | Analytics Engine            | 4        | Chưa                                                     |
-| `features/tri/`  | Triangulation và quyết định | 14       | Chưa                                                     |
-| `features/rpt/`  | Báo cáo                     | 5        | Chưa                                                     |
+| `features/usr/`  | Người dùng và hệ thống      | 6        | 5/6 FR xong — 22 endpoint, còn `FR-USR-02` (chờ AI) |
+| `features/acd/`  | Thiết lập học vụ            | 9        | **Xong** — 27 endpoint |
+| `features/reg/`  | Phạm vi và truy vết         | 10       | **Xong** — 20 endpoint |
+| `features/fwk/`  | Khung đánh giá              | 7        | **Xong** — 17 mục tài liệu (18 action) |
+| `features/sch/`  | Xếp lịch                    | 13       | **Xong** — 27 endpoint |
+| `features/evd/`  | Minh chứng                  | 8        | 7/8 FR xong — 11 endpoint (`EVD-05` là job nền) |
+| `features/obs/`  | Ghi nhận của các nguồn      | 11       | **Xong** — 20 mục tài liệu (26 action); chưa có SignalR cho `OBS-11` |
+| `features/ai/`   | AI Assessment Service       | 5        | Chưa — `docs/api/ai.md` trống |
+| `features/anl/`  | Analytics Engine            | 4        | **Xong** — 5 endpoint |
+| `features/tri/`  | Triangulation và quyết định | 14       | Chưa — `docs/api/tri.md` trống |
+| `features/rpt/`  | Báo cáo                     | 5        | Chưa — `docs/api/rpt.md` trống |
 
-Chỉ `features/auth/` được dựng sẵn thư mục con, vì nó là module duy nhất backend đã xong. Mười một
-module còn lại hiện chỉ có một thư mục rỗng — **khi bắt đầu làm module nào thì dựng thư mục con theo
-đúng khuôn của `auth/`** ở trên.
+Đã dựng thư mục con: `auth`, `usr`, `acd`, `reg`, `fwk`, `sch`, `evd`. **`obs`, `anl`, `ai`, `tri`, `rpt` còn
+rỗng** — khi bắt đầu module nào thì dựng thư mục con theo đúng khuôn của `auth/` ở trên; `obs` và `anl` làm
+được ngay vì backend đã xong.
 
 ### 3.3 Ba luật về ranh giới thư mục
 

@@ -210,7 +210,7 @@ export default function TeamDetailPage() {
             <Section
               id="edit"
               title="Sửa nhóm"
-              aside="chỉ khi mọi mốc còn Nháp"
+              hint="chỉ khi mọi mốc còn Nháp"
               className="xl:col-span-7"
             >
               <EditTeam key={`${t.id}-${t.members.length}-${t.supervisors.length}`} team={t} />

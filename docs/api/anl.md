@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-11-19 |
+| Phiên bản | **1.0.1** · 2026-11-19 |
 | Trạng thái | ✅ **Đã hiện thực** — 5 endpoint, `FR-ANL-01`…`FR-ANL-04` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -29,11 +29,11 @@ Ba điều áp cho **cả module**, đọc trước khi gọi endpoint đầu ti
 
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | `/metric-definitions` | `any` | Danh mục số đo kèm **công thức** | `200` `MetricDefinition[]` | `SCR-34` |
-| `POST` | `/teams/{teamId}/repository/sync` | `ProgramManager` \| `Lecturer +supervisor(team)` | Đồng bộ ngay commit và pull request | `200` `RepositorySyncResult` | `SCR-34` |
+| `GET` | `/metric-definitions` | `any` | Danh mục số đo kèm **công thức** | `200` `MetricDefinition[]` | `SCR-36` |
+| `POST` | `/teams/{teamId}/repository/sync` | `ProgramManager` \| `Lecturer +supervisor(team)` | Đồng bộ ngay commit và pull request | `200` `RepositorySyncResult` | `SCR-36` |
 | `GET` | `/submissions/{submissionId}/analytics-snapshot` | `+member(team)` \| `+supervisor(team)` \| `ProgramManager`; `+council(session) +judgment-locked` | Số đo đã chụp tại lúc niêm phong | `200` `AnalyticsSnapshot` | `SCR-42` |
-| `GET` | `/teams/{teamId}/analytics` | như trên | Dashboard số liệu sống | `200` `TeamAnalytics` | `SCR-34` |
-| `GET` | `/teams/{teamId}/early-warnings` | như trên | Cảnh báo sớm trước một mốc | `200` `EarlyWarningSet` | `SCR-34` |
+| `GET` | `/teams/{teamId}/analytics` | như trên | Dashboard số liệu sống | `200` `TeamAnalytics` | `SCR-36` |
+| `GET` | `/teams/{teamId}/early-warnings` | như trên | Cảnh báo sớm trước một mốc | `200` `EarlyWarningSet` | `SCR-36` |
 
 ## Giá trị enum
 
@@ -514,3 +514,4 @@ export interface EarlyWarningSet {
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-19 | Hiện thực 5 endpoint đầu tiên của module (`FR-ANL-01`…`04`) | Không |
+| 1.0.1 | 2026-11-19 | PATCH: sửa cột *Màn hình* của bảng Tóm tắt thành `SCR-36` cho khớp SRS §3.1.2 (trước đó ghi `SCR-34`) | Không — chỉ đổi mã màn trong tài liệu |

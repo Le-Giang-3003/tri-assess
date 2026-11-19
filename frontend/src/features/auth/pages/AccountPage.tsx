@@ -305,7 +305,7 @@ export default function AccountPage() {
           <Section id="profile" title="Hồ sơ" className="lg:col-span-7">
             <Profile me={me.data} />
           </Section>
-          <Section id="assignments" title="Phân công" aside="hiện tại" className="lg:col-span-5">
+          <Section id="assignments" title="Phân công" hint="hiện tại" className="lg:col-span-5">
             <Assignments me={me.data} />
           </Section>
           <Section

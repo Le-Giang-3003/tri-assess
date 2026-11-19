@@ -357,13 +357,13 @@ export default function UserDetailPage() {
             <Section id="profile" title="Hồ sơ" className="lg:col-span-7">
               <Profile user={u} />
             </Section>
-            <Section id="roles" title="Role tài khoản" aside="thẻ ra vào" className="lg:col-span-5">
+            <Section id="roles" title="Role tài khoản" hint="thẻ ra vào" className="lg:col-span-5">
               <Roles user={u} />
             </Section>
             <Section
               id="assignments"
               title="Phân công"
-              aside="chìa khoá từng phòng"
+              hint="chìa khoá từng phòng"
               className="lg:col-span-7"
             >
               <AssignmentList assignments={u.assignments} />

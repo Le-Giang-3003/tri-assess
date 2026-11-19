@@ -4,7 +4,9 @@ import { useParams } from 'react-router';
 import { Page, Skeleton } from '@/components/common/Page';
 import { ROUTES } from '@/constants/routes';
 import { useTeam } from '@/features/acd/api/acd-api';
+import { AnalyticsScreen } from '@/features/anl/components/AnalyticsScreen';
 import { TeamEvidenceScreen } from '@/features/evd/components/TeamEvidenceScreen';
+import { InternalScreen } from '@/features/obs/components/InternalScreen';
 
 import { useMyTeam, useTeamAccess } from '../api/reg-api';
 import { DeclarationsScreen } from '../components/DeclarationsScreen';
@@ -21,12 +23,18 @@ const DESCRIPTION: Record<TeamScreen, string> = {
     'Mỗi tính năng của phiếu được chứng minh bằng use case nào, và use case đó được demo bằng workflow nào.',
   evidence:
     'Tài liệu nhóm nộp cho từng mốc, kể cả bản nháp. Chỉ đọc — nhóm trưởng tải lên và chốt; hệ thống niêm phong tại hạn nộp.',
+  internal:
+    'Trụ Internal của GVHD: nhận định ghi tay, điểm OGA và điều kiện cá nhân. Đóng lại khi bộ minh chứng niêm phong.',
+  analytics:
+    'Đóng góp thực tế theo commit GitHub, đặt cạnh tỉ lệ nhóm đã khai. Số liệu là dấu hiệu để hỏi, không phải điểm.',
 };
 
 function Screen({ screen, teamId }: { screen: TeamScreen; teamId: number }) {
   if (screen === 'registration') return <RegistrationScreen teamId={teamId} />;
   if (screen === 'declarations') return <DeclarationsScreen teamId={teamId} />;
   if (screen === 'evidence') return <TeamEvidenceScreen teamId={teamId} />;
+  if (screen === 'internal') return <InternalScreen teamId={teamId} />;
+  if (screen === 'analytics') return <AnalyticsScreen teamId={teamId} />;
   return <TraceabilityScreen teamId={teamId} />;
 }
 
@@ -55,7 +63,7 @@ function Frame({
   );
 }
 
-/** SCR-33, SCR-34, SCR-53 (👁) và SCR-55 (👁) của GVHD — `/sup/teams/:teamId/*`. PM mở cùng đường này từ màn Nhóm. */
+/** SCR-33, SCR-34, SCR-53 (👁), SCR-55 (👁) và SCR-35, SCR-36 của GVHD — `/sup/teams/:teamId/*`. PM mở cùng đường này từ màn Nhóm. */
 export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
   const teamId = Number(useParams().teamId);
   const team = useTeam(teamId);
@@ -69,6 +77,8 @@ export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
     declarations: ROUTES.supDeclarations(teamId),
     traceability: ROUTES.supTraceability(teamId),
     evidence: ROUTES.supEvidence(teamId),
+    internal: ROUTES.supInternal(teamId),
+    analytics: ROUTES.supAnalytics(teamId),
   };
   return (
     <Frame screen={screen} code={team.data?.projectCode} back={back} tabs={tabs}>
@@ -81,9 +91,10 @@ const MY_TABS = {
   registration: ROUTES.teamRegistration,
   declarations: ROUTES.teamDeclarations,
   traceability: ROUTES.teamTraceability,
+  analytics: ROUTES.teamAnalytics,
 };
 
-/** SCR-50, SCR-51, SCR-55 của sinh viên — nhóm lấy từ `/auth/me`. */
+/** SCR-50, SCR-51, SCR-55, SCR-56 của sinh viên — nhóm lấy từ `/auth/me`. */
 export function MyTeamPage({ screen }: { screen: TeamScreen }) {
   const { me, team } = useMyTeam();
   return (

@@ -343,33 +343,37 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 24 | `/pm/rooms` | pm | — | ✔ | — | — | — | — | — | `SCH-08` | ✅ | ✅ |
 | 25 | `/pm/schedule/:roundId` | pm | — | ✔ | — | — | — | — | — | `SCH-02`, `05`, `06`, `09`, `10` | ✅ | ✅ |
 | 26 | `/pm/schedule/:roundId/board` | pm | — | ✔ | — | — | — | — | — | `SCH-07`, `12`, `13` | ✅ | ✅ |
-| 27 | `/pm/progress/:roundId` | pm | — | ✔ | — | — | — | — | — | `RPT-01`; `ANL-03`; `TRI-03` | ⬜ | ⬜ |
+| 27 | `/pm/progress/:roundId` | pm | — | ✔ | — | — | — | — | — | `RPT-01`; `ANL-03`; `TRI-03` | 🟡 | ⬜ |
 | 28 | `/pm/exports` | pm | — | ✔ | — | — | — | — | — | `RPT-02`, `05` | ⬜ | ⬜ |
 | 29 | `/pm/carry-over/:roundId` | pm | — | ✔ | — | — | — | — | — | `TRI-14` | ⬜ | ⬜ |
 | 30 | `/me/availability/:roundId` | me | — | — | ✔ | ✔ | ✔ | — | — | `SCH-03` | ✅ | ✅ |
 | 31 | `/me/schedule` | me | — | — | ✔ | ✔ | ✔ | ✔ | ✔ | `SCH-11` | ✅ | ✅ |
-| 32 | `/sup/teams` | sup | — | — | ⊘ | ✔ | — | — | — | `REG-10`; `OBS-09` | 🟡 | ✅ |
+| 32 | `/sup/teams` | sup | — | — | ⊘ | ✔ | — | — | — | `REG-10`; `OBS-09` | ✅ | ✅ |
 | 33 | `/sup/teams/:id/registration` | sup | — | ✔ *(v1.0)* | ⊘ | ✔ | — | 👁 | 👁 | `REG-01`, `04`, `05` | ✅ | ✅ |
-| 34 | `/sup/teams/:id/declarations` | sup | — | 👁 | ⊘ | ✔ | 👁 | — | — | `REG-07`; `OBS-02` | 🟡 | ✅ |
-| 35 | `/sup/teams/:id/internal/:roundId` | sup | — | — | ⊘ | ✔ *(read-only sau niêm phong)* | — | — | — | `OBS-01`, `03` | ⬜ | ⬜ |
-| 36 | `/sup/teams/:id/analytics` | sup | — | ✔ | ⊘ | ✔ | — | — | — | `ANL-03`, `04` | ⬜ | ⬜ |
+| 34 | `/sup/teams/:id/declarations` | sup | — | 👁 | ⊘ | ✔ | 👁 | — | — | `REG-07`; `OBS-02` | ✅ | 🟡 |
+| 35 | `/sup/teams/:id/internal/:roundId` | sup | — | — | ⊘ | ✔ *(read-only sau niêm phong)* | — | — | — | `OBS-01`, `03` | ✅ | ⬜ |
+| 36 | `/sup/teams/:id/analytics` | sup | — | ✔ | ⊘ | ✔ | — | — | — | `ANL-03`, `04` | ✅ | ⬜ |
 | 40 | `/cnc/sessions` | cnc | — | — | ⊘ | — | ✔ | — | — | `SCH-11` | ✅ | ✅ |
-| 41 | `/cnc/sessions/:id/dossier` | cnc | — | — | ⊘ | 👁 | ✔ *(chỉ `Sealed`; Industry bị che)* | — | — | `EVD-02`, `03`; `OBS-08`; `REG-10` | ⬜ | ⬜ |
-| 42 | `/cnc/sessions/:id` | cnc | — | 👁 *(ma trận)* | ⊘ | 👁 *(ma trận)* | ✔ | — | — | `OBS-04`…`07`, `10`, `11`; `AI-01`…`04`; `TRI-02`…`09`, `13` | ⬜ | ⬜ |
+| 41 | `/cnc/sessions/:id/dossier` | cnc | — | — | ⊘ | 👁 | ✔ *(chỉ `Sealed`; Industry bị che)* | — | — | `EVD-02`, `03`; `OBS-08`; `REG-10` | ✅ | ⬜ |
+| 42 | `/cnc/sessions/:id` | cnc | — | 👁 *(ma trận)* | ⊘ | 👁 *(ma trận)* | ✔ | — | — | `OBS-04`…`07`, `10`, `11`; `AI-01`…`04`; `TRI-02`…`09`, `13` | 🟡 | ⬜ |
 | 50 | `/team/registration` | team | — | 👁 | — | 👁 | — | ✔ | 👁 | `REG-02`, `03` | ✅ | ✅ |
-| 51 | `/team/declarations` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `ACD-05`; `REG-06`, `08`; `OBS-02` | 🟡 | ✅ |
+| 51 | `/team/declarations` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `ACD-05`; `REG-06`, `08`; `OBS-02` | ✅ | 🟡 |
 | 52 | `/team/availability/:roundId` | team | — | 👁 | — | — | — | ✔ | 👁 | `SCH-04` | ✅ | ✅ |
 | 53 | `/team/evidence/:roundId` · GVHD/PM: `/sup/teams/:id/evidence?round=` | team | — | — | — | 👁 *(cả nháp)* | 👁 *(chỉ `Sealed`)* | ✔ | 👁 | `EVD-01`…`04`, `08` | ✅ | ✅ |
 | 54 | `/team/repository` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `EVD-07` | ✅ | ✅ |
 | 55 | `/team/traceability` | team | — | 👁 | — | 👁 | 👁 | ✔ | ✔ | `REG-10` | ✅ | ✅ |
-| 56 | `/team/analytics` | team | — | ✔ | — | ✔ | ⊘ *(tới khoá)* | ✔ | ✔ | `ANL-03` | ⬜ | ⬜ |
+| 56 | `/team/analytics` | team | — | ✔ | — | ✔ | ⊘ *(tới khoá)* | ✔ | ✔ | `ANL-03` | ✅ | ⬜ |
 | 57 | `/team/results` | team | — | ✔ | — | ✔ | ✔ | ✔ *(nhóm + chính mình)* | ✔ *(nhóm + chính mình)* | `RPT-03` | ⬜ | ⬜ |
 | 58 | `/team/action-items` | team | — | 👁 | — | ✔ *(R1/R2)* | ✔ *(mốc binding)* | ✔ | 👁 | `TRI-11`; **`TRI-12`** | ⬜ | ⬜ |
 
 **Đọc bảng:** `✅` xong · `🟡` có một phần (xem cột Function để biết phần nào) · `⬜` chưa có.
-**31/44 màn đã dựng**, 2 màn có một phần (SCR-03 dashboard tạm, SCR-14 settings), 11 màn chưa có. Phần còn
-lại tập trung ở **OBS, TRI, ANL, RPT** — tức là **nửa sau của vòng đời một mốc** (bước 1–6 ở §3), và backend
-cũng chưa có endpoint cho các module đó. SCH và EVD **đã xong cả hai bên** (27 + 11 endpoint).
+**31/44 màn đã dựng**, 4 màn có một phần (SCR-03 dashboard tạm, SCR-14 settings, SCR-34 và SCR-51 thiếu
+bảng đóng góp `OBS-02`), 9 màn chưa có. Phần còn lại là **nửa sau của vòng đời một mốc** (bước 3–6 ở §3).
+
+**Backend (2026-11-19): 9/12 module xong** — thêm OBS (20 mục tài liệu, 26 action) và ANL (5 endpoint) so với
+bản trước. **Còn thiếu endpoint: AI, TRI, RPT.** Màn có API `✅` mà Màn `⬜` là việc FE làm được ngay:
+**SCR-35, SCR-36, SCR-41, SCR-56**, cùng tab 1–5 của **SCR-42** (SCR-42 vẫn API `🟡`: tab ma trận, bảng điểm,
+quyết định và kết quả AI chờ TRI + AI; `OBS-11` thiếu kênh SignalR nên FE phải poll `GET …/minutes`).
 
 **Cột Function là *function chính* của màn, không phải danh sách đủ.** Nó lấy nguyên từ SRS §3.1.2, nên một
 màn có thể còn function phụ không ghi ở đây. Bản đối chiếu đủ hai chiều là **SRS §5.6**
@@ -414,10 +418,13 @@ nên hãy dựng UI đọc đúng field ngay từ đầu, chỉ cần xử lý t
 
 | Chỗ | Hiện tại | Khi nào có |
 | --- | --- | --- |
-| `assignments.councilMemberships` của `/auth/me` | **mảng rỗng** (`teams`, `supervisedTeams` đã có dữ liệu thật) | khi module SCH có `CouncilMembers` |
+| `assignments.councilMemberships` của `/auth/me` | ✅ **đã có dữ liệu thật** (SCH xong) — khu `/cnc` mở được | — |
 | `decisions` của `GET /frameworks/{id}/usages` | **luôn rỗng** + cờ `decisionsNotAvailableYet` | cùng `FR-TRI-06` |
-| Cửa sổ sửa sổ use case (`USE_CASES_LOCKED`) | **không chặn** | cùng `FR-EVD-05` |
+| Cửa sổ sửa sổ use case (`USE_CASES_LOCKED`) | ✅ **đã chặn** (EVD xong) — SCR-51 phải xử mã lỗi này | — |
 | Chốt danh sách demo workflow | chỉ GVHD chốt bằng tay | cùng `FR-TRI-06` |
+| Kênh realtime của biên bản (`OBS-11`) | **chưa có SignalR** — REST đủ, FE tự nạp lại | khi dựng hub `session` |
+| Snapshot Analytics sau niêm phong | xuất hiện **vài phút sau** (job 5 phút); `ANALYTICS_SNAPSHOT_NOT_AVAILABLE` = "đang chụp" | giữ nguyên |
+| `line_coverage` và metric SonarQube | **chưa có dữ liệu** | khi nối SonarQube / báo cáo Cobertura |
 | Khung `SE-DEFENSE-1.2` (ma trận điểm Council 1.2) | **chưa seed** | khi GVHD chốt bộ thành phần điểm |
 | 3 khung đã seed | đứng ở `Draft`, **chưa khung nào `Published`** | khi GVHD chốt ngưỡng, rồi PM publish qua API |
 
@@ -435,22 +442,19 @@ Và đây cũng là luật chung: **`NFR-21` cấm hard-code** ngưỡng, mức 
 
 Xếp theo **backend đã có endpoint hay chưa**, vì dựng màn trước khi có API là dựng hai lần.
 
-**Làm được ngay** — API đã có, chỉ thiếu phần màn:
+**Làm được ngay** — API đã có, chỉ thiếu phần màn (EVD, SCH đã xong từ trước; OBS, ANL xong 2026-11-19):
 
-- Thay bản tạm của **SCR-03** bằng stepper 5 mốc thật.
-- Hoàn thiện phần `AI-05` (bật/tắt AI theo kỳ) của **SCR-14**.
-- Hoàn thiện phần `OBS-02` (bảng đóng góp) của **SCR-34** và **SCR-51** — phần này thuộc module OBS, nên chờ
-  OBS; phần REG của hai màn đã xong.
+1. **OBS** → bảng đóng góp của **SCR-34** + **SCR-51** (`OBS-02`), rồi **SCR-35** (Internal + OGA + điều kiện
+   cá nhân), **SCR-41** (dossier), và **khung SCR-42 + sticky header + tab 1–5** (điểm danh, demo, lỗi, đánh giá,
+   biên bản).
+2. **ANL** → **SCR-36** (GVHD) và **SCR-56** (nhóm) — cùng một `GET /teams/{id}/analytics`, khác quyền.
+3. Thay bản tạm của **SCR-03** bằng stepper 5 mốc thật; hoàn thiện `AI-05` của **SCR-14** *(chờ AI)*.
 
-**Làm khi module tương ứng xong** — theo thứ tự vòng đời, vì màn sau cần dữ liệu màn trước:
+**Chờ backend** — theo thứ tự vòng đời, vì màn sau cần dữ liệu màn trước:
 
-1. **EVD** → SCR-53, SCR-54, SCR-16 *(tag tài liệu)* — nhóm phải nộp được trước khi có gì để chấm.
-2. **SCH** → SCR-24, SCR-25, SCR-26, SCR-30, SCR-31, SCR-52 — cũng là lúc `councilMemberships` có dữ liệu,
-   mở được khu `/cnc`.
-3. **OBS** → SCR-35, SCR-41, và tab 1–5 của SCR-42.
-4. **TRI** → tab 6–8 của SCR-42, rồi SCR-57, SCR-58, SCR-29.
-5. **ANL + AI** → SCR-36, SCR-56, và phần lộ bằng chứng của SCR-42.
-6. **RPT** → SCR-05, SCR-27, SCR-28. **USR** → SCR-12.
+1. **TRI** → tab 6–8 của SCR-42, rồi SCR-57, SCR-58, SCR-29.
+2. **AI** → phần lộ bằng chứng AI của SCR-42, `AI-05` của SCR-14.
+3. **RPT** → SCR-05, SCR-27, SCR-28.
 
 **SCR-42 nên tách thành nhiều PR theo tab**, không dựng một lần. Khung màn + sticky header + tab shell là PR
 đầu; từng tab là một PR, theo đúng thứ tự module ở trên.
