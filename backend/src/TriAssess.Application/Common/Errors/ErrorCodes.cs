@@ -640,6 +640,20 @@ public static class ErrorCodes
     /// <summary>409 · Hồ sơ minh chứng chỉ sinh được sau khi niêm phong (FR-OBS-08).</summary>
     public const string DossierNotAvailable = "DOSSIER_NOT_AVAILABLE";
 
+    /// <summary>
+    /// 409 · Kỳ chưa cấu hình phần OGA nào nên chưa nhập điểm được (FR-ACD-07 là tiền đề của
+    /// FR-OBS-03).
+    /// </summary>
+    /// <remarks>
+    /// Mã riêng, không dùng lại <c>OGA_COMPONENTS_LOCKED</c>: ở đó cấu hình đã có và bị khoá, ở
+    /// đây nó còn chưa tồn tại. Hai việc người dùng phải làm khác nhau — một bên là chờ, một bên
+    /// là nhờ PM khai cấu hình.
+    /// </remarks>
+    public const string OgaComponentsNotConfigured = "OGA_COMPONENTS_NOT_CONFIGURED";
+
+    /// <summary>400 · Gửi điểm cho một phần OGA không có trong cấu hình của kỳ (FR-OBS-03).</summary>
+    public const string OgaComponentNotInTerm = "OGA_COMPONENT_NOT_IN_TERM";
+
     // ── ANL · Analytics Engine (FR-ANL-01…04) ─────────────────────────────────
 
     /// <summary>

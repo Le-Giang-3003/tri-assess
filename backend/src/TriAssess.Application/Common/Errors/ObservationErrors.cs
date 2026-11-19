@@ -147,6 +147,36 @@ public static class ObservationErrors
             ["ogaLockedAt"] = lockedAt,
         });
 
+    /// <summary>
+    /// 409 · Kỳ chưa cấu hình phần OGA nào (FR-ACD-07 là tiền đề của FR-OBS-03).
+    /// </summary>
+    /// <remarks>
+    /// Không có trọng số thì BR-36 không tính được OGA hiện tại, nên một điểm nhập vào lúc này chỉ
+    /// là dữ liệu mồ côi: nó không đi vào công thức nào và không nuôi nhận định nào.
+    /// </remarks>
+    public static ConflictException OgaComponentsNotConfigured(int termId) => new(
+        "Kỳ này chưa cấu hình bảy phần OGA nên chưa nhập điểm được. Program Manager khai trọng số "
+        + "và điểm sàn của từng phần trước (FR-ACD-07) — không có trọng số thì OGA hiện tại không "
+        + "tính được (BR-36).",
+        ErrorCodes.OgaComponentsNotConfigured,
+        "Kỳ chưa cấu hình phần OGA",
+        new Dictionary<string, object?> { ["termId"] = termId });
+
+    /// <summary>400 · Gửi điểm cho một phần OGA không có trong cấu hình của kỳ.</summary>
+    public static BusinessRuleException OgaComponentNotInTerm(
+        IReadOnlyCollection<byte> reportNumbers,
+        int termId) => new(
+        $"Phần {string.Join(", ", reportNumbers)} không có trong cấu hình OGA của kỳ. Mỗi kỳ có bộ "
+        + "phần riêng do Program Manager khai (FR-ACD-07), nên bộ phần của kỳ trước không dùng lại "
+        + "được.",
+        ErrorCodes.OgaComponentNotInTerm,
+        "Phần OGA không thuộc kỳ này",
+        new Dictionary<string, object?>
+        {
+            ["reportNumbers"] = reportNumbers,
+            ["termId"] = termId,
+        });
+
     // ── FR-OBS-05, 06 · Demo ─────────────────────────────────────────────────────
 
     /// <summary>400 · Use case hoặc workflow không thuộc nhóm của lượt.</summary>
