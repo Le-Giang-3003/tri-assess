@@ -34,13 +34,22 @@ export const ROUTES = {
   supTraceability: (teamId: number) => `/sup/teams/${teamId}/traceability`,
   // SCR-53 (👁) của GVHD: route `/team/evidence` là của sinh viên, nhóm lấy từ phiên đăng nhập.
   supEvidence: (teamId: number) => `/sup/teams/${teamId}/evidence`,
+  // SCR-35: trụ Internal; mốc chọn bằng `?round=`.
+  supInternal: (teamId: number) => `/sup/teams/${teamId}/internal`,
+  // SCR-36: phân tích đóng góp của nhóm, cùng màn với SCR-56 của sinh viên.
+  supAnalytics: (teamId: number) => `/sup/teams/${teamId}/analytics`,
   meAvailability: (roundId: number) => `/me/availability/${roundId}`,
   meSchedule: '/me/schedule',
   cncSessions: '/cnc/sessions',
+  // SCR-42: phiên hội đồng; tab chọn bằng `?tab=`.
+  cncSession: (sessionId: number) => `/cnc/sessions/${sessionId}`,
+  // SCR-41: hồ sơ minh chứng của buổi.
+  cncDossier: (sessionId: number) => `/cnc/sessions/${sessionId}/dossier`,
   teamRegistration: '/team/registration',
   teamDeclarations: '/team/declarations',
   teamTraceability: '/team/traceability',
   teamAvailability: (roundId: number) => `/team/availability/${roundId}`,
   teamEvidence: (roundId: number) => `/team/evidence/${roundId}`,
   teamRepository: '/team/repository',
+  teamAnalytics: '/team/analytics',
 } as const;

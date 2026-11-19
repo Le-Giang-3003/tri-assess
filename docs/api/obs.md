@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-11-19 |
+| Phiên bản | **1.0.1** · 2026-11-19 |
 | Trạng thái | ✅ **Đã hiện thực** — 20 endpoint, `FR-OBS-01`…`FR-OBS-11` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -36,9 +36,9 @@ của chính mình.
 
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
-| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/internal-judgments` | đọc: nhiều vai · ghi: `Lecturer +supervisor(team)` | Đánh giá trụ Internal | `200` `InternalJudgmentSet` | `SCR-33` |
-| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/contributions` | đọc: nhiều vai · ghi: `Student +leader(team)` | Bảng đóng góp | `200` `ContributionSet` | `SCR-31` |
-| `POST` | `/rounds/{roundId}/teams/{teamId}/contributions/confirm` | `Lecturer +supervisor(team)` | GVHD xác nhận bảng | `200` `ContributionSet` | `SCR-33` |
+| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/internal-judgments` | đọc: nhiều vai · ghi: `Lecturer +supervisor(team)` | Đánh giá trụ Internal | `200` `InternalJudgmentSet` | `SCR-35` |
+| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/contributions` | đọc: nhiều vai · ghi: `Student +leader(team)` | Bảng đóng góp | `200` `ContributionSet` | `SCR-51` |
+| `POST` | `/rounds/{roundId}/teams/{teamId}/contributions/confirm` | `Lecturer +supervisor(team)` | GVHD xác nhận bảng | `200` `ContributionSet` | `SCR-34` |
 | `GET` · `PUT` | `/teams/{teamId}/oga-scores` | đọc: nhiều vai · ghi: `Lecturer +supervisor(team)` | Điểm OGA | `200` `OgaScoreSet` | `SCR-35` |
 | `GET` | `/rounds/{roundId}/teams/{teamId}/individual-eligibility` | nhiều vai | Điều kiện cá nhân `A3`, `S1`, `S2` | `200` `IndividualEligibility[]` | `SCR-35` |
 | `GET` | `/submissions/{submissionId}/dossier` | nhiều vai | Hồ sơ minh chứng | `200` `EvidenceDossier` | `SCR-42` |
@@ -847,3 +847,4 @@ export interface EvidenceDossier {
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-19 | Hiện thực 20 endpoint đầu tiên của module (`FR-OBS-01`…`11`). Kênh realtime của `FR-OBS-11` chưa có — client tự nạp lại biên bản | Không |
+| 1.0.1 | 2026-11-19 | PATCH: sửa cột *Màn hình* của bảng Tóm tắt cho khớp SRS §3.1.2 (trước đó lệch mã SCR) | Không — chỉ đổi mã màn trong tài liệu |

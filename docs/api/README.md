@@ -27,9 +27,9 @@
 | FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.0.0 | ✅ Đã hiện thực | 17 | 2026-10-26 |
 | SCH — Xếp lịch | [sch.md](sch.md) | 1.0.0 | ✅ Đã hiện thực | 27 | 2026-11-02 |
 | EVD — Minh chứng | [evd.md](evd.md) | 1.0.0 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-11-02 |
-| OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 1.0.0 | ✅ Đã hiện thực | 20 | 2026-11-19 |
+| OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 1.0.1 | ✅ Đã hiện thực | 20 | 2026-11-19 |
 | AI — AI Assessment Service | [ai.md](ai.md) | — | ⬜ Chưa có | — | — |
-| ANL — Analytics Engine | [anl.md](anl.md) | 1.0.0 | ✅ Đã hiện thực | 5 | 2026-11-19 |
+| ANL — Analytics Engine | [anl.md](anl.md) | 1.0.1 | ✅ Đã hiện thực | 5 | 2026-11-19 |
 | TRI — Triangulation và quyết định | [tri.md](tri.md) | — | ⬜ Chưa có | — | — |
 | RPT — Báo cáo | [rpt.md](rpt.md) | — | ⬜ Chưa có | — | — |
 

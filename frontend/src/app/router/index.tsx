@@ -19,6 +19,8 @@ import TeamRepositoryPage from '@/features/evd/pages/TeamRepositoryPage';
 import CriteriaHistoryPage from '@/features/fwk/pages/CriteriaHistoryPage';
 import FrameworkEditorPage from '@/features/fwk/pages/FrameworkEditorPage';
 import FrameworksPage from '@/features/fwk/pages/FrameworksPage';
+import { DossierPage } from '@/features/obs/pages/DossierPage';
+import { SessionPage } from '@/features/obs/pages/SessionPage';
 import SupervisedTeamsPage from '@/features/reg/pages/SupervisedTeamsPage';
 import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
 import CatalogsPage from '@/features/sch/pages/CatalogsPage';
@@ -186,6 +188,16 @@ export const routes = [
                 handle: { title: 'Buổi hội đồng của tôi' },
               },
               {
+                path: '/cnc/sessions/:sessionId/dossier',
+                element: <DossierPage />,
+                handle: { title: 'Hồ sơ minh chứng' },
+              },
+              {
+                path: '/cnc/sessions/:sessionId',
+                element: <SessionPage />,
+                handle: { title: 'Phiên hội đồng' },
+              },
+              {
                 path: '/me/availability',
                 element: <LecturerAvailabilityPage />,
                 handle: { title: 'Đăng ký lịch rảnh' },
@@ -219,6 +231,16 @@ export const routes = [
                 path: '/sup/teams/:teamId/evidence',
                 element: <SupervisorTeamPage screen="evidence" />,
                 handle: { title: 'Minh chứng' },
+              },
+              {
+                path: '/sup/teams/:teamId/internal',
+                element: <SupervisorTeamPage screen="internal" />,
+                handle: { title: 'Đánh giá Internal' },
+              },
+              {
+                path: '/sup/teams/:teamId/analytics',
+                element: <SupervisorTeamPage screen="analytics" />,
+                handle: { title: 'Phân tích đóng góp' },
               },
               // SCR-19 chỉ đọc: GVHD và thành viên hội đồng xem bộ tiêu chí họ sắp chấm theo (FR-FWK-07).
               {
@@ -265,6 +287,11 @@ export const routes = [
                 path: '/team/evidence/:roundId',
                 element: <TeamEvidencePage />,
                 handle: { title: 'Nộp minh chứng' },
+              },
+              {
+                path: ROUTES.teamAnalytics,
+                element: <MyTeamPage screen="analytics" />,
+                handle: { title: 'Phân tích đóng góp' },
               },
               {
                 path: ROUTES.teamRepository,

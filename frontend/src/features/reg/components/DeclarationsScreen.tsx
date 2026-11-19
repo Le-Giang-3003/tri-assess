@@ -6,6 +6,9 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { useTeam, useUpdateTeamDescription } from '@/features/acd/api/acd-api';
+import { ContributionsSection } from '@/features/obs/components/ContributionsSection';
+import { RoundPicker } from '@/features/obs/components/RoundPicker';
+import { useTeamRound } from '@/features/obs/hooks/useTeamRound';
 import { formText } from '@/lib/utils';
 
 import { useTeamAccess } from '../api/reg-api';
@@ -58,6 +61,7 @@ function TeamDescription({ teamId, canWrite }: { teamId: number; canWrite: boole
  */
 export function DeclarationsScreen({ teamId }: { teamId: number }) {
   const access = useTeamAccess(teamId);
+  const round = useTeamRound(teamId);
   return (
     <div className="space-y-12">
       <Section id="description" title="Đề tài">
@@ -66,7 +70,7 @@ export function DeclarationsScreen({ teamId }: { teamId: number }) {
       <Section
         id="use-cases"
         title="Sổ use case"
-        aside="ba nguồn độc lập — nhóm khai · hội đồng demo · đọc code"
+        hint="ba nguồn độc lập — nhóm khai · hội đồng demo · đọc code"
       >
         <UseCaseLedger
           teamId={teamId}
@@ -74,6 +78,19 @@ export function DeclarationsScreen({ teamId }: { teamId: number }) {
           canConfirm={access.isSupervisor}
         />
       </Section>
+      {round.roundId && (
+        <Section id="contributions" title="Bảng đóng góp" hint="FR-OBS-02 · leader khai, GVHD xác nhận">
+          <div className="space-y-6">
+            <RoundPicker round={round} />
+            <ContributionsSection
+              teamId={teamId}
+              roundId={round.roundId}
+              canEdit={access.isLeader}
+              canConfirm={access.isSupervisor}
+            />
+          </div>
+        </Section>
+      )}
       <Section id="workflows" title="Demo workflow">
         <WorkflowList
           teamId={teamId}
