@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Ai;
 using TriAssess.Domain.Analytics;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
@@ -9,6 +10,7 @@ using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.Scheduling;
 using TriAssess.Domain.SystemConfig;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.Common.Abstractions;
 
@@ -184,6 +186,51 @@ public interface IApplicationDbContext
     /// (BR-31).
     /// </summary>
     DbSet<MetricValue> MetricValues { get; }
+
+    // ── AI — AI Assessment ─────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Một lần chạy AI trên một bộ minh chứng đã niêm phong (FR-AI-01, BR-14).
+    /// </summary>
+    DbSet<AiAssessmentRun> AiAssessmentRuns { get; }
+
+    /// <summary>
+    /// Câu trả lời THÔ của AI cho một nhận định (FR-AI-02). KHÔNG phải quan sát Industry —
+    /// quan sát mà TRI-2 đọc là một dòng <see cref="ClaimObservations"/> trỏ về đây.
+    /// </summary>
+    DbSet<AiClaimResult> AiClaimResults { get; }
+
+    /// <summary>Nhận xét của AI, mỗi dòng chờ người xác nhận hoặc bỏ qua (FR-AI-03, FR-AI-04).</summary>
+    DbSet<AiFinding> AiFindings { get; }
+
+    // ── TRI — Triangulation & Decision ─────────────────────────────────────────
+
+    /// <summary>
+    /// Kết quả đã gộp của một nhận định (FR-TRI-02). Được TÍNH LẠI từ
+    /// <see cref="ClaimObservations"/>, không phải một nguồn dữ liệu thứ hai.
+    /// </summary>
+    DbSet<ClaimResult> ClaimResults { get; }
+
+    /// <summary>Quyết định của một mốc cho một nhóm (FR-TRI-06…09).</summary>
+    DbSet<MilestoneDecision> MilestoneDecisions { get; }
+
+    /// <summary>Chữ ký của từng thành viên hội đồng; xoá sạch khi từ chối hoặc sửa (BR-09).</summary>
+    DbSet<DecisionApproval> DecisionApprovals { get; }
+
+    /// <summary>Kết luận của từng sinh viên trong một quyết định (BR-35).</summary>
+    DbSet<DecisionStudentOutcome> DecisionStudentOutcomes { get; }
+
+    /// <summary>Mục nhóm phải xử lý sau quyết định (FR-TRI-07, 11, 12); job FR-TRI-10 đọc nó.</summary>
+    DbSet<ActionItem> ActionItems { get; }
+
+    /// <summary>Điểm THÔ của từng thành viên hội đồng ở mốc ma trận điểm (FR-TRI-13).</summary>
+    DbSet<DefenseScore> DefenseScores { get; }
+
+    /// <summary>Điểm đã gộp, chụp vào quyết định để bảng điểm đã công bố không đổi (FR-TRI-13).</summary>
+    DbSet<DefenseScoreAggregate> DefenseScoreAggregates { get; }
+
+    /// <summary>Hạng mục trượt mang sang Council 2 kèm chuỗi minh chứng (FR-TRI-14).</summary>
+    DbSet<MilestoneCarryOver> MilestoneCarryOvers { get; }
 
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
 

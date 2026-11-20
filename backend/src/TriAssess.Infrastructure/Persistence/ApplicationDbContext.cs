@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Ai;
 using TriAssess.Domain.Analytics;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
@@ -13,6 +14,7 @@ using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.Scheduling;
 using TriAssess.Domain.SystemConfig;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Infrastructure.Persistence;
 
@@ -102,6 +104,21 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<RepoPullRequest> RepoPullRequests => Set<RepoPullRequest>();
     public DbSet<AnalyticsSnapshot> AnalyticsSnapshots => Set<AnalyticsSnapshot>();
     public DbSet<MetricValue> MetricValues => Set<MetricValue>();
+
+    // ── AI — AI Assessment ─────────────────────────────────────────────────────
+    public DbSet<AiAssessmentRun> AiAssessmentRuns => Set<AiAssessmentRun>();
+    public DbSet<AiClaimResult> AiClaimResults => Set<AiClaimResult>();
+    public DbSet<AiFinding> AiFindings => Set<AiFinding>();
+
+    // ── TRI — Triangulation & Decision ─────────────────────────────────────────
+    public DbSet<ClaimResult> ClaimResults => Set<ClaimResult>();
+    public DbSet<MilestoneDecision> MilestoneDecisions => Set<MilestoneDecision>();
+    public DbSet<DecisionApproval> DecisionApprovals => Set<DecisionApproval>();
+    public DbSet<DecisionStudentOutcome> DecisionStudentOutcomes => Set<DecisionStudentOutcome>();
+    public DbSet<ActionItem> ActionItems => Set<ActionItem>();
+    public DbSet<DefenseScore> DefenseScores => Set<DefenseScore>();
+    public DbSet<DefenseScoreAggregate> DefenseScoreAggregates => Set<DefenseScoreAggregate>();
+    public DbSet<MilestoneCarryOver> MilestoneCarryOvers => Set<MilestoneCarryOver>();
 
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
     public DbSet<ArtifactType> ArtifactTypes => Set<ArtifactType>();

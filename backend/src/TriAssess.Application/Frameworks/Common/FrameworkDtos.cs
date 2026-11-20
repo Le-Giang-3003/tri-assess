@@ -365,15 +365,17 @@ public sealed record FrameworkUsageDto
     public required IReadOnlyList<FrameworkUsageRoundDto> Rounds { get; init; }
 
     /// <summary>
-    /// Các quyết định đã công bố dựa trên phiên bản này. <b>Luôn rỗng tới khi module TRI được
-    /// hiện thực</b> — bảng <c>MilestoneDecisions</c> chưa tồn tại. Hợp đồng không đổi khi TRI lên:
-    /// chỉ phần đọc dữ liệu được điền.
+    /// Các quyết định đã công bố dựa trên phiên bản này, mới nhất trước. Đã có dữ liệu thật từ
+    /// đợt module TRI.
     /// </summary>
     public required IReadOnlyList<FrameworkUsageDecisionDto> Decisions { get; init; }
 
     /// <summary>
     /// <c>true</c> khi <see cref="Decisions"/> rỗng vì module TRI chưa hiện thực, chứ KHÔNG phải
-    /// vì thật sự chưa có quyết định nào. Frontend hiện ghi chú thay vì câu "chưa có quyết định".
+    /// vì thật sự chưa có quyết định nào. <b>Nay LUÔN <c>false</c></b>: TRI đã hiện thực nên
+    /// <c>decisions</c> rỗng có nghĩa là thật sự chưa có quyết định nào. Field được GIỮ để màn
+    /// hình SCR-19 không phải sửa cùng lúc với backend; bỏ nó là một thay đổi phá vỡ của
+    /// <c>docs/api/fwk.md</c>.
     /// </summary>
     public required bool DecisionsNotAvailableYet { get; init; }
 }

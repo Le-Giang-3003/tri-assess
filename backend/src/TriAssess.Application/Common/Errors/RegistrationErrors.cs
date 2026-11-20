@@ -66,6 +66,18 @@ public static class RegistrationErrors
         "Dòng thay đổi thiếu căn cứ",
         new Dictionary<string, object?> { ["sequence"] = sequence });
 
+    /// <summary>400 · Căn cứ trỏ tới một mục cần xử lý không tồn tại hoặc của nhóm khác.</summary>
+    public static BadRequestException ChangeReasonNotFound(int sequence, int actionItemId) => new(
+        ErrorCodes.RegistrationChangeReasonNotFound,
+        "Mục cần xử lý không dẫn về được",
+        $"Dòng Record of Changes số {sequence} dẫn chứng mục cần xử lý #{actionItemId}, nhưng mục "
+        + "đó không tồn tại hoặc không thuộc nhóm này (FR-REG-02).",
+        extensions: new Dictionary<string, object?>
+        {
+            ["sequence"] = sequence,
+            ["reasonActionItemId"] = actionItemId,
+        });
+
     // ── FR-REG-03 · Gửi GVHD ─────────────────────────────────────────────────────
 
     /// <summary>400 · Gửi phiên bản mà không kèm file.</summary>

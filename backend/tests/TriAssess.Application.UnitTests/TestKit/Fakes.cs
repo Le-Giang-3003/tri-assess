@@ -176,6 +176,79 @@ public sealed class FakeEmailSender : IEmailSender
         MemberReplacementNotices.Add((toEmail, councilCode, councilRole, reason));
         return Task.CompletedTask;
     }
+
+    /// <summary>Thư công bố quyết định của FR-TRI-09.</summary>
+    public List<(string Email, string ProjectCode, string? Outcome, DateTime? RevisionDueAt)>
+        DecisionPublishedNotices { get; } = [];
+
+    /// <inheritdoc />
+    public Task SendDecisionPublishedAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        string? outcome,
+        DateTime? revisionDueAt,
+        CancellationToken cancellationToken)
+    {
+        DecisionPublishedNotices.Add((toEmail, projectCode, outcome, revisionDueAt));
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Thư kết quả theo dõi hạn sửa của FR-TRI-10.</summary>
+    public List<(string Email, string FollowUpResult, string? EffectiveOutcome, int PendingCount)>
+        RevisionFollowUpNotices { get; } = [];
+
+    /// <inheritdoc />
+    public Task SendRevisionFollowUpAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        string followUpResult,
+        string? effectiveOutcome,
+        IReadOnlyCollection<string> pendingItemCodes,
+        CancellationToken cancellationToken)
+    {
+        RevisionFollowUpNotices.Add(
+            (toEmail, followUpResult, effectiveOutcome, pendingItemCodes.Count));
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Thư chuyển hạng mục sang Council 2 của FR-TRI-14.</summary>
+    public List<(string Email, string TargetRoundName, IReadOnlyCollection<string> ItemCodes)>
+        CarryOverNotices { get; } = [];
+
+    /// <inheritdoc />
+    public Task SendCarryOverTransferredAsync(
+        string toEmail,
+        string toFullName,
+        string targetRoundName,
+        string projectCode,
+        IReadOnlyCollection<string> itemCodes,
+        CancellationToken cancellationToken)
+    {
+        CarryOverNotices.Add((toEmail, targetRoundName, itemCodes));
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Cảnh báo công bố muộn của BR-29.</summary>
+    public List<(string Email, int AllowedHours, double ActualHours)> OverdueNotices { get; } = [];
+
+    /// <inheritdoc />
+    public Task SendDecisionPublicationOverdueAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        int allowedHours,
+        double actualHours,
+        CancellationToken cancellationToken)
+    {
+        OverdueNotices.Add((toEmail, allowedHours, actualHours));
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>

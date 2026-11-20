@@ -179,6 +179,22 @@ public static class DependencyInjection
         services.AddHostedService<Analytics.RepositorySyncBackgroundService>();
         services.AddHostedService<Analytics.AnalyticsSnapshotBackgroundService>();
 
+        // AI · gọi nhà cung cấp LLM (FR-AI-02). HttpClient riêng vì nó có timeout và header riêng;
+        // khoá API đọc từ configuration trong chính client, không qua options (NFR-08). Client
+        // KHÔNG BAO GIỜ ném — một lần chạy lỗi là "thiếu bằng chứng", không phải lỗi hệ thống
+        // (BR-34).
+        services.AddHttpClient<IAiAssessmentClient, Ai.ClaudeAiAssessmentClient>();
+
+        // TRI · chu kỳ hai job nền. Cùng ranh giới với AnalyticsJobOptions: tham số hạ tầng ở
+        // Infrastructure, ngưỡng nghiệp vụ ở dữ liệu (NFR-21).
+        services.AddOptions<Triangulation.TriangulationJobOptions>()
+            .Bind(configuration.GetSection(Triangulation.TriangulationJobOptions.SectionName))
+            .ValidateOnStart();
+
+        // FR-TRI-01, FR-TRI-02 và FR-TRI-10 · hai job nền, cũng chỉ là bộ hẹn giờ.
+        services.AddHostedService<Triangulation.ClaimResultRecomputeBackgroundService>();
+        services.AddHostedService<Triangulation.RevisionFollowUpBackgroundService>();
+
         return services;
     }
 }

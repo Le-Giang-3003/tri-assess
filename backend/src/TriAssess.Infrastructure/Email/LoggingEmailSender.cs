@@ -89,4 +89,98 @@ public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : IEm
 
         return Task.CompletedTask;
     }
+
+    /// <inheritdoc />
+    public Task SendDecisionPublishedAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        string? outcome,
+        DateTime? revisionDueAt,
+        CancellationToken cancellationToken)
+    {
+        logger.LogInformation(
+            "[EMAIL CHƯA GỬI THẬT] Công bố quyết định {RoundName} của nhóm {ProjectCode}: "
+            + "{Outcome}. Hạn sửa: {RevisionDueAt}. Người nhận: {ToFullName} <{ToEmail}>",
+            roundName,
+            projectCode,
+            outcome ?? "(không có kết luận)",
+            revisionDueAt,
+            toFullName,
+            toEmail);
+
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task SendRevisionFollowUpAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        string followUpResult,
+        string? effectiveOutcome,
+        IReadOnlyCollection<string> pendingItemCodes,
+        CancellationToken cancellationToken)
+    {
+        logger.LogInformation(
+            "[EMAIL CHƯA GỬI THẬT] Theo dõi hạn sửa {RoundName} của nhóm {ProjectCode}: "
+            + "{FollowUpResult}, kết luận hiệu lực {EffectiveOutcome}. Mục chưa xong: "
+            + "{PendingItemCodes}. Người nhận: {ToFullName} <{ToEmail}>",
+            roundName,
+            projectCode,
+            followUpResult,
+            effectiveOutcome ?? "(không có)",
+            string.Join(", ", pendingItemCodes),
+            toFullName,
+            toEmail);
+
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task SendCarryOverTransferredAsync(
+        string toEmail,
+        string toFullName,
+        string targetRoundName,
+        string projectCode,
+        IReadOnlyCollection<string> itemCodes,
+        CancellationToken cancellationToken)
+    {
+        logger.LogInformation(
+            "[EMAIL CHƯA GỬI THẬT] Chuyển hạng mục {ItemCodes} của nhóm {ProjectCode} sang "
+            + "{TargetRoundName}. Người nhận: {ToFullName} <{ToEmail}>",
+            string.Join(", ", itemCodes),
+            projectCode,
+            targetRoundName,
+            toFullName,
+            toEmail);
+
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task SendDecisionPublicationOverdueAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        int allowedHours,
+        double actualHours,
+        CancellationToken cancellationToken)
+    {
+        logger.LogWarning(
+            "[EMAIL CHƯA GỬI THẬT] Quyết định {RoundName} của nhóm {ProjectCode} công bố muộn: "
+            + "{ActualHours:0.#} giờ so với hạn {AllowedHours} giờ (BR-29). Người nhận: "
+            + "{ToFullName} <{ToEmail}>",
+            roundName,
+            projectCode,
+            actualHours,
+            allowedHours,
+            toFullName,
+            toEmail);
+
+        return Task.CompletedTask;
+    }
 }

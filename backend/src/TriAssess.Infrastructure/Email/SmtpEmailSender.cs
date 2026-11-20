@@ -192,6 +192,107 @@ public sealed class SmtpEmailSender(
              """,
             cancellationToken);
 
+    /// <inheritdoc />
+    public Task SendDecisionPublishedAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        string? outcome,
+        DateTime? revisionDueAt,
+        CancellationToken cancellationToken)
+        => SendAsync(
+            toEmail,
+            toFullName,
+            $"TriAssess · Kết quả {roundName} của nhóm {projectCode}",
+            $"""
+             Xin chào {toFullName},
+
+             Hội đồng đã công bố quyết định của {roundName} cho nhóm {projectCode}.
+
+             Kết luận: {outcome ?? "mốc này không ra kết luận đạt / không đạt"}
+             {(revisionDueAt is { } due
+                 ? $"Hạn hoàn thành các mục bắt buộc: {due:yyyy-MM-dd HH:mm} UTC"
+                 : "Không có hạn chỉnh sửa nào.")}
+
+             Xem chi tiết biên bản và các mục cần xử lý trên TriAssess.
+             """,
+            cancellationToken);
+
+    /// <inheritdoc />
+    public Task SendRevisionFollowUpAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        string followUpResult,
+        string? effectiveOutcome,
+        IReadOnlyCollection<string> pendingItemCodes,
+        CancellationToken cancellationToken)
+        => SendAsync(
+            toEmail,
+            toFullName,
+            $"TriAssess · Theo dõi hạn sửa {roundName} của nhóm {projectCode}",
+            $"""
+             Xin chào {toFullName},
+
+             Hệ thống đã chạy theo dõi hạn sửa của {roundName} cho nhóm {projectCode}.
+
+             Kết quả theo dõi: {followUpResult}
+             Kết luận đang có hiệu lực: {effectiveOutcome ?? "không có"}
+             {(pendingItemCodes.Count > 0
+                 ? $"Mục bắt buộc chưa được xác minh: {string.Join(", ", pendingItemCodes)}"
+                 : "Mọi mục bắt buộc đã được xác minh.")}
+             """,
+            cancellationToken);
+
+    /// <inheritdoc />
+    public Task SendCarryOverTransferredAsync(
+        string toEmail,
+        string toFullName,
+        string targetRoundName,
+        string projectCode,
+        IReadOnlyCollection<string> itemCodes,
+        CancellationToken cancellationToken)
+        => SendAsync(
+            toEmail,
+            toFullName,
+            $"TriAssess · Hạng mục chuyển sang {targetRoundName}",
+            $"""
+             Xin chào {toFullName},
+
+             Các hạng mục sau của nhóm {projectCode} đã được chuyển sang {targetRoundName}:
+
+             {string.Join(", ", itemCodes)}
+
+             Hội đồng của mốc đó chỉ đánh giá lại đúng các hạng mục này, theo tiêu chí của mốc
+             nguồn. Nhóm đăng ký slot và được xếp lịch như các nhóm khác.
+             """,
+            cancellationToken);
+
+    /// <inheritdoc />
+    public Task SendDecisionPublicationOverdueAsync(
+        string toEmail,
+        string toFullName,
+        string roundName,
+        string projectCode,
+        int allowedHours,
+        double actualHours,
+        CancellationToken cancellationToken)
+        => SendAsync(
+            toEmail,
+            toFullName,
+            $"TriAssess · Công bố muộn: {roundName} của nhóm {projectCode}",
+            $"""
+             Xin chào {toFullName},
+
+             Quyết định của {roundName} cho nhóm {projectCode} được công bố sau
+             {actualHours:0.#} giờ, vượt hạn {allowedHours} giờ của mốc (BR-29).
+
+             Quyết định vẫn có hiệu lực; thư này để bạn xử lý phần hành chính.
+             """,
+            cancellationToken);
+
     /// <summary>
     /// Gửi một thư: kết nối, xác thực nếu có tài khoản, gửi, ngắt kết nối.
     /// </summary>
