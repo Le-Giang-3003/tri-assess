@@ -266,7 +266,7 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 grep -rcE '^\s*\[Http(Get|Post|Put|Patch|Delete)' backend/src/TriAssess.Api/Controllers/*.cs
 ```
 
-**Test tay trên Swagger / Postman**: `docs/plans/be-manual-test-plan.md` — thứ tự test 9 đợt, dữ liệu vào/ra của ~150 ca, ma trận allow/deny của `NFR-05`, và bảng *triệu chứng → nguyên nhân → cách sửa* cho từng module.
+**Test tay trên Swagger / Postman**: `docs/plans/be-manual-test-plan.md` — thứ tự test **11 đợt**, dữ liệu vào/ra của ~260 ca, ma trận allow/deny của `NFR-05`, và bảng *triệu chứng → nguyên nhân → cách sửa* cho từng module. Hai thứ đọc trước khi test AI và TRI: `DemoDataSeeder` **chưa phủ** hai module đó, và `Ai:ApiKey` để trống (mặc định ở dev) làm `POST /submissions/{id}/ai-runs` trả `409 AI_PROVIDER_NOT_CONFIGURED`.
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
 

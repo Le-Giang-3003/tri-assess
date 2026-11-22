@@ -1,18 +1,24 @@
 # TriAssess Backend — Thống kê chức năng & Test plan thủ công (Swagger / Postman)
 
-> **Ngày lập:** 2026-11-19 · **Nhánh:** `Feature/Implementation_ObsAnlModules` · **Commit:** `facb08a`
+> **Cập nhật:** 2026-11-22 · **Commit:** `1465e81` (`feat(AI+TRI)`)
 >
 > Tài liệu này **đếm từ code**, không đếm từ tài liệu. Mỗi endpoint trong bảng dưới đây được trích ra
-> từ attribute `[Route]` + `[HttpGet|Post|Put|Patch|Delete]` + `[Authorize]` của 33 controller class
-> trong `backend/src/TriAssess.Api/Controllers/`. `CLAUDE.md` §6 đã được đồng bộ theo cách đếm này
-> (2026-11-19: FWK 17 → **18**, OBS 20 → **26**).
+> từ attribute `[Route]` + `[HttpGet|Post|Put|Patch|Delete]` + `[Authorize]` của **37 controller class
+> trong 28 file** ở `backend/src/TriAssess.Api/Controllers/`. `CLAUDE.md` §6 đã đồng bộ theo cách đếm này.
 >
 > **Hai cách đếm, đều đúng:** ở đây một action là một endpoint; `docs/api/<module>.md` đếm theo **mục tài liệu**
 > và gộp các action cùng chia một hợp đồng — ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues`
-> thành một mục, nên nó ghi 20 trong khi code có 26 action. Đừng "sửa" bên này cho khớp bên kia.
+> thành một mục (20 mục / 26 action), `tri.md` gộp còn 22 mục / 25 action. Đừng "sửa" bên này cho khớp bên kia.
 >
 > Payload đầy đủ của từng endpoint nằm ở `docs/api/<module>.md`. Tài liệu này cho **thứ tự test**,
 > **dữ liệu vào/ra tối thiểu**, **lý do test** và **bảng lỗi → cách sửa**.
+>
+> <details><summary>Lịch sử</summary>
+>
+> - **2026-11-22** — thêm đợt 10 (AI) và đợt 11 (TRI); USR 22 → 25 endpoint (`FR-USR-02` đã làm);
+>   tổng 165 → **202 endpoint**; 4 → **6 job nền**; dẹp 5 dòng ở bảng *"xong nhưng còn khuyết"* nay đã xong.
+> - **2026-11-19** — bản đầu, 9 module, 165 endpoint.
+> </details>
 
 ---
 
@@ -22,44 +28,54 @@
 
 | | Số |
 | --- | --- |
-| Module đã hoàn thiện | **9 / 12** (AUTH, USR, ACD, REG, FWK, SCH, EVD, OBS, ANL) |
-| Module chưa làm | **3** (AI, TRI, RPT) |
-| FR đã hiện thực | **72 / 98** (có 2 FR lùi sang module sau: `FR-USR-02`, `FR-EVD-05` đã xong dạng job) |
-| **Endpoint HTTP thật** | **165** |
-| Controller class | 33 (trong 22 file) |
-| Job nền | **4** (niêm phong EVD 5 phút · snapshot ANL 5 phút · đồng bộ repo ANL 6 giờ · xuất báo cáo phân quyền) |
-| Test tự động | 1 227 xanh (947 unit + 280 integration) |
+| Module đã hoàn thiện | **11 / 12** (AUTH, USR, ACD, REG, FWK, SCH, EVD, OBS, ANL, **AI**, **TRI**) |
+| Module chưa làm | **1** — RPT |
+| FR đã hiện thực | **93 / 98** (5 FR còn lại đều thuộc RPT) |
+| **Endpoint HTTP thật** | **202 action** |
+| Controller class | 37 (trong 28 file) |
+| Job nền | **6** — niêm phong EVD 5′ · snapshot ANL 5′ · đồng bộ repo ANL 6h · xuất báo cáo phân quyền · **tính lại TRI 5′** · **theo dõi hạn sửa TRI 15′** |
+| Test tự động | 1 406 xanh (1 089 unit + 317 integration) |
 
 ### A.2 Chi tiết từng module
 
 | Module | FR | Endpoint | Controller | Trạng thái |
 | --- | --- | --- | --- | --- |
 | **AUTH** — Xác thực | 6/6 | **9** | `AuthController` | ✅ Xong |
-| **USR** — Người dùng & quyền | 5/6 | **22** | `UsersController` (7) · `PrivacyNoticeAdminController` (5) · `PermissionReportsController` (5) · `PrivacyNoticeController` (2) · `MeController` (2) · `AuditLogsController` (1) | ✅ `FR-USR-02` lùi sang module AI |
+| **USR** — Người dùng, quyền, cấu hình | 6/6 | **25** | `UsersController` (7) · `PrivacyNoticeAdminController` (5) · `PermissionReportsController` (5) · `SystemSettingsController` (3) · `PrivacyNoticeController` (2) · `MeController` (2) · `AuditLogsController` (1) | ✅ Xong — `FR-USR-02` đã làm cùng đợt AI |
 | **ACD** — Thiết lập học vụ | 9/9 | **27** | `TermsController` (16) · `RoundsController` (7) · `TeamsController` (3) · `ImportBatchesController` (1) | ✅ Xong |
 | **REG** — Phiếu đăng ký & truy vết | 10/10 | **20** | `TeamRegistrationController` (11) · `RegistrationVersionsController` (6) · `DemoWorkflowsController` (2) · `UseCasesController` (1) | ✅ Xong |
 | **FWK** — Khung đánh giá | 7/7 | **18** | `FrameworksController` (14) · `ClaimsController` (4) | ✅ `FR-FWK-06` là seeder, không có endpoint |
-| **SCH** — Xếp lịch | 13/13 | **27** | `RoundSchedulingController` (12) · `CouncilsController` (4) · `RoomsController` (3) · `ScheduleRunsController` (2) · `ReviewSessionsController` (2) · `SlotTemplatesController` (2) · `MeController` (1 — `/me/schedule`) | ✅ Xong |
-| **EVD** — Minh chứng | 7/8 | **11** | `SubmissionsController` (6) · `ArtifactTypesController` (3) · `TeamRepositoryController` (2) | ✅ `FR-EVD-05` là job nền, không có endpoint |
+| **SCH** — Xếp lịch | 13/13 | **27** | `RoundSchedulingController` (12) · `CouncilsController` (4) · `RoomsController` (3) · `ScheduleRunsController` (2) · `ReviewSessionsController` (2) · `SlotTemplatesController` (2) · `MeController` (1) | ✅ Xong |
+| **EVD** — Minh chứng | 8/8 | **11** | `SubmissionsController` (6) · `ArtifactTypesController` (3) · `TeamRepositoryController` (2) | ✅ `FR-EVD-05` là job nền, không có endpoint |
 | **OBS** — Ghi nhận & biên bản | 11/11 | **26** | `CouncilSessionController` (15) · `ObservationsController` (9) · `MinutesController` (2) | ⚠️ Thiếu kênh realtime SignalR của `FR-OBS-11` |
 | **ANL** — Analytics | 4/4 | **5** | `AnalyticsController` | ✅ Xong |
-| AI · TRI · RPT | 0/24 | 0 | — | ❌ Chưa làm |
+| **AI** — Đánh giá bằng AI | 5/5 | **9** | `AiRunsController` | ✅ Xong — phần thực thi của `FR-AI-02`, `03` chạy trong hàng đợi nền |
+| **TRI** — Đối chiếu & quyết định | 14/14 | **25** | `DecisionsController` (10) · `TriangulationController` (7) · `ActionItemsController` (5) · `CarryOversController` (3) | ✅ Xong — `FR-TRI-01`, `02` (tính lại) và `FR-TRI-10` là job nền |
+| **RPT** — Báo cáo & thông báo | 0/5 | 0 | — | ❌ Chưa làm |
 
 ### A.3 Những chỗ "xong" nhưng còn khuyết — cần biết trước khi test
 
 Đây không phải bug. Gặp các hiện tượng này trong lúc test thì **đừng báo lỗi**:
 
-| Hiện tượng khi test | Vì sao | Khi nào có |
+| Hiện tượng khi test | Vì sao | Khi nào |
 | --- | --- | --- |
+| ⭐ **Không chạy được AI** — `POST /submissions/{id}/ai-runs` trả `409 AI_PROVIDER_NOT_CONFIGURED` | `Ai:ApiKey` để trống. Đây là **mặc định ở máy dev** và nó hợp lệ | Điền `Ai:ApiKey` mới test được luồng AI thật — xem đợt 10 |
+| ⭐ **Dữ liệu demo KHÔNG có gì của AI và TRI** | `DemoDataSeeder` chưa phủ hai module này (0 tham chiếu `AiRun` / `Decision` / `ActionItem` / `CarryOver`) | Phải tự tạo qua API. Bù lại, mọi lượt `Completed` của demo **đã có `JudgmentLockedAt`**, nên các cửa `+judgment-locked` mở sẵn |
+| Lần chạy AI về `Failed` nhưng HTTP vẫn `200`/`202` | Đúng thiết kế (`BR-34`, `MSG-AI-01`): run lỗi → quan sát Industry thành *"thiếu bằng chứng"*, nhận định vẫn đối chiếu bằng các nguồn còn lại. **Không endpoint nào của AI trả `503`** | Giữ nguyên |
+| Cột Industry trong ma trận đối chiếu trả ô có `masked: true` và mọi giá trị `null` | `BR-31` — hội đồng chưa khoá đánh giá. Ô **vẫn được trả ra** để hội đồng không tưởng nhận định chỉ có hai nguồn | Sau `lock-judgments` |
 | `GET /submissions/{id}/analytics-snapshot` trả `ANALYTICS_SNAPSHOT_NOT_AVAILABLE` ngay sau khi niêm phong | Snapshot chạy bằng job 5 phút, không đẩy ngay | Chờ ≤ 5 phút rồi gọi lại |
 | Biên bản của người khác không tự hiện, phải F5 | `FR-OBS-11` chưa có SignalR hub; mọi đường **ghi** đã qua REST đúng thiết kế | Khi dựng hub `session` |
-| `GET /frameworks/{id}/usages` → `decisions` luôn rỗng, `decisionsNotAvailableYet = true` | Bảng `MilestoneDecisions` thuộc module TRI | Cùng `FR-TRI-06` |
 | 3 khung seed đứng ở `Draft`, không khung nào `Published` | 4 việc còn chờ GVHD chốt (SRS §5.4 #2, #3, #4, #5) ăn thẳng vào số liệu của khung | PM tự publish qua API sau khi GVHD chốt |
-| Khung `SE-DEFENSE-1.2` không tồn tại | Chưa seed — chờ GVHD chốt bộ thành phần điểm | SRS §5.4 #3 |
+| Khung `SE-DEFENSE-1.2` không tồn tại | Chưa seed — chờ GVHD chốt bộ thành phần điểm | SRS §5.4 #3. **Hệ quả:** không test được `defense-scores` của TRI cho tới khi có khung `DefenseCommittee` đã publish |
 | `line_coverage` và metric SonarQube rỗng | Chưa nối SonarQube, chưa có đường nhận Cobertura XML | Khi nối hai nguồn đó |
 | Email không tới hộp thư | `Email:SmtpHost` để trống → `LoggingEmailSender` ghi nội dung thư ra **log console** | Khai SmtpHost, hoặc đọc link reset ở log |
-| Huỷ lượt review khi quyết định đã công bố **không bị chặn** | Cần bảng `MilestoneDecisions` của TRI | Cùng `FR-TRI-06` |
 | Thay thành viên hội đồng khi lượt `InProgress` bị chặn `COUNCIL_NOT_REPLACEABLE` | Lựa chọn hiện tại, GVHD chưa chốt | SRS §5.4 (mục cũ #10) |
+| `.docx`/`.pptx`/`.xlsx`/`.zip` không phân biệt được với nhau | Bốn định dạng dùng chung chữ ký `PK`. Mục tiêu `NFR-07` là chặn file thực thi đổi tên, không phải phân loại ba biến thể của một container | Khi cần chặt hơn |
+
+**Năm dòng đã rời khỏi bảng này** (đợt AI+TRI làm xong): `decisions` của `GET /frameworks/{id}/usages` nay có
+dữ liệu thật · `RegistrationFormChanges.ReasonActionItemId` đã có khoá ngoại (migration
+`RegFormChangeActionItemFk`) · đóng băng danh sách demo workflow nay do `FR-TRI-06` gọi · huỷ lượt review
+khi quyết định đã `Approved`/`Published` nay **bị chặn** · `FR-USR-02` đã có endpoint.
 
 ---
 
@@ -83,6 +99,7 @@ Mở `appsettings.Development.json`, điền tối thiểu **ba** field:
 | `Seed:FirstAdminEmail` | Email của bạn, ví dụ `legiang@fpt.edu.vn` | Tài khoản đăng nhập đầu tiên — hệ thống **không có tự đăng ký** (`BR-06`) |
 | `Seed:FirstAdminPassword` | `TriAssess@2026` | Để đăng nhập bằng `/auth/login` mà không cần cấu hình Google OAuth |
 | `Seed:DemoData` | **`true`** | ⭐ Quan trọng nhất — xem bước 2 |
+| `Ai:ApiKey` | Khoá LLM thật, **hoặc để trống** | Trống thì đợt 10 chỉ test được 4 endpoint + mã `409`. Xem đợt 10 |
 
 Sinh signing key:
 
@@ -106,13 +123,19 @@ Mọi mốc thời gian tính theo **ngày bạn chạy seed**, nên Review 2 lu
 
 > ⚠️ Seed chỉ chạy khi DB **chưa có** kỳ `FA26`. Muốn seed lại: drop database rồi chạy lại app.
 
+> ⭐ **Giới hạn phải biết:** seeder **không** nạp dữ liệu của AI và TRI — không có lần chạy AI, không có
+> quyết định, không có mục cần xử lý, không có hạng mục chuyển sang Council 2. Đợt 10 và 11 phải tự tạo
+> qua API. Thứ seeder *có* cho bạn và rất đáng dùng: mọi lượt review `Completed` của Review 1/2 **đã có
+> `JudgmentLockedAt`** (CHECK constraint `CK_ReviewSessions_CompletedRequiresJudgmentLock` ép điều đó), nên
+> mọi cửa `+judgment-locked` của AI và TRI **mở sẵn** trên các lượt đó.
+
 **Các tình huống cố ý gài sẵn để test** (đừng tưởng là bug):
 
 | Tình huống | Dùng để test |
 | --- | --- |
 | Giảng viên `tuanma@fpt.edu.vn` bị vô hiệu hoá nhưng vẫn là GVHD của `FA26SE108` | `FR-USR-06` — báo cáo xung đột phân quyền |
 | `FA26SE108` chưa có leader | `FR-USR-06` — cảnh báo "nhóm không đúng một leader" |
-| `FA26SE108` chưa đăng ký repository | `FR-EVD-05` — niêm phong không có `CommitSha` |
+| `FA26SE108` chưa đăng ký repository | `FR-EVD-05` — niêm phong không có `CommitSha`; và `AiRun.commitSha = null` |
 | Một lượt review của `R2-C02` bị huỷ | `FR-SCH-12` |
 | Bộ minh chứng Review 1 của `FA26SE108` thiếu slide, vẫn bị niêm phong tự động | `FR-EVD-05` |
 | Giảng viên `linhcm@fpt.edu.vn` và một sinh viên chưa xác nhận thông báo xử lý dữ liệu | `FR-USR-05` — màn chặn `PRIVACY_NOTICE_REQUIRED` |
@@ -147,6 +170,10 @@ Mã sinh viên Fall 2026: `SE182101`…`SE182139`. Không cần tự tính — *
 GET /api/v1/users?role=Student&page=1&pageSize=50
 ```
 
+> **Đợt 10 và 11 cần biết ai ngồi hội đồng nào.** Lấy từ `GET /auth/me` → `assignments.councilMemberships`
+> bằng chính token của giảng viên đó, hoặc `GET /rounds/{id}/councils` bằng token PM. Theo seeder, hội đồng
+> Review 2 là `R2-C01` (`thaonp@`, `tungvt@`) · `R2-C02` (`thangbd@`, `longdv@`) · `R2-C03` (`baopq@`, `hoangnt@`).
+
 #### Bước 5 — Lấy token và gắn vào Swagger
 
 ```
@@ -160,9 +187,9 @@ Copy `data.accessToken` → bấm nút **Authorize** ở góc trên Swagger → 
 Access token sống **15 phút**. Hết hạn → `401 TOKEN_EXPIRED` → gọi `POST /auth/refresh` với
 `refreshToken` (sống 7 ngày).
 
-#### Bước 6 — Postman: dựng sẵn 4 môi trường
+#### Bước 6 — Postman: dựng sẵn 5 môi trường
 
-Tạo 4 environment `admin` / `pm` / `lecturer` / `student`, mỗi cái có biến `accessToken`,
+Tạo environment `admin` / `pm` / `lecturer-a` / `lecturer-b` / `student`, mỗi cái có biến `accessToken`,
 `refreshToken`. Đặt script này vào tab **Tests** của request login để token tự lưu:
 
 ```javascript
@@ -173,17 +200,22 @@ pm.environment.set("refreshToken", r.data.refreshToken);
 
 Rồi đặt Authorization của **collection** là `Bearer {{accessToken}}`.
 
-> **Vì sao phải có 4 môi trường:** `NFR-05` bắt mọi endpoint kiểm **hai lớp** — role và phân công.
+> **Vì sao phải nhiều môi trường:** `NFR-05` bắt mọi endpoint kiểm **hai lớp** — role và phân công.
 > Test một role là test được một nửa. Mỗi test case ở dưới đều có **case allow** và **case deny**.
+>
+> **Vì sao cần HAI môi trường Lecturer:** nhiều quy tắc của AI và TRI chỉ lộ ra khi so hai giảng viên —
+> GVHD của nhóm đọc được kết quả AI trước khi khoá còn thành viên hội đồng thì không (AI-12/13), mỗi
+> thành viên chỉ nhập được điểm của **chính mình** (T-44), và chỉ Chủ tịch đọc được điểm tổng hợp (T-49).
+> Đặt `lecturer-a` = GVHD của nhóm bạn chọn, `lecturer-b` = thành viên hội đồng chấm nhóm đó.
 
 ---
 
-### B.1 Quy ước chung — đọc một lần, dùng cho cả 165 endpoint
+### B.1 Quy ước chung — đọc một lần, dùng cho cả 202 endpoint
 
 #### Envelope thành công
 
 ```json
-{ "success": true, "data": { ... }, "meta": null }
+{ "success": true, "data": { ... }, "meta": { "traceId": "...", "timestamp": "..." } }
 ```
 
 Endpoint danh sách thì phần đếm ở `meta.pagination`, không ở trong `data`:
@@ -220,7 +252,7 @@ Endpoint danh sách thì phần đếm ở `meta.pagination`, không ở trong `
 | --- | --- | --- | --- |
 | `FORBIDDEN_ROLE` | 403 | **Sai vai**, chặn ở middleware | Student gọi `POST /terms` |
 | `FORBIDDEN_ASSIGNMENT` | 403 | **Đúng vai, sai phân công** | Lecturer A duyệt use case của nhóm do Lecturer B hướng dẫn |
-| `FORBIDDEN_BEFORE_JUDGMENT_LOCK` | 403 | Đúng vai, đúng phân công, nhưng **chưa tới lúc được xem** (`BR-31`) | Xem dữ liệu Industry trước khi niêm phong đánh giá |
+| `FORBIDDEN_BEFORE_JUDGMENT_LOCK` | 403 | Đúng vai, đúng phân công, nhưng **chưa tới lúc được xem** (`BR-31`) | Hội đồng đọc `GET /ai-runs/{id}/findings` trước khi khoá đánh giá |
 
 Thêm hai mã chặn ở middleware, **trước cả role**:
 
@@ -233,11 +265,31 @@ Thêm hai mã chặn ở middleware, **trước cả role**:
 Nên tài khoản bị khoá gọi endpoint sai role vẫn nhận `ACCOUNT_INACTIVE`, **không phải** `FORBIDDEN_ROLE`.
 Đó là đúng.
 
+#### ⭐ `FORBIDDEN_BEFORE_JUDGMENT_LOCK` nay phủ nhiều endpoint — và có một **bất đối xứng**
+
+`BR-31` là lớp phân quyền thứ ba. Từ đợt AI+TRI, nó không còn chỉ ở ANL:
+
+| Endpoint | Ai bị chặn | Ai **không** bị chặn |
+| --- | --- | --- |
+| `GET /teams/{id}/analytics`, `/early-warnings` | Hội đồng trước khi khoá | — |
+| `GET /ai-runs/{id}/claim-results`, `/findings` | **Thành viên hội đồng** trước khi khoá | **GVHD của nhóm** — đọc được ngay |
+| `POST /ai-findings/{id}/confirm`, `/dismiss` | như trên | như trên |
+| `POST /claim-results/{id}/resolve` | Cần đã khoá | — |
+| `GET` · `PUT` `/review-sessions/{id}/defense-scores` | Cần đã khoá | — |
+| Cột Industry của `triangulation-matrix` | Hội đồng trước khi khoá — ô trả về `masked: true`, **không** 403 | GVHD |
+
+**Bất đối xứng này là có chủ ý, đừng "sửa":** trụ Internal của GVHD đã đóng ở lúc niêm phong (`BR-40`), nên
+cho họ đọc AI không ảnh hưởng đánh giá của họ nữa. Hội đồng thì chưa đóng, nên cho đọc sớm là để AI dẫn
+dắt người chấm. Hiện thực nằm ở **một chỗ duy nhất** — `AiAccess`.
+
 #### `404` thay vì `403` — có chủ ý
 
 Id trong hệ thống là **số tuần tự, đoán được**. Khi người gọi không được phép *biết* một tài nguyên
-tồn tại, server trả `404 NOT_FOUND` chứ không `403`. Ví dụ: Student của nhóm 1 gọi
-`GET /teams/5/use-cases` → **404**, không phải 403. Đây là chống dò thông tin, **đừng báo lỗi**.
+tồn tại, server trả `404 NOT_FOUND` chứ không `403`. Hai ví dụ:
+
+- Student của nhóm 1 gọi `GET /teams/5/use-cases` → **404**
+- Student gọi `GET /review-sessions/{id}/decision` khi quyết định **chưa `Published`** → **404** (`BR-23`).
+  Biết rằng *"đang có một quyết định nhưng bạn chưa được xem"* đã là một phần thông tin về kết quả.
 
 #### Hai chỗ lỗi *cố ý* mơ hồ — đừng "sửa"
 
@@ -259,13 +311,18 @@ Lý do thật nằm ở **log console** (`InternalReason`), không ra response.
 | `/auth/password/forgot` | 5 req/giờ/email | Như trên |
 | Mật khẩu | ≥ 10 ký tự, có cả chữ và số | `NFR-06` |
 | File minh chứng | ≤ **50 MB** | `PAYLOAD_TOO_LARGE` |
-| Job niêm phong | mỗi 5 phút | Chờ, hoặc hạ `Sealing:IntervalMinutes` |
+| Job niêm phong EVD | mỗi 5 phút | Chờ, hoặc hạ `Sealing:IntervalMinutes` |
 | Job snapshot ANL | mỗi 5 phút | Như trên |
 | Đồng bộ repo ANL | mỗi 6 giờ, cooldown thủ công 10 phút | `REPOSITORY_SYNC_TOO_SOON` |
+| **Job tính lại TRI** | mỗi 5 phút | Kết quả nhận định xuất hiện **sau** khi ghi đánh giá vài phút |
+| **Job theo dõi hạn sửa TRI** | mỗi 15 phút | `BR-30` — hạn sửa là mốc theo ngày nên 15′ không đổi kết quả nào |
+| **Hạn mức token AI của một mốc** | 2 000 000 | `AI_BUDGET_EXCEEDED`; cộng dồn **cả run lỗi** |
+| **Token một lần chạy AI** | 64 000 | Chặn trên để một hồ sơ lớn không ăn hết hạn mức mốc |
+| **Timeout gọi LLM** | 120 giây | `NFR-10` |
 
 #### Header đặc biệt
 
-`If-Match` **bắt buộc** ở đúng hai endpoint — sửa và xoá dòng biên bản:
+**`If-Match`** bắt buộc ở đúng hai endpoint — sửa và xoá dòng biên bản:
 
 ```
 PATCH  /api/v1/minutes/{entryId}     If-Match: 3
@@ -273,8 +330,14 @@ DELETE /api/v1/minutes/{entryId}     If-Match: 3
 ```
 
 Giá trị lấy từ `rowVersion` của dòng đó trong `GET /review-sessions/{id}/minutes`.
-Thiếu header → `428 PRECONDITION_REQUIRED`. Sai giá trị → `409 MINUTE_ENTRY_CONFLICT`
-(người khác vừa sửa — đọc lại rồi gửi `rowVersion` mới).
+Thiếu header → `428 PRECONDITION_REQUIRED`. Sai giá trị → `409 MINUTE_ENTRY_CONFLICT`.
+
+**Khác với biên bản**, việc chốt xung đột nhận định gửi `rowVersion` **trong body**, không qua header:
+
+```
+POST /api/v1/claim-results/{id}/resolve
+{ "rowVersion": 2, "level": "NeedsRevision", "note": "Đã đọc lại minh chứng mục 3.2" }
+```
 
 ---
 
@@ -282,8 +345,9 @@ Thiếu header → `428 PRECONDITION_REQUIRED`. Sai giá trị → `409 MINUTE_E
 
 ```
 AUTH ──► USR ──► ACD ──┬──► REG ──┐
-                       │          ├──► EVD ──┬──► OBS
-                FWK ───┴──► SCH ──┘          └──► ANL
+                       │          ├──► EVD ──┬──► OBS ──► AI ──┐
+                FWK ───┴──► SCH ──┘          └──► ANL          ├──► TRI
+                                                               ┘
 ```
 
 | Đợt | Module | Phụ thuộc gì | Có thể bỏ qua nếu bật DemoData? |
@@ -297,9 +361,12 @@ AUTH ──► USR ──► ACD ──┬──► REG ──┐
 | 7 | **EVD** | SCH (`LockAt` từ slot) | ⚠️ Minh chứng R1/R2 đã niêm phong |
 | 8 | **OBS** | EVD + FWK + SCH | ✅ Test ngay được |
 | 9 | **ANL** | EVD (repository) | ✅ Test ngay được |
+| 10 | **AI** | EVD (niêm phong) + FWK (nhận định có nguồn AI) | ⚠️ Cần `Ai:ApiKey`; demo **không** có run nào |
+| 11 | **TRI** | **tất cả** — OBS (2 trụ ghi tay) + AI (trụ Industry) + FWK (khung) | ❌ Phải tự tạo quyết định; demo **không** có |
 
-> **Nếu bật DemoData** thì không phải chạy tuần tự từ đầu: dữ liệu đã có sẵn ở mọi tầng.
-> Vẫn nên đi theo thứ tự ở **đợt 1–2** vì chúng quyết định token và quyền.
+> **Nếu bật DemoData** thì không phải chạy tuần tự từ đầu cho đợt 3–9: dữ liệu đã có sẵn ở mọi tầng.
+> Vẫn nên đi theo thứ tự ở **đợt 1–2** vì chúng quyết định token và quyền, và **đợt 10–11 vẫn phải tự
+> dựng dữ liệu** vì seeder chưa phủ AI/TRI.
 
 ---
 
@@ -337,9 +404,9 @@ Mục tiêu: lấy được token, hiểu vòng đời token, và xác minh 4 qu
 
 ---
 
-## B.4 — ĐỢT 2: USR (22 endpoint)
+## B.4 — ĐỢT 2: USR (25 endpoint)
 
-Mục tiêu: xác minh hai cổng chặn ở middleware và quy tắc quyền của `BR-20`.
+Mục tiêu: xác minh hai cổng chặn ở middleware, quy tắc quyền của `BR-20`, và danh mục cấu hình đóng.
 
 | # | Mục tiêu / Lý do | Request | Input | Expected output |
 | --- | --- | --- | --- | --- |
@@ -350,7 +417,7 @@ Mục tiêu: xác minh hai cổng chặn ở middleware và quy tắc quyền c�
 | **U-05** | Student không được là Admin | `PUT /users/{studentId}/roles/Admin` | — | `400` · `ADMIN_NOT_ALLOWED_FOR_STUDENT` |
 | **U-06** | **Không được gỡ Admin cuối cùng** — check-then-act, có ràng buộc DB | `DELETE /users/{adminId}/roles/Admin` khi chỉ còn 1 Admin active | — | `400` · `LAST_ACTIVE_ADMIN` |
 | **U-07** | Vô hiệu hoá tài khoản | `POST /users/{id}/deactivate` (Admin) | — | `200` · response nêu phân công đang giữ (xung đột `FR-USR-06`) |
-| **U-08** | **Cổng chặn `ACCOUNT_INACTIVE`** | Login `tuanma@fpt.edu.vn`… nhưng A-05 cho thấy không login được → thay vào đó: lấy token của một user rồi Admin `deactivate` user đó, rồi gọi bất kỳ endpoint nào bằng token cũ | — | `403` · `ACCOUNT_INACTIVE` — **kể cả** endpoint mà user đó có role |
+| **U-08** | **Cổng chặn `ACCOUNT_INACTIVE`** | Lấy token của một user → Admin `deactivate` user đó → gọi bất kỳ endpoint nào bằng token cũ | — | `403` · `ACCOUNT_INACTIVE` — **kể cả** endpoint mà user đó có role |
 | **U-09** | **Cổng chặn `PRIVACY_NOTICE_REQUIRED`** | Login `linhcm@fpt.edu.vn` → gọi `GET /terms` | — | `403` · `PRIVACY_NOTICE_REQUIRED`. Đây là `FR-USR-05` + `BR-38` |
 | **U-10** | Qua cổng bằng cách xác nhận | `GET /privacy-notice/current` → `POST /privacy-notice/acknowledge` | `{"version":1,"researchConsent":true}` | `200`. Sau đó U-09 lặp lại → `200` |
 | **U-11** | Sai phiên bản | `POST /privacy-notice/acknowledge` | `{"version":99}` | `400` · `NOTICE_VERSION_MISMATCH` |
@@ -365,6 +432,12 @@ Mục tiêu: xác minh hai cổng chặn ở middleware và quy tắc quyền c�
 | **U-20** | Tải file báo cáo | `GET /reports/permission/{id}/file` | — | `200` · CSV. File nằm ngoài web root, phải qua endpoint này |
 | **U-21** | **Xung đột phân quyền** — nơi DemoData đã gài sẵn | `GET /reports/permission/conflicts` (Admin hoặc PM) | — | `200` · thấy `tuanma@` (GVHD đã vô hiệu hoá) và `FA26SE108` (không có leader) |
 | **U-22** | Nhật ký audit (`NFR-13`) | `GET /audit-logs?page=1&pageSize=50` (Admin) | — | `200` · thấy dòng của U-03, U-07 |
+| **U-23** | ⭐ **`FR-USR-02` — danh mục cấu hình** | `GET /settings` (Admin) | — | `200` · hiện đúng **một** khoá: `ai.enabled`, kiểu `Boolean`, `isRequired: true` |
+| **U-24** | Đọc một khoá | `GET /settings/ai.enabled` (Admin) | — | `200`. Khoá không có trong danh mục → `404 SETTING_NOT_FOUND` |
+| **U-25** | ⭐ **Danh mục là ĐÓNG — không tạo được khoá mới** | `PUT /settings/ai.model` | `{"value":"gpt-4"}` | `404` · `SETTING_NOT_FOUND`. Thêm khoá phải thêm một dòng vào `SystemSettingCatalog.All` rồi deploy — **đúng thiết kế**, nếu không thì nó thành giá trị chỉ sửa được bằng SQL |
+| **U-26** | Giá trị sai kiểu | `PUT /settings/ai.enabled` | `{"value":"maybe"}` | `400` · `SETTING_VALUE_INVALID` |
+| **U-27** | Giá trị được **chuẩn hoá**, không chỉ kiểm | `PUT /settings/ai.enabled` | `{"value":"TRUE"}` | `200` · đọc lại thấy `"true"` — một dạng lưu duy nhất, để code đọc khoá không phải so chuỗi nhiều cách |
+| **U-28** | ⭐ Khoá này **không** đổi kỳ đã tạo | `PUT /settings/ai.enabled` = `false` → `GET /terms/{faId}/ai-settings` | — | Kỳ `FA26` **không đổi**. `ai.enabled` chỉ là giá trị mặc định khi tạo kỳ mới; công tắc thật là của từng kỳ (`FR-AI-05`) |
 
 **Lỗi hay gặp ở đợt 2:**
 
@@ -375,6 +448,7 @@ Mục tiêu: xác minh hai cổng chặn ở middleware và quy tắc quyền c�
 | `POST /reports/permission` `202` nhưng job đứng ở `Queued` mãi | Job chạy trên hàng đợi nền; app vừa khởi động lại | Chờ vài giây rồi poll lại; xem log console |
 | `409 REPORT_NOT_READY` | Gọi `/file` quá sớm | Poll `GET /reports/permission/{id}` tới khi `Succeeded` |
 | Gỡ role Admin trả `LAST_ACTIVE_ADMIN` dù thấy 2 Admin | Admin kia đang `IsActive = false` | Kích hoạt lại rồi gỡ |
+| `GET /settings` chỉ có 1 khoá, tưởng thiếu | Đúng — danh mục hiện có đúng `ai.enabled` | `ai.model` và `ai.round_token_budget` nằm ở `appsettings`, không ở DB |
 
 ---
 
@@ -406,7 +480,7 @@ Mục tiêu: dựng kỳ, nhóm, mốc; và **endpoint mẫu của lớp 2 `NFR-
 | **C-20** | **Khung phải đã Published** | `POST /terms/{id}/rounds` | `frameworkId` trỏ khung `Draft` | `400` · `FRAMEWORK_NOT_PUBLISHED`. ⚠️ **Sẽ gặp ngay** nếu chưa publish khung — xem A.3 |
 | **C-21** | Khung đúng loại mốc | Cùng endpoint | Khung `ScopeReview` gắn vào mốc `DesignReview` | `400` · `FRAMEWORK_MILESTONE_TYPE_MISMATCH` |
 | **C-22** | Tag tài liệu bắt buộc (SRS §5.4 #6) | `PUT /rounds/{id}/required-artifact-types` (PM) | `{"artifactTypeCodes":["REPORT_3","SLIDE"]}` | `200`. ⚠️ Mốc mới **không tự có tag nào** — đúng thiết kế |
-| **C-23** | Thành phần hội đồng (SRS §5.4 #1) | `PUT /rounds/{id}/council-roles` (PM) | `{"roles":[{"councilRole":"Chair","memberCount":1},{"councilRole":"Member","memberCount":1}]}` | `200` |
+| **C-23** | Thành phần hội đồng (SRS §5.4 #1) | `PUT /rounds/{id}/council-roles` (PM) | `{"roles":[{"councilRole":"Chair","memberCount":1},{"councilRole":"Member","memberCount":1}]}` | `200`. ⚠️ Đợt 11 cần có `Chair` mới test được `defense-scores/aggregate` |
 | **C-24** | ⭐ **Preflight chuyển trạng thái — ba kết quả** | `GET /rounds/{id}/transitions/preflight?to=Scheduling` (PM) | — | `200` · mỗi điều kiện có `status`: `Passed` · `Failed` · **`Deferred`**. `Deferred` = dữ liệu thuộc module chưa làm, **không chặn** |
 | **C-25** | Chuyển trạng thái | `POST /rounds/{id}/transitions` | `{"to":"Scheduling","reason":"Đã chốt khung"}` | `200`. Có điều kiện `Failed` → `400 TRANSITION_PRECONDITIONS_NOT_MET` + danh sách. Bước không hợp lệ → `400 TRANSITION_NOT_ALLOWED` |
 | **C-26** | Nhân bản chuỗi mốc sang kỳ mới (`FR-ACD-09`) | `GET /terms/{spId}/rounds/clone-preview?sourceTermId={faId}` → `POST /terms/{spId}/rounds/clone` | `{"sourceTermId":2,"frameworkStrategy":"LatestPublished"}` | `200`. Kỳ đích đã có mốc → `409 TARGET_TERM_HAS_ROUNDS` |
@@ -419,7 +493,6 @@ Mục tiêu: dựng kỳ, nhóm, mốc; và **endpoint mẫu của lớp 2 `NFR-
 | Upload CSV ở Swagger không nhận | Chọn nhầm `application/json` | Request body phải là `multipart/form-data`, field `file` |
 | Import `200` nhưng 0 dòng được thêm | Email trong CSV đã tồn tại → bỏ qua (idempotent) | Xem cột "bỏ qua" trong response; đúng thiết kế |
 | `403 FORBIDDEN_ROLE` khi gọi `/terms` bằng tài khoản `hoangnt@` | Nhầm — `hoangnt@` **có** role PM | Kiểm `GET /auth/me` → `roles` |
-| `PATCH /teams/{id}/description` trả `404` | Student gọi lên nhóm không phải của mình **và** server chọn giấu sự tồn tại | Đúng thiết kế ở vài endpoint; `403 FORBIDDEN_ASSIGNMENT` ở endpoint này |
 | `TRANSITION_PRECONDITIONS_NOT_MET` không rõ thiếu gì | Chưa đọc preflight | Luôn gọi `/transitions/preflight` trước |
 
 ---
@@ -429,8 +502,7 @@ Mục tiêu: dựng kỳ, nhóm, mốc; và **endpoint mẫu của lớp 2 `NFR-
 Mục tiêu: publish được khung (mở khoá cho ACD/SCH), và xác minh `BR-21` — khung đã publish là **chỉ đọc**.
 
 > **Phân quyền của FWK là `ProgramManager`, không phải `Admin`.** Khung là cấu hình toàn hệ thống,
-> không thuộc nhóm hay mốc nào, nên module này **cố ý không có lớp 2 `NFR-05`** — không có phân công
-> nào để kiểm. Đừng báo đó là thiếu sót.
+> không thuộc nhóm hay mốc nào, nên module này **cố ý không có lớp 2 `NFR-05`**. Đừng báo đó là thiếu sót.
 
 | # | Mục tiêu / Lý do | Request | Input | Expected output |
 | --- | --- | --- | --- | --- |
@@ -438,7 +510,8 @@ Mục tiêu: publish được khung (mở khoá cho ACD/SCH), và xác minh `BR-
 | **F-02** | ⭐ **Preflight publish — biết còn thiếu ô nào** | `GET /frameworks/{id}/publish/preflight` | — | `200` · danh sách ô trống (ngưỡng, `CheckKey` chưa chốt). Đây là 4 việc chờ GVHD ở SRS §5.4 |
 | **F-03** | Publish khi chưa đủ | `POST /frameworks/{id}/publish` | — | `400` · `FRAMEWORK_NOT_READY_TO_PUBLISH` + danh sách y như F-02 |
 | **F-04** | Điền nhận định còn thiếu | `PUT /claims/{claimId}` (PM) | `{"code":"R1-05","category":"Scope","title":"...","valueType":"Boolean","scope":"Team","comparator":"Eq","isCritical":true}` | `200` |
-| **F-05** | Nguồn bằng chứng của nhận định | `PUT /claims/{claimId}/sources` | `{"sources":[{"source":"Manual","isRequired":true,"origin":"Council","checkKey":"R1-05","passThreshold":1}]}` | `200`. `CheckKey` lạ → `400 CLAIM_SOURCE_CHECK_KEY_UNKNOWN` (danh mục tra bằng hằng số `FrameworkCheckKeys.IsKnown`) |
+| **F-05** | Nguồn bằng chứng của nhận định | `PUT /claims/{claimId}/sources` | `{"sources":[{"source":"Manual","isRequired":true,"origin":"Council","checkKey":"R1-05","passThreshold":1}]}` | `200`. `CheckKey` lạ → `400 CLAIM_SOURCE_CHECK_KEY_UNKNOWN` |
+| **F-05b** | ⭐ **Nguồn AI không dùng cho nhận định cá nhân** (`BR-22`) | `PUT /claims/{claimId}/sources` trên claim có `scope = "Individual"` | `{"sources":[{"source":"Ai","checkKey":"<một AI check key>"}]}` | `400` · `CLAIM_SOURCE_AI_NOT_ALLOWED_FOR_INDIVIDUAL` — AI đánh giá **sản phẩm**, không đánh giá người |
 | **F-06** | Neo tiêu chuẩn | `PUT /claims/{claimId}/standard-refs` | `{"standardRefs":[{"standard":"ISO25010","reference":"§4.2","note":"..."}]}` | `200` |
 | **F-07** | ⭐ **Publish thành công — mở khoá ACD** | `POST /frameworks/{id}/publish` | — | `200` · `status = "Published"`. Giờ C-19/C-20 chạy được |
 | **F-08** | ⭐ **`BR-21` — publish là cửa một chiều** | `PATCH /frameworks/{id}` trên khung vừa publish | `{"name":"Đổi tên"}` | `400` · `FRAMEWORK_NOT_EDITABLE`. Thử tiếp `POST /frameworks/{id}/claims`, `PUT /claims/{id}`, `DELETE /claims/{id}`, `PUT .../score-components` — **cả 8 command ghi phải cùng mã lỗi này** (chúng đi qua `FrameworkEditGuard`) |
@@ -446,10 +519,11 @@ Mục tiêu: publish được khung (mở khoá cho ACD/SCH), và xác minh `BR-
 | **F-10** | Tạo phiên bản mới để sửa | `POST /frameworks/{id}/versions` (PM) | `{"name":"SE-REVIEW-1 v2"}` | `201` · bản `Draft` mới. Đã có bản Draft → `409 FRAMEWORK_DRAFT_VERSION_EXISTS` |
 | **F-11** | So sánh hai phiên bản | `GET /frameworks/{idV2}/diff?against={idV1}` | — | `200` · thêm / bớt / đổi. Cùng version → `400 FRAMEWORK_DIFF_SAME_VERSION`; khác `Code` → `400 FRAMEWORK_DIFF_CODE_MISMATCH` |
 | **F-12** | Lịch sử theo mã khung | `GET /framework-codes/SE-REVIEW-1/history` | — | `200` · ⚠️ route **tuyệt đối**, không nằm dưới `/frameworks/{id}` |
-| **F-13** | Nơi khung đang được dùng | `GET /frameworks/{id}/usages` | — | `200` · `rounds[]` có dữ liệu, `decisions[]` **rỗng** + `decisionsNotAvailableYet = true` (chờ TRI) |
+| **F-13** | ⭐ **Nơi khung đang được dùng** — nay có dữ liệu thật | `GET /frameworks/{id}/usages` | — | `200` · `rounds[]` **và** `decisions[]` đều có dữ liệu. Trường `decisionsNotAvailableYet` đã **biến mất** cùng đợt TRI |
 | **F-14** | Thành phần điểm — chỉ cho mốc có điểm | `PUT /frameworks/{id}/score-components` trên khung `ScopeReview` (PassFail) | — | `400` · `SCORE_COMPONENTS_NOT_ALLOWED` |
 | **F-15** | Tổng trọng số thành phần điểm | Cùng endpoint, khung `DefenseCommittee` | Tổng ≠ 100 | `400` · `SCORE_COMPONENT_WEIGHT_SUM_INVALID` |
-| **F-16** | Deny sai vai | `POST /frameworks` bằng token **Admin** | — | `403` · `FORBIDDEN_ROLE` (FWK thuộc PM, **không** thuộc Admin) |
+| **F-16** | ⭐ **Dựng khung `SE-DEFENSE-1.2` để test đợt 11** | `POST /frameworks` → `PUT .../score-components` → `POST .../publish` | `{"code":"SE-DEFENSE-1.2","milestoneType":"DefenseCommittee","name":"Defense 1.2","passScoreThreshold":5.0}`, rồi components tổng 100 | `201` → `200` → `200`. **Không làm bước này thì nhóm 4 của đợt 11 không test được** |
+| **F-17** | Deny sai vai | `POST /frameworks` bằng token **Admin** | — | `403` · `FORBIDDEN_ROLE` |
 
 **Lỗi hay gặp ở đợt 4:**
 
@@ -458,8 +532,8 @@ Mục tiêu: publish được khung (mở khoá cho ACD/SCH), và xác minh `BR-
 | `FRAMEWORK_NOT_READY_TO_PUBLISH` mà không biết thiếu gì | Chưa đọc preflight | `GET /frameworks/{id}/publish/preflight` liệt kê **đúng** ô còn trống |
 | Lỡ publish khung chưa chốt số, muốn sửa | `BR-21` không cho sửa — đúng thiết kế, để kết quả một kỳ đã đóng vẫn giải thích được | `POST /frameworks/{id}/versions` tạo v2 rồi sửa trên đó |
 | `403 FORBIDDEN_ROLE` với token Admin | FWK là của `ProgramManager` kể từ bản SRS 1.1 | Dùng `hoangnt@fpt.edu.vn` |
-| `CLAIM_SOURCE_CHECK_KEY_UNKNOWN` với key trông hợp lệ | Danh mục hiện tra bằng hằng số: 15 rule key + 6 metric key + 6 AI check key | Xem `FrameworkCheckKeys`; key mới phải nới hằng số đó |
-| Không tìm thấy khung `SE-DEFENSE-1.2` | Chưa seed (chờ GVHD chốt thành phần điểm) | `POST /frameworks` tự tạo nếu cần test |
+| `CLAIM_SOURCE_CHECK_KEY_UNKNOWN` với key trông hợp lệ | Danh mục tra bằng hằng số: 15 rule key + 6 metric key + 6 AI check key | Xem `FrameworkCheckKeys`; key mới phải nới hằng số đó rồi deploy |
+| Không tìm thấy khung `SE-DEFENSE-1.2` | Chưa seed (chờ GVHD chốt thành phần điểm) | Làm F-16 |
 
 ---
 
@@ -474,17 +548,18 @@ Mục tiêu: vòng đời phiếu đăng ký và **ba khoá** của module.
 | **R-03** | Nhóm tạo phiên bản mới | `POST /teams/{id}/registration-versions` (Student leader) | — | `201` · `Draft`. Chưa có v1 → `400 REGISTRATION_INITIAL_VERSION_MISSING`. Đang có bản chờ duyệt → `409 REGISTRATION_VERSION_PENDING` |
 | **R-04** | Sửa nội dung | `PATCH /registration-versions/{id}` | `{"features":[{"code":"F01","title":"...","actorName":"Tài xế","priority":"Must","isOutOfScope":false}],"changes":[{"changeType":"Add","description":"Thêm tính năng F01","reference":"BM03 §2"}]}` | `200`. Không phải `Draft` → `400 REGISTRATION_VERSION_NOT_DRAFT` |
 | **R-05** | **Phải nêu lý do thay đổi** | `PATCH` với `features` đổi nhưng `changes` rỗng | — | `400` · `REGISTRATION_CHANGE_REASON_REQUIRED` |
+| **R-05b** | ⭐ **`reasonActionItemId` nay được kiểm** | `PATCH /registration-versions/{id}` | `{"changes":[{"changeType":"Modify","description":"...","reasonActionItemId":99999}]}` | Lỗi — khoá ngoại tới `ActionItems` đã có (migration `RegFormChangeActionItemFk`). **Trước đợt TRI endpoint này nhận giá trị bừa mà không kiểm** |
 | **R-06** | Gửi duyệt | `POST /registration-versions/{id}/submit` (Student) | — | `200`. Thiếu file → `400 REGISTRATION_FILE_REQUIRED` |
 | **R-07** | ⭐ Lớp 2 — GVHD **của nhóm khác** duyệt | `POST /registration-versions/{id}/approve` bằng Lecturer không hướng dẫn nhóm đó | — | `403` · `FORBIDDEN_ASSIGNMENT` |
 | **R-08** | GVHD đúng duyệt | Cùng endpoint, đúng GVHD | — | `200`. Chưa `Submitted` → `400 REGISTRATION_VERSION_NOT_SUBMITTED` |
 | **R-09** | Trả lại **phải có lý do** | `POST /registration-versions/{id}/return` | `{"comment":""}` | `400` · `REGISTRATION_RETURN_COMMENT_REQUIRED` |
-| **R-10** | ⭐ **Khoá 1 — chốt baseline** (`BR-25`) | `POST /registration-versions/{id}/baseline` (Lecturer) | — | `200`. Chưa `Approved` → `400 REGISTRATION_VERSION_NOT_APPROVED`; kỳ chưa đặt hạn → `400 BASELINE_DEADLINE_NOT_SET`; quá hạn → `400 BASELINE_DEADLINE_PASSED`; đã có baseline → `409 REGISTRATION_BASELINE_EXISTS` |
+| **R-10** | ⭐ **Khoá 1 — chốt baseline** (`BR-25`) | `POST /registration-versions/{id}/baseline` (Lecturer) | — | `200`. Chưa `Approved` → `400 REGISTRATION_VERSION_NOT_APPROVED`; kỳ chưa đặt hạn → `400 BASELINE_DEADLINE_NOT_SET`; quá hạn → `400 BASELINE_DEADLINE_PASSED`; đã có → `409 REGISTRATION_BASELINE_EXISTS` |
 | **R-11** | Tạo use case | `POST /teams/{id}/use-cases` (Student) | `{"code":"UC-01","name":"Đặt chỗ trước","featureId":5,"registeredInReport3":true,"transactionCount":3,"teamStatus":"Planned"}` | `201`. Trùng mã → `409 USE_CASE_CODE_TAKEN` |
 | **R-12** | **Tính năng phải nằm trong baseline** | Cùng endpoint, `featureId` ngoài baseline | — | `400` · `USE_CASE_FEATURE_NOT_IN_BASELINE` |
 | **R-13** | ⭐ **Khoá 2 — GVHD xác nhận use case** | `POST /teams/{id}/use-cases/confirm` (Lecturer của nhóm) | `{"useCaseIds":[1,2,3]}` | `200` |
-| **R-14** | Khoá 2 có hiệu lực | `PATCH /use-cases/{id}` sau khi confirm | — | `400` · `USE_CASES_LOCKED`. ⚠️ Khoá này chỉ mở được qua module EVD |
+| **R-14** | Khoá 2 có hiệu lực | `PATCH /use-cases/{id}` sau khi confirm | — | `400` · `USE_CASES_LOCKED` |
 | **R-15** | Workflow demo | `POST /teams/{id}/demo-workflows` (Student) | `{"code":"WF-01","title":"Đặt và thanh toán","actors":"Tài xế","preconditions":"Đã đăng nhập","expectedResult":"Có vé","hasExceptionBranch":true,"durationMinutes":5,"useCaseIds":[1,2]}` | `201`. Vượt trần → `400 DEMO_WORKFLOW_LIMIT_REACHED`; use case không thuộc nhóm → `400 DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM` |
-| **R-16** | ⭐ **Khoá 3 — đóng băng workflow** | `POST /teams/{id}/demo-workflows/freeze` (Lecturer) | — | `200`. Chưa đủ điều kiện → `400 DEMO_WORKFLOWS_NOT_READY_TO_FREEZE`; đã đóng → `409 DEMO_WORKFLOWS_ALREADY_FROZEN` |
+| **R-16** | ⭐ **Khoá 3 — đóng băng workflow** | `POST /teams/{id}/demo-workflows/freeze` (Lecturer) | — | `200`. Chưa đủ điều kiện → `400 DEMO_WORKFLOWS_NOT_READY_TO_FREEZE`; đã đóng → `409 DEMO_WORKFLOWS_ALREADY_FROZEN`. ⚠️ Nay `FR-TRI-06` **cũng** gọi chính command này sau khi công bố quyết định Review 2 (T-30) |
 | **R-17** | Khoá 3 có hiệu lực | `PATCH /demo-workflows/{id}` sau freeze | — | `400` · `DEMO_WORKFLOWS_FROZEN` |
 | **R-18** | **Ma trận truy vết** — đầu ra chính của module | `GET /teams/{id}/traceability-matrix` | — | `200` · Feature → UseCase → Workflow |
 | **R-19** | Xuất ma trận | `GET /teams/{id}/traceability-matrix/export` | — | `200` · file |
@@ -494,17 +569,16 @@ Mục tiêu: vòng đời phiếu đăng ký và **ba khoá** của module.
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| `BASELINE_DEADLINE_NOT_SET` | Kỳ chưa có `baselineDeadline` | `PATCH /terms/{id}` đặt `baselineDeadline` (PM gia hạn được — SRS §5.4 đã chốt) |
+| `BASELINE_DEADLINE_NOT_SET` | Kỳ chưa có `baselineDeadline` | `PATCH /terms/{id}` đặt `baselineDeadline` (PM gia hạn được) |
 | `BASELINE_DEADLINE_PASSED` trên dữ liệu demo | Hạn seed theo ngày chạy seed, đã qua | PM `PATCH /terms/{id}` dời hạn |
 | `USE_CASES_LOCKED` mà muốn sửa tiếp | Đúng thiết kế — khoá 2 mở qua EVD | Test tiếp ở đợt 7 |
 | `REGISTRATION_VERSION_PENDING` | Còn một bản đang chờ duyệt | Duyệt hoặc trả lại bản đó trước |
-| `ReasonActionItemId` nhận giá trị bừa vẫn `200` | Chưa có FK, chưa kiểm — chờ bảng `ActionItems` của TRI | Biết trước, không báo lỗi |
 
 ---
 
 ## B.8 — ĐỢT 6: SCH (27 endpoint)
 
-Mục tiêu: chạy trọn một lần xếp lịch, và xác minh phân quyền `+council(session)` — nền của OBS.
+Mục tiêu: chạy trọn một lần xếp lịch, và xác minh phân quyền `+council(session)` — nền của OBS, AI và TRI.
 
 | # | Mục tiêu / Lý do | Request | Input | Expected output |
 | --- | --- | --- | --- | --- |
@@ -519,12 +593,12 @@ Mục tiêu: chạy trọn một lần xếp lịch, và xác minh phân quyền
 | **S-09** | Poll kết quả | `GET /schedule-runs/{id}` | — | `Running` → `Succeeded` / `Failed`. `Failed` kèm ràng buộc bị vi phạm |
 | **S-10** | Áp kết quả | `POST /schedule-runs/{id}/apply` | — | `200`. Chưa `Succeeded` → `400 SCHEDULE_RUN_NOT_SUCCEEDED`; đã áp → `409 SCHEDULE_RUN_ALREADY_APPLIED` |
 | **S-11** | Xếp phòng (pha 2) | `POST /rounds/{id}/room-assignment-runs` (PM) | — | `202`. Chưa áp pha 1 → `400 SCHEDULE_PHASE1_NOT_APPLIED` |
-| **S-12** | Tạo hội đồng thủ công | `POST /rounds/{id}/councils` (PM) | `{"code":"R3-C01","members":[{"lecturerId":2,"councilRole":"Chair"},{"lecturerId":3,"councilRole":"Member"}],"assignments":[{"timeSlotId":11,"teamIds":[1,2,3]}]}` | `201`. Trùng mã → `409 COUNCIL_CODE_TAKEN`; vượt sức chứa slot → `400 COUNCIL_SLOT_CAPACITY_REACHED`; vi phạm ràng buộc (GVHD chấm nhóm mình…) → `400 SCHEDULE_CONSTRAINT_VIOLATED` |
+| **S-12** | Tạo hội đồng thủ công | `POST /rounds/{id}/councils` (PM) | `{"code":"R3-C01","members":[{"lecturerId":2,"councilRole":"Chair"},{"lecturerId":3,"councilRole":"Member"}],"assignments":[{"timeSlotId":11,"teamIds":[1,2,3]}]}` | `201`. Trùng mã → `409 COUNCIL_CODE_TAKEN`; vượt sức chứa → `400 COUNCIL_SLOT_CAPACITY_REACHED`; vi phạm ràng buộc → `400 SCHEDULE_CONSTRAINT_VIOLATED` |
 | **S-13** | Xoá hội đồng đã có lượt | `DELETE /councils/{id}` | — | `409` · `COUNCIL_HAS_SESSIONS` |
 | **S-14** | ⭐ **Thay thành viên khi lượt `InProgress`** | `PUT /councils/{id}/members/{lecturerId}` | `{"newLecturerId":5,"reason":"GV bận đột xuất"}` | `409` · `COUNCIL_NOT_REPLACEABLE` — **chặn có chủ ý**, chờ GVHD chốt |
 | **S-15** | Gán phòng | `PUT /council-slots/{id}/room` (PM) | `{"roomId":3}` | `200`. Phòng đã có hội đồng khác cùng giờ → `409 ROOM_OCCUPIED`; phòng tắt → `400 ROOM_INACTIVE` |
 | **S-16** | Dời lượt sang slot khác | `PUT /review-sessions/{id}/slot` (PM) | `{"councilId":4,"timeSlotId":15}` | `200`. Lượt đã xong → `409 SESSION_ALREADY_COMPLETED` |
-| **S-17** | Huỷ lượt | `POST /review-sessions/{id}/cancel` (PM) | `{"reason":"Nhóm xin hoãn"}` | `200`. Đã huỷ → `409 SESSION_ALREADY_CANCELLED`. ⚠️ **Chưa chặn** khi quyết định đã công bố (chờ TRI) |
+| **S-17** | ⭐ **Huỷ lượt — nay bị chặn khi đã công bố** | `POST /review-sessions/{id}/cancel` (PM) | `{"reason":"Nhóm xin hoãn"}` | `200`. Đã huỷ → `409 SESSION_ALREADY_CANCELLED`. **Quyết định đã `Approved`/`Published` → bị chặn** (thêm cùng đợt TRI; trước đó không chặn) |
 | **S-18** | Công bố lịch | `POST /rounds/{id}/schedule/publish` (PM) | — | `200` · gửi thông báo. Chưa đủ điều kiện → `400 SCHEDULE_NOT_READY_TO_PUBLISH` |
 | **S-19** | **Lịch cá nhân** — mỗi vai thấy khác nhau | `GET /me/schedule?roundId=2` | — | `200`. Student thấy lượt của nhóm mình; Lecturer thấy lượt mình ngồi hội đồng. **Test bằng cả 2 vai** |
 | **S-20** | Deny sai vai | `POST /rounds/{id}/schedule-runs` bằng Lecturer | — | `403` · `FORBIDDEN_ROLE` |
@@ -534,17 +608,17 @@ Mục tiêu: chạy trọn một lần xếp lịch, và xác minh phân quyền
 | Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
 | `NO_ACTIVE_SLOT_TEMPLATE` | Chưa khai mẫu khung giờ | `PUT /slot-templates` (Admin) trước |
-| Schedule run `Failed` liên tục | Lịch rảnh của GV/nhóm không giao nhau đủ | Thêm `timeSlotIds` cho GV; hoặc giảm `requiredTeamSlots` của mốc |
+| Schedule run `Failed` liên tục | Lịch rảnh của GV/nhóm không giao nhau đủ | Thêm `timeSlotIds` cho GV; hoặc giảm `requiredTeamSlots` |
 | `SCHEDULE_CONSTRAINT_VIOLATED` khi tạo hội đồng tay | GVHD của nhóm không được chấm chính nhóm đó | Đổi thành viên hội đồng |
 | `ROUND_NOT_SCHEDULING` | Mốc chưa chuyển sang trạng thái xếp lịch | `POST /rounds/{id}/transitions` → `Scheduling` |
 | `TEAM_SLOT_COUNT_INVALID` | Gửi < `requiredTeamSlots` (demo = 6) | Gửi đủ số slot |
-| Hạn mức IP của login thấy mọi người chung IP | Chạy sau reverse proxy khác máy | Khai IP proxy ở `ForwardedHeaders:KnownProxies` |
 
 ---
 
 ## B.9 — ĐỢT 7: EVD (11 endpoint)
 
-Mục tiêu: upload minh chứng, và xác minh **niêm phong** — chỗ tranh chấp đồng thời nguy hiểm nhất hệ thống.
+Mục tiêu: upload minh chứng, và xác minh **niêm phong** — chỗ tranh chấp đồng thời nguy hiểm nhất hệ thống,
+và **điều kiện bắt buộc** của cả OBS, AI và TRI.
 
 | # | Mục tiêu / Lý do | Request | Input | Expected output |
 | --- | --- | --- | --- | --- |
@@ -555,14 +629,14 @@ Mục tiêu: upload minh chứng, và xác minh **niêm phong** — chỗ tranh 
 | **E-05** | File quá lớn | Cùng endpoint | File > **50 MB** | `413` · `PAYLOAD_TOO_LARGE` |
 | **E-06** | ⭐ **Chống file thực thi đổi tên** (`NFR-07`) | Cùng endpoint | Đổi tên một `.exe` thành `.pdf` rồi upload | `400` · `ARTIFACT_SIGNATURE_MISMATCH` — server đọc **chữ ký đầu file**, không tin phần mở rộng |
 | **E-07** | File rỗng | Cùng endpoint | File 0 byte | `400` · `ARTIFACT_CONTENT_REQUIRED` |
-| **E-08** | Loại tài liệu đã tắt | Cùng endpoint, `artifactTypeCode` đã `IsActive = false` | — | `400` · `ARTIFACT_TYPE_INACTIVE_FOR_UPLOAD` |
+| **E-08** | Loại tài liệu đã tắt | Cùng endpoint, type `IsActive = false` | — | `400` · `ARTIFACT_TYPE_INACTIVE_FOR_UPLOAD` |
 | **E-09** | Ngoài cửa sổ nộp | Cùng endpoint trên mốc đã đóng | — | `400` · `SUBMISSION_WINDOW_NOT_OPEN` |
 | **E-10** | Chốt bộ minh chứng | `POST /submissions/{id}/finalize` (Student) | — | `200`. Chưa có file nào → `400 SUBMISSION_EMPTY`; không ở `Draft` → `400 SUBMISSION_NOT_DRAFT` |
 | **E-11** | Mở lại trước `LockAt` | `POST /submissions/{id}/unfinalize` | — | `200`. Quá `LockAt` → `400 SUBMISSION_LOCK_PASSED` |
-| **E-12** | ⭐ **Niêm phong tự động** (`FR-EVD-05`, job 5 phút) | Chờ tới sau `lockAt` | — | `GET .../submission` → `status = "Sealed"`, `sealedAt` có giá trị, `commitSha` = HEAD của nhánh mặc định **tại lúc `LockAt`** (`BR-18`) |
-| **E-13** | Niêm phong vẫn chạy khi GitHub lỗi (`NFR-10`) | Tắt mạng / đặt `GitHub:AccessToken` sai rồi chờ job | — | Vẫn `Sealed`, `commitSha = null`. **Đúng thiết kế** — niêm phong không bị chặn bởi dịch vụ ngoài |
+| **E-12** | ⭐ **Niêm phong tự động** (`FR-EVD-05`, job 5 phút) | Chờ tới sau `lockAt` | — | `GET .../submission` → `status = "Sealed"`, `sealedAt` có giá trị, `commitSha` = HEAD tại lúc `LockAt` (`BR-18`). **Đây là điều kiện của E-17, đợt 8 và đợt 10** |
+| **E-13** | Niêm phong vẫn chạy khi GitHub lỗi (`NFR-10`) | Tắt mạng / đặt token sai rồi chờ job | — | Vẫn `Sealed`, `commitSha = null`. **Đúng thiết kế** |
 | **E-14** | Ghi sau niêm phong | `POST .../artifacts` trên submission đã `Sealed` | — | `423` · `SUBMISSION_SEALED` |
-| **E-15** | Tải file — qua endpoint, **không** phải file tĩnh | `GET /artifacts/{id}/file` | — | `200` · file. File nằm **ngoài web root** (`NFR-07`), phải qua kiểm quyền |
+| **E-15** | Tải file — qua endpoint, **không** phải file tĩnh | `GET /artifacts/{id}/file` | — | `200` · file. File nằm **ngoài web root** (`NFR-07`) |
 | **E-16** | Deny: tải file của nhóm khác | Cùng endpoint, token Student nhóm khác | — | `404` (giấu sự tồn tại) |
 | **E-17** | ⭐ **Niêm phong mở khoá 2 của REG** | Sau E-12, thử lại R-14 (`PATCH /use-cases/{id}`) | — | Hành vi đổi — kiểm chứng `USE_CASES_LOCKED` được mở đúng chỗ |
 
@@ -570,10 +644,10 @@ Mục tiêu: upload minh chứng, và xác minh **niêm phong** — chỗ tranh 
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| Chờ mãi không thấy `Sealed` | Job chạy mỗi 5 phút, hoặc `Sealing:Enabled = false` | Kiểm `Sealing:Enabled = true`; hạ `IntervalMinutes` = 1 để test nhanh; xem log console |
-| `REPOSITORY_NOT_ACCESSIBLE` với repo riêng tư | `GitHub:AccessToken` trống → chỉ đọc được repo công khai | Điền personal access token scope `repo`. ⚠️ GitHub App (`FR-EVD-07`) chưa làm |
-| `.docx` bị báo `ARTIFACT_SIGNATURE_MISMATCH`? | **Không xảy ra** — `.docx/.pptx/.xlsx/.zip` dùng chung chữ ký `PK`, hệ thống chấp nhận cả bốn | Đây là giới hạn đã biết, mục tiêu `NFR-07` là chặn file thực thi |
-| `commitSha = null` sau niêm phong | Nhóm chưa đăng ký repository (`FA26SE108` trong demo), hoặc GitHub lỗi | Đúng thiết kế |
+| Chờ mãi không thấy `Sealed` | Job chạy mỗi 5 phút, hoặc `Sealing:Enabled = false` | Kiểm `Sealing:Enabled = true`; hạ `IntervalMinutes` = 1; xem log |
+| `REPOSITORY_NOT_ACCESSIBLE` với repo riêng tư | `GitHub:AccessToken` trống → chỉ đọc được repo công khai | Điền PAT scope `repo`. ⚠️ GitHub App (`FR-EVD-07`) chưa làm |
+| `.docx` bị báo `ARTIFACT_SIGNATURE_MISMATCH`? | **Không xảy ra** — `.docx/.pptx/.xlsx/.zip` dùng chung chữ ký `PK` | Giới hạn đã biết; mục tiêu `NFR-07` là chặn file thực thi |
+| `commitSha = null` sau niêm phong | Nhóm chưa đăng ký repository (`FA26SE108`), hoặc GitHub lỗi | Đúng thiết kế |
 | Upload ở Swagger không thấy field file | Content type sai | Chọn `multipart/form-data` |
 
 ---
@@ -585,7 +659,7 @@ Mục tiêu: ba cửa phân quyền của module, ba khoá, và biên bản có 
 > **Ba cửa phân quyền (`ObservationAccess`)** — nhớ trước khi test, nó giải thích hầu hết lỗi 403 ở đây:
 > 1. Đánh giá nội bộ + điểm OGA → **chỉ Lecturer**
 > 2. Khai đóng góp → **chỉ Student**
-> 3. Mọi thứ trong một lượt review → **chỉ Lecturer** (và phải là thành viên hội đồng của **chính lượt đó**)
+> 3. Mọi thứ trong một lượt review → **chỉ Lecturer**, và phải là thành viên hội đồng của **chính lượt đó**
 
 | # | Mục tiêu / Lý do | Request | Input | Expected output |
 | --- | --- | --- | --- | --- |
@@ -595,43 +669,43 @@ Mục tiêu: ba cửa phân quyền của module, ba khoá, và biên bản có 
 | **O-04** | Nhận định phải thuộc khung của mốc | Cùng endpoint, `claimId` của khung khác | — | `400` · `CLAIM_NOT_IN_ROUND_FRAMEWORK` |
 | **O-05** | Nhận định phải là nguồn thủ công | Cùng endpoint, claim có `source = "Metric"` | — | `400` · `CLAIM_SOURCE_NOT_MANUAL` |
 | **O-06** | Giá trị sai kiểu | Cùng endpoint, `value = "abc"` cho claim Boolean | — | `400` · `CLAIM_VALUE_INVALID` |
-| **O-07** | Nhận định phạm vi cá nhân phải có `studentId` | Cùng endpoint, claim `Scope = "Individual"` thiếu `studentId` | — | `400` · `CLAIM_STUDENT_SCOPE_MISMATCH` |
+| **O-07** | Nhận định cá nhân phải có `studentId` | Cùng endpoint, claim `Scope = "Individual"` thiếu `studentId` | — | `400` · `CLAIM_STUDENT_SCOPE_MISMATCH` |
 | **O-08** | Nhận định quan trọng phải có ghi chú | Cùng endpoint, claim `isCritical` không có `note` | — | `400` · `JUDGMENT_NOTE_REQUIRED` |
-| **O-09** | ⭐ Cửa 2 — Student khai đóng góp | `PUT /rounds/{roundId}/teams/{teamId}/contributions` (Student) | `{"rows":[{"studentId":10,"share":0.25,"note":"Backend"},{"studentId":11,"share":0.25},{"studentId":12,"share":0.25},{"studentId":13,"share":0.25}]}` | `200` |
+| **O-09** | ⭐ Cửa 2 — Student khai đóng góp | `PUT /rounds/{roundId}/teams/{teamId}/contributions` (Student) | `{"rows":[{"studentId":10,"share":0.25},{"studentId":11,"share":0.25},{"studentId":12,"share":0.25},{"studentId":13,"share":0.25}]}` | `200` |
 | **O-10** | **Tổng tỷ lệ phải bằng 1** | Cùng endpoint, tổng ≠ 1 | — | `400` · `CONTRIBUTION_SHARE_SUM_INVALID` |
 | **O-11** | Đủ và đúng thành viên | Cùng endpoint, thiếu/thừa thành viên | — | `400` · `CONTRIBUTION_MEMBERS_MISMATCH` |
 | **O-12** | ⭐ Cửa 2 — Lecturer bị chặn **ghi** | Cùng endpoint, token Lecturer | — | `403` · `FORBIDDEN_ROLE` |
 | **O-13** | GVHD xác nhận đóng góp | `POST /rounds/{roundId}/teams/{teamId}/contributions/confirm` (Lecturer) | — | `200`. Sau đó O-09 → `423 OBSERVATION_SEALED` |
-| **O-14** | Điểm OGA | `PUT /teams/{teamId}/oga-scores` (Lecturer) | `{"scores":[{"ogaComponentId":1,"studentId":10,"score":8.5}]}` | `200`. Kỳ chưa khai thành phần → `400 OGA_COMPONENTS_NOT_CONFIGURED`; thành phần không thuộc kỳ → `400 OGA_COMPONENT_NOT_IN_TERM`; đã khoá → `423 OGA_SCORES_LOCKED` |
+| **O-14** | Điểm OGA | `PUT /teams/{teamId}/oga-scores` (Lecturer) | `{"scores":[{"ogaComponentId":1,"studentId":10,"score":8.5}]}` | `200`. Kỳ chưa khai thành phần → `400 OGA_COMPONENTS_NOT_CONFIGURED`; không thuộc kỳ → `400 OGA_COMPONENT_NOT_IN_TERM`; đã khoá → `423 OGA_SCORES_LOCKED` |
 | **O-15** | Điều kiện dự hội đồng của từng cá nhân | `GET /rounds/{roundId}/teams/{teamId}/individual-eligibility` | — | `200` · mỗi sinh viên một dòng kèm lý do |
-| **O-16** | ⭐ **Mở lượt review** | `POST /review-sessions/{id}/open` (Lecturer, thành viên hội đồng) | — | `200` · `status = "InProgress"`. **Bộ minh chứng chưa niêm phong** → `400 SUBMISSION_NOT_SEALED`; lượt không ở trạng thái mở được → `400 REVIEW_SESSION_NOT_OPENABLE` |
+| **O-16** | ⭐ **Mở lượt review** | `POST /review-sessions/{id}/open` (Lecturer trong hội đồng) | — | `200` · `status = "InProgress"`. Minh chứng chưa niêm phong → `400 SUBMISSION_NOT_SEALED`; lượt không mở được → `400 REVIEW_SESSION_NOT_OPENABLE` |
 | **O-17** | ⭐ Lớp 2 `+council(session)` — GV **không** trong hội đồng | Cùng endpoint, Lecturer khác | — | `403` · `FORBIDDEN_ASSIGNMENT` (qua `EnsureCouncilMemberOfSessionAsync`) |
-| **O-18** | Đánh giá của hội đồng | `PUT /review-sessions/{id}/external-judgments` (Lecturer trong hội đồng) | `{"claims":[{"claimId":3,"value":"true","note":"..."}]}` | `200`. Lượt chưa mở → `400 REVIEW_SESSION_NOT_IN_PROGRESS` |
-| **O-19** | Kết quả demo | `PUT /review-sessions/{id}/demo-results` | `{"demoBuildSha":"a1b2c3d","workflows":[{"workflowId":1,"result":"Pass"}],"useCases":[{"useCaseId":1,"result":"Pass"}]}` | `200`. Workflow không thuộc nhóm → `400 DEMO_TARGET_NOT_IN_TEAM` |
+| **O-18** | Đánh giá của hội đồng | `PUT /review-sessions/{id}/external-judgments` | `{"claims":[{"claimId":3,"value":"true","note":"..."}]}` | `200`. Lượt chưa mở → `400 REVIEW_SESSION_NOT_IN_PROGRESS` |
+| **O-19** | Kết quả demo | `PUT /review-sessions/{id}/demo-results` | `{"demoBuildSha":"a1b2c3d","workflows":[{"workflowId":1,"result":"Pass"}],"useCases":[{"useCaseId":1,"result":"Pass"}]}` | `200`. Không thuộc nhóm → `400 DEMO_TARGET_NOT_IN_TEAM` |
 | **O-20** | Lỗi phát hiện khi demo | `POST /review-sessions/{id}/demo-issues` | `{"severity":"Major","title":"Thanh toán sai số tiền","stepsToReproduce":"1. Đặt chỗ 2. Thanh toán","workflowId":1}` | `201` |
-| **O-21** | Điểm danh | `PUT /review-sessions/{id}/attendance` | `{"rows":[{"studentId":10,"isPresent":true},{"studentId":11,"isPresent":false}]}` | `200`. Sinh viên không thuộc nhóm → `400 ATTENDANCE_STUDENT_NOT_IN_TEAM` |
-| **O-22** | ⭐ **Niêm phong đánh giá** (`BR-31`) | `POST /review-sessions/{id}/lock-judgments` (Lecturer) | — | `200`. Đã khoá → `409 JUDGMENTS_ALREADY_LOCKED` |
-| **O-23** | ⭐ **`FORBIDDEN_BEFORE_JUDGMENT_LOCK`** — mã 403 thứ ba | `GET /submissions/{id}/dossier` hoặc endpoint trả dữ liệu Industry **trước** O-22 | — | `403` · `FORBIDDEN_BEFORE_JUDGMENT_LOCK`. Sau O-22 → `200`. ⚠️ Đây là case `NFR-05` lớp 3, dễ bỏ sót nhất |
+| **O-21** | Điểm danh | `PUT /review-sessions/{id}/attendance` | `{"rows":[{"studentId":10,"isPresent":true},{"studentId":11,"isPresent":false}]}` | `200`. Không thuộc nhóm → `400 ATTENDANCE_STUDENT_NOT_IN_TEAM` |
+| **O-22** | ⭐⭐ **Niêm phong đánh giá** (`BR-31`) — **cửa vào đợt 10 và 11** | `POST /review-sessions/{id}/lock-judgments` (Lecturer) | — | `200`. Đã khoá → `409 JUDGMENTS_ALREADY_LOCKED`. **Mở `claim-results`, `findings`, `resolve`, `defense-scores`** |
+| **O-23** | ⭐ **`FORBIDDEN_BEFORE_JUDGMENT_LOCK`** | `GET /teams/{teamId}/analytics` **trước** O-22, bằng token thành viên hội đồng | — | `403` · `FORBIDDEN_BEFORE_JUDGMENT_LOCK`. Sau O-22 → `200` |
 | **O-24** | Sau niêm phong không ghi được | `PUT /review-sessions/{id}/external-judgments` sau O-22 | — | `423` · `OBSERVATION_SEALED` |
 | **O-25** | Đóng lượt | `POST /review-sessions/{id}/close` | — | `200`. Chưa khoá đánh giá → `400 JUDGMENTS_NOT_LOCKED`; chưa điểm danh đủ → `400 ATTENDANCE_INCOMPLETE` |
 | **O-26** | Biên bản — thêm dòng | `POST /review-sessions/{id}/minutes` (Lecturer) | `{"content":"Hội đồng yêu cầu bổ sung test case"}` | `201` · `data.rowVersion` |
 | **O-27** | ⭐ **`If-Match` bắt buộc** | `PATCH /minutes/{entryId}` **không** gửi header | `{"content":"Sửa lại"}` | `428` · `PRECONDITION_REQUIRED` |
-| **O-28** | ⭐ **Xung đột đồng thời** | `PATCH /minutes/{entryId}` với `If-Match: 1` trong khi dòng đã là `rowVersion: 2` | — | `409` · `MINUTE_ENTRY_CONFLICT` → đọc lại `GET /minutes` lấy `rowVersion` mới |
-| **O-29** | Sửa đúng | `PATCH /minutes/{entryId}` · `If-Match: 2` | `{"content":"Sửa lại"}` | `200` · `rowVersion` tăng lên 3 |
+| **O-28** | ⭐ **Xung đột đồng thời** | `PATCH /minutes/{entryId}` với `If-Match: 1` khi dòng đã `rowVersion: 2` | — | `409` · `MINUTE_ENTRY_CONFLICT` → đọc lại `GET /minutes` |
+| **O-29** | Sửa đúng | `PATCH /minutes/{entryId}` · `If-Match: 2` | `{"content":"Sửa lại"}` | `200` · `rowVersion` thành 3 |
 | **O-30** | Biên bản chỉ đọc sau khi đóng lượt | `POST /review-sessions/{id}/minutes` sau O-25 | — | `400` · `MINUTES_READ_ONLY` |
-| **O-31** | Hồ sơ minh chứng | `GET /submissions/{id}/dossier` | — | `200` · dựng lúc đọc. Chưa đủ điều kiện → `404 DOSSIER_NOT_AVAILABLE` |
-| **O-32** | ⚠️ **Realtime chưa có** | Mở 2 tab, tab A thêm dòng biên bản | — | Tab B **không** tự thấy — phải gọi lại `GET /minutes`. **Biết trước, không báo lỗi** (`FR-OBS-11` thiếu SignalR) |
+| **O-31** | Hồ sơ minh chứng | `GET /submissions/{id}/dossier` | — | `200` · dựng lúc đọc. Phần Industry là `null` (không phải mảng rỗng) với hội đồng chưa khoá, nhưng **vẫn trả hồ sơ** — khác ba endpoint của ANL nơi họ nhận 403, vì hồ sơ là thứ họ phải đọc để chuẩn bị buổi. Chưa đủ điều kiện → `404 DOSSIER_NOT_AVAILABLE` |
+| **O-32** | ⚠️ **Realtime chưa có** | Mở 2 tab, tab A thêm dòng biên bản | — | Tab B **không** tự thấy. **Biết trước, không báo lỗi** |
 
 **Lỗi hay gặp ở đợt 8:**
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| `400 SUBMISSION_NOT_SEALED` khi mở lượt | Bộ minh chứng chưa qua job niêm phong | Hoàn tất đợt 7 trước; hoặc dùng lượt của Review 1/2 trong demo (đã `Sealed`) |
-| `403 FORBIDDEN_ASSIGNMENT` dù đúng là Lecturer | Không phải thành viên hội đồng của **chính lượt đó** | `GET /auth/me` → xem `assignments.councilMemberships`; hoặc PM gán qua `PUT /councils/{id}/members/{lecturerId}` |
-| `428 PRECONDITION_REQUIRED` | Quên header `If-Match` | Thêm `If-Match: {rowVersion}` lấy từ `GET /review-sessions/{id}/minutes` |
-| `409 MINUTE_ENTRY_CONFLICT` | Người khác vừa sửa dòng đó | Đọc lại rồi gửi `rowVersion` mới — **đúng thiết kế**, nhiều người ghi cùng lúc |
-| `423 OBSERVATION_SEALED` | Đã `lock-judgments` | Không mở lại được — đó là ý nghĩa của niêm phong |
-| `CLAIM_SOURCE_NOT_MANUAL` | Đang ghi tay một nhận định mà khung khai nguồn là metric/AI | Chọn claim có `source = "Manual"`; hoặc sửa khung (bản Draft) |
+| `400 SUBMISSION_NOT_SEALED` khi mở lượt | Minh chứng chưa qua job niêm phong | Hoàn tất đợt 7; hoặc dùng lượt Review 1/2 trong demo (đã `Sealed`) |
+| `403 FORBIDDEN_ASSIGNMENT` dù đúng là Lecturer | Không phải thành viên hội đồng của **chính lượt đó** | `GET /auth/me` → `assignments.councilMemberships` |
+| `428 PRECONDITION_REQUIRED` | Quên header `If-Match` | Thêm `If-Match: {rowVersion}` |
+| `409 MINUTE_ENTRY_CONFLICT` | Người khác vừa sửa dòng đó | Đọc lại rồi gửi `rowVersion` mới — **đúng thiết kế** |
+| `423 OBSERVATION_SEALED` | Đã `lock-judgments` | Không mở lại được |
+| `CLAIM_SOURCE_NOT_MANUAL` | Đang ghi tay một nhận định mà khung khai nguồn là metric/AI | Chọn claim `source = "Manual"` |
 | `404 DOSSIER_NOT_AVAILABLE` | Chưa niêm phong, hoặc chưa đủ dữ liệu | Hoàn tất O-22 |
 
 ---
@@ -643,89 +717,290 @@ Mục tiêu: chỉ số đóng góp và cảnh báo sớm — và **lớp phân 
 | # | Mục tiêu / Lý do | Request | Input | Expected output |
 | --- | --- | --- | --- | --- |
 | **N-01** | Danh mục metric | `GET /metric-definitions` | — | `200` · 6 metric đã seed |
-| **N-02** | ⭐ Đồng bộ repository thủ công | `POST /teams/{teamId}/repository/sync` (PM/Lecturer) | — | `202`. Nhóm chưa đăng ký repo → `400 REPOSITORY_NOT_REGISTERED`; gọi lại trong **10 phút** → `429 REPOSITORY_SYNC_TOO_SOON`; GitHub lỗi → `503 ANALYTICS_PROVIDER_UNAVAILABLE` |
+| **N-02** | ⭐ Đồng bộ repository thủ công | `POST /teams/{teamId}/repository/sync` (PM/Lecturer) | — | `202`. Chưa đăng ký repo → `400 REPOSITORY_NOT_REGISTERED`; gọi lại trong **10 phút** → `429 REPOSITORY_SYNC_TOO_SOON`; GitHub lỗi → `503 ANALYTICS_PROVIDER_UNAVAILABLE` |
 | **N-03** | Chỉ số đóng góp của nhóm | `GET /teams/{teamId}/analytics` | — | `200` · commit, PR, dòng code theo từng thành viên. Công thức là **hàm Domain thuần** (`MetricCalculator`) nên tái lập được — `FR-ANL-03` yêu cầu nó đứng được trước hội đồng |
 | **N-04** | Cảnh báo sớm | `GET /teams/{teamId}/early-warnings` | — | `200` · nhóm lệch đóng góp, nhóm ít hoạt động… |
-| **N-05** | ⭐ **`BR-31` — lớp phân quyền thứ ba** | `GET /teams/{teamId}/analytics` **trước** khi `JudgmentLockedAt` có giá trị, bằng tài khoản không được xem sớm | — | `403` · `FORBIDDEN_BEFORE_JUDGMENT_LOCK`. `AnalyticsAccess` là chỗ **duy nhất** hiện thực lớp này |
-| **N-06** | Snapshot sau niêm phong | `GET /submissions/{id}/analytics-snapshot` | — | Ngay sau niêm phong: `409 ANALYTICS_SNAPSHOT_NOT_AVAILABLE` ("đang chụp"). Sau ≤ 5 phút: `200` |
+| **N-05** | ⭐ **`BR-31` — lớp phân quyền thứ ba** | `GET /teams/{teamId}/analytics` **trước** khi `JudgmentLockedAt` có giá trị, bằng token thành viên hội đồng | — | `403` · `FORBIDDEN_BEFORE_JUDGMENT_LOCK`. `AnalyticsAccess` là chỗ duy nhất hiện thực lớp này cho ANL |
+| **N-06** | Snapshot sau niêm phong | `GET /submissions/{id}/analytics-snapshot` | — | Ngay sau niêm phong: `409 ANALYTICS_SNAPSHOT_NOT_AVAILABLE`. Sau ≤ 5 phút: `200` |
 | **N-07** | `line_coverage` rỗng | `GET /teams/{teamId}/analytics` | — | Metric SonarQube **không có dữ liệu** — chưa nối nguồn. Biết trước |
 
 **Lỗi hay gặp ở đợt 9:**
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| `503 ANALYTICS_PROVIDER_UNAVAILABLE` | GitHub không với tới / hết hạn mức API | Kiểm mạng và `GitHub:AccessToken`; chờ reset hạn mức |
+| `503 ANALYTICS_PROVIDER_UNAVAILABLE` | GitHub không với tới / hết hạn mức API | Kiểm mạng và `GitHub:AccessToken` |
 | `429 REPOSITORY_SYNC_TOO_SOON` | Cooldown 10 phút | Chờ, hoặc hạ `Analytics:OnDemandSyncCooldownMinutes` |
-| Analytics rỗng dù repo đã đăng ký | Job đồng bộ chạy mỗi 6 giờ, chưa tới lượt | Gọi `POST /teams/{id}/repository/sync` để ép chạy ngay |
+| Analytics rỗng dù repo đã đăng ký | Job đồng bộ chạy mỗi 6 giờ | Gọi `POST /teams/{id}/repository/sync` để ép chạy ngay |
 | `409 ANALYTICS_SNAPSHOT_NOT_AVAILABLE` mãi | `Analytics:JobsEnabled = false` | Bật lên; hoặc hạ `SnapshotIntervalMinutes` |
-| Job ANL gọi GitHub thật trong môi trường test | Đúng — job gọi mạng | Đặt `Analytics:JobsEnabled = false` khi không muốn |
 
 ---
 
-## B.12 — Checklist `NFR-05`: ma trận allow/deny
+## B.12 — ĐỢT 10: AI (9 endpoint) 🆕
+
+Mục tiêu: luồng chạy AI theo yêu cầu, và **bất đối xứng GVHD / hội đồng** — thứ dễ test sai nhất của module.
+
+> ### ⚠️ Đọc trước khi bắt đầu
+>
+> **1. Không có `Ai:ApiKey` thì chỉ test được 4 trong 9 endpoint.** `POST /submissions/{id}/ai-runs`
+> kiểm `client.IsConfigured` **trước mọi thứ khác** và trả `409 AI_PROVIDER_NOT_CONFIGURED`. Không có run
+> thì không có `claim-results`, không có `findings`, không có gì để confirm/dismiss. Hai endpoint
+> `ai-settings` và hai endpoint đọc danh sách run (trả mảng rỗng) vẫn test được.
+>
+> **2. `DemoDataSeeder` không nạp lần chạy AI nào.** Phải tự kích hoạt.
+>
+> **3. AI là *tư vấn*, không phải người chấm.** Mọi nhận xét phải do một người `confirm` hoặc `dismiss`
+> (`FR-AI-04`). Kết quả của nó là **một trong ba trụ** của nhận định — trụ Industry — không bao giờ là kết luận.
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **AI-00** | ⭐ **Không có khoá LLM** | `POST /submissions/{id}/ai-runs` khi `Ai:ApiKey` trống | `{"forceRerun":false}` | `409` · `AI_PROVIDER_NOT_CONFIGURED`. **Đây là trạng thái mặc định ở máy dev và nó hợp lệ** |
+| **AI-01** | Công tắc AI của kỳ (`FR-AI-05`) | `GET /terms/{id}/ai-settings` (Admin) | — | `200` · `aiEnabled`. Giá trị khởi tạo lấy từ khoá `ai.enabled` (U-23) |
+| **AI-02** | ⭐ **Tắt AI cho kỳ** | `PUT /terms/{id}/ai-settings` (Admin) | `{"aiEnabled":false}` | `200`. Rồi `POST .../ai-runs` → `409` **`AI_DISABLED_FOR_TERM`** — mã **riêng**, không gộp với `AI_PROVIDER_NOT_CONFIGURED`: tắt là một **quyết định** của người dùng, chưa nối là một **thiếu cấu hình** |
+| **AI-03** | Deny sai vai | `PUT /terms/{id}/ai-settings` bằng token PM | — | `403` · `FORBIDDEN_ROLE` — cấu hình AI của kỳ là của **Admin** |
+| **AI-04** | ⭐ **Chỉ chạy trên bộ minh chứng đã niêm phong** | `POST /submissions/{id}/ai-runs` trên submission `Draft`/`Finalized` | — | `409` · `AI_SUBMISSION_NOT_SEALED`. Dùng submission của Review 1/2 trong demo (đã `Sealed`) |
+| **AI-05** | Khung không có nhận định nguồn AI | Cùng endpoint, mốc dùng khung không khai `source = "Ai"` | — | `400` · `AI_NO_CHECKS_IN_FRAMEWORK` |
+| **AI-06** | ⭐ **Kích hoạt một lần chạy** | `POST /submissions/{id}/ai-runs` (Lecturer, GVHD **hoặc** hội đồng) | `{"forceRerun":false}` | `202` · `data.id`, `status = "Queued"`, `commitSha` (hoặc `null` với `FA26SE108`). ⚠️ **`202`, không `200`** — thực thi ở hàng đợi nền |
+| **AI-07** | Không chạy hai lần song song | `POST .../ai-runs` lần nữa khi run trước còn `Queued`/`Running` | — | `409` · `AI_RUN_IN_PROGRESS`. Muốn chạy lại thật → `{"forceRerun":true}` |
+| **AI-08** | Hạn mức token của mốc (`NFR-27`) | Chạy nhiều lần tới khi vượt 2 000 000 token | — | `409` · `AI_BUDGET_EXCEEDED`. ⚠️ Cộng dồn **cả run `Failed`** — một lần gọi lỗi vẫn tiêu token thật ở phía nhà cung cấp |
+| **AI-09** | Poll trạng thái | `GET /ai-runs/{id}` | — | `Queued` → `Running` → `Succeeded` / `Failed`. `Failed` kèm `error` |
+| **AI-10** | ⭐⭐ **Run `Failed` KHÔNG phải lỗi HTTP** | Làm LLM lỗi (khoá sai, ngắt mạng) rồi `GET /ai-runs/{id}` | — | `200` · `status = "Failed"` + `error`. **Không endpoint nào của AI trả `503`.** Quan sát Industry thành *"thiếu bằng chứng"* và nhận định vẫn đối chiếu bằng các nguồn còn lại (`BR-34`, `MSG-AI-01`). Frontend hiện nhãn *"thiếu bằng chứng"*, **không** hiện như lỗi hệ thống |
+| **AI-11** | Danh sách run của một bộ minh chứng | `GET /submissions/{id}/ai-runs` | — | `200` · mới nhất trước. `AiRun` DTO **an toàn với `BR-31`**: không mang kết quả nhận định hay nhận xét nào, nên cùng hình dạng trả được cho cả GVHD lẫn hội đồng |
+| **AI-12** | ⭐⭐ **Bất đối xứng — GVHD đọc được ngay** | `GET /ai-runs/{id}/claim-results` bằng token **GVHD của nhóm**, lượt **chưa** khoá đánh giá | — | `200` · có dữ liệu. Trụ Internal của GVHD đã đóng ở lúc niêm phong (`BR-40`) nên AI không còn dẫn dắt được họ |
+| **AI-13** | ⭐⭐ **Bất đối xứng — hội đồng bị chặn** | Cùng endpoint, token **thành viên hội đồng**, lượt **chưa** khoá | — | `403` · `FORBIDDEN_BEFORE_JUDGMENT_LOCK`. Đây là nửa còn lại của AI-12 — **phải test cả hai mới gọi là test `BR-31`** |
+| **AI-14** | Sau khi khoá thì hội đồng đọc được | `POST /review-sessions/{id}/lock-judgments` (O-22) → lặp lại AI-13 | — | `200` |
+| **AI-15** | Nhận xét, nặng trước | `GET /ai-runs/{id}/findings` | — | `200` · sắp theo `severity` giảm dần (`High` → `Medium` → `Low`). Cùng luật `BR-31` như AI-12/13 |
+| **AI-16** | ⭐ **Người phải xác nhận từng nhận xét** (`FR-AI-04`) | `POST /ai-findings/{id}/confirm` (Lecturer) | `{"note":"Đúng — tài liệu mô tả 3 bảng, code có 2"}` | `200` · `status = "Confirmed"` |
+| **AI-17** | Hoặc bỏ qua | `POST /ai-findings/{id}/dismiss` | `{"note":"Sai — đây là view, không phải bảng"}` | `200` · `status = "Dismissed"` |
+| **AI-18** | Không duyệt lại | `POST /ai-findings/{id}/confirm` lần nữa | — | `409` · `AI_FINDING_ALREADY_REVIEWED` |
+| **AI-19** | ⭐ **Prompt không mang email và mã sinh viên** (`NFR-26`) | Bật log `TriAssess: Information`, chạy AI-06, đọc log console | — | Prompt gửi đi **không** chứa email hay mã sinh viên. `AiPromptBuilder.Scrub` là chỗ **duy nhất** lọc; đây cũng là `BR-22` — AI đánh giá sản phẩm, không đánh giá người |
+| **AI-20** | Deny: Student | `GET /submissions/{id}/ai-runs` bằng token Student | — | `403` · `FORBIDDEN_ROLE` — cả 7 endpoint vận hành của AI đều là `Lecturer` |
+
+**Lỗi hay gặp ở đợt 10:**
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
+| --- | --- | --- |
+| `409 AI_PROVIDER_NOT_CONFIGURED` | `Ai:ApiKey` trống — **mặc định ở dev** | Điền khoá LLM vào `appsettings.Development.json`. ⚠️ Là SECRET (`NFR-08`), đừng commit |
+| `409 AI_DISABLED_FOR_TERM` | Công tắc AI của **kỳ** đang tắt | `PUT /terms/{id}/ai-settings` `{"aiEnabled":true}` (Admin). Lưu ý: khoá `ai.enabled` ở `/settings` **không** đổi kỳ đã tạo |
+| `409 AI_SUBMISSION_NOT_SEALED` | Minh chứng chưa niêm phong | Dùng submission của Review 1/2 trong demo, hoặc chờ job niêm phong |
+| `400 AI_NO_CHECKS_IN_FRAMEWORK` | Khung của mốc không có nhận định nào khai `source = "Ai"` | Thêm nguồn AI vào một claim trên bản `Draft` của khung (F-05) rồi publish |
+| `409 AI_RUN_IN_PROGRESS` | Còn run `Queued`/`Running` | Chờ, hoặc gửi `{"forceRerun":true}` |
+| `409 AI_BUDGET_EXCEEDED` khi mới chạy vài lần | Hạn mức tính theo **mốc**, cộng dồn cả run lỗi | Nâng `Ai:RoundTokenBudget` ở Development |
+| Run đứng ở `Queued` mãi | Hàng đợi nền; app vừa restart | Xem log console; chờ |
+| Run luôn `Failed` | Khoá sai, model sai, hoặc timeout 120s | Đọc `error` trong `GET /ai-runs/{id}`; đây **không** phải bug của TriAssess |
+| `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` dù đúng là Lecturer | Bạn đang dùng token **thành viên hội đồng**, lượt chưa khoá | Đúng thiết kế (AI-13). Dùng token **GVHD của nhóm**, hoặc khoá đánh giá trước |
+
+---
+
+## B.13 — ĐỢT 11: TRI (25 endpoint) 🆕
+
+Mục tiêu: lõi của hệ thống. Mười một module kia tồn tại để cấp dữ liệu cho đợt này.
+
+> ### ⚠️ Đọc trước khi bắt đầu
+>
+> **Ba luật của module, cả ba ép ở backend** (SRS §3.12) — đây là ba thứ đáng test nhất cả hệ thống:
+>
+> 1. **Không bình quân ba trụ.** Hai trụ nói `Pass`, một trụ nói `Fail` **không** thành `NeedsRevision` —
+>    đó là một **xung đột** mà hội đồng phải đọc minh chứng rồi chốt (`FR-TRI-04`).
+> 2. **Giá trị `External` thắng khi các nguồn đồng thuận** (`BR-33`).
+> 3. **Hội đồng không chọn kết luận tốt hơn gợi ý** (`BR-28`) → `400 OUTCOME_BETTER_THAN_SUGGESTED`.
+>    SRS nói nguyên văn *"enforced by the backend"*, nên giao diện **không** được biến nó thành cảnh báo
+>    bỏ qua được. **Nếu T-18 trả `200` thì đó là bug nghiêm trọng nhất bạn có thể tìm thấy.**
+>
+> **Thứ tự kết luận, từ TỐT xuống XẤU:** `Pass` → `PassWithRevisions` → `RetakeDefense2` → `Redo`.
+>
+> **Điều kiện dữ liệu:** cần một lượt review đã `lock-judgments` (O-22), hoặc một lượt `Completed` của
+> Review 1/2 trong demo (đã có `JudgmentLockedAt`). Cần **hai** token Lecturer: một trong hội đồng, một ngoài.
+>
+> **Kết quả nhận định do job 5 phút tính.** Ghi đánh giá ở đợt 8 rồi gọi ngay `claim-results` có thể thấy
+> `status = "Pending"` — chờ một vòng job, đừng báo lỗi.
+
+#### Nhóm 1 — Ma trận đối chiếu và chốt xung đột (`FR-TRI-01`…`04`)
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **T-01** | ⭐ **Ma trận nhận định × nguồn** — đầu ra trung tâm | `GET /review-sessions/{id}/triangulation-matrix` | — | `200` · mỗi nhận định một dòng, mỗi trụ một cột (Internal / External / Industry), kèm `outcomeMode` (`None` · `ClaimCeiling` · `ScoreMatrix`) |
+| **T-02** | ⭐⭐ **Cột Industry bị CHE, không bị bỏ** | Cùng endpoint, token **thành viên hội đồng**, lượt **chưa** khoá | — | `200` · ô Industry có `masked: true` và **mọi field giá trị `null`** — **không phải 403, không phải thiếu ô**. Hiện như ô *"mở sau khi khoá"*; bỏ hẳn thì hội đồng tưởng nhận định chỉ có hai nguồn |
+| **T-03** | Ai đọc được ma trận | Cùng endpoint, lần lượt 4 token | — | Hội đồng của lượt · GVHD của nhóm · PM · **thành viên nhóm** đều `200`. Người ngoài → `404` |
+| **T-04** | Kết quả đã gộp | `GET /review-sessions/{id}/claim-results` | — | `200` · mỗi nhận định có `status`: `Pending` · `SingleSource` · `Consistent` · `Conflict` · `Resolved`; `verdict`: `Met` · `NeedsRevision` · `NotMet`; `finalValueSource` |
+| **T-05** | ⭐⭐ **`BR-33` — `External` thắng khi đồng thuận** | Ghi Internal = `Pass` và External = `Pass` (đợt 8) → chờ job → `GET .../claim-results` | — | `status = "Consistent"`, `finalValueSource = "External"`. **Không phải `Internal`** |
+| **T-06** | ⭐⭐ **Luật 1 — KHÔNG bình quân** | Ghi Internal = `Pass`, External = `Fail` → chờ job → `GET .../claim-results` | — | `status = "Conflict"`, **`verdict` KHÔNG tự thành `NeedsRevision`**. Nếu hệ thống tự ra `NeedsRevision` thì đó là **bug** |
+| **T-07** | ⭐ **Chốt xung đột — `rowVersion` trong BODY** | `POST /claim-results/{id}/resolve` (hội đồng, đã khoá) | `{"rowVersion":2,"level":"NeedsRevision","note":"Đã đọc lại minh chứng mục 3.2"}` | `200` · `status = "Resolved"`, `finalValueSource = "Council"`. ⚠️ Khác biên bản: `rowVersion` **trong body**, không qua `If-Match` |
+| **T-08** | **Lý do chốt là bắt buộc** (`FR-TRI-04`) | Cùng endpoint, `note` rỗng | — | `400` · `VALIDATION_FAILED` |
+| **T-09** | Chỉ chốt được cái đang xung đột | Cùng endpoint trên nhận định `Consistent` | — | `409` · `CLAIM_RESULT_NOT_IN_CONFLICT` |
+| **T-10** | Giá trị phải đúng miền | Cùng endpoint, `level` lạ hoặc `number` ngoài khoảng | — | `400` · `RESOLUTION_VALUE_OUT_OF_RANGE` |
+| **T-11** | Cần đã khoá đánh giá | Cùng endpoint trên lượt **chưa** `lock-judgments` | — | `403` · `FORBIDDEN_BEFORE_JUDGMENT_LOCK` |
+| **T-12** | Ghi đè lần chốt của người khác | Cùng endpoint với `rowVersion` cũ | — | `409` · `CONFLICT` — đọc lại rồi gửi `rowVersion` mới |
+
+#### Nhóm 2 — Quyết định và `BR-28` (`FR-TRI-05`…`08`)
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **T-13** | Kết luận gợi ý | `GET /review-sessions/{id}/suggested-outcome` (hội đồng) | — | `200` · gợi ý tính từ trần của các nhận định. **Ghi lại giá trị này — mọi test `BR-28` dựa vào nó** |
+| **T-14** | Tạo nháp quyết định | `POST /review-sessions/{id}/decision` (hội đồng) | — | `201` · `status = "Draft"`, **`finalOutcome` để TRỐNG**. Điền sẵn bằng gợi ý sẽ làm hội đồng bấm qua mà không đọc, và cả `BR-28` mất ý nghĩa |
+| **T-15** | Một lượt một quyết định | Cùng endpoint lần nữa | — | `409` · `DECISION_ALREADY_EXISTS` |
+| **T-16** | ⭐ **Khung được CHÉP vào quyết định** (`FR-FWK-07`) | `GET /review-sessions/{id}/decision` | — | `200` · có `frameworkId` + phiên bản. Quyết định phải giải thích được bằng **đúng** bộ ngưỡng đã dùng, kể cả khi khung về sau bị `Archived` |
+| **T-17** | Điền kết luận **xấu hơn hoặc bằng** gợi ý | `PATCH /decisions/{id}` (hội đồng) | gợi ý `Pass` → `{"finalOutcome":"PassWithRevisions","outcomeNote":"Thiếu test case luồng ngoại lệ","revisionDueAt":"2026-12-15T23:59:00+07:00"}` | `200` |
+| **T-18** | ⭐⭐⭐ **`BR-28` — KHÔNG được tốt hơn gợi ý** | `PATCH /decisions/{id}` | gợi ý `PassWithRevisions` → `{"finalOutcome":"Pass"}` | `400` · **`OUTCOME_BETTER_THAN_SUGGESTED`**. **Trả `200` ở đây là bug nghiêm trọng nhất của hệ thống** |
+| **T-19** | Chọn xấu hơn phải nêu lý do | `PATCH /decisions/{id}` | `{"finalOutcome":"Redo"}` không có `outcomeNote` | `400` · `OUTCOME_NOTE_REQUIRED` |
+| **T-20** | `PassWithRevisions` phải có hạn sửa | `PATCH /decisions/{id}` | `{"finalOutcome":"PassWithRevisions","outcomeNote":"..."}` không có `revisionDueAt` | `400` · `REVISION_PLAN_REQUIRED` |
+| **T-21** | Kết luận của từng sinh viên | `PATCH /decisions/{id}` | `{"studentOutcomes":[{"studentId":10,"finalOutcome":"Pass"},{"studentId":11,"finalOutcome":"Redo","outcomeNote":"Vắng demo"}]}` | `200`. Bỏ trống `studentOutcomes` thì **không sửa ai** |
+| **T-22** | ⭐ Sinh viên không tốt hơn nhóm | Cùng endpoint, kết luận nhóm `PassWithRevisions`, sinh viên `Pass` | — | `400` · `STUDENT_OUTCOME_BETTER_THAN_TEAM` |
+| **T-23** | Chế độ kết quả phải khớp | `PATCH /decisions/{id}` trên mốc `ScoreMatrix` nhưng gửi kết luận theo trần nhận định | — | `400` · `OUTCOME_MODE_NOT_CLAIM_CEILING` (hoặc `OUTCOME_MODE_NOT_SCORE_MATRIX` ở chiều ngược lại) |
+| **T-24** | Gửi duyệt | `POST /decisions/{id}/submit-for-approval` (hội đồng) | — | `200` · `status = "PendingApproval"`. Còn nhận định bắt buộc chưa chốt → `400 MANDATORY_CLAIMS_UNSETTLED`; thiếu kết luận sinh viên → `400 STUDENT_OUTCOMES_INCOMPLETE` |
+| **T-25** | Sửa sau khi gửi duyệt | `PATCH /decisions/{id}` sau T-24 | — | `400` · `DECISION_NOT_EDITABLE` |
+| **T-26** | Ký duyệt | `POST /decisions/{id}/approve` (hội đồng) | — | `200` · `status = "Approved"`. Ký lại → `409 DECISION_ALREADY_SIGNED` |
+| **T-27** | Từ chối **phải có nhận xét** (`FR-TRI-08`) | `POST /decisions/{id}/reject` | `{"comment":""}` | `400` · `REJECTION_COMMENT_REQUIRED` |
+| **T-28** | Từ chối đúng | `POST /decisions/{id}/reject` | `{"comment":"Trần nhận định C3 chưa khớp biên bản"}` | `200` · về `Draft` để sửa |
+| **T-29** | Sai trạng thái | `POST /decisions/{id}/publish` khi còn `Draft` | — | `400` · `DECISION_STATUS_INVALID` |
+| **T-30** | ⭐ **Công bố** | `POST /decisions/{id}/publish` (hội đồng, sau `Approved`) | — | `200` · `status = "Published"`. **Đây là lúc `FR-TRI-06` gọi `FreezeDemoWorkflowsCommand`** (R-16) và `POST /review-sessions/{id}/cancel` bắt đầu bị chặn (S-17) |
+| **T-31** | ⭐⭐ **`BR-23` — sinh viên chỉ thấy khi đã công bố** | `GET /review-sessions/{id}/decision` bằng token **thành viên nhóm**, quyết định còn `Draft`/`PendingApproval`/`Approved` | — | **`404`**, không phải `403`. Biết *"đang có quyết định nhưng bạn chưa được xem"* đã là một phần thông tin về kết quả. Sau T-30 → `200` |
+| **T-32** | Biên bản và bảng yêu cầu sửa | `GET /decisions/{id}/minutes-document` | — | `200` · `DecisionDocument`. Sinh viên: chỉ sau khi `Published` |
+| **T-33** | Bảng điểm đã chụp | `GET /decisions/{id}/score-sheet` | — | `200` · `DefenseScoreAggregate`. Mốc `PassFail` thì rỗng |
+
+#### Nhóm 3 — Mục cần xử lý (`FR-TRI-09`, `10`)
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **T-34** | Thêm mục cần xử lý | `POST /decisions/{id}/action-items` (hội đồng) | `{"priority":"Mandatory","title":"Bổ sung test case luồng ngoại lệ","description":"UC-03, UC-07","claimDefinitionId":12,"dueAt":"2026-12-10T23:59:00+07:00"}` | `201` · `status = "Open"`. `dueAt` bỏ trống thì theo hạn sửa của quyết định |
+| **T-35** | Sửa / xoá khỏi nháp | `PATCH /action-items/{id}` · `DELETE /action-items/{id}` | — | `200` · `204`. Quyết định đã rời `Draft` → `400 DECISION_NOT_EDITABLE` |
+| **T-36** | ⭐ **Nhóm trả lời** | `POST /action-items/{id}/responses` (**Student leader**) | `{"response":"Đã thêm 12 test case, xem Report 5 §4.3","responseArtifactId":88}` | `200` · `status = "Submitted"` |
+| **T-37** | Chỉ leader trả lời được | Cùng endpoint, token Student **không phải leader** | — | `403` · `FORBIDDEN_ASSIGNMENT` |
+| **T-38** | Mục không ở trạng thái nhận trả lời | Cùng endpoint khi `status = "Verified"` | — | `400` · `ACTION_ITEM_NOT_OPEN_FOR_RESPONSE` |
+| **T-39** | ⭐ **Quá hạn thì không nhận** (`BR-30`) | Cùng endpoint sau `dueAt` | — | `400` · `ACTION_ITEM_PAST_DUE` |
+| **T-40** | Xác minh trả lời | `POST /action-items/{id}/verify` (hội đồng; ở Review 1/2 thì **GVHD của nhóm**) | `{"note":"Đã kiểm, 12 test case đúng yêu cầu"}` | `200` · `status = "Verified"` |
+| **T-41** | Chưa trả lời thì không xác minh | Cùng endpoint khi `status = "Open"` | — | `400` · `ACTION_ITEM_NOT_SUBMITTED` |
+| **T-42** | Từ chối **phải có ghi chú** | `POST /action-items/{id}/reject` | `{"note":""}` | `400` · `VERIFICATION_NOTE_REQUIRED` |
+| **T-43** | ⭐ **Job theo dõi hạn sửa** (`FR-TRI-10`, mỗi 15 phút) | Đặt `dueAt` vào quá khứ, chờ một vòng job, `GET .../decision` | — | `followUpResult` = `Completed` / `Failed` tuỳ mục bắt buộc đã `Verified` hết chưa. **Không có endpoint** cho việc này |
+
+#### Nhóm 4 — Điểm hội đồng 1.2 (`FR-TRI-13`)
+
+> **Cần khung `SE-DEFENSE-1.2` đã publish** (F-16) và mốc có `outcomeMode = "ScoreMatrix"`.
+> Không có thì cả nhóm 4 trả `400 PASS_THRESHOLD_NOT_CONFIGURED` hoặc `OUTCOME_MODE_NOT_SCORE_MATRIX`.
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **T-44** | ⭐⭐ **Ma trận điểm — ĐÃ LỌC** | `GET /review-sessions/{id}/defense-scores` (hội đồng, đã khoá) | — | `200` · chỉ thấy ô điểm của **chính mình**, không thấy của thành viên khác. `RQ2` cần đánh giá độc lập của **từng** người (Krippendorff α, SRS §5.4 #8) |
+| **T-45** | ⭐ **Nhập điểm của CHÍNH mình** | `PUT /review-sessions/{id}/defense-scores` | `{"scores":[{"scoreComponentId":1,"studentId":10,"score":8.5,"note":"Trình bày tốt"}]}` | `200` |
+| **T-46** | Điểm ngoài khoảng | Cùng endpoint, `score` > `MaxScore` của thành phần | — | `400` · `DEFENSE_SCORE_OUT_OF_RANGE`. Trần là **dữ liệu của khung** (`ScoreComponents.MaxScore`), không hard-code (`NFR-21`) |
+| **T-47** | Thành phần không thuộc khung | Cùng endpoint, `scoreComponentId` của khung khác | — | `400` · `SCORE_COMPONENT_NOT_IN_FRAMEWORK` |
+| **T-48** | Phạm vi điểm phải khớp | Cùng endpoint, thành phần cấp nhóm nhưng gửi `studentId` | — | `400` · `SCORE_COMPONENT_SCOPE_MISMATCH` |
+| **T-49** | ⭐⭐ **Chỉ Chủ tịch đọc điểm tổng hợp** | `GET /review-sessions/{id}/defense-scores/aggregate` | token **Chair** · token **Member** · token **PM** | Chair → `200`; Member → `403 FORBIDDEN_ASSIGNMENT`; PM → `200`. Phải test **cả ba** |
+| **T-50** | Thiếu điểm | `POST /decisions/{id}/submit-for-approval` khi còn ô trống | — | `400` · `DEFENSE_SCORES_INCOMPLETE` |
+| **T-51** | Khung chưa có ngưỡng đạt | Cùng nhóm endpoint, khung không khai `passScoreThreshold` | — | `400` · `PASS_THRESHOLD_NOT_CONFIGURED` (SRS §5.4 #3) |
+
+#### Nhóm 5 — Chuyển hạng mục sang Council 2 (`FR-TRI-14`)
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **T-52** | Ứng viên | `GET /rounds/{roundId}/carry-over-candidates` (PM) | — | `200` · mỗi dòng có `reason`: `EligibilityRetake` · `DefenseRetake` · `FailedRevisionFollowUp` |
+| **T-53** | Mốc phải là Council 2 | Cùng endpoint trên mốc Review 1 | — | `400` · `ROUND_NOT_SECOND_DEFENSE` |
+| **T-54** | Nguồn phải đã công bố | `POST /rounds/{roundId}/carry-overs` (PM) | `sourceDecisionId` trỏ quyết định chưa `Published` | `400` · `SOURCE_DECISION_NOT_PUBLISHED` |
+| **T-55** | Chuyển hạng mục | `POST /rounds/{roundId}/carry-overs` | `{"items":[{"sourceDecisionId":5,"studentId":11,"itemKind":"Claim","itemCode":"C3","reason":"Chưa đạt trần C3"}]}` | `201` · `status = "Pending"` |
+| **T-56** | Không có ứng viên | Cùng endpoint khi chưa có quyết định nào trượt | — | `400` · `NO_CARRY_OVER_CANDIDATES` |
+| **T-57** | Không chuyển hai lần | Cùng endpoint lặp lại | — | `409` · `CARRY_OVER_ALREADY_EXISTS` |
+| **T-58** | Xem hạng mục đã chuyển | `GET /rounds/{roundId}/carry-overs` (PM **hoặc** Lecturer) | — | `200` · `itemKind`: `Claim` · `ScoreComponent`; `status`: `Pending` · `Scheduled` · `Resolved` · `Failed` |
+| **T-59** | ⚠️ **Council 2 nhận từ HAI mốc nguồn** | `GET /rounds/{roundId}/carry-overs` trên Council 2 | — | `SourceRoundId` hiện trỏ **một** mốc. **Việc còn mở SRS §5.4 #7** — không phải bug, chờ GVHD chốt |
+
+**Lỗi hay gặp ở đợt 11:**
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
+| --- | --- | --- |
+| `claim-results` toàn `Pending` | Job tính lại chạy mỗi 5 phút | Chờ một vòng; hoặc hạ `Triangulation:RecomputeIntervalMinutes` = 1 |
+| Ma trận không có cột Industry | Nhầm — ô **có**, nhưng `masked: true` và giá trị `null` | Đúng thiết kế (T-02). Khoá đánh giá rồi đọc lại |
+| `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` ở `resolve` / `defense-scores` | Lượt chưa `lock-judgments` | Làm O-22; hoặc dùng lượt `Completed` của demo (đã có `JudgmentLockedAt`) |
+| `400 OUTCOME_BETTER_THAN_SUGGESTED` mà tưởng là bug | **Đó là `BR-28` đang làm việc** | Đọc `GET .../suggested-outcome` rồi chọn bằng hoặc xấu hơn |
+| `400 MANDATORY_CLAIMS_UNSETTLED` | Còn nhận định bắt buộc ở `Conflict` | `POST /claim-results/{id}/resolve` cho từng cái |
+| `400 PASS_THRESHOLD_NOT_CONFIGURED` | Khung `SE-DEFENSE-1.2` chưa có / chưa khai ngưỡng | Làm F-16 |
+| `403 FORBIDDEN_ASSIGNMENT` ở `defense-scores/aggregate` dù trong hội đồng | Bạn là `Member`, không phải `Chair` | Đúng thiết kế (T-49). Dùng token Chủ tịch, hoặc PM |
+| `404` khi sinh viên đọc quyết định | Quyết định chưa `Published` (`BR-23`) | Đúng thiết kế (T-31) |
+| `409 CONFLICT` ở `resolve` | `rowVersion` lệch — người khác vừa chốt | Đọc lại `claim-results` rồi gửi `rowVersion` mới |
+| Không tạo được quyết định cho mốc Review 1/2 | Mốc đó `outcomeMode = "None"` — quyết định ở đó chỉ giữ biên bản và mục cần xử lý, `BR-28` không áp | Đúng thiết kế (`FR-TRI-06`) |
+
+---
+
+## B.14 — Checklist `NFR-05`: ma trận allow/deny
 
 `NFR-05` yêu cầu **mỗi endpoint** có test cho cả case allow và case deny, **cho từng role**.
 Dùng bảng này như checklist cuối cùng — mỗi ô là một request trong Postman.
 
 | Nhóm endpoint | Admin | PM | Lecturer | Student | Mã lỗi khi deny |
 | --- | :---: | :---: | :---: | :---: | --- |
-| `/users/*`, `/audit-logs`, `/privacy-notice/versions/*`, `/reports/permission` | ✅ | ❌ | ❌ | ❌ | `FORBIDDEN_ROLE` |
-| `/terms/*`, `/rounds/*` (ghi), `/schedule-runs/*`, `/councils/*`, `/rooms` (ghi) | ❌ | ✅ | ❌ | ❌ | `FORBIDDEN_ROLE` |
+| `/users/*`, `/audit-logs`, `/privacy-notice/versions/*`, `/reports/permission`, **`/settings/*`**, **`/terms/{id}/ai-settings`** | ✅ | ❌ | ❌ | ❌ | `FORBIDDEN_ROLE` |
+| `/terms/*`, `/rounds/*` (ghi), `/schedule-runs/*`, `/councils/*`, `/rooms` (ghi), **`/carry-overs`** | ❌ | ✅ | ❌ | ❌ | `FORBIDDEN_ROLE` |
 | `/frameworks/*`, `/claims/*` (ghi) | ❌ | ✅ | ❌ | ❌ | `FORBIDDEN_ROLE` (⚠️ **không** phải Admin) |
 | `/slot-templates` (PUT), `/artifact-types` (ghi) | ✅ | ❌ | ❌ | ❌ | `FORBIDDEN_ROLE` |
-| `/teams/{id}/description`, `/registration-versions` (tạo, sửa, submit), `/use-cases` (tạo), `/demo-workflows` (tạo), upload minh chứng, `/contributions` (PUT), `/me/github-username` | ❌ | ❌ | ❌ | ✅ **+ đúng nhóm** | sai vai → `FORBIDDEN_ROLE`; sai nhóm → `FORBIDDEN_ASSIGNMENT` |
+| `/teams/{id}/description`, `/registration-versions` (tạo, sửa, submit), `/use-cases` (tạo), `/demo-workflows` (tạo), upload minh chứng, `/contributions` (PUT), `/me/github-username`, **`/action-items/{id}/responses`** | ❌ | ❌ | ❌ | ✅ **+ đúng nhóm** (responses: **+leader**) | sai vai → `FORBIDDEN_ROLE`; sai nhóm → `FORBIDDEN_ASSIGNMENT` |
 | `/registration-versions/{id}/approve\|return\|baseline`, `/use-cases/confirm`, `/demo-workflows/freeze`, `/internal-judgments`, `/oga-scores`, `/contributions/confirm` | ❌ | ❌ | ✅ **+ là GVHD của nhóm** | ❌ | sai vai → `FORBIDDEN_ROLE`; sai phân công → `FORBIDDEN_ASSIGNMENT` |
-| `/review-sessions/{id}/*` (open, lock, close, judgments, demo, attendance, minutes) | ❌ | ❌ | ✅ **+ là thành viên hội đồng của chính lượt đó** | ❌ | `FORBIDDEN_ASSIGNMENT` |
-| Dữ liệu Industry / analytics trước niêm phong | — | — | — | — | `FORBIDDEN_BEFORE_JUDGMENT_LOCK` (`BR-31`) |
+| `/review-sessions/{id}/*` (open, lock, close, judgments, demo, attendance, minutes), **`/decisions/*`**, **`/claim-results/{id}/resolve`** | ❌ | ❌ | ✅ **+ là thành viên hội đồng của chính lượt đó** | ❌ | `FORBIDDEN_ASSIGNMENT` |
+| **`/ai-runs/*`, `/ai-findings/*`** | ❌ | ❌ | ✅ **+ GVHD của nhóm \| hội đồng của lượt** | ❌ | `FORBIDDEN_ROLE` / `FORBIDDEN_ASSIGNMENT` |
+| **`/review-sessions/{id}/defense-scores/aggregate`** | ❌ | ✅ | ✅ **chỉ `Chair`** | ❌ | `FORBIDDEN_ASSIGNMENT` cho `Member` |
+| Analytics / AI kết quả trước niêm phong, cột Industry | — | — | hội đồng ❌ · **GVHD ✅** | — | `FORBIDDEN_BEFORE_JUDGMENT_LOCK` (`BR-31`) |
+| Quyết định chưa `Published`, với sinh viên | — | — | — | — | **`404 NOT_FOUND`** (`BR-23`), không phải 403 |
 | Bất kỳ endpoint nào, tài khoản bị vô hiệu hoá | — | — | — | — | `ACCOUNT_INACTIVE` (chặn **trước** role) |
 | Bất kỳ endpoint nào, chưa xác nhận privacy notice | — | — | — | — | `PRIVACY_NOTICE_REQUIRED` (chặn **trước** role) |
 
 ---
 
-## B.13 — Bảng tra lỗi nhanh (dán cạnh màn hình khi test)
+## B.15 — Bảng tra lỗi nhanh (dán cạnh màn hình khi test)
 
 | HTTP | `code` | Nghĩa | Việc cần làm |
 | --- | --- | --- | --- |
 | 400 | `VALIDATION_FAILED` | Sai hình dạng đầu vào | Đọc `errors.{field}` — nó liệt kê **từng** lỗi của field đó |
 | 400 | `BUSINESS_RULE_VIOLATED` | Vi phạm một `BR-xx` | `detail` **luôn** nêu mã quy tắc; tra ở `docs/srs/31-business-rules.md` |
+| 400 | **`OUTCOME_BETTER_THAN_SUGGESTED`** | `BR-28` — hội đồng chọn kết luận tốt hơn gợi ý | **Không phải bug.** Chọn bằng hoặc xấu hơn `suggested-outcome` |
+| 400 | **`MANDATORY_CLAIMS_UNSETTLED`** | Còn nhận định bắt buộc ở `Conflict` | `POST /claim-results/{id}/resolve` từng cái |
+| 400 | **`DEFENSE_SCORES_INCOMPLETE`** | Còn ô điểm trống | Mỗi thành viên hội đồng tự nhập phần của mình |
 | 401 | `UNAUTHENTICATED` | Không gửi token | Bấm Authorize trong Swagger |
 | 401 | `TOKEN_EXPIRED` | Access token > 15 phút | `POST /auth/refresh` |
 | 401 | `INVALID_CREDENTIALS` | 1 trong 4 nguyên nhân, **cố ý không nói rõ** | Lý do thật ở **log console** |
 | 401 | `REFRESH_TOKEN_REUSED` | Dùng lại refresh token cũ → thu hồi cả chuỗi | Login lại từ đầu |
 | 403 | `FORBIDDEN_ROLE` | Sai vai | Đổi token sang vai đúng |
-| 403 | `FORBIDDEN_ASSIGNMENT` | Đúng vai, **sai phân công** | `GET /auth/me` → `assignments` |
-| 403 | `FORBIDDEN_BEFORE_JUDGMENT_LOCK` | Chưa niêm phong đánh giá (`BR-31`) | `POST /review-sessions/{id}/lock-judgments` trước |
+| 403 | `FORBIDDEN_ASSIGNMENT` | Đúng vai, **sai phân công** (kể cả "không phải Chủ tịch") | `GET /auth/me` → `assignments` |
+| 403 | `FORBIDDEN_BEFORE_JUDGMENT_LOCK` | Chưa niêm phong đánh giá (`BR-31`) | `POST /review-sessions/{id}/lock-judgments`. ⚠️ GVHD **không** bị chặn ở endpoint AI |
 | 403 | `ACCOUNT_INACTIVE` | Tài khoản bị vô hiệu hoá | Admin `POST /users/{id}/activate` |
 | 403 | `PRIVACY_NOTICE_REQUIRED` | Chưa xác nhận thông báo | `POST /privacy-notice/acknowledge` |
 | 404 | `NOT_FOUND` | Không tồn tại **hoặc** không được phép biết nó tồn tại | Đúng thiết kế — xem B.1 |
-| 409 | `CONFLICT` / `*_TAKEN` / `*_EXISTS` | Trùng khoá nghiệp vụ | Đổi mã |
-| 409 | `MINUTE_ENTRY_CONFLICT` | `rowVersion` lệch | Đọc lại rồi gửi `If-Match` mới |
+| 404 | **`SETTING_NOT_FOUND`** | Khoá không có trong `SystemSettingCatalog` | Danh mục là **đóng**; thêm khoá phải sửa code |
+| 409 | `CONFLICT` / `*_TAKEN` / `*_EXISTS` | Trùng khoá nghiệp vụ, hoặc `rowVersion` lệch | Đổi mã; hoặc đọc lại rồi gửi `rowVersion` mới |
+| 409 | `MINUTE_ENTRY_CONFLICT` | `rowVersion` của dòng biên bản lệch | Đọc lại rồi gửi `If-Match` mới |
+| 409 | **`AI_PROVIDER_NOT_CONFIGURED`** | `Ai:ApiKey` trống — **mặc định ở dev** | Điền khoá LLM, hoặc bỏ qua đợt 10 |
+| 409 | **`AI_DISABLED_FOR_TERM`** | Công tắc AI của kỳ đang tắt (một **quyết định**, khác với thiếu cấu hình) | `PUT /terms/{id}/ai-settings` |
+| 409 | **`AI_RUN_IN_PROGRESS`** / **`AI_BUDGET_EXCEEDED`** | Còn run đang chạy / hết hạn mức token của mốc | `forceRerun: true`; nâng `Ai:RoundTokenBudget` |
 | 413 | `PAYLOAD_TOO_LARGE` | File > 50 MB | Nén hoặc tách file |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Content-Type sai | `multipart/form-data` cho upload |
 | 423 | `ACCOUNT_LOCKED` | Sai mật khẩu 5 lần | Chờ 15 phút |
 | 423 | `SUBMISSION_SEALED` / `OBSERVATION_SEALED` / `OGA_SCORES_LOCKED` | Dữ liệu đã niêm phong | Không mở lại được — đúng thiết kế |
 | 428 | `PRECONDITION_REQUIRED` | Thiếu header `If-Match` | Thêm header |
-| 429 | `RATE_LIMITED` | Vượt hạn mức | Chờ; hoặc nới ngưỡng ở Development |
+| 429 | `RATE_LIMITED` / `REPOSITORY_SYNC_TOO_SOON` | Vượt hạn mức | Chờ; hoặc nới ngưỡng ở Development |
 | 500 | `INTERNAL_ERROR` | Lỗi không lường trước | ⚠️ **Đây mới là bug** — chụp `traceId` rồi tra log console |
-| 503 | `DEPENDENCY_UNAVAILABLE` / `ANALYTICS_PROVIDER_UNAVAILABLE` | Dịch vụ ngoài lỗi | Kiểm mạng / token GitHub |
+| 503 | `DEPENDENCY_UNAVAILABLE` / `ANALYTICS_PROVIDER_UNAVAILABLE` | Dịch vụ ngoài lỗi | Kiểm mạng / token GitHub. ⚠️ **Endpoint của AI không bao giờ trả 503** — run về `Failed` |
 
 > **Quy tắc phân loại bug khi test:** `500 INTERNAL_ERROR` và **chỉ nó** chắc chắn là bug.
 > Mọi mã khác là hợp đồng — nếu bạn cho rằng mã trả về sai, hãy đối chiếu `docs/api/<module>.md`
 > trước khi mở issue.
+>
+> **Một ngoại lệ đáng nhớ:** nếu **T-18** (`BR-28`) trả `200` thay vì `400 OUTCOME_BETTER_THAN_SUGGESTED`,
+> đó là bug nghiêm trọng nhất hệ thống có thể có — SRS nói nguyên văn *"enforced by the backend"*.
 
 ---
 
-## B.14 — Mẹo tăng tốc khi test
+## B.16 — Mẹo tăng tốc khi test
 
 | Muốn gì | Đặt gì ở `appsettings.Development.json` |
 | --- | --- |
 | Niêm phong ngay thay vì chờ 5 phút | `"Sealing": { "IntervalMinutes": 1 }` |
 | Snapshot analytics nhanh | `"Analytics": { "SnapshotIntervalMinutes": 1 }` |
+| **Kết quả nhận định TRI hiện ngay** | `"Triangulation": { "RecomputeIntervalMinutes": 1 }` |
+| **Theo dõi hạn sửa nhanh** | `"Triangulation": { "FollowUpIntervalMinutes": 1 }` |
+| **Không cho job TRI chạy** (debug) | `"Triangulation": { "JobsEnabled": false }` |
 | Không cho job ANL gọi GitHub thật | `"Analytics": { "JobsEnabled": false }` |
+| **Test được luồng AI thật** | `"Ai": { "ApiKey": "<khoá LLM>" }` — ⚠️ SECRET, không commit |
+| **Không bị chặn hạn mức token AI** | `"Ai": { "RoundTokenBudget": 999999999 }` |
+| **AI timeout sớm hơn** | `"Ai": { "RequestTimeoutSeconds": 30 }` |
 | Test khoá tài khoản nhanh | `"Auth": { "LockoutMinutes": 1 }` |
 | Không bị `429` khi chạy Postman Runner | `"Auth": { "LoginRequestsPerMinutePerIp": 1000 }` |
 | Xem SQL mà EF sinh ra | `"Microsoft.EntityFrameworkCore.Database.Command": "Information"` |
-| Xem lý do thật của lỗi AUTH mơ hồ | `"TriAssess": "Information"` (đã bật sẵn ở file mẫu) |
+| Xem lý do thật của lỗi AUTH mơ hồ, **và prompt AI gửi đi** | `"TriAssess": "Information"` (đã bật sẵn ở file mẫu) |
 | Thấy email thật thay vì log | `docker run -p 1025:1025 -p 8025:8025 axllent/mailpit` → `SmtpHost: "localhost"`, `SmtpPort: 1025`, `UseStartTls: false` → xem ở http://localhost:8025 |
 
 **Reset toàn bộ dữ liệu test:**
@@ -742,12 +1017,15 @@ Chạy lại app → migration + seed + DemoData chạy lại từ đầu.
 
 | Cần gì | Mở file nào |
 | --- | --- |
-| Payload đầy đủ của một endpoint | `docs/api/<module>.md` |
+| Payload đầy đủ của một endpoint | `docs/api/<module>.md` — 11/12 module đã có, chỉ `rpt.md` còn trống |
 | Quy ước chung (envelope, phân trang, mã lỗi) | `docs/api/README.md` |
 | Acceptance criteria của một FR | `docs/srs/1x-` hoặc `2x-fr-<module>.md` |
 | Một `BR-xx` nói gì | `docs/srs/31-business-rules.md` |
 | Một `MSG-*` nói gì | `docs/srs/33-messages.md` |
 | Ngưỡng của một NFR | `docs/srs/30-nfr.md` |
+| Mô hình đánh giá, ba trụ, ba khoá, TRI-2 | `docs/srs/35-assessment-model.md` |
+| Danh mục nhận định, ma trận điểm | `docs/srs/36-claim-catalogue.md` |
+| 11 việc còn chờ GVHD chốt | `docs/srs/34-constraints-assumptions.md` |
 | Một cột trong DB kiểu gì | `docs/reports/Report4_Software_Design_Document.md` §2.3 |
-| Endpoint của module chưa làm | `docs/api/planned-endpoints.md` |
-| Danh sách đầy đủ mã lỗi | `backend/src/TriAssess.Application/Common/Errors/` (10 file) |
+| Endpoint của RPT (chưa làm) | `docs/api/planned-endpoints.md` |
+| Danh sách đầy đủ mã lỗi | `backend/src/TriAssess.Application/Common/Errors/` (12 file) |
