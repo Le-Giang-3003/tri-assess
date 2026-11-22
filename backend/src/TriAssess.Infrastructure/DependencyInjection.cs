@@ -149,6 +149,11 @@ public static class DependencyInjection
         services.AddSingleton<IGeneratedReportStore, Reports.FileSystemGeneratedReportStore>();
         services.AddSingleton<IPermissionReportExporter, Reports.PermissionReportExporter>();
 
+        // RPT · Hai exporter của FR-RPT-02 và FR-RPT-05. Singleton như exporter của USR: cả hai
+        // không giữ trạng thái, chỉ nhận một DTO và trả byte.
+        services.AddSingleton<IRoundSummaryExporter, Reports.RoundSummaryExporter>();
+        services.AddSingleton<IResearchDatasetExporter, Reports.ResearchDatasetExporter>();
+
         // Hàng đợi là Singleton (một kho việc duy nhất của tiến trình) và được đăng ký hai lần có
         // chủ ý: một lần làm interface cho handler, một lần làm kiểu cụ thể cho worker đọc nó.
         services.AddSingleton<BackgroundJobQueue>();

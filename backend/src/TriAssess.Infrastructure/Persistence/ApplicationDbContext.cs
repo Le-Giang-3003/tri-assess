@@ -42,6 +42,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<PrivacyNoticeVersion> PrivacyNoticeVersions => Set<PrivacyNoticeVersion>();
     public DbSet<GeneratedReport> GeneratedReports => Set<GeneratedReport>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     // ── ACD — Thiết lập học vụ ────────────────────────────────────────────────
     public DbSet<Term> Terms => Set<Term>();

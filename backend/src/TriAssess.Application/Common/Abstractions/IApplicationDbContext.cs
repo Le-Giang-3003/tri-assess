@@ -40,6 +40,9 @@ public interface IApplicationDbContext
     /// <summary>File do job xuất sinh ra (FR-USR-06 và các báo cáo về sau).</summary>
     DbSet<GeneratedReport> GeneratedReports { get; }
 
+    /// <summary>Thông báo trong ứng dụng — <c>FR-RPT-04</c>, <c>FR-ANL-04</c>.</summary>
+    DbSet<Notification> Notifications { get; }
+
     // ── ACD — Thiết lập học vụ ────────────────────────────────────────────────
     DbSet<Term> Terms { get; }
     DbSet<ImportBatch> ImportBatches { get; }

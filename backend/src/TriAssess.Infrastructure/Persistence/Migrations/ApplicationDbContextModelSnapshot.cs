@@ -3374,6 +3374,55 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TriAssess.Domain.SystemConfig.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LinkUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "IsRead", "CreatedAt")
+                        .HasDatabaseName("IX_Notifications_UserId_IsRead_CreatedAt");
+
+                    b.ToTable("Notifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Notifications_Type", "[Type] IN ('RegistrationOpened', 'SchedulePublished', 'LockAtApproaching', 'SubmissionSealed', 'DecisionPublished', 'ActionItemDue', 'RevisionFollowUp', 'SessionCancelled', 'SessionRescheduled', 'CouncilMemberReplaced', 'CarriedOverToCouncil2', 'EarlyWarning')");
+                        });
+                });
+
             modelBuilder.Entity("TriAssess.Domain.SystemConfig.PrivacyNoticeAcknowledgement", b =>
                 {
                     b.Property<int>("UserId")
@@ -5104,6 +5153,17 @@ namespace TriAssess.Infrastructure.Persistence.Migrations
                     b.Navigation("Round");
 
                     b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("TriAssess.Domain.SystemConfig.Notification", b =>
+                {
+                    b.HasOne("TriAssess.Domain.Identity.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TriAssess.Domain.SystemConfig.PrivacyNoticeAcknowledgement", b =>

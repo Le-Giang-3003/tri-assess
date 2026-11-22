@@ -643,6 +643,7 @@ Rules that span several tables and cannot be expressed as SQL constraints are en
 | 44     | FR-USR-01: at least one active Administrator remains (checked and written in one transaction); Student and Lecturer roles not granted manually; ProgramManager needs a lecturer profile; Admin never granted to a student | UserRoles, Users, Lecturers                                                                                  |
 | 45     | FR-USR-05: notice version = highest + 1 in a transaction; increasing effective times; at most one pending version; only a pending version can be withdrawn                                                                | PrivacyNoticeVersions, PrivacyNoticeAcknowledgements                                                         |
 | 46     | FR-REG-02: a Record of Changes line referencing an action item resolves to an action item of that same team; the foreign key alone cannot express the team, which is known only through the decision                      | RegistrationFormChanges, ActionItems, MilestoneDecisions                                                     |
+| 47     | FR-RPT-03 (BR-23): a student sees a decision only once it is Published, and within it only the team outcome, their own student outcome and their own component averages — never another student's outcome and never the score given by an individual council member | MilestoneDecisions, DecisionStudentOutcomes, ClaimResults, DefenseScoreAggregates                             |
 
 ## 3. Detailed Design
 

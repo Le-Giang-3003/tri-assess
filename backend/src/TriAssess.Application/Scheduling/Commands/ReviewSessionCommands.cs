@@ -6,6 +6,7 @@ using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Scheduling.Common;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Scheduling;
+using TriAssess.Domain.SystemConfig;
 using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.Scheduling.Commands;
@@ -130,7 +131,10 @@ public sealed class MoveReviewSessionCommandHandler(
         await db.SaveChangesAsync(cancellationToken);
 
         var notified = await notifier.NotifySessionChangedAsync(
-            session.Id, "Lượt review của nhóm đã được xếp lại.", cancellationToken);
+            session.Id,
+            "Lượt review của nhóm đã được xếp lại.",
+            NotificationTypes.SessionRescheduled,
+            cancellationToken);
 
         return await BuildChangeDtoAsync(
             db, session.Id, lockResult, notified, round.TeamsPerCouncilSlot, cancellationToken);
@@ -270,7 +274,10 @@ public sealed class CancelReviewSessionCommandHandler(
         // Thông báo TRƯỚC khi đổi trạng thái: sau khi lượt thành Cancelled, hội đồng của nó không
         // còn là "hội đồng của một lượt đang diễn ra" nên danh sách người nhận sẽ rỗng.
         var notified = await notifier.NotifySessionChangedAsync(
-            session.Id, $"Lượt review đã bị huỷ. Lý do: {request.Reason}", cancellationToken);
+            session.Id,
+            $"Lượt review đã bị huỷ. Lý do: {request.Reason}",
+            NotificationTypes.SessionCancelled,
+            cancellationToken);
 
         session.Status = ReviewSessionStatuses.Cancelled;
         session.CancellationReason = request.Reason.Trim();
