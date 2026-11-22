@@ -21,16 +21,16 @@
 | Module | File | Phiên bản | Trạng thái | Endpoint | Cập nhật |
 | --- | --- | --- | --- | --- | --- |
 | AUTH — Xác thực | [auth.md](auth.md) | 1.1.0 | ✅ Đã hiện thực | 9 | 2026-11-03 |
-| USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.1.0 | ✅ Đã hiện thực (5/6 FR) | 22 | 2026-11-03 |
+| USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.2.0 | ✅ Đã hiện thực | 25 | 2026-11-20 |
 | ACD — Thiết lập học vụ | [acd.md](acd.md) | 1.0.0 | ✅ Đã hiện thực | 27 | 2026-10-25 |
-| REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.0.0 | ✅ Đã hiện thực | 20 | 2026-10-26 |
-| FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.0.0 | ✅ Đã hiện thực | 17 | 2026-10-26 |
-| SCH — Xếp lịch | [sch.md](sch.md) | 1.0.0 | ✅ Đã hiện thực | 27 | 2026-11-02 |
+| REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.1.0 | ✅ Đã hiện thực | 20 | 2026-11-20 |
+| FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.1.0 | ✅ Đã hiện thực | 17 | 2026-11-20 |
+| SCH — Xếp lịch | [sch.md](sch.md) | 1.1.0 | ✅ Đã hiện thực | 27 | 2026-11-20 |
 | EVD — Minh chứng | [evd.md](evd.md) | 1.0.0 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-11-02 |
 | OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 1.0.1 | ✅ Đã hiện thực | 20 | 2026-11-19 |
-| AI — AI Assessment Service | [ai.md](ai.md) | — | ⬜ Chưa có | — | — |
+| AI — AI Assessment Service | [ai.md](ai.md) | 1.0.0 | ✅ Đã hiện thực | 9 | 2026-11-20 |
 | ANL — Analytics Engine | [anl.md](anl.md) | 1.0.1 | ✅ Đã hiện thực | 5 | 2026-11-19 |
-| TRI — Triangulation và quyết định | [tri.md](tri.md) | — | ⬜ Chưa có | — | — |
+| TRI — Triangulation và quyết định | [tri.md](tri.md) | 1.0.0 | ✅ Đã hiện thực | 22 | 2026-11-20 |
 | RPT — Báo cáo | [rpt.md](rpt.md) | — | ⬜ Chưa có | — | — |
 
 **Chỉ endpoint đã hiện thực mới có trong tài liệu này** — đó là hợp đồng frontend gọi được ngay. Module

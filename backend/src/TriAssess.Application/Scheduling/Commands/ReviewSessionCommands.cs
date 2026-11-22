@@ -6,6 +6,7 @@ using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Scheduling.Common;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Scheduling;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.Scheduling.Commands;
 
@@ -222,11 +223,13 @@ internal sealed class CancelReviewSessionCommandValidator : AbstractValidator<Ca
 /// <remarks>
 /// <para>Quy tắc: BR-19 · NFR-13 (ghi <c>AuditLogs</c> qua interceptor).
 /// Lỗi: VALIDATION_FAILED · SESSION_ALREADY_COMPLETED · SESSION_ALREADY_CANCELLED ·
-/// ROUND_CLOSED · NOT_FOUND · FORBIDDEN_ROLE.</para>
+/// ROUND_CLOSED · SESSION_DECISION_ALREADY_APPROVED · NOT_FOUND · FORBIDDEN_ROLE.</para>
 /// <para>
-/// ⚠ Tiêu chí <i>"không huỷ được khi <c>MilestoneDecisions</c> của nhóm đã <c>Approved</c>/
-/// <c>Published</c>"</i> chưa áp được: bảng đó thuộc module TRI (FR-TRI-06), chưa hiện thực. Khi
-/// TRI lên, chỉ thêm MỘT phép kiểm ở đây; mã lỗi và hợp đồng API không đổi.
+/// Tiêu chí <i>"không huỷ được khi <c>MilestoneDecisions</c> của nhóm đã <c>Approved</c>/
+/// <c>Published</c>"</i> đã áp từ đợt TRI: một quyết định đã chốt được giải thích bằng các quan
+/// sát ghi trong lượt này, nên huỷ lượt sẽ để lại một quyết định không còn nguồn. Mã riêng
+/// <c>SESSION_DECISION_ALREADY_APPROVED</c>, không gộp vào <c>SESSION_ALREADY_COMPLETED</c>: lượt
+/// có thể vẫn đang <c>InProgress</c>, cái đã khoá là quyết định.
 /// </para>
 /// </remarks>
 public sealed class CancelReviewSessionCommandHandler(
@@ -249,6 +252,20 @@ public sealed class CancelReviewSessionCommandHandler(
             .FirstAsync(r => r.Id == session.RoundId, cancellationToken);
 
         if (round.Status == RoundStatuses.Closed) throw AcademicErrors.RoundClosed();
+
+        // FR-SCH-12 · Quyết định của mốc đã chốt thì lượt không huỷ được nữa. Đọc theo
+        // (TeamId, RoundId) — khoá nghiệp vụ của MilestoneDecisions — chứ không theo lượt: một
+        // nhóm có thể có nhiều lượt ở một mốc, và quyết định là của cặp nhóm × mốc.
+        var lockedDecisionStatus = await db.MilestoneDecisions
+            .Where(d => d.TeamId == session.TeamId
+                && d.RoundId == session.RoundId
+                && (d.Status == DecisionStatuses.Approved
+                    || d.Status == DecisionStatuses.Published))
+            .Select(d => d.Status)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (lockedDecisionStatus is not null)
+            throw SchedulingErrors.SessionDecisionAlreadyApproved(lockedDecisionStatus);
 
         // Thông báo TRƯỚC khi đổi trạng thái: sau khi lượt thành Cancelled, hội đồng của nó không
         // còn là "hội đồng của một lượt đang diễn ra" nên danh sách người nhận sẽ rỗng.

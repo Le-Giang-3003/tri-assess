@@ -177,6 +177,14 @@ public static class SchedulingErrors
         ErrorCodes.SessionAlreadyCancelled,
         "Lượt review đã bị huỷ");
 
+    /// <summary>409 · Quyết định của mốc đã chốt nên không huỷ được lượt đã sinh ra nó.</summary>
+    public static ConflictException SessionDecisionAlreadyApproved(string decisionStatus) => new(
+        $"Quyết định của mốc cho nhóm này đã ở {decisionStatus} nên không huỷ được lượt review đã "
+        + "sinh ra nó (FR-SCH-12). Nếu phải xếp lại thì phải mở lại quyết định trước.",
+        ErrorCodes.SessionDecisionAlreadyApproved,
+        "Quyết định của mốc đã chốt",
+        new Dictionary<string, object?> { ["decisionStatus"] = decisionStatus });
+
     /// <summary>409 · Council slot đã đủ nhóm hoặc vị trí đã có nhóm khác (H5, BR-11).</summary>
     public static ConflictException CouncilSlotCapacityReached(int capacity) => new(
         $"Council slot này đã nhận đủ {capacity} nhóm (ràng buộc cứng H5, BR-11).",

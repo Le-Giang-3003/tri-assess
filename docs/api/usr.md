@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.0** · 2026-11-03 |
-| Trạng thái | ✅ Đã hiện thực — 22 endpoint cho `FR-USR-01`, `03`, `04`, `05`, `06`. Chưa có: `FR-USR-02` (cấu hình, lùi tới module AI) |
+| Phiên bản | **1.2.0** · 2026-11-20 |
+| Trạng thái | ✅ Đã hiện thực — 25 endpoint cho `FR-USR-01`…`FR-USR-06` (đủ 6 FR) |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
 **Không có API tạo, sửa hồ sơ hay xoá người dùng.** Tài khoản và hồ sơ (họ tên, ngành, khoá, bộ môn) chỉ
@@ -624,9 +624,75 @@ export type UsrErrorCode =
 
 ---
 
+## `FR-USR-02` · Cấu hình hệ thống
+
+**Quyền** `Admin` · `FR-USR-02`
+
+| Method | Path | Việc | Response |
+| --- | --- | --- | --- |
+| `GET` | `/settings` | Mọi khoá cấu hình | `200` `SystemSetting[]` |
+| `GET` | `/settings/{key}` | Một khoá theo tên | `200` `SystemSetting` |
+| `PUT` | `/settings/{key}` | Sửa giá trị của một khoá | `200` `SystemSetting` |
+
+**Danh mục khoá là ĐÓNG**: không có endpoint tạo hay xoá khoá, chỉ sửa giá trị của khoá đã khai
+trong code. Một endpoint nhận khoá bất kỳ nghĩa là người vận hành gõ sai một chữ và tạo ra một khoá
+chết mà không code nào đọc.
+
+**Không khoá nào ở đây là secret** (`NFR-08`): khoá API, connection string và signing key sống ở
+`appsettings.Development.json` hoặc kho bí mật của môi trường. Vì vậy cả ba endpoint trả giá trị ra
+ngoài mà không che gì.
+
+### `SystemSetting`
+
+| Field | Kiểu | Null | Ý nghĩa |
+| --- | --- | --- | --- |
+| `key` | `string` | | Tên khoá, ví dụ `ai.enabled` |
+| `value` | `string` | | Giá trị ĐANG CÓ HIỆU LỰC — đã lưu, hoặc mặc định của danh mục |
+| `valueType` | `string` | | `Boolean` · `Integer` · `String` — quyết định widget nhập |
+| `description` | `string` | | Khoá này làm gì, viết cho người vận hành |
+| `isRequired` | `boolean` | | Khoá bắt buộc thì chỉ sửa được giá trị, không xoá được |
+| `isStored` | `boolean` | | `false` = chưa ai sửa, đang dùng giá trị mặc định |
+| `updatedByUserId` · `updatedAt` | | ✓ | |
+
+**Body của `PUT`**: `value` — chuỗi; server **kiểm và CHUẨN HOÁ** theo `valueType` (`True`, `true`
+và `TRUE` đều hợp lệ nhưng chỉ `"true"` được lưu).
+
+**Khoá hiện có**
+
+| Khoá | Dạng | Ý nghĩa |
+| --- | --- | --- |
+| `ai.enabled` | `Boolean` | Giá trị **mặc định** của công tắc AI khi tạo kỳ mới. Công tắc THẬT là của từng kỳ — `PUT /terms/{id}/ai-settings` ([ai.md](ai.md), `FR-AI-05`). Đổi khoá này **không** ảnh hưởng kỳ đã tạo |
+
+**Lỗi riêng**
+
+| HTTP | `code` | Khi nào | Frontend nên làm gì |
+| --- | --- | --- | --- |
+| 404 | `SETTING_NOT_FOUND` | Khoá không có trong danh mục | Chỉ cho sửa các khoá `GET /settings` trả về |
+| 400 | `SETTING_VALUE_INVALID` | Giá trị sai dạng; `extensions.settingValueType` | Dùng widget đúng dạng: checkbox cho `Boolean`, ô số cho `Integer` |
+
+```ts
+export interface SystemSetting {
+  key: string;
+  /** Giá trị đang có hiệu lực — đã lưu, hoặc mặc định của danh mục. */
+  value: string;
+  valueType: 'Boolean' | 'Integer' | 'String';
+  description: string;
+  isRequired: boolean;
+  /** false = chưa ai sửa, đang dùng giá trị mặc định. */
+  isStored: boolean;
+  updatedByUserId: number | null;
+  updatedAt: string | null;
+}
+
+export interface UpdateSystemSettingRequest {
+  value: string | null;
+}
+```
+
 ## Lịch sử phiên bản
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.2.0 | 2026-11-20 | **`FR-USR-02` cấu hình hệ thống**: 3 endpoint `/settings` (danh mục khoá ĐÓNG, giá trị được chuẩn hoá theo dạng). Object mới `SystemSetting`; mã lỗi mới `SETTING_NOT_FOUND`, `SETTING_VALUE_INVALID`. USR nay đủ 6 FR | Thêm màn cấu hình cho Admin; chọn widget theo `valueType`. Lưu ý `ai.enabled` chỉ là MẶC ĐỊNH cho kỳ mới — công tắc thật ở [ai.md](ai.md) |
 | 1.1.0 | 2026-11-03 | **`FR-USR-06` báo cáo phân quyền**: 5 endpoint `/reports/permission` (xuất bất đồng bộ, poll, tải file ghi `AuditLogs` `Export`, lịch sử xuất, mục xung đột cho Admin và PM). Object mới `PermissionReportExport`, `PermissionConflict`; mã lỗi mới `REPORT_NOT_READY`, `REPORT_FAILED` | Dựng `SCR-12`; thêm khối xung đột vào màn hình xếp lịch của PM |
 | 1.0.0 | 2026-10-25 | Tách từ `triassess-api-v1.0.md` bản 1.5 (§4.1). Hợp đồng **không đổi**. **Sửa cho khớp code:** ví dụ của các endpoint danh sách trước đây còn ghi `{ items, page, … }` trong `data` — thực tế `data` là mảng và phần đếm ở `meta.pagination` (từ bản 1.5); `assignments` **không còn** luôn rỗng — `teams`, `supervisedTeams` đã có dữ liệu thật; ghi rõ `action` của audit log có thể là `Logout`, `RoundTransitioned`, `TermRoundsCloned` dù bộ lọc không nhận ba giá trị này. Endpoint dự kiến của `FR-USR-02`, `06` chuyển sang `planned-endpoints.md` | Nếu đã viết theo ví dụ cũ: đọc danh sách từ `data` (mảng) và `meta.pagination` |

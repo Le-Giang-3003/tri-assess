@@ -284,6 +284,13 @@ public static class ErrorCodes
     /// <summary>400 · Một dòng Record of Changes không có action item cũng không có căn cứ (FR-REG-02).</summary>
     public const string RegistrationChangeReasonRequired = "REGISTRATION_CHANGE_REASON_REQUIRED";
 
+    /// <summary>
+    /// 400 · <c>reasonActionItemId</c> trỏ tới một mục cần xử lý không tồn tại, hoặc thuộc nhóm
+    /// khác (FR-REG-02). Tách riêng khỏi <c>REGISTRATION_CHANGE_REASON_REQUIRED</c>: dòng CÓ căn
+    /// cứ, nhưng căn cứ đó không dẫn về được.
+    /// </summary>
+    public const string RegistrationChangeReasonNotFound = "REGISTRATION_CHANGE_REASON_NOT_FOUND";
+
     /// <summary>400 · Request <c>multipart</c> gửi phiên bản phiếu không kèm file (FR-REG-03).</summary>
     public const string RegistrationFileRequired = "REGISTRATION_FILE_REQUIRED";
 
@@ -462,6 +469,13 @@ public static class ErrorCodes
 
     /// <summary>409 · Lượt đã <c>Cancelled</c> — huỷ lần hai hoặc xếp lại không có nghĩa (FR-SCH-12).</summary>
     public const string SessionAlreadyCancelled = "SESSION_ALREADY_CANCELLED";
+
+    /// <summary>
+    /// 409 · Huỷ lượt khi quyết định của mốc đã <c>Approved</c>/<c>Published</c> (FR-SCH-12).
+    /// Khác <c>SESSION_ALREADY_COMPLETED</c>: chính lượt vẫn mở được, nhưng kết quả của mốc đã
+    /// chốt dựa trên nó nên huỷ sẽ bỏ lại một quyết định không còn nguồn quan sát.
+    /// </summary>
+    public const string SessionDecisionAlreadyApproved = "SESSION_DECISION_ALREADY_APPROVED";
 
     /// <summary>409 · Vị trí trong council slot đã có nhóm khác, hoặc slot đã đủ nhóm (H5, BR-11).</summary>
     public const string CouncilSlotCapacityReached = "COUNCIL_SLOT_CAPACITY_REACHED";
@@ -692,4 +706,174 @@ public static class ErrorCodes
     /// 409 · Bộ minh chứng chưa niêm phong nên chưa có snapshot nào của nó (FR-ANL-02).
     /// </summary>
     public const string AnalyticsSnapshotNotAvailable = "ANALYTICS_SNAPSHOT_NOT_AVAILABLE";
+
+    // ── AI · AI Assessment (FR-AI-01…05) ──────────────────────────────────────
+
+    /// <summary>409 · AI đang TẮT cho kỳ này nên không chạy được (FR-AI-05, BR-34).</summary>
+    /// <remarks>
+    /// Mã riêng chứ không dùng <see cref="AiProviderNotConfigured"/>: tắt là một QUYẾT ĐỊNH của
+    /// Admin, chưa nối là một việc chưa làm của người vận hành. Hai nguyên nhân thì hai thông điệp
+    /// (CLAUDE.md §3.2), và chỉ một trong hai là thứ người dùng có thể nhờ ai đó sửa.
+    /// </remarks>
+    public const string AiDisabledForTerm = "AI_DISABLED_FOR_TERM";
+
+    /// <summary>409 · Hệ thống chưa khai khoá của nhà cung cấp LLM nên chưa chạy được.</summary>
+    public const string AiProviderNotConfigured = "AI_PROVIDER_NOT_CONFIGURED";
+
+    /// <summary>
+    /// 409 · Bộ minh chứng chưa niêm phong nên chưa chạy AI được (BR-14).
+    /// </summary>
+    /// <remarks>
+    /// Mã riêng, không dùng lại <see cref="SubmissionNotSealed"/> của OBS: ở đó niêm phong là điều
+    /// kiện để MỞ buổi hội đồng, ở đây nó là điều kiện để AI đọc một bộ tài liệu cố định. Hai việc
+    /// khác nhau nên frontend hiện hai thông điệp khác nhau.
+    /// </remarks>
+    public const string AiSubmissionNotSealed = "AI_SUBMISSION_NOT_SEALED";
+
+    /// <summary>409 · Đã có một lần chạy đang chờ hoặc đang chạy cho bộ minh chứng này.</summary>
+    /// <remarks>
+    /// Chặn chạy song song thay vì xếp hàng: hai run cùng lúc trên cùng một bộ sẽ ghi hai bộ quan
+    /// sát Industry cho cùng một nhận định, và dòng nào thắng là do thứ tự lưu quyết định — tức là
+    /// kết quả của nhóm phụ thuộc vào may mắn.
+    /// </remarks>
+    public const string AiRunInProgress = "AI_RUN_IN_PROGRESS";
+
+    /// <summary>409 · Mốc đã dùng hết hạn mức token (NFR-27).</summary>
+    public const string AiBudgetExceeded = "AI_BUDGET_EXCEEDED";
+
+    /// <summary>409 · Khung của mốc không khai nguồn Industry AI nào nên không có gì để chạy.</summary>
+    /// <remarks>
+    /// Không phải lỗi dữ liệu: một khung hoàn toàn được phép không dùng AI. Nhưng người bấm nút
+    /// phải biết vì sao không có gì xảy ra, thay vì nhận một run <c>Succeeded</c> rỗng.
+    /// </remarks>
+    public const string AiNoChecksInFramework = "AI_NO_CHECKS_IN_FRAMEWORK";
+
+    /// <summary>409 · Nhận xét này đã được xác nhận hoặc bỏ qua rồi (FR-AI-04).</summary>
+    /// <remarks>
+    /// Một lần đã xét KHÔNG xét lại: tỉ lệ <c>Confirmed</c> trên tổng đã xét là số đo của NFR-22,
+    /// và nó không còn là một phép đo nếu đổi được mỗi lần ai đó đổi ý.
+    /// </remarks>
+    public const string AiFindingAlreadyReviewed = "AI_FINDING_ALREADY_REVIEWED";
+
+    // ── TRI · Kết quả nhận định và xung đột (FR-TRI-02, FR-TRI-04) ────────────
+
+    /// <summary>409 · Kết quả này không ở <c>Conflict</c> nên không có gì để chốt (FR-TRI-04).</summary>
+    public const string ClaimResultNotInConflict = "CLAIM_RESULT_NOT_IN_CONFLICT";
+
+    /// <summary>400 · Giá trị chốt không nằm trong khoảng các trụ đã ghi (BR-41).</summary>
+    /// <remarks>
+    /// BR-41 là quy tắc <i>xác minh một phần</i>: hội đồng chọn GIỮA các bằng chứng đã có, họ
+    /// không đưa thêm một giá trị thứ tư. Một giá trị ngoài khoảng đó nghĩa là hội đồng đang tự đo
+    /// lại, và khi đó không còn nguồn nào giải thích được con số cuối.
+    /// </remarks>
+    public const string ResolutionValueOutOfRange = "RESOLUTION_VALUE_OUT_OF_RANGE";
+
+    // ── TRI · Quyết định mốc (FR-TRI-06, 08, 09) ──────────────────────────────
+
+    /// <summary>409 · Mốc này không ra kết luận nên không tính được gợi ý (BR-27).</summary>
+    public const string OutcomeModeNotClaimCeiling = "OUTCOME_MODE_NOT_CLAIM_CEILING";
+
+    /// <summary>409 · Mốc này không dùng ma trận điểm (FR-TRI-13, MSG-TRI-04).</summary>
+    public const string OutcomeModeNotScoreMatrix = "OUTCOME_MODE_NOT_SCORE_MATRIX";
+
+    /// <summary>409 · Quyết định không còn ở <c>Draft</c> nên là chỉ đọc (FR-TRI-06).</summary>
+    public const string DecisionNotEditable = "DECISION_NOT_EDITABLE";
+
+    /// <summary>409 · Nhóm này đã có quyết định ở mốc này.</summary>
+    public const string DecisionAlreadyExists = "DECISION_ALREADY_EXISTS";
+
+    /// <summary>409 · Thao tác này cần quyết định ở một trạng thái khác.</summary>
+    public const string DecisionStatusInvalid = "DECISION_STATUS_INVALID";
+
+    /// <summary>400 · Hội đồng chọn kết luận TỐT HƠN gợi ý (BR-28, MSG-TRI-02).</summary>
+    /// <remarks>
+    /// <b>Đây là mã lỗi quan trọng nhất của module.</b> BR-28 nói rõ <i>"there is no leniency"</i>
+    /// và đặc tả yêu cầu backend ép nó — không phải giao diện. Mã riêng chứ không dùng
+    /// <see cref="BusinessRuleViolated"/> chung, vì frontend phải hiện được đúng mức trần nào đang
+    /// chặn.
+    /// </remarks>
+    public const string OutcomeBetterThanSuggested = "OUTCOME_BETTER_THAN_SUGGESTED";
+
+    /// <summary>400 · Chọn kết luận xấu hơn gợi ý mà không ghi lý do (MSG-TRI-03).</summary>
+    public const string OutcomeNoteRequired = "OUTCOME_NOTE_REQUIRED";
+
+    /// <summary>400 · Kết luận của sinh viên tốt hơn kết luận của nhóm (BR-35).</summary>
+    public const string StudentOutcomeBetterThanTeam = "STUDENT_OUTCOME_BETTER_THAN_TEAM";
+
+    /// <summary>
+    /// 400 · <c>PassWithRevisions</c> mà thiếu hạn sửa hoặc thiếu mục bắt buộc (FR-TRI-06).
+    /// </summary>
+    public const string RevisionPlanRequired = "REVISION_PLAN_REQUIRED";
+
+    /// <summary>
+    /// 400 · Còn nhận định BẮT BUỘC ở <c>Pending</c> hoặc <c>Conflict</c> (BR-32, MSG-TRI-01).
+    /// </summary>
+    public const string MandatoryClaimsUnsettled = "MANDATORY_CLAIMS_UNSETTLED";
+
+    /// <summary>400 · Chưa đủ kết luận của từng sinh viên để gửi duyệt (FR-TRI-06).</summary>
+    public const string StudentOutcomesIncomplete = "STUDENT_OUTCOMES_INCOMPLETE";
+
+    /// <summary>409 · Người gọi đã ký quyết định này rồi (FR-TRI-08).</summary>
+    public const string DecisionAlreadySigned = "DECISION_ALREADY_SIGNED";
+
+    /// <summary>400 · Từ chối quyết định mà không có nhận xét (FR-TRI-08).</summary>
+    public const string RejectionCommentRequired = "REJECTION_COMMENT_REQUIRED";
+
+    // ── TRI · Mục cần xử lý (FR-TRI-07, 11, 12) ───────────────────────────────
+
+    /// <summary>409 · Mục này không nhận trả lời ở trạng thái hiện tại (FR-TRI-11).</summary>
+    public const string ActionItemNotOpenForResponse = "ACTION_ITEM_NOT_OPEN_FOR_RESPONSE";
+
+    /// <summary>400 · Nhóm gửi trả lời sau hạn (FR-TRI-11).</summary>
+    public const string ActionItemPastDue = "ACTION_ITEM_PAST_DUE";
+
+    /// <summary>409 · Mục chưa có trả lời nào để xác minh (FR-TRI-12).</summary>
+    public const string ActionItemNotSubmitted = "ACTION_ITEM_NOT_SUBMITTED";
+
+    /// <summary>400 · Từ chối một trả lời mà không ghi chú (FR-TRI-12) ⚠ SRS §5.4 #10.</summary>
+    public const string VerificationNoteRequired = "VERIFICATION_NOTE_REQUIRED";
+
+    // ── TRI · Ma trận điểm Council 1.2 (FR-TRI-13) ────────────────────────────
+
+    /// <summary>400 · Điểm vượt <c>MaxScore</c> của thành phần (FR-TRI-13).</summary>
+    public const string DefenseScoreOutOfRange = "DEFENSE_SCORE_OUT_OF_RANGE";
+
+    /// <summary>400 · Thành phần điểm không thuộc khung của mốc.</summary>
+    public const string ScoreComponentNotInFramework = "SCORE_COMPONENT_NOT_IN_FRAMEWORK";
+
+    /// <summary>400 · <c>studentId</c> không khớp <c>ScoreScope</c> của thành phần.</summary>
+    public const string ScoreComponentScopeMismatch = "SCORE_COMPONENT_SCOPE_MISMATCH";
+
+    /// <summary>400 · Còn ô trong ma trận thiếu điểm của một thành viên (MSG-TRI-05).</summary>
+    public const string DefenseScoresIncomplete = "DEFENSE_SCORES_INCOMPLETE";
+
+    /// <summary>409 · Khung chưa khai ngưỡng đạt nên không kết luận được (FR-TRI-13).</summary>
+    public const string PassThresholdNotConfigured = "PASS_THRESHOLD_NOT_CONFIGURED";
+
+    // ── TRI · Chuyển sang Council 2 (FR-TRI-14) ───────────────────────────────
+
+    /// <summary>409 · Mốc đích không phải mốc Council 2 (FR-TRI-14).</summary>
+    public const string RoundNotSecondDefense = "ROUND_NOT_SECOND_DEFENSE";
+
+    /// <summary>409 · Quyết định nguồn chưa công bố nên chưa chuyển được (FR-TRI-14).</summary>
+    public const string SourceDecisionNotPublished = "SOURCE_DECISION_NOT_PUBLISHED";
+
+    /// <summary>409 · Quyết định nguồn không cho kết quả nào cần làm lại (FR-TRI-14).</summary>
+    public const string NoCarryOverCandidates = "NO_CARRY_OVER_CANDIDATES";
+
+    /// <summary>409 · Hạng mục này đã được chuyển sang mốc đích rồi.</summary>
+    public const string CarryOverAlreadyExists = "CARRY_OVER_ALREADY_EXISTS";
+
+    // ── USR · Cấu hình hệ thống (FR-USR-02) ───────────────────────────────────
+
+    /// <summary>404 · Không có khoá cấu hình nào tên như vậy (FR-USR-02).</summary>
+    /// <remarks>
+    /// Mã riêng chứ không dùng <see cref="NotFound"/> chung: danh mục khoá là hữu hạn và biết
+    /// trước, nên thông điệp nói được <i>"khoá này không tồn tại"</i> thay vì <i>"không tìm
+    /// thấy"</i>.
+    /// </remarks>
+    public const string SettingNotFound = "SETTING_NOT_FOUND";
+
+    /// <summary>400 · Giá trị không đúng dạng của khoá đó (FR-USR-02).</summary>
+    public const string SettingValueInvalid = "SETTING_VALUE_INVALID";
 }

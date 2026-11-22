@@ -1,0 +1,264 @@
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using TriAssess.Application.Common.Abstractions;
+using TriAssess.Domain.Framework;
+using TriAssess.Domain.Registration;
+
+namespace TriAssess.Application.AiAssessment.Common;
+
+/// <summary>
+/// Dựng hồ sơ gửi cho nhà cung cấp LLM, và <b>bỏ dữ liệu cá nhân trước khi gửi</b> (FR-AI-02,
+/// NFR-26).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Phục vụ: FR-AI-02 · Quy tắc: BR-22 (AI đánh giá SẢN PHẨM, không đánh giá người) · NFR-26
+/// (không gửi email và mã sinh viên).
+/// </para>
+/// <para>
+/// <b>Việc lọc nằm ở tầng Application, không ở client của nhà cung cấp.</b> Hai lý do: nó là quyết
+/// định nghiệp vụ (NFR-26 nói CÁI GÌ không được gửi), và nó phải test được mà không cần một nhà
+/// cung cấp nào — <see cref="Scrub"/> là hàm thuần nên unit test gọi nó trực tiếp. Đặt phép lọc
+/// trong client nghĩa là nó chỉ được kiểm khi có mạng.
+/// </para>
+/// <para>
+/// <b>Danh sách code được trích XÁC ĐỊNH trước, model chỉ đối chiếu.</b> SRS §3.10.1: <i>"code
+/// structure is first extracted deterministically and the model only matches documents against
+/// that list"</i>. Ở đây danh sách đó là đường dẫn file của các commit ĐÃ ĐỒNG BỘ
+/// (<c>RepoCommitFiles</c> của ANL) — không phải thứ model tự đi đọc. Nhờ vậy câu trả lời
+/// <i>"use case này có code không"</i> dựa trên một tập hữu hạn mà người ta kiểm lại được, và BR-22
+/// được giữ: AI nhìn cấu trúc sản phẩm, không nhìn ai viết dòng nào.
+/// </para>
+/// </remarks>
+public sealed partial class AiPromptBuilder(IApplicationDbContext db)
+{
+    /// <summary>Số đường dẫn file tối đa đưa vào danh sách code của một lần chạy.</summary>
+    /// <remarks>
+    /// Chặn trên hạ tầng, không phải ngưỡng nghiệp vụ: một repository lớn có hàng chục nghìn đường
+    /// dẫn và cả danh sách đó sẽ vượt cửa sổ ngữ cảnh của model. Đường dẫn được sắp theo thứ tự
+    /// TIỀN ĐỊNH trước khi cắt, nên hai lần chạy trên cùng dữ liệu nhận cùng một danh sách.
+    /// </remarks>
+    public const int MaxCodeInventoryPaths = 2_000;
+
+    /// <summary>
+    /// Dựng hồ sơ cho một lần chạy: các kiểm AI của khung, tài liệu đã niêm phong, danh sách code
+    /// và use case đã đăng ký.
+    /// </summary>
+    /// <param name="submission">Bộ minh chứng đã niêm phong.</param>
+    /// <param name="maxTokens">Chặn trên token của lần chạy.</param>
+    /// <param name="cancellationToken">Token huỷ.</param>
+    /// <remarks>
+    /// Trả <c>null</c> khi khung của mốc không khai kiểm AI nào — người gọi biến nó thành
+    /// <c>409 AI_NO_CHECKS_IN_FRAMEWORK</c>. Không ném ở đây vì lớp này không biết gì về HTTP.
+    /// </remarks>
+    public async Task<AiAssessmentRequest?> BuildAsync(
+        AiSubmissionContext submission,
+        int maxTokens,
+        CancellationToken cancellationToken)
+    {
+        var checks = await ReadAiChecksAsync(submission.FrameworkId, cancellationToken);
+        if (checks.Count == 0) return null;
+
+        var documents = await ReadDocumentsAsync(submission.SubmissionId, cancellationToken);
+        var codeInventory = await ReadCodeInventoryAsync(submission.TeamId, cancellationToken);
+        var useCases = await ReadUseCasesAsync(submission.TeamId, cancellationToken);
+
+        return new AiAssessmentRequest(
+            Domain.Ai.AiRunDefaults.CurrentPromptVersion,
+            maxTokens,
+            checks,
+            documents,
+            codeInventory,
+            useCases);
+    }
+
+    /// <summary>
+    /// Các kiểm AI mà khung của mốc yêu cầu — nguồn <c>Industry</c> + <c>Derived</c> +
+    /// <c>CheckKey</c> bắt đầu bằng <c>ai.</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Lọc theo <see cref="FrameworkCheckKeys.IsAiCheckKey"/> (tiền tố <c>ai.</c>) chứ không theo
+    /// danh sách cứng: một khoá <c>ai.*</c> mới thêm vào khung sẽ tự được gửi cho AI thay vì âm
+    /// thầm không bao giờ sinh quan sát nào.
+    /// </para>
+    /// <para>
+    /// <b>Chỉ nhận định cấp NHÓM</b> (BR-22): AI không bao giờ đánh giá một sinh viên cụ thể. Một
+    /// nhận định <c>Individual</c> có nguồn <c>ai.*</c> là lỗi cấu hình của khung, và ở đây nó bị
+    /// bỏ qua thay vì gửi đi — gửi đi là vi phạm BR-22, còn ném lỗi sẽ chặn cả lần chạy vì một
+    /// nhận định sai.
+    /// </para>
+    /// </remarks>
+    private async Task<IReadOnlyList<AiCheckRequest>> ReadAiChecksAsync(
+        int? frameworkId,
+        CancellationToken cancellationToken)
+    {
+        if (frameworkId is null) return [];
+
+        var rows = await db.ClaimDefinitions
+            .AsNoTracking()
+            .Where(c => c.FrameworkId == frameworkId && c.Scope == ClaimScopes.Team)
+            .Join(
+                db.ClaimSources.Where(s =>
+                    s.Source == ClaimSourcePillars.Industry
+                    && s.Origin == ClaimSourceOrigins.Derived
+                    && s.CheckKey != null),
+                claim => claim.Id,
+                source => source.ClaimDefinitionId,
+                (claim, source) => new
+                {
+                    claim.Code,
+                    claim.Title,
+                    claim.Description,
+                    claim.ValueType,
+                    source.CheckKey,
+                    claim.SortOrder,
+                })
+            .OrderBy(c => c.SortOrder)
+            .ThenBy(c => c.Code)
+            .ToListAsync(cancellationToken);
+
+        // Lọc tiền tố `ai.` ở bộ nhớ: EF dịch được `StartsWith`, nhưng danh mục khoá còn có rule
+        // key và metric key, nên lọc ở đây dùng CHUNG một phép kiểm với FrameworkCheckKeys.
+        return rows
+            .Where(r => FrameworkCheckKeys.IsAiCheckKey(r.CheckKey))
+            .Select(r => new AiCheckRequest(
+                r.CheckKey!,
+                r.Code,
+                r.ValueType,
+                Scrub(r.Description ?? r.Title)))
+            .ToList();
+    }
+
+    /// <summary>Tài liệu của bộ minh chứng đã niêm phong, tên file đã lọc (NFR-26).</summary>
+    /// <remarks>
+    /// <para>
+    /// Chỉ bản MỚI NHẤT của mỗi tag: <c>SubmissionArtifacts</c> giữ mọi phiên bản đã nộp, và gửi
+    /// cả lịch sử cho model nghĩa là nó đối chiếu tài liệu với một bản nhóm đã thay.
+    /// </para>
+    /// <para>
+    /// <see cref="AiDocumentInput.Excerpt"/> luôn <c>null</c> ở phiên bản này: hệ thống chưa trích
+    /// nội dung <c>.docx</c> / <c>.pdf</c>. Hệ quả phải biết: các kiểm cần đọc nội dung tài liệu
+    /// (ví dụ <c>ai.report_language_english</c>) sẽ không có căn cứ, và nhà cung cấp trả về một
+    /// kết quả không kết luận được — đúng theo BR-34, quan sát Industry khi đó là
+    /// <i>Unavailable</i>, không phải một con số đoán. Khi thêm phần trích nội dung thì chỉ hàm
+    /// này đổi.
+    /// </para>
+    /// </remarks>
+    private async Task<IReadOnlyList<AiDocumentInput>> ReadDocumentsAsync(
+        int submissionId,
+        CancellationToken cancellationToken)
+    {
+        var artifacts = await db.SubmissionArtifacts
+            .AsNoTracking()
+            .Where(a => a.SubmissionId == submissionId)
+            .Select(a => new { a.ArtifactTypeCode, a.Version, a.FileName })
+            .ToListAsync(cancellationToken);
+
+        return artifacts
+            .GroupBy(a => a.ArtifactTypeCode)
+            .Select(g => g.OrderByDescending(a => a.Version).First())
+            .OrderBy(a => a.ArtifactTypeCode, StringComparer.Ordinal)
+            .Select(a => new AiDocumentInput(
+                a.ArtifactTypeCode,
+                Scrub(a.FileName ?? "(không có tên file)"),
+                Excerpt: null))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Danh sách đường dẫn file đã trích XÁC ĐỊNH từ các commit đã đồng bộ — xem ghi chú của lớp.
+    /// </summary>
+    /// <remarks>
+    /// Nhóm chưa khai repository, hoặc chưa đồng bộ lần nào, thì danh sách RỖNG — và đó là một
+    /// trạng thái hợp lệ, không phải lỗi: các kiểm đối chiếu code sẽ không kết luận được và quan
+    /// sát Industry là <i>Unavailable</i> (BR-34).
+    /// </remarks>
+    private async Task<IReadOnlyList<string>> ReadCodeInventoryAsync(
+        int teamId,
+        CancellationToken cancellationToken)
+    {
+        var repositoryIds = await db.TeamRepositories
+            .AsNoTracking()
+            .Where(r => r.TeamId == teamId && r.IsActive)
+            .Select(r => r.Id)
+            .ToListAsync(cancellationToken);
+
+        if (repositoryIds.Count == 0) return [];
+
+        return await db.RepoCommitFiles
+            .AsNoTracking()
+            .Where(f => repositoryIds.Contains(f.RepositoryId))
+            .Select(f => f.Path)
+            .Distinct()
+            .OrderBy(path => path)
+            .Take(MaxCodeInventoryPaths)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Use case nhóm đã đăng ký ở Report 3 — đối tượng của kiểm đối chiếu code.</summary>
+    private async Task<IReadOnlyList<AiUseCaseInput>> ReadUseCasesAsync(
+        int teamId,
+        CancellationToken cancellationToken)
+    {
+        var useCases = await db.UseCases
+            .AsNoTracking()
+            .Where(u => u.TeamId == teamId
+                && u.RegisteredInReport3
+                && u.TeamStatus != UseCaseTeamStatuses.Dropped)
+            .OrderBy(u => u.Code)
+            .Select(u => new { u.Code, u.Name, u.TransactionCount })
+            .ToListAsync(cancellationToken);
+
+        return useCases
+            .Select(u => new AiUseCaseInput(u.Code, Scrub(u.Name), u.TransactionCount))
+            .ToList();
+    }
+
+    /// <summary>
+    /// NFR-26 · Bỏ email và mã sinh viên khỏi một đoạn văn bản trước khi gửi cho nhà cung cấp.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Thay bằng chỗ trống có nhãn, không xoá hẳn.</b> Một câu mất hẳn một từ đọc sai nghĩa,
+    /// còn <c>[email đã ẩn]</c> giữ nguyên cấu trúc câu và nói rõ cho model rằng ở đó từng có một
+    /// định danh — nhờ vậy nó không đoán ra một cái tên để lấp chỗ trống.
+    /// </para>
+    /// <para>
+    /// <b>Lọc theo HÌNH DẠNG, không theo danh sách người.</b> Tra danh sách nghĩa là một mã sinh
+    /// viên của kỳ khác, hoặc một mã viết sai một ký tự, sẽ lọt qua. Hình dạng mã sinh viên của cơ
+    /// sở là hai chữ cái ngành + sáu chữ số (<c>SE170001</c>), và nó không trùng với cách viết nào
+    /// khác trong tài liệu kỹ thuật.
+    /// </para>
+    /// <para>
+    /// Hàm thuần và <c>static</c> nên unit test gọi trực tiếp — NFR-26 là thứ phải có test riêng,
+    /// vì một lỗi ở đây gửi dữ liệu cá nhân ra ngoài hệ thống mà không ai thấy.
+    /// </para>
+    /// </remarks>
+    public static string Scrub(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return text;
+
+        var scrubbed = EmailPattern().Replace(text, "[email đã ẩn]");
+
+        return StudentCodePattern().Replace(scrubbed, "[mã sinh viên đã ẩn]");
+    }
+
+    /// <summary>Địa chỉ email ở dạng thông dụng nhất.</summary>
+    [GeneratedRegex(
+        @"[\w.+-]+@[\w-]+(\.[\w-]+)+",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex EmailPattern();
+
+    /// <summary>
+    /// Mã sinh viên: hai chữ cái ngành + sáu chữ số, ví dụ <c>SE170001</c>.
+    /// </summary>
+    /// <remarks>
+    /// <c>\b</c> ở hai đầu để không cắt giữa một chuỗi dài hơn (một hash commit chẳng hạn): cắt
+    /// giữa hash sẽ làm vị trí minh chứng của AI trỏ vào một commit không tồn tại.
+    /// </remarks>
+    [GeneratedRegex(
+        @"\b[A-Za-z]{2}\d{6}\b",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex StudentCodePattern();
+}

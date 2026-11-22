@@ -15,6 +15,7 @@ using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.Scheduling;
 using TriAssess.Domain.SystemConfig;
+using TriAssess.Domain.Triangulation;
 using TriAssess.Infrastructure.Persistence;
 
 namespace TriAssess.Api.IntegrationTests.TestKit;
@@ -89,6 +90,12 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         // chạy trong test là một lời gọi ra ngoài không ai muốn và nó tiêu hạn mức API.
         builder.UseSetting("Analytics:JobsEnabled", "false");
 
+        // TRI · hai job nền (tính lại kết quả nhận định, theo dõi hạn sửa) bị TẮT: chúng ghi vào
+        // ClaimObservations, ClaimResults và MilestoneDecisions theo chu kỳ, nên để chúng chạy sẽ
+        // làm dữ liệu đổi dưới chân test. Nghiệp vụ của chúng được nghiệm thu ở unit test, nơi
+        // đồng hồ điều khiển được.
+        builder.UseSetting("Triangulation:JobsEnabled", "false");
+
         foreach (var (key, value) in _settingOverrides)
         {
             builder.UseSetting(key, value);
@@ -142,6 +149,14 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<StubGitHubRepositoryClient>();
             services.AddSingleton<IGitHubRepositoryClient>(
                 sp => sp.GetRequiredService<StubGitHubRepositoryClient>());
+
+            // AI · client thật gọi API của nhà cung cấp qua mạng và tiêu token thật, nên nó được
+            // thay bằng fake. Đăng ký hai lần như StubGitHubRepositoryClient: một lần làm kiểu cụ
+            // thể cho test điều khiển, một lần làm interface cho handler.
+            services.RemoveAll<IAiAssessmentClient>();
+            services.AddSingleton<StubAiAssessmentClient>();
+            services.AddSingleton<IAiAssessmentClient>(
+                sp => sp.GetRequiredService<StubAiAssessmentClient>());
         });
     }
 
@@ -482,6 +497,68 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         round.Status = status;
 
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Một mục cần xử lý THẬT của nhóm: mốc Review 1 đã công bố quyết định, quyết định có một mục.
+    /// </summary>
+    /// <remarks>
+    /// Dùng cho tiêu chí <c>reasonActionItemId</c> của FR-REG-02: dòng Record of Changes phải dẫn
+    /// về một mục cần xử lý của CHÍNH nhóm, nên tiền đề là cả chuỗi mốc → quyết định → mục.
+    /// Ghi thẳng qua DbContext: chuỗi API của TRI đã được nghiệm thu ở <c>TriEndpointTests</c>.
+    /// </remarks>
+    public async Task<int> CreateActionItemAsync(
+        int termId,
+        int teamId,
+        int lecturerId,
+        string priority = ActionItemPriorities.Mandatory)
+    {
+        var framework = await CreateFrameworkAsync(
+            MilestoneTypes.ScopeReview, $"SE-AI-{Guid.NewGuid():N}"[..20]);
+
+        var round = await CreateRoundAsync(
+            termId,
+            MilestoneTypes.ScopeReview,
+            sequence: 9,
+            frameworkId: framework.Id,
+            status: RoundStatuses.Closed);
+
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var decision = new MilestoneDecision
+        {
+            TeamId = teamId,
+            RoundId = round.Id,
+            FrameworkId = framework.Id,
+            FrameworkVersion = framework.Version,
+            Status = DecisionStatuses.Published,
+            PreparedByLecturerId = lecturerId,
+            PublishedByLecturerId = lecturerId,
+            PublishedAt = DateTime.UtcNow.AddDays(-1),
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+        };
+
+        db.MilestoneDecisions.Add(decision);
+        await db.SaveChangesAsync();
+
+        var item = new ActionItem
+        {
+            DecisionId = decision.Id,
+            Code = "AI-01",
+            Priority = priority,
+            Title = "Thu hẹp phạm vi theo góp ý của Hội đồng Review 1",
+            Status = ActionItemStatuses.Open,
+            SortOrder = 1,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+        };
+
+        db.ActionItems.Add(item);
+        await db.SaveChangesAsync();
+
+        return item.Id;
     }
 
     /// <summary>Sinh slot cho một mốc bằng khuôn của BR-10 (FR-SCH-02).</summary>

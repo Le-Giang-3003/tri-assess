@@ -135,6 +135,44 @@ public static class DependencyInjection
         services.AddScoped<Analytics.Common.RepositorySyncService>();
         services.AddScoped<Analytics.Common.AnalyticsSnapshotService>();
 
+        // ── AI ────────────────────────────────────────────────────────────────
+        // AI · hạn mức token theo mốc, model, timeout (FR-AI-01, NFR-27). Mặc định đã là giá trị
+        // dùng được, nên thiếu section `Ai` thì hệ thống vẫn chạy — khi đó nhà cung cấp coi như
+        // chưa nối và quan sát Industry AI là Unavailable (BR-34).
+        services.AddOptions<AiOptions>()
+            .Bind(configuration.GetSection(AiOptions.SectionName))
+            .ValidateOnStart();
+
+        // AiAccess là cửa phân quyền duy nhất của module, và nó mang một bất đối xứng mà không
+        // handler nào được tự hiện thực lại: GVHD đọc kết quả ngay (BR-40 đã đóng trụ của họ), còn
+        // hội đồng chỉ thấy `status` tới khi khoá đánh giá (BR-31). AiPromptBuilder là chỗ duy nhất
+        // lọc dữ liệu cá nhân trước khi gửi ra ngoài (NFR-26). AiRunService là việc nền, đăng ký ở
+        // đây để hàng đợi lấy ra từ scope riêng của nó — cùng mẫu với SubmissionSealer của EVD.
+        services.AddScoped<AiAssessment.Common.AiAccess>();
+        services.AddScoped<AiAssessment.Common.AiPromptBuilder>();
+        services.AddScoped<AiAssessment.Common.AiRunService>();
+
+        // ── TRI ───────────────────────────────────────────────────────────────
+        // TriangulationAccess là cửa phân quyền duy nhất: bốn nhóm chủ sở hữu, cộng việc che cột
+        // Industry theo BR-31 và che quyết định chưa công bố theo BR-23.
+        // DecisionWriteGuard là cửa duy nhất mà các command ghi quyết định đi qua để ép BR-28,
+        // BR-32 và BR-35 — viết lại ở từng handler là bảo đảm một handler sẽ cho hội đồng nới kết
+        // luận. Cùng lý do với FrameworkEditGuard của FWK.
+        // DerivedObservationEngine là chủ sở hữu DUY NHẤT của quan sát dẫn xuất; ClaimResultEngine
+        // là chỗ duy nhất gọi thuật toán TRI-2. Hai job nền đăng ký ở đây để bộ hẹn giờ của
+        // Infrastructure lấy ra từ scope riêng.
+        services.AddScoped<Triangulation.Common.TriangulationAccess>();
+        services.AddScoped<Triangulation.Common.DecisionWriteGuard>();
+        services.AddScoped<Triangulation.Common.DerivedObservationEngine>();
+        services.AddScoped<Triangulation.Common.ClaimResultEngine>();
+        services.AddScoped<Triangulation.Common.SuggestedOutcomeReader>();
+        services.AddScoped<Triangulation.Common.DefenseScoreAggregator>();
+        services.AddScoped<Triangulation.Common.DecisionNotifier>();
+        services.AddScoped<Triangulation.Common.ClaimResultRecomputeService>();
+        services.AddScoped<Triangulation.Common.RevisionFollowUpService>();
+        services.AddScoped<Triangulation.Queries.DecisionReader>();
+        services.AddScoped<Triangulation.Queries.CarryOverReader>();
+
         // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────
         // Builder dùng chung bởi job xuất file và endpoint xem xung đột của PM, nên hai bên luôn là
         // MỘT phép kiểm. Processor được việc nền lấy ra từ scope riêng của nó.

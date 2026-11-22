@@ -593,7 +593,7 @@ The status values stored in the database are exactly the states of the state mac
 | GeneratedReports.Status                  | Queued · Running · Succeeded · Failed                                   | Export jobs of FR-USR-06, FR-RPT-02, FR-RPT-05, FR-OBS-08 |
 | Outcomes (Suggested, Outcome, Effective) | Pass · PassWithRevisions · RetakeDefense2 · Redo                        | FR-TRI-05, FR-TRI-06, FR-TRI-10, FR-TRI-13                |
 
-Rules that span several tables and cannot be expressed as SQL constraints are enforced in the application; each of the 45 rules below has its own unit test (NFR-17).
+Rules that span several tables and cannot be expressed as SQL constraints are enforced in the application; each of the 46 rules below has its own unit test (NFR-17).
 
 | **\#** | **Rule**                                                                                                                                                                                                                  | **Tables**                                                                                                   |
 |--------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
@@ -642,6 +642,7 @@ Rules that span several tables and cannot be expressed as SQL constraints are en
 | 43     | FR-RPT-05: the research dataset excludes every line whose people have not all given research consent                                                                                                                      | PrivacyNoticeAcknowledgements, ClaimObservations, GeneratedReports                                           |
 | 44     | FR-USR-01: at least one active Administrator remains (checked and written in one transaction); Student and Lecturer roles not granted manually; ProgramManager needs a lecturer profile; Admin never granted to a student | UserRoles, Users, Lecturers                                                                                  |
 | 45     | FR-USR-05: notice version = highest + 1 in a transaction; increasing effective times; at most one pending version; only a pending version can be withdrawn                                                                | PrivacyNoticeVersions, PrivacyNoticeAcknowledgements                                                         |
+| 46     | FR-REG-02: a Record of Changes line referencing an action item resolves to an action item of that same team; the foreign key alone cannot express the team, which is known only through the decision                      | RegistrationFormChanges, ActionItems, MilestoneDecisions                                                     |
 
 ## 3. Detailed Design
 
