@@ -62,19 +62,21 @@ export function AuthLayout({
       </div>
     );
   }
+  // Nền và chữ phải đi theo chế độ sáng/tối: nội dung bên trong (ô nhập, lỗi, nút) dùng token nên ở
+  // chế độ tối chữ là màu sáng — nền cam nhạt cố định sẽ làm chữ gần như mất hẳn (DESIGN.md §14).
   return (
-    <div className="relative min-h-svh w-full overflow-hidden bg-[#FFF8F3] font-sans lg:h-svh lg:max-h-svh">
+    <div className="dark:bg-canvas relative min-h-svh w-full overflow-hidden bg-[#FFF8F3] font-sans lg:h-svh lg:max-h-svh">
       {/* Vệt màu ambient glow mờ trong nền */}
       <div
-        className="pointer-events-none absolute -top-24 -left-24 size-[550px] rounded-full bg-[#FED7AA]/35 blur-[120px]"
+        className="pointer-events-none absolute -top-24 -left-24 size-[550px] rounded-full bg-[#FED7AA]/35 blur-[120px] dark:bg-[#7C2D12]/40"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-24 left-1/3 size-[500px] rounded-full bg-[#FDBA74]/30 blur-[130px]"
+        className="pointer-events-none absolute -bottom-24 left-1/3 size-[500px] rounded-full bg-[#FDBA74]/30 blur-[130px] dark:bg-[#7C2D12]/35"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-1/3 right-10 size-[450px] rounded-full bg-[#FED7AA]/25 blur-[140px]"
+        className="pointer-events-none absolute top-1/3 right-10 size-[450px] rounded-full bg-[#FED7AA]/25 blur-[140px] dark:bg-[#1E3A5F]/35"
         aria-hidden="true"
       />
 
@@ -87,7 +89,7 @@ export function AuthLayout({
               <BrandMark className="size-5.5" />
             </div>
             <div>
-              <span className="block text-xl leading-tight font-bold tracking-tight text-[#0F172A]">
+              <span className="dark:text-foreground block text-xl leading-tight font-bold tracking-tight text-[#0F172A]">
                 TriAssess
               </span>
               <span className="block text-xs font-semibold text-[#FA6400]">
@@ -99,11 +101,11 @@ export function AuthLayout({
           {/* Khối nội dung chính giữa: Tiêu đề + Phụ đề + Tam giác */}
           <div className="my-auto space-y-3 py-1">
             <div className="max-w-[540px] space-y-2">
-              <h1 className="font-lexend text-3xl leading-[1.22] font-semibold tracking-normal text-[#0B1B3D] sm:text-[34px] xl:text-[38px]">
+              <h1 className="font-lexend dark:text-foreground text-3xl leading-[1.22] font-semibold tracking-normal text-[#0B1B3D] sm:text-[34px] xl:text-[38px]">
                 Đánh giá đồ án tốt nghiệp <br />
                 <span className="text-[#FE6200]">Kỹ thuật Phần mềm</span>
               </h1>
-              <p className="max-w-[500px] text-xs leading-relaxed font-medium text-slate-600 sm:text-sm">
+              <p className="dark:text-muted-foreground max-w-[500px] text-xs leading-relaxed font-medium text-slate-600 sm:text-sm">
                 Đánh giá đa chiều thông qua đối chiếu dữ liệu nội bộ, nhận định từ hội đồng và tiêu
                 chuẩn chuyên môn của ngành.
               </p>
@@ -116,17 +118,23 @@ export function AuthLayout({
           </div>
 
           {/* Footer: 3 Cam kết chất lượng chân trang */}
-          <div className="flex flex-wrap items-center gap-3 border-t border-orange-200/40 pt-2.5 text-xs font-medium text-slate-600 sm:gap-4">
+          <div className="dark:border-border dark:text-muted-foreground flex flex-wrap items-center gap-3 border-t border-orange-200/40 pt-2.5 text-xs font-medium text-slate-600 sm:gap-4">
             <div className="flex items-center gap-2">
               <Layers className="size-4 shrink-0 text-[#FA6400]" />
               <span>Đánh giá đa chiều</span>
             </div>
-            <span className="hidden h-3 w-px bg-slate-300 sm:block" aria-hidden="true" />
+            <span
+              className="dark:bg-border hidden h-3 w-px bg-slate-300 sm:block"
+              aria-hidden="true"
+            />
             <div className="flex items-center gap-2">
               <Search className="size-4 shrink-0 text-[#FA6400]" />
               <span>Khả năng truy vết</span>
             </div>
-            <span className="hidden h-3 w-px bg-slate-300 sm:block" aria-hidden="true" />
+            <span
+              className="dark:bg-border hidden h-3 w-px bg-slate-300 sm:block"
+              aria-hidden="true"
+            />
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-4 shrink-0 text-[#FA6400]" />
               <span>Đảm bảo tính nhất quán</span>

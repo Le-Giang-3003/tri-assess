@@ -38,15 +38,30 @@ function OgaTable({ data, canEdit, teamId }: { data: OgaScoreSet; canEdit: boole
       )}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">
+            Điểm OGA từng sinh viên theo phần báo cáo.{' '}
+            {data.components
+              .map((c) => `${c.name}: trọng số ${c.weightPercent}%, sàn ${c.minPartScore}`)
+              .join('; ')}
+          </caption>
           <thead className="text-muted-foreground">
             <tr>
-              <th className="py-2 pr-4 font-normal">Sinh viên</th>
+              <th scope="col" className="py-2 pr-4 font-normal">
+                Sinh viên
+              </th>
               {data.components.map((c) => (
-                <th key={c.reportNo} className="py-2 pr-3 text-right font-normal" title={`Trọng số ${c.weightPercent}%, sàn ${c.minPartScore}`}>
+                <th
+                  key={c.reportNo}
+                  scope="col"
+                  className="py-2 pr-3 text-right font-normal"
+                  title={`Trọng số ${c.weightPercent}%, sàn ${c.minPartScore}`}
+                >
                   {c.name}
                 </th>
               ))}
-              <th className="py-2 text-right font-normal">OGA</th>
+              <th scope="col" className="py-2 text-right font-normal">
+                OGA
+              </th>
             </tr>
           </thead>
           <tbody>

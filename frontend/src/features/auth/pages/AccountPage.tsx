@@ -286,7 +286,9 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 pt-8 pb-16 sm:px-8 lg:px-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Tài khoản của tôi</h1>
+      <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
+        Tài khoản của tôi
+      </h1>
       <p className="text-muted-foreground mt-1.5 max-w-[60ch] text-sm">
         Hồ sơ đến từ danh sách import của chương trình — sai thì báo Program Manager. Ở đây bạn đổi
         mật khẩu dự phòng, GitHub username và lựa chọn nghiên cứu.

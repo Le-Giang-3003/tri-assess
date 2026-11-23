@@ -44,9 +44,9 @@ export default function GoogleCallbackPage() {
 
   if (outcome.kind === 'pending') {
     return (
-      <div className="relative flex min-h-svh w-full flex-col items-center justify-center overflow-hidden bg-[#FFF8F3] px-4 font-sans">
+      <div className="dark:bg-canvas relative flex min-h-svh w-full flex-col items-center justify-center overflow-hidden bg-[#FFF8F3] px-4 font-sans">
         <div
-          className="pointer-events-none absolute size-[500px] rounded-full bg-[#FED7AA]/35 blur-[120px]"
+          className="pointer-events-none absolute size-[500px] rounded-full bg-[#FED7AA]/35 blur-[120px] dark:bg-[#7C2D12]/40"
           aria-hidden="true"
         />
         <div className="relative z-10 flex flex-col items-center text-center space-y-4">
@@ -54,11 +54,11 @@ export default function GoogleCallbackPage() {
             <BrandMark className="size-8" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center justify-center gap-2">
+            <h1 className="dark:text-foreground flex items-center justify-center gap-2 text-xl font-bold tracking-tight text-[#0F172A]">
               <LoaderCircle className="size-5 animate-spin text-[#FA6400]" aria-hidden="true" />
               Đang hoàn tất đăng nhập
-            </h2>
-            <p className="text-xs sm:text-sm font-medium text-slate-500">
+            </h1>
+            <p className="dark:text-muted-foreground text-xs font-medium text-slate-500 sm:text-sm">
               Đang đồng bộ phiên làm việc của bạn với TriAssess…
             </p>
           </div>
@@ -69,15 +69,15 @@ export default function GoogleCallbackPage() {
 
   return (
     <AuthLayout>
-      <div className="w-full max-w-[450px] rounded-[32px] border border-white bg-white p-8 sm:p-10 shadow-2xl shadow-orange-950/8 space-y-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">Chưa đăng nhập được</h1>
+      <div className="dark:border-border dark:bg-surface w-full max-w-[450px] space-y-6 rounded-[32px] border border-white bg-white p-8 shadow-2xl shadow-orange-950/8 sm:p-10">
+        <h1 className="dark:text-foreground text-2xl font-bold tracking-tight text-[#0F172A]">Chưa đăng nhập được</h1>
         {outcome.kind === 'cancelled' && (
-          <p className="text-sm font-medium text-slate-600">
+          <p className="dark:text-muted-foreground text-sm font-medium text-slate-600">
             Google không trả về mã đăng nhập — có thể bạn đã huỷ ở bước chọn tài khoản.
           </p>
         )}
         {outcome.kind === 'state-mismatch' && (
-          <p className="text-sm font-medium text-slate-600">
+          <p className="dark:text-muted-foreground text-sm font-medium text-slate-600">
             Phiên đăng nhập này không khớp với lần bấm "Đăng nhập bằng Google" gần nhất (hoặc đã
             được dùng). Hãy bắt đầu lại từ trang đăng nhập.
           </p>

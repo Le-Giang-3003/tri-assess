@@ -72,7 +72,9 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
       {switcher}
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight">{def.title}</h1>
+          <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
+            {def.title}
+          </h1>
           <p className="text-muted-foreground mt-1.5 max-w-[64ch] text-sm">{def.description}</p>
         </div>
         <div className="flex items-center gap-3">

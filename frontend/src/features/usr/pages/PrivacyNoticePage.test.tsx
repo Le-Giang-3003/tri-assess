@@ -72,9 +72,9 @@ describe('privacy acknowledgement navigation', () => {
       return Promise.reject(new Error('Unexpected request'));
     });
     const { router, client } = renderNotice();
-    fireEvent.click(screen.getByLabelText(/Tôi đồng ý chính sách/));
+    fireEvent.click(screen.getByLabelText(/Tôi đã đọc và đồng ý/));
     if (researchConsent) fireEvent.click(screen.getByLabelText(/nghiên cứu/i));
-    fireEvent.click(screen.getByRole('button', { name: /Đồng ý.*Tiếp tục/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Xác nhận và tiếp tục/ }));
     await screen.findByRole('heading', { name: 'Dashboard test destination' });
     expect(router.state.location.pathname).toBe('/');
     expect(request).toHaveBeenCalledWith({ method: 'POST', url: '/privacy-notice/acknowledge', data: { version: 1, researchConsent } });
@@ -91,8 +91,8 @@ describe('privacy acknowledgement navigation', () => {
         code: 'NOTICE_VERSION_MISMATCH', detail: null, instance: '', source: 'BusinessRule', traceId: '', errors: null }));
     });
     const { router, client } = renderNotice();
-    fireEvent.click(screen.getByLabelText(/Tôi đồng ý chính sách/));
-    fireEvent.click(screen.getByRole('button', { name: /Đồng ý.*Tiếp tục/ }));
+    fireEvent.click(screen.getByLabelText(/Tôi đã đọc và đồng ý/));
+    fireEvent.click(screen.getByRole('button', { name: /Xác nhận và tiếp tục/ }));
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
     expect(router.state.location.pathname).toBe('/privacy-notice');
     expect(useSession.getState().session?.privacyNotice.acknowledgementRequired).toBe(true);
