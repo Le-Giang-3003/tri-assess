@@ -59,7 +59,7 @@ function TeamDescription({ teamId, canWrite }: { teamId: number; canWrite: boole
 export function DeclarationsScreen({ teamId }: { teamId: number }) {
   const access = useTeamAccess(teamId);
   return (
-    <div className="space-y-12">
+    <div className="space-y-6">
       <Section id="description" title="Đề tài">
         <TeamDescription teamId={teamId} canWrite={access.isLeader} />
       </Section>
