@@ -7,8 +7,8 @@ React 18 + TypeScript + Vite. Nói chuyện với `backend/` qua REST `api/v1` v
 > đã vào `src/styles/globals.css`.
 > **Màn nào xong, màn nào chưa: bảng §7 của `docs/design/frontend-flows.md`** — đó là nơi duy nhất giữ
 > trạng thái từng màn, file này không nhắc lại để khỏi lệch.
-> **Backend (2026-11-19) xong 9/12 module** — chỉ còn **AI, TRI, RPT** chưa có endpoint. FE chưa dựng
-> `features/obs/` và `features/anl/` dù API đã sẵn (`docs/api/obs.md`, `anl.md`): đây là việc kế tiếp.
+> **Backend xong 12/12 module.** FE đã dựng `ai`, `tri`, `rpt` (2026-11-23). Còn thiếu: kênh realtime
+> `FR-OBS-11` (SignalR), SCR-03 dạng 5 mốc, và panel tiến độ trên dashboard PM.
 
 ---
 
@@ -120,14 +120,12 @@ mục code chỉ bằng mắt.
 | `features/sch/`  | Xếp lịch                    | 13       | **Xong** — 27 endpoint |
 | `features/evd/`  | Minh chứng                  | 8        | 7/8 FR xong — 11 endpoint (`EVD-05` là job nền) |
 | `features/obs/`  | Ghi nhận của các nguồn      | 11       | **Xong** — 20 mục tài liệu (26 action); chưa có SignalR cho `OBS-11` |
-| `features/ai/`   | AI Assessment Service       | 5        | Chưa — `docs/api/ai.md` trống |
+| `features/ai/`   | AI Assessment Service       | 5        | **Xong** — 9 endpoint; panel ở SCR-42 (hội đồng) và màn minh chứng của GVHD, công tắc theo kỳ ở `/admin/settings` |
 | `features/anl/`  | Analytics Engine            | 4        | **Xong** — 5 endpoint |
-| `features/tri/`  | Triangulation và quyết định | 14       | Chưa — `docs/api/tri.md` trống |
-| `features/rpt/`  | Báo cáo                     | 5        | Chưa — `docs/api/rpt.md` trống |
+| `features/tri/`  | Triangulation và quyết định | 14       | **Xong** — ma trận, quyết định, điểm, mục cần xử lý ở SCR-42; chuyển hạng mục SCR-29 |
+| `features/rpt/`  | Báo cáo                     | 5        | **Xong** — tiến độ SCR-27, xuất SCR-28, thông báo SCR-05, kết quả sinh viên SCR-57/58 |
 
-Đã dựng thư mục con: `auth`, `usr`, `acd`, `reg`, `fwk`, `sch`, `evd`. **`obs`, `anl`, `ai`, `tri`, `rpt` còn
-rỗng** — khi bắt đầu module nào thì dựng thư mục con theo đúng khuôn của `auth/` ở trên; `obs` và `anl` làm
-được ngay vì backend đã xong.
+Đã dựng thư mục con cho cả 12 module. Module mới thì dựng theo khuôn của `auth/` ở trên.
 
 ### 3.3 Ba luật về ranh giới thư mục
 
