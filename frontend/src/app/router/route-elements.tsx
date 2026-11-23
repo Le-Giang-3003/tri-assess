@@ -79,7 +79,9 @@ export function HomePage() {
 export function NotFound() {
   return (
     <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Không tìm thấy trang</h1>
+      <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
+        Không tìm thấy trang
+      </h1>
       <p className="text-muted-foreground mt-2 text-sm">
         Đường dẫn này không có, hoặc màn hình chưa được dựng.
       </p>

@@ -15,6 +15,7 @@ import { SHEET_STATUS_LABEL, visibleGroups } from '@/constants/nav';
 import { ROUTES } from '@/constants/routes';
 import { useMe } from '@/features/auth/api/auth-api';
 import { NotificationBell } from '@/features/rpt/components/NotificationBell';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
@@ -213,8 +214,10 @@ export function AppShell() {
   const session = useSession((s) => s.session);
   const me = useMe();
   const [navOpen, setNavOpen] = useState(false);
+  const wide = useMediaQuery('(min-width: 1024px)');
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === '1');
   const location = useLocation();
+  const { pathname, hash } = location;
   const matches = useMatches();
   const title = (matches.at(-1)?.handle as { title?: string } | undefined)?.title ?? 'TriAssess';
   const roles = me.data?.roles ?? session?.user.roles ?? [];
@@ -226,14 +229,22 @@ export function AppShell() {
   }, [title]);
 
   // Đổi trang thì đưa focus vào tiêu đề mới để trình đọc màn hình báo trang đã đổi; lần tải đầu thì
-  // để yên cho link "Bỏ qua điều hướng".
+  // để yên cho link "Bỏ qua điều hướng". Chỉ nhận `h1` CÓ tabindex: `focus()` lên một h1 thường
+  // không làm gì cả, nên không có nhánh dự phòng thì focus ở lại thanh bên mà không ai thấy lỗi.
+  // Đích có neo (`/account#password`) thì trang tự đặt focus vào ô nhập — đừng giành lại.
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
-    (mainRef.current?.querySelector<HTMLElement>('h1') ?? mainRef.current)?.focus();
-  }, [location.pathname]);
+    if (hash) return;
+    (mainRef.current?.querySelector<HTMLElement>('h1[tabindex]') ?? mainRef.current)?.focus();
+  }, [pathname, hash]);
+
+  // Ngăn kéo điều hướng chỉ có dưới lg: nở ra tới lg mà vẫn mở thì Radix giữ bẫy focus và khoá cuộn
+  // trên một tấm đã bị `lg:hidden` làm cho vô hình — trang trông như treo. Gập ngay trong lúc vẽ
+  // (không phải trong effect) nên không có lượt vẽ nào ở trạng thái sai.
+  if (wide && navOpen) setNavOpen(false);
 
   const toggleCollapsed = () => {
     setCollapsed(!collapsed);
@@ -309,16 +320,15 @@ export function AppShell() {
                 <p className="text-muted-foreground hidden truncate text-sm sm:block">{title}</p>
               </header>
 
-              <main
-                id="main"
-                ref={mainRef}
-                key={location.pathname}
-                tabIndex={-1}
-                className="min-w-0 flex-1 outline-none"
-              >
-                <Outlet />
-              </main>
-            </div>
+            <main
+              id="main"
+              ref={mainRef}
+              key={pathname}
+              tabIndex={-1}
+              className="min-w-0 flex-1 outline-none"
+            >
+              <Outlet />
+            </main>
           </div>
         </div>
 

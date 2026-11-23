@@ -106,15 +106,22 @@ export function MatrixTab({ sessionId }: { sessionId: number }) {
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[44rem] border-collapse text-sm">
+              <caption className="sr-only">
+                Ma trận đối chiếu: mỗi nhận định theo ba nguồn và kết quả tam giác hoá
+              </caption>
               <thead>
                 <tr className="border-border border-b text-left align-bottom">
-                  <th className="py-2 pr-3 text-xs font-semibold">Nhận định</th>
+                  <th scope="col" className="py-2 pr-3 text-xs font-semibold">
+                    Nhận định
+                  </th>
                   {SOURCES.map((s) => (
-                    <th key={s.source} className="px-2 py-2">
+                    <th key={s.source} scope="col" className="px-2 py-2">
                       <PillarLabel pillar={s.source} note={s.note} />
                     </th>
                   ))}
-                  <th className="py-2 pl-3 text-xs font-semibold">Kết quả</th>
+                  <th scope="col" className="py-2 pl-3 text-xs font-semibold">
+                    Kết quả
+                  </th>
                 </tr>
               </thead>
               <tbody>
