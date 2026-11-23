@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { formatShortDateTime } from '@/lib/format';
 import { toApiError } from '@/lib/problem-details';
 
-import { ActionItems } from './ActionItems';
 import {
   useCreateDecision,
   useDecision,
@@ -20,6 +19,7 @@ import {
 } from '../api/tri-api';
 import { DECISION_STATUS_LABEL, OUTCOME_LABEL, OUTCOME_ORDER, TRI_MESSAGES } from '../labels';
 import type { Decision, MilestoneOutcome, OutcomeMode } from '../types';
+import { ActionItems } from './ActionItems';
 
 /** Kết luận chỉ chọn được bằng hoặc xấu hơn gợi ý (BR-28) — nút tốt hơn không được vẽ ra để rồi bị 409. */
 function allowedOutcomes(suggested: MilestoneOutcome | null) {
