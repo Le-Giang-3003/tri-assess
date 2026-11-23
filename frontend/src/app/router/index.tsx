@@ -5,7 +5,14 @@ import { HomePage } from '@/app/dashboard/HomePage';
 import { AppShell } from '@/app/layouts/AppShell';
 import { Skeleton } from '@/components/common/Page';
 import { ROUTES } from '@/constants/routes';
+import { DossierPage } from '@/features/obs/pages/DossierPage';
+import { SessionPage } from '@/features/obs/pages/SessionPage';
 import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
+import { MyResultsPage } from '@/features/rpt/pages/MyResultsPage';
+import { NotificationsPage } from '@/features/rpt/pages/NotificationsPage';
+import { ProgressPage } from '@/features/rpt/pages/ProgressPage';
+import { ResearchExportPage } from '@/features/rpt/pages/ResearchExportPage';
+import { CarryOverPage } from '@/features/tri/pages/CarryOverPage';
 
 import { registerRoutes } from './landing';
 import {
@@ -181,6 +188,11 @@ export const routes = [
           },
           // Lớp 1 của SRS §3.1.3 ở phía client — chỉ để không mở màn chắc chắn bị 403; server vẫn kiểm.
           {
+            path: ROUTES.notifications,
+            element: <NotificationsPage />,
+            handle: { title: 'Thông báo' },
+          },
+          {
             element: <RequireRole roles={['Admin']} />,
             children: [
               { path: ROUTES.adminUsers, element: <UsersPage />, handle: { title: 'Người dùng' } },
@@ -224,6 +236,21 @@ export const routes = [
           {
             element: <RequireRole roles={['ProgramManager']} />,
             children: [
+              {
+                path: ROUTES.pmProgress,
+                element: <ProgressPage />,
+                handle: { title: 'Tiến độ mốc' },
+              },
+              {
+                path: ROUTES.pmCarryOver,
+                element: <CarryOverPage />,
+                handle: { title: 'Chuyển sang Council 2' },
+              },
+              {
+                path: ROUTES.pmResearchExport,
+                element: <ResearchExportPage />,
+                handle: { title: 'Dữ liệu nghiên cứu' },
+              },
               { path: ROUTES.pmTerms, element: <TermsPage />, handle: { title: 'Kỳ học & OGA' } },
               {
                 path: '/pm/terms/:id',
@@ -283,6 +310,16 @@ export const routes = [
             element: <RequireRole roles={['Lecturer']} />,
             children: [
               {
+                path: '/cnc/sessions/:sessionId/dossier',
+                element: <DossierPage />,
+                handle: { title: 'Hồ sơ minh chứng' },
+              },
+              {
+                path: '/cnc/sessions/:sessionId',
+                element: <SessionPage />,
+                handle: { title: 'Phiên hội đồng' },
+              },
+              {
                 path: ROUTES.supTeams,
                 element: <SupervisedTeamsPage />,
                 handle: { title: 'Nhóm hướng dẫn' },
@@ -308,6 +345,16 @@ export const routes = [
           {
             element: <RequireRole roles={['Lecturer', 'ProgramManager']} />,
             children: [
+              {
+                path: '/sup/teams/:teamId/internal',
+                element: <SupervisorTeamPage screen="internal" />,
+                handle: { title: 'Đánh giá Internal' },
+              },
+              {
+                path: '/sup/teams/:teamId/analytics',
+                element: <SupervisorTeamPage screen="analytics" />,
+                handle: { title: 'Phân tích đóng góp' },
+              },
               {
                 path: '/sup/teams/:teamId/registration',
                 element: <SupervisorTeamPage screen="registration" />,
@@ -339,6 +386,16 @@ export const routes = [
           {
             element: <RequireRole roles={['Student']} />,
             children: [
+              {
+                path: ROUTES.teamResults,
+                element: <MyResultsPage />,
+                handle: { title: 'Kết quả của tôi' },
+              },
+              {
+                path: ROUTES.teamAnalytics,
+                element: <MyTeamPage screen="analytics" />,
+                handle: { title: 'Phân tích đóng góp' },
+              },
               {
                 path: ROUTES.teamRegistration,
                 element: <MyTeamPage screen="registration" />,

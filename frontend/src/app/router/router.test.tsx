@@ -1,12 +1,31 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { useSession } from '@/stores/session';
 import type { AccountRole, AuthSession } from '@/types/auth';
 
 import { routes } from './index';
+
+describe('routes retained from develop after merge', () => {
+  it.each([
+    '/notifications',
+    '/pm/progress',
+    '/pm/carry-over',
+    '/pm/research-export',
+    '/cnc/sessions/5/dossier',
+    '/cnc/sessions/5',
+    '/sup/teams/5/internal',
+    '/sup/teams/5/analytics',
+    '/team/results',
+    '/team/analytics',
+  ])('%s resolves to a screen rather than the wildcard', (path) => {
+    const matches = matchRoutes(routes, path);
+    expect(matches?.at(-1)?.route.path).not.toBe('*');
+    expect(matches?.at(-1)?.route.element).toBeTruthy();
+  });
+});
 
 function session(
   overrides: Partial<AuthSession['privacyNotice']> = {},
