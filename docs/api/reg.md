@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.0** · 2026-11-20 |
+| Phiên bản | **1.2.0** · 2026-11-23 |
 | Trạng thái | ✅ Đã hiện thực — 20/20 endpoint |
 | FR | `FR-REG-01`…`10` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
@@ -666,8 +666,12 @@ tạo**; sàn `4` và nhánh ngoại lệ chỉ áp **lúc chốt** — nhóm ph
 
 ### `PATCH /demo-workflows/{id}`
 
-**Quyền** `Student +leader(team)` khi **chưa** chốt · `Lecturer +supervisor(team)` khi **đã** chốt ·
-`FR-REG-08`, `FR-REG-09`
+**Quyền** `Student +leader(team)` khi **chưa** chốt · `Lecturer +supervisor(team)` \| `+reviewer(team)` khi
+**đã** chốt · `FR-REG-08`, `FR-REG-09`
+
+`+reviewer(team)` = giảng viên có vai `Reviewer` ở hội đồng của một lượt review nào của nhóm, **lượt đã huỷ
+không tính**. Phạm vi là **nhóm**, không phải một buổi: phản biện của Review 2 vẫn là người đã đọc danh sách
+đó dù buổi của họ đã đóng. `Chair` và `Secretary` **không** nằm trong hai vai này.
 
 **Body** — field **không gửi hoặc `null` = không đổi**. `code` không sửa được.
 
@@ -692,7 +696,8 @@ tạo**; sàn `4` và nhánh ngoại lệ chỉ áp **lúc chốt** — nhóm ph
 | HTTP | `code` | Khi nào | Field phụ | Frontend nên làm gì |
 | --- | --- | --- | --- | --- |
 | 423 | `DEMO_WORKFLOWS_FROZEN` | Sinh viên sửa sau khi chốt | `frozenAt` | Chuyển sang chỉ đọc. Lỗi này là **trạng thái dữ liệu**, không phải thiếu quyền |
-| 400 | `DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED` | GVHD sửa sau khi chốt mà không ghi chú | | Khi `frozenAt` có giá trị, form của GVHD phải **bắt buộc** ô ghi chú |
+| 400 | `DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED` | GVHD hoặc phản biện sửa sau khi chốt mà không ghi chú | | Khi `frozenAt` có giá trị, form phải **bắt buộc** ô ghi chú |
+| 403 | `FORBIDDEN_ASSIGNMENT` | Giảng viên sửa sau khi chốt nhưng không phải GVHD cũng không phải phản biện của nhóm | | Ẩn nút sửa; `assignments` ở `/auth/me` đủ để biết trước |
 | 400 | `DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM` | Use case không thuộc nhóm | `useCaseIds` | Tải lại |
 
 ---
@@ -919,5 +924,6 @@ export type RegErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.2.0 | 2026-11-23 | `PATCH /demo-workflows/{id}` sau khi chốt nay mở cho **phản biện của nhóm** chứ không chỉ GVHD — đúng `FR-REG-09` (*"a note from the supervisor **or a reviewer**"*, actor `SYS, SUP, REV`). Giảng viên không thuộc hai vai đó nhận `403 FORBIDDEN_ASSIGNMENT` với thông điệp riêng | Mở nút sửa (kèm ô ghi chú bắt buộc) cho giảng viên là phản biện của nhóm, không chỉ GVHD; bắt thêm mã 403 ở màn hình đó |
 | 1.1.0 | 2026-11-20 | `PATCH /registration-versions/{id}` thêm mã `REGISTRATION_CHANGE_REASON_NOT_FOUND` *(400)*: `reasonActionItemId` nay được kiểm có thật **và thuộc chính nhóm**, sau khi module TRI có bảng `ActionItems` *(khoá ngoại + migration `RegFormChangeActionItemFk`)* | Form Record of Changes nên cho **chọn** mục cần xử lý từ `GET /decisions/{id}/action-items` của nhóm thay vì gõ id; bắt thêm một mã 400 |
 | 1.0.0 | 2026-10-26 | Hiện thực 20 endpoint của `FR-REG-01`…`10`, viết theo code. So với mức signature ở `planned-endpoints.md`: `approve` và `return` là **hai** endpoint riêng; thêm `GET /registration-versions/{id}`; `POST .../registration-versions/v1` là **`multipart`** (file và tính năng trong cùng một lần gọi); `GET /teams/{id}/demo-workflows` trả thêm `freezeBlockers` và `uncoveredActors`; `.../traceability-matrix/export` **không** dùng envelope. Nhánh `+council(session)` và việc chốt workflow tự động chờ SCH, TRI — endpoint không đổi khi chúng lên | Không — bắt đầu tích hợp theo bản này |

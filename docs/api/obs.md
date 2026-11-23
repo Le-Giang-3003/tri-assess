@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.1** · 2026-11-19 |
+| Phiên bản | **1.1.0** · 2026-11-23 |
 | Trạng thái | ✅ **Đã hiện thực** — 20 endpoint, `FR-OBS-01`…`FR-OBS-11` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -262,7 +262,7 @@ mức), `S2` (dự đủ buổi họp với GVHD — `BR-37`).
 | `observations` | `DossierObservation[]` | | Quan sát trụ Industry |
 | `commitTimeline` | `{isoWeek, commitCount}[]` | ✓ | Tính tới `sealedAt`, **không tới hiện tại** (`BR-19`) |
 | `commitShares` | `{studentId, declaredSharePercent, commitSharePercent, deltaPercent}[]` | ✓ | `deltaPercent` `null` khi thiếu một trong hai phía |
-| `aiFindings` | | ✓ | **Luôn `null` trong bản này** — module AI chưa hiện thực |
+| `aiFindings` | `{checkKey, severity, summary}[]` | ✓ | Phát hiện của **lần chạy AI `Succeeded` gần nhất** của bộ (`FR-AI-03`), bỏ phát hiện đã `Dismissed`. **Mảng rỗng ≠ `null`**: rỗng = AI chạy xong và không nêu gì; `null` = chưa có lần chạy nào thành công, lý do ở `unavailableReason` (`BR-34`) |
 | `unavailableReason` | `string` | ✓ | Nói rõ vì sao phần nào trống. Hiện như **ghi chú**, không như lỗi |
 
 ## `PUT /rounds/{roundId}/teams/{teamId}/internal-judgments`
@@ -810,7 +810,7 @@ export interface DossierIndustry {
     commitSharePercent: number | null;
     deltaPercent: number | null;
   }[] | null;
-  /** Luôn null trong bản này — module AI chưa hiện thực. */
+  /** Lần chạy AI Succeeded gần nhất; `[]` = đã chạy, không nêu gì; `null` = chưa chạy được. */
   aiFindings: { checkKey: string; severity: string; summary: string }[] | null;
   unavailableReason: string | null;
 }
@@ -848,3 +848,4 @@ export interface EvidenceDossier {
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-19 | Hiện thực 20 endpoint đầu tiên của module (`FR-OBS-01`…`11`). Kênh realtime của `FR-OBS-11` chưa có — client tự nạp lại biên bản | Không |
 | 1.0.1 | 2026-11-19 | PATCH: sửa cột *Màn hình* của bảng Tóm tắt cho khớp SRS §3.1.2 (trước đó lệch mã SCR) | Không — chỉ đổi mã màn trong tài liệu |
+| 1.1.0 | 2026-11-23 | `aiFindings` của hồ sơ minh chứng (`FR-OBS-08`) **không còn luôn `null`**: nó đọc phát hiện của lần chạy AI `Succeeded` gần nhất của bộ (`FR-AI-03`), bỏ phát hiện đã `Dismissed`. `unavailableReason` nay tách hai phần — số liệu commit và kết quả AI có lý do riêng, vì AI chạy được cả khi nhóm chưa khai repository. `BR-31` không đổi: cả phần `industry` vẫn bị che với hội đồng trước khi khoá đánh giá | Hiện danh sách `aiFindings` ở phần Industry, và phân biệt **mảng rỗng** (*"AI đã chạy, không nêu vấn đề"*) với **`null`** (*hiện `unavailableReason`*). Gộp hai thứ đó là nói sai với hội đồng |

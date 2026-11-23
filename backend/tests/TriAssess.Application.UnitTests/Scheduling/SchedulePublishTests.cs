@@ -33,7 +33,11 @@ public sealed class SchedulePublishTests : IDisposable
         new NotificationWriter(_fixture.Db.Context, _clock, NullLogger<NotificationWriter>.Instance));
 
     private PublishScheduleCommandHandler Publish() =>
-        new(_fixture.Db.Context, LockAt(), Notifier(), _clock);
+        new(_fixture.Db.Context,
+            LockAt(),
+            new SchedulePublishReadiness(_fixture.Db.Context),
+            Notifier(),
+            _clock);
 
     private CreateCouncilCommandHandler CreateCouncil() => new(_fixture.Db.Context, LockAt());
 

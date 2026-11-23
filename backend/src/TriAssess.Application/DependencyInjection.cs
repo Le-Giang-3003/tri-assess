@@ -96,6 +96,11 @@ public static class DependencyInjection
         services.AddScoped<Scheduling.Common.ScheduleNotifier>();
         services.AddScoped<Scheduling.Common.ScheduleRunProcessor>();
 
+        // SchedulePublishReadiness là bộ điều kiện công bố lịch của FR-SCH-10, dùng chung với mục
+        // `schedule.published` của preflight FR-ACD-08 — nên preflight của ACD và FR-SCH-10 không
+        // bao giờ trả lời khác nhau.
+        services.AddScoped<Scheduling.Common.SchedulePublishReadiness>();
+
         // ── EVD ───────────────────────────────────────────────────────
         // SubmissionWriteGuard là cửa duy nhất mà ba command ghi đi qua để ép BR-18 và BR-19 — cùng
         // lý do với FrameworkEditGuard của FWK. SubmissionSealer là job nền (FR-EVD-05), đăng ký ở

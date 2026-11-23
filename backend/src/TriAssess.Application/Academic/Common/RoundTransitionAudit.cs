@@ -29,6 +29,7 @@ public static class RoundTransitionAudit
         string to,
         string? reason,
         IReadOnlyList<TransitionCheckDto> deferredChecks,
+        IReadOnlyList<TransitionCheckDto> warningChecks,
         DateTime now,
         int? userId = null,
         string? ipAddress = null) => new()
@@ -48,6 +49,13 @@ public static class RoundTransitionAudit
             // anonymous type mặc định sẽ serialize thành PascalCase.
             deferredChecks = deferredChecks
                 .Select(c => new { key = c.Key, pendingFunction = c.PendingFunction })
+                .ToList(),
+
+            // `detail` đi kèm chứ không chỉ `key`: giá trị của dòng audit này nằm ở DANH SÁCH nhóm
+            // hay giảng viên còn thiếu, và danh sách đó chỉ sống trong `detail`. Đọc lại sau ba
+            // tháng thì không truy vấn lại được — lúc đó dữ liệu đã đổi.
+            warningChecks = warningChecks
+                .Select(c => new { key = c.Key, detail = c.Detail })
                 .ToList(),
         }),
         IpAddress = ipAddress,

@@ -4,6 +4,7 @@ using TriAssess.Application.Academic.Commands;
 using TriAssess.Application.Academic.Common;
 using TriAssess.Application.Academic.Queries;
 using TriAssess.Application.Common.Errors;
+using TriAssess.Application.Scheduling.Common;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Framework;
@@ -26,24 +27,96 @@ public sealed class RoundLifecycleTests : IDisposable
     private readonly FakeClock _clock = FakeClock.At(2026, 10, 23, 8);
     private readonly FakeCurrentUser _currentUser = new() { UserId = 1, IpAddress = "10.0.0.1" };
 
-    private RoundTransitionPreflight Preflight() => new(_db.Context);
+    private RoundTransitionPreflight Preflight() =>
+        new(_db.Context, new SchedulePublishReadiness(_db.Context));
 
     private TransitionRoundCommandHandler Transition() =>
         new(_db.Context, Preflight(), _currentUser, _clock);
 
     private PreflightRoundTransitionQueryHandler PreflightQuery() => new(_db.Context, Preflight());
 
-    /// <summary>Mốc đã thoả MỌI điều kiện kiểm được của bước <c>Draft → SlotRegistration</c>.</summary>
+    /// <summary>Mốc đã thoả MỌI điều kiện của bước <c>Draft → SlotRegistration</c>.</summary>
+    /// <remarks>
+    /// Có cả <c>TimeSlots</c>: từ đợt SCH, <c>timeSlots.generated</c> đọc dữ liệu thật và CHẶN bước
+    /// chuyển khi mốc chưa có slot nào — trước đó nó là một mục <c>Deferred</c> không chặn.
+    /// </remarks>
     private AssessmentRound ReadyDraftRound(string milestoneType = MilestoneTypes.ScopeReview)
     {
         var term = _db.AddTerm();
         var framework = _db.AddFramework(milestoneType);
 
-        return _db.AddRound(
+        var round = _db.AddRound(
             term.Id,
             milestoneType,
             frameworkId: framework.Id,
             slotRegistrationDeadline: new DateTime(2026, 11, 1, 17, 0, 0, DateTimeKind.Utc));
+
+        _db.AddTimeSlots(round.Id);
+
+        return round;
+    }
+
+    /// <summary>
+    /// Mốc đang <c>SlotRegistration</c> với hai nhóm và hai GVHD, trong đó <c>SU26SE002</c> và
+    /// <c>LEC002</c> chưa khai gì — tình huống mà FR-ACD-08 yêu cầu LIỆT KÊ chứ không chặn.
+    /// </summary>
+    /// <param name="everyoneDeclares"><c>true</c> = cả hai nhóm và cả hai GVHD đã khai đủ.</param>
+    private AssessmentRound SlotRegistrationRoundWithOneLaggingTeam(bool everyoneDeclares = false)
+    {
+        var term = _db.AddTerm();
+        var framework = _db.AddFramework();
+
+        var round = _db.AddRound(
+            term.Id,
+            frameworkId: framework.Id,
+            status: RoundStatuses.SlotRegistration,
+            slotRegistrationDeadline: new DateTime(2026, 11, 1, 17, 0, 0, DateTimeKind.Utc));
+
+        // RequiredTeamSlots mặc định là 10, nên cần hai ngày slot mới khai đủ được.
+        var slots = _db.AddTimeSlots(round.Id, dayCount: 2);
+        var slotIds = slots.Select(s => s.Id).ToArray();
+
+        var lecturer1 = _db.AddLecturer("gv1@fpt.edu.vn", "LEC001");
+        var lecturer2 = _db.AddLecturer("gv2@fpt.edu.vn", "LEC002");
+
+        var student1 = _db.AddStudent("sv1@fpt.edu.vn");
+        var student2 = _db.AddStudent("sv2@fpt.edu.vn");
+
+        var team1 = _db.AddTeam(term.Id, "SU26SE001", student1.UserId, lecturer1.UserId);
+        var team2 = _db.AddTeam(term.Id, "SU26SE002", student2.UserId, lecturer2.UserId);
+
+        _db.AddTeamAvailability(team1.Id, student1.UserId, slotIds);
+        _db.AddLecturerAvailability(lecturer1.UserId, slotIds);
+
+        if (everyoneDeclares)
+        {
+            _db.AddTeamAvailability(team2.Id, student2.UserId, slotIds);
+            _db.AddLecturerAvailability(lecturer2.UserId, slotIds);
+        }
+
+        return round;
+    }
+
+    /// <summary>Mốc đang <c>Reviewing</c> với một lượt review còn <c>Scheduled</c>.</summary>
+    private AssessmentRound ReviewingRoundWithOpenSession()
+    {
+        var term = _db.AddTerm();
+        var framework = _db.AddFramework();
+        var round = _db.AddRound(term.Id, frameworkId: framework.Id, status: RoundStatuses.Reviewing);
+
+        var slot = _db.AddTimeSlots(round.Id).First();
+        var lecturer = _db.AddLecturer("gv1@fpt.edu.vn", "LEC001");
+        var student = _db.AddStudent("sv1@fpt.edu.vn");
+        var team = _db.AddTeam(term.Id, "SU26SE001", student.UserId, lecturer.UserId);
+
+        var council = _db.AddCouncil(
+            round.Id, "C1-01", null, (lecturer.UserId, CouncilRoles.Chair));
+
+        var councilSlot = _db.AddCouncilSlot(council.Id, slot.Id);
+
+        _db.AddReviewSession(round.Id, councilSlot.Id, team.Id);
+
+        return round;
     }
 
     // ── Vòng đời thuần Domain ────────────────────────────────────────────────────
@@ -199,6 +272,8 @@ public sealed class RoundLifecycleTests : IDisposable
             sourceRoundId: binding.Id,
             slotRegistrationDeadline: new DateTime(2026, 12, 1, 17, 0, 0, DateTimeKind.Utc));
 
+        _db.AddTimeSlots(secondDefense.Id);
+
         var preflight = await PreflightQuery().Handle(
             new PreflightRoundTransitionQuery(secondDefense.Id), default);
 
@@ -213,24 +288,143 @@ public sealed class RoundLifecycleTests : IDisposable
         target.CanTransition.Should().BeTrue();
     }
 
-    // ── Điều kiện chưa kiểm được (module SCH, TRI chưa có) ─────────────────────
+    // ── Điều kiện đọc dữ liệu của SCH và TRI ───────────────────────────────────
+    // Sáu mục này từng là `Deferred` khi hai module đó chưa hiện thực. Nay chúng đọc dữ liệu thật,
+    // nên không mục nào còn `Deferred` — và `deferredChecks` của mọi lần chuyển đều rỗng.
 
     [Fact]
-    public async Task Dieu_kien_thuoc_module_chua_hien_thuc_duoc_bao_cao_nhung_KHONG_chan()
+    public async Task Khong_con_dieu_kien_nao_o_trang_thai_Deferred()
     {
         var round = ReadyDraftRound();
 
         var result = await Transition().Handle(
             new TransitionRoundCommand(round.Id, RoundStatuses.SlotRegistration, null), default);
 
-        result.DeferredChecks.Should().ContainSingle()
+        result.DeferredChecks.Should().BeEmpty(
+            "SCH và TRI đã hiện thực nên mọi điều kiện của FR-ACD-08 đọc được dữ liệu thật");
+    }
+
+    [Fact]
+    public async Task Moc_chua_sinh_slot_thi_KHONG_sang_duoc_SlotRegistration()
+    {
+        var term = _db.AddTerm();
+        var framework = _db.AddFramework();
+        var round = _db.AddRound(
+            term.Id,
+            frameworkId: framework.Id,
+            slotRegistrationDeadline: new DateTime(2026, 11, 1, 17, 0, 0, DateTimeKind.Utc));
+
+        // Không gọi AddTimeSlots: mốc không có slot nào thì nhóm và giảng viên không có gì để chọn.
+        var act = () => Transition().Handle(
+            new TransitionRoundCommand(round.Id, RoundStatuses.SlotRegistration, null), default);
+
+        var error = await act.Should().ThrowAsync<ConflictException>();
+        var blockers = (IReadOnlyList<object>)error.Which.Extensions!["blockers"]!;
+
+        blockers.Cast<TransitionCheckDto>().Should().ContainSingle()
             .Which.Should().BeEquivalentTo(
-                new { Key = "timeSlots.generated", PendingFunction = "FR-SCH-02" },
+                new
+                {
+                    Key = "timeSlots.generated",
+                    Status = TransitionCheckStatus.Failed,
+                    PendingFunction = (string?)null,
+                },
                 options => options.ExcludingMissingMembers());
     }
 
     [Fact]
-    public async Task Reviewing_sang_Closed_bao_hai_dieu_kien_chua_kiem_duoc_cua_SCH_va_TRI()
+    public async Task Moc_co_slot_thi_muc_timeSlots_bao_dung_so_slot()
+    {
+        var round = ReadyDraftRound();
+
+        var preflight = await PreflightQuery().Handle(
+            new PreflightRoundTransitionQuery(round.Id), default);
+
+        var check = preflight.Targets
+            .Single(t => t.To == RoundStatuses.SlotRegistration)
+            .Checks.Single(c => c.Key == "timeSlots.generated");
+
+        check.Status.Should().Be(TransitionCheckStatus.Passed);
+        check.Detail.Should().Be("5 slot.");
+    }
+
+    // ── SlotRegistration → Scheduling: liệt kê nhưng KHÔNG chặn ────────────────
+
+    [Fact]
+    public async Task Nhom_thieu_slot_va_giang_vien_chua_khai_duoc_LIET_KE_nhung_KHONG_chan()
+    {
+        var round = SlotRegistrationRoundWithOneLaggingTeam();
+
+        var result = await Transition().Handle(
+            new TransitionRoundCommand(round.Id, RoundStatuses.Scheduling, null), default);
+
+        // FR-ACD-08: bước này đi khi PM đóng đợt đăng ký; hai danh sách chỉ được liệt kê.
+        result.Round.Status.Should().Be(RoundStatuses.Scheduling);
+
+        result.WarningChecks.Select(c => c.Key).Should().BeEquivalentTo(
+            ["teams.slotQuotaMet", "lecturers.availabilityDeclared"]);
+
+        result.WarningChecks.Should().OnlyContain(
+            c => c.Status == TransitionCheckStatus.Warning && c.Detail != null);
+
+        result.DeferredChecks.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Muc_Warning_neu_dung_ma_nhom_va_ma_giang_vien_con_thieu()
+    {
+        var round = SlotRegistrationRoundWithOneLaggingTeam();
+
+        var preflight = await PreflightQuery().Handle(
+            new PreflightRoundTransitionQuery(round.Id), default);
+
+        var target = preflight.Targets.Single(t => t.To == RoundStatuses.Scheduling);
+
+        // Nút KHÔNG bị khoá: `Warning` không chặn.
+        target.CanTransition.Should().BeTrue();
+
+        target.Checks.Single(c => c.Key == "teams.slotQuotaMet")
+            .Detail.Should().Contain("SU26SE002", "detail phải nêu ĐÚNG nhóm nào còn thiếu");
+
+        target.Checks.Single(c => c.Key == "lecturers.availabilityDeclared")
+            .Detail.Should().Contain("LEC002");
+    }
+
+    [Fact]
+    public async Task Moi_nguoi_khai_du_thi_hai_muc_do_Passed()
+    {
+        var round = SlotRegistrationRoundWithOneLaggingTeam(everyoneDeclares: true);
+
+        var preflight = await PreflightQuery().Handle(
+            new PreflightRoundTransitionQuery(round.Id), default);
+
+        preflight.Targets.Single(t => t.To == RoundStatuses.Scheduling)
+            .Checks.Should().OnlyContain(c => c.Status == TransitionCheckStatus.Passed);
+    }
+
+    // ── SlotRegistration → Draft: quay lui bị CHẶN khi đã có đăng ký ───────────
+
+    [Fact]
+    public async Task Da_co_dang_ky_lich_ranh_thi_KHONG_quay_lui_duoc()
+    {
+        var round = SlotRegistrationRoundWithOneLaggingTeam();
+
+        var act = () => Transition().Handle(
+            new TransitionRoundCommand(round.Id, RoundStatuses.Draft, "Phòng đào tạo đổi lịch"),
+            default);
+
+        var error = await act.Should().ThrowAsync<ConflictException>();
+        var blockers = (IReadOnlyList<object>)error.Which.Extensions!["blockers"]!;
+
+        blockers.Cast<TransitionCheckDto>().Select(c => c.Key)
+            .Should().Contain("availabilities.none",
+                "FR-ACD-08 chỉ cho quay lui khi chưa ai đăng ký");
+    }
+
+    // ── Reviewing → Closed: lượt chưa đóng và quyết định chưa công bố thì CHẶN ──
+
+    [Fact]
+    public async Task Reviewing_sang_Closed_di_duoc_khi_moc_khong_co_luot_nao()
     {
         var term = _db.AddTerm();
         var framework = _db.AddFramework();
@@ -239,10 +433,29 @@ public sealed class RoundLifecycleTests : IDisposable
         var result = await Transition().Handle(
             new TransitionRoundCommand(round.Id, RoundStatuses.Closed, null), default);
 
-        result.DeferredChecks.Select(c => c.PendingFunction)
-            .Should().BeEquivalentTo(["FR-SCH-11", "FR-TRI-07"]);
-
         result.Round.Status.Should().Be(RoundStatuses.Closed);
+        result.DeferredChecks.Should().BeEmpty();
+        result.WarningChecks.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Luot_review_chua_dong_thi_CHAN_buoc_sang_Closed()
+    {
+        var round = ReviewingRoundWithOpenSession();
+
+        var act = () => Transition().Handle(
+            new TransitionRoundCommand(round.Id, RoundStatuses.Closed, null), default);
+
+        var error = await act.Should().ThrowAsync<ConflictException>();
+        var blockers = (IReadOnlyList<object>)error.Which.Extensions!["blockers"]!;
+
+        var keys = blockers.Cast<TransitionCheckDto>().Select(c => c.Key).ToList();
+
+        keys.Should().Contain("reviewSessions.allCompletedOrCancelled");
+
+        // Nhóm có lượt mà chưa có quyết định cũng chặn: "mọi quyết định đã công bố" đúng một cách
+        // vô nghĩa khi chưa có quyết định nào để công bố.
+        keys.Should().Contain("milestoneDecisions.allPublished");
     }
 
     // ── Từ chối: ba nguyên nhân, ba mã lỗi ─────────────────────────────────────
@@ -327,22 +540,31 @@ public sealed class RoundLifecycleTests : IDisposable
     [Fact]
     public async Task Moi_lan_chuyen_ghi_ca_danh_sach_dieu_kien_chua_kiem_duoc_vao_AuditLogs()
     {
-        var round = ReadyDraftRound();
+        var round = SlotRegistrationRoundWithOneLaggingTeam();
 
         await Transition().Handle(
-            new TransitionRoundCommand(round.Id, RoundStatuses.SlotRegistration, null), default);
+            new TransitionRoundCommand(round.Id, RoundStatuses.Scheduling, null), default);
 
         var audit = await _db.Context.AuditLogs
             .Where(a => a.Action == AuditActions.RoundTransitioned)
             .OrderByDescending(a => a.Id)
             .FirstAsync();
 
-        var deferred = JsonDocument.Parse(audit.NewValues!).RootElement.GetProperty("deferredChecks");
+        var newValues = JsonDocument.Parse(audit.NewValues!).RootElement;
 
-        deferred.GetArrayLength().Should().Be(1,
-            "ba tháng sau phải trả lời được: mốc này đã chuyển khi điều kiện nào chưa kiểm được");
+        var warnings = newValues.GetProperty("warningChecks");
 
-        deferred[0].GetProperty("key").GetString().Should().Be("timeSlots.generated");
+        warnings.GetArrayLength().Should().Be(2,
+            "ba tháng sau phải trả lời được: mốc này đã chuyển khi điều kiện nào chưa đạt");
+
+        warnings.EnumerateArray().Select(w => w.GetProperty("key").GetString())
+            .Should().BeEquivalentTo(["teams.slotQuotaMet", "lecturers.availabilityDeclared"]);
+
+        // `detail` phải đi theo, vì giá trị của dòng audit nằm ở DANH SÁCH nhóm còn thiếu — truy
+        // vấn lại sau ba tháng thì dữ liệu đã đổi.
+        warnings[0].GetProperty("detail").GetString().Should().Contain("SU26SE002");
+
+        newValues.GetProperty("deferredChecks").GetArrayLength().Should().Be(0);
     }
 
     // ── Preflight: chỉ kiểm, không chuyển ──────────────────────────────────────
@@ -440,8 +662,16 @@ public sealed class RoundLifecycleTests : IDisposable
                 sourceRoundId: sourceRoundId,
                 slotRegistrationDeadline: new DateTime(2026, 11, 1, 17, 0, 0, DateTimeKind.Utc));
 
+            // Kỳ không có nhóm nào: mọi điều kiện đọc dữ liệu của SCH và TRI đều Passed một cách
+            // tầm thường (không nhóm nào thiếu slot, không lượt nào chưa đóng, không quyết định
+            // nào chưa công bố), nên chuỗi đi hết được. Chỉ `timeSlots.generated` đòi dữ liệu thật.
+            db.AddTimeSlots(round.Id);
+
             var handler = new TransitionRoundCommandHandler(
-                db.Context, new RoundTransitionPreflight(db.Context), _currentUser, _clock);
+                db.Context,
+                new RoundTransitionPreflight(db.Context, new SchedulePublishReadiness(db.Context)),
+                _currentUser,
+                _clock);
 
             foreach (var target in RoundStatuses.All.Skip(1))
             {

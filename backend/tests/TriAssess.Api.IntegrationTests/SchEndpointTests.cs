@@ -430,6 +430,11 @@ public sealed class SchEndpointTests(ApiTestFixture fixture)
         var pm = await ProgramManagerAsync("pub-empty");
         var round = await RoundAsync("PE", RoundStatuses.Scheduling);
 
+        // Phải có một nhóm đang hoạt động: "mốc chưa có lịch" chỉ là thiếu sót khi có nhóm CẦN
+        // lịch. Kỳ không có nhóm nào thì không có gì để xếp, nên cũng không có gì chặn.
+        var (_, leaderUser) = await StudentWithProfileAsync("pe-leader");
+        await Factory.CreateTeamAsync(round.TermId, "FA26PE001", leaderUser.Id);
+
         var response = await pm.PostAsync($"/api/v1/rounds/{round.Id}/schedule/publish", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);

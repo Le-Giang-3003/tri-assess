@@ -3,6 +3,7 @@ using TriAssess.Application.Analytics.Common;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Registration.Common;
+using TriAssess.Domain.Ai;
 using TriAssess.Domain.Analytics;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
@@ -200,9 +201,21 @@ public sealed class EvidenceDossierBuilder(
     /// phong, nếu không thì hai thành viên hội đồng mở nó hai lúc sẽ thấy hai con số (BR-19).
     /// </para>
     /// <para>
-    /// <c>aiFindings</c> còn <c>null</c> vì module AI chưa hiện thực; <c>unavailableReason</c> nói
-    /// rõ lý do thay vì để một mảng rỗng khiến người đọc tưởng AI đã chạy và không thấy gì
-    /// (BR-34). Khi AI lên, chỉ phần đọc dữ liệu đổi — hợp đồng API giữ nguyên.
+    /// <c>aiFindings</c> đọc lần chạy AI <c>Succeeded</c> gần nhất của chính bộ minh chứng này
+    /// (FR-AI-03). Phân biệt <b>rỗng</b> với <b><c>null</c></b> là cả điểm của BR-34: mảng rỗng
+    /// nghĩa là AI đã chạy và không thấy gì, <c>null</c> kèm <c>unavailableReason</c> nghĩa là
+    /// chưa có lần chạy nào thành công. Gộp hai thứ đó lại là nói với hội đồng rằng "AI không tìm
+    /// thấy vấn đề" trong khi thật ra AI chưa từng chạy.
+    /// </para>
+    /// <para>
+    /// <b>Phát hiện của AI KHÔNG phụ thuộc repository.</b> Nhóm chưa khai repository thì không có
+    /// số liệu commit, nhưng AI vẫn chạy được trên tài liệu — nên hai phần được tính riêng và có
+    /// lý do riêng trong <c>unavailableReason</c>.
+    /// </para>
+    /// <para>
+    /// <b>BR-31 không cần kiểm lại ở đây:</b> cả phần Industry chỉ được dựng khi
+    /// <c>isIndustryMasked = false</c>, tức người đọc là GVHD (BR-40 đã đóng trụ của họ) hoặc lượt
+    /// đã khoá đánh giá. Thêm một lần kiểm nữa ở đây là hiện thực lại cổng đã có ở người gọi.
     /// </para>
     /// </remarks>
     private async Task<DossierIndustryDto> BuildIndustryAsync(
@@ -229,6 +242,8 @@ public sealed class EvidenceDossierBuilder(
                 o.Note))
             .ToListAsync(cancellationToken);
 
+        var (aiFindings, aiReason) = await BuildAiFindingsAsync(submission.Id, cancellationToken);
+
         var repositoryId = await db.TeamRepositories
             .AsNoTracking()
             .Where(r => r.TeamId == submission.TeamId && r.IsActive)
@@ -241,9 +256,10 @@ public sealed class EvidenceDossierBuilder(
                 observations,
                 CommitTimeline: null,
                 CommitShares: null,
-                AiFindings: null,
-                "Nhóm chưa khai repository mã nguồn nên chưa có số liệu commit (FR-EVD-07); "
-                + "module AI chưa hiện thực.");
+                aiFindings,
+                JoinReasons(
+                    "Nhóm chưa khai repository mã nguồn nên chưa có số liệu commit (FR-EVD-07).",
+                    aiReason));
         }
 
         var members = await commitFactReader.ReadMembersAsync(submission.TeamId, cancellationToken);
@@ -290,8 +306,84 @@ public sealed class EvidenceDossierBuilder(
                 .Select(w => new DossierCommitWeekDto(w.IsoWeek, w.CommitCount))
                 .ToList(),
             shares,
-            AiFindings: null,
-            "Module AI chưa hiện thực nên chưa có phát hiện nào của AI (FR-AI-03).");
+            aiFindings,
+            aiReason);
+    }
+
+    /// <summary>
+    /// Phát hiện của lần chạy AI <c>Succeeded</c> gần nhất của bộ minh chứng (FR-AI-03), cùng lý
+    /// do khi không có gì để hiện.
+    /// </summary>
+    /// <returns>
+    /// <c>(findings, null)</c> khi đã có lần chạy thành công — danh sách có thể RỖNG, nghĩa là AI
+    /// chạy xong và không nêu phát hiện nào. <c>(null, reason)</c> khi chưa có lần chạy nào thành
+    /// công, và <c>reason</c> nói rõ vì sao (BR-34).
+    /// </returns>
+    /// <remarks>
+    /// <para>
+    /// <b>Bỏ phát hiện đã <c>Dismissed</c></b>: FR-AI-04 là bước người sàng lọc, và một phát hiện
+    /// đã bị bác là kết luận "cái này không phải vấn đề". Đưa nó vào hồ sơ in cho hội đồng là
+    /// dựng lại đúng cái nhiễu mà FR-AI-04 tồn tại để loại. Phát hiện <c>Open</c> vẫn vào, vì
+    /// chưa sàng không có nghĩa là không đúng.
+    /// </para>
+    /// <para>
+    /// Lấy lần chạy gần nhất theo <c>StartedAt</c> chứ không gộp nhiều lần chạy: hai lần chạy khác
+    /// <c>PromptVersion</c> hoặc khác <c>CommitSha</c> cho hai bộ phát hiện không so được với
+    /// nhau, và gộp lại thì hội đồng đọc một danh sách không ứng với bất kỳ lần chạy nào.
+    /// </para>
+    /// </remarks>
+    private async Task<(IReadOnlyList<DossierAiFindingDto>? Findings, string? Reason)>
+        BuildAiFindingsAsync(int submissionId, CancellationToken cancellationToken)
+    {
+        var latest = await db.AiAssessmentRuns
+            .AsNoTracking()
+            .Where(r => r.SubmissionId == submissionId)
+            .OrderByDescending(r => r.StartedAt)
+            .Select(r => new { r.Id, r.Status })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (latest is null)
+        {
+            return (null, "Chưa có lần chạy AI nào cho bộ minh chứng này (FR-AI-01).");
+        }
+
+        if (latest.Status != AiRunStatuses.Succeeded)
+        {
+            // Lần chạy gần nhất chưa xong hoặc lỗi. Không lùi về lần chạy cũ hơn: hồ sơ phải nói
+            // đúng tình trạng hiện tại, và một bộ phát hiện của lần chạy trước commit khác là
+            // thông tin sai chứ không phải thông tin cũ.
+            var succeededEarlier = await db.AiAssessmentRuns
+                .AsNoTracking()
+                .AnyAsync(
+                    r => r.SubmissionId == submissionId && r.Status == AiRunStatuses.Succeeded,
+                    cancellationToken);
+
+            return (null, succeededEarlier
+                ? $"Lần chạy AI gần nhất đang ở trạng thái {latest.Status}; kết quả của lần chạy "
+                  + "trước đó không được dùng vì nó ứng với một commit khác (FR-AI-01)."
+                : $"Lần chạy AI gần nhất ở trạng thái {latest.Status} nên chưa có phát hiện nào "
+                  + "(FR-AI-01).");
+        }
+
+        var findings = await db.AiFindings
+            .AsNoTracking()
+            .Where(f => f.RunId == latest.Id && f.Status != AiFindingStatuses.Dismissed)
+            .OrderBy(f => f.Sequence)
+            .Select(f => new DossierAiFindingDto(f.FindingType, f.Severity, f.Title))
+            .ToListAsync(cancellationToken);
+
+        return (findings, null);
+    }
+
+    /// <summary>
+    /// Ghép các lý do khác <c>null</c> thành một câu; <c>null</c> khi không còn lý do nào — để
+    /// <c>unavailableReason</c> không bao giờ là một chuỗi rỗng vô nghĩa.
+    /// </summary>
+    private static string? JoinReasons(params string?[] reasons)
+    {
+        var parts = reasons.Where(r => !string.IsNullOrWhiteSpace(r)).ToList();
+
+        return parts.Count == 0 ? null : string.Join(" ", parts);
     }
 }
 
