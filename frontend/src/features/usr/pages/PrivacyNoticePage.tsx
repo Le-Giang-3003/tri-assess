@@ -25,12 +25,13 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
   const acknowledge = useAcknowledgePrivacyNotice();
   const required = useSession((s) => s.session?.privacyNotice.acknowledgementRequired);
 
-  const [policyAgreed, setPolicyAgreed] = useState(false);
+  const [agreedVersion, setAgreedVersion] = useState<number | null>(null);
   const [consent, setConsent] = useState<boolean | null>(null);
 
   if (required === false) return <Navigate to={ROUTES.home} replace />;
 
   const data = notice.data;
+  const policyAgreed = data !== undefined && agreedVersion === data.version;
   const researchConsent = consent ?? data?.researchConsent ?? false;
 
   return (
@@ -88,7 +89,7 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
               className="border-border mt-8 space-y-5 border-t pt-6"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!policyAgreed) return;
+                if (!policyAgreed || acknowledge.isPending) return;
                 acknowledge.mutate(
                   { version: data.version, researchConsent },
                   {
@@ -98,14 +99,14 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
                 );
               }}
             >
-              <fieldset className="space-y-4">
+              <fieldset className="space-y-4" disabled={acknowledge.isPending}>
                 <legend className="sr-only">Xác nhận phiên bản {data.version}</legend>
                 <label className="flex max-w-[65ch] cursor-pointer gap-3">
                   <input
                     type="checkbox"
                     required
                     checked={policyAgreed}
-                    onChange={(e) => setPolicyAgreed(e.target.checked)}
+                    onChange={(e) => setAgreedVersion(e.target.checked ? data.version : null)}
                     className="mt-0.5 size-4 shrink-0"
                   />
                   <span>

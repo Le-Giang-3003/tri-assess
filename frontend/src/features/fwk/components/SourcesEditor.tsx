@@ -52,7 +52,7 @@ export function SourcesEditor({
                 onChange={(e) => set(pillar, { used: e.target.checked })}
               />
               {d.used && (
-                <div className="space-y-3">
+                <div className="flex flex-col gap-3">
                   <Checkbox
                     label="Bắt buộc"
                     checked={d.isRequired}

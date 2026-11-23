@@ -64,7 +64,7 @@ export interface NavGroup {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Khu Admin',
+    label: 'Admin',
     roles: ['Admin'],
     sections: [
       {

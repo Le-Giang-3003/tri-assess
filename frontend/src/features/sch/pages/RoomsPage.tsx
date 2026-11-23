@@ -54,7 +54,7 @@ function RoomRow({ room }: { room: Room }) {
         </form>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="figures font-medium">{room.code}</span>
             {room.building ? <span>{room.building}</span> : <Missing>Chưa có toà nhà</Missing>}
             <StatusTag tone={room.isActive ? 'neutral' : 'alert'}>
@@ -100,6 +100,7 @@ export default function RoomsPage() {
 
   return (
     <Page
+      className="sch-workspace"
       title="Phòng hội đồng"
       description="Danh mục phòng họp. Phòng chỉ bị vô hiệu hoá, không xoá — lịch của mốc đã đóng vẫn phải đọc được tên phòng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}

@@ -188,7 +188,12 @@ export function ClaimLedger({
   // `@container`: form đang mở rộng đúng bằng khung cuộn và dính mép trái, nên vẫn đọc trọn khi
   // bảng rộng hơn màn hình và đang cuộn ngang.
   return (
-    <div className="@container relative -ml-4 overflow-x-auto pl-4">
+    <div
+      className="fwk-claim-scroll usr-table-scroll"
+      role="region"
+      aria-label="Bảng nhận định, cuộn ngang để xem đầy đủ"
+      tabIndex={0}
+    >
       <table className={cn('w-full text-sm', ceilings ? 'min-w-[1060px]' : 'min-w-[900px]')}>
         <caption className="sr-only">
           Nhận định của khung, ba nguồn bằng chứng mỗi nhận định
@@ -277,7 +282,7 @@ export function ClaimLedger({
               open && (
                 <tr key={`${c.id}-editor`} className="border-border border-b">
                   <td colSpan={columns} className="py-3">
-                    <div className="sticky left-4 w-[100cqw]">{editor(c)}</div>
+                    <div className="fwk-claim-editor sticky left-3">{editor(c)}</div>
                   </td>
                 </tr>
               ),

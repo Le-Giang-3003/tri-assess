@@ -24,8 +24,9 @@ import { UserMenu } from './UserMenu';
 
 const COLLAPSED_KEY = 'triassess.sidebar-collapsed';
 
-const itemBase = 'flex items-center gap-3 rounded-md px-3 py-2 text-sm';
-const itemActive = 'bg-accent text-foreground font-medium';
+const itemBase =
+  'flex min-h-10 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors';
+const itemActive = 'bg-primary text-primary-foreground font-semibold';
 const itemIdle = 'text-muted-foreground hover:bg-accent hover:text-foreground';
 
 /**
@@ -98,7 +99,12 @@ function NavItem({
           {body}
         </Link>
       ) : (
-        <NavLink to={to} end={end} onClick={onNavigate} className={({ isActive }) => style(isActive)}>
+        <NavLink
+          to={to}
+          end={end}
+          onClick={onNavigate}
+          className={({ isActive }) => style(isActive)}
+        >
           {body}
         </NavLink>
       )}
@@ -135,9 +141,7 @@ function SideNav({
           {collapsed ? (
             <hr className="border-border mx-2 mb-3" />
           ) : (
-            <p className="text-muted-foreground px-3 pb-1 text-[11px] font-semibold tracking-wider uppercase">
-              {group.label}
-            </p>
+            <p className="text-muted-foreground px-3 pb-2 text-xs font-semibold">{group.label}</p>
           )}
           <div className={collapsed ? 'space-y-2' : 'space-y-3'}>
             {group.sections.map((section) => (
@@ -259,7 +263,7 @@ export function AppShell() {
           Bỏ qua điều hướng
         </a>
 
-        <div className="flex min-h-svh flex-col">
+        <div className="app-shell flex min-h-svh flex-col">
           <div className="flex min-h-svh flex-1">
             <aside
               className={cn(
@@ -267,20 +271,20 @@ export function AppShell() {
                 collapsed ? 'w-16' : 'w-64',
               )}
             >
-            <div
-              className={cn(
-                'flex h-16 shrink-0 items-center',
-                collapsed ? 'justify-center' : 'px-6',
-              )}
-            >
-              <NavLink to={ROUTES.home} aria-label="TriAssess — Trang chủ">
-                {collapsed ? <BrandMark className="size-7" /> : <BrandLogo className="h-7" />}
-              </NavLink>
-            </div>
+              <div
+                className={cn(
+                  'flex h-16 shrink-0 items-center',
+                  collapsed ? 'justify-center' : 'px-6',
+                )}
+              >
+                <NavLink to={ROUTES.home} aria-label="TriAssess — Trang chủ">
+                  {collapsed ? <BrandMark className="size-7" /> : <BrandLogo className="h-7" />}
+                </NavLink>
+              </div>
 
-            <div className="flex-1 overflow-y-auto py-4">
-              <SideNav roles={roles} collapsed={collapsed} />
-            </div>
+              <div className="flex-1 overflow-y-auto py-4">
+                <SideNav roles={roles} collapsed={collapsed} />
+              </div>
 
             <div className={cn('border-border border-t py-3', collapsed ? 'px-2' : 'px-3')}>
               <div className={cn('mb-2 flex', collapsed && 'justify-center')}>
@@ -289,32 +293,32 @@ export function AppShell() {
               <UserMenu collapsed={collapsed} />
             </div>
 
-            {/* Tay nắm nhỏ trên mép phải, ngang hàng logo — không chiếm chỗ của điều hướng hay thanh người dùng. */}
-            <Tip direct content={toggleLabel}>
-              <button
-                type="button"
-                onClick={toggleCollapsed}
-                aria-label={toggleLabel}
-                aria-expanded={!collapsed}
-                className="border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground absolute top-5 -right-3 grid size-6 place-items-center rounded-md border"
-              >
-                <ToggleIcon className="size-3.5" aria-hidden="true" />
-              </button>
-            </Tip>
-          </aside>
+              {/* Tay nắm nhỏ trên mép phải, ngang hàng logo — không chiếm chỗ của điều hướng hay thanh người dùng. */}
+              <Tip direct content={toggleLabel}>
+                <button
+                  type="button"
+                  onClick={toggleCollapsed}
+                  aria-label={toggleLabel}
+                  aria-expanded={!collapsed}
+                  className="border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground absolute top-5 -right-3 grid size-6 place-items-center rounded-md border"
+                >
+                  <ToggleIcon className="size-3.5" aria-hidden="true" />
+                </button>
+              </Tip>
+            </aside>
 
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="border-border bg-background/95 sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4 backdrop-blur-sm sm:px-6 lg:hidden">
-              <Dialog.Trigger className="border-border hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
-                <Menu className="size-4" aria-hidden="true" />
-                Menu
-              </Dialog.Trigger>
-              <NavLink to={ROUTES.home} aria-label="TriAssess — Trang chủ" className="shrink-0">
-                <BrandLogo className="h-6" />
-              </NavLink>
-              <span aria-hidden="true" className="bg-border hidden h-5 w-px sm:block" />
-              <p className="text-muted-foreground hidden truncate text-sm sm:block">{title}</p>
-            </header>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <header className="border-border bg-background/95 sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4 backdrop-blur-sm sm:px-6 lg:hidden">
+                <Dialog.Trigger className="border-border hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+                  <Menu className="size-4" aria-hidden="true" />
+                  Menu
+                </Dialog.Trigger>
+                <NavLink to={ROUTES.home} aria-label="TriAssess — Trang chủ" className="shrink-0">
+                  <BrandLogo className="h-6" />
+                </NavLink>
+                <span aria-hidden="true" className="bg-border hidden h-5 w-px sm:block" />
+                <p className="text-muted-foreground hidden truncate text-sm sm:block">{title}</p>
+              </header>
 
             <main
               id="main"
@@ -327,7 +331,6 @@ export function AppShell() {
             </main>
           </div>
         </div>
-      </div>
 
         {/* Radix Dialog lo phần bẫy focus, Esc để đóng và trả focus về nút mở. */}
         <Dialog.Portal>

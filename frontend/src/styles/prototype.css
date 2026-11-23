@@ -275,7 +275,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.125rem 0.55rem;
   border: 1px solid var(--border); border-radius: 9999px;
   font-size: 0.75rem; line-height: 1.15rem; font-weight: 500; color: var(--foreground); white-space: nowrap;
-  background: var(--background); transition: all 140ms ease-out;
+  background: var(--background); transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
 }
 .tag::before {
   content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;

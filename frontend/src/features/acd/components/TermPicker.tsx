@@ -16,6 +16,7 @@ export function TermPicker({
     <label className="flex w-full items-center gap-2 text-sm sm:w-auto">
       <span className="text-muted-foreground">Kỳ</span>
       <Select
+        aria-label="Kỳ"
         value={term?.id ?? ''}
         onChange={(e) => onChange(Number(e.target.value))}
         className="w-full sm:w-auto sm:min-w-[12rem]"

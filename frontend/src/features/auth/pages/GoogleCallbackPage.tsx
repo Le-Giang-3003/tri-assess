@@ -2,8 +2,8 @@ import { LoaderCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
-import { BrandMark } from '@/components/common/BrandLogo';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import type { ApiError } from '@/lib/problem-details';
 import { useSession } from '@/stores/session';
@@ -63,7 +63,7 @@ export default function GoogleCallbackPage() {
             </p>
           </div>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
@@ -91,18 +91,15 @@ export default function GoogleCallbackPage() {
                 'Google từ chối yêu cầu, hoặc email Google của bạn chưa được xác minh.',
               ACCOUNT_NOT_PROVISIONED:
                 'Tài khoản chưa được cấp quyền. Email này chưa có trong danh sách import — hãy liên hệ Program Manager.',
-              ACCOUNT_INACTIVE:
-                'Tài khoản đã bị vô hiệu hoá. Liên hệ Admin nếu đây là nhầm lẫn.',
+              ACCOUNT_INACTIVE: 'Tài khoản đã bị vô hiệu hoá. Liên hệ Admin nếu đây là nhầm lẫn.',
             }}
           />
         )}
-        <Link
-          to={ROUTES.login}
-          replace
-          className="bg-[#FA6400] text-white hover:bg-[#EA580C] inline-flex h-11 w-full items-center justify-center rounded-xl text-sm font-bold shadow-md shadow-orange-500/20 transition-colors"
-        >
-          Về trang đăng nhập
-        </Link>
+        <Button asChild className="login-primary-button">
+          <Link to={ROUTES.login} replace>
+            Về trang đăng nhập
+          </Link>
+        </Button>
       </div>
     </AuthLayout>
   );

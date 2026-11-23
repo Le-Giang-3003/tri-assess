@@ -1,4 +1,4 @@
-/* Warm Academic: local Login colors. Shared app tokens and callback/reset styles stay untouched. */
+/* Shared authentication presentation: sign-in, recovery and Google callback. */
 .login-shell {
   --canvas: #f5e8dc;
   --surface: #fff9f3;

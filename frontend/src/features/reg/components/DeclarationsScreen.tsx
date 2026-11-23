@@ -63,7 +63,7 @@ export function DeclarationsScreen({ teamId }: { teamId: number }) {
   const access = useTeamAccess(teamId);
   const round = useTeamRound(teamId);
   return (
-    <div className="space-y-12">
+    <div className="space-y-6">
       <Section id="description" title="Đề tài">
         <TeamDescription teamId={teamId} canWrite={access.isLeader} />
       </Section>

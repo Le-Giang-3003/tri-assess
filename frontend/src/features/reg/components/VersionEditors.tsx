@@ -32,19 +32,26 @@ export function FeatureEditor({
     onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
     <div className="space-y-3">
-      <div className="relative -mx-4 overflow-x-auto px-4">
-        <table className="ledger min-w-[720px]">
+      <div
+        className="usr-table-scroll"
+        role="region"
+        aria-label="Bảng tính năng, cuộn ngang để xem đầy đủ"
+        tabIndex={0}
+      >
+        <table className="ledger min-w-[900px]">
           <caption className="sr-only">Tính năng của phiếu đăng ký</caption>
           <thead>
             <tr className="border-border text-muted-foreground border-b text-left text-xs">
               <th scope="col" className="w-28">
                 Mã
               </th>
-              <th scope="col">Tính năng (theo hành vi của actor)</th>
+              <th scope="col" className="min-w-64">
+                Tính năng (theo hành vi của actor)
+              </th>
               <th scope="col" className="w-36">
                 Actor
               </th>
-              <th scope="col" className="w-28">
+              <th scope="col" className="w-36">
                 Ưu tiên
               </th>
               <th scope="col" className="w-24">

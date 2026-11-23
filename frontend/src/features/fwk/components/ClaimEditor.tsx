@@ -204,7 +204,7 @@ export function ClaimEditor({
       : undefined;
 
   return (
-    <div className="border-border space-y-8 rounded-md border p-4">
+    <div className="border-border flex flex-col gap-6 rounded-md border p-4">
       <fieldset disabled={!editable} className="min-w-0 space-y-8">
         <form onSubmit={submit} className="space-y-4">
           <Block title={claim ? `Định nghĩa của ${claim.code}` : 'Nhận định mới'}>

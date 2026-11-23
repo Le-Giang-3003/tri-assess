@@ -6,6 +6,7 @@ import { useLocation } from 'react-router';
 import { z } from 'zod';
 
 import { Missing, Row } from '@/components/common/DataList';
+import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
@@ -285,6 +286,7 @@ export default function AccountPage() {
   }, [hash, key, ready]);
 
   return (
+
     <div className="mx-auto max-w-[1100px] px-4 pt-8 pb-16 sm:px-8 lg:px-10">
       <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
         Tài khoản của tôi
@@ -307,9 +309,16 @@ export default function AccountPage() {
           <Section id="profile" title="Hồ sơ" className="lg:col-span-7">
             <Profile me={me.data} />
           </Section>
-          <Section id="assignments" title="Phân công" hint="hiện tại" className="lg:col-span-5">
+
+          <Section
+            id="assignments"
+            title="Phân công"
+            hint="hiện tại"
+            className="lg:col-span-5"
+          >
             <Assignments me={me.data} />
           </Section>
+
           <Section
             id="password"
             title="Mật khẩu dự phòng"
@@ -326,9 +335,11 @@ export default function AccountPage() {
               change={change}
             />
           </Section>
+
           <Section id="github" title="GitHub username" className="lg:col-span-5">
             <GitHubUsername me={me.data} />
           </Section>
+
           <Section
             id="research"
             title="Dữ liệu nghiên cứu"
@@ -340,5 +351,6 @@ export default function AccountPage() {
         </div>
       )}
     </div>
+
   );
 }
