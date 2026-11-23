@@ -191,6 +191,35 @@ export const NAV_GROUPS: NavGroup[] = [
         ],
       },
       {
+        label: 'Theo dõi & báo cáo',
+        sheets: [
+          {
+            screen: 'SCR-27',
+            title: 'Tiến độ mốc',
+            description: 'Lịch, minh chứng, nhận định, quyết định và kết luận của một mốc; xuất tổng hợp.',
+            path: ROUTES.pmProgress,
+            icon: ChartColumn,
+            status: 'ready',
+          },
+          {
+            screen: 'SCR-29',
+            title: 'Chuyển sang Council 2',
+            description: 'Chọn hạng mục chưa đạt cần chuyển sang Council 2.',
+            path: ROUTES.pmCarryOver,
+            icon: Waypoints,
+            status: 'ready',
+          },
+          {
+            screen: 'SCR-28',
+            title: 'Dữ liệu nghiên cứu',
+            description: 'Xuất bộ dữ liệu ẩn danh của người đã đồng ý nghiên cứu.',
+            path: ROUTES.pmResearchExport,
+            icon: FileUp,
+            status: 'ready',
+          },
+        ],
+      },
+      {
         label: 'Xếp lịch review',
         sheets: [
           {
@@ -322,6 +351,14 @@ export const NAV_GROUPS: NavGroup[] = [
             description: 'Commit theo tuần và theo người, đặt cạnh tỉ lệ nhóm đã khai.',
             path: ROUTES.teamAnalytics,
             icon: ChartColumn,
+            status: 'ready',
+          },
+          {
+            screen: 'SCR-57',
+            title: 'Kết quả của tôi',
+            description: 'Kết luận đã công bố, nhận định, điểm của bạn và mục cần xử lý.',
+            path: ROUTES.teamResults,
+            icon: ClipboardList,
             status: 'ready',
           },
         ],

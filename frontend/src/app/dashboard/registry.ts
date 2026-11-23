@@ -30,6 +30,7 @@ import {
   StudentTodoPanel,
   SupervisedTeamsPanel,
 } from '@/features/reg/components/DashboardPanels';
+import { RoundProgressPanel } from '@/features/rpt/components/DashboardPanels';
 import {
   LecturerAvailabilityPanel,
   LecturerSchedulePanel,
@@ -157,16 +158,16 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 12,
         Component: PmSchedulePanel,
       },
-    ],
-    planned: [
       {
         id: 'progress',
         title: 'Tiến độ mốc',
         module: 'RPT',
         functions: ['FR-RPT-01'],
-        description:
-          'Theo từng mốc: slot đã xếp, bộ minh chứng đã niêm phong, quan sát, xung đột, quyết định, kết luận.',
+        span: 12,
+        Component: RoundProgressPanel,
       },
+    ],
+    planned: [
       {
         id: 'early-warnings',
         title: 'Cảnh báo sớm',

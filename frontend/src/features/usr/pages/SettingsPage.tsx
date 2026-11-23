@@ -15,6 +15,7 @@ import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROLE_LABEL } from '@/constants/roles';
+import { TermAiSettingsPanel } from '@/features/ai/components/TermAiSettings';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { formText } from '@/lib/utils';
 import type { AccountRole } from '@/types/auth';
@@ -367,7 +368,7 @@ export default function SettingsPage() {
   return (
     <Page
       title="Thông báo xử lý dữ liệu"
-      description="Người dùng chưa xác nhận phiên bản hiện hành bị chặn ở màn thông báo cho tới khi xác nhận. Công tắc AI theo kỳ và cấu hình hệ thống sẽ có ở đây sau."
+      description="Người dùng chưa xác nhận phiên bản hiện hành bị chặn ở màn thông báo cho tới khi xác nhận."
     >
       <Loaded query={versions} rows={6}>
         {(list) => (
@@ -390,6 +391,9 @@ export default function SettingsPage() {
             </Section>
             <Section id="publish" title="Đăng phiên bản mới" className="xl:col-span-6">
               <PublishForm blockedByPending={list.find((v) => v.status === 'Pending')} />
+            </Section>
+            <Section id="ai" title="AI theo kỳ" className="xl:col-span-12">
+              <TermAiSettingsPanel />
             </Section>
             <Section id="acks" title="Ai đã / chưa xác nhận" className="xl:col-span-6">
               <Acknowledgements versions={list} />
