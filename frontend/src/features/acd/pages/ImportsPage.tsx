@@ -83,7 +83,12 @@ function BatchResult({ batch }: { batch: ImportBatch }) {
         )}
       </p>
       {batch.errors.length > 0 && (
-        <div className="relative -mx-4 overflow-x-auto px-4">
+        <div
+          className="usr-table-scroll"
+          role="region"
+          aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"
+          tabIndex={0}
+        >
           <table className="ledger min-w-[520px]">
             <caption className="sr-only">Lỗi theo dòng của file {batch.fileName}</caption>
             <thead>
@@ -196,11 +201,13 @@ export default function ImportsPage() {
   const session = useSession((s) => s.session);
   const roles = useMe().data?.roles ?? session?.user.roles ?? [];
   const isPm = roles.includes('ProgramManager');
-  const [live, setLive] = useState<Partial<Record<Kind, number>>>({});
+  const [liveByTerm, setLiveByTerm] = useState<Record<number, Partial<Record<Kind, number>>>>({});
+  const live = term ? (liveByTerm[term.id] ?? {}) : {};
   const [open, setOpen] = useState<number | null>(null);
 
   return (
     <Page
+      className="acd-workspace"
       title="Import"
       description="Import giảng viên trước — file nhóm chỉ gắn GVHD đã có tài khoản. File .xlsx hoặc .csv, tối đa 50 MB; tên cột không phân biệt hoa thường, bỏ qua khoảng trắng, _ và -."
       actions={terms.data && <TermPicker terms={terms.data} term={term} onChange={setTerm} />}
@@ -212,7 +219,7 @@ export default function ImportsPage() {
               Chưa có kỳ nào — Program Manager tạo kỳ ở màn Kỳ học trước.
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
               <Section
                 id="lecturers"
                 title={`1 · ${KINDS.lecturers.title}`}
@@ -223,7 +230,12 @@ export default function ImportsPage() {
                   key={term.id}
                   kind="lecturers"
                   termId={term.id}
-                  onStarted={(id) => setLive({ ...live, lecturers: id })}
+                  onStarted={(id) =>
+                    setLiveByTerm((previous) => ({
+                      ...previous,
+                      [term.id]: { ...previous[term.id], lecturers: id },
+                    }))
+                  }
                 />
                 {live.lecturers && (
                   <div className="mt-5">
@@ -243,7 +255,12 @@ export default function ImportsPage() {
                       key={term.id}
                       kind="teams"
                       termId={term.id}
-                      onStarted={(id) => setLive({ ...live, teams: id })}
+                      onStarted={(id) =>
+                        setLiveByTerm((previous) => ({
+                          ...previous,
+                          [term.id]: { ...previous[term.id], teams: id },
+                        }))
+                      }
                     />
                     {live.teams && (
                       <div className="mt-5">

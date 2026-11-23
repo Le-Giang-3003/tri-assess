@@ -41,12 +41,15 @@ export function CompositionEditor({
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-2">
       <legend className="text-sm font-medium">{legend}</legend>
+      <p className="text-muted-foreground text-xs">
+        Dùng ID tài khoản đã import. Chọn đúng một {flagLabel.toLowerCase()} trong danh sách.
+      </p>
       {rows.length === 0 && <p className="text-muted-foreground text-sm">Chưa có ai.</p>}
       <ul className="space-y-2">
         {rows.map((r, i) => (
           <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {r.label ? (
-              <span className="min-w-0 flex-1 truncate text-sm">
+              <span className="min-w-0 flex-1 text-sm wrap-anywhere">
                 {r.label} <span className="figures text-muted-foreground">#{r.userId}</span>
               </span>
             ) : (
@@ -57,7 +60,7 @@ export function CompositionEditor({
                 placeholder="ID người dùng"
                 value={r.userId}
                 onChange={(e) => set(i, { userId: e.target.value })}
-                className="figures h-8 w-40"
+                className="figures h-10 w-40"
               />
             )}
             <label className="flex items-center gap-1.5 text-sm">

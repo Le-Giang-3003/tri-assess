@@ -273,6 +273,7 @@ export default function MilestonesPage() {
 
   return (
     <Page
+      className="acd-workspace"
       title="Chuỗi mốc"
       description="Các mốc đánh giá của kỳ theo thứ tự. Mỗi mốc gắn một khung đánh giá và đi qua vòng đời Nháp → Đăng ký slot → Xếp lịch → Nộp minh chứng → Đang đánh giá → Đã đóng."
       actions={
@@ -301,9 +302,14 @@ export default function MilestonesPage() {
           {(list) => (
             <>
               {adding && (
-                <AddRound termId={term.id} rounds={list} onCancel={() => setAdding(false)} />
+                <AddRound
+                  key={term.id}
+                  termId={term.id}
+                  rounds={list}
+                  onCancel={() => setAdding(false)}
+                />
               )}
-              <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+              <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
                 <Section
                   id="chain"
                   title={`Chuỗi mốc ${term.code}`}

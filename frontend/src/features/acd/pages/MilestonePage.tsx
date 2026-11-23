@@ -244,9 +244,13 @@ function Config({ round, rounds }: { round: Round; rounds: Round[] }) {
   };
 
   return (
-    <form key={round.id + round.createdAt + round.status} onSubmit={submit} className="space-y-4">
+    <form
+      key={round.id + round.createdAt + round.status}
+      onSubmit={submit}
+      className="flex flex-col items-start gap-4"
+    >
       {locked && <Note icon={Lock}>Mốc đã qua giai đoạn đăng ký slot — cấu hình chỉ đọc.</Note>}
-      <fieldset disabled={locked} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <fieldset disabled={locked} className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Tên mốc">
           {(a) => (
             <Input
@@ -409,8 +413,11 @@ function CouncilRoles({ round }: { round: Round }) {
     memberCount: Number(counts[r]),
   }));
   return (
-    <div className="space-y-4">
-      <fieldset disabled={!round.isConfigurable} className="grid grid-cols-3 gap-3">
+    <div className="flex flex-col items-start gap-4">
+      <fieldset
+        disabled={!round.isConfigurable}
+        className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3"
+      >
         {COUNCIL_ROLES.map((r) => (
           <Field key={r} label={COUNCIL_ROLE_LABEL[r]}>
             {(a) => (
@@ -523,6 +530,7 @@ export default function MilestonePage() {
 
   return (
     <Page
+      className="acd-workspace"
       back={{
         to: r ? `${ROUTES.pmMilestones}?term=${r.termId}` : ROUTES.pmMilestones,
         label: 'Chuỗi mốc',
@@ -550,7 +558,7 @@ export default function MilestonePage() {
     >
       <Loaded query={round} rows={8} messages={{ NOT_FOUND: 'Không có mốc này.' }}>
         {(r) => (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
             <Section
               id="lifecycle"
               title="Vòng đời"
@@ -562,7 +570,7 @@ export default function MilestonePage() {
             <Section id="config" title="Cấu hình" className="xl:col-span-7">
               <Config round={r} rounds={rounds.data ?? []} />
             </Section>
-            <div className="space-y-12 xl:col-span-5">
+            <div className="space-y-6 xl:col-span-5">
               <Section id="council" title="Thành phần hội đồng">
                 <CouncilRoles
                   key={r.councilRoles.map((c) => c.councilRole + c.memberCount).join()}

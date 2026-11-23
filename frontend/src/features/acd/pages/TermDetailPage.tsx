@@ -88,7 +88,12 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
           điểm OGA nên bộ phần điểm bị khoá — sửa sẽ làm sai điểm đã nhập.
         </Note>
       )}
-      <div className="relative -mx-4 overflow-x-auto px-4">
+      <div
+        className="usr-table-scroll"
+        role="region"
+        aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"
+        tabIndex={0}
+      >
         <table className="ledger min-w-[460px]">
           <caption className="sr-only">Phần điểm OGA của kỳ</caption>
           <thead>
@@ -209,6 +214,7 @@ export default function TermDetailPage() {
 
   return (
     <Page
+      className="acd-workspace"
       back={{ to: ROUTES.pmTerms, label: 'Kỳ học & OGA' }}
       title={t ? `${t.code} · ${t.name}` : 'Kỳ học'}
       actions={
@@ -229,7 +235,7 @@ export default function TermDetailPage() {
     >
       <Loaded query={term} rows={8} messages={{ NOT_FOUND: 'Không có kỳ này.' }}>
         {(t) => (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
             <Section id="info" title="Thông tin" className="xl:col-span-5">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">

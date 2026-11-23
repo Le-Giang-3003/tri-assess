@@ -1,6 +1,6 @@
 import { CircleCheck } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 
 import { Missing, Note, Row } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
@@ -136,10 +136,15 @@ export default function TeamDetailPage() {
   const id = Number(useParams().id);
   const team = useTeam(id);
   const t = team.data;
+  const location = useLocation();
+  const state = location.state as { teamSearch?: unknown } | null;
+  const search =
+    typeof state?.teamSearch === 'string' ? state.teamSearch : t ? `term=${t.termId}` : '';
 
   return (
     <Page
-      back={{ to: ROUTES.pmTeams, label: 'Nhóm' }}
+      className="acd-workspace"
+      back={{ to: `${ROUTES.pmTeams}${search ? `?${search}` : ''}`, label: 'Nhóm' }}
       title={t ? `${t.projectCode} · ${t.nameEn}` : 'Nhóm'}
       description={t?.nameVi ?? undefined}
       actions={
@@ -160,7 +165,7 @@ export default function TeamDetailPage() {
     >
       <Loaded query={team} rows={8} messages={{ NOT_FOUND: 'Không có nhóm này.' }}>
         {(t) => (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
             <Section id="info" title="Thông tin" className="xl:col-span-5">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">{TEAM_STATUS_LABEL[t.status]}</Row>
@@ -182,8 +187,8 @@ export default function TeamDetailPage() {
                 {t.members.map((m) => (
                   <li key={m.studentId} className="flex justify-between gap-4 py-2 text-sm">
                     <span className="min-w-0">
-                      <span className="block truncate font-medium">{m.fullName}</span>
-                      <span className="text-muted-foreground block truncate text-xs">
+                      <span className="block font-medium wrap-anywhere">{m.fullName}</span>
+                      <span className="text-muted-foreground block text-[13px] wrap-anywhere">
                         {m.email} · <span className="figures">{m.studentCode}</span>
                       </span>
                     </span>
@@ -195,8 +200,8 @@ export default function TeamDetailPage() {
                 {t.supervisors.map((s) => (
                   <li key={`s${s.lecturerId}`} className="flex justify-between gap-4 py-2 text-sm">
                     <span className="min-w-0">
-                      <span className="block truncate font-medium">{s.fullName}</span>
-                      <span className="text-muted-foreground block truncate text-xs">
+                      <span className="block font-medium wrap-anywhere">{s.fullName}</span>
+                      <span className="text-muted-foreground block text-[13px] wrap-anywhere">
                         {s.email} · <span className="figures">{s.lecturerCode}</span>
                       </span>
                     </span>
