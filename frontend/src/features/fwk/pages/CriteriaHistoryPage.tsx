@@ -48,8 +48,8 @@ function Versions({
             key={v.id}
             aria-current={here ? 'page' : undefined}
             className={cn(
-              'border-l-2 py-2.5 pl-4 text-sm',
-              v.version <= current.version ? 'border-foreground' : 'border-border',
+              'border-border rounded-md border p-3 text-sm break-words',
+              here && 'bg-accent',
             )}
           >
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -180,8 +180,10 @@ function Compare({ versions, current }: { versions: HistoryVersion[]; current: F
   const [params, setParams] = useSearchParams();
   const at = versions.findIndex((v) => v.id === current.id);
   const fallback = (versions[at - 1] ?? versions[at + 1])?.id;
-  const fromId = Number(params.get('from')) || fallback;
-  const toId = Number(params.get('to')) || current.id;
+  const from = Number(params.get('from'));
+  const to = Number(params.get('to'));
+  const fromId = versions.some((v) => v.id === from) ? from : fallback;
+  const toId = versions.some((v) => v.id === to) ? to : current.id;
   const diff = useFrameworkDiff(toId, fromId);
 
   if (versions.length < 2) {
@@ -340,10 +342,7 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
           )}
           {/* "Chưa hiện thực" khác "chưa có quyết định" — nói sai câu này là nói dối người đọc. */}
           {u.decisionsNotAvailableYet ? (
-            <Note>
-              Danh sách quyết định đã công bố dựa trên phiên bản này chưa có — module Triangulation
-              (TRI) chưa hiện thực.
-            </Note>
+            <Note>Danh sách quyết định dựa trên phiên bản này hiện chưa khả dụng.</Note>
           ) : (
             u.decisions.length === 0 && (
               <p className="text-muted-foreground text-sm">
@@ -360,7 +359,7 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
 function History({ framework, canEdit }: { framework: Framework; canEdit: boolean }) {
   const history = useFrameworkHistory(framework.code);
   return (
-    <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
       <Section
         id="versions"
         title="Các phiên bản"
@@ -371,7 +370,7 @@ function History({ framework, canEdit }: { framework: Framework; canEdit: boolea
           {(h) => <Versions versions={h.versions} current={framework} canEdit={canEdit} />}
         </Loaded>
       </Section>
-      <div className="space-y-12 xl:col-span-8">
+      <div className="min-w-0 space-y-6 xl:col-span-8">
         <Section id="diff" title="So sánh hai phiên bản">
           <Loaded query={history} rows={4} messages={FWK_MESSAGES}>
             {(h) => <Compare versions={h.versions} current={framework} />}
@@ -394,6 +393,7 @@ export default function CriteriaHistoryPage() {
 
   return (
     <Page
+      className="fwk-workspace"
       back={
         canEdit
           ? { to: f ? ROUTES.pmFramework(f.id) : ROUTES.pmFrameworks, label: 'Soạn khung' }

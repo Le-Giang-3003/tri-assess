@@ -44,6 +44,7 @@ export default function TermsPage() {
 
   return (
     <Page
+      className="acd-workspace"
       title="Kỳ học & OGA"
       description="Một kỳ gom nhóm, chuỗi mốc và bảy phần điểm OGA. Hạn chốt baseline đặt ở đây; GVHD chốt phiếu đăng ký trước hạn đó."
       actions={
@@ -70,8 +71,13 @@ export default function TermsPage() {
               Chưa có kỳ nào. Tạo kỳ đầu tiên để bắt đầu import và dựng chuỗi mốc.
             </p>
           ) : (
-            <Section id="terms" title="Các kỳ" hint="mới nhất trước">
-              <div className="relative -mx-4 overflow-x-auto px-4">
+            <Section id="terms" title="Các kỳ" aside="mới nhất trước">
+              <div
+                className="usr-table-scroll"
+                role="region"
+                aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"
+                tabIndex={0}
+              >
                 <table className="ledger min-w-[720px]">
                   <caption className="sr-only">Các kỳ học; mở một kỳ để sửa kỳ và phần OGA</caption>
                   <thead>

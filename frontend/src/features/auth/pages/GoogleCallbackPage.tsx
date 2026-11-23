@@ -2,8 +2,8 @@ import { LoaderCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
-import { BrandMark } from '@/components/common/BrandLogo';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import type { ApiError } from '@/lib/problem-details';
 import { useSession } from '@/stores/session';
@@ -44,40 +44,31 @@ export default function GoogleCallbackPage() {
 
   if (outcome.kind === 'pending') {
     return (
-      <div className="relative flex min-h-svh w-full flex-col items-center justify-center overflow-hidden bg-[#FFF8F3] px-4 font-sans">
-        <div
-          className="pointer-events-none absolute size-[500px] rounded-full bg-[#FED7AA]/35 blur-[120px]"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-white shadow-lg shadow-orange-500/25 dark:bg-[#111827]">
-            <BrandMark className="size-8" />
-          </div>
-          <div className="space-y-1.5">
-            <h2 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center justify-center gap-2">
-              <LoaderCircle className="size-5 animate-spin text-[#FA6400]" aria-hidden="true" />
-              Đang hoàn tất đăng nhập
-            </h2>
-            <p className="text-xs sm:text-sm font-medium text-slate-500">
-              Đang đồng bộ phiên làm việc của bạn với TriAssess…
-            </p>
+      <AuthLayout>
+        <div className="login-panel" role="status" aria-live="polite" aria-busy="true">
+          <div className="login-panel-heading">
+            <LoaderCircle className="mb-4 size-6 animate-spin" aria-hidden="true" />
+            <h1>Đang hoàn tất đăng nhập</h1>
+            <p>Vui lòng chờ trong khi TriAssess xác thực tài khoản Google của bạn.</p>
           </div>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
     <AuthLayout>
-      <div className="w-full max-w-[450px] rounded-[32px] border border-white bg-white p-8 sm:p-10 shadow-2xl shadow-orange-950/8 space-y-6">
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">Chưa đăng nhập được</h1>
+      <div className="login-panel space-y-5">
+        <div className="login-panel-heading">
+          <h1>Chưa đăng nhập được</h1>
+        </div>
         {outcome.kind === 'cancelled' && (
-          <p className="text-sm font-medium text-slate-600">
+          <p className="text-muted-foreground text-sm">
             Google không trả về mã đăng nhập — có thể bạn đã huỷ ở bước chọn tài khoản.
           </p>
         )}
         {outcome.kind === 'state-mismatch' && (
-          <p className="text-sm font-medium text-slate-600">
+          <p className="text-muted-foreground text-sm">
             Phiên đăng nhập này không khớp với lần bấm "Đăng nhập bằng Google" gần nhất (hoặc đã
             được dùng). Hãy bắt đầu lại từ trang đăng nhập.
           </p>
@@ -91,18 +82,15 @@ export default function GoogleCallbackPage() {
                 'Google từ chối yêu cầu, hoặc email Google của bạn chưa được xác minh.',
               ACCOUNT_NOT_PROVISIONED:
                 'Tài khoản chưa được cấp quyền. Email này chưa có trong danh sách import — hãy liên hệ Program Manager.',
-              ACCOUNT_INACTIVE:
-                'Tài khoản đã bị vô hiệu hoá. Liên hệ Admin nếu đây là nhầm lẫn.',
+              ACCOUNT_INACTIVE: 'Tài khoản đã bị vô hiệu hoá. Liên hệ Admin nếu đây là nhầm lẫn.',
             }}
           />
         )}
-        <Link
-          to={ROUTES.login}
-          replace
-          className="bg-[#FA6400] text-white hover:bg-[#EA580C] inline-flex h-11 w-full items-center justify-center rounded-xl text-sm font-bold shadow-md shadow-orange-500/20 transition-colors"
-        >
-          Về trang đăng nhập
-        </Link>
+        <Button asChild className="login-primary-button">
+          <Link to={ROUTES.login} replace>
+            Về trang đăng nhập
+          </Link>
+        </Button>
       </div>
     </AuthLayout>
   );

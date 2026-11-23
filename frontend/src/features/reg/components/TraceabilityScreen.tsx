@@ -64,7 +64,7 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
       {(m) => {
         const s = m.summary;
         return (
-          <div className="space-y-12">
+          <div className="space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <p className="max-w-[60ch] text-sm">
                 <span className="figures text-xl font-semibold">

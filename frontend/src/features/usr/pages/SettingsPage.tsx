@@ -264,47 +264,51 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
         onSubmit={apply}
         role="search"
         aria-label="Lọc người xác nhận"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)_auto] xl:items-end"
+        className="usr-notice-filter"
       >
-        <Field label="Phiên bản">
-          {(a) => (
-            <Select {...a} name="version" defaultValue="">
-              <option value="">Hiện hành</option>
-              {effective.map((v) => (
-                <option key={v.version} value={v.version}>
-                  v{v.version} · {STATUS_LABEL[v.status]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Đã xác nhận?">
-          {(a) => (
-            <Select {...a} name="acknowledged" defaultValue="false">
-              <option value="false">Chưa — đang bị chặn</option>
-              <option value="true">Đã xác nhận</option>
-            </Select>
-          )}
-        </Field>
-        <Field label="Role">
-          {(a) => (
-            <Select {...a} name="role" defaultValue="">
-              <option value="">Mọi role</option>
-              {ACCOUNT_ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {ROLE_LABEL[r]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Tìm">
-          {(a) => <Input {...a} name="q" className="h-9" maxLength={100} />}
-        </Field>
-        <Button type="submit" variant="outline">
-          <Search aria-hidden="true" />
-          Lọc
-        </Button>
+        <div className="usr-notice-filter-fields">
+          <Field label="Phiên bản">
+            {(a) => (
+              <Select {...a} name="version" defaultValue="">
+                <option value="">Hiện hành</option>
+                {effective.map((v) => (
+                  <option key={v.version} value={v.version}>
+                    v{v.version} · {STATUS_LABEL[v.status]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Đã xác nhận?">
+            {(a) => (
+              <Select {...a} name="acknowledged" defaultValue="false">
+                <option value="false">Chưa — đang bị chặn</option>
+                <option value="true">Đã xác nhận</option>
+              </Select>
+            )}
+          </Field>
+          <Field label="Role">
+            {(a) => (
+              <Select {...a} name="role" defaultValue="">
+                <option value="">Mọi role</option>
+                {ACCOUNT_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {ROLE_LABEL[r]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Tìm">
+            {(a) => <Input {...a} name="q" className="h-9" maxLength={100} />}
+          </Field>
+        </div>
+        <div className="usr-filter-actions">
+          <Button type="submit">
+            <Search aria-hidden="true" />
+            Lọc
+          </Button>
+        </div>
       </form>
 
       <Loaded query={acks} rows={6}>
@@ -367,12 +371,13 @@ export default function SettingsPage() {
 
   return (
     <Page
+      className="usr-workspace"
       title="Thông báo xử lý dữ liệu"
       description="Người dùng chưa xác nhận phiên bản hiện hành bị chặn ở màn thông báo cho tới khi xác nhận."
     >
       <Loaded query={versions} rows={6}>
         {(list) => (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
             <Section
               id="versions"
               title="Phiên bản"

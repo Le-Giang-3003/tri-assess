@@ -23,8 +23,8 @@ export function NamePlate({
   }
   return (
     <span className={cn('block min-w-0', className)}>
-      <span className="block truncate text-sm font-medium">{person.fullName}</span>
-      <span className="text-muted-foreground block truncate text-xs">
+      <span className="block text-sm font-medium wrap-anywhere">{person.fullName}</span>
+      <span className="text-muted-foreground block text-[13px] wrap-anywhere">
         {person.email}
         {meta && <span className="figures"> · {meta}</span>}
       </span>
