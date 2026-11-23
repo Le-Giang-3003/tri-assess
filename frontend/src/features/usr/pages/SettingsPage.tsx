@@ -397,11 +397,11 @@ export default function SettingsPage() {
             <Section id="publish" title="Đăng phiên bản mới" className="xl:col-span-6">
               <PublishForm blockedByPending={list.find((v) => v.status === 'Pending')} />
             </Section>
-            <Section id="ai" title="AI theo kỳ" className="xl:col-span-12">
-              <TermAiSettingsPanel />
-            </Section>
             <Section id="acks" title="Ai đã / chưa xác nhận" className="xl:col-span-6">
               <Acknowledgements versions={list} />
+            </Section>
+            <Section id="ai" title="AI theo kỳ" className="xl:col-span-12">
+              <TermAiSettingsPanel />
             </Section>
           </div>
         )}

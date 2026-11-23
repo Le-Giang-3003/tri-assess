@@ -32,39 +32,49 @@ export function TermAiSettingsPanel() {
   const update = useUpdateTermAiSettings(term?.id ?? 0);
 
   return (
-    <div className="space-y-4">
-      {terms.data && <TermPicker terms={terms.data} term={term} onChange={setPicked} />}
-      <Loaded query={settings} messages={AI_MESSAGES}>
-        {(s) => (
-          <div className="space-y-4 text-sm">
-            <p>
-              AI kỳ {s.termCode}: <b>{s.aiEnabled ? 'Bật' : 'Tắt'}</b> · model {s.model ?? '—'} ·
-              prompt {s.promptVersion}
-            </p>
-            {!s.providerConfigured && (
-              <Note>Hệ thống chưa khai khoá nhà cung cấp AI nên bật cũng chưa chạy được.</Note>
-            )}
-            <div className="grid gap-6 sm:grid-cols-2">
-              <div>
-                <h3 className="pb-1 font-medium">Dữ liệu gửi ra dịch vụ ngoài</h3>
-                <List items={s.dataSentToProvider} />
-              </div>
-              <div>
-                <h3 className="pb-1 font-medium">Không bao giờ gửi</h3>
-                <List items={s.dataNeverSent} />
-              </div>
-            </div>
-            <Note>
-              Tắt AI không xoá gì; quan sát Industry do AI cung cấp thành "thiếu bằng chứng" ở các
-              lần tính sau.
-            </Note>
-            <Button disabled={update.isPending} onClick={() => update.mutate(!s.aiEnabled)}>
-              {s.aiEnabled ? 'Tắt AI cho kỳ này' : 'Bật AI cho kỳ này'}
-            </Button>
-            {update.error && <ProblemNotice error={update.error} messages={AI_MESSAGES} />}
+    <Loaded query={terms} rows={4}>
+      {(list) =>
+        list.length === 0 ? (
+          <Note>Chưa có kỳ học nào. Program Manager tạo kỳ trước khi cấu hình AI.</Note>
+        ) : (
+          <div className="space-y-4">
+            {terms.data && <TermPicker terms={terms.data} term={term} onChange={setPicked} />}
+            <Loaded query={settings} messages={AI_MESSAGES}>
+              {(s) => (
+                <div className="space-y-4 text-sm">
+                  <p>
+                    AI kỳ {s.termCode}: <b>{s.aiEnabled ? 'Bật' : 'Tắt'}</b> · model{' '}
+                    {s.model ?? '—'} · prompt {s.promptVersion}
+                  </p>
+                  {!s.providerConfigured && (
+                    <Note>
+                      Hệ thống chưa khai khoá nhà cung cấp AI nên bật cũng chưa chạy được.
+                    </Note>
+                  )}
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <div>
+                      <h3 className="pb-1 font-medium">Dữ liệu gửi ra dịch vụ ngoài</h3>
+                      <List items={s.dataSentToProvider} />
+                    </div>
+                    <div>
+                      <h3 className="pb-1 font-medium">Không bao giờ gửi</h3>
+                      <List items={s.dataNeverSent} />
+                    </div>
+                  </div>
+                  <Note>
+                    Tắt AI không xoá gì; quan sát Industry do AI cung cấp thành "thiếu bằng chứng" ở
+                    các lần tính sau.
+                  </Note>
+                  <Button disabled={update.isPending} onClick={() => update.mutate(!s.aiEnabled)}>
+                    {s.aiEnabled ? 'Tắt AI cho kỳ này' : 'Bật AI cho kỳ này'}
+                  </Button>
+                  {update.error && <ProblemNotice error={update.error} messages={AI_MESSAGES} />}
+                </div>
+              )}
+            </Loaded>
           </div>
-        )}
-      </Loaded>
-    </div>
+        )
+      }
+    </Loaded>
   );
 }
