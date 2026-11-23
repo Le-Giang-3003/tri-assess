@@ -6,6 +6,7 @@ import { Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
+import { AiPanel } from '@/features/ai/components/AiPanel';
 import { useSubmission } from '@/features/evd/api/evd-api';
 import { useTriangulationMatrix } from '@/features/tri/api/tri-api';
 import { DecisionTab } from '@/features/tri/components/DecisionTab';
@@ -25,6 +26,7 @@ const TABS = [
   { key: 'minutes', label: 'Biên bản' },
   { key: 'matrix', label: 'Ma trận' },
   { key: 'scores', label: 'Điểm' },
+  { key: 'ai', label: 'AI tư vấn' },
   { key: 'decision', label: 'Quyết định' },
 ] as const;
 
@@ -108,6 +110,7 @@ export function SessionPage() {
         {tab === 'minutes' && <MinutesTab sessionId={sessionId} />}
         {tab === 'matrix' && <MatrixTab sessionId={sessionId} />}
         {tab === 'scores' && <ScoresTab sessionId={sessionId} />}
+        {tab === 'ai' && submission.data && <AiPanel submissionId={submission.data.id} resultsVisible={locked} />}
         {tab === 'decision' && outcomeMode && <DecisionTab sessionId={sessionId} outcomeMode={outcomeMode} />}
       </div>
     </Page>
