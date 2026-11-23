@@ -85,7 +85,7 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
   const update = useUpdateArtifactType(type.code);
   return (
     <li className="border-border flex flex-wrap items-center justify-between gap-3 border-b py-2.5 text-sm">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="figures font-medium">{type.code}</span>
         <span>{type.name}</span>
         <StatusTag tone={type.isActive ? 'neutral' : 'alert'}>
@@ -125,6 +125,7 @@ export default function CatalogsPage() {
 
   return (
     <Page
+      className="sch-workspace"
       title="Tag tài liệu & khuôn slot"
       description="Hai danh mục dùng chung cho mọi mốc: khuôn giờ của slot hội đồng và các tag tài liệu minh chứng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}

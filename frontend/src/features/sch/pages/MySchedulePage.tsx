@@ -32,6 +32,7 @@ export default function MySchedulePage() {
 
   return (
     <Page
+      className="sch-workspace"
       title="Lịch của tôi"
       description="Các buổi hội đồng và bảo vệ của bạn, kèm vai trò, thời gian, phòng họp và thành phần hội đồng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
@@ -53,7 +54,7 @@ export default function MySchedulePage() {
             list.length === 0 ? (
               <Note>Bạn chưa có buổi hội đồng hay lịch bảo vệ nào được xếp trong hệ thống.</Note>
             ) : (
-              <div className="space-y-8">
+              <div className="space-y-6">
                 {groupedItems.map(([dateKey, dayItems]) => (
                   <Section
                     key={dateKey}

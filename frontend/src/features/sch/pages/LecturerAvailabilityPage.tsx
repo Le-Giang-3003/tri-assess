@@ -19,6 +19,24 @@ export default function LecturerAvailabilityPage() {
   const params = useParams();
   const working = useWorkingRound(['SlotRegistration']);
   const roundId = Number(params.roundId) || working.targetRound?.id || 0;
+  return (
+    <LecturerAvailability
+      key={roundId}
+      context={{ working, roundId, explicitRound: !!params.roundId }}
+    />
+  );
+}
+
+function LecturerAvailability({
+  context,
+}: {
+  context: {
+    working: ReturnType<typeof useWorkingRound>;
+    roundId: number;
+    explicitRound: boolean;
+  };
+}) {
+  const { working, roundId, explicitRound } = context;
   const availability = useMyAvailability(roundId);
   const replace = useReplaceMyAvailability(roundId);
 
@@ -82,16 +100,24 @@ export default function LecturerAvailabilityPage() {
     );
   };
 
-  if (working.isLoading && !params.roundId) {
+  if (working.isLoading && !explicitRound) {
     return (
-      <Page title="Đăng ký lịch rảnh" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="sch-workspace"
+        title="Đăng ký lịch rảnh"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
         <Skeleton rows={6} />
       </Page>
     );
   }
   if (!roundId) {
     return (
-      <Page title="Đăng ký lịch rảnh" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="sch-workspace"
+        title="Đăng ký lịch rảnh"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
         {working.error ? (
           <ProblemNotice
             error={working.error}
@@ -106,6 +132,7 @@ export default function LecturerAvailabilityPage() {
 
   return (
     <Page
+      className="sch-workspace"
       title={
         availability.data
           ? `Đăng ký lịch rảnh · ${availability.data.roundName}`
@@ -116,7 +143,7 @@ export default function LecturerAvailabilityPage() {
     >
       <Loaded query={availability} rows={8}>
         {(data) => (
-          <div className="space-y-8">
+          <div className="space-y-6">
             <Section id="info" title="Thông tin mốc & thời hạn">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">
@@ -237,7 +264,7 @@ export default function LecturerAvailabilityPage() {
             </Section>
 
             {isOpen && (
-              <div className="border-border flex items-center gap-3 border-t pt-4">
+              <div className="border-border flex flex-wrap items-center gap-3 border-t pt-4">
                 <Button
                   type="button"
                   onClick={handleSave}

@@ -5,7 +5,7 @@ import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
-import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -98,8 +98,8 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
       )}
       {move.data?.submissionKeptSealed && (
         <Note>
-          Bộ minh chứng của nhóm đã niêm phong nên hạn nộp không đổi — nhóm vẫn được chấm trên bản đã
-          niêm phong dù buổi review đã lùi lại.
+          Bộ minh chứng của nhóm đã niêm phong nên hạn nộp không đổi — nhóm vẫn được chấm trên bản
+          đã niêm phong dù buổi review đã lùi lại.
         </Note>
       )}
       {(move.error || cancel.error) && (
@@ -281,27 +281,44 @@ function CouncilCard({ council, councils }: { council: Council; councils: Counci
 
 /** SCR-26 — FR-SCH-07, 12, 13, 10: bảng lịch, chỉnh tay, thay người và công bố. */
 export default function ScheduleBoardPage() {
-  const { working, roundId, picker } = useScheduleRound(ROUTES.pmScheduleBoard);
+  const context = useScheduleRound(ROUTES.pmScheduleBoard);
+  return <ScheduleBoard key={context.roundId} context={context} />;
+}
+
+function ScheduleBoard({ context }: { context: ReturnType<typeof useScheduleRound> }) {
+  const { working, roundId, picker } = context;
   const councils = useRoundCouncils(roundId);
   const publish = usePublishSchedule(roundId);
 
   if (working.isLoading) {
     return (
-      <Page title="Bảng xếp lịch">
+      <Page className="sch-workspace" title="Bảng xếp lịch">
         <Skeleton rows={6} />
       </Page>
     );
   }
   if (!roundId) {
     return (
-      <Page title="Bảng xếp lịch" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
-        <Note>Kỳ hiện tại chưa có mốc nào.</Note>
+      <Page
+        className="sch-workspace"
+        title="Bảng xếp lịch"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
+        {working.error ? (
+          <ProblemNotice
+            error={working.error}
+            action={<RetryButton what="mốc đánh giá" onRetry={working.refetch} />}
+          />
+        ) : (
+          <Note>Kỳ hiện tại chưa có mốc nào.</Note>
+        )}
       </Page>
     );
   }
 
   return (
     <Page
+      className="sch-workspace"
       title="Bảng xếp lịch"
       description="Hội đồng → slot → lượt review. Chỉnh tay phải thoả cùng các ràng buộc cứng mà thuật toán xếp lịch dùng."
       back={{ to: ROUTES.pmSchedule(roundId), label: 'Lượt xếp lịch' }}
@@ -314,7 +331,7 @@ export default function ScheduleBoardPage() {
         </>
       }
     >
-      <div className="mb-8 space-y-2">
+      <div className="usr-filter-panel space-y-3">
         <InlineConfirm
           label="Công bố lịch"
           confirmLabel="Công bố"
