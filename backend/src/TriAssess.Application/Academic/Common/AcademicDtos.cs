@@ -76,7 +76,7 @@ public sealed record RoundDto
     public required int Id { get; init; }
     public required int TermId { get; init; }
 
-    /// <summary>5 giá trị (SRS §4.1).</summary>
+    /// <summary>5 giá trị (SRS §5.5.1).</summary>
     public required string MilestoneType { get; init; }
 
     /// <summary><c>None</c> · <c>ClaimCeiling</c> · <c>ScoreMatrix</c> — thứ handler đọc.</summary>

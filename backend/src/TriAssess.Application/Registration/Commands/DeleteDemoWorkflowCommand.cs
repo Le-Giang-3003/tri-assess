@@ -25,7 +25,7 @@ public sealed record DeleteDemoWorkflowCommand(int WorkflowId) : IRequest<Unit>;
 /// <para>
 /// <b>Sau khi chốt thì KHÔNG xoá được, kể cả GVHD</b> — khác với <c>PATCH</c>, vốn cho GVHD sửa
 /// kèm ghi chú (FR-REG-09). Danh sách đã chốt là tập hạng mục mà quyết định Review 2 công bố dựa
-/// trên, và tính năng bắt buộc của Hội đồng 1.1 được suy ra từ chính tập đó (SRS §4.2.1): bỏ một
+/// trên, và tính năng bắt buộc của Hội đồng 1.1 được suy ra từ chính tập đó (SRS §5.5.4): bỏ một
 /// workflow khỏi tập ấy là làm hẹp phạm vi sau khi nó đã được công bố. Sửa một hạng mục cho đúng
 /// là một việc; bỏ nó đi là một việc khác.
 /// </para>

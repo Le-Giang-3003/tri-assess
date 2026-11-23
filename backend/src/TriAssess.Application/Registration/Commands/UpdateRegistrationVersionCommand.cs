@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Registration.Common;
@@ -118,7 +119,12 @@ public sealed class UpdateRegistrationVersionCommandHandler(
 
         EnsureEditable(version);
 
-        if (request.Changes is not null) EnsureEveryChangeHasReason(request.Changes);
+        if (request.Changes is not null)
+        {
+            EnsureEveryChangeHasReason(request.Changes);
+            await EnsureReasonActionItemsResolveAsync(
+                request.Changes, version.TeamId, cancellationToken);
+        }
 
         if (request.Features is not null) ApplyFeatures(version, request.Features);
         if (request.Changes is not null) ApplyChanges(version, request.Changes);
@@ -156,6 +162,46 @@ public sealed class UpdateRegistrationVersionCommandHandler(
             if (change.ReasonActionItemId is null && string.IsNullOrWhiteSpace(change.Reference))
             {
                 throw RegistrationErrors.ChangeReasonRequired(index + 1);
+            }
+        }
+    }
+
+    /// <summary>
+    /// FR-REG-02 · Mỗi <c>reasonActionItemId</c> phải là một mục cần xử lý THẬT của CHÍNH nhóm này.
+    /// </summary>
+    /// <remarks>
+    /// Khoá ngoại tới <c>ActionItems</c> chỉ bảo đảm mục tồn tại; nó không chặn một nhóm dẫn chứng
+    /// mục cần xử lý của nhóm khác, nên phép kiểm theo nhóm phải ở tầng Application. Nối qua
+    /// <c>MilestoneDecisions</c> vì <c>ActionItems</c> chỉ biết quyết định, còn quyết định mới biết
+    /// nhóm. Lỗi: REGISTRATION_CHANGE_REASON_NOT_FOUND.
+    /// </remarks>
+    private async Task EnsureReasonActionItemsResolveAsync(
+        IReadOnlyList<RegistrationChangeInput> changes,
+        int teamId,
+        CancellationToken cancellationToken)
+    {
+        var referenced = changes
+            .Select(c => c.ReasonActionItemId)
+            .Where(id => id is not null)
+            .Select(id => id!.Value)
+            .Distinct()
+            .ToList();
+
+        if (referenced.Count == 0) return;
+
+        var ownedByTeam = await (
+            from item in db.ActionItems
+            join decision in db.MilestoneDecisions on item.DecisionId equals decision.Id
+            where referenced.Contains(item.Id) && decision.TeamId == teamId
+            select item.Id).ToListAsync(cancellationToken);
+
+        for (var index = 0; index < changes.Count; index++)
+        {
+            var actionItemId = changes[index].ReasonActionItemId;
+
+            if (actionItemId is not null && !ownedByTeam.Contains(actionItemId.Value))
+            {
+                throw RegistrationErrors.ChangeReasonNotFound(index + 1, actionItemId.Value);
             }
         }
     }

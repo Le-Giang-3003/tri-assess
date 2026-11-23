@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-11-02 |
+| Phiên bản | **1.1.0** · 2026-11-20 |
 | Trạng thái | ✅ Đã hiện thực — 27 endpoint, `FR-SCH-01`…`FR-SCH-13` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -657,7 +657,7 @@ Chỉ xoá được hội đồng **chưa có lượt review nào**.
 Thay **một** thành viên; người mới **giữ nguyên vai** của người cũ. Chỉ được khi **mọi** lượt của hội đồng
 còn `Scheduled`. Hệ thống thông báo cho người cũ, người mới và các nhóm liên quan.
 
-⚠ Việc thay người khi lượt đang `InProgress` **chưa được chốt** (SRS §5.3 #10); hiện tại bị chặn.
+⚠ Việc thay người khi lượt đang `InProgress` **chưa được chốt** (SRS v1.0 §5.3 #10 (Report 3 bỏ)); hiện tại bị chặn.
 
 **Body**
 
@@ -738,8 +738,9 @@ Hiện cảnh báo rằng nhóm vẫn được chấm trên bản đã niêm pho
 Huỷ một lượt. **Lý do là bắt buộc** — nhóm bị huỷ lượt phải giải thích được tại sao mình không có kết quả ở
 mốc đó. Hệ thống thông báo cho nhóm và hội đồng liên quan.
 
-⚠ Điều kiện *"không huỷ khi quyết định của mốc đã `Approved`/`Published`"* **chưa áp được**: bảng quyết định
-thuộc module TRI, chưa hiện thực. Hợp đồng ở đây không đổi khi TRI lên.
+Điều kiện *"không huỷ khi quyết định của mốc đã `Approved`/`Published`"* **đã áp từ phiên bản 1.1.0**: một
+quyết định đã chốt được giải thích bằng các quan sát ghi trong lượt này, nên huỷ lượt sẽ để lại một quyết
+định không còn nguồn. Quyết định còn `Draft` hay `PendingApproval` **không** chặn.
 
 **Body**
 
@@ -755,6 +756,7 @@ thuộc module TRI, chưa hiện thực. Hợp đồng ở đây không đổi k
 | --- | --- | --- | --- |
 | 409 | `SESSION_ALREADY_COMPLETED` | Lượt đã đóng | Ẩn nút Huỷ |
 | 409 | `SESSION_ALREADY_CANCELLED` | Lượt đã huỷ | Ẩn nút Huỷ |
+| 409 | `SESSION_DECISION_ALREADY_APPROVED` | Quyết định của mốc cho nhóm này đã `Approved`/`Published`. `extensions.decisionStatus` nói trạng thái nào | Ẩn nút Huỷ và dẫn sang quyết định — phải mở lại quyết định trước |
 | 423 | `ROUND_CLOSED` | Mốc đã đóng | Ẩn nút |
 
 ## `POST /rounds/{id}/schedule/publish`
@@ -1075,4 +1077,5 @@ export interface UpdateRoomRequest {
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-11-20 | `POST /review-sessions/{id}/cancel` thêm mã `SESSION_DECISION_ALREADY_APPROVED` *(409)* — tiêu chí của `FR-SCH-12` đã áp được sau khi module TRI có bảng `MilestoneDecisions` | Bắt thêm một mã 409 ở màn huỷ lượt *(`SCR-26`)*; ẩn nút Huỷ khi nhóm đã có quyết định đã chốt ở mốc đó |
 | 1.0.0 | 2026-11-02 | Hiện thực 27 endpoint đầu tiên của module (`FR-SCH-01`…`13`). `assignments.councilMemberships` của `GET /auth/me` nay mang **dữ liệu thật** thay vì mảng rỗng | Dựng `SCR-16` *(phần khuôn slot)*, `SCR-24`, `SCR-25`, `SCR-26`, `SCR-30`, `SCR-31`, `SCR-52`. Dùng `councilMemberships` của `/auth/me` để vẽ menu của vai hội đồng |

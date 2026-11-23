@@ -62,7 +62,7 @@ public static class SlotTemplateSeed
 /// <remarks>
 /// Phục vụ: FR-SCH-02 (sinh), FR-SCH-03, FR-SCH-04 (đăng ký rảnh), FR-SCH-05 (xếp lịch).
 /// <see cref="SlotNumber"/> được lặp lại ở đây để thuật toán biết slot nào LIỀN KỀ trong cùng một
-/// ngày — mục tiêu mềm <i>"slot liên tiếp cho một hội đồng"</i> (SRS §3.2.6.1) cần nó.
+/// ngày — mục tiêu mềm <i>"slot liên tiếp cho một hội đồng"</i> (SRS §5.4) cần nó.
 /// </remarks>
 public class TimeSlot
 {

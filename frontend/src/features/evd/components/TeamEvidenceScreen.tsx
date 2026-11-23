@@ -7,7 +7,9 @@ import { Loaded, Skeleton } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { useRounds, useTeam } from '@/features/acd/api/acd-api';
+import { AiPanel } from '@/features/ai/components/AiPanel';
 import { formatDateTime } from '@/lib/format';
+import { useSession } from '@/stores/session';
 
 import { useSubmission } from '../api/evd-api';
 import { EVD_MESSAGES } from '../labels';
@@ -29,6 +31,8 @@ export function TeamEvidenceScreen({ teamId }: { teamId: number }) {
     roundList[0];
   const roundId = Number(params.get('round')) || fallback?.id;
   const submission = useSubmission(roundId, teamId);
+  // AI chỉ cho GVHD (+supervisor): PM xem màn này nhưng không có quyền gọi AI.
+  const isLecturer = useSession((s) => s.session?.user.roles.includes('Lecturer') ?? false);
 
   const failed = team.error ?? rounds.error;
   if (failed) {
@@ -101,6 +105,11 @@ export function TeamEvidenceScreen({ teamId }: { teamId: number }) {
               </div>
             </Section>
             <SubmissionArtifactsSection data={data} />
+            {isLecturer && data.status === 'Sealed' && (
+              <Section id="ai" title="AI tư vấn">
+                <AiPanel submissionId={data.id} resultsVisible />
+              </Section>
+            )}
           </div>
         )}
       </Loaded>

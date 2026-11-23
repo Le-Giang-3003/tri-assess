@@ -52,7 +52,7 @@ lúc đó DTO chuyển sang `Common/Models/` (ví dụ `AuthSessionDto` dùng b�
 | **Query** không bao giờ đổi dữ liệu | Query có side effect là bug chờ nổ |
 | Một handler làm **một việc** | Handler 300 dòng là dấu hiệu nên tách command |
 | Handler **không gọi handler khác** | Dùng chung thì tách ra service ở Application hoặc method ở Domain |
-| Validator chỉ kiểm **hình dạng đầu vào** | Quy tắc cần truy vấn database thuộc handler (xem SRS §2.3 cột Tầng) |
+| Validator chỉ kiểm **hình dạng đầu vào** | Quy tắc cần truy vấn database thuộc handler (xem SRS §5.1 cột Tầng) |
 
 ### 2.2 Bắt buộc có comment trên mỗi Command, Query và Handler
 

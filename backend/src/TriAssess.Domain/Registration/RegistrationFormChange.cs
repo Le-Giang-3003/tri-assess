@@ -1,3 +1,5 @@
+using TriAssess.Domain.Triangulation;
+
 namespace TriAssess.Domain.Registration;
 
 /// <summary>
@@ -32,11 +34,9 @@ public class RegistrationFormChange
     /// Mục cần xử lý của Review 1 đã gây ra thay đổi này.
     /// </summary>
     /// <remarks>
-    /// <b>Chưa có khoá ngoại.</b> Bảng <c>ActionItems</c> thuộc module TRI và chưa hiện thực; nó
-    /// lại trỏ tiếp tới <c>MilestoneDecisions</c>, <c>ClaimDefinitions</c> và
-    /// <c>SubmissionArtifacts</c> của ba module khác, nên migrate nó sớm chỉ để có FK sẽ kéo theo
-    /// năm bảng mà REG không dùng. Cột được giữ đúng kiểu và đúng tên; khoá ngoại cùng việc kiểm
-    /// mục đó có thật sẽ thêm cùng module TRI (xem DB doc §15).
+    /// Khoá ngoại tới <c>ActionItems</c> (module TRI) đã có từ đợt AI/TRI, với
+    /// <c>OnDelete(Restrict)</c>: xoá một mục cần xử lý mà một dòng Record of Changes đang dẫn
+    /// chứng cho nó sẽ xoá luôn câu trả lời cho Hội đồng 1.1, nên database phải chặn.
     /// </remarks>
     public int? ReasonActionItemId { get; set; }
 
@@ -44,6 +44,9 @@ public class RegistrationFormChange
     public string? Reference { get; set; }
 
     public RegistrationFormVersion FormVersion { get; set; } = null!;
+
+    /// <summary>Mục cần xử lý đã gây ra thay đổi này, khi có.</summary>
+    public ActionItem? ReasonActionItem { get; set; }
 
     /// <summary>
     /// Dòng có căn cứ hay không — tiêu chí chấp nhận của FR-REG-02. Cùng một luật với CHECK

@@ -4,7 +4,7 @@ namespace TriAssess.Application.Common.Options;
 /// Các ngưỡng của module AUTH, bind từ section <c>Auth</c> của cấu hình.
 /// </summary>
 /// <remarks>
-/// Giá trị mặc định ở đây là con số mà SRS §3.2.1 và NFR-06 yêu cầu. Đặt thành cấu hình chứ
+/// Giá trị mặc định ở đây là con số mà SRS §3.2 và NFR-06 yêu cầu. Đặt thành cấu hình chứ
 /// không hằng số trong code vì NFR-21 cấm hard-code ngưỡng — và vì test cần đổi chúng để
 /// kiểm hết hạn mà không phải chờ thật.
 /// </remarks>

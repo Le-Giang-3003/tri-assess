@@ -42,6 +42,15 @@
 
     <!-- Đọc file .xlsx của FR-ACD-02 và FR-ACD-06. MIT, không cần Excel cài trên server. -->
     <PackageVersion Include="ClosedXML" Version="0.104.2" />
+
+    <!--
+      Gửi email (FR-AUTH-05, FR-REG-05, FR-SCH-10, FR-SCH-13). Dùng MailKit chứ không
+      System.Net.Mail.SmtpClient: chính Microsoft ghi trong tài liệu của SmtpClient rằng lớp đó
+      không nên dùng cho việc mới và giới thiệu MailKit. SmtpClient không hỗ trợ đầy đủ STARTTLS
+      hiện đại, không huỷ được giữa lúc gửi, và dùng lại kết nối theo cách khó đoán.
+      MIT. MimeKit đi kèm theo dependency.
+    -->
+    <PackageVersion Include="MailKit" Version="4.18.2" />
   </ItemGroup>
 
   <ItemGroup Label="Api">

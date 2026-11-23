@@ -94,7 +94,7 @@ public sealed class DatabaseSeeder(
     /// BR-21 — kết quả của một kỳ đã đóng không còn giải thích được bằng bộ ngưỡng đã dùng để ra nó.
     /// </para>
     /// <para>
-    /// Seed ra <c>Draft</c>, KHÔNG phải <c>Published</c>: bốn việc còn mở của SRS §5.3 (#2 mức
+    /// Seed ra <c>Draft</c>, KHÔNG phải <c>Published</c>: bốn việc còn mở của SRS §5.4 (#2 mức
     /// trần A1/A2 · #3 bộ thành phần điểm 1.2 · #4 ngưỡng và dung sai · #5 tên <c>CheckKey</c> của
     /// C1a và C3) ăn thẳng vào dữ liệu của hai khung Council. Publish là cửa một chiều, nên seed ra
     /// <c>Published</c> sẽ khoá cứng những con số chưa ai chốt — xem <see cref="FrameworkCatalog"/>.
@@ -139,7 +139,7 @@ public sealed class DatabaseSeeder(
 
         logger.LogWarning(
             "Đã seed {Count} khung đánh giá ở trạng thái Draft: {Codes}. "
-            + "Program Manager phải rà ngưỡng và mức trần rồi tự publish — SRS §5.3 việc còn mở #2, #4, #5. "
+            + "Program Manager phải rà ngưỡng và mức trần rồi tự publish — SRS §5.4 việc còn mở #2, #4, #5. "
             + "Khung SE-DEFENSE-1.2 chưa seed vì bộ thành phần điểm chưa được chốt (#3).",
             seededCodes.Count,
             string.Join(", ", seededCodes));
@@ -181,7 +181,7 @@ public sealed class DatabaseSeeder(
                 CeilingOnNeedsRevision = claimSeed.CeilingOnNeedsRevision,
                 CeilingOnFail = claimSeed.CeilingOnFail,
 
-                // Thứ tự trong bộ seed CHÍNH LÀ thứ tự hiển thị: nó theo đúng thứ tự của SRS §4.3,
+                // Thứ tự trong bộ seed CHÍNH LÀ thứ tự hiển thị: nó theo đúng thứ tự của SRS §5.5.5,
                 // và người đọc hội đồng quen với dãy A1, A2, A3, B1… theo thứ tự đó.
                 SortOrder = ++sortOrder,
             };
@@ -367,7 +367,7 @@ public sealed class DatabaseSeeder(
     private const string DraftPurposes = DraftMarker
         + "Phục vụ quy trình đánh giá đồ án tốt nghiệp và nghiên cứu kèm theo (chỉ với người đồng ý).";
 
-    private const string DraftRetention = DraftMarker + "Chưa chốt — xem SRS §5.3 #28.";
+    private const string DraftRetention = DraftMarker + "Chưa chốt — xem SRS §5.4 #11.";
 
     private const string DraftLlmDisclosure = DraftMarker
         + "Nêu đúng tên nhà cung cấp LLM nhận tài liệu và mã nguồn. Email và mã số sinh viên bị loại khỏi dữ liệu gửi đi (NFR-26).";

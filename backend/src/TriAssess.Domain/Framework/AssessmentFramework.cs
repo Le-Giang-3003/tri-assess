@@ -33,7 +33,7 @@ public class AssessmentFramework : IAuditable
 
     /// <summary>
     /// Bốn loại mốc, KHÔNG có <c>SecondDefense</c>: mốc Council 2 kế thừa tiêu chí từ mốc nguồn
-    /// (SRS §4.1). Xem <c>MilestoneTypes.WithOwnFramework</c>.
+    /// (SRS §5.5.1). Xem <c>MilestoneTypes.WithOwnFramework</c>.
     /// </summary>
     public string MilestoneType { get; set; } = null!;
 

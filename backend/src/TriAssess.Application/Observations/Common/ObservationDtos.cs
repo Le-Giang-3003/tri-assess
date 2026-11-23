@@ -205,7 +205,7 @@ public sealed record OgaPartScoreDto(
     bool IsLocked);
 
 /// <summary>
-/// Phần nào của OGA đã khoá, và vì buổi nào (SRS §5.3 #24).
+/// Phần nào của OGA đã khoá, và vì buổi nào (SRS §5.4 #9).
 /// </summary>
 /// <param name="LockedReportNumbers">Các phần không sửa được nữa.</param>
 public sealed record OgaLockDto(

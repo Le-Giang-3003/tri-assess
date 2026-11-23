@@ -1,6 +1,6 @@
 # Rà soát Implementation phase 1 (TP3) — 2026-11-03
 
-Phạm vi theo `Report2_Project_Management_Plan_v1.3.md` (P2 Iteration 1) và SRS §5.1.5 (TP3):
+Phạm vi theo `Report2_Project_Management_Plan_v1.3.md` (P2 Iteration 1) và SRS v1.0 §5.1.5 (TP3):
 *authentication, authorization by role and assignment, milestone chain configuration with term-to-term cloning,
 versioned assessment frameworks with criteria history, scope and traceability, submission and sealing.*
 
@@ -15,6 +15,10 @@ Function của TP3 (48): `AUTH-*`; `USR-01, 03, 04, 05`; `ACD-*`; `FWK-01, 02, 0
 | Build / lint | 0 warning | tsc, eslint sạch |
 | Test | 1028 xanh (784 unit + 244 integration) | 95 xanh (14 file) |
 | Lỗi thật còn mở | 1 (job niêm phong, §2.1) | 1 nhỏ (§3.2) |
+
+> **Mọi con số ở đây là ảnh chụp ngày 2026-11-03.** Con số đang đúng nằm ở `/CLAUDE.md` §6 (1031 test =
+> 786 unit + 245 integration). `docs/notes/` là ghi chú, **không phải căn cứ** — đừng sửa số cũ ở đây cho
+> khớp hiện tại, nó là bản ghi của hôm đó.
 
 **Đáp ứng đủ về chức năng.** Phần chưa đạt là quy trình của gate Review 2 (§4).
 
@@ -46,8 +50,8 @@ Function của TP3 (48): `AUTH-*`; `USR-01, 03, 04, 05`; `ACD-*`; `FWK-01, 02, 0
 | --- | --- |
 | `FWK-07`: "quyết định nào đã dùng phiên bản này" luôn rỗng | Bảng `MilestoneDecisions` (TRI) |
 | `EVD-05`: chưa kích hoạt snapshot Analytics và hồ sơ minh chứng | `ANL-02`, `OBS-08` (TP5) |
-| `EVD-07`: dùng personal access token thay GitHub App | SRS §5.3 #29 |
-| `FWK-06`: SRS ghi `SE-REVIEW-1` có 11 nhận định, seeder nạp 12 (`R1-12` đề xuất ở SRS §4.3.1) | Sửa con số trong dòng `FR-FWK-06` của SRS |
+| `EVD-07`: dùng personal access token thay GitHub App | SRS §5.4 #11 |
+| `FWK-06`: SRS ghi `SE-REVIEW-1` có 11 nhận định, seeder nạp 12 (`R1-12` đề xuất ở SRS §5.5.5) | Sửa con số trong dòng `FR-FWK-06` của SRS |
 
 ## 3. Frontend
 
@@ -69,7 +73,7 @@ Trước đây route `/team/evidence` chỉ mở cho `Student`, GVHD không có 
   niêm phong.
 - Tách phần hiển thị dùng chung ra `frontend/src/features/evd/components/SubmissionDetails.tsx`; màn sinh viên gọn đi
   ~170 dòng. Màn mới: `TeamEvidenceScreen.tsx` + 2 test.
-- `TeamTabs` chỉ hiện tab có đường dẫn (GVHD 4 tab, sinh viên giữ 3). Cập nhật dòng SCR-53 ở `docs/frontend-flows.md`.
+- `TeamTabs` chỉ hiện tab có đường dẫn (GVHD 4 tab, sinh viên giữ 3). Cập nhật dòng SCR-53 ở `docs/design/frontend-flows.md`.
 - Đã thử trên trình duyệt với `tungvt@fpt.edu.vn`, nhóm FA26SE105: Review 2 (Đã chốt, đủ 5/5 tag), Review 1 (đã niêm
   phong, commit `c61eb86f91`), tải file 200, nhóm không hướng dẫn → 404.
 - **Chưa commit.** Màn sinh viên sau khi tách chưa được thử lại bằng tài khoản sinh viên.

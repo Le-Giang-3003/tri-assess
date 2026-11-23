@@ -21,7 +21,7 @@ namespace TriAssess.Application.UnitTests.Frameworks;
 /// <para>
 /// Hai tính chất quan trọng nhất ở đây: seeder <b>idempotent</b> (chạy lại không tạo trùng, và
 /// không ghi đè những gì PM đã sửa), và bộ seed ra <b>Draft</b> chứ không <c>Published</c> — vì
-/// publish là cửa một chiều và bốn việc còn mở của SRS §5.3 chưa chốt.
+/// publish là cửa một chiều và bốn việc còn mở của SRS §5.4 chưa chốt.
 /// </para>
 /// </remarks>
 public sealed class FrameworkSeederTests : IDisposable
@@ -70,7 +70,7 @@ public sealed class FrameworkSeederTests : IDisposable
         _db.Context.AssessmentFrameworks.Should().OnlyContain(
             f => f.Status == FrameworkStatuses.Draft,
             "publish là cửa một chiều (BR-21) nên seed ra Published sẽ khoá cứng những con số "
-            + "chưa ai chốt — SRS §5.3 #2, #4, #5");
+            + "chưa ai chốt — SRS §5.4 #2, #4, #5");
 
         _db.Context.AssessmentFrameworks.Should().OnlyContain(f => f.PublishedAt == null);
     }
@@ -145,7 +145,7 @@ public sealed class FrameworkSeederTests : IDisposable
     [Fact]
     public async Task Hai_khung_con_nguong_chua_chot_thi_preflight_chi_ra_dung_hai_o_do()
     {
-        // SRS §5.3 #4. Đây là tình trạng ĐÚNG NHƯ MONG ĐỢI: seeder không đoán một con số, và
+        // SRS §5.4 #4. Đây là tình trạng ĐÚNG NHƯ MONG ĐỢI: seeder không đoán một con số, và
         // preflight nói cho PM biết phải điền ô nào.
         await Seeder().SeedAsync();
 

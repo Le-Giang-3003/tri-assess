@@ -2,9 +2,13 @@
 
 React 18 + TypeScript + Vite. Nói chuyện với `backend/` qua REST `api/v1` và (giai đoạn sau) SignalR.
 
-> **Trạng thái: MỚI CHỈ CÓ BỘ KHUNG.** Chưa có màn hình, route, hay lệnh gọi API nào được hiện thực.
-> Những gì đã xong là: cấu hình build, lint, test, cấu trúc thư mục, và `.env.example`.
-> `src/App.tsx` là trang tạm, người làm màn hình đầu tiên sẽ thay nó.
+> **Trạng thái: 31/44 màn đã dựng** (2 màn một phần, 11 chưa có). Router thật ở `src/app/router/`,
+> 12 thư mục `features/` khớp 12 module backend, `lib/api-client.ts` đã viết, bộ token của `/DESIGN.md` v2
+> đã vào `src/styles/globals.css`.
+> **Màn nào xong, màn nào chưa: bảng §7 của `docs/design/frontend-flows.md`** — đó là nơi duy nhất giữ
+> trạng thái từng màn, file này không nhắc lại để khỏi lệch.
+> **Backend xong 12/12 module.** FE đã dựng `ai`, `tri`, `rpt` (2026-11-23). Còn thiếu: kênh realtime
+> `FR-OBS-11` (SignalR), SCR-03 dạng 5 mốc (panel tiến độ PM đã có).
 
 ---
 
@@ -56,8 +60,7 @@ frontend/
 ├── e2e/                      Playwright spec (.spec.ts). KHÔNG để file test Vitest ở đây.
 ├── public/                   Asset phục vụ nguyên trạng (favicon, robots.txt). Không qua bundler.
 └── src/
-    ├── main.tsx              Điểm vào: tạo root, nạp globals.css
-    ├── App.tsx               Trang tạm — sẽ bị thay bằng <RouterProvider>
+    ├── main.tsx              Điểm vào: tạo root, nạp globals.css, gắn <RouterProvider>
     ├── vite-env.d.ts         Khai kiểu cho biến môi trường (xem §6)
     │
     ├── app/                  Khởi tạo app — KHÔNG chứa logic nghiệp vụ
@@ -110,21 +113,19 @@ mục code chỉ bằng mắt.
 | Thư mục          | Module                      | Function | Trạng thái backend                                       |
 | ---------------- | --------------------------- | -------- | -------------------------------------------------------- |
 | `features/auth/` | Xác thực                    | 6        | **Xong** — 9 endpoint, API doc §3 có input/output đầy đủ |
-| `features/usr/`  | Người dùng và hệ thống      | 6        | Chỉ `FR-USR-05` (privacy notice) đã có                   |
-| `features/acd/`  | Thiết lập học vụ            | 9        | Chưa                                                     |
-| `features/reg/`  | Phạm vi và truy vết         | 10       | Chưa                                                     |
-| `features/fwk/`  | Khung đánh giá              | 7        | Chưa                                                     |
-| `features/sch/`  | Xếp lịch                    | 13       | Chưa                                                     |
-| `features/evd/`  | Minh chứng                  | 8        | Chưa                                                     |
-| `features/obs/`  | Ghi nhận của các nguồn      | 11       | Chưa                                                     |
-| `features/ai/`   | AI Assessment Service       | 5        | Chưa                                                     |
-| `features/anl/`  | Analytics Engine            | 4        | Chưa                                                     |
-| `features/tri/`  | Triangulation và quyết định | 14       | Chưa                                                     |
-| `features/rpt/`  | Báo cáo                     | 5        | Chưa                                                     |
+| `features/usr/`  | Người dùng và hệ thống      | 6        | 5/6 FR xong — 22 endpoint, còn `FR-USR-02` (chờ AI) |
+| `features/acd/`  | Thiết lập học vụ            | 9        | **Xong** — 27 endpoint |
+| `features/reg/`  | Phạm vi và truy vết         | 10       | **Xong** — 20 endpoint |
+| `features/fwk/`  | Khung đánh giá              | 7        | **Xong** — 17 mục tài liệu (18 action) |
+| `features/sch/`  | Xếp lịch                    | 13       | **Xong** — 27 endpoint |
+| `features/evd/`  | Minh chứng                  | 8        | 7/8 FR xong — 11 endpoint (`EVD-05` là job nền) |
+| `features/obs/`  | Ghi nhận của các nguồn      | 11       | **Xong** — 20 mục tài liệu (26 action); chưa có SignalR cho `OBS-11` |
+| `features/ai/`   | AI Assessment Service       | 5        | **Xong** — 9 endpoint; panel ở SCR-42 (hội đồng) và màn minh chứng của GVHD, công tắc theo kỳ ở `/admin/settings` |
+| `features/anl/`  | Analytics Engine            | 4        | **Xong** — 5 endpoint |
+| `features/tri/`  | Triangulation và quyết định | 14       | **Xong** — ma trận, quyết định, điểm, mục cần xử lý ở SCR-42; chuyển hạng mục SCR-29 |
+| `features/rpt/`  | Báo cáo                     | 5        | **Xong** — tiến độ SCR-27, xuất SCR-28, thông báo SCR-05, kết quả sinh viên SCR-57/58 |
 
-Chỉ `features/auth/` được dựng sẵn thư mục con, vì nó là module duy nhất backend đã xong. Mười một
-module còn lại hiện chỉ có một thư mục rỗng — **khi bắt đầu làm module nào thì dựng thư mục con theo
-đúng khuôn của `auth/`** ở trên.
+Đã dựng thư mục con cho cả 12 module. Module mới thì dựng theo khuôn của `auth/` ở trên.
 
 ### 3.3 Ba luật về ranh giới thư mục
 
@@ -152,7 +153,7 @@ Phân vai rõ, đừng trộn:
 **Không copy dữ liệu từ Query sang Zustand.** Đó là nguồn của bug "dữ liệu cũ sau khi mutation" —
 cache của Query đã là nguồn sự thật, và nó tự invalidate được.
 
-### 4.1 Những thứ `lib/api-client.ts` phải lo (chưa viết)
+### 4.1 Những thứ `lib/api-client.ts` phải lo
 
 1. `baseURL` lấy từ `config/env.ts`, không hard-code.
 2. Gắn `Authorization: Bearer {accessToken}`.

@@ -1,7 +1,7 @@
 namespace TriAssess.Application.Scheduling.Common;
 
 /// <summary>
-/// Hàm mục tiêu của các MỤC TIÊU MỀM (SRS §3.2.6.1) — thứ PM dùng để so sánh các lần chạy
+/// Hàm mục tiêu của các MỤC TIÊU MỀM (SRS §5.4) — thứ PM dùng để so sánh các lần chạy
 /// (FR-SCH-06).
 /// </summary>
 /// <remarks>

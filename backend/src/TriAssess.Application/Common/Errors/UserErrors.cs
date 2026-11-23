@@ -8,7 +8,7 @@ public static class UserErrors
 {
     // ── FR-USR-01 · Role ─────────────────────────────────────────────────────────
 
-    /// <summary>400 · <c>Lecturer</c>, <c>Student</c> chỉ do import gán (SRS §3.2.2).</summary>
+    /// <summary>400 · <c>Lecturer</c>, <c>Student</c> chỉ do import gán (SRS §3.3).</summary>
     public static BusinessRuleException RoleNotGrantable(string role) => new(
         $"Role {role} chỉ được gán qua import danh sách (FR-ACD-02, FR-ACD-06); Admin chỉ cấp và thu hồi Admin, ProgramManager.",
         ErrorCodes.RoleNotGrantable,
@@ -75,4 +75,29 @@ public static class UserErrors
         "Lần xuất này đã lỗi nên không có file. Hãy tạo một lần xuất mới.",
         ErrorCodes.ReportFailed,
         "Lần xuất báo cáo đã lỗi");
+
+    // ── FR-USR-02 · Cấu hình hệ thống ───────────────────────────────────────────
+
+    /// <summary>404 · Khoá cấu hình không có trong danh mục.</summary>
+    /// <remarks>
+    /// Danh mục khoá là ĐÓNG (<c>SystemSettingCatalog</c>): không có endpoint tạo khoá mới, vì một
+    /// khoá gõ sai sẽ sống mãi trong bảng mà không code nào đọc nó.
+    /// </remarks>
+    public static NotFoundException SettingNotFound(string key) => new("khoá cấu hình", key);
+
+    /// <summary>400 · Giá trị không đúng dạng của khoá.</summary>
+    public static BusinessRuleException SettingValueInvalid(string key, string valueType) => new(
+        valueType switch
+        {
+            "Boolean" => $"Khoá {key} nhận giá trị `true` hoặc `false`.",
+            "Integer" => $"Khoá {key} nhận một số nguyên không âm.",
+            _ => $"Khoá {key} nhận một chuỗi không rỗng.",
+        },
+        ErrorCodes.SettingValueInvalid,
+        "Giá trị cấu hình không hợp lệ",
+        new Dictionary<string, object?>
+        {
+            ["settingKey"] = key,
+            ["settingValueType"] = valueType,
+        });
 }

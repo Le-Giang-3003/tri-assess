@@ -21,17 +21,17 @@
 | Module | File | Phiên bản | Trạng thái | Endpoint | Cập nhật |
 | --- | --- | --- | --- | --- | --- |
 | AUTH — Xác thực | [auth.md](auth.md) | 1.1.0 | ✅ Đã hiện thực | 9 | 2026-11-03 |
-| USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.1.0 | ✅ Đã hiện thực (5/6 FR) | 22 | 2026-11-03 |
+| USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.2.0 | ✅ Đã hiện thực | 25 | 2026-11-20 |
 | ACD — Thiết lập học vụ | [acd.md](acd.md) | 1.0.0 | ✅ Đã hiện thực | 27 | 2026-10-25 |
-| REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.0.0 | ✅ Đã hiện thực | 20 | 2026-10-26 |
-| FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.0.0 | ✅ Đã hiện thực | 17 | 2026-10-26 |
-| SCH — Xếp lịch | [sch.md](sch.md) | 1.0.0 | ✅ Đã hiện thực | 27 | 2026-11-02 |
+| REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.1.0 | ✅ Đã hiện thực | 20 | 2026-11-20 |
+| FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.1.0 | ✅ Đã hiện thực | 17 | 2026-11-20 |
+| SCH — Xếp lịch | [sch.md](sch.md) | 1.1.0 | ✅ Đã hiện thực | 27 | 2026-11-20 |
 | EVD — Minh chứng | [evd.md](evd.md) | 1.0.0 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-11-02 |
-| OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | — | ⬜ Chưa có | — | — |
-| AI — AI Assessment Service | [ai.md](ai.md) | — | ⬜ Chưa có | — | — |
-| ANL — Analytics Engine | [anl.md](anl.md) | — | ⬜ Chưa có | — | — |
-| TRI — Triangulation và quyết định | [tri.md](tri.md) | — | ⬜ Chưa có | — | — |
-| RPT — Báo cáo | [rpt.md](rpt.md) | — | ⬜ Chưa có | — | — |
+| OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 1.0.1 | ✅ Đã hiện thực | 20 | 2026-11-19 |
+| AI — AI Assessment Service | [ai.md](ai.md) | 1.0.0 | ✅ Đã hiện thực | 9 | 2026-11-20 |
+| ANL — Analytics Engine | [anl.md](anl.md) | 1.0.1 | ✅ Đã hiện thực | 5 | 2026-11-19 |
+| TRI — Triangulation và quyết định | [tri.md](tri.md) | 1.0.0 | ✅ Đã hiện thực | 22 | 2026-11-20 |
+| RPT — Báo cáo | [rpt.md](rpt.md) | 1.0.0 | ✅ Đã hiện thực | 13 | 2026-11-22 |
 
 **Chỉ endpoint đã hiện thực mới có trong tài liệu này** — đó là hợp đồng frontend gọi được ngay. Module
 chưa có thì file để trống. Danh sách endpoint *dự kiến* (để backend lên kế hoạch, **không phải hợp đồng**)
@@ -260,7 +260,9 @@ Code và tài liệu khác còn ghi `api doc §x` theo bản một-file cũ (`tr
 | §4.2, §4.2.x *(ACD)* | [acd.md](acd.md) |
 | §4.3, §4.3.x *(REG)* | [reg.md](reg.md) |
 | §4.4, §4.4.x *(FWK)* | [fwk.md](fwk.md) |
-| §4.5–§4.11, §5 *(SignalR)*, §6 | [planned-endpoints.md](planned-endpoints.md) |
+| §4.5, §4.5.x *(SCH)* | [sch.md](sch.md) |
+| §4.6, §4.6.x *(EVD)* | [evd.md](evd.md) |
+| §4.7–§4.11, §5 *(SignalR)*, §6 | [planned-endpoints.md](planned-endpoints.md) |
 
 ---
 

@@ -63,8 +63,21 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(Evidence.SealingOptions.SectionName))
             .ValidateOnStart();
 
+        // Cùng section `Analytics` với AnalyticsOptions của tầng Application — người vận hành chỉ
+        // sửa một chỗ, còn hai lớp tách ra vì Application không được biết có job nền nào tồn tại.
+        services.AddOptions<Analytics.AnalyticsJobOptions>()
+            .Bind(configuration.GetSection(Analytics.AnalyticsJobOptions.SectionName))
+            .ValidateOnStart();
+
         services.AddOptions<Reports.GeneratedReportStorageOptions>()
             .Bind(configuration.GetSection(Reports.GeneratedReportStorageOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddOptions<EmailOptions>()
+            .Bind(configuration.GetSection(EmailOptions.SectionName))
+            .Validate(
+                o => string.IsNullOrWhiteSpace(o.SmtpHost) || !string.IsNullOrWhiteSpace(o.FromAddress),
+                "Đã khai Email:SmtpHost thì phải khai cả Email:FromAddress.")
             .ValidateOnStart();
 
         // Thời gian và người gọi được các interceptor dùng, nên phải đăng ký trước DbContext.
@@ -106,8 +119,18 @@ public static class DependencyInjection
         services.AddSingleton<IOAuthStateStore, MemoryCacheOAuthStateStore>();
         services.AddScoped<IPrivacyNoticeProvider, CachedPrivacyNoticeProvider>();
 
-        // Chưa có SMTP: implementation hiện tại ghi ra log. KHÔNG dùng ở Production — xem lớp đó.
-        services.AddScoped<IEmailSender, LoggingEmailSender>();
+        // Khai `Email:SmtpHost` thì gửi thật; để trống thì ghi ra log. Chọn ở đây chứ không bằng
+        // một cờ riêng: cấu hình SMTP có mặt hay không CHÍNH LÀ câu trả lời, và một cờ thứ hai chỉ
+        // thêm một cách để hai thứ lệch nhau. Production phải khai SmtpHost — LoggingEmailSender
+        // ghi link đặt lại mật khẩu vào log.
+        if (string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:SmtpHost"]))
+        {
+            services.AddScoped<IEmailSender, LoggingEmailSender>();
+        }
+        else
+        {
+            services.AddScoped<IEmailSender, SmtpEmailSender>();
+        }
 
         // ── Import danh sách (FR-ACD-02, FR-ACD-06) ───────────────────────────
         services.AddSingleton<ISpreadsheetReader, SpreadsheetReader>();
@@ -125,6 +148,11 @@ public static class DependencyInjection
         // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────
         services.AddSingleton<IGeneratedReportStore, Reports.FileSystemGeneratedReportStore>();
         services.AddSingleton<IPermissionReportExporter, Reports.PermissionReportExporter>();
+
+        // RPT · Hai exporter của FR-RPT-02 và FR-RPT-05. Singleton như exporter của USR: cả hai
+        // không giữ trạng thái, chỉ nhận một DTO và trả byte.
+        services.AddSingleton<IRoundSummaryExporter, Reports.RoundSummaryExporter>();
+        services.AddSingleton<IResearchDatasetExporter, Reports.ResearchDatasetExporter>();
 
         // Hàng đợi là Singleton (một kho việc duy nhất của tiến trình) và được đăng ký hai lần có
         // chủ ý: một lần làm interface cho handler, một lần làm kiểu cụ thể cho worker đọc nó.
@@ -145,6 +173,32 @@ public static class DependencyInjection
 
         // GitHub — timeout và retry nằm trong chính client (NFR-10).
         services.AddHttpClient<IGitHubRepositoryClient, Evidence.GitHubRepositoryClient>();
+
+        // ANL · đọc commit và pull request (FR-ANL-01). HttpClient RIÊNG dù cùng cấu hình
+        // GitHubOptions: hai client có hợp đồng khác nhau (một cái không bao giờ ném, một cái phải
+        // báo lỗi được), nên gộp chúng vào một lớp sẽ buộc một bên phá cam kết của mình.
+        services.AddHttpClient<IGitHubActivityClient, Analytics.GitHubActivityClient>();
+
+        // FR-ANL-01 và FR-ANL-02 · hai job nền. Như SubmissionSealingService, hai lớp này chỉ là
+        // bộ hẹn giờ; nghiệp vụ nằm ở tầng Application nên test gọi thẳng service.
+        services.AddHostedService<Analytics.RepositorySyncBackgroundService>();
+        services.AddHostedService<Analytics.AnalyticsSnapshotBackgroundService>();
+
+        // AI · gọi nhà cung cấp LLM (FR-AI-02). HttpClient riêng vì nó có timeout và header riêng;
+        // khoá API đọc từ configuration trong chính client, không qua options (NFR-08). Client
+        // KHÔNG BAO GIỜ ném — một lần chạy lỗi là "thiếu bằng chứng", không phải lỗi hệ thống
+        // (BR-34).
+        services.AddHttpClient<IAiAssessmentClient, Ai.ClaudeAiAssessmentClient>();
+
+        // TRI · chu kỳ hai job nền. Cùng ranh giới với AnalyticsJobOptions: tham số hạ tầng ở
+        // Infrastructure, ngưỡng nghiệp vụ ở dữ liệu (NFR-21).
+        services.AddOptions<Triangulation.TriangulationJobOptions>()
+            .Bind(configuration.GetSection(Triangulation.TriangulationJobOptions.SectionName))
+            .ValidateOnStart();
+
+        // FR-TRI-01, FR-TRI-02 và FR-TRI-10 · hai job nền, cũng chỉ là bộ hẹn giờ.
+        services.AddHostedService<Triangulation.ClaimResultRecomputeBackgroundService>();
+        services.AddHostedService<Triangulation.RevisionFollowUpBackgroundService>();
 
         return services;
     }

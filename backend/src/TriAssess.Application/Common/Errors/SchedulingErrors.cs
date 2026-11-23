@@ -132,7 +132,7 @@ public static class SchedulingErrors
     /// </summary>
     public static BusinessRuleException ConstraintViolated(IReadOnlyList<ScheduleBlocker> blockers) => new(
         "Thao tác vi phạm ràng buộc cứng của việc xếp lịch; xem `blockers` để biết ràng buộc nào "
-        + "(SRS §3.2.6.1).",
+        + "(SRS §5.4).",
         ErrorCodes.ScheduleConstraintViolated,
         "Vi phạm ràng buộc xếp lịch",
         new Dictionary<string, object?>
@@ -160,7 +160,7 @@ public static class SchedulingErrors
     /// </summary>
     public static ConflictException CouncilNotReplaceable(IReadOnlyList<string> blockingStatuses) => new(
         "Chỉ thay được thành viên khi mọi lượt review của hội đồng còn ở Scheduled; hội đồng này đã có "
-        + $"lượt ở {string.Join(", ", blockingStatuses.Distinct())} (FR-SCH-13) ⚠ SRS §5.3 #10.",
+        + $"lượt ở {string.Join(", ", blockingStatuses.Distinct())} (FR-SCH-13) ⚠ SRS v1.0 §5.3 #10 (Report 3 bỏ).",
         ErrorCodes.CouncilNotReplaceable,
         "Hội đồng đã bắt đầu làm việc",
         new Dictionary<string, object?> { ["blockingStatuses"] = blockingStatuses.Distinct().ToList() });
@@ -176,6 +176,14 @@ public static class SchedulingErrors
         "Lượt review đã bị huỷ. Tạo lượt mới cho nhóm nếu cần xếp lại (FR-SCH-12).",
         ErrorCodes.SessionAlreadyCancelled,
         "Lượt review đã bị huỷ");
+
+    /// <summary>409 · Quyết định của mốc đã chốt nên không huỷ được lượt đã sinh ra nó.</summary>
+    public static ConflictException SessionDecisionAlreadyApproved(string decisionStatus) => new(
+        $"Quyết định của mốc cho nhóm này đã ở {decisionStatus} nên không huỷ được lượt review đã "
+        + "sinh ra nó (FR-SCH-12). Nếu phải xếp lại thì phải mở lại quyết định trước.",
+        ErrorCodes.SessionDecisionAlreadyApproved,
+        "Quyết định của mốc đã chốt",
+        new Dictionary<string, object?> { ["decisionStatus"] = decisionStatus });
 
     /// <summary>409 · Council slot đã đủ nhóm hoặc vị trí đã có nhóm khác (H5, BR-11).</summary>
     public static ConflictException CouncilSlotCapacityReached(int capacity) => new(

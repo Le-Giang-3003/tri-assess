@@ -66,7 +66,7 @@ public sealed class SubmissionLifecycleTests : IDisposable
     [Fact]
     public async Task Thieu_tag_bat_buoc_KHONG_chan_finalize_nhung_duoc_bao_lai()
     {
-        // FR-EVD-04 [v1.1] · bộ tag bắt buộc của từng mốc còn chưa chốt với GVHD (SRS §5.3 #22),
+        // FR-EVD-04 [v1.1] · bộ tag bắt buộc của từng mốc còn chưa chốt với GVHD (SRS §5.4 #6),
         // nên chặn theo một bộ đoán trước sẽ khoá nhóm khỏi việc nộp.
         _fixture.Db.AddRequiredArtifactTypes(
             _fixture.Round.Id, ArtifactTypeCodes.Report3, ArtifactTypeCodes.Slide);

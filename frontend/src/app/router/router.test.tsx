@@ -144,7 +144,7 @@ describe('trang chủ theo role (SCR-03)', () => {
   it('panel chưa có module gói thành một câu "sẽ có thêm", không thành một khu riêng', () => {
     useSession.setState({ session: session({}, ['ProgramManager']) });
     renderAt('/');
-    expect(screen.getByText(/Bảng này sẽ có thêm: Tiến độ mốc/)).toBeInTheDocument();
+    expect(screen.getByText(/Bảng này sẽ có thêm: Cảnh báo sớm/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Sẽ gắn vào bảng này' })).not.toBeInTheDocument();
   });
 });

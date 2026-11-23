@@ -108,7 +108,7 @@ export default function RoomsPage() {
       <Section
         id="add-room"
         title="Thêm phòng"
-        aside="Thêm được bất kỳ lúc nào, kể cả sau khi công bố lịch"
+        hint="Thêm được bất kỳ lúc nào, kể cả sau khi công bố lịch"
       >
         <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
           <Field label="Mã phòng">

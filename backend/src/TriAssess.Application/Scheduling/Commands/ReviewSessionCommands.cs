@@ -6,6 +6,8 @@ using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Scheduling.Common;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Scheduling;
+using TriAssess.Domain.SystemConfig;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.Scheduling.Commands;
 
@@ -129,7 +131,10 @@ public sealed class MoveReviewSessionCommandHandler(
         await db.SaveChangesAsync(cancellationToken);
 
         var notified = await notifier.NotifySessionChangedAsync(
-            session.Id, "Lượt review của nhóm đã được xếp lại.", cancellationToken);
+            session.Id,
+            "Lượt review của nhóm đã được xếp lại.",
+            NotificationTypes.SessionRescheduled,
+            cancellationToken);
 
         return await BuildChangeDtoAsync(
             db, session.Id, lockResult, notified, round.TeamsPerCouncilSlot, cancellationToken);
@@ -222,11 +227,13 @@ internal sealed class CancelReviewSessionCommandValidator : AbstractValidator<Ca
 /// <remarks>
 /// <para>Quy tắc: BR-19 · NFR-13 (ghi <c>AuditLogs</c> qua interceptor).
 /// Lỗi: VALIDATION_FAILED · SESSION_ALREADY_COMPLETED · SESSION_ALREADY_CANCELLED ·
-/// ROUND_CLOSED · NOT_FOUND · FORBIDDEN_ROLE.</para>
+/// ROUND_CLOSED · SESSION_DECISION_ALREADY_APPROVED · NOT_FOUND · FORBIDDEN_ROLE.</para>
 /// <para>
-/// ⚠ Tiêu chí <i>"không huỷ được khi <c>MilestoneDecisions</c> của nhóm đã <c>Approved</c>/
-/// <c>Published</c>"</i> chưa áp được: bảng đó thuộc module TRI (FR-TRI-06), chưa hiện thực. Khi
-/// TRI lên, chỉ thêm MỘT phép kiểm ở đây; mã lỗi và hợp đồng API không đổi.
+/// Tiêu chí <i>"không huỷ được khi <c>MilestoneDecisions</c> của nhóm đã <c>Approved</c>/
+/// <c>Published</c>"</i> đã áp từ đợt TRI: một quyết định đã chốt được giải thích bằng các quan
+/// sát ghi trong lượt này, nên huỷ lượt sẽ để lại một quyết định không còn nguồn. Mã riêng
+/// <c>SESSION_DECISION_ALREADY_APPROVED</c>, không gộp vào <c>SESSION_ALREADY_COMPLETED</c>: lượt
+/// có thể vẫn đang <c>InProgress</c>, cái đã khoá là quyết định.
 /// </para>
 /// </remarks>
 public sealed class CancelReviewSessionCommandHandler(
@@ -250,10 +257,27 @@ public sealed class CancelReviewSessionCommandHandler(
 
         if (round.Status == RoundStatuses.Closed) throw AcademicErrors.RoundClosed();
 
+        // FR-SCH-12 · Quyết định của mốc đã chốt thì lượt không huỷ được nữa. Đọc theo
+        // (TeamId, RoundId) — khoá nghiệp vụ của MilestoneDecisions — chứ không theo lượt: một
+        // nhóm có thể có nhiều lượt ở một mốc, và quyết định là của cặp nhóm × mốc.
+        var lockedDecisionStatus = await db.MilestoneDecisions
+            .Where(d => d.TeamId == session.TeamId
+                && d.RoundId == session.RoundId
+                && (d.Status == DecisionStatuses.Approved
+                    || d.Status == DecisionStatuses.Published))
+            .Select(d => d.Status)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (lockedDecisionStatus is not null)
+            throw SchedulingErrors.SessionDecisionAlreadyApproved(lockedDecisionStatus);
+
         // Thông báo TRƯỚC khi đổi trạng thái: sau khi lượt thành Cancelled, hội đồng của nó không
         // còn là "hội đồng của một lượt đang diễn ra" nên danh sách người nhận sẽ rỗng.
         var notified = await notifier.NotifySessionChangedAsync(
-            session.Id, $"Lượt review đã bị huỷ. Lý do: {request.Reason}", cancellationToken);
+            session.Id,
+            $"Lượt review đã bị huỷ. Lý do: {request.Reason}",
+            NotificationTypes.SessionCancelled,
+            cancellationToken);
 
         session.Status = ReviewSessionStatuses.Cancelled;
         session.CancellationReason = request.Reason.Trim();
@@ -271,7 +295,7 @@ public sealed class CancelReviewSessionCommandHandler(
 /// </summary>
 /// <remarks>
 /// <para>
-/// Chỉ được khi MỌI lượt của hội đồng còn <c>Scheduled</c> ⚠ (SRS §5.3 #10 — việc thay người khi
+/// Chỉ được khi MỌI lượt của hội đồng còn <c>Scheduled</c> ⚠ (SRS v1.0 §5.3 #10 (Report 3 bỏ) — việc thay người khi
 /// lượt đang <c>InProgress</c> chưa chốt). Lý do rất cụ thể: nếu buổi đã mở, người mới không có
 /// mặt ở phần đã diễn ra, và những quan sát đã ghi không quy được cho ai (NFR-14).
 /// </para>

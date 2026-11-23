@@ -13,7 +13,7 @@ namespace TriAssess.Domain.Framework;
 /// bằng mức trần của nhận định, hai cơ chế không bao giờ trộn vào một khung.
 /// </para>
 /// <para>
-/// ⚠ Bộ thành phần cụ thể CHƯA có văn bản nào quy định (SRS §5.3 #3), nên ở đây không có hằng số
+/// ⚠ Bộ thành phần cụ thể CHƯA có văn bản nào quy định (SRS §5.4 #3), nên ở đây không có hằng số
 /// seed nào: PM khai qua API và đổi được mà không cần deploy (NFR-21).
 /// </para>
 /// </remarks>

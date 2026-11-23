@@ -312,7 +312,7 @@ function Editor({ framework }: { framework: Framework }) {
         <Section
           id="publish"
           title="Publish"
-          aside={framework.status === 'Draft' ? 'cửa một chiều' : undefined}
+          hint={framework.status === 'Draft' ? 'cửa một chiều' : undefined}
           className="xl:col-span-5"
         >
           <PublishPanel framework={framework} />

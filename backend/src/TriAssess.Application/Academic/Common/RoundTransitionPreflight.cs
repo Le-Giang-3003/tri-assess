@@ -191,7 +191,7 @@ public sealed class RoundTransitionPreflight(IApplicationDbContext db)
 
     /// <summary>
     /// Mốc <c>SecondDefense</c> không có khung riêng; thay vào đó mốc nguồn phải là một mốc
-    /// BINDING cùng kỳ (FR-ACD-08, SRS §4.1).
+    /// BINDING cùng kỳ (FR-ACD-08, SRS §5.5.1).
     /// </summary>
     private async Task<TransitionCheckDto> CheckSourceRoundAsync(
         AssessmentRound round,

@@ -188,7 +188,7 @@ public sealed class SubmissionSealingTests : IDisposable
     [Fact]
     public async Task Moc_khong_khai_tag_bat_buoc_nao_thi_chi_can_nop_mot_thu()
     {
-        // ⚠ SRS §5.3 #22 — bộ tag bắt buộc của từng mốc chưa chốt, nên mốc mới KHÔNG tự có tag nào.
+        // ⚠ SRS §5.4 #6 — bộ tag bắt buộc của từng mốc chưa chốt, nên mốc mới KHÔNG tự có tag nào.
         _fixture.Db.AddArtifact(_fixture.Submission.Id, _fixture.Leader.UserId);
         PassLockAt();
 

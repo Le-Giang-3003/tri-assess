@@ -37,13 +37,13 @@ public static class FrameworkCheckKeys
 
     /// <summary>
     /// C1a Industry: có đủ tag <c>Report1</c>…<c>Report6</c>.
-    /// ⚠ TÊN KEY LÀ ĐỀ XUẤT của nhóm — SRS §5.3 #5 ghi nhận chưa văn bản nào đặt tên.
+    /// ⚠ TÊN KEY LÀ ĐỀ XUẤT của nhóm — SRS §5.4 #4 ghi nhận chưa văn bản nào đặt tên.
     /// </summary>
     public const string ArtifactTagsPresentCommitteeReports = "artifact.tags_present.committee11.reports";
 
     /// <summary>
     /// C3 Industry: có tag <c>Slide</c> và <c>DemoScript</c>.
-    /// ⚠ TÊN KEY LÀ ĐỀ XUẤT của nhóm — SRS §5.3 #5.
+    /// ⚠ TÊN KEY LÀ ĐỀ XUẤT của nhóm — SRS §5.4 #4.
     /// </summary>
     public const string ArtifactTagsPresentCommitteeDemo = "artifact.tags_present.committee11.demo";
 

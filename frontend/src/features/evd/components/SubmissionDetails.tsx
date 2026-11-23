@@ -19,7 +19,7 @@ export function SubmissionStatusList({ data }: { data: Submission }) {
           <StatusTag tone={data.status === 'Draft' ? 'strong' : 'neutral'}>
             {SUBMISSION_STATUS_LABEL[data.status]}
           </StatusTag>
-          {/* Thuộc tính của bản đã niêm phong, không phải một trạng thái (SRS §3.1.6). */}
+          {/* Thuộc tính của bản đã niêm phong, không phải một trạng thái (SRS §3.1.5). */}
           {data.isIncomplete && <StatusTag tone="alert">Thiếu tài liệu bắt buộc</StatusTag>}
         </span>
       </Row>

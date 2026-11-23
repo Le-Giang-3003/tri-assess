@@ -6,6 +6,7 @@ using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.UnitTests.Frameworks;
 
@@ -163,7 +164,7 @@ public sealed class FrameworkHistoryTests : IDisposable
 
         diff.ChangedClaims.Single().Changes.Should().Contain(
             c => c.Field == "ceilingOnNotMet" && c.From == "Redo" && c.To == "RetakeDefense2",
-            "đây đúng là thay đổi mà SRS §5.3 #2 đang chờ GVHD chốt");
+            "đây đúng là thay đổi mà SRS §5.4 #2 đang chờ GVHD chốt");
     }
 
     [Fact]
@@ -271,16 +272,64 @@ public sealed class FrameworkHistoryTests : IDisposable
     }
 
     [Fact]
-    public async Task Usages_noi_ro_phan_quyet_dinh_chua_hien_thuc_chu_khong_noi_la_chua_co()
+    public async Task Usages_khong_ai_dung_thi_rong_nhung_KHONG_bao_la_chua_hien_thuc()
     {
-        // Bảng MilestoneDecisions thuộc module TRI và chưa migrate. Frontend phải phân biệt được
-        // "chưa làm xong phần đó" với "thật sự chưa có quyết định nào".
+        // Field decisionsNotAvailableYet được giữ trong hợp đồng sau khi TRI lên (SCR-19 không
+        // phải sửa cùng lúc với backend), nhưng nay luôn false: rỗng nghĩa là THẬT SỰ chưa có
+        // quyết định nào.
         var framework = _db.AddFramework(MilestoneTypes.ScopeReview, "SE-REVIEW-1");
 
         var usages = await Usages().Handle(new GetFrameworkUsagesQuery(framework.Id), default);
 
         usages.Decisions.Should().BeEmpty();
-        usages.DecisionsNotAvailableYet.Should().BeTrue();
+        usages.DecisionsNotAvailableYet.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Usages_chi_dem_quyet_dinh_da_CONG_BO()
+    {
+        var framework = _db.AddFramework(MilestoneTypes.ScopeReview, "SE-REVIEW-1");
+        var term = _db.AddTerm("FA26");
+        var round = _db.AddRound(term.Id, MilestoneTypes.ScopeReview, 1, framework.Id);
+        var published = _db.AddTeam(term.Id, "FA26SE010");
+        var pending = _db.AddTeam(term.Id, "FA26SE011");
+        var lecturer = _db.AddLecturer("usages-gvhd@fpt.edu.vn");
+
+        AddDecision(published.Id, round.Id, framework.Id, lecturer.UserId, DecisionStatuses.Published);
+        AddDecision(pending.Id, round.Id, framework.Id, lecturer.UserId, DecisionStatuses.PendingApproval);
+
+        var usages = await Usages().Handle(new GetFrameworkUsagesQuery(framework.Id), default);
+
+        // Một quyết định còn chờ duyệt vẫn sửa được sang khung khác, nên nó chưa là bằng chứng
+        // rằng phiên bản này ĐÃ ĐƯỢC DÙNG — nửa còn lại của tiêu chí truy vết FR-FWK-07.
+        var used = usages.Decisions.Should().ContainSingle().Subject;
+
+        used.TeamId.Should().Be(published.Id);
+        used.TeamProjectCode.Should().Be("FA26SE010");
+        used.FrameworkVersion.Should().Be(framework.Version);
+    }
+
+    /// <summary>Ghi thẳng một quyết định: ở đây nó chỉ là TIỀN ĐỀ, không phải thứ được nghiệm thu.</summary>
+    private void AddDecision(
+        int teamId, int roundId, int frameworkId, int lecturerId, string status)
+    {
+        var published = status == DecisionStatuses.Published;
+
+        _db.Context.MilestoneDecisions.Add(new MilestoneDecision
+        {
+            TeamId = teamId,
+            RoundId = roundId,
+            FrameworkId = frameworkId,
+            FrameworkVersion = 1,
+            Status = status,
+            PreparedByLecturerId = lecturerId,
+            PublishedByLecturerId = published ? lecturerId : null,
+            PublishedAt = published ? _clock.UtcNow.AddDays(-1) : null,
+            CreatedAt = _clock.UtcNow,
+            UpdatedAt = _clock.UtcNow,
+        });
+
+        _db.Context.SaveChanges();
     }
 
     [Fact]

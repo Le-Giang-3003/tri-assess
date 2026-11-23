@@ -176,10 +176,20 @@ public sealed class LockedException(
 }
 
 /// <summary>429 · Vượt hạn mức gọi.</summary>
-public sealed class RateLimitedException(TimeSpan retryAfter, string? detail = null)
+/// <remarks>
+/// <paramref name="code"/> và <paramref name="title"/> là TUỲ CHỌN và mặc định giữ nguyên hành vi
+/// cũ. Chúng tồn tại vì không phải mọi 429 có cùng nguyên nhân: hạn mức HTTP của chính TriAssess
+/// (<c>RATE_LIMITED</c>) khác với việc tôn trọng hạn mức của GitHub
+/// (<c>REPOSITORY_SYNC_TOO_SOON</c>, FR-ANL-01), và CLAUDE.md §3.2 đòi mỗi nguyên nhân một mã.
+/// </remarks>
+public sealed class RateLimitedException(
+    TimeSpan retryAfter,
+    string? detail = null,
+    string? code = null,
+    string? title = null)
     : AppException(
-        ErrorCodes.RateLimited,
-        "Quá nhiều yêu cầu",
+        code ?? ErrorCodes.RateLimited,
+        title ?? "Quá nhiều yêu cầu",
         detail ?? $"Thử lại sau {(int)retryAfter.TotalSeconds} giây.",
         extensions: new Dictionary<string, object?> { ["retryAfterSeconds"] = (int)retryAfter.TotalSeconds })
 {
@@ -189,9 +199,19 @@ public sealed class RateLimitedException(TimeSpan retryAfter, string? detail = n
 }
 
 /// <summary>503 · Dịch vụ ngoài lỗi. KHÔNG dùng cho đường niêm phong hay ra quyết định (NFR-10).</summary>
-public sealed class ExternalServiceException(string service, string? detail = null, Exception? inner = null)
+/// <remarks>
+/// <paramref name="code"/> là TUỲ CHỌN, mặc định <c>DEPENDENCY_UNAVAILABLE</c>. Module nào cần
+/// frontend phản ứng KHÁC khi dịch vụ của nó lỗi thì truyền mã riêng — ví dụ
+/// <c>ANALYTICS_PROVIDER_UNAVAILABLE</c> của FR-ANL-01, nơi người dùng cần thấy "số liệu chưa
+/// đồng bộ được, thử lại sau" chứ không phải một lỗi hệ thống chung.
+/// </remarks>
+public sealed class ExternalServiceException(
+    string service,
+    string? detail = null,
+    Exception? inner = null,
+    string? code = null)
     : AppException(
-        ErrorCodes.DependencyUnavailable,
+        code ?? ErrorCodes.DependencyUnavailable,
         "Dịch vụ bên ngoài không khả dụng",
         detail ?? $"{service} hiện không phản hồi.",
         internalReason: service,

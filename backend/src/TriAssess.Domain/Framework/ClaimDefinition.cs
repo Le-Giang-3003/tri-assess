@@ -16,7 +16,7 @@ namespace TriAssess.Domain.Framework;
 /// HAI CỘT DỄ NHẦM, và nhầm là làm sai BR-35: <see cref="Scope"/> trả lời <i>nhận định được ĐÁNH
 /// GIÁ ở cấp nào</i>, còn <see cref="ConsequenceScope"/> trả lời <i>mức trần của nó ÁP LÊN AI</i>.
 /// A1 và TC9 của khung 1.1 là <c>Individual</c> + <c>Team</c>: chấm từng người, cả nhóm chịu
-/// (SRS §4.3.3).
+/// (SRS §5.5.5).
 /// </para>
 /// </remarks>
 public class ClaimDefinition : IAuditable
@@ -142,7 +142,7 @@ public class ClaimSource
 /// </summary>
 /// <remarks>
 /// Tập dòng của bảng này CHÍNH LÀ "standards reference register" mà phiếu v1.1 §3.2f bàn giao —
-/// nền của trụ "industry standard" và của RQ1. Phục vụ: FR-FWK-03 ⚠ SRS §5.3 #25 (function này
+/// nền của trụ "industry standard" và của RQ1. Phục vụ: FR-FWK-03 ⚠ SRS v1.0 §5.3 #25 (Report 3 bỏ) (function này
 /// chỉ là <c>Should</c> trong khi register là sản phẩm bàn giao).
 /// </remarks>
 public class ClaimStandardRef
@@ -180,7 +180,7 @@ public static class ClaimCategories
     public static bool IsValid(string? value) => value is not null && All.Contains(value);
 }
 
-/// <summary>Ba kiểu giá trị của một nhận định — Database Design §5.2, SRS §4.4.</summary>
+/// <summary>Ba kiểu giá trị của một nhận định — Database Design §5.2, SRS §3.12.1.</summary>
 /// <remarks>
 /// Thang số chung của TRI-2: Level là <c>Pass</c> 2 · <c>NeedsRevision</c> 1 · <c>Fail</c> 0 ·
 /// YesNo là 1 / 0 · Number là giá trị thật. Một thang duy nhất nên MỘT thuật toán so sánh xử lý

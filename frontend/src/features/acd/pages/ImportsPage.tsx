@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react';
 
 import { Note, StatusTag } from '@/components/common/DataList';
 import { FileField } from '@/components/common/FileField';
+import { Hint } from '@/components/common/Hint';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
@@ -120,10 +121,10 @@ function BatchResult({ batch }: { batch: ImportBatch }) {
         </p>
       )}
       {batch.importType === 'TeamList' && batch.failedRows > 0 && !wholeFile && (
-        <p className="text-muted-foreground text-xs">
+        <Hint label="Cách tính dòng lỗi">
           Luật thành phần nhóm áp cho cả nhóm: một nhóm sai thì mọi dòng của nhóm đó đều báo lỗi. Số
           dòng tính cả dòng tiêu đề, như khi mở Excel.
-        </p>
+        </Hint>
       )}
     </div>
   );
@@ -277,7 +278,7 @@ export default function ImportsPage() {
               <Section
                 id="history"
                 title="Lịch sử import"
-                aside="mới nhất trước"
+                hint="mới nhất trước"
                 className="xl:col-span-12"
               >
                 <Loaded query={imports} rows={4}>

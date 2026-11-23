@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Ai;
+using TriAssess.Domain.Analytics;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
@@ -12,6 +14,7 @@ using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.Scheduling;
 using TriAssess.Domain.SystemConfig;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Infrastructure.Persistence;
 
@@ -39,6 +42,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<PrivacyNoticeVersion> PrivacyNoticeVersions => Set<PrivacyNoticeVersion>();
     public DbSet<GeneratedReport> GeneratedReports => Set<GeneratedReport>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     // ── ACD — Thiết lập học vụ ────────────────────────────────────────────────
     public DbSet<Term> Terms => Set<Term>();
@@ -93,6 +97,29 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
     public DbSet<SessionMinuteEntry> SessionMinuteEntries => Set<SessionMinuteEntry>();
     public DbSet<OgaScore> OgaScores => Set<OgaScore>();
+
+    // ── ANL — Analytics Engine ─────────────────────────────────────────────────
+    public DbSet<MetricDefinition> MetricDefinitions => Set<MetricDefinition>();
+    public DbSet<RepoCommit> RepoCommits => Set<RepoCommit>();
+    public DbSet<RepoCommitFile> RepoCommitFiles => Set<RepoCommitFile>();
+    public DbSet<RepoPullRequest> RepoPullRequests => Set<RepoPullRequest>();
+    public DbSet<AnalyticsSnapshot> AnalyticsSnapshots => Set<AnalyticsSnapshot>();
+    public DbSet<MetricValue> MetricValues => Set<MetricValue>();
+
+    // ── AI — AI Assessment ─────────────────────────────────────────────────────
+    public DbSet<AiAssessmentRun> AiAssessmentRuns => Set<AiAssessmentRun>();
+    public DbSet<AiClaimResult> AiClaimResults => Set<AiClaimResult>();
+    public DbSet<AiFinding> AiFindings => Set<AiFinding>();
+
+    // ── TRI — Triangulation & Decision ─────────────────────────────────────────
+    public DbSet<ClaimResult> ClaimResults => Set<ClaimResult>();
+    public DbSet<MilestoneDecision> MilestoneDecisions => Set<MilestoneDecision>();
+    public DbSet<DecisionApproval> DecisionApprovals => Set<DecisionApproval>();
+    public DbSet<DecisionStudentOutcome> DecisionStudentOutcomes => Set<DecisionStudentOutcome>();
+    public DbSet<ActionItem> ActionItems => Set<ActionItem>();
+    public DbSet<DefenseScore> DefenseScores => Set<DefenseScore>();
+    public DbSet<DefenseScoreAggregate> DefenseScoreAggregates => Set<DefenseScoreAggregate>();
+    public DbSet<MilestoneCarryOver> MilestoneCarryOvers => Set<MilestoneCarryOver>();
 
     // ── Bảng của module khác mà ACD phải đọc hoặc trỏ tới ─────────────────────
     public DbSet<ArtifactType> ArtifactTypes => Set<ArtifactType>();

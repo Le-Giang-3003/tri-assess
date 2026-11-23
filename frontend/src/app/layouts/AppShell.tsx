@@ -14,6 +14,7 @@ import { BrandLogo, BrandMark } from '@/components/common/BrandLogo';
 import { SHEET_STATUS_LABEL, visibleGroups } from '@/constants/nav';
 import { ROUTES } from '@/constants/routes';
 import { useMe } from '@/features/auth/api/auth-api';
+import { NotificationBell } from '@/features/rpt/components/NotificationBell';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
@@ -274,9 +275,12 @@ export function AppShell() {
                 <SideNav roles={roles} collapsed={collapsed} />
               </div>
 
-              <div className={cn('border-border border-t py-3', collapsed ? 'px-2' : 'px-3')}>
-                <UserMenu collapsed={collapsed} />
+            <div className={cn('border-border border-t py-3', collapsed ? 'px-2' : 'px-3')}>
+              <div className={cn('mb-2 flex', collapsed && 'justify-center')}>
+                <NotificationBell />
               </div>
+              <UserMenu collapsed={collapsed} />
+            </div>
 
               {/* Tay nắm nhỏ trên mép phải, ngang hàng logo — không chiếm chỗ của điều hướng hay thanh người dùng. */}
               <Tip direct content={toggleLabel}>
@@ -337,6 +341,9 @@ export function AppShell() {
               <SideNav roles={roles} onNavigate={() => setNavOpen(false)} />
             </div>
             <div className="border-border border-t px-3 py-3">
+              <div className="mb-2 flex" onClick={() => setNavOpen(false)}>
+                <NotificationBell />
+              </div>
               <UserMenu onNavigate={() => setNavOpen(false)} />
             </div>
           </Dialog.Content>

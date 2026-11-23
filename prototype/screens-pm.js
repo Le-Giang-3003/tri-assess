@@ -48,7 +48,7 @@ const FWS = [
 route('/pm/frameworks', { scr: 'SCR-17', title: 'Khung đánh giá', who: ['pm'] }, () => page({
   title: 'Khung đánh giá', scr: 'SCR-17', desc: 'Mỗi loại mốc dùng một khung: danh sách nhận định, nguồn bằng chứng, ngưỡng và mức trần. Khung đã Published là chỉ đọc — muốn sửa thì tạo phiên bản mới.',
   actions: btn('Tạo khung mới', { icon: 'plus', act: 'sim', arg: 'Đã tạo khung nháp mới (mô phỏng).' }),
-  body: `${note('Ba khung đầu được nạp bởi seeder lúc deploy (FR-FWK-06) ở trạng thái Nháp; PM đã rà và publish ngày 01/09/2026. Khung SE-DEFENSE-1.2 chờ GVHD chốt bộ thành phần điểm (SRS §5.3 #3).', 'database')}
+  body: `${note('Ba khung đầu được nạp bởi seeder lúc deploy (FR-FWK-06) ở trạng thái Nháp; PM đã rà và publish ngày 01/09/2026. Khung SE-DEFENSE-1.2 chờ GVHD chốt bộ thành phần điểm (SRS §5.4 #3).', 'database')}
     <div class="mt6">${section('Khung', table(['Khung', 'Loại mốc', { h: 'Nhận định', num: true }, 'Trạng thái', 'Đang dùng ở', { h: 'Thao tác', w: '22rem' }], FWS.map((f) => [
       `<a class="plain figures m" href="#/pm/frameworks/${f.id}">${f.code} v${f.v}</a>`, f.type, f.comps ? `${f.comps} t.phần điểm` : f.claims,
       f.status === 'Published' ? tag('Published', 'strong') + `<span class="meta figures">${f.at}</span>` : tag('Nháp'), f.used || missing('Chưa mốc nào'),
@@ -65,7 +65,7 @@ route('/pm/frameworks/:id', { scr: 'SCR-18', title: 'Sửa khung', who: ['pm'] }
       ['P1', 'Trình bày', '10', '20', 'Nhóm', '4'], ['P2', 'Demo sản phẩm', '10', '35', 'Nhóm', '5'], ['P3', 'Hỏi đáp', '10', '30', 'Cá nhân', '4'], ['P4', 'Chất lượng tài liệu', '10', '15', 'Nhóm', '—'],
       { cls: 'total', cells: ['', 'Tổng', '', '100', '', ''] }].map((r) => (Array.isArray(r) ? r.map((x, i) => (i === 0 ? fig(x) : x)) : r)), { caption: 'Thành phần điểm' })}
       <div class="cols3 mt4">${field('Ngưỡng điểm tổng để Đạt', input({ value: '5,0', cls: 'figures' }))}</div>
-      <div class="mt4">${note('Bộ thành phần trên là đề xuất của nhóm phát triển — chờ GVHD chốt (SRS §5.3 #3). Đổi là sửa dữ liệu, không deploy lại.')}</div>`, { aside: 'Hội đồng 1.2 · ma trận điểm' })
+      <div class="mt4">${note('Bộ thành phần trên là đề xuất của nhóm phát triển — chờ GVHD chốt (SRS §5.4 #3). Đổi là sửa dữ liệu, không deploy lại.')}</div>`, { aside: 'Hội đồng 1.2 · ma trận điểm' })
     : `<div class="grid">
     ${section('Nhận định', table([{ h: 'Mã', w: '3.5rem' }, 'Nhận định', 'Kiểu', 'Mức trần', 'Nguồn'], S.d.claims.map((x) => ({ cls: 'clickable ' + (x.code === sel ? 'sel' : ''), attrs: ` data-act="ui" data-arg="fclaim|${x.code}" tabindex="0"`, cells: [`<span class="figures m">${x.code}</span>`, `${x.name}${x.critical ? '<span class="meta">trọng yếu</span>' : ''}`, x.type, `<span class="xs">${x.ceiling}</span>`, `<span class="xs muted">${[x.int && 'Int', x.ext && 'Ext', x.ind && 'Ind'].filter(Boolean).join(' · ')}</span>`] })), { caption: 'Nhận định của khung' }), { cls: 'c7', aside: `${S.d.claims.length} nhận định` })}
     <div class="c5 stack" style="--gap:3rem">
@@ -92,7 +92,7 @@ route('/frameworks/:id/history', { scr: 'SCR-19', title: 'Lịch sử tiêu chí
     ${section('Khác nhau giữa v1 và v2', table([{ h: 'Mã', w: '3.5rem' }, 'Thay đổi', 'v1', 'v2'], [
       [fig('A1'), 'Mức trần', 'Redo', 'RetakeDefense2'], [fig('A2'), 'Mức trần', 'Redo', 'RetakeDefense2'],
       [fig('C4'), 'Ngưỡng', 'chênh ≤ 5 điểm %', 'chênh ≤ 10 điểm %'], [fig('C1a'), 'CheckKey nguồn Industry', fig('rule.sealed_has_tags'), fig('rule.sealed_has_required_tags')],
-    ], { caption: 'Khác biệt giữa hai phiên bản' }) + `<p class="xs muted mt2">v2 theo syllabus SEP490 cho A1/A2 (SRS §5.3 #2). Quyết định đã công bố giữ nguyên v1.</p>`, { cls: 'c7' })}
+    ], { caption: 'Khác biệt giữa hai phiên bản' }) + `<p class="xs muted mt2">v2 theo syllabus SEP490 cho A1/A2 (SRS §5.4 #2). Quyết định đã công bố giữ nguyên v1.</p>`, { cls: 'c7' })}
     ${section('Quyết định đã dùng v1 ở Fall 2026', table(['Nhóm', 'Mốc', 'Kết luận', 'Công bố'], [[fig('FA26SE104'), 'Hội đồng 1.1', 'Đạt có chỉnh sửa', fig('17:42 23/11/2026')], [fig('FA26SE112'), 'Hội đồng 1.1', missing('Chờ duyệt'), missing('—')]], { caption: 'Quyết định dùng v1' }), { cls: 'c12' })}
     </div>`,
 }));
@@ -148,7 +148,7 @@ route('/pm/milestones/:id', { scr: 'SCR-23', title: 'Cấu hình mốc', who: ['
       ${field('Công bố quyết định trong (giờ)', input({ type: 'number', value: 48, cls: 'figures' }))}</fieldset>
       ${locked ? '' : `<div class="mt4">${btn('Lưu cấu hình', { act: 'sim', arg: 'Đã lưu cấu hình mốc.' })}</div>`}`, { cls: 'c7', aside: 'FR-ACD-04' })}
     <div class="c5 stack" style="--gap:3rem">
-    ${section('Thành phần hội đồng', `<fieldset ${locked ? 'disabled' : ''} class="cols3">${field('Chủ tịch', input({ type: 'number', value: m.id <= 2 ? 0 : 1, cls: 'figures' }))}${field('Phản biện', input({ type: 'number', value: m.id <= 2 ? 2 : 1, cls: 'figures' }))}${field('Thư ký', input({ type: 'number', value: m.id <= 2 ? 0 : 1, cls: 'figures' }))}</fieldset><p class="xs muted mt2">Để 0 nếu hội đồng không có vai đó. Thành phần chính thức chờ GVHD chốt (SRS §5.3 #1).</p>${locked ? '' : `<div class="mt3">${btn('Lưu thành phần hội đồng', { act: 'sim', arg: 'Đã lưu thành phần hội đồng.' })}</div>`}`)}
+    ${section('Thành phần hội đồng', `<fieldset ${locked ? 'disabled' : ''} class="cols3">${field('Chủ tịch', input({ type: 'number', value: m.id <= 2 ? 0 : 1, cls: 'figures' }))}${field('Phản biện', input({ type: 'number', value: m.id <= 2 ? 2 : 1, cls: 'figures' }))}${field('Thư ký', input({ type: 'number', value: m.id <= 2 ? 0 : 1, cls: 'figures' }))}</fieldset><p class="xs muted mt2">Để 0 nếu hội đồng không có vai đó. Thành phần chính thức chờ GVHD chốt (SRS §5.4 #1).</p>${locked ? '' : `<div class="mt3">${btn('Lưu thành phần hội đồng', { act: 'sim', arg: 'Đã lưu thành phần hội đồng.' })}</div>`}`)}
     ${section('Tài liệu bắt buộc', `<fieldset ${locked ? 'disabled' : ''} class="cols2">${S.d.tags.filter((t) => t.active).map((t) => check(`<span class="figures m">${t.code}</span>`, { on: m.id === 3 ? !['Report7'].includes(t.code) : m.id === 4 ? t.code === 'Slide' : false })).join('')}</fieldset><p class="xs muted mt2">Thiếu tag bắt buộc lúc niêm phong thì bộ minh chứng bị ghi "chưa đủ" — vẫn được xếp lịch và họp.</p>${locked ? '' : `<div class="mt3">${btn('Lưu tài liệu bắt buộc', { act: 'sim', arg: 'Đã lưu tài liệu bắt buộc.' })}</div>`}`, { aside: 'tag minh chứng' })}
     </div></div>` });
 });
@@ -239,7 +239,7 @@ SUB['exp'] = () => done('Đã tạo summary-HD11-FA26.xlsx (mô phỏng).');
 
 route('/pm/carry-over', { scr: 'SCR-29', title: 'Chuyển sang Hội đồng 2', who: ['pm'] }, () => page({
   title: 'Chuyển sang Hội đồng 2', scr: 'SCR-29', desc: 'Hạng mục không đạt của Hội đồng 1.1 và 1.2 được chuyển sang Hội đồng 2 kèm chuỗi minh chứng và đúng phiên bản khung đã dùng.',
-  body: `${note('Hội đồng 2 hiện trỏ một mốc nguồn trong khi nhận hạng mục từ hai mốc — đang chờ chốt (SRS §5.3 #23). Prototype hiện cả hai nguồn.', 'info')}
+  body: `${note('Hội đồng 2 hiện trỏ một mốc nguồn trong khi nhận hạng mục từ hai mốc — đang chờ chốt (SRS §5.4 #7). Prototype hiện cả hai nguồn.', 'info')}
   <div class="mt6">${section('Hạng mục có thể chuyển', table([{ h: 'Chọn', sr: true, w: '2rem' }, 'Nhóm / sinh viên', 'Mốc nguồn', 'Nhận định', 'Khung đã dùng', 'Kết luận nguồn'], [
     [`<input type="checkbox" class="check" checked aria-label="Chọn">`, np('FA26SE112', 'cả nhóm'), 'Hội đồng 1.1', `${fig('TC7')} Hiện thực và demo`, fig('SE-COMMITTEE-1.1 v1'), 'RetakeDefense2'],
     [`<input type="checkbox" class="check" checked aria-label="Chọn">`, np('Âu Đức Thắng', 'FA26SE115 · cá nhân'), 'Hội đồng 1.1', `${fig('TC9')} Hỏi đáp và trách nhiệm cá nhân`, fig('SE-COMMITTEE-1.1 v1'), 'RetakeDefense2'],

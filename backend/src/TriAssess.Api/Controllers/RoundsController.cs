@@ -2,6 +2,8 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TriAssess.Api.Contracts;
+using TriAssess.Application.Reporting.Queries;
+using TriAssess.Application.Reporting.Common;
 using TriAssess.Application.Academic.Commands;
 using TriAssess.Application.Academic.Common;
 using TriAssess.Application.Academic.Queries;
@@ -42,7 +44,7 @@ public sealed class RoundsController(ISender sender) : ApiControllerBase
     /// </summary>
     /// <remarks>
     /// Mốc <c>SecondDefense</c> KHÔNG có <c>frameworkId</c> mà có <c>sourceRoundId</c>
-    /// (SRS §4.1) ⚠ SRS §5.3 #23.
+    /// (SRS §5.5.1) ⚠ SRS §5.4 #7.
     /// Lỗi: VALIDATION_FAILED · ROUND_NOT_CONFIGURABLE · ROUND_CLOSED · ROUND_SEQUENCE_TAKEN ·
     /// FRAMEWORK_NOT_PUBLISHED · FRAMEWORK_MILESTONE_TYPE_MISMATCH ·
     /// FRAMEWORK_NOT_ALLOWED_FOR_SECOND_DEFENSE · SOURCE_ROUND_REQUIRED ·
@@ -86,7 +88,7 @@ public sealed class RoundsController(ISender sender) : ApiControllerBase
     /// FR-ACD-04 · Thay cả thành phần hội đồng của mốc — chỗ hiện thực <i>"hội đồng động"</i>.
     /// </summary>
     /// <remarks>
-    /// ⚠ Thành phần hội đồng của Council 1.2 và Council 2 chưa được chốt (SRS §5.3 #1); mặc định
+    /// ⚠ Thành phần hội đồng của Council 1.2 và Council 2 chưa được chốt (SRS §5.4 #1); mặc định
     /// hiện tại là đề xuất của nhóm, và vì nó là dữ liệu nên PM sửa được ở đây mà không cần
     /// redeploy (NFR-21).
     /// Lỗi: VALIDATION_FAILED · ROUND_NOT_CONFIGURABLE · ROUND_CLOSED · FORBIDDEN_ROLE · NOT_FOUND.
@@ -129,7 +131,7 @@ public sealed class RoundsController(ISender sender) : ApiControllerBase
     /// </summary>
     /// <remarks>
     /// Tập này quyết định <c>Submissions.IsIncomplete</c> tại <c>LockAt</c> (FR-EVD-05), nên nó
-    /// chỉ sửa được khi mốc còn <c>Draft</c>/<c>SlotRegistration</c> ⚠ SRS §5.3 #22.
+    /// chỉ sửa được khi mốc còn <c>Draft</c>/<c>SlotRegistration</c> ⚠ SRS §5.4 #6.
     /// Lỗi: VALIDATION_FAILED · ARTIFACT_TYPE_INACTIVE · ROUND_NOT_CONFIGURABLE · ROUND_CLOSED ·
     /// FORBIDDEN_ROLE · NOT_FOUND.
     /// </remarks>
@@ -201,4 +203,23 @@ public sealed class RoundsController(ISender sender) : ApiControllerBase
 
         return Payload(await sender.Send(command, cancellationToken));
     }
+
+    /// <summary>
+    /// FR-RPT-01 · Bảng tiến độ của một mốc: slot, bộ minh chứng, quan sát, xung đột, quyết định,
+    /// kết luận (<c>SCR-27</c>).
+    /// </summary>
+    /// <remarks>
+    /// Chỉ <c>ProgramManager</c> — <c>SCR-27</c> trong bảng Screen Authorization chỉ có một dấu X.
+    /// Không có lớp 2 của <c>NFR-05</c>, và đó là đúng: bảng tiến độ là cái nhìn toàn mốc, không
+    /// thuộc nhóm hay hội đồng nào, nên không có phân công nào để kiểm.
+    /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+    /// </remarks>
+    [HttpGet("{id:int}/progress")]
+    [Authorize(Roles = RoleNames.ProgramManager)]
+    [ProducesResponseType<ApiResponse<RoundProgressDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<RoundProgressDto>>> GetProgress(
+        int id, CancellationToken cancellationToken) =>
+        Payload(await sender.Send(new GetRoundProgressQuery(id), cancellationToken));
 }

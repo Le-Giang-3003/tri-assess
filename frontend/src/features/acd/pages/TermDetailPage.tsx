@@ -273,7 +273,7 @@ export default function TermDetailPage() {
             <Section
               id="oga"
               title="Phần điểm OGA"
-              aside="bảy phần theo syllabus"
+              hint="bảy phần theo syllabus"
               className="xl:col-span-12"
             >
               <Loaded query={oga} rows={7}>

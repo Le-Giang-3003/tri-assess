@@ -15,17 +15,17 @@
 **Bắt buộc, theo đúng thứ tự này:**
 
 1. **`frontend/README.md`** — §3 cấu trúc thư mục · §3.3 ba luật ranh giới · §4 tầng data · §4.2 giờ và múi giờ · §4.3 ba mã 403 · §9 checklist PR · §10 chỗ gắn dashboard. **Đây là hợp đồng của frontend.**
-2. **`docs/frontend-flows.md`** — §1 ba luật nền · §3 vòng đời một mốc · §4 ba khoá · §5 hành trình từng vai · §7 bảng 44 màn. Cho biết màn bạn đang dựng nằm ở đâu trong chuỗi.
+2. **`docs/design/frontend-flows.md`** — §1 ba luật nền · §3 vòng đời một mốc · §4 ba khoá · §5 hành trình từng vai · §7 bảng 44 màn. Cho biết màn bạn đang dựng nằm ở đâu trong chuỗi.
 
-   ⚠️ **Hai cột cuối của bảng §7 (`API` / `Màn`) đã lỗi thời** — file đó viết ngày 2026-11-02 **trước** khi
-   SCH và EVD xong, nên còn ghi `⬜` cho `SCR-16`, `24`, `25`, `26`, `30`, `31`, `52`, `53`, `54`. Thực tế
-   API của chúng **đã có**. Mọi phần khác của file vẫn đúng (nó dẫn xuất từ SRS, không từ tiến độ).
-   **Đừng tự sửa file đó** — ghi vào báo cáo ở §8, người review sẽ cập nhật.
+   ✅ **Hai cột cuối của bảng §7 (`API` / `Màn`) đã được cập nhật** sau đợt SCH + EVD: `SCR-16`, `24`, `25`,
+   `26`, `30`, `31`, `52`, `53`, `54` nay là `✅` ở cả hai cột. Mọi phần khác của file vẫn đúng (nó dẫn xuất
+   từ SRS, không từ tiến độ). Nếu lại thấy hai cột đó lệch tiến độ thật thì **đừng tự sửa file đó** — ghi
+   vào báo cáo ở §8, người review sẽ cập nhật.
 3. **`docs/api/README.md`** §1.3 envelope · §1.5 phân trang · §1.6 phân quyền · §1.8 TypeScript dùng chung.
 4. **`docs/api/sch.md`** và **`docs/api/evd.md`** — hợp đồng của chính hai module này. Đọc bảng *Tóm tắt*, *Giá trị enum*, phần *Object*, phần *TypeScript*, và **mục riêng của từng endpoint bạn gọi** (`## GET /...`) để lấy đúng request, response và mã lỗi.
-5. **`docs/triassess-srs-v1.0.md`** — chỉ grep đúng mã `FR-SCH-nn` / `FR-EVD-nn` trong §3.2, **đọc cả cột *Tiêu chí chấp nhận***. File 1799 dòng, **đừng đọc cả file**.
+5. **`docs/srs/15-fr-sch.md`** và **`docs/srs/16-fr-evd.md`** — grep đúng mã `FR-SCH-nn` / `FR-EVD-nn`, **đọc cả cột *Acceptance criteria***. Mỗi file ~6 KB nên đọc được cả file.
 
-**Thứ tự ưu tiên khi tài liệu nói khác nhau:** SRS → `docs/api/*.md` → `frontend/README.md` → file này.
+**Thứ tự ưu tiên khi tài liệu nói khác nhau:** SRS → `docs/api/*.md` → `frontend/README.md` → file này. Dãy đầy đủ cho cả dự án ở `/CLAUDE.md` §1.
 File này **không** là nguồn sự thật về nghiệp vụ; nó là thứ tự công việc.
 
 ### Không có gì tên là `DESIGN.md`

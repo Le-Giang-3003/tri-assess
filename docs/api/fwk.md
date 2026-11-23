@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-10-26 |
+| Phiên bản | **1.1.0** · 2026-11-20 |
 | Trạng thái | ✅ Đã hiện thực — 17 endpoint, `FR-FWK-01`…`05`, `07` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -260,8 +260,17 @@ tập neo tiêu chuẩn (`standardRefs`), hoặc một cột của thành phần
 | --- | --- | --- |
 | `frameworkId`, `code`, `version` | | |
 | `rounds` | `UsageRound[]` | `{ roundId, termId, termCode, name, milestoneType, sequence, status }` |
-| `decisions` | `UsageDecision[]` | **LUÔN rỗng** tới khi module TRI được hiện thực |
-| `decisionsNotAvailableYet` | `bool` | **LUÔN `true`** hiện nay. Hiện ghi chú *"phần này chưa hiện thực"* thay vì câu *"chưa có quyết định nào"* — hai việc khác nhau |
+| `decisions` | `UsageDecision[]` | `{ decisionId, roundId, teamId, teamProjectCode, frameworkVersion, publishedAt }`, **mới nhất trước**. Chỉ quyết định đã `Published` |
+| `decisionsNotAvailableYet` | `bool` | **LUÔN `false`** từ 1.1.0. Field được giữ để `SCR-19` không phải sửa cùng lúc với backend; `decisions` rỗng nay nghĩa là *thật sự chưa có quyết định nào* |
+
+### `UsageDecision`
+
+| Field | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `decisionId`, `roundId`, `teamId` | `number` | |
+| `teamProjectCode` | `string` | Mã dự án của nhóm, để hiện tên thay vì id |
+| `frameworkVersion` | `number` | Phiên bản khung **được chép lúc soạn quyết định**, không đọc lại từ mốc (`FR-TRI-06`) |
+| `publishedAt` | `string` | ISO-8601 UTC |
 
 ### `FrameworkVersionCreated`
 
@@ -575,8 +584,12 @@ kèm `frameworkCode`, `draftVersion`)*.
 
 **Quyền** `ProgramManager \| Lecturer` · `FR-FWK-07` · chỉ đọc
 
-**Response `200`** — `FrameworkUsage`. `decisions` **luôn rỗng** và `decisionsNotAvailableYet` **luôn
-`true`** cho tới khi module TRI được hiện thực.
+**Response `200`** — `FrameworkUsage`.
+
+`decisions` chỉ đếm quyết định đã **`Published`**: một quyết định còn `Draft` hay `PendingApproval` vẫn sửa
+được sang khung khác, nên nó chưa là bằng chứng rằng phiên bản này *đã được dùng*. Bộ lọc đi theo
+`MilestoneDecisions.FrameworkId` **chứ không qua mốc** — PM đổi được `AssessmentRounds.FrameworkId` khi mốc
+còn `Draft`/`SlotRegistration`, nên đi qua mốc sẽ gán quyết định cũ cho phiên bản khung mới.
 
 ---
 
@@ -762,9 +775,12 @@ export interface FrameworkUsage {
     roundId: number; termId: number; termCode: string; name: string;
     milestoneType: string; sequence: number; status: string;
   }[];
-  /** Luôn rỗng tới khi module TRI được hiện thực. */
-  decisions: unknown[];
-  /** Luôn `true` hiện nay — "chưa làm xong", không phải "chưa có quyết định". */
+  /** Quyết định đã `Published` dựa trên phiên bản này, mới nhất trước. */
+  decisions: {
+    decisionId: number; roundId: number; teamId: number;
+    teamProjectCode: string; frameworkVersion: number; publishedAt: string;
+  }[];
+  /** Luôn `false` từ 1.1.0 — rỗng nghĩa là thật sự chưa có quyết định nào. */
   decisionsNotAvailableYet: boolean;
 }
 
@@ -782,7 +798,7 @@ export interface FrameworkVersionCreated {
 
 ## Việc còn mở ảnh hưởng tới giao diện
 
-| # (SRS §5.3) | Việc | Biểu hiện trên API |
+| # (SRS §5.4) | Việc | Biểu hiện trên API |
 | --- | --- | --- |
 | **#2** | Mức trần của `A1`, `A2` — syllabus nói `RetakeDefense2`, hướng dẫn 1.1 nói `Redo` | Bộ seed dùng `Redo`; `description` của hai nhận định ghi cảnh báo |
 | **#3** | Bộ thành phần điểm của Council 1.2 | `SE-DEFENSE-1.2` **chưa được seed**; PM tự tạo qua `POST /frameworks` |
@@ -794,4 +810,5 @@ export interface FrameworkVersionCreated {
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-11-20 | `GET /frameworks/{id}/usages` trả **dữ liệu thật** ở `decisions` sau khi module TRI có bảng `MilestoneDecisions`; `decisionsNotAvailableYet` nay luôn `false`. Thêm object `UsageDecision` | `SCR-19` bỏ ghi chú *"phần này chưa hiện thực"* và vẽ bảng quyết định đã dùng phiên bản này. Danh sách rỗng nay hiện câu *"chưa có quyết định nào"* |
 | 1.0.0 | 2026-10-26 | Hiện thực 17 endpoint đầu tiên của module: `FR-FWK-01`…`05` và `FR-FWK-07`. `FR-FWK-06` là seeder, không có endpoint. So với `planned-endpoints.md`: thêm `PATCH /frameworks/{id}` *(sửa tên, căn cứ, ngưỡng điểm tổng của khung `Draft`)*, và lệnh sửa nhận định là `PUT /claims/{claimId}` chứ không `PATCH` *(nhận định có 15 cột, 8 trong số đó nhận `null` như một giá trị có nghĩa)* | Không — module mới |

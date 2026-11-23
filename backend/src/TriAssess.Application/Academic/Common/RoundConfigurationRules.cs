@@ -7,7 +7,7 @@ using TriAssess.Domain.Framework;
 namespace TriAssess.Application.Academic.Common;
 
 /// <summary>
-/// Các luật của FR-ACD-04 cần TRUY VẤN DATABASE, nên chúng không ở validator (SRS §2.3 cột Tầng).
+/// Các luật của FR-ACD-04 cần TRUY VẤN DATABASE, nên chúng không ở validator (SRS §5.1 cột Tầng).
 /// Dùng chung bởi command tạo mốc, command sửa mốc và command clone chuỗi mốc.
 /// </summary>
 /// <remarks>
@@ -37,7 +37,7 @@ public static class RoundConfigurationRules
     {
         if (milestoneType == MilestoneTypes.SecondDefense)
         {
-            // Mốc SecondDefense: khung đến từ quyết định nguồn, không từ cấu hình của mốc (SRS §4.1).
+            // Mốc SecondDefense: khung đến từ quyết định nguồn, không từ cấu hình của mốc (SRS §5.5.1).
             if (frameworkId is not null) throw AcademicErrors.FrameworkNotAllowedForSecondDefense();
             if (sourceRoundId is null) throw AcademicErrors.SourceRoundRequired();
 
@@ -91,7 +91,7 @@ public static class RoundConfigurationRules
     /// không phải chính mốc đang cấu hình.
     /// </summary>
     /// <remarks>
-    /// "Mốc binding" = mốc có ra kết luận, tức <c>OutcomeMode ≠ None</c> (SRS §4.1). Review 1 và
+    /// "Mốc binding" = mốc có ra kết luận, tức <c>OutcomeMode ≠ None</c> (SRS §5.5.1). Review 1 và
     /// Review 2 không ra kết luận nên chúng không sinh ra hạng mục nào để chuyển sang Council 2.
     /// Đây đúng là lý do <c>OutcomeMode</c> tồn tại: luật ở đây đọc nó, không rẽ nhánh theo
     /// <c>MilestoneType</c> (NFR-21).

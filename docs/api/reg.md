@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-10-26 |
+| Phiên bản | **1.1.0** · 2026-11-20 |
 | Trạng thái | ✅ Đã hiện thực — 20/20 endpoint |
 | FR | `FR-REG-01`…`10` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
@@ -125,8 +125,9 @@ nói khác nhau thì server quyết định, không phải frontend — xem `isC
 **Mỗi dòng phải có `reasonActionItemId` hoặc `reference`** — form phải chặn trước khi gửi, server từ chối
 cả request nếu một dòng thiếu cả hai.
 
-> `reasonActionItemId` hiện **chỉ được lưu, chưa kiểm** mục đó có thật — bảng mục cần xử lý thuộc module
-> TRI, chưa hiện thực. Khi TRI lên sẽ có thêm lỗi cho id không tồn tại.
+> `reasonActionItemId` **được kiểm từ 1.1.0**: mục đó phải tồn tại **và thuộc chính nhóm này**. Id không
+> dẫn về được thì cả request bị từ chối với `REGISTRATION_CHANGE_REASON_NOT_FOUND` — khác
+> `REGISTRATION_CHANGE_REASON_REQUIRED`, nơi dòng không có căn cứ nào cả.
 
 ### `UseCase`
 
@@ -382,6 +383,7 @@ gắn vào tính năng đó vẫn giữ liên kết. Đổi `code` = bỏ tính 
 | 423 | `REGISTRATION_INITIAL_VERSION_IMMUTABLE` | Đang sửa bản `1.0` | | **Vĩnh viễn** — ẩn form, đừng cho thử lại |
 | 409 | `REGISTRATION_VERSION_NOT_DRAFT` | Bản không còn `Draft` | `currentStatus` | **Tạm thời** — GVHD trả lại thì sửa được tiếp. Tải lại và hiện trạng thái mới |
 | 400 | `REGISTRATION_CHANGE_REASON_REQUIRED` | Một dòng thiếu cả `reasonActionItemId` và `reference` | `sequence` | Tô đỏ **đúng dòng** `sequence` |
+| 400 | `REGISTRATION_CHANGE_REASON_NOT_FOUND` | `reasonActionItemId` không tồn tại, hoặc là mục cần xử lý của nhóm khác | `sequence`, `reasonActionItemId` | Tô đỏ **đúng dòng** `sequence`; chỉ cho chọn từ danh sách mục cần xử lý của chính nhóm |
 
 ---
 
@@ -902,6 +904,7 @@ export type RegErrorCode =
   | 'REGISTRATION_BASELINE_EXISTS' | 'REGISTRATION_VERSION_PENDING'
   | 'REGISTRATION_VERSION_NOT_DRAFT' | 'REGISTRATION_VERSION_NOT_SUBMITTED'
   | 'REGISTRATION_VERSION_NOT_APPROVED' | 'REGISTRATION_CHANGE_REASON_REQUIRED'
+  | 'REGISTRATION_CHANGE_REASON_NOT_FOUND'
   | 'REGISTRATION_RETURN_COMMENT_REQUIRED' | 'BASELINE_DEADLINE_NOT_SET' | 'BASELINE_DEADLINE_PASSED'
   | 'USE_CASE_CODE_TAKEN' | 'USE_CASE_FEATURE_NOT_IN_BASELINE' | 'USE_CASE_CHANGE_NOTE_REQUIRED'
   | 'USE_CASES_LOCKED'
@@ -916,4 +919,5 @@ export type RegErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-11-20 | `PATCH /registration-versions/{id}` thêm mã `REGISTRATION_CHANGE_REASON_NOT_FOUND` *(400)*: `reasonActionItemId` nay được kiểm có thật **và thuộc chính nhóm**, sau khi module TRI có bảng `ActionItems` *(khoá ngoại + migration `RegFormChangeActionItemFk`)* | Form Record of Changes nên cho **chọn** mục cần xử lý từ `GET /decisions/{id}/action-items` của nhóm thay vì gõ id; bắt thêm một mã 400 |
 | 1.0.0 | 2026-10-26 | Hiện thực 20 endpoint của `FR-REG-01`…`10`, viết theo code. So với mức signature ở `planned-endpoints.md`: `approve` và `return` là **hai** endpoint riêng; thêm `GET /registration-versions/{id}`; `POST .../registration-versions/v1` là **`multipart`** (file và tính năng trong cùng một lần gọi); `GET /teams/{id}/demo-workflows` trả thêm `freezeBlockers` và `uncoveredActors`; `.../traceability-matrix/export` **không** dùng envelope. Nhánh `+council(session)` và việc chốt workflow tự động chờ SCH, TRI — endpoint không đổi khi chúng lên | Không — bắt đầu tích hợp theo bản này |

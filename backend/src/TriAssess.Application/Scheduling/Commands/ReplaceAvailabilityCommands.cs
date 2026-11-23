@@ -139,7 +139,7 @@ internal sealed class ReplaceTeamAvailabilityCommandValidator
             .WithMessage("Mỗi slot chỉ được gửi một lần.");
 
         // Con số ĐÚNG BẰNG không kiểm được ở validator: nó đọc `RequiredTeamSlots` của mốc, tức
-        // phải truy vấn database, nên nó thuộc handler (SRS §2.3 cột Tầng).
+        // phải truy vấn database, nên nó thuộc handler (SRS §5.1 cột Tầng).
     }
 }
 
