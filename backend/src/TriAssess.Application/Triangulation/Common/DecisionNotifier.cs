@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Application.Reporting.Common;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Scheduling;
+using TriAssess.Domain.SystemConfig;
 using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.Triangulation.Common;
@@ -30,6 +32,7 @@ namespace TriAssess.Application.Triangulation.Common;
 public sealed class DecisionNotifier(
     IApplicationDbContext db,
     IEmailSender emailSender,
+    NotificationWriter notifications,
     ILogger<DecisionNotifier> logger)
 {
     /// <summary>
@@ -82,6 +85,18 @@ public sealed class DecisionNotifier(
             }
         }
 
+        // FR-RPT-04 · Chỉ THÀNH VIÊN NHÓM, không gửi hội đồng: thông báo này dẫn tới
+        // `GET /me/results`, là màn hình của sinh viên. Hội đồng đã biết — chính họ vừa chốt.
+        await notifications.WriteAsync(
+            context.TeamMembers.Select(m => m.UserId),
+            NotificationTypes.DecisionPublished,
+            $"Kết quả mốc {context.RoundName} đã được công bố",
+            decision.RevisionDueAt is { } dueAt
+                ? $"Kết luận: {decision.FinalOutcome}. Hạn sửa: {dueAt:yyyy-MM-dd}."
+                : $"Kết luận: {decision.FinalOutcome}.",
+            "/me/results",
+            cancellationToken);
+
         return sent;
     }
 
@@ -117,6 +132,18 @@ public sealed class DecisionNotifier(
                     cancellationToken),
                 recipient.Email);
         }
+
+        // FR-RPT-04 · Cả nhóm VÀ hội đồng, khác lúc công bố: kết quả theo dõi có thể hạ kết luận
+        // xuống Redo (FR-TRI-12), nên hội đồng đã chấm cần biết hạng mục nào vẫn chưa xong.
+        await notifications.WriteAsync(
+            recipients.Select(r => r.UserId),
+            NotificationTypes.RevisionFollowUp,
+            $"Kết quả theo dõi sau sửa — mốc {context.RoundName}",
+            pendingItemCodes.Count == 0
+                ? $"Kết quả: {decision.FollowUpResult}. Không còn mục bắt buộc nào chờ."
+                : $"Kết quả: {decision.FollowUpResult}. Còn chờ: {string.Join(", ", pendingItemCodes)}.",
+            "/me/results",
+            cancellationToken);
 
         return sent;
     }
@@ -161,6 +188,14 @@ public sealed class DecisionNotifier(
                     cancellationToken),
                 recipient.Email);
         }
+
+        await notifications.WriteAsync(
+            recipients.Select(r => r.UserId),
+            NotificationTypes.CarriedOverToCouncil2,
+            $"Hạng mục đã được chuyển sang {targetRoundName}",
+            $"Nhóm {projectCode}. Hạng mục: {string.Join(", ", itemCodes)}.",
+            "/me/results",
+            cancellationToken);
 
         return sent;
     }
@@ -222,7 +257,8 @@ public sealed class DecisionNotifier(
         await db.TeamMembers
             .AsNoTracking()
             .Where(m => m.TeamId == teamId && m.Student.User.IsActive)
-            .Select(m => new NotificationRecipient(m.Student.User.Email, m.Student.User.FullName))
+            .Select(m => new NotificationRecipient(
+                m.Student.User.Id, m.Student.User.Email, m.Student.User.FullName))
             .ToListAsync(cancellationToken);
 
     private async Task<IReadOnlyList<NotificationRecipient>> ReadSupervisorsAsync(
@@ -231,7 +267,8 @@ public sealed class DecisionNotifier(
         await db.TeamSupervisors
             .AsNoTracking()
             .Where(s => s.TeamId == teamId && s.Lecturer.User.IsActive)
-            .Select(s => new NotificationRecipient(s.Lecturer.User.Email, s.Lecturer.User.FullName))
+            .Select(s => new NotificationRecipient(
+                s.Lecturer.User.Id, s.Lecturer.User.Email, s.Lecturer.User.FullName))
             .ToListAsync(cancellationToken);
 
     /// <summary>Thành viên hội đồng của lượt chấm nhóm này ở mốc này.</summary>
@@ -250,7 +287,7 @@ public sealed class DecisionNotifier(
                 session => session.CouncilSlot.CouncilId,
                 member => member.CouncilId,
                 (_, member) => new NotificationRecipient(
-                    member.Lecturer.User.Email, member.Lecturer.User.FullName))
+                    member.Lecturer.User.Id, member.Lecturer.User.Email, member.Lecturer.User.FullName))
             .Distinct()
             .ToListAsync(cancellationToken);
 
@@ -260,14 +297,15 @@ public sealed class DecisionNotifier(
         await db.UserRoles
             .AsNoTracking()
             .Where(r => r.RoleId == RoleNames.Ids.ProgramManager && r.User.IsActive)
-            .Select(r => new NotificationRecipient(r.User.Email, r.User.FullName))
+            .Select(r => new NotificationRecipient(r.User.Id, r.User.Email, r.User.FullName))
             .ToListAsync(cancellationToken);
 }
 
 /// <summary>Người nhận một thư của module TRI.</summary>
+/// <param name="UserId">Id tài khoản — người nhận thông báo trong ứng dụng (FR-RPT-04).</param>
 /// <param name="Email">Địa chỉ nhận.</param>
 /// <param name="FullName">Họ tên, dùng trong lời chào.</param>
-public sealed record NotificationRecipient(string Email, string FullName);
+public sealed record NotificationRecipient(int UserId, string Email, string FullName);
 
 /// <summary>Ngữ cảnh soạn thư cho một quyết định.</summary>
 internal sealed record DecisionNotificationContext

@@ -49,15 +49,10 @@ chỉ lúc đó mới biết đủ bộ khoá.
 | `GET` | `/metric-definitions` | `any` | `FR-ANL-03` | Must | Công thức, đơn vị, hướng tốt, nhận định được nuôi (ISO/IEC/IEEE 15939) |
 | `GET` | `/teams/{id}/early-warnings` | `+supervisor(team)` \| `+member(team)` \| `ProgramManager` | `FR-ANL-04` | Should | |
 
-## RPT — Báo cáo (5 function)
+## RPT — Báo cáo
 
-| Method | Path | Auth | FR | Pri | Ghi chú |
-| --- | --- | --- | --- | --- | --- |
-| `GET` | `/rounds/{id}/progress` | `ProgramManager` | `FR-RPT-01` | Must | Slot, bộ minh chứng, quan sát, xung đột, quyết định, kết luận |
-| `POST` · `GET` | `/reports/round-summary` · `/{id}` · `/{id}/file` | `ProgramManager` | `FR-RPT-02` | Should | Xlsx các kết luận và mục cần xử lý |
-| `GET` | `/me/results` | `Student +self` | `FR-RPT-03` | Must | **Không thấy gì trước `Published`** (`BR-23`); chỉ kết luận của nhóm và **của chính mình** |
-| `GET` · `POST` | `/me/notifications` · `/{id}/read` | `any +self` | `FR-RPT-04` | Should | |
-| `POST` · `GET` | `/reports/research-dataset` · `/{id}` · `/{id}/file` | `ProgramManager` | `FR-RPT-05` | Should | Giá trị các nguồn, trạng thái đồng thuận, **External ban đầu so với cuối**, xác nhận AI; **không tên, không mã số** ⚠ (SRS §5.4 #11) |
+✅ **Đã hiện thực** — 14 action, xem [rpt.md](rpt.md) phiên bản 1.0.0 (2026-11-22). Không còn endpoint
+nào của RPT ở trạng thái dự kiến.
 
 ## OBS — Realtime (SignalR hub) cho `FR-OBS-11`
 

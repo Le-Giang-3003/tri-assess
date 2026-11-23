@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Scheduling.Commands;
@@ -6,6 +7,8 @@ using TriAssess.Application.Scheduling.Queries;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Scheduling;
+
+using TriAssess.Application.Reporting.Common;
 
 namespace TriAssess.Application.UnitTests.Scheduling;
 
@@ -24,7 +27,10 @@ public sealed class SchedulePublishTests : IDisposable
 
     private SubmissionLockAt LockAt() => new(_fixture.Db.Context, _clock);
 
-    private ScheduleNotifier Notifier() => new(_fixture.Db.Context, _emails);
+    private ScheduleNotifier Notifier() => new(
+        _fixture.Db.Context,
+        _emails,
+        new NotificationWriter(_fixture.Db.Context, _clock, NullLogger<NotificationWriter>.Instance));
 
     private PublishScheduleCommandHandler Publish() =>
         new(_fixture.Db.Context, LockAt(), Notifier(), _clock);

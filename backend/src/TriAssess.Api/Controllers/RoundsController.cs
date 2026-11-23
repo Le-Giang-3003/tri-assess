@@ -2,6 +2,8 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TriAssess.Api.Contracts;
+using TriAssess.Application.Reporting.Queries;
+using TriAssess.Application.Reporting.Common;
 using TriAssess.Application.Academic.Commands;
 using TriAssess.Application.Academic.Common;
 using TriAssess.Application.Academic.Queries;
@@ -201,4 +203,23 @@ public sealed class RoundsController(ISender sender) : ApiControllerBase
 
         return Payload(await sender.Send(command, cancellationToken));
     }
+
+    /// <summary>
+    /// FR-RPT-01 · Bảng tiến độ của một mốc: slot, bộ minh chứng, quan sát, xung đột, quyết định,
+    /// kết luận (<c>SCR-27</c>).
+    /// </summary>
+    /// <remarks>
+    /// Chỉ <c>ProgramManager</c> — <c>SCR-27</c> trong bảng Screen Authorization chỉ có một dấu X.
+    /// Không có lớp 2 của <c>NFR-05</c>, và đó là đúng: bảng tiến độ là cái nhìn toàn mốc, không
+    /// thuộc nhóm hay hội đồng nào, nên không có phân công nào để kiểm.
+    /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+    /// </remarks>
+    [HttpGet("{id:int}/progress")]
+    [Authorize(Roles = RoleNames.ProgramManager)]
+    [ProducesResponseType<ApiResponse<RoundProgressDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<RoundProgressDto>>> GetProgress(
+        int id, CancellationToken cancellationToken) =>
+        Payload(await sender.Send(new GetRoundProgressQuery(id), cancellationToken));
 }

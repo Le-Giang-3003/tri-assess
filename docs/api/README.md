@@ -31,7 +31,7 @@
 | AI — AI Assessment Service | [ai.md](ai.md) | 1.0.0 | ✅ Đã hiện thực | 9 | 2026-11-20 |
 | ANL — Analytics Engine | [anl.md](anl.md) | 1.0.1 | ✅ Đã hiện thực | 5 | 2026-11-19 |
 | TRI — Triangulation và quyết định | [tri.md](tri.md) | 1.0.0 | ✅ Đã hiện thực | 22 | 2026-11-20 |
-| RPT — Báo cáo | [rpt.md](rpt.md) | — | ⬜ Chưa có | — | — |
+| RPT — Báo cáo | [rpt.md](rpt.md) | 1.0.0 | ✅ Đã hiện thực | 13 | 2026-11-22 |
 
 **Chỉ endpoint đã hiện thực mới có trong tài liệu này** — đó là hợp đồng frontend gọi được ngay. Module
 chưa có thì file để trống. Danh sách endpoint *dự kiến* (để backend lên kế hoạch, **không phải hợp đồng**)

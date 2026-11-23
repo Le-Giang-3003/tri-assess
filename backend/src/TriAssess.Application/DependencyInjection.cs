@@ -179,6 +179,16 @@ public static class DependencyInjection
         services.AddScoped<PermissionReports.Common.PermissionReportBuilder>();
         services.AddScoped<PermissionReports.Common.PermissionReportExportProcessor>();
 
+        // ── RPT · Báo cáo (FR-RPT-01…05) ─────────────────────────────────────
+        // NotificationWriter là đường GHI DUY NHẤT của thông báo trong ứng dụng, và nó được
+        // ScheduleNotifier (SCH) cùng DecisionNotifier (TRI) dùng — nên nó phải đăng ký ở đây chứ
+        // không ở một khối riêng của RPT: hai module kia nạp nó qua DI, không qua RPT.
+        services.AddScoped<Reporting.Common.NotificationWriter>();
+        services.AddScoped<Reporting.Common.RoundSummaryBuilder>();
+        services.AddScoped<Reporting.Common.ResearchDatasetBuilder>();
+        services.AddScoped<Reporting.Common.RoundSummaryExportProcessor>();
+        services.AddScoped<Reporting.Common.ResearchDatasetExportProcessor>();
+
         return services;
     }
 }

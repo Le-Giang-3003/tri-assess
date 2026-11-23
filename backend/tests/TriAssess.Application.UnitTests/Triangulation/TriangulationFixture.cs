@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using TriAssess.Application.Academic.Common;
 using TriAssess.Application.Common.Options;
+using TriAssess.Application.Reporting.Common;
 using TriAssess.Application.Triangulation.Commands;
 using TriAssess.Application.Triangulation.Common;
 using TriAssess.Application.Triangulation.Queries;
@@ -257,7 +258,11 @@ public sealed class TriangulationFixture : IDisposable
     public CarryOverReader CarryOvers() => new(Db.Context);
 
     public DecisionNotifier Notifier() =>
-        new(Db.Context, Email, NullLogger<DecisionNotifier>.Instance);
+        new(Db.Context, Email, Notifications(), NullLogger<DecisionNotifier>.Instance);
+
+    /// <summary>FR-RPT-04 · Đường ghi thông báo trong ứng dụng, dùng bởi <see cref="Notifier"/>.</summary>
+    public NotificationWriter Notifications() =>
+        new(Db.Context, Clock, NullLogger<NotificationWriter>.Instance);
 
     public DerivedObservationEngine Derived() => new(Db.Context, Clock);
 

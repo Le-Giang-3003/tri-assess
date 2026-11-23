@@ -143,3 +143,29 @@ internal sealed class GeneratedReportConfiguration : IEntityTypeConfiguration<Ge
             .HasDatabaseName("IX_GeneratedReports_ReportType_CreatedAt");
     }
 }
+
+/// <summary>Bảng <c>Notifications</c> — thông báo trong ứng dụng (<c>FR-RPT-04</c>, <c>FR-ANL-04</c>).</summary>
+internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notification>
+{
+    public void Configure(EntityTypeBuilder<Notification> builder)
+    {
+        builder.ToTable("Notifications", t =>
+            t.HasCheckConstraint("CK_Notifications_Type", EnumCheck.In("Type", NotificationTypes.All)));
+
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Type).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.Title).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.Body).HasMaxLength(1000);
+        builder.Property(x => x.LinkUrl).HasMaxLength(500);
+
+        // Cascade, khác Restrict của GeneratedReports: một thông báo KHÔNG phải bằng chứng. Nó chỉ
+        // nói "đã nhắc người này"; xoá người thì cái nhắc không còn ai đọc. Bằng chứng ai làm gì
+        // nằm ở AuditLogs, và bảng đó chủ ý không có khoá ngoại trên UserId.
+        builder.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+
+        // Truy vấn duy nhất của FR-RPT-04: thông báo CỦA TÔI, lọc theo đã đọc, mới nhất trước.
+        builder.HasIndex(x => new { x.UserId, x.IsRead, x.CreatedAt })
+            .HasDatabaseName("IX_Notifications_UserId_IsRead_CreatedAt");
+    }
+}
