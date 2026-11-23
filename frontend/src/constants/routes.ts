@@ -6,6 +6,7 @@ export const ROUTES = {
   resetPassword: '/auth/reset-password',
   privacyNotice: '/privacy-notice',
   account: '/account',
+  notifications: '/notifications',
   home: '/',
   adminUsers: '/admin/users',
   adminUser: (id: number) => `/admin/users/${id}`,
@@ -23,6 +24,9 @@ export const ROUTES = {
   pmFrameworks: '/pm/frameworks',
   pmFramework: (id: number) => `/pm/frameworks/${id}`,
   pmRooms: '/pm/rooms',
+  pmProgress: '/pm/progress',
+  pmResearchExport: '/pm/research-export',
+  pmCarryOver: '/pm/carry-over',
   pmSchedule: (roundId: number) => `/pm/schedule/${roundId}`,
   pmScheduleBoard: (roundId: number) => `/pm/schedule/${roundId}/board`,
   // SCR-19 dùng chung PM, GVHD, hội đồng (chỉ đọc) nên không nằm dưới /pm.
@@ -52,4 +56,5 @@ export const ROUTES = {
   teamEvidence: (roundId: number) => `/team/evidence/${roundId}`,
   teamRepository: '/team/repository',
   teamAnalytics: '/team/analytics',
+  teamResults: '/team/results',
 } as const;

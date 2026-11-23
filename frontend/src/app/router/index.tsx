@@ -23,6 +23,10 @@ import { DossierPage } from '@/features/obs/pages/DossierPage';
 import { SessionPage } from '@/features/obs/pages/SessionPage';
 import SupervisedTeamsPage from '@/features/reg/pages/SupervisedTeamsPage';
 import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
+import { MyResultsPage } from '@/features/rpt/pages/MyResultsPage';
+import { NotificationsPage } from '@/features/rpt/pages/NotificationsPage';
+import { ProgressPage } from '@/features/rpt/pages/ProgressPage';
+import { ResearchExportPage } from '@/features/rpt/pages/ResearchExportPage';
 import CatalogsPage from '@/features/sch/pages/CatalogsPage';
 import LecturerAvailabilityPage from '@/features/sch/pages/LecturerAvailabilityPage';
 import MySchedulePage from '@/features/sch/pages/MySchedulePage';
@@ -30,6 +34,7 @@ import RoomsPage from '@/features/sch/pages/RoomsPage';
 import ScheduleBoardPage from '@/features/sch/pages/ScheduleBoardPage';
 import SchedulePage from '@/features/sch/pages/SchedulePage';
 import TeamAvailabilityPage from '@/features/sch/pages/TeamAvailabilityPage';
+import { CarryOverPage } from '@/features/tri/pages/CarryOverPage';
 import AuditPage from '@/features/usr/pages/AuditPage';
 import PermissionReportPage from '@/features/usr/pages/PermissionReportPage';
 import SettingsPage from '@/features/usr/pages/SettingsPage';
@@ -72,6 +77,11 @@ export const routes = [
             path: ROUTES.meSchedule,
             element: <MySchedulePage />,
             handle: { title: 'Lịch của tôi' },
+          },
+          {
+            path: ROUTES.notifications,
+            element: <NotificationsPage />,
+            handle: { title: 'Thông báo' },
           },
           // Lớp 1 của SRS §3.1.3 ở phía client — chỉ để không mở màn chắc chắn bị 403; server vẫn kiểm.
           {
@@ -118,6 +128,13 @@ export const routes = [
           {
             element: <RequireRole roles={['ProgramManager']} />,
             children: [
+              { path: ROUTES.pmProgress, element: <ProgressPage />, handle: { title: 'Tiến độ mốc' } },
+              { path: ROUTES.pmCarryOver, element: <CarryOverPage />, handle: { title: 'Chuyển sang Council 2' } },
+              {
+                path: ROUTES.pmResearchExport,
+                element: <ResearchExportPage />,
+                handle: { title: 'Dữ liệu nghiên cứu' },
+              },
               { path: ROUTES.pmTerms, element: <TermsPage />, handle: { title: 'Kỳ học & OGA' } },
               {
                 path: '/pm/terms/:id',
@@ -288,6 +305,7 @@ export const routes = [
                 element: <TeamEvidencePage />,
                 handle: { title: 'Nộp minh chứng' },
               },
+              { path: ROUTES.teamResults, element: <MyResultsPage />, handle: { title: 'Kết quả của tôi' } },
               {
                 path: ROUTES.teamAnalytics,
                 element: <MyTeamPage screen="analytics" />,
