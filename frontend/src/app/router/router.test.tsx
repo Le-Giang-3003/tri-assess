@@ -1,12 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-
 import { act, render, screen } from '@testing-library/react';
-import {
-  createMemoryRouter,
-  matchRoutes,
-  RouterProvider,
-} from 'react-router';
-
+import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { useSession } from '@/stores/session';

@@ -320,15 +320,16 @@ export function AppShell() {
                 <p className="text-muted-foreground hidden truncate text-sm sm:block">{title}</p>
               </header>
 
-            <main
-              id="main"
-              ref={mainRef}
-              key={pathname}
-              tabIndex={-1}
-              className="min-w-0 flex-1 outline-none"
-            >
-              <Outlet />
-            </main>
+              <main
+                id="main"
+                ref={mainRef}
+                key={pathname}
+                tabIndex={-1}
+                className="min-w-0 flex-1 outline-none"
+              >
+                <Outlet />
+              </main>
+            </div>
           </div>
         </div>
 

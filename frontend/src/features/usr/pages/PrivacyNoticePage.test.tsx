@@ -141,16 +141,11 @@ describe('privacy acknowledgement navigation', () => {
     act(() => {
       client.setQueryData(usrKeys.noticeCurrent, { ...notice, version: 2 });
     });
-    const { router, client } = renderNotice();
-    fireEvent.click(screen.getByLabelText(/Tôi đã đọc và đồng ý/));
-    if (researchConsent) fireEvent.click(screen.getByLabelText(/nghiên cứu/i));
-    fireEvent.click(screen.getByRole('button', { name: /Xác nhận và tiếp tục/ }));
-    await screen.findByRole('heading', { name: 'Dashboard test destination' });
-    expect(router.state.location.pathname).toBe('/');
-    expect(request).toHaveBeenCalledWith({ method: 'POST', url: '/privacy-notice/acknowledge', data: { version: 1, researchConsent } });
-    expect(request).toHaveBeenCalledWith({ method: 'GET', url: '/privacy-notice/current' });
-    expect(useSession.getState().session?.privacyNotice).toMatchObject({ acknowledgedVersion: 1, acknowledgementRequired: false, researchConsent });
-    expect(client.getQueryData(usrKeys.noticeCurrent)).toMatchObject({ acknowledgementRequired: false });
+    await waitFor(() => expect(button).toBeDisabled());
+    expect(
+      screen.getByLabelText(/Tôi đã đọc và đồng ý thông báo xử lý dữ liệu phiên bản 2/),
+    ).not.toBeChecked();
+    expect(request).not.toHaveBeenCalled();
     client.clear();
   });
 

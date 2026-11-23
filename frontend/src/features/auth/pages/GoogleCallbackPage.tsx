@@ -44,23 +44,12 @@ export default function GoogleCallbackPage() {
 
   if (outcome.kind === 'pending') {
     return (
-      <div className="dark:bg-canvas relative flex min-h-svh w-full flex-col items-center justify-center overflow-hidden bg-[#FFF8F3] px-4 font-sans">
-        <div
-          className="pointer-events-none absolute size-[500px] rounded-full bg-[#FED7AA]/35 blur-[120px] dark:bg-[#7C2D12]/40"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-white shadow-lg shadow-orange-500/25 dark:bg-[#111827]">
-            <BrandMark className="size-8" />
-          </div>
-          <div className="space-y-1.5">
-            <h1 className="dark:text-foreground flex items-center justify-center gap-2 text-xl font-bold tracking-tight text-[#0F172A]">
-              <LoaderCircle className="size-5 animate-spin text-[#FA6400]" aria-hidden="true" />
-              Đang hoàn tất đăng nhập
-            </h1>
-            <p className="dark:text-muted-foreground text-xs font-medium text-slate-500 sm:text-sm">
-              Đang đồng bộ phiên làm việc của bạn với TriAssess…
-            </p>
+      <AuthLayout>
+        <div className="login-panel" role="status" aria-live="polite" aria-busy="true">
+          <div className="login-panel-heading">
+            <LoaderCircle className="mb-4 size-6 animate-spin" aria-hidden="true" />
+            <h1>Đang hoàn tất đăng nhập</h1>
+            <p>Vui lòng chờ trong khi TriAssess xác thực tài khoản Google của bạn.</p>
           </div>
         </div>
       </AuthLayout>
@@ -69,15 +58,17 @@ export default function GoogleCallbackPage() {
 
   return (
     <AuthLayout>
-      <div className="dark:border-border dark:bg-surface w-full max-w-[450px] space-y-6 rounded-[32px] border border-white bg-white p-8 shadow-2xl shadow-orange-950/8 sm:p-10">
-        <h1 className="dark:text-foreground text-2xl font-bold tracking-tight text-[#0F172A]">Chưa đăng nhập được</h1>
+      <div className="login-panel space-y-5">
+        <div className="login-panel-heading">
+          <h1>Chưa đăng nhập được</h1>
+        </div>
         {outcome.kind === 'cancelled' && (
-          <p className="dark:text-muted-foreground text-sm font-medium text-slate-600">
+          <p className="text-muted-foreground text-sm">
             Google không trả về mã đăng nhập — có thể bạn đã huỷ ở bước chọn tài khoản.
           </p>
         )}
         {outcome.kind === 'state-mismatch' && (
-          <p className="dark:text-muted-foreground text-sm font-medium text-slate-600">
+          <p className="text-muted-foreground text-sm">
             Phiên đăng nhập này không khớp với lần bấm "Đăng nhập bằng Google" gần nhất (hoặc đã
             được dùng). Hãy bắt đầu lại từ trang đăng nhập.
           </p>

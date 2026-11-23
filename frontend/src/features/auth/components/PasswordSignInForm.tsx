@@ -140,11 +140,10 @@ export function PasswordSignInForm({
         <ProblemNotice
           error={signIn.error}
           messages={{
-            // Server KHÔNG trả số lần thử còn lại và cũng không nói tài khoản có tồn tại hay không
-            // (docs/api/auth.md: "không tự đoán thêm"). Thời gian khoá chỉ biết qua `lockoutEndAt`
-            // của 423, nên ở đây không nêu con số nào — chỉ nhắc đúng ngưỡng 5 lần đã ghi trong hợp đồng.
-            INVALID_CREDENTIALS:
-              'Email hoặc mật khẩu không đúng. Sai 5 lần liên tiếp thì tài khoản bị tạm khoá.',
+            // Server KHÔNG trả số lần thử còn lại, và cố ý không cho biết tài khoản có tồn tại hay
+            // không (docs/api/auth.md: "không tự đoán thêm"). Thời gian khoá chỉ biết qua
+            // `lockoutEndAt` của 423 — đừng thêm con số nào vào câu này.
+            INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.',
             ACCOUNT_LOCKED: locked
               ? `Sai mật khẩu quá 5 lần. Tài khoản tạm khoá tới ${formatTime(lockoutEndAt!)} — còn ${Math.floor(lockedSeconds / 60)}:${String(lockedSeconds % 60).padStart(2, '0')}.`
               : 'Đã hết thời gian khoá tạm. Bạn có thể đăng nhập lại.',
