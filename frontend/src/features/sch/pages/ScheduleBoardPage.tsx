@@ -10,6 +10,7 @@ import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
+import { type PersonOption, PersonPicker } from '@/features/acd/components/PersonPicker';
 import { formatClock, formatShortDateTime } from '@/lib/format';
 
 import {
@@ -185,7 +186,7 @@ function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] 
 /** FR-SCH-13 — thay một thành viên, người mới giữ vai; lý do bắt buộc. */
 function ReplaceMember({ council, lecturerId }: { council: Council; lecturerId: number }) {
   const replace = useReplaceCouncilMember(council.id);
-  const [newId, setNewId] = useState('');
+  const [person, setPerson] = useState<PersonOption | null>(null);
   const [reason, setReason] = useState('');
   return (
     <>
@@ -193,27 +194,36 @@ function ReplaceMember({ council, lecturerId }: { council: Council; lecturerId: 
         label="Thay"
         confirmLabel="Thay thành viên"
         consequence="Người cũ, người mới và các nhóm liên quan được thông báo. Chỉ thay được khi mọi lượt còn ở trạng thái Đã xếp."
-        canConfirm={Number(newId) > 0 && reason.trim().length > 0}
+        canConfirm={!!person && reason.trim().length > 0}
         pending={replace.isPending}
         onConfirm={() =>
           replace.mutateAsync({
             lecturerId,
-            body: { newLecturerId: Number(newId), reason: reason.trim() },
+            body: { newLecturerId: person!.id, reason: reason.trim() },
           })
         }
       >
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="ID giảng viên mới">
-            {(a) => (
-              <Input
-                {...a}
-                type="number"
-                min={1}
-                value={newId}
-                onChange={(e) => setNewId(e.target.value)}
+          <div className="min-w-0 space-y-2">
+            <p className="text-sm font-medium">Giảng viên mới</p>
+            {person ? (
+              <>
+                <p className="text-sm">
+                  {person.fullName} · {person.code}
+                </p>
+                <Button type="button" variant="outline" onClick={() => setPerson(null)}>
+                  Chọn người khác
+                </Button>
+              </>
+            ) : (
+              <PersonPicker
+                kind="Lecturer"
+                label="Giảng viên mới"
+                onPick={setPerson}
+                excludeIds={council.members.map((m) => m.lecturerId)}
               />
             )}
-          </Field>
+          </div>
           <Field label="Lý do">
             {(a) => (
               <Textarea

@@ -230,3 +230,49 @@ test('term-load failure shows retry instead of indefinite loading', async ({ pag
   await expect(page.getByRole('alert')).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole('button', { name: /Thử lại/ })).toBeVisible();
 });
+
+test('PM selects a student by name and submits its ID without typing an ID', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.route('**/api/v1/people-lookup?**', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        data: [{ id: 42, fullName: 'Nguyễn Thảo', email: 'thao@fpt.edu.vn', code: 'SE0042' }],
+      }),
+    }),
+  );
+  await page.goto('/pm/teams?term=1');
+  await page.getByRole('button', { name: 'Tạo nhóm', exact: true }).click();
+  const members = page.getByRole('group', { name: 'Thành viên', exact: true });
+  await members.getByRole('button', { name: 'Thêm người' }).click();
+  await members.getByRole('searchbox').fill('Thảo');
+  await members.getByRole('searchbox').press('Enter');
+  await expect(page).toHaveURL(/\/pm\/teams\?term=1$/);
+  await expect(members.getByRole('button', { name: /Nguyễn Thảo/ })).toBeVisible();
+  await members.screenshot({ path: 'test-results/person-picker-mobile.png' });
+  await members.getByRole('button', { name: /Nguyễn Thảo/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(members).toContainText('Nguyễn Thảo · SE0042');
+  let payload: unknown;
+  await page.route('**/api/v1/terms/1/teams', (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    payload = route.request().postDataJSON();
+    return route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: group }),
+    });
+  });
+  await page.getByLabel('Mã đề tài', { exact: true }).fill('FA26SE042');
+  await page.getByLabel('Tên tiếng Anh', { exact: true }).fill('Assessment platform');
+  await page.locator('form').getByRole('button', { name: 'Tạo nhóm', exact: true }).click();
+  await expect(page).toHaveURL(/\/pm\/teams\/5$/);
+  expect(payload).toMatchObject({ members: [{ studentId: 42, isLeader: true }] });
+});
+
+test('mobile action targets are at least 44 pixels high', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/pm/teams?term=1');
+  const box = await page.getByRole('button', { name: 'Tạo nhóm', exact: true }).boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+});

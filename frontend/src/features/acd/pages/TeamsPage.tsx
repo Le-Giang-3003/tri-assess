@@ -78,13 +78,15 @@ function CreateTeam({ termId, onCancel }: { termId: number; onCancel: () => void
       </div>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <CompositionEditor
-          legend="Thành viên (ID sinh viên)"
+          kind="Student"
+          legend="Thành viên"
           flagLabel="Leader"
           rows={members}
           onChange={setMembers}
         />
         <CompositionEditor
-          legend="GVHD (ID giảng viên, tối đa 2)"
+          kind="Lecturer"
+          legend="GVHD (tối đa 2)"
           flagLabel="GVHD chính"
           rows={supervisors}
           onChange={setSupervisors}

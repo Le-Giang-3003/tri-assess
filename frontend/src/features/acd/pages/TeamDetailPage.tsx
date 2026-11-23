@@ -101,12 +101,14 @@ function EditTeam({ team }: { team: TeamDetail }) {
       </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <CompositionEditor
+          kind="Student"
           legend="Thành viên"
           flagLabel="Leader"
           rows={members}
           onChange={setMembers}
         />
         <CompositionEditor
+          kind="Lecturer"
           legend="GVHD (tối đa 2)"
           flagLabel="GVHD chính"
           rows={supervisors}

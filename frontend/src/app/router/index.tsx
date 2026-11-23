@@ -1,38 +1,11 @@
+import { type ComponentType, lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router';
 
 import { HomePage } from '@/app/dashboard/HomePage';
 import { AppShell } from '@/app/layouts/AppShell';
+import { Skeleton } from '@/components/common/Page';
 import { ROUTES } from '@/constants/routes';
-import ImportsPage from '@/features/acd/pages/ImportsPage';
-import MilestonePage from '@/features/acd/pages/MilestonePage';
-import MilestonesPage from '@/features/acd/pages/MilestonesPage';
-import TeamDetailPage from '@/features/acd/pages/TeamDetailPage';
-import TeamsPage from '@/features/acd/pages/TeamsPage';
-import TermDetailPage from '@/features/acd/pages/TermDetailPage';
-import TermsPage from '@/features/acd/pages/TermsPage';
-import AccountPage from '@/features/auth/pages/AccountPage';
-import GoogleCallbackPage from '@/features/auth/pages/GoogleCallbackPage';
-import LoginPage from '@/features/auth/pages/LoginPage';
-import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage';
-import TeamEvidencePage from '@/features/evd/pages/TeamEvidencePage';
-import TeamRepositoryPage from '@/features/evd/pages/TeamRepositoryPage';
-import CriteriaHistoryPage from '@/features/fwk/pages/CriteriaHistoryPage';
-import FrameworkEditorPage from '@/features/fwk/pages/FrameworkEditorPage';
-import FrameworksPage from '@/features/fwk/pages/FrameworksPage';
-import SupervisedTeamsPage from '@/features/reg/pages/SupervisedTeamsPage';
 import { MyTeamPage, SupervisorTeamPage } from '@/features/reg/pages/TeamScreenPage';
-import CatalogsPage from '@/features/sch/pages/CatalogsPage';
-import LecturerAvailabilityPage from '@/features/sch/pages/LecturerAvailabilityPage';
-import MySchedulePage from '@/features/sch/pages/MySchedulePage';
-import RoomsPage from '@/features/sch/pages/RoomsPage';
-import ScheduleBoardPage from '@/features/sch/pages/ScheduleBoardPage';
-import SchedulePage from '@/features/sch/pages/SchedulePage';
-import TeamAvailabilityPage from '@/features/sch/pages/TeamAvailabilityPage';
-import AuditPage from '@/features/usr/pages/AuditPage';
-import PermissionReportPage from '@/features/usr/pages/PermissionReportPage';
-import SettingsPage from '@/features/usr/pages/SettingsPage';
-import UserDetailPage from '@/features/usr/pages/UserDetailPage';
-import UsersPage from '@/features/usr/pages/UsersPage';
 
 import { registerRoutes } from './landing';
 import {
@@ -42,6 +15,141 @@ import {
   RequireRole,
   RequireSession,
 } from './route-elements';
+
+// Eager modules keep existing synchronous unit fixtures; production loads each screen on demand.
+const testPages = import.meta.env.MODE === 'test' ? (await import('./test-pages')).pages : {};
+function deferredPage(load: () => Promise<{ default: ComponentType }>, path: string) {
+  const Component = import.meta.env.MODE === 'test' ? testPages[path]!.default : lazy(load);
+  return function DeferredPage() {
+    return (
+      <Suspense
+        fallback={
+          <div className="p-6" role="status" aria-label="Đang tải trang">
+            <Skeleton rows={6} />
+          </div>
+        }
+      >
+        <Component />
+      </Suspense>
+    );
+  };
+}
+const ImportsPage = deferredPage(
+  () => import('@/features/acd/pages/ImportsPage'),
+  '/src/features/acd/pages/ImportsPage.tsx',
+);
+const MilestonePage = deferredPage(
+  () => import('@/features/acd/pages/MilestonePage'),
+  '/src/features/acd/pages/MilestonePage.tsx',
+);
+const MilestonesPage = deferredPage(
+  () => import('@/features/acd/pages/MilestonesPage'),
+  '/src/features/acd/pages/MilestonesPage.tsx',
+);
+const TeamDetailPage = deferredPage(
+  () => import('@/features/acd/pages/TeamDetailPage'),
+  '/src/features/acd/pages/TeamDetailPage.tsx',
+);
+const TeamsPage = deferredPage(
+  () => import('@/features/acd/pages/TeamsPage'),
+  '/src/features/acd/pages/TeamsPage.tsx',
+);
+const TermDetailPage = deferredPage(
+  () => import('@/features/acd/pages/TermDetailPage'),
+  '/src/features/acd/pages/TermDetailPage.tsx',
+);
+const TermsPage = deferredPage(
+  () => import('@/features/acd/pages/TermsPage'),
+  '/src/features/acd/pages/TermsPage.tsx',
+);
+const AccountPage = deferredPage(
+  () => import('@/features/auth/pages/AccountPage'),
+  '/src/features/auth/pages/AccountPage.tsx',
+);
+const GoogleCallbackPage = deferredPage(
+  () => import('@/features/auth/pages/GoogleCallbackPage'),
+  '/src/features/auth/pages/GoogleCallbackPage.tsx',
+);
+const LoginPage = deferredPage(
+  () => import('@/features/auth/pages/LoginPage'),
+  '/src/features/auth/pages/LoginPage.tsx',
+);
+const ResetPasswordPage = deferredPage(
+  () => import('@/features/auth/pages/ResetPasswordPage'),
+  '/src/features/auth/pages/ResetPasswordPage.tsx',
+);
+const TeamEvidencePage = deferredPage(
+  () => import('@/features/evd/pages/TeamEvidencePage'),
+  '/src/features/evd/pages/TeamEvidencePage.tsx',
+);
+const TeamRepositoryPage = deferredPage(
+  () => import('@/features/evd/pages/TeamRepositoryPage'),
+  '/src/features/evd/pages/TeamRepositoryPage.tsx',
+);
+const CriteriaHistoryPage = deferredPage(
+  () => import('@/features/fwk/pages/CriteriaHistoryPage'),
+  '/src/features/fwk/pages/CriteriaHistoryPage.tsx',
+);
+const FrameworkEditorPage = deferredPage(
+  () => import('@/features/fwk/pages/FrameworkEditorPage'),
+  '/src/features/fwk/pages/FrameworkEditorPage.tsx',
+);
+const FrameworksPage = deferredPage(
+  () => import('@/features/fwk/pages/FrameworksPage'),
+  '/src/features/fwk/pages/FrameworksPage.tsx',
+);
+const SupervisedTeamsPage = deferredPage(
+  () => import('@/features/reg/pages/SupervisedTeamsPage'),
+  '/src/features/reg/pages/SupervisedTeamsPage.tsx',
+);
+const CatalogsPage = deferredPage(
+  () => import('@/features/sch/pages/CatalogsPage'),
+  '/src/features/sch/pages/CatalogsPage.tsx',
+);
+const LecturerAvailabilityPage = deferredPage(
+  () => import('@/features/sch/pages/LecturerAvailabilityPage'),
+  '/src/features/sch/pages/LecturerAvailabilityPage.tsx',
+);
+const MySchedulePage = deferredPage(
+  () => import('@/features/sch/pages/MySchedulePage'),
+  '/src/features/sch/pages/MySchedulePage.tsx',
+);
+const RoomsPage = deferredPage(
+  () => import('@/features/sch/pages/RoomsPage'),
+  '/src/features/sch/pages/RoomsPage.tsx',
+);
+const ScheduleBoardPage = deferredPage(
+  () => import('@/features/sch/pages/ScheduleBoardPage'),
+  '/src/features/sch/pages/ScheduleBoardPage.tsx',
+);
+const SchedulePage = deferredPage(
+  () => import('@/features/sch/pages/SchedulePage'),
+  '/src/features/sch/pages/SchedulePage.tsx',
+);
+const TeamAvailabilityPage = deferredPage(
+  () => import('@/features/sch/pages/TeamAvailabilityPage'),
+  '/src/features/sch/pages/TeamAvailabilityPage.tsx',
+);
+const AuditPage = deferredPage(
+  () => import('@/features/usr/pages/AuditPage'),
+  '/src/features/usr/pages/AuditPage.tsx',
+);
+const PermissionReportPage = deferredPage(
+  () => import('@/features/usr/pages/PermissionReportPage'),
+  '/src/features/usr/pages/PermissionReportPage.tsx',
+);
+const SettingsPage = deferredPage(
+  () => import('@/features/usr/pages/SettingsPage'),
+  '/src/features/usr/pages/SettingsPage.tsx',
+);
+const UserDetailPage = deferredPage(
+  () => import('@/features/usr/pages/UserDetailPage'),
+  '/src/features/usr/pages/UserDetailPage.tsx',
+);
+const UsersPage = deferredPage(
+  () => import('@/features/usr/pages/UsersPage'),
+  '/src/features/usr/pages/UsersPage.tsx',
+);
 
 export const routes = [
   {

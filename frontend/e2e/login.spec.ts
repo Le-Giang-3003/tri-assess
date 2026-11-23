@@ -112,7 +112,7 @@ test('validation, password visibility, pending/error and forgot password', async
 test('Google keeps the existing start endpoint and callback URI', async ({ page }) => {
   await page.route('**/auth/google/start?**', async (route) => {
     const url = new URL(route.request().url());
-    expect(url.searchParams.get('redirectUri')).toBe('http://localhost:5173/auth/callback');
+    expect(url.searchParams.get('redirectUri')).toBe(new URL('/auth/callback', page.url()).href);
     await route.fulfill({
       status: 401,
       contentType: 'application/problem+json',

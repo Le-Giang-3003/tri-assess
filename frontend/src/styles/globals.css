@@ -580,3 +580,10 @@
   .sch-workspace input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
   .sch-workspace select { font-size: 1rem; min-height: 2.75rem; }
 }
+
+/* Touch controls keep the desktop density while exposing comfortable mobile targets. */
+@media (pointer: coarse), (max-width: 639px) {
+  .app-shell [data-slot='button'] { min-height: 2.75rem; min-width: 2.75rem; white-space: normal; }
+  .app-shell label:has(> input:is([type='checkbox'], [type='radio'])) { min-height: 2.75rem; }
+  .app-shell a:not([data-slot='button']):not(.usr-person-link) { text-underline-offset: 0.2em; }
+}

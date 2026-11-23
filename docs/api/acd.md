@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Phiên bản | **1.0.0** · 2026-10-25 |
-| Trạng thái | ✅ Đã hiện thực — 27 endpoint, `FR-ACD-01`…`09` |
+| Trạng thái | ✅ Đã hiện thực — 28 endpoint, `FR-ACD-01`…`09` và tra cứu người để phân công |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang, việc chạy nền |
 
 Kỳ học, phần OGA, import, nhóm và chuỗi mốc là **cấu hình nghiệp vụ** nên thuộc `ProgramManager`. Ngoại
@@ -11,6 +11,14 @@ lệ: import danh sách giảng viên và xem lịch sử import thì `Admin` c�
 mốc, phần OGA và một nhóm mở cho mọi người đã đăng nhập.
 
 ## Tóm tắt
+
+### Tra cứu người để phân công
+
+`GET /people-lookup?q={từ khoá}&kind=Student|Lecturer` — chỉ `ProgramManager`.
+Tìm theo họ tên, email hoặc mã hồ sơ; `q` bắt buộc, tối đa 100 ký tự. Trả tối đa 10 tài khoản
+đang hoạt động có đúng loại hồ sơ, sắp theo tên rồi ID. Envelope `data` là mảng
+`{ id, fullName, email, code }`; không chứa role, thông tin đăng nhập hay GitHub.
+Endpoint này phục vụ chọn thành viên, GVHD và người thay thế trong hội đồng; không thay đổi quyền của `/users`.
 
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
