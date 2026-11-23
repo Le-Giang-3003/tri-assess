@@ -563,12 +563,13 @@ public sealed class DemoWorkflowsController(ISender sender) : ApiControllerBase
     /// <summary>FR-REG-08, 09 · Sửa một demo workflow.</summary>
     /// <remarks>
     /// <b>Người được sửa đổi theo trạng thái chốt.</b> Trước khi chốt: chỉ leader (BR-05). Sau
-    /// khi chốt: leader nhận <c>423 DEMO_WORKFLOWS_FROZEN</c>, còn GVHD của nhóm sửa được nhưng
-    /// phải kèm <c>changeNote</c> — đúng FR-REG-09 ("sau đó chỉ đổi khi có ghi chú của GVHD hoặc
-    /// phản biện"), và ghi chú đó đi vào <c>AuditLogs</c>.
+    /// khi chốt: leader nhận <c>423 DEMO_WORKFLOWS_FROZEN</c>, còn GVHD của nhóm <b>hoặc phản biện
+    /// của nhóm</b> sửa được nhưng phải kèm <c>changeNote</c> — đúng FR-REG-09 ("sau đó chỉ đổi
+    /// khi có ghi chú của GVHD hoặc phản biện"), và ghi chú đó đi vào <c>AuditLogs</c>.
     /// <para>
-    /// Nhánh của phản biện mở được khi module SCH có <c>CouncilMembers</c>; hợp đồng ở đây không
-    /// đổi.
+    /// Phản biện = giảng viên có vai <c>Reviewer</c> ở hội đồng của một lượt review nào của nhóm
+    /// (<c>CouncilMembers</c> của module SCH). Giảng viên không thuộc hai vai đó nhận
+    /// <c>403 FORBIDDEN_ASSIGNMENT</c>.
     /// </para>
     /// <para>
     /// Lỗi: VALIDATION_FAILED · DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM ·

@@ -410,6 +410,9 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
             frameworkId: framework.Id,
             slotRegistrationDeadline: new DateTime(2026, 11, 1, 17, 0, 0, DateTimeKind.Utc));
 
+        // `timeSlots.generated` đọc dữ liệu thật từ đợt SCH nên nó CHẶN khi mốc chưa có slot nào.
+        await Factory.CreateTimeSlotsAsync(round.Id);
+
         var preflight = await (await pm.GetAsync($"/api/v1/rounds/{round.Id}/transitions/preflight"))
             .ReadAsync<JsonElement>();
 
@@ -420,13 +423,14 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
         target.GetProperty("to").GetString().Should().Be(RoundStatuses.SlotRegistration);
         target.GetProperty("canTransition").GetBoolean().Should().BeTrue();
 
-        // Mục thuộc module SCH chưa hiện thực được báo cáo nguyên hình, kèm FR sẽ cấp dữ liệu.
-        var deferred = target.GetProperty("checks").EnumerateArray()
-            .Where(c => c.GetProperty("status").GetString() == "Deferred")
-            .ToList();
+        // SCH và TRI đã hiện thực nên MỌI điều kiện đọc được dữ liệu thật: không mục nào còn
+        // `Deferred`, và `status` của enum ra JSON là chuỗi PascalCase (NFR của §1.2 api doc).
+        target.GetProperty("checks").EnumerateArray()
+            .Should().OnlyContain(c => c.GetProperty("status").GetString() == "Passed");
 
-        deferred.Should().ContainSingle();
-        deferred[0].GetProperty("pendingFunction").GetString().Should().Be("FR-SCH-02");
+        target.GetProperty("checks").EnumerateArray()
+            .Single(c => c.GetProperty("key").GetString() == "timeSlots.generated")
+            .GetProperty("pendingFunction").ValueKind.Should().Be(JsonValueKind.Null);
 
         var result = await (await pm.PostAsJsonAsync($"/api/v1/rounds/{round.Id}/transitions", new
         {
@@ -435,7 +439,8 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
 
         result.GetProperty("from").GetString().Should().Be(RoundStatuses.Draft);
         result.GetProperty("to").GetString().Should().Be(RoundStatuses.SlotRegistration);
-        result.GetProperty("deferredChecks").GetArrayLength().Should().Be(1);
+        result.GetProperty("deferredChecks").GetArrayLength().Should().Be(0);
+        result.GetProperty("warningChecks").GetArrayLength().Should().Be(0);
         result.GetProperty("round").GetProperty("status").GetString().Should().Be(RoundStatuses.SlotRegistration);
     }
 

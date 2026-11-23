@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-10-25 |
+| Phiên bản | **1.1.0** · 2026-11-23 |
 | Trạng thái | ✅ Đã hiện thực — 27 endpoint, `FR-ACD-01`…`09` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang, việc chạy nền |
 
@@ -63,7 +63,7 @@ mốc, phần OGA và một nhóm mở cho mọi người đã đăng nhập.
 | `ImportType` | `TeamList` · `LecturerList` |
 | `ImportStatus` | `Processing` · `Completed` · `Failed` |
 | `FrameworkStrategy` | `KeepVersion` · `LatestPublished` |
-| `CheckStatus` | `Passed` · `Failed` · `Deferred` |
+| `CheckStatus` | `Passed` · `Failed` · `Warning` · `Deferred` |
 
 ---
 
@@ -165,9 +165,9 @@ Một điều kiện của một bước chuyển trạng thái.
 | --- | --- | --- | --- |
 | `key` | `string` | | Khoá ổn định — **neo thông điệp/biểu tượng theo field này** |
 | `description` | `string` | | Điều kiện là gì |
-| `status` | `CheckStatus` | | `Passed` đạt · `Failed` chưa đạt (**chặn**) · `Deferred` chưa kiểm được vì module liên quan chưa có (**không chặn**) |
+| `status` | `CheckStatus` | | `Passed` đạt · `Failed` chưa đạt (**chặn**) · `Warning` chưa đạt nhưng **không chặn**, danh sách còn thiếu nằm ở `detail` · `Deferred` chưa kiểm được vì module liên quan chưa có (**không chặn**; hiện không mục nào dùng) |
 | `detail` | `string` | ✔ | Đã có gì, hoặc thiếu đúng cái gì |
-| `pendingFunction` | `string` | ✔ | Chỉ ở `Deferred`: FR sẽ cấp dữ liệu, ví dụ `"FR-SCH-02"` |
+| `pendingFunction` | `string` | ✔ | Chỉ ở `Deferred`: FR sẽ cấp dữ liệu. **Nay luôn `null`** — không mục nào còn `Deferred` |
 
 ---
 
@@ -686,7 +686,7 @@ Mỗi lần chỉ đi **một bước**. `Closed` là trạng thái cuối, ch�
         { "key": "framework.publishedAndMatching", "description": "Khung đánh giá đã Published và cùng loại mốc", "status": "Passed", "detail": "SE-REVIEW-1 v1.", "pendingFunction": null },
         { "key": "councilRoles.configured", "description": "Đã cấu hình thành phần hội đồng", "status": "Passed", "detail": "1 vai hội đồng.", "pendingFunction": null },
         { "key": "slotRegistrationDeadline.set", "description": "Đã đặt hạn đăng ký slot", "status": "Failed", "detail": "Chưa đặt `slotRegistrationDeadline`.", "pendingFunction": null },
-        { "key": "timeSlots.generated", "description": "Đã sinh slot thời gian cho mốc", "status": "Deferred", "detail": "Bảng TimeSlots thuộc module SCH, chưa hiện thực.", "pendingFunction": "FR-SCH-02" }
+        { "key": "timeSlots.generated", "description": "Đã sinh slot thời gian cho mốc", "status": "Failed", "detail": "Mốc chưa có slot thời gian nào nên không ai đăng ký được. Sinh bằng POST /rounds/{id}/time-slots (FR-SCH-02).", "pendingFunction": null }
       ]
     }
   ]
@@ -704,11 +704,23 @@ Mỗi lần chỉ đi **một bước**. `Closed` là trạng thái cuối, ch�
 | `Submission → Reviewing` | `submissionWindow.closable` |
 | `Reviewing → Closed` | `reviewSessions.allCompletedOrCancelled` · `milestoneDecisions.allPublished` |
 
-Hiện đang `Deferred` (module SCH, TRI chưa có): `timeSlots.generated`, `teams.slotQuotaMet`,
-`lecturers.availabilityDeclared`, `availabilities.none`, `schedule.published`,
-`reviewSessions.allCompletedOrCancelled`, `milestoneDecisions.allPublished`. Khi các module đó lên, chúng
-chuyển thành `Passed`/`Failed` — **`key` không đổi**. Nên hiện mục `Deferred` bằng một nhãn trung tính
-(*"chưa kiểm được"*), không phải dấu ✔.
+**Không mục nào còn `Deferred`.** Bảy mục từng phụ thuộc module SCH và TRI nay đọc dữ liệu thật, đúng
+như bản 1.0.0 đã hứa — **`key` không đổi**. Chúng chia làm hai nhóm theo việc có chặn hay không:
+
+| Mục | Chặn? | Đọc gì |
+| --- | --- | --- |
+| `timeSlots.generated` | **Có** (`Failed`) | Mốc phải có ít nhất một slot (`FR-SCH-02`) |
+| `availabilities.none` | **Có** (`Failed`) | Quay lui chỉ khi chưa có dòng lịch rảnh nào |
+| `schedule.published` | **Có** (`Failed`) | Chính bộ điều kiện công bố lịch của `FR-SCH-10` |
+| `reviewSessions.allCompletedOrCancelled` | **Có** (`Failed`) | Không còn lượt `Scheduled`/`InProgress` |
+| `milestoneDecisions.allPublished` | **Có** (`Failed`) | Không còn quyết định chưa `Published`, và mọi nhóm có lượt đều đã có quyết định |
+| `teams.slotQuotaMet` | **Không** (`Warning`) | Nhóm chưa khai đủ `requiredTeamSlots` |
+| `lecturers.availabilityDeclared` | **Không** (`Warning`) | GVHD của kỳ chưa khai slot nào |
+
+Hai mục cuối là `Warning` chứ không `Failed` vì `FR-ACD-08` nói bước `SlotRegistration → Scheduling` đi khi
+**PM đóng đợt đăng ký**, và hai danh sách này chỉ được *liệt kê*. Hiện chúng bằng nhãn cảnh báo (*"còn
+thiếu"*) — **không** phải dấu ✔ và **không** khoá nút. `detail` chứa danh sách mã nhóm / mã giảng viên còn
+thiếu, cắt ở 10 phần tử kèm `…`.
 
 ### `POST /rounds/{id}/transitions`
 
@@ -728,7 +740,8 @@ chuyển thành `Passed`/`Failed` — **`key` không đổi**. Nên hiện mục
 | `roundId` | `int` | |
 | `from`, `to` | `RoundStatus` | |
 | `transitionedAt` | `datetime` | |
-| `deferredChecks[]` | `TransitionCheck[]` | Điều kiện **chưa kiểm được** lúc chuyển — không phải lỗi, nên cho người dùng xem |
+| `deferredChecks[]` | `TransitionCheck[]` | Điều kiện **chưa kiểm được** lúc chuyển. **Nay luôn rỗng**; field được giữ để màn hình không phải sửa cùng lúc với backend |
+| `warningChecks[]` | `TransitionCheck[]` | Điều kiện **chưa đạt nhưng không chặn** lúc chuyển — không phải lỗi, nên cho người dùng xem. Cũng được ghi vào `AuditLogs` |
 | `round` | `Round` | Mốc sau khi chuyển — dùng để cập nhật màn hình |
 
 **Lỗi riêng**
@@ -820,7 +833,7 @@ export type FrameworkStatus = 'Draft' | 'Published' | 'Archived';
 export type ImportType = 'TeamList' | 'LecturerList';
 export type ImportStatus = 'Processing' | 'Completed' | 'Failed';
 export type FrameworkStrategy = 'KeepVersion' | 'LatestPublished';
-export type CheckStatus = 'Passed' | 'Failed' | 'Deferred';
+export type CheckStatus = 'Passed' | 'Failed' | 'Warning' | 'Deferred';
 
 export interface Term {
   id: number; code: string; name: string; startDate: string; endDate: string;
@@ -882,7 +895,7 @@ export interface TransitionPreflight {
 }
 export interface TransitionResult {
   roundId: number; from: RoundStatus; to: RoundStatus; transitionedAt: string;
-  deferredChecks: TransitionCheck[]; round: Round;
+  deferredChecks: TransitionCheck[]; warningChecks: TransitionCheck[]; round: Round;
 }
 
 export interface ClonePreview {
@@ -918,4 +931,5 @@ export type AcdErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-11-23 | **Bảy điều kiện của `FR-ACD-08` nay đọc dữ liệu thật** thay vì trả `Deferred` (module SCH và TRI đã hiện thực): năm mục CHẶN (`timeSlots.generated`, `availabilities.none`, `schedule.published`, `reviewSessions.allCompletedOrCancelled`, `milestoneDecisions.allPublished`), hai mục chỉ cảnh báo. Thêm giá trị `CheckStatus = 'Warning'` (chưa đạt nhưng **không** chặn) và field `warningChecks[]` ở `TransitionResult`. `deferredChecks[]` giữ nguyên nhưng **nay luôn rỗng**; `pendingFunction` nay luôn `null`. **`key` của mọi điều kiện KHÔNG đổi** | Thêm nhánh hiển thị cho `status = 'Warning'`: nhãn cảnh báo kèm `detail`, **không** khoá nút chuyển. Đọc `warningChecks[]` thay cho `deferredChecks[]` ở màn kết quả chuyển trạng thái. Mốc chưa sinh slot nay **không** chuyển được sang `SlotRegistration` — màn hình phải dẫn PM sang `POST /rounds/{id}/time-slots` trước |
 | 1.0.0 | 2026-10-25 | Tách từ `triassess-api-v1.0.md` bản 1.5 (§4.2). **Lần đầu có đủ input/output** cho 27 endpoint (bản 1.5 chỉ ở mức signature), viết theo code hiện thực. **Sửa cho khớp code:** `IMPORT_FILE_EMPTY` và `IMPORT_FILE_MISSING_COLUMNS` **không** phải lỗi HTTP mà là `errors[0]` (`rowNumber = 0`) của một `ImportBatch` có `status = Failed`; `TEAM_COMPOSITION_LOCKED` khoá **cả** `PATCH /teams/{id}` khi một mốc bất kỳ của kỳ rời `Draft`; path clone ghi thống nhất là `/terms/{id}/rounds/clone` (`{id}` = kỳ đích) | Không — bắt đầu tích hợp theo bản này |

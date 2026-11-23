@@ -45,6 +45,7 @@ public sealed record PublishScheduleCommand(int RoundId) : IRequest<SchedulePubl
 public sealed class PublishScheduleCommandHandler(
     IApplicationDbContext db,
     SubmissionLockAt submissionLockAt,
+    SchedulePublishReadiness readiness,
     ScheduleNotifier notifier,
     IDateTimeProvider clock)
     : IRequestHandler<PublishScheduleCommand, SchedulePublishResultDto>
@@ -62,7 +63,9 @@ public sealed class PublishScheduleCommandHandler(
             throw SchedulingErrors.RoundNotScheduling(round.Status);
         }
 
-        var blockers = await CollectBlockersAsync(round, cancellationToken);
+        // Cùng bộ luật mà mục `schedule.published` của preflight FR-ACD-08 đọc — xem
+        // SchedulePublishReadiness.
+        var blockers = await readiness.CollectBlockersAsync(round, cancellationToken);
 
         if (blockers.Count > 0) throw SchedulingErrors.ScheduleNotReadyToPublish(blockers);
 
@@ -94,49 +97,5 @@ public sealed class PublishScheduleCommandHandler(
             CouncilSlotsWithoutRoom = slotsWithoutRoom,
             SubmissionsWithLockAt = await submissionLockAt.CountWithLockAtAsync(round.Id, cancellationToken),
         };
-    }
-
-    private async Task<IReadOnlyList<ScheduleBlocker>> CollectBlockersAsync(
-        AssessmentRound round,
-        CancellationToken cancellationToken)
-    {
-        var blockers = new List<ScheduleBlocker>();
-
-        var scheduledTeamIds = await db.ReviewSessions
-            .Where(s => s.RoundId == round.Id && s.Status != ReviewSessionStatuses.Cancelled)
-            .Select(s => s.TeamId)
-            .ToListAsync(cancellationToken);
-
-        if (scheduledTeamIds.Count == 0)
-        {
-            blockers.Add(new ScheduleBlocker(
-                "SCHEDULE_MISSING",
-                "Mốc chưa có lịch: áp dụng một lần chạy pha 1 (FR-SCH-06) hoặc lập hội đồng và xếp "
-                + "nhóm bằng tay (FR-SCH-07) trước khi công bố."));
-
-            return blockers;
-        }
-
-        // Nhóm Suspended KHÔNG cần lịch; mọi nhóm còn lại thì có — kể cả nhóm chưa nộp gì
-        // (FR-SCH-05 [v1.1]).
-        var expectedTeams = await db.Teams
-            .Where(t => t.TermId == round.TermId && t.Status != TeamStatuses.Suspended)
-            .Select(t => new { t.Id, t.ProjectCode })
-            .ToListAsync(cancellationToken);
-
-        var scheduled = scheduledTeamIds.ToHashSet();
-        var missing = expectedTeams.Where(t => !scheduled.Contains(t.Id)).ToList();
-
-        if (missing.Count > 0)
-        {
-            blockers.Add(new ScheduleBlocker(
-                "TEAMS_WITHOUT_SESSION",
-                $"{missing.Count} nhóm chưa có lượt review: "
-                + $"{string.Join(", ", missing.Take(10).Select(t => t.ProjectCode))}"
-                + (missing.Count > 10 ? ", …" : string.Empty)
-                + ". Mọi nhóm không bị tạm dừng đều phải có lịch trước khi công bố (FR-SCH-10)."));
-        }
-
-        return blockers;
     }
 }

@@ -248,16 +248,16 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | --- | --- | --- |
 | **AUTH** | 6 | ✅ **Xong** — 9 endpoint, migration `InitialAuthSchema`, `RefreshTokenRevokedAtConcurrencyToken`, `UserLoginCountersConcurrencyTokens`. Đã rà lại theo SRS 1.1 và API doc 1.3 ngày 2026-10-21: bộ đếm đăng nhập sai nay đúng cả khi gửi song song (`NFR-06`) |
 | **USR** | 6 | ✅ **Xong** — `FR-USR-01`…`06`: 25 endpoint (`docs/api/usr.md`), migration `PrivacyNoticeVersions`, `UsrPermissionReport` (bảng `GeneratedReports` của TRI, migrate sớm). `FR-USR-02` lên cùng module AI đúng kế hoạch: `SystemSettingCatalog` là danh mục khoá ĐÓNG — không có đường tạo khoá mới qua API |
-| **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (`docs/api/acd.md`), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate` |
-| **REG** | 10 | ✅ **Xong** — `FR-REG-01`…`10`: 20 endpoint (`docs/api/reg.md`), migration `RegScopeAndTraceability` (6 bảng) và `RegFormChangeActionItemFk` (khoá ngoại tới `ActionItems`, thêm cùng đợt TRI). Bổ sung `IAssignmentGuard.EnsureTeamSupervisorAsync` — lớp 2 cho mọi thao tác của GVHD |
+| **ACD** | 9 | ✅ **Xong** — `FR-ACD-01`…`09`: 27 endpoint (`docs/api/acd.md`), migration `AcdAcademicSetup` (13 bảng). Dựng `IAssignmentGuard` — **lớp 2 của `NFR-05`** — và điền `assignments` thật cho `/auth/me`, `GET /users/{id}`, `deactivate`. **2026-11-23**: 7 điều kiện của `FR-ACD-08` thôi `Deferred`, nay đọc dữ liệu thật của SCH/TRI (`docs/api/acd.md` 1.1.0) |
+| **REG** | 10 | ✅ **Xong** — `FR-REG-01`…`10`: 20 endpoint (`docs/api/reg.md`), migration `RegScopeAndTraceability` (6 bảng) và `RegFormChangeActionItemFk` (khoá ngoại tới `ActionItems`, thêm cùng đợt TRI). Bổ sung `IAssignmentGuard.EnsureTeamSupervisorAsync` — lớp 2 cho mọi thao tác của GVHD. **2026-11-23**: `FR-REG-09` mở nhánh **phản biện** sửa workflow đã chốt, qua `IsTeamReviewerAsync` (`docs/api/reg.md` 1.2.0) |
 | **FWK** | 7 | ✅ **Xong** — `FR-FWK-01`…`07`: **18 endpoint** (`docs/api/fwk.md` gộp còn 17 mục), migration `FwkClaimCatalog` (4 bảng). `FR-FWK-06` là **seeder**, không có endpoint: nạp 3 khung của Fall 2026 ở trạng thái `Draft` |
 | **SCH** | 13 | ✅ **Xong** — `FR-SCH-01`…`13`: 27 endpoint (`docs/api/sch.md`), migration `SchSchedulingSchema` (11 bảng, gồm `Submissions` của EVD vì `LockAt` là tiêu chí của `FR-SCH-06`). Điền `councilMemberships` thật cho `IAssignmentGuard` và thêm `EnsureCouncilMemberOfSessionAsync` — lớp 2 của `NFR-05` cho mọi endpoint của OBS và TRI |
 | **EVD** | 8 | ✅ **7/8 xong** — `FR-EVD-01`…`04`, `06`…`08`: 11 endpoint (`docs/api/evd.md`), migration `EvdEvidenceSchema` (2 bảng). `FR-EVD-05` là **job nền** mỗi 5 phút, không có endpoint — đã hiện thực đầy đủ (idempotent, tự bù, lỗi GitHub không chặn). Mở được `USE_CASES_LOCKED` của REG và dựng `IArtifactStore` + `IGitHubRepositoryClient` |
-| **OBS** | 11 | ✅ **Xong** — `FR-OBS-01`…`11`: **26 endpoint** (`docs/api/obs.md` gộp còn 20 mục). **Không có migration mới**: `ObsObservationSchema` (5 bảng) đã migrate từ trước cùng SCH/EVD. Dựng `ObservationAccess` — ba cửa phân quyền của module — và `ManualJudgmentWriter`, đường ghi DUY NHẤT của hai trụ ghi tay. `FR-OBS-11` **còn thiếu kênh realtime** (xem bảng dưới) |
+| **OBS** | 11 | ✅ **Xong** — `FR-OBS-01`…`11`: **26 endpoint** (`docs/api/obs.md` gộp còn 20 mục). **Không có migration mới**: `ObsObservationSchema` (5 bảng) đã migrate từ trước cùng SCH/EVD. Dựng `ObservationAccess` — ba cửa phân quyền của module — và `ManualJudgmentWriter`, đường ghi DUY NHẤT của hai trụ ghi tay. **2026-11-23**: `aiFindings` của hồ sơ minh chứng (`FR-OBS-08`) nay đọc kết quả thật của `FR-AI-03` (`docs/api/obs.md` 1.1.0). `FR-OBS-11` **còn thiếu kênh realtime** (xem bảng dưới) |
 | **ANL** | 4 | ✅ **Xong** — `FR-ANL-01`…`04`: 5 endpoint (`docs/api/anl.md`), migration `AnlAnalyticsSchema` (6 bảng, seed 6 `MetricDefinitions`). Hai job nền: đồng bộ repository mỗi 6 giờ và chụp snapshot sau niêm phong. `AnalyticsAccess` là chỗ **duy nhất** hiện thực lớp thứ ba của `NFR-05` (`BR-31`) |
 | **AI** | 5 | ✅ **Xong** — `FR-AI-01`…`05`: 9 endpoint (`docs/api/ai.md`), migration `AiTriDecisionSchema` (3 bảng của AI trong 11 bảng chung với TRI). `AiAccess` mang một bất đối xứng mà không handler nào được hiện thực lại: GVHD đọc kết quả ngay (`BR-40` đã đóng trụ của họ), hội đồng chỉ thấy `status` tới khi khoá đánh giá (`BR-31`). `AiPromptBuilder.Scrub` là chỗ DUY NHẤT lọc email và mã sinh viên (`NFR-26`) |
 | **TRI** | 14 | ✅ **Xong** — `FR-TRI-01`…`14`: 25 action / 22 mục tài liệu (`docs/api/tri.md`), cùng migration `AiTriDecisionSchema` (8 bảng của TRI). Lõi là `TriangulationAlgorithm` (TRI-2) ở Domain — thuần, có test riêng. Hai job nền: tính lại mỗi 5 phút, theo dõi hạn sửa mỗi 15 phút. `DecisionWriteGuard` là cửa DUY NHẤT ép `BR-28`, `BR-32`, `BR-35` |
-| *Test* | — | **1490 test xanh** (1146 unit + 344 integration, 2026-11-22). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **10 module còn lại (ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, RPT) chưa chạy E2E trên SQL Server thật** |
+| *Test* | — | **1508 test xanh** (1164 unit + 344 integration, 2026-11-23). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **10 module còn lại (ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, RPT) chưa chạy E2E trên SQL Server thật** |
 | **RPT** | 5 | ✅ **Xong** — `FR-RPT-01`…`05`: **14 action / 13 mục tài liệu** (`docs/api/rpt.md`), migration `RptNotifications` (1 bảng). Hai lần xuất dùng lại `GeneratedReports` + `IGeneratedReportStore` đúng kế hoạch, qua `ReportJobRunner` — vòng đời job dùng chung của cả hai. `NotificationWriter` là đường GHI DUY NHẤT của thông báo, và `ScheduleNotifier` (SCH) + `DecisionNotifier` (TRI) nay gọi nó |
 
 **Cột "endpoint" đếm theo ACTION của controller**, tức một `[HttpGet|Post|Put|Patch|Delete]` là một endpoint — tổng cộng **216 action** trên 39 controller class trong 29 file. `docs/api/<module>.md` đếm theo **mục tài liệu**, và nó gộp các action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues` thành một mục). Hai cách đếm đều đúng cho việc của mình; **đừng "sửa" cái này cho khớp cái kia**. Đếm lại từ code:
@@ -296,7 +296,8 @@ không bao giờ lệch. **Cả ba nguồn phân công nay đã có dữ liệu 
 và guard có thêm `GetCouncilRoleForSessionAsync` / `EnsureCouncilMemberOfSessionAsync` cho mọi endpoint
 `+council(session)` của OBS và TRI. Hai hàm đó trả về **vai**, không phải `bool`: `FR-OBS-10`, `FR-OBS-11` và
 `FR-TRI-13` đều hỏi *ở vai nào*, và một hàm trả `bool` sẽ buộc từng chỗ truy vấn lại `CouncilMembers`.
-**Đừng viết guard thứ hai.**
+Riêng `IsTeamReviewerAsync` hỏi theo **NHÓM** chứ không theo lượt — `FR-REG-09` nói về con người của nhóm
+(*"ghi chú của GVHD hoặc phản biện"*), không về một buổi cụ thể. **Đừng viết guard thứ hai.**
 
 **FWK không có lớp 2 của `NFR-05`** — và đó là đúng, không phải thiếu: một khung đánh giá là cấu hình toàn
 hệ thống, không thuộc nhóm hay mốc nào, nên không có phân công nào để kiểm. Thay vào đó module có
@@ -311,10 +312,14 @@ không bao giờ lệch.
 "phải là leader của chính nhóm này" là lớp 2, hai mã lỗi khác nhau `FORBIDDEN_ROLE` và
 `FORBIDDEN_ASSIGNMENT`. Lấy nó làm mẫu cho mọi endpoint có phân công.
 
-**Điều kiện chuyển trạng thái mốc có ba kết quả, không hai**: `Passed` · `Failed` · **`Deferred`**
-(`docs/api/acd.md`, *Vòng đời mốc*). `Deferred` là điều kiện của `FR-ACD-08` mà dữ liệu thuộc SCH hoặc TRI chưa hiện thực — nó
-**không chặn** bước chuyển, nhưng được trả về nguyên hình và ghi vào `AuditLogs`. Khi làm SCH và TRI, mỗi mục
-`Deferred` chỉ cần đổi phần đọc dữ liệu trong `RoundTransitionPreflight`; `key` và hợp đồng API không đổi.
+**Điều kiện chuyển trạng thái mốc có BỐN kết quả, không hai**: `Passed` · `Failed` (chặn) · **`Warning`**
+(chưa đạt nhưng KHÔNG chặn) · `Deferred` (`docs/api/acd.md`, *Vòng đời mốc*). Bảy mục từng là `Deferred` vì
+chờ SCH và TRI **nay đọc dữ liệu thật**, nên **không mục nào còn `Deferred`** — giá trị đó giữ trong enum
+cho điều kiện tương lai nào lại phụ thuộc một phần chưa có. Hai mục của bước
+`SlotRegistration → Scheduling` là `Warning` chứ không `Failed`, vì `FR-ACD-08` nói bước đó đi khi **PM đóng
+đợt đăng ký** và hai danh sách (nhóm thiếu slot, GVHD chưa khai) chỉ được *liệt kê*; chúng đi vào
+`warningChecks` của response và vào `AuditLogs`. Mục `schedule.published` gọi `SchedulePublishReadiness` —
+**cùng bộ luật** mà `FR-SCH-10` dùng, nên preflight của ACD và lệnh công bố lịch không bao giờ lệch.
 
 **Pipeline phân quyền đã khoá đúng thứ tự `docs/api/README.md` §1.6** — `Program.cs`:
 `UseAuthentication` → `AccountGateMiddleware` (`ACCOUNT_INACTIVE`, `PRIVACY_NOTICE_REQUIRED`) → `UseAuthorization`

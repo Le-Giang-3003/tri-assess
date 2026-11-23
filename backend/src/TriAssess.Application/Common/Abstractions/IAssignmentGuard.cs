@@ -47,6 +47,26 @@ public interface IAssignmentGuard
     Task<bool> IsTeamSupervisorAsync(int userId, int teamId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Người này có phải <c>Reviewer</c> ở hội đồng của một lượt review nào của nhóm — vai
+    /// <c>REV</c> trong SRS.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Phạm vi là NHÓM, không phải một lượt, nên nó khác
+    /// <see cref="GetCouncilRoleForSessionAsync"/>: <c>FR-REG-09</c> nói danh sách demo đã chốt
+    /// <i>"chỉ đổi khi có ghi chú của GVHD hoặc phản biện"</i> — một câu nói về con người của
+    /// nhóm, không về một buổi cụ thể. Phản biện của Review 2 vẫn là người đã đọc danh sách đó dù
+    /// buổi của họ đã đóng.
+    /// </para>
+    /// <para>
+    /// Chỉ tính vai <c>Reviewer</c>: <c>Chair</c> và <c>Secretary</c> không được FR-REG-09 nhắc
+    /// tới, và mở rộng cho họ là tự ý nới quyền ghi lên dữ liệu đã chốt. Lượt đã
+    /// <c>Cancelled</c> không tính — hội đồng đó chưa từng họp.
+    /// </para>
+    /// </remarks>
+    Task<bool> IsTeamReviewerAsync(int userId, int teamId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Ném <c>403 FORBIDDEN_ASSIGNMENT</c> nếu người gọi không phải leader của nhóm.
     /// </summary>
     /// <remarks>

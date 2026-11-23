@@ -210,8 +210,8 @@ public static class RegistrationErrors
         "Danh sách demo workflow đã chốt",
         $"Danh sách demo workflow của nhóm đã được chốt lúc {frozenAt:yyyy-MM-dd HH:mm} UTC "
         + "(FR-REG-09, BR-26). Từ lúc đó nó là hợp đồng demo: tính năng bắt buộc của Hội đồng 1.1 "
-        + "chính là tính năng của các use case thuộc danh sách này. Sau khi chốt, chỉ GVHD sửa "
-        + "được và phải kèm ghi chú.",
+        + "chính là tính năng của các use case thuộc danh sách này. Sau khi chốt, chỉ GVHD của "
+        + "nhóm hoặc phản biện của nhóm sửa được, và phải kèm ghi chú.",
         new Dictionary<string, object?> { ["frozenAt"] = frozenAt });
 
     /// <summary>409 · Chốt lần hai.</summary>
@@ -232,6 +232,22 @@ public static class RegistrationErrors
         ErrorCodes.DemoWorkflowsNotReadyToFreeze,
         "Chưa đủ điều kiện chốt danh sách",
         new Dictionary<string, object?> { ["blockers"] = blockers });
+
+    /// <summary>
+    /// 403 · Sửa workflow đã chốt nhưng người gọi không phải GVHD cũng không phải phản biện của
+    /// nhóm (FR-REG-09, lớp 2 của NFR-05).
+    /// </summary>
+    /// <remarks>
+    /// Mã riêng thay vì dùng thông điệp "chỉ GVHD" của <c>IAssignmentGuard</c>: sau khi chốt,
+    /// FR-REG-09 mở cho HAI vai, nên một thông điệp chỉ nói GVHD sẽ khiến phản biện tưởng mình
+    /// không có quyền (<c>backend/CLAUDE.md</c> §3.2).
+    /// </remarks>
+    public static ForbiddenException DemoWorkflowEditorNotAssigned(int userId, int teamId) => new(
+        ErrorCodes.ForbiddenAssignment,
+        "Chỉ GVHD hoặc phản biện của nhóm sửa được",
+        "Danh sách demo workflow đã chốt chỉ đổi được khi có ghi chú của giảng viên hướng dẫn "
+        + "hoặc của phản biện của chính nhóm đó (FR-REG-09).",
+        internalReason: $"UserId={userId} không phải GVHD cũng không phải Reviewer của TeamId={teamId}");
 
     /// <summary>400 · Sửa workflow đã chốt mà không ghi chú.</summary>
     public static BusinessRuleException DemoWorkflowChangeNoteRequired() => new(

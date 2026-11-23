@@ -4,6 +4,7 @@ using TriAssess.Application.Observations.Commands;
 using TriAssess.Application.Observations.Common;
 using TriAssess.Application.Observations.Queries;
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Ai;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Observations;
@@ -375,6 +376,151 @@ public sealed class OgaAndDossierTests
 
         dossier.IsIndustryMasked.Should().BeFalse();
         dossier.Industry.Should().NotBeNull();
+    }
+
+    // ── FR-OBS-08 · phần aiFindings của hồ sơ (đọc kết quả FR-AI-03) ────────────
+
+    [Fact]
+    public async Task Ho_so_mang_phat_hien_cua_lan_chay_AI_gan_nhat()
+    {
+        using var f = new ObservationFixture();
+        f.WithSession();
+        var submission = f.WithSubmission(SubmissionStatuses.Sealed);
+
+        f.WithAiRun(
+            submission.Id,
+            findings:
+            [
+                (AiFindingTypes.DocCodeInconsistency, AiFindingSeverities.High,
+                    "UC-07 có trong tài liệu nhưng không có trong mã nguồn", AiFindingStatuses.Open),
+                (AiFindingTypes.Risk, AiFindingSeverities.Medium,
+                    "Không có test cho luồng thanh toán", AiFindingStatuses.Confirmed),
+            ]);
+
+        f.AsSupervisor();
+
+        var dossier = await f.GetDossier().Handle(
+            new GetEvidenceDossierQuery(submission.Id), default);
+
+        var ai = dossier.Industry!.AiFindings;
+
+        ai.Should().HaveCount(2);
+        ai![0].CheckKey.Should().Be(AiFindingTypes.DocCodeInconsistency);
+        ai[0].Severity.Should().Be(AiFindingSeverities.High);
+        ai[0].Summary.Should().Be("UC-07 có trong tài liệu nhưng không có trong mã nguồn");
+
+        // Nhóm của fixture chưa khai repository, nên lý do CHỈ còn nói về số liệu commit — phát
+        // hiện của AI không phụ thuộc repository, và hai phần có lý do riêng.
+        dossier.Industry.UnavailableReason.Should().NotContain("AI");
+        dossier.Industry.UnavailableReason.Should().Contain("FR-EVD-07");
+    }
+
+    [Fact]
+    public async Task Phat_hien_da_bi_bac_KHONG_vao_ho_so()
+    {
+        using var f = new ObservationFixture();
+        f.WithSession();
+        var submission = f.WithSubmission(SubmissionStatuses.Sealed);
+
+        f.WithAiRun(
+            submission.Id,
+            findings:
+            [
+                (AiFindingTypes.Risk, AiFindingSeverities.Low, "Giữ lại", AiFindingStatuses.Open),
+                (AiFindingTypes.Risk, AiFindingSeverities.High, "Đã bác", AiFindingStatuses.Dismissed),
+            ]);
+
+        f.AsSupervisor();
+
+        var dossier = await f.GetDossier().Handle(
+            new GetEvidenceDossierQuery(submission.Id), default);
+
+        // FR-AI-04 là bước người sàng lọc; đưa phát hiện đã bác vào hồ sơ in cho hội đồng là dựng
+        // lại đúng cái nhiễu mà bước đó tồn tại để loại.
+        dossier.Industry!.AiFindings.Should().ContainSingle()
+            .Which.Summary.Should().Be("Giữ lại");
+    }
+
+    [Fact]
+    public async Task Lan_chay_AI_khong_neu_phat_hien_nao_cho_mang_RONG_chu_khong_null()
+    {
+        using var f = new ObservationFixture();
+        f.WithSession();
+        var submission = f.WithSubmission(SubmissionStatuses.Sealed);
+
+        f.WithAiRun(submission.Id);
+        f.AsSupervisor();
+
+        var dossier = await f.GetDossier().Handle(
+            new GetEvidenceDossierQuery(submission.Id), default);
+
+        // BR-34: rỗng = "AI chạy xong, không thấy gì"; null = "chưa chạy". Gộp hai thứ đó lại là
+        // nói với hội đồng rằng AI không tìm thấy vấn đề trong khi AI chưa từng chạy.
+        dossier.Industry!.AiFindings.Should().NotBeNull().And.BeEmpty();
+        dossier.Industry.UnavailableReason.Should().NotContain("AI");
+    }
+
+    [Fact]
+    public async Task Chua_chay_AI_lan_nao_thi_null_kem_LY_DO()
+    {
+        using var f = new ObservationFixture();
+        f.WithSession();
+        var submission = f.WithSubmission(SubmissionStatuses.Sealed);
+        f.AsSupervisor();
+
+        var dossier = await f.GetDossier().Handle(
+            new GetEvidenceDossierQuery(submission.Id), default);
+
+        dossier.Industry!.AiFindings.Should().BeNull();
+        dossier.Industry.UnavailableReason.Should().Contain("Chưa có lần chạy AI nào");
+    }
+
+    [Fact]
+    public async Task Lan_chay_gan_nhat_that_bai_thi_KHONG_lui_ve_lan_chay_cu()
+    {
+        using var f = new ObservationFixture();
+        f.WithSession();
+        var submission = f.WithSubmission(SubmissionStatuses.Sealed);
+
+        f.WithAiRun(
+            submission.Id,
+            startedAt: f.Clock.UtcNow.AddHours(-2),
+            findings: (AiFindingTypes.Risk, AiFindingSeverities.Low, "Của lần chạy cũ",
+                AiFindingStatuses.Open));
+
+        f.WithAiRun(submission.Id, AiRunStatuses.Failed, f.Clock.UtcNow);
+
+        f.AsSupervisor();
+
+        var dossier = await f.GetDossier().Handle(
+            new GetEvidenceDossierQuery(submission.Id), default);
+
+        // Kết quả của lần chạy trước ứng với một commit khác, nên dùng lại nó là thông tin SAI,
+        // không phải thông tin cũ.
+        dossier.Industry!.AiFindings.Should().BeNull();
+        dossier.Industry.UnavailableReason.Should().Contain("một commit khác");
+    }
+
+    [Fact]
+    public async Task BR_31_phat_hien_cua_AI_van_bi_che_voi_hoi_dong_truoc_khi_khoa()
+    {
+        using var f = new ObservationFixture();
+        f.WithSession();
+        var submission = f.WithSubmission(SubmissionStatuses.Sealed);
+
+        f.WithAiRun(
+            submission.Id,
+            findings: (AiFindingTypes.Risk, AiFindingSeverities.High, "Rủi ro",
+                AiFindingStatuses.Open));
+
+        f.AsReviewer();
+
+        var dossier = await f.GetDossier().Handle(
+            new GetEvidenceDossierQuery(submission.Id), default);
+
+        // Cổng BR-31 nằm ở người gọi: cả phần Industry bị che, nên phát hiện của AI cũng vậy.
+        dossier.IsIndustryMasked.Should().BeTrue();
+        dossier.Industry.Should().BeNull();
     }
 
     [Fact]

@@ -5,6 +5,7 @@ using TriAssess.Application.Observations.Queries;
 using TriAssess.Application.Registration.Common;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Ai;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
@@ -162,6 +163,68 @@ public sealed class ObservationFixture : IDisposable
         Submission = Db.AddSubmission(Team.Id, Round.Id, status, lockAt: Clock.UtcNow.AddDays(-1));
 
         return Submission;
+    }
+
+    /// <summary>
+    /// Một lần chạy AI của bộ minh chứng, kèm các phát hiện của nó — tiền đề của phần
+    /// <c>aiFindings</c> trong hồ sơ minh chứng (FR-OBS-08 đọc kết quả của FR-AI-03).
+    /// </summary>
+    /// <param name="submissionId">Bộ minh chứng đã niêm phong.</param>
+    /// <param name="status"><see cref="AiRunStatuses"/>.</param>
+    /// <param name="startedAt">Để xếp thứ tự khi một test dựng nhiều lần chạy.</param>
+    /// <param name="findings">Mỗi phần tử là một dòng <c>AiFindings</c>.</param>
+    public AiAssessmentRun WithAiRun(
+        int submissionId,
+        string status = AiRunStatuses.Succeeded,
+        DateTime? startedAt = null,
+        params (string FindingType, string Severity, string Title, string Status)[] findings)
+    {
+        var run = new AiAssessmentRun
+        {
+            SubmissionId = submissionId,
+            Model = "test-model",
+            PromptVersion = AiRunDefaults.CurrentPromptVersion,
+            Status = status,
+            TriggeredByUserId = ProgramManager.Id,
+            StartedAt = startedAt ?? Clock.UtcNow,
+            CompletedAt = status == AiRunStatuses.Succeeded ? Clock.UtcNow : null,
+
+            // CHECK constraint đòi run Failed phải có lý do (BR-34).
+            Error = status == AiRunStatuses.Failed ? "Nhà cung cấp trả 503" : null,
+            CreatedAt = Clock.UtcNow,
+            UpdatedAt = Clock.UtcNow,
+        };
+
+        Db.Context.AiAssessmentRuns.Add(run);
+        Db.Context.SaveChanges();
+
+        var sequence = 1;
+
+        foreach (var (findingType, severity, title, findingStatus) in findings)
+        {
+            var reviewed = findingStatus != AiFindingStatuses.Open;
+
+            Db.Context.AiFindings.Add(new AiFinding
+            {
+                RunId = run.Id,
+                Sequence = sequence++,
+                FindingType = findingType,
+                Severity = severity,
+                Title = title,
+                Detail = $"Chi tiết của {title}.",
+                Evidence = "[]",
+                Status = findingStatus,
+
+                // CHECK constraint: đã xét thì phải biết ai và lúc nào; chưa xét thì không được
+                // có người xét.
+                ReviewedByUserId = reviewed ? ProgramManager.Id : null,
+                ReviewedAt = reviewed ? Clock.UtcNow : null,
+            });
+        }
+
+        Db.Context.SaveChanges();
+
+        return run;
     }
 
     /// <summary>Đưa lượt vào trạng thái <c>InProgress</c> mà không qua command mở buổi.</summary>

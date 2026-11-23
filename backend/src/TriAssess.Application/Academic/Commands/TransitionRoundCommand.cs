@@ -32,11 +32,19 @@ public sealed record RoundTransitionResultDto
     public required DateTime TransitionedAt { get; init; }
 
     /// <summary>
-    /// Các điều kiện CHƯA KIỂM ĐƯỢC vì thuộc module chưa hiện thực. Khác rỗng không có nghĩa là
-    /// lỗi — xem ghi chú của <see cref="RoundTransitionPreflight"/>. Chúng cũng được ghi vào lý do
-    /// lưu ở <c>AuditLogs</c>.
+    /// Các điều kiện CHƯA KIỂM ĐƯỢC vì thuộc module chưa hiện thực. <b>Nay LUÔN rỗng</b>: SCH và
+    /// TRI đã lên nên mọi điều kiện của FR-ACD-08 đều đọc được dữ liệu thật — xem ghi chú của
+    /// <see cref="RoundTransitionPreflight"/>. Field được GIỮ để màn hình không phải sửa cùng lúc
+    /// với backend; điều kiện chưa đạt mà không chặn nay nằm ở <see cref="WarningChecks"/>.
     /// </summary>
     public required IReadOnlyList<TransitionCheckDto> DeferredChecks { get; init; }
+
+    /// <summary>
+    /// Các điều kiện CHƯA ĐẠT nhưng không chặn bước chuyển — nhóm chưa khai đủ slot, giảng viên
+    /// chưa khai slot nào. Khác rỗng không có nghĩa là lỗi: FR-ACD-08 chỉ yêu cầu liệt kê chúng.
+    /// Chúng cũng được ghi vào lý do lưu ở <c>AuditLogs</c> (NFR-13).
+    /// </summary>
+    public required IReadOnlyList<TransitionCheckDto> WarningChecks { get; init; }
 
     /// <summary>Mốc sau khi chuyển.</summary>
     public required RoundDto Round { get; init; }
@@ -156,6 +164,13 @@ public sealed class TransitionRoundCommandHandler(
             .Where(c => c.Status == TransitionCheckStatus.Deferred)
             .ToList();
 
+        // `Warning` cũng phải vào audit, vì nó là đúng cái tình huống mà dòng audit tồn tại để ghi
+        // lại: PM đóng đợt đăng ký khi vài nhóm chưa khai đủ slot. Ba tháng sau, câu hỏi "vì sao
+        // nhóm này không có lịch" chỉ trả lời được nếu danh sách đó còn.
+        var warnings = target.Checks
+            .Where(c => c.Status == TransitionCheckStatus.Warning)
+            .ToList();
+
         round.Status = request.To;
 
         // NFR-13: lần chuyển đi vào AuditLogs qua interceptor, nhưng interceptor chỉ thấy CỘT đổi.
@@ -163,7 +178,7 @@ public sealed class TransitionRoundCommandHandler(
         // nên chúng được ghi thành một dòng audit riêng — nếu không thì ba tháng sau không ai biết
         // vì sao một mốc được chuyển khi điều kiện chưa đủ.
         db.AuditLogs.Add(RoundTransitionAudit.Describe(
-            round, from, request.To, request.Reason, deferred, clock.UtcNow,
+            round, from, request.To, request.Reason, deferred, warnings, clock.UtcNow,
             currentUser.UserId, currentUser.IpAddress));
 
         await db.SaveChangesAsync(cancellationToken);
@@ -175,6 +190,7 @@ public sealed class TransitionRoundCommandHandler(
             To = request.To,
             TransitionedAt = clock.UtcNow,
             DeferredChecks = deferred,
+            WarningChecks = warnings,
 
             // Người gọi thay bằng bản đọc lại sau transaction.
             Round = null!,

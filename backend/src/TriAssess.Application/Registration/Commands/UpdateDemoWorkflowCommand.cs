@@ -162,8 +162,14 @@ public sealed class UpdateDemoWorkflowCommandHandler(
     }
 
     /// <summary>
-    /// Chưa chốt → chỉ leader. Đã chốt → chỉ GVHD của nhóm, và phải có ghi chú (FR-REG-09).
+    /// Chưa chốt → chỉ leader. Đã chốt → GVHD <b>hoặc phản biện</b> của nhóm, và phải có ghi chú
+    /// (FR-REG-09).
     /// </summary>
+    /// <remarks>
+    /// Hai vai chứ không một: FR-REG-09 ghi actor là <c>SYS, SUP, REV</c> và tiêu chí chấp nhận là
+    /// <i>"changes need a note from the supervisor or a reviewer"</i>. Phạm vi của phản biện là
+    /// NHÓM, không phải một lượt — xem <c>IAssignmentGuard.IsTeamReviewerAsync</c>.
+    /// </remarks>
     private async Task EnsureCanEditAsync(
         DemoWorkflow workflow,
         string? changeNote,
@@ -184,7 +190,16 @@ public sealed class UpdateDemoWorkflowCommandHandler(
             throw RegistrationErrors.DemoWorkflowsFrozen(workflow.FrozenAt!.Value);
         }
 
-        await assignmentGuard.EnsureTeamSupervisorAsync(userId, workflow.TeamId, cancellationToken);
+        // GVHD được hỏi TRƯỚC vì đó là đường đi thường xuyên; chỉ khi không phải GVHD mới tra
+        // CouncilMembers, nên lần sửa của GVHD không phải trả giá cho một truy vấn join ba bảng.
+        var isSupervisor = await assignmentGuard.IsTeamSupervisorAsync(
+            userId, workflow.TeamId, cancellationToken);
+
+        if (!isSupervisor
+            && !await assignmentGuard.IsTeamReviewerAsync(userId, workflow.TeamId, cancellationToken))
+        {
+            throw RegistrationErrors.DemoWorkflowEditorNotAssigned(userId, workflow.TeamId);
+        }
 
         if (string.IsNullOrWhiteSpace(changeNote))
         {
