@@ -8,7 +8,7 @@ React 18 + TypeScript + Vite. Nói chuyện với `backend/` qua REST `api/v1` v
 > **Màn nào xong, màn nào chưa: bảng §7 của `docs/design/frontend-flows.md`** — đó là nơi duy nhất giữ
 > trạng thái từng màn, file này không nhắc lại để khỏi lệch.
 > **Backend xong 12/12 module.** FE đã dựng `ai`, `tri`, `rpt` (2026-11-23). Còn thiếu: kênh realtime
-> `FR-OBS-11` (SignalR), SCR-03 dạng 5 mốc, và panel tiến độ trên dashboard PM.
+> `FR-OBS-11` (SignalR), SCR-03 dạng 5 mốc (panel tiến độ PM đã có).
 
 ---
 
