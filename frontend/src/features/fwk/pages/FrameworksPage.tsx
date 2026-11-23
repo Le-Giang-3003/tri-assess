@@ -42,12 +42,18 @@ const SORTS: Array<[string, string]> = [
 
 /** Bộ lọc sống trên URL: quay lại từ SCR-18 vẫn giữ đúng chỗ đang tra. */
 function readQuery(params: URLSearchParams): FrameworkQuery {
+  const page = Number(params.get('page'));
+  const type = params.get('milestoneType');
+  const status = params.get('status');
+  const sort = params.get('sort');
   return {
     q: params.get('q') || undefined,
-    milestoneType: (params.get('milestoneType') as MilestoneTypeWithFramework | null) || undefined,
-    status: (params.get('status') as FrameworkStatus | null) || undefined,
-    sort: params.get('sort') || undefined,
-    page: Number(params.get('page')) || 1,
+    milestoneType: FRAMEWORK_MILESTONE_TYPES.includes(type as MilestoneTypeWithFramework)
+      ? (type as MilestoneTypeWithFramework)
+      : undefined,
+    status: STATUSES.includes(status as FrameworkStatus) ? (status as FrameworkStatus) : undefined,
+    sort: SORTS.some(([value]) => value === sort) ? sort || undefined : undefined,
+    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
     pageSize: PAGE_SIZE,
   };
 }
@@ -83,10 +89,7 @@ function CreateFramework({ onCancel }: { onCancel: () => void }) {
   };
 
   return (
-    <form
-      onSubmit={submit}
-      className="border-border mb-10 max-w-3xl space-y-4 rounded-md border p-4"
-    >
+    <form onSubmit={submit} className="usr-filter-panel mb-6 space-y-4">
       <p className="text-sm font-medium">
         Khung mới — phiên bản 1, trạng thái Nháp, chưa có nhận định. Thêm nhận định ở màn soạn.
       </p>
@@ -189,11 +192,12 @@ function PublishedAt({ value }: { value: string | null }) {
   );
 }
 
-function FrameworkLink({ f }: { f: FrameworkListItem }) {
+function FrameworkLink({ f, search }: { f: FrameworkListItem; search: string }) {
   return (
     <Link
       to={ROUTES.pmFramework(f.id)}
-      className="figures font-medium whitespace-nowrap underline-offset-2 hover:underline"
+      state={{ frameworkSearch: search }}
+      className="figures font-medium break-words underline-offset-2 hover:underline"
     >
       {f.code} v{f.version}
     </Link>
@@ -224,6 +228,7 @@ export default function FrameworksPage() {
 
   return (
     <Page
+      className="fwk-workspace"
       title="Khung đánh giá"
       description="Mỗi khung là một phiên bản bất biến của bộ tiêu chí cho một loại mốc. Đã publish thì chỉ đọc; đổi tiêu chí bằng cách tạo phiên bản mới."
       actions={
@@ -245,66 +250,77 @@ export default function FrameworksPage() {
         onSubmit={apply}
         role="search"
         aria-label="Lọc khung đánh giá"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))_minmax(0,1.5fr)_auto] xl:items-end"
+        className="usr-filter-panel"
       >
-        <Field label="Tìm" className="sm:col-span-3 xl:col-span-1">
-          {(a) => (
-            <Input
-              {...a}
-              name="q"
-              defaultValue={query.q}
-              maxLength={100}
-              placeholder="Mã hoặc tên khung"
-              className="h-9"
-            />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Field label="Tìm">
+            {(a) => (
+              <Input
+                {...a}
+                name="q"
+                defaultValue={query.q}
+                maxLength={100}
+                placeholder="Mã hoặc tên khung"
+                className="h-9"
+              />
+            )}
+          </Field>
+          <Field label="Loại mốc">
+            {(a) => (
+              <Select {...a} name="milestoneType" defaultValue={query.milestoneType ?? ''}>
+                <option value="">Mọi loại mốc</option>
+                {FRAMEWORK_MILESTONE_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {FRAMEWORK_MILESTONE_TYPE_LABEL[t]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Trạng thái">
+            {(a) => (
+              <Select {...a} name="status" defaultValue={query.status ?? ''}>
+                <option value="">Mọi trạng thái</option>
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {FRAMEWORK_STATUS_LABEL[s]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Sắp xếp">
+            {(a) => (
+              <Select {...a} name="sort" defaultValue={query.sort ?? ''}>
+                {SORTS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
+        <div className="usr-filter-actions">
+          <Button type="submit">
+            <Search aria-hidden="true" />
+            Lọc
+          </Button>
+          {(filtered || query.sort) && (
+            <Button type="button" variant="ghost" onClick={() => setParams({})}>
+              Xoá bộ lọc
+            </Button>
           )}
-        </Field>
-        <Field label="Loại mốc">
-          {(a) => (
-            <Select {...a} name="milestoneType" defaultValue={query.milestoneType ?? ''}>
-              <option value="">Mọi loại mốc</option>
-              {FRAMEWORK_MILESTONE_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {FRAMEWORK_MILESTONE_TYPE_LABEL[t]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Trạng thái">
-          {(a) => (
-            <Select {...a} name="status" defaultValue={query.status ?? ''}>
-              <option value="">Mọi trạng thái</option>
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {FRAMEWORK_STATUS_LABEL[s]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Sắp xếp">
-          {(a) => (
-            <Select {...a} name="sort" defaultValue={query.sort ?? ''}>
-              {SORTS.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Button
-          type="submit"
-          variant="outline"
-          className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1"
-        >
-          <Search aria-hidden="true" />
-          Lọc
-        </Button>
+        </div>
       </form>
 
-      <div className="mt-8">
+      <div className="usr-results mt-6">
+        <div className="usr-results-heading">
+          <h2>Danh sách khung</h2>
+          {frameworks.data && (
+            <span>{formatCount(frameworks.data.pagination.totalItems)} khung khớp bộ lọc</span>
+          )}
+        </div>
         <Loaded query={frameworks} rows={8} messages={FWK_MESSAGES}>
           {({ items, pagination }) =>
             items.length === 0 ? (
@@ -326,7 +342,7 @@ export default function FrameworksPage() {
                   {items.map((f) => (
                     <li key={f.id} className="space-y-1 py-2.5 text-sm">
                       <p className="flex flex-wrap items-center gap-2">
-                        <FrameworkLink f={f} />
+                        <FrameworkLink f={f} search={params.toString()} />
                         <FrameworkStatusTag status={f.status} />
                       </p>
                       <p>{f.name}</p>
@@ -344,7 +360,12 @@ export default function FrameworksPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="relative -mx-4 hidden overflow-x-auto px-4 sm:block">
+                <div
+                  className="usr-table-scroll hidden sm:block"
+                  role="region"
+                  aria-label="Bảng khung đánh giá, cuộn ngang để xem đầy đủ"
+                  tabIndex={0}
+                >
                   <table className="ledger min-w-[880px]">
                     <caption className="sr-only">Khung đánh giá khớp bộ lọc</caption>
                     <thead>
@@ -376,12 +397,10 @@ export default function FrameworksPage() {
                           className="border-border hover:bg-accent/60 border-b align-top"
                         >
                           <td>
-                            <FrameworkLink f={f} />
+                            <FrameworkLink f={f} search={params.toString()} />
                           </td>
                           <td className="max-w-0">
-                            <span className="block truncate" title={f.name}>
-                              {f.name}
-                            </span>
+                            <span className="block break-words">{f.name}</span>
                             <span className="text-muted-foreground block text-xs">
                               {FRAMEWORK_MILESTONE_TYPE_LABEL[f.milestoneType]}
                             </span>

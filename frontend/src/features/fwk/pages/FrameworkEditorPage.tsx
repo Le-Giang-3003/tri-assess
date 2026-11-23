@@ -57,7 +57,7 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <dl className="border-border border-t">
         <Row label="Mã">
           <span className="figures">
@@ -83,7 +83,7 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
       </dl>
       <fieldset
         disabled={!framework.isEditable}
-        className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2"
+        className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2"
       >
         <Field label="Tên" error={fieldError(update.error, 'name')} className="sm:col-span-2">
           {(a) => (
@@ -272,7 +272,7 @@ function ScoreMatrix({ frameworkId }: { frameworkId: number }) {
 function Editor({ framework }: { framework: Framework }) {
   const copied = (useLocation().state as { copied?: string } | null)?.copied;
   return (
-    <div className="space-y-12">
+    <div className="space-y-6">
       {(copied || !framework.isEditable || framework.usedByRoundCount > 0) && (
         <div className="max-w-3xl space-y-3">
           {copied && <Note icon={CircleCheck}>{copied}</Note>}
@@ -305,7 +305,7 @@ function Editor({ framework }: { framework: Framework }) {
           {!framework.isEditable && <NewVersionAction framework={framework} />}
         </div>
       )}
-      <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
         <Section id="info" title="Thông tin khung" className="xl:col-span-7">
           <FrameworkInfo key={framework.id} framework={framework} />
         </Section>
@@ -329,10 +329,13 @@ export default function FrameworkEditorPage() {
   const id = Number(useParams().id);
   const framework = useFramework(id);
   const f = framework.data;
+  const state = useLocation().state as { frameworkSearch?: unknown } | null;
+  const search = typeof state?.frameworkSearch === 'string' ? state.frameworkSearch : '';
 
   return (
     <Page
-      back={{ to: ROUTES.pmFrameworks, label: 'Khung đánh giá' }}
+      className="fwk-workspace"
+      back={{ to: `${ROUTES.pmFrameworks}${search ? `?${search}` : ''}`, label: 'Khung đánh giá' }}
       title={
         f ? (
           <span className="figures">

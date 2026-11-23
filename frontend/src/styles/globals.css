@@ -411,31 +411,31 @@
 }
 
 /* Admin workspace: task filters, readable records and consistent section rhythm. */
-:is(.usr-workspace, .acd-workspace) .page-heading {
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .page-heading {
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--border);
 }
-:is(.usr-workspace, .acd-workspace) .page-heading h1 {
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .page-heading h1 {
   font-size: 1.75rem;
   line-height: 2.25rem;
 }
-:is(.usr-workspace, .acd-workspace) .page-body { margin-top: 1.5rem; }
-:is(.usr-workspace, .acd-workspace) .section {
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .page-body { margin-top: 1.5rem; }
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .section {
   padding: 1.25rem;
   border-radius: 0.75rem;
 }
-:is(.usr-workspace, .acd-workspace) .section > header {
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .section > header {
   padding-top: 0;
   gap: 0.5rem 1rem;
 }
-:is(.usr-workspace, .acd-workspace) .section > header::before { content: none; }
-:is(.usr-workspace, .acd-workspace) .section > header h2 {
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .section > header::before { content: none; }
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .section > header h2 {
   font-size: 1.125rem;
   line-height: 1.75rem;
   letter-spacing: -0.015em;
 }
-:is(.usr-workspace, .acd-workspace) .section > .body { padding-top: 1rem; }
-:is(.usr-workspace, .acd-workspace) .section .section { padding: 0; }
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .section > .body { padding-top: 1rem; }
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .section .section { padding: 0; }
 .usr-filter-panel {
   min-width: 0;
   padding: 1.25rem;
@@ -498,13 +498,13 @@
 }
 .usr-results-heading h2 { font-size: 1rem; font-weight: 600; }
 .usr-results-heading > span { font-size: 0.8125rem; color: var(--text-secondary); }
-:is(.usr-workspace, .acd-workspace) .ledger th {
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .ledger th {
   background: var(--surface-subtle);
   padding: 0.75rem;
   border-bottom-width: 1px;
 }
-:is(.usr-workspace, .acd-workspace) .ledger td { padding: 0.875rem 0.75rem; }
-:is(.usr-workspace, .acd-workspace) .ledger tbody tr { animation: none; }
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .ledger td { padding: 0.875rem 0.75rem; }
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .ledger tbody tr { animation: none; }
 .usr-person-link { display: flex; align-items: center; gap: 0.75rem; }
 .usr-person-mark {
   display: grid;
@@ -528,8 +528,8 @@
   font-size: 0.8125rem;
   line-height: 1.25rem;
 }
-:is(.usr-workspace, .acd-workspace) .ledger :is(th, td):first-child { padding-left: 0.75rem; }
-:is(.usr-workspace, .acd-workspace) .ledger :is(th, td):last-child { padding-right: 0.75rem; }
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .ledger :is(th, td):first-child { padding-left: 0.75rem; }
+:is(.usr-workspace, .acd-workspace, .fwk-workspace) .ledger :is(th, td):last-child { padding-right: 0.75rem; }
 .usr-table-scroll {
   position: relative;
   max-width: 100%;
@@ -539,9 +539,21 @@
   border-radius: 0.5rem;
 }
 @media (max-width: 639px) {
-  :is(.usr-workspace, .acd-workspace) .page-heading h1 { font-size: 1.5rem; line-height: 2rem; }
-  :is(.usr-workspace, .acd-workspace) :is(.section, .usr-filter-panel, .usr-results) { padding: 1rem; }
+  :is(.usr-workspace, .acd-workspace, .fwk-workspace) .page-heading h1 { font-size: 1.5rem; line-height: 2rem; }
+  :is(.usr-workspace, .acd-workspace, .fwk-workspace) :is(.section, .usr-filter-panel, .usr-results) { padding: 1rem; }
   .usr-filter-panel :is(input:not([type='hidden']), select),
   .usr-notice-filter :is(input:not([type='hidden']), select) { font-size: 1rem; min-height: 2.75rem; }
   .usr-filter-actions > button { min-height: 2.75rem; }
+}
+
+.fwk-workspace { overflow-wrap: anywhere; }
+.fwk-workspace input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+.fwk-workspace select { min-height: 2.5rem; }
+.fwk-workspace .section { min-width: 0; }
+.fwk-score-fields { align-items: end; }
+.fwk-workspace .fwk-claim-scroll { container-type: inline-size; }
+.fwk-workspace .fwk-claim-editor { width: calc(100cqw - 1.5rem); }
+@media (max-width: 639px) {
+  .fwk-workspace input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+  .fwk-workspace select { font-size: 1rem; min-height: 2.75rem; }
 }
