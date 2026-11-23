@@ -44,7 +44,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
   const err = (i: number, name: string) => fieldError(save.error, `components[${i}].${name}`);
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       {rows.length === 0 && (
         <p className="text-muted-foreground text-sm">
           Chưa có thành phần điểm nào. Khung Hội đồng bảo vệ cần ít nhất một thành phần, tổng trọng
@@ -57,7 +57,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
             const problems = rowProblems(r);
             return (
               <li key={r.key} className="space-y-3 py-3">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_6rem_6rem_9rem_6rem_auto] sm:items-end">
+                <div className="fwk-score-fields grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <Field label="Mã" error={err(i, 'code')}>
                     {(a) => (
                       <Input
@@ -152,7 +152,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
                       variant="ghost"
                       title={`Bỏ thành phần dòng ${i + 1}`}
                       onClick={() => setRows(rows.filter((_, j) => j !== i))}
-                      className="h-9 px-2"
+                      className="h-9 justify-self-start px-2"
                     >
                       <X aria-hidden="true" />
                       <span className="sr-only">Bỏ thành phần dòng {i + 1}</span>

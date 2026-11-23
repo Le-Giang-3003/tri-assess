@@ -6,6 +6,7 @@ import { useLocation } from 'react-router';
 import { z } from 'zod';
 
 import { Missing, Row } from '@/components/common/DataList';
+import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
@@ -285,58 +286,53 @@ export default function AccountPage() {
   }, [hash, key, ready]);
 
   return (
-    <div className="mx-auto max-w-[1100px] px-4 pt-8 pb-16 sm:px-8 lg:px-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Tài khoản của tôi</h1>
-      <p className="text-muted-foreground mt-1.5 max-w-[60ch] text-sm">
-        Hồ sơ đến từ danh sách import của chương trình — sai thì báo Program Manager. Ở đây bạn đổi
-        mật khẩu dự phòng, GitHub username và lựa chọn nghiên cứu.
-      </p>
-
-      {me.error ? (
-        <ProblemNotice error={me.error} className="mt-10" />
-      ) : !me.data ? (
-        <div className="mt-10 space-y-3" aria-busy="true">
-          {Array.from({ length: 6 }, (_, i) => (
-            <span key={i} className="bg-muted block h-4 w-full animate-pulse rounded" />
-          ))}
-        </div>
-      ) : (
-        <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-12 lg:grid-cols-12">
-          <Section id="profile" title="Hồ sơ" className="lg:col-span-7">
-            <Profile me={me.data} />
-          </Section>
-          <Section id="assignments" title="Phân công" hint="hiện tại" className="lg:col-span-5">
-            <Assignments me={me.data} />
-          </Section>
-          <Section
-            id="password"
-            title="Mật khẩu dự phòng"
-            aside={me.data.user.hasPassword ? 'đã đặt' : 'chưa đặt'}
-            className="scroll-mt-20 lg:col-span-7"
-          >
-            <p className="text-muted-foreground mb-4 max-w-[60ch] text-sm">
-              Chỉ dùng khi không đăng nhập được bằng Google. Đổi xong, các phiên đăng nhập khác bị
-              đăng xuất.
-            </p>
-            <ChangePasswordForm
-              key={String(me.data.user.hasPassword)}
-              hasPassword={me.data.user.hasPassword}
-              change={change}
-            />
-          </Section>
-          <Section id="github" title="GitHub username" className="lg:col-span-5">
-            <GitHubUsername me={me.data} />
-          </Section>
-          <Section
-            id="research"
-            title="Dữ liệu nghiên cứu"
-            aside={`theo thông báo v${me.data.privacyNotice.currentVersion}`}
-            className="lg:col-span-12"
-          >
-            <ResearchConsent me={me.data} />
-          </Section>
-        </div>
-      )}
-    </div>
+    <Page
+      className="usr-workspace"
+      title="Tài khoản của tôi"
+      description="Hồ sơ đến từ danh sách import của chương trình — sai thì báo Program Manager. Ở đây bạn đổi mật khẩu dự phòng, GitHub username và lựa chọn nghiên cứu."
+    >
+      <Loaded query={me} rows={8}>
+        {(data) => (
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+            <div className="space-y-6 xl:col-span-7">
+              <Section id="profile" title="Hồ sơ">
+                <Profile me={data} />
+              </Section>
+              <Section id="assignments" title="Phân công" aside="hiện tại">
+                <Assignments me={data} />
+              </Section>
+            </div>
+            <div className="space-y-6 xl:col-span-5">
+              <Section
+                id="password"
+                title="Mật khẩu dự phòng"
+                aside={data.user.hasPassword ? 'đã đặt' : 'chưa đặt'}
+                className="scroll-mt-20"
+              >
+                <p className="text-muted-foreground mb-4 max-w-[60ch] text-sm">
+                  Chỉ dùng khi không đăng nhập được bằng Google. Đổi xong, các phiên đăng nhập khác
+                  bị đăng xuất.
+                </p>
+                <ChangePasswordForm
+                  key={String(data.user.hasPassword)}
+                  hasPassword={data.user.hasPassword}
+                  change={change}
+                />
+              </Section>
+              <Section id="github" title="GitHub username">
+                <GitHubUsername me={data} />
+              </Section>
+              <Section
+                id="research"
+                title="Dữ liệu nghiên cứu"
+                aside={`theo thông báo v${data.privacyNotice.currentVersion}`}
+              >
+                <ResearchConsent me={data} />
+              </Section>
+            </div>
+          </div>
+        )}
+      </Loaded>
+    </Page>
   );
 }

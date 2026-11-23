@@ -274,7 +274,12 @@ export function UseCaseLedger({
               {canWrite && ' Thêm use case đầu tiên và gắn nó với một tính năng của phiếu.'}
             </p>
           ) : (
-            <div className="relative -mx-4 overflow-x-auto px-4">
+            <div
+              className="usr-table-scroll"
+              role="region"
+              aria-label="Bảng use case, cuộn ngang để xem đầy đủ"
+              tabIndex={0}
+            >
               <table className="ledger min-w-[900px]">
                 <caption className="sr-only">Sổ use case của nhóm, ba nguồn mỗi use case</caption>
                 <thead>
@@ -284,7 +289,9 @@ export function UseCaseLedger({
                         <span className="sr-only">Chọn</span>
                       </th>
                     )}
-                    <th scope="col">Use case</th>
+                    <th scope="col" className="min-w-64">
+                      Use case
+                    </th>
                     <th scope="col" className="w-28">
                       Tính năng
                     </th>

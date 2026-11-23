@@ -15,9 +15,10 @@ export function useScheduleRound(basePath: (roundId: number) => string) {
   const roundId = Number(params.roundId) || working.targetRound?.id || 0;
   const round = working.roundList.find((r) => r.id === roundId);
   const picker = (
-    <label className="flex w-full items-center gap-2 text-sm sm:w-auto">
-      <span className="text-muted-foreground">Mốc</span>
+    <label className="sch-picker flex w-full items-center gap-2 text-sm sm:w-auto">
+      <span className="text-muted-foreground shrink-0 whitespace-nowrap">Mốc</span>
       <Select
+        aria-label="Mốc"
         value={roundId || ''}
         onChange={(e) => void navigate(basePath(Number(e.target.value)))}
         className="w-full sm:w-auto sm:min-w-[14rem]"

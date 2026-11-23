@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 
-import { Page, Skeleton } from '@/components/common/Page';
+import { Loaded, Page } from '@/components/common/Page';
 import { ROUTES } from '@/constants/routes';
 import { useTeam } from '@/features/acd/api/acd-api';
 import { AnalyticsScreen } from '@/features/anl/components/AnalyticsScreen';
@@ -53,6 +53,7 @@ function Frame({
 }) {
   return (
     <Page
+      className="reg-workspace"
       title={code ? `${TEAM_SCREEN_TITLE[screen]} · ${code}` : TEAM_SCREEN_TITLE[screen]}
       description={DESCRIPTION[screen]}
       back={back}
@@ -82,7 +83,9 @@ export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
   };
   return (
     <Frame screen={screen} code={team.data?.projectCode} back={back} tabs={tabs}>
-      <Screen screen={screen} teamId={teamId} />
+      <Loaded query={team} rows={6}>
+        {() => <Screen key={teamId} screen={screen} teamId={teamId} />}
+      </Loaded>
     </Frame>
   );
 }
@@ -99,15 +102,17 @@ export function MyTeamPage({ screen }: { screen: TeamScreen }) {
   const { me, team } = useMyTeam();
   return (
     <Frame screen={screen} code={team?.projectCode} tabs={MY_TABS}>
-      {me.isPending ? (
-        <Skeleton rows={6} />
-      ) : team ? (
-        <Screen screen={screen} teamId={team.teamId} />
-      ) : (
-        <p className="text-muted-foreground border-border border-t py-6 text-sm">
-          Bạn chưa thuộc nhóm nào. Program Manager xếp nhóm khi import danh sách của kỳ.
-        </p>
-      )}
+      <Loaded query={me} rows={6}>
+        {() =>
+          team ? (
+            <Screen key={team.teamId} screen={screen} teamId={team.teamId} />
+          ) : (
+            <p className="text-muted-foreground border-border border-t py-6 text-sm">
+              Bạn chưa thuộc nhóm nào. Program Manager xếp nhóm khi import danh sách của kỳ.
+            </p>
+          )
+        }
+      </Loaded>
     </Frame>
   );
 }

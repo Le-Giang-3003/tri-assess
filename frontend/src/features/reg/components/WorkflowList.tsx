@@ -70,7 +70,7 @@ function WorkflowForm({
   };
 
   return (
-    <form onSubmit={submit} className="border-border space-y-3 rounded-md border p-4">
+    <form onSubmit={submit} className="border-border flex flex-col gap-4 rounded-md border p-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {workflow ? (
           <p className="text-sm">

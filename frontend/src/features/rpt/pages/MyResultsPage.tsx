@@ -1,0 +1,151 @@
+import { useState } from 'react';
+
+import { Note, StatusTag } from '@/components/common/DataList';
+import { Field, Textarea } from '@/components/common/Field';
+import { Loaded, Page } from '@/components/common/Page';
+import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { Section } from '@/components/common/Section';
+import { Button } from '@/components/ui/button';
+import { useRespondActionItem } from '@/features/tri/api/tri-api';
+import {
+  ACTION_STATUS_LABEL,
+  OUTCOME_LABEL,
+  PRIORITY_LABEL,
+  TRI_MESSAGES,
+} from '@/features/tri/labels';
+import { formatDateTime, formatShortDateTime } from '@/lib/format';
+
+import { useMyResults } from '../api/rpt-api';
+import { CLAIM_VERDICT_LABEL, RPT_MESSAGES } from '../labels';
+import type { MyActionItem, MyResult } from '../types';
+
+/** SCR-58: trả lời một mục cần xử lý. Chỉ nhóm trưởng được; server trả 403 cho người khác. */
+function RespondForm({ item }: { item: MyActionItem }) {
+  const respond = useRespondActionItem();
+  const [text, setText] = useState('');
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        respond.mutate({ id: item.id, response: text });
+      }}
+    >
+      <Field label="Phản hồi của nhóm">
+        {(p) => <Textarea {...p} value={text} onChange={(e) => setText(e.target.value)} />}
+      </Field>
+      <Button type="submit" disabled={respond.isPending || !text.trim()}>
+        Gửi phản hồi
+      </Button>
+      {respond.error && <ProblemNotice error={respond.error} messages={TRI_MESSAGES} />}
+    </form>
+  );
+}
+
+function Result({ r }: { r: MyResult }) {
+  // Hiện effectiveOutcome: đó là thứ có hiệu lực sau khi theo dõi hạn sửa.
+  const mine = r.myOutcome?.effectiveOutcome ?? r.myOutcome?.outcome ?? null;
+  return (
+    <Section
+      id={`round-${r.roundId}`}
+      title={r.roundName}
+      aside={`Công bố ${formatDateTime(r.publishedAt)} · khung ${r.frameworkCode} v${r.frameworkVersion}`}
+    >
+      <div className="space-y-5 text-sm">
+        <div className="flex flex-wrap gap-x-8 gap-y-2">
+          <div>
+            Nhóm {r.projectCode}: <b>{r.teamOutcome ? OUTCOME_LABEL[r.teamOutcome] : 'Không có kết luận'}</b>
+          </div>
+          {r.myOutcome && (
+            <div>
+              Của bạn: <b>{mine ? OUTCOME_LABEL[mine] : 'Chưa có'}</b>
+            </div>
+          )}
+          {r.myTotalScore !== null && (
+            <div>
+              Điểm tổng của bạn: <b className="figures">{r.myTotalScore}</b>
+            </div>
+          )}
+        </div>
+        {r.teamOutcomeNote && <p>{r.teamOutcomeNote}</p>}
+        {r.myOutcome?.outcomeNote && <p>{r.myOutcome.outcomeNote}</p>}
+        {r.revisionDueAt && <Note>Hạn chỉnh sửa: {formatDateTime(r.revisionDueAt)}</Note>}
+        {r.followUpResult === 'Failed' && <Note>Chỉnh sửa không hoàn tất đúng hạn — kết luận đã bị hạ.</Note>}
+
+        {r.claimResults.length > 0 && (
+          <ul className="divide-border divide-y">
+            {r.claimResults.map((c) => (
+              <li key={`${c.claimCode}-${c.isPersonal}`} className="flex flex-wrap items-center gap-2 py-2">
+                <b>{c.claimCode}</b>
+                <span>{c.claimName}</span>
+                {c.isPersonal && <StatusTag>Cá nhân</StatusTag>}
+                {c.insufficientEvidence ? (
+                  <StatusTag tone="alert">Thiếu bằng chứng</StatusTag>
+                ) : (
+                  c.verdict && <StatusTag tone="strong">{CLAIM_VERDICT_LABEL[c.verdict]}</StatusTag>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {r.scoreComponents.length > 0 && (
+          <ul className="divide-border divide-y">
+            {r.scoreComponents.map((s) => (
+              <li key={s.code} className="flex flex-wrap items-center gap-2 py-2">
+                <span>{s.name}</span>
+                <span className="figures">
+                  {s.averageScore}/{s.maxScore}
+                </span>
+                {s.belowFloor && <StatusTag tone="alert">Dưới ngưỡng</StatusTag>}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {r.actionItems.length > 0 && (
+          <div className="space-y-3">
+            <h3 className="font-medium">Mục cần xử lý</h3>
+            {r.actionItems.map((a) => (
+              <div key={a.id} className="border-border space-y-2 rounded-md border p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <b>{a.code}</b>
+                  <StatusTag tone={a.priority === 'Mandatory' ? 'strong' : 'neutral'}>
+                    {PRIORITY_LABEL[a.priority]}
+                  </StatusTag>
+                  <StatusTag>{ACTION_STATUS_LABEL[a.status]}</StatusTag>
+                  {a.dueAt && <span className="text-muted-foreground">hạn {formatShortDateTime(a.dueAt)}</span>}
+                </div>
+                <div>{a.title}</div>
+                {a.verificationNote && <p className="text-muted-foreground">Nhận xét: {a.verificationNote}</p>}
+                {(a.status === 'Open' || a.status === 'Rejected') && <RespondForm item={a} />}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+/** SCR-57/58 — kết quả đã công bố của chính sinh viên và việc cần xử lý (FR-RPT-03, FR-TRI-11). */
+export function MyResultsPage() {
+  const query = useMyResults();
+  return (
+    <Page title="Kết quả của tôi">
+      <Loaded query={query} messages={RPT_MESSAGES}>
+        {(rows) =>
+          rows.length === 0 ? (
+            <Note>Chưa có kết quả nào được công bố. Kết quả hiện ra khi hội đồng công bố quyết định.</Note>
+          ) : (
+            <div className="space-y-10">
+              {rows.map((r) => (
+                <Result key={r.roundId} r={r} />
+              ))}
+            </div>
+          )
+        }
+      </Loaded>
+    </Page>
+  );
+}

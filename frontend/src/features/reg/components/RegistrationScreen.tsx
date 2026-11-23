@@ -159,6 +159,9 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
     })),
   );
   const [file, setFile] = useState<File | null>(null);
+  const snapshot = JSON.stringify({ features, changes });
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+  const unsaved = snapshot !== savedSnapshot;
   const badRow =
     patch.error instanceof ApiError && patch.error.code === 'REGISTRATION_CHANGE_REASON_REQUIRED'
       ? Number(patch.error.problem.sequence)
@@ -188,15 +191,20 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
         type="button"
         disabled={invalid || patch.isPending}
         onClick={() =>
-          patch.mutate({
-            features: features.map((f) => ({
-              ...f,
-              code: f.code.trim(),
-              title: f.title.trim(),
-              actorName: f.actorName.trim(),
-            })),
-            changes: changes.map(toChangeInput),
-          })
+          void patch
+            .mutateAsync({
+              features: features.map((f) => ({
+                ...f,
+                code: f.code.trim(),
+                title: f.title.trim(),
+                actorName: f.actorName.trim(),
+              })),
+              changes: changes.map(toChangeInput),
+            })
+            .then(
+              () => setSavedSnapshot(snapshot),
+              () => undefined,
+            )
         }
       >
         Lưu bản nháp
@@ -205,8 +213,8 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
       <div className="border-border space-y-3 border-t pt-6">
         <h3 className="text-sm font-semibold">Gửi GVHD duyệt</h3>
         <p className="text-muted-foreground max-w-[64ch] text-xs">
-          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa 50 MB; server lưu SHA-256 để nhóm
-          đối chiếu đúng bản đã gửi.
+          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa 50 MB. Mã SHA-256 giúp đối chiếu
+          đúng bản đã gửi.
         </p>
         <label htmlFor="submit-file" className="sr-only">
           File phiếu đăng ký
@@ -216,11 +224,16 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
           variant="default"
           label="Gửi GVHD"
           confirmLabel="Gửi phiên bản"
-          disabled={!file}
+          disabled={!file || invalid || unsaved || patch.isPending}
           consequence={`Gửi v${detail.version.versionLabel} kèm ${file?.name ?? 'file'}. Trong lúc GVHD xem, nhóm không sửa được; bị trả lại thì sửa tiếp.`}
           pending={submit.isPending}
           onConfirm={() => submit.mutateAsync(file!)}
         />
+        {unsaved && (
+          <p role="status" className="text-muted-foreground text-sm">
+            Có thay đổi chưa lưu. Lưu bản nháp trước khi gửi GVHD.
+          </p>
+        )}
         {submit.error && <ProblemNotice error={submit.error} messages={REG_MESSAGES} />}
       </div>
     </div>
@@ -469,7 +482,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
       messages={{ FORBIDDEN_ASSIGNMENT: 'Bạn không thuộc nhóm này và không phải GVHD của nhóm.' }}
     >
       {(list) => {
-        const current = selected ?? list[0]?.id ?? null;
+        const current = list.some((v) => v.id === selected) ? selected : (list[0]?.id ?? null);
         const pending = list.find((v) => v.status === 'Draft' || v.status === 'Submitted');
         const baseline = list.find((v) => v.status === 'Baseline');
         const isMemberOnly = !access.isLeader && !access.isSupervisor && !access.isPm;
@@ -484,7 +497,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 </p>
               </div>
             )}
-            <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
               <Section
                 id="versions"
                 title="Phiên bản"

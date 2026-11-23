@@ -325,7 +325,7 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 02 | `/privacy-notice` | chung | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | `USR-05` | ✅ | ✅ |
 | 03 | `/` | chung | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | `RPT-01`, `SCH-11` | ⬜ | 🟡 tạm |
 | 04 | `/account` | chung | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | `AUTH-03`, `06`; `USR-04`, `05` | ✅ | ✅ |
-| 05 | `/notifications` | chung | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | `RPT-04` | ⬜ | ⬜ |
+| 05 | `/notifications` | chung | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | `RPT-04` | ✅ | ✅ |
 | 10 | `/admin/users` | admin | ✔ | — | — | — | — | — | — | `USR-01` | ✅ | ✅ |
 | 11 | `/admin/users/:id` | admin | ✔ | — | — | — | — | — | — | `USR-01`, `USR-04` | ✅ | ✅ |
 | 12 | `/admin/permission-report` | admin | ✔ | — | — | — | — | — | — | `USR-06` | ✅ | ✅ |
@@ -343,9 +343,9 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 24 | `/pm/rooms` | pm | — | ✔ | — | — | — | — | — | `SCH-08` | ✅ | ✅ |
 | 25 | `/pm/schedule/:roundId` | pm | — | ✔ | — | — | — | — | — | `SCH-02`, `05`, `06`, `09`, `10` | ✅ | ✅ |
 | 26 | `/pm/schedule/:roundId/board` | pm | — | ✔ | — | — | — | — | — | `SCH-07`, `12`, `13` | ✅ | ✅ |
-| 27 | `/pm/progress/:roundId` | pm | — | ✔ | — | — | — | — | — | `RPT-01`; `ANL-03`; `TRI-03` | 🟡 | ⬜ |
-| 28 | `/pm/exports` | pm | — | ✔ | — | — | — | — | — | `RPT-02`, `05` | ⬜ | ⬜ |
-| 29 | `/pm/carry-over/:roundId` | pm | — | ✔ | — | — | — | — | — | `TRI-14` | ⬜ | ⬜ |
+| 27 | `/pm/progress/:roundId` | pm | — | ✔ | — | — | — | — | — | `RPT-01`; `ANL-03`; `TRI-03` | ✅ | ✅ |
+| 28 | `/pm/exports` | pm | — | ✔ | — | — | — | — | — | `RPT-02`, `05` | ✅ | ✅ |
+| 29 | `/pm/carry-over/:roundId` | pm | — | ✔ | — | — | — | — | — | `TRI-14` | ✅ | ✅ |
 | 30 | `/me/availability/:roundId` | me | — | — | ✔ | ✔ | ✔ | — | — | `SCH-03` | ✅ | ✅ |
 | 31 | `/me/schedule` | me | — | — | ✔ | ✔ | ✔ | ✔ | ✔ | `SCH-11` | ✅ | ✅ |
 | 32 | `/sup/teams` | sup | — | — | ⊘ | ✔ | — | — | — | `REG-10`; `OBS-09` | ✅ | ✅ |
@@ -355,7 +355,7 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 36 | `/sup/teams/:id/analytics` | sup | — | ✔ | ⊘ | ✔ | — | — | — | `ANL-03`, `04` | ✅ | ⬜ |
 | 40 | `/cnc/sessions` | cnc | — | — | ⊘ | — | ✔ | — | — | `SCH-11` | ✅ | ✅ |
 | 41 | `/cnc/sessions/:id/dossier` | cnc | — | — | ⊘ | 👁 | ✔ *(chỉ `Sealed`; Industry bị che)* | — | — | `EVD-02`, `03`; `OBS-08`; `REG-10` | ✅ | ⬜ |
-| 42 | `/cnc/sessions/:id` | cnc | — | 👁 *(ma trận)* | ⊘ | 👁 *(ma trận)* | ✔ | — | — | `OBS-04`…`07`, `10`, `11`; `AI-01`…`04`; `TRI-02`…`09`, `13` | 🟡 | ⬜ |
+| 42 | `/cnc/sessions/:id` | cnc | — | 👁 *(ma trận)* | ⊘ | 👁 *(ma trận)* | ✔ | — | — | `OBS-04`…`07`, `10`, `11`; `AI-01`…`04`; `TRI-02`…`09`, `13` | ✅ | ✅ |
 | 50 | `/team/registration` | team | — | 👁 | — | 👁 | — | ✔ | 👁 | `REG-02`, `03` | ✅ | ✅ |
 | 51 | `/team/declarations` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `ACD-05`; `REG-06`, `08`; `OBS-02` | ✅ | 🟡 |
 | 52 | `/team/availability/:roundId` | team | — | 👁 | — | — | — | ✔ | 👁 | `SCH-04` | ✅ | ✅ |
@@ -363,8 +363,8 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 54 | `/team/repository` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `EVD-07` | ✅ | ✅ |
 | 55 | `/team/traceability` | team | — | 👁 | — | 👁 | 👁 | ✔ | ✔ | `REG-10` | ✅ | ✅ |
 | 56 | `/team/analytics` | team | — | ✔ | — | ✔ | ⊘ *(tới khoá)* | ✔ | ✔ | `ANL-03` | ✅ | ⬜ |
-| 57 | `/team/results` | team | — | ✔ | — | ✔ | ✔ | ✔ *(nhóm + chính mình)* | ✔ *(nhóm + chính mình)* | `RPT-03` | ⬜ | ⬜ |
-| 58 | `/team/action-items` | team | — | 👁 | — | ✔ *(R1/R2)* | ✔ *(mốc binding)* | ✔ | 👁 | `TRI-11`; **`TRI-12`** | ⬜ | ⬜ |
+| 57 | `/team/results` | team | — | ✔ | — | ✔ | ✔ | ✔ *(nhóm + chính mình)* | ✔ *(nhóm + chính mình)* | `RPT-03` | ✅ | ✅ |
+| 58 | `/team/action-items` | team | — | 👁 | — | ✔ *(R1/R2)* | ✔ *(mốc binding)* | ✔ | 👁 | `TRI-11`; **`TRI-12`** | ✅ | ✅ *(gộp vào `/team/results`)* |
 
 **Đọc bảng:** `✅` xong · `🟡` có một phần (xem cột Function để biết phần nào) · `⬜` chưa có.
 **31/44 màn đã dựng**, 4 màn có một phần (SCR-03 dashboard tạm, SCR-14 settings, SCR-34 và SCR-51 thiếu

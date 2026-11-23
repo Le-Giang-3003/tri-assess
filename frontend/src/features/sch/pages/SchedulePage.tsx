@@ -7,7 +7,7 @@ import { Field } from '@/components/common/Field';
 import { Hint } from '@/components/common/Hint';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
-import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -116,7 +116,12 @@ function RunCard({ run: initial }: { run: ScheduleRun }) {
 
 /** SCR-25 — FR-SCH-02, 05, 06, 09: sinh slot, chạy pha 1 / pha 2, so sánh và áp dụng. */
 export default function SchedulePage() {
-  const { working, roundId, round, picker } = useScheduleRound(ROUTES.pmSchedule);
+  const context = useScheduleRound(ROUTES.pmSchedule);
+  return <ScheduleWorkspace key={context.roundId} context={context} />;
+}
+
+function ScheduleWorkspace({ context }: { context: ReturnType<typeof useScheduleRound> }) {
+  const { working, roundId, round, picker } = context;
   const slots = useRoundTimeSlots(roundId);
   const runs = useScheduleRuns(roundId);
   const generate = useGenerateTimeSlots(roundId);
@@ -152,15 +157,26 @@ export default function SchedulePage() {
 
   if (working.isLoading) {
     return (
-      <Page title="Lượt xếp lịch">
+      <Page className="sch-workspace" title="Lượt xếp lịch">
         <Skeleton rows={6} />
       </Page>
     );
   }
   if (!roundId) {
     return (
-      <Page title="Lượt xếp lịch" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
-        <Note>Kỳ hiện tại chưa có mốc nào. Tạo chuỗi mốc ở màn Chuỗi mốc.</Note>
+      <Page
+        className="sch-workspace"
+        title="Lượt xếp lịch"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
+        {working.error ? (
+          <ProblemNotice
+            error={working.error}
+            action={<RetryButton what="mốc đánh giá" onRetry={working.refetch} />}
+          />
+        ) : (
+          <Note>Kỳ hiện tại chưa có mốc nào. Tạo chuỗi mốc ở màn Chuỗi mốc.</Note>
+        )}
       </Page>
     );
   }
@@ -173,6 +189,7 @@ export default function SchedulePage() {
 
   return (
     <Page
+      className="sch-workspace"
       title="Lượt xếp lịch"
       description="Sinh slot theo ngày review, chạy thuật toán xếp nhóm (pha 1), áp dụng, rồi gán phòng (pha 2)."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}

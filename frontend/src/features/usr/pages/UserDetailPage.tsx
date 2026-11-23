@@ -1,6 +1,6 @@
 import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 
 import { Missing, Note, Row } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
@@ -322,12 +322,19 @@ function Profile({ user }: { user: UserDetail }) {
 export default function UserDetailPage() {
   const id = Number(useParams().id);
   const user = useUser(id);
-  const back = { to: ROUTES.adminUsers, label: 'Người dùng & role' };
+  const location = useLocation();
+  const state = location.state as { usersSearch?: unknown } | null;
+  const search = typeof state?.usersSearch === 'string' ? state.usersSearch : '';
+  const back = {
+    to: `${ROUTES.adminUsers}${search ? `?${search}` : ''}`,
+    label: 'Người dùng & role',
+  };
 
   const u = user.data;
 
   return (
     <Page
+      className="usr-workspace"
       back={back}
       title={u?.fullName ?? 'Người dùng'}
       description={
@@ -353,27 +360,26 @@ export default function UserDetailPage() {
     >
       <Loaded query={user} rows={10} messages={{ NOT_FOUND: 'Không có tài khoản này.' }}>
         {(u) => (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 lg:grid-cols-12">
-            <Section id="profile" title="Hồ sơ" className="lg:col-span-7">
-              <Profile user={u} />
-            </Section>
-            <Section id="roles" title="Role tài khoản" hint="thẻ ra vào" className="lg:col-span-5">
-              <Roles user={u} />
-            </Section>
-            <Section
-              id="assignments"
-              title="Phân công"
-              hint="chìa khoá từng phòng"
-              className="lg:col-span-7"
-            >
-              <AssignmentList assignments={u.assignments} />
-            </Section>
-            <Section id="activation" title="Trạng thái tài khoản" className="lg:col-span-5">
-              <Activation user={u} />
-            </Section>
-            <Section id="github" title="GitHub username" className="lg:col-span-7">
-              <GitHubRelease user={u} />
-            </Section>
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+            <div className="space-y-6 xl:col-span-7">
+              <Section id="profile" title="Hồ sơ">
+                <Profile user={u} />
+              </Section>
+              <Section id="assignments" title="Phân công" aside="chìa khoá từng phòng">
+                <AssignmentList assignments={u.assignments} />
+              </Section>
+            </div>
+            <div className="space-y-6 xl:col-span-5">
+              <Section id="roles" title="Role tài khoản" aside="Quyền truy cập">
+                <Roles user={u} />
+              </Section>
+              <Section id="activation" title="Trạng thái tài khoản">
+                <Activation user={u} />
+              </Section>
+              <Section id="github" title="GitHub username">
+                <GitHubRelease user={u} />
+              </Section>
+            </div>
           </div>
         )}
       </Loaded>

@@ -358,7 +358,7 @@ describe('SCR-19 · lịch sử tiêu chí', () => {
     expect(screen.getByText('đang xem')).toBeInTheDocument();
     expect(screen.getByText('Ngưỡng')).toBeInTheDocument();
     expect(screen.getByText('Nguồn Industry · Khoá đo')).toBeInTheDocument();
-    expect(screen.getByText(/module\s+Triangulation \(TRI\) chưa hiện thực/)).toBeInTheDocument();
+    expect(screen.getByText(/Danh sách quyết định.*chưa khả dụng/)).toBeInTheDocument();
     expect(screen.queryByText(/Chưa có quyết định nào/)).not.toBeInTheDocument();
     // Giảng viên không có lối sang màn soạn của PM.
     expect(screen.queryByRole('link', { name: /màn soạn/ })).not.toBeInTheDocument();

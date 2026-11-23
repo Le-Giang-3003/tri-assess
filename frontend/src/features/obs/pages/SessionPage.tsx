@@ -6,7 +6,12 @@ import { Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
+import { AiPanel } from '@/features/ai/components/AiPanel';
 import { useSubmission } from '@/features/evd/api/evd-api';
+import { useTriangulationMatrix } from '@/features/tri/api/tri-api';
+import { DecisionTab } from '@/features/tri/components/DecisionTab';
+import { MatrixTab } from '@/features/tri/components/MatrixTab';
+import { ScoresTab } from '@/features/tri/components/ScoresTab';
 import { formatShortDateTime } from '@/lib/format';
 
 import { useExternalJudgments, useSessionAction } from '../api/obs-api';
@@ -19,16 +24,23 @@ const TABS = [
   { key: 'judgments', label: 'Nhận định' },
   { key: 'metrics', label: 'Số đo' },
   { key: 'minutes', label: 'Biên bản' },
+  { key: 'matrix', label: 'Ma trận' },
+  { key: 'scores', label: 'Điểm' },
+  { key: 'ai', label: 'AI tư vấn' },
+  { key: 'decision', label: 'Quyết định' },
 ] as const;
 
 /**
  * SCR-42 — phiên hội đồng (FR-OBS-04…07, 10, 11). Điều khiển mở · khoá · đóng nằm ở đầu trang; vai Chair
- * do server kiểm (`FORBIDDEN_ASSIGNMENT` hiện nguyên văn). Ma trận tam giác, điểm và quyết định cần TRI/AI nên chưa có tab.
+ * do server kiểm (`FORBIDDEN_ASSIGNMENT` hiện nguyên văn). Ma trận, điểm và quyết định (FR-TRI-03…08, 13) nằm ở ba tab cuối, dựng từ `features/tri`.
  */
 export function SessionPage() {
   const sessionId = Number(useParams().sessionId);
   const [params, setParams] = useSearchParams();
-  const tab = TABS.find((t) => t.key === params.get('tab'))?.key ?? 'attendance';
+  const outcomeMode = useTriangulationMatrix(sessionId).data?.outcomeMode;
+  // Tab Điểm chỉ có ở mốc ScoreMatrix; chưa biết mode thì ẩn, tránh gọi endpoint trả 409.
+  const visibleTabs = TABS.filter((t) => t.key !== 'scores' || outcomeMode === 'ScoreMatrix');
+  const tab = visibleTabs.find((t) => t.key === params.get('tab'))?.key ?? 'attendance';
   const state = useExternalJudgments(sessionId);
   const action = useSessionAction(sessionId);
   const submission = useSubmission(state.data?.roundId, state.data?.teamId);
@@ -79,7 +91,7 @@ export function SessionPage() {
         {action.error && <ProblemNotice error={action.error} messages={OBS_MESSAGES} />}
         {status === 'Cancelled' && <Note>Phiên đã huỷ.</Note>}
         <nav className="border-border flex gap-4 border-b" aria-label="Các phần của phiên">
-          {TABS.map((t) => (
+          {visibleTabs.map((t) => (
             <button
               key={t.key}
               type="button"
@@ -96,6 +108,10 @@ export function SessionPage() {
         {tab === 'judgments' && <JudgmentsTab sessionId={sessionId} />}
         {tab === 'metrics' && <MetricsTab submissionId={submission.data?.id} />}
         {tab === 'minutes' && <MinutesTab sessionId={sessionId} />}
+        {tab === 'matrix' && <MatrixTab sessionId={sessionId} />}
+        {tab === 'scores' && <ScoresTab sessionId={sessionId} />}
+        {tab === 'ai' && submission.data && <AiPanel submissionId={submission.data.id} resultsVisible={locked} />}
+        {tab === 'decision' && outcomeMode && <DecisionTab sessionId={sessionId} outcomeMode={outcomeMode} />}
       </div>
     </Page>
   );

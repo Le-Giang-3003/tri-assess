@@ -108,15 +108,32 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
             <WeeklyBars weeks={data.weeklyCommits} />
             <div className="mt-6 overflow-x-auto">
               <table className="w-full text-left text-sm">
+                <caption className="sr-only">
+                  Tỉ lệ đóng góp từng sinh viên: khai báo so với commit thực tế
+                </caption>
                 <thead className="text-muted-foreground">
                   <tr>
-                    <th className="py-2 pr-4 font-normal">Sinh viên</th>
-                    <th className="py-2 pr-4 font-normal">GitHub</th>
-                    <th className="py-2 pr-4 text-right font-normal">Khai báo</th>
-                    <th className="py-2 pr-4 text-right font-normal">Commit</th>
-                    <th className="py-2 pr-4 text-right font-normal">Lệch</th>
-                    <th className="py-2 pr-4 text-right font-normal">Đường dẫn phụ trách</th>
-                    <th className="py-2 text-right font-normal">Số commit</th>
+                    <th scope="col" className="py-2 pr-4 font-normal">
+                      Sinh viên
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-normal">
+                      GitHub
+                    </th>
+                    <th scope="col" className="py-2 pr-4 text-right font-normal">
+                      Khai báo
+                    </th>
+                    <th scope="col" className="py-2 pr-4 text-right font-normal">
+                      Commit
+                    </th>
+                    <th scope="col" className="py-2 pr-4 text-right font-normal">
+                      Lệch
+                    </th>
+                    <th scope="col" className="py-2 pr-4 text-right font-normal">
+                      Đường dẫn phụ trách
+                    </th>
+                    <th scope="col" className="py-2 text-right font-normal">
+                      Số commit
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.0** · 2026-11-23 |
-| Trạng thái | ✅ Đã hiện thực — 27 endpoint, `FR-ACD-01`…`09` |
+| Phiên bản | **1.2.0** · 2026-11-24 |
+| Trạng thái | ✅ Đã hiện thực — 28 endpoint, `FR-ACD-01`…`09` và tra cứu người để phân công |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang, việc chạy nền |
 
 Kỳ học, phần OGA, import, nhóm và chuỗi mốc là **cấu hình nghiệp vụ** nên thuộc `ProgramManager`. Ngoại
@@ -11,6 +11,14 @@ lệ: import danh sách giảng viên và xem lịch sử import thì `Admin` c�
 mốc, phần OGA và một nhóm mở cho mọi người đã đăng nhập.
 
 ## Tóm tắt
+
+### Tra cứu người để phân công
+
+`GET /people-lookup?q={từ khoá}&kind=Student|Lecturer` — chỉ `ProgramManager`.
+Tìm theo họ tên, email hoặc mã hồ sơ; `q` bắt buộc, tối đa 100 ký tự. Trả tối đa 10 tài khoản
+đang hoạt động có đúng loại hồ sơ, sắp theo tên rồi ID. Envelope `data` là mảng
+`{ id, fullName, email, code }`; không chứa role, thông tin đăng nhập hay GitHub.
+Endpoint này phục vụ chọn thành viên, GVHD và người thay thế trong hội đồng; không thay đổi quyền của `/users`.
 
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
@@ -931,5 +939,6 @@ export type AcdErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.2.0 | 2026-11-24 | Thêm `GET /people-lookup` — tra cứu người để phân công, chỉ `ProgramManager` *(endpoint này vào `develop` ở PR #33 mà **không** tăng phiên bản; dòng này ghi lại nó khi merge)* | Dùng được cho picker chọn thành viên, GVHD và người thay thế trong hội đồng |
 | 1.1.0 | 2026-11-23 | **Bảy điều kiện của `FR-ACD-08` nay đọc dữ liệu thật** thay vì trả `Deferred` (module SCH và TRI đã hiện thực): năm mục CHẶN (`timeSlots.generated`, `availabilities.none`, `schedule.published`, `reviewSessions.allCompletedOrCancelled`, `milestoneDecisions.allPublished`), hai mục chỉ cảnh báo. Thêm giá trị `CheckStatus = 'Warning'` (chưa đạt nhưng **không** chặn) và field `warningChecks[]` ở `TransitionResult`. `deferredChecks[]` giữ nguyên nhưng **nay luôn rỗng**; `pendingFunction` nay luôn `null`. **`key` của mọi điều kiện KHÔNG đổi** | Thêm nhánh hiển thị cho `status = 'Warning'`: nhãn cảnh báo kèm `detail`, **không** khoá nút chuyển. Đọc `warningChecks[]` thay cho `deferredChecks[]` ở màn kết quả chuyển trạng thái. Mốc chưa sinh slot nay **không** chuyển được sang `SlotRegistration` — màn hình phải dẫn PM sang `POST /rounds/{id}/time-slots` trước |
 | 1.0.0 | 2026-10-25 | Tách từ `triassess-api-v1.0.md` bản 1.5 (§4.2). **Lần đầu có đủ input/output** cho 27 endpoint (bản 1.5 chỉ ở mức signature), viết theo code hiện thực. **Sửa cho khớp code:** `IMPORT_FILE_EMPTY` và `IMPORT_FILE_MISSING_COLUMNS` **không** phải lỗi HTTP mà là `errors[0]` (`rowNumber = 0`) của một `ImportBatch` có `status = Failed`; `TEAM_COMPOSITION_LOCKED` khoá **cả** `PATCH /teams/{id}` khi một mốc bất kỳ của kỳ rời `Draft`; path clone ghi thống nhất là `/terms/{id}/rounds/clone` (`{id}` = kỳ đích) | Không — bắt đầu tích hợp theo bản này |

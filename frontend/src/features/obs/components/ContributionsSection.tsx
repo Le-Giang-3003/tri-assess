@@ -145,13 +145,26 @@ export function ContributionsSection({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
+                <caption className="sr-only">
+                  Bảng đóng góp của nhóm: vai trò, đường dẫn phụ trách, giờ công và tỉ lệ
+                </caption>
                 <thead className="text-muted-foreground">
                   <tr>
-                    <th className="py-2 pr-4 font-normal">Sinh viên</th>
-                    <th className="py-2 pr-4 font-normal">Vai trò</th>
-                    <th className="py-2 pr-4 font-normal">Đường dẫn phụ trách</th>
-                    <th className="py-2 pr-4 text-right font-normal">Giờ công</th>
-                    <th className="py-2 text-right font-normal">Tỉ lệ</th>
+                    <th scope="col" className="py-2 pr-4 font-normal">
+                      Sinh viên
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-normal">
+                      Vai trò
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-normal">
+                      Đường dẫn phụ trách
+                    </th>
+                    <th scope="col" className="py-2 pr-4 text-right font-normal">
+                      Giờ công
+                    </th>
+                    <th scope="col" className="py-2 text-right font-normal">
+                      Tỉ lệ
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

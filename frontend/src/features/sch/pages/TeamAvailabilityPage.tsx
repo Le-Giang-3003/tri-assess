@@ -21,6 +21,20 @@ export default function TeamAvailabilityPage() {
   const working = useWorkingRound(['SlotRegistration']);
   const roundId = Number(params.roundId) || working.targetRound?.id || 0;
   const { me, team } = useMyTeam();
+  return (
+    <TeamAvailability key={`${roundId}:${team?.teamId}`} context={{ working, roundId, me, team }} />
+  );
+}
+
+function TeamAvailability({
+  context,
+}: {
+  context: {
+    working: ReturnType<typeof useWorkingRound>;
+    roundId: number;
+  } & ReturnType<typeof useMyTeam>;
+}) {
+  const { working, roundId, me, team } = context;
 
   const availability = useTeamAvailability(roundId, team?.teamId);
   const replace = useReplaceTeamAvailability(roundId, team?.teamId ?? 0);
@@ -80,7 +94,11 @@ export default function TeamAvailabilityPage() {
 
   if (me.isLoading) {
     return (
-      <Page title="Đăng ký lịch rảnh nhóm" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="sch-workspace"
+        title="Đăng ký lịch rảnh nhóm"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
         <Skeleton rows={6} />
       </Page>
     );
@@ -88,15 +106,30 @@ export default function TeamAvailabilityPage() {
 
   if (!team) {
     return (
-      <Page title="Đăng ký lịch rảnh nhóm" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
-        <Note>Bạn chưa thuộc nhóm nào trong kỳ hiện tại.</Note>
+      <Page
+        className="sch-workspace"
+        title="Đăng ký lịch rảnh nhóm"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
+        {me.error ? (
+          <ProblemNotice
+            error={me.error}
+            action={<RetryButton what="thông tin nhóm" onRetry={() => void me.refetch()} />}
+          />
+        ) : (
+          <Note>Bạn chưa thuộc nhóm nào trong kỳ hiện tại.</Note>
+        )}
       </Page>
     );
   }
 
   if (!roundId) {
     return (
-      <Page title="Đăng ký lịch rảnh nhóm" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="sch-workspace"
+        title="Đăng ký lịch rảnh nhóm"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
         {working.isLoading ? (
           <Skeleton rows={6} />
         ) : working.error ? (
@@ -113,6 +146,7 @@ export default function TeamAvailabilityPage() {
 
   return (
     <Page
+      className="sch-workspace"
       title={
         availability.data
           ? `Lịch rảnh nhóm · ${availability.data.projectCode} · ${availability.data.roundName}`
@@ -123,7 +157,7 @@ export default function TeamAvailabilityPage() {
     >
       <Loaded query={availability} rows={8}>
         {(data) => (
-          <div className="space-y-8">
+          <div className="space-y-6">
             <Section id="info" title="Thông tin quy định & tiến độ chọn slot">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">
