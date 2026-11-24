@@ -145,7 +145,7 @@ export function PasswordSignInForm({
             // `lockoutEndAt` của 423 — đừng thêm con số nào vào câu này.
             INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.',
             ACCOUNT_LOCKED: locked
-              ? `Sai mật khẩu quá 5 lần. Tài khoản tạm khoá tới ${formatTime(lockoutEndAt!)} — còn ${Math.floor(lockedSeconds / 60)}:${String(lockedSeconds % 60).padStart(2, '0')}.`
+              ? `Sai mật khẩu quá số lần cho phép. Tài khoản tạm khoá tới ${formatTime(lockoutEndAt!)} — còn ${Math.floor(lockedSeconds / 60)}:${String(lockedSeconds % 60).padStart(2, '0')}.`
               : 'Đã hết thời gian khoá tạm. Bạn có thể đăng nhập lại.',
           }}
         />

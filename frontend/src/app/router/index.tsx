@@ -214,7 +214,7 @@ export const routes = [
               {
                 path: ROUTES.adminSettings,
                 element: <SettingsPage />,
-                handle: { title: 'Thông báo quyền riêng tư' },
+                handle: { title: 'Cài đặt hệ thống' },
               },
               {
                 path: ROUTES.adminCatalogs,

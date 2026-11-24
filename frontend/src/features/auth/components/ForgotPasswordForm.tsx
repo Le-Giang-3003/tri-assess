@@ -33,7 +33,7 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
         <div role="status" className="bg-muted flex gap-2.5 rounded-md px-3 py-3 text-sm">
           <MailCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {/* Hiện đúng message của server — không cho biết email có tồn tại hay không. */}
-          <p>{forgot.data.message} Liên kết có hiệu lực 30 phút và chỉ dùng được một lần.</p>
+          <p>{forgot.data.message} Liên kết chỉ có hiệu lực trong thời gian ngắn và chỉ dùng được một lần.</p>
         </div>
       ) : (
         <form

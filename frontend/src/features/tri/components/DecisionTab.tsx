@@ -10,16 +10,20 @@ import { formatShortDateTime } from '@/lib/format';
 import { toApiError } from '@/lib/problem-details';
 
 import {
+  useClaimResults,
   useCreateDecision,
   useDecision,
+  useDecisionDocument,
   useDecisionStep,
   useEditDecision,
   useRejectDecision,
+  useScoreSheet,
   useSuggestedOutcome,
 } from '../api/tri-api';
 import { DECISION_STATUS_LABEL, OUTCOME_LABEL, OUTCOME_ORDER, TRI_MESSAGES } from '../labels';
 import type { Decision, MilestoneOutcome, OutcomeMode } from '../types';
 import { ActionItems } from './ActionItems';
+import { AggregateView } from './ScoresTab';
 
 /** Kết luận chỉ chọn được bằng hoặc xấu hơn gợi ý (BR-28) — nút tốt hơn không được vẽ ra để rồi bị 409. */
 function allowedOutcomes(suggested: MilestoneOutcome | null) {
@@ -70,8 +74,10 @@ function DraftEditor({ decision }: { decision: Decision }) {
   );
 }
 
-function Workflow({ decision }: { decision: Decision }) {
+function Workflow({ decision, sessionId }: { decision: Decision; sessionId: number }) {
   const step = useDecisionStep(decision.id);
+  const conflicts = useClaimResults(sessionId, 'Conflict', decision.status === 'Draft');
+  const conflictCount = decision.status === 'Draft' ? (conflicts.data?.length ?? 0) : 0;
   const reject = useRejectDecision(decision.id);
   const [comment, setComment] = useState('');
   const s = decision.status;
@@ -79,6 +85,9 @@ function Workflow({ decision }: { decision: Decision }) {
 
   return (
     <div className="space-y-3">
+      {conflictCount > 0 && (
+        <Note>Còn {conflictCount} nhận định xung đột chưa chốt ở ma trận tam giác.</Note>
+      )}
       <div className="flex flex-wrap gap-2">
         {s === 'Draft' && (
           <InlineConfirm
@@ -126,6 +135,31 @@ function Workflow({ decision }: { decision: Decision }) {
         )}
       </div>
       {error && <ProblemNotice error={error} messages={TRI_MESSAGES} />}
+    </div>
+  );
+}
+
+/** FR-TRI-09 + FR-TRI-13: bản đã công bố — biên bản, bảng yêu cầu sửa, và bảng điểm đã chụp. */
+function PublishedDocuments({ decision, outcomeMode }: { decision: Decision; outcomeMode: OutcomeMode }) {
+  const doc = useDecisionDocument(decision.id, true);
+  const sheet = useScoreSheet(decision.id, outcomeMode === 'ScoreMatrix');
+  return (
+    <div className="space-y-4">
+      <Loaded query={doc} messages={TRI_MESSAGES}>
+        {(x) =>
+          x.revisionSheet ? (
+            <div className="space-y-1 text-sm">
+              <h3 className="font-medium">Bảng yêu cầu sửa</h3>
+              <p className="whitespace-pre-wrap">{x.revisionSheet}</p>
+            </div>
+          ) : null
+        }
+      </Loaded>
+      {outcomeMode === 'ScoreMatrix' && (
+        <Loaded query={sheet} messages={TRI_MESSAGES}>
+          {(a) => <AggregateView a={a} title="Bảng điểm đã chụp lúc công bố" />}
+        </Loaded>
+      )}
     </div>
   );
 }
@@ -190,8 +224,9 @@ export function DecisionTab({ sessionId, outcomeMode }: { sessionId: number; out
               {d.approvals.some((a) => a.decision === 'Rejected') && ' · có thành viên từ chối'}
             </p>
           )}
+          {d.status === 'Published' && <PublishedDocuments decision={d} outcomeMode={outcomeMode} />}
           <ActionItems decision={d} />
-          <Workflow decision={d} />
+          <Workflow decision={d} sessionId={sessionId} />
         </div>
       )}
     </Loaded>

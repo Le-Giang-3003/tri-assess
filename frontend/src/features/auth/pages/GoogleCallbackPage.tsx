@@ -77,7 +77,7 @@ export default function GoogleCallbackPage() {
           <ProblemNotice
             error={outcome.error}
             messages={{
-              INVALID_STATE: 'Liên kết đăng nhập đã hết hạn (quá 10 phút) hoặc đã được dùng.',
+              INVALID_STATE: 'Liên kết đăng nhập đã hết hạn hoặc đã được dùng.',
               GOOGLE_EXCHANGE_FAILED:
                 'Google từ chối yêu cầu, hoặc email Google của bạn chưa được xác minh.',
               ACCOUNT_NOT_PROVISIONED:

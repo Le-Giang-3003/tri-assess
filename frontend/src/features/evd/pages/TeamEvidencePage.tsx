@@ -11,6 +11,7 @@ import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
 import { useWorkingRound } from '@/hooks/useMilestoneRounds';
 import { useMyTeam } from '@/hooks/useMyTeam';
@@ -26,7 +27,7 @@ import {
 } from '../api/evd-api';
 import { SubmissionArtifactsSection, SubmissionStatusList } from '../components/SubmissionDetails';
 import { EVD_MESSAGES } from '../labels';
-import { ALLOWED_ARTIFACT_EXTENSIONS, MAX_ARTIFACT_BYTES } from '../types';
+import { ALLOWED_ARTIFACT_EXTENSIONS } from '../types';
 
 export default function TeamEvidencePage() {
   const params = useParams();
@@ -72,8 +73,8 @@ export default function TeamEvidencePage() {
     }
 
     if (hasFile) {
-      if (file.size > MAX_ARTIFACT_BYTES) {
-        setClientError('File vượt quá giới hạn 50 MB.');
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setClientError(`File vượt quá giới hạn ${MAX_UPLOAD_MB} MB.`);
         return;
       }
       const ext = '.' + file.name.split('.').pop()?.toLowerCase();
@@ -264,7 +265,7 @@ export default function TeamEvidencePage() {
 
                       <Field
                         label="File đính kèm"
-                        hint={`Hỗ trợ: ${ALLOWED_ARTIFACT_EXTENSIONS.join(' ')} (tối đa 50 MB)`}
+                        hint={`Hỗ trợ: ${ALLOWED_ARTIFACT_EXTENSIONS.join(' ')} (tối đa ${MAX_UPLOAD_MB} MB)`}
                       >
                         {(a) => (
                           <FileField

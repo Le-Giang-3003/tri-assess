@@ -330,7 +330,7 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 11 | `/admin/users/:id` | admin | ✔ | — | — | — | — | — | — | `USR-01`, `USR-04` | ✅ | ✅ |
 | 12 | `/admin/permission-report` | admin | ✔ | — | — | — | — | — | — | `USR-06` | ✅ | ✅ |
 | 13 | `/admin/audit` | admin | ✔ | — | — | — | — | — | — | `USR-03` | ✅ | ✅ |
-| 14 | `/admin/settings` | admin | ✔ | — | — | — | — | — | — | `USR-05`; `AI-05`; `USR-02` | 🟡 | 🟡 |
+| 14 | `/admin/settings` | admin | ✔ | — | — | — | — | — | — | `USR-05`; `AI-05`; `USR-02` | ✅ | ✅ |
 | 15 | `/pm/terms` | pm | — | ✔ | — | — | — | — | — | `ACD-01`, `07` | ✅ | ✅ |
 | 16 | `/admin/catalogs` | admin | ✔ | — | — | — | — | — | — | `EVD-06`; `SCH-01` | ✅ | ✅ |
 | 17 | `/pm/frameworks` | pm | — | ✔ | — | — | — | — | — | `FWK-04`, `05` | ✅ | ✅ |
@@ -350,30 +350,31 @@ Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 
 | 31 | `/me/schedule` | me | — | — | ✔ | ✔ | ✔ | ✔ | ✔ | `SCH-11` | ✅ | ✅ |
 | 32 | `/sup/teams` | sup | — | — | ⊘ | ✔ | — | — | — | `REG-10`; `OBS-09` | ✅ | ✅ |
 | 33 | `/sup/teams/:id/registration` | sup | — | ✔ *(v1.0)* | ⊘ | ✔ | — | 👁 | 👁 | `REG-01`, `04`, `05` | ✅ | ✅ |
-| 34 | `/sup/teams/:id/declarations` | sup | — | 👁 | ⊘ | ✔ | 👁 | — | — | `REG-07`; `OBS-02` | ✅ | 🟡 |
-| 35 | `/sup/teams/:id/internal/:roundId` | sup | — | — | ⊘ | ✔ *(read-only sau niêm phong)* | — | — | — | `OBS-01`, `03` | ✅ | ⬜ |
-| 36 | `/sup/teams/:id/analytics` | sup | — | ✔ | ⊘ | ✔ | — | — | — | `ANL-03`, `04` | ✅ | ⬜ |
+| 34 | `/sup/teams/:id/declarations` | sup | — | 👁 | ⊘ | ✔ | 👁 | — | — | `REG-07`; `OBS-02` | ✅ | ✅ |
+| 35 | `/sup/teams/:id/internal/:roundId` | sup | — | — | ⊘ | ✔ *(read-only sau niêm phong)* | — | — | — | `OBS-01`, `03` | ✅ | ✅ |
+| 36 | `/sup/teams/:id/analytics` | sup | — | ✔ | ⊘ | ✔ | — | — | — | `ANL-03`, `04` | ✅ | ✅ |
 | 40 | `/cnc/sessions` | cnc | — | — | ⊘ | — | ✔ | — | — | `SCH-11` | ✅ | ✅ |
-| 41 | `/cnc/sessions/:id/dossier` | cnc | — | — | ⊘ | 👁 | ✔ *(chỉ `Sealed`; Industry bị che)* | — | — | `EVD-02`, `03`; `OBS-08`; `REG-10` | ✅ | ⬜ |
+| 41 | `/cnc/sessions/:id/dossier` | cnc | — | — | ⊘ | 👁 | ✔ *(chỉ `Sealed`; Industry bị che)* | — | — | `EVD-02`, `03`; `OBS-08`; `REG-10` | ✅ | ✅ |
 | 42 | `/cnc/sessions/:id` | cnc | — | 👁 *(ma trận)* | ⊘ | 👁 *(ma trận)* | ✔ | — | — | `OBS-04`…`07`, `10`, `11`; `AI-01`…`04`; `TRI-02`…`09`, `13` | ✅ | ✅ |
 | 50 | `/team/registration` | team | — | 👁 | — | 👁 | — | ✔ | 👁 | `REG-02`, `03` | ✅ | ✅ |
-| 51 | `/team/declarations` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `ACD-05`; `REG-06`, `08`; `OBS-02` | ✅ | 🟡 |
+| 51 | `/team/declarations` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `ACD-05`; `REG-06`, `08`; `OBS-02` | ✅ | ✅ |
 | 52 | `/team/availability/:roundId` | team | — | 👁 | — | — | — | ✔ | 👁 | `SCH-04` | ✅ | ✅ |
 | 53 | `/team/evidence/:roundId` · GVHD/PM: `/sup/teams/:id/evidence?round=` | team | — | — | — | 👁 *(cả nháp)* | 👁 *(chỉ `Sealed`)* | ✔ | 👁 | `EVD-01`…`04`, `08` | ✅ | ✅ |
 | 54 | `/team/repository` | team | — | 👁 | — | 👁 | 👁 | ✔ | 👁 | `EVD-07` | ✅ | ✅ |
 | 55 | `/team/traceability` | team | — | 👁 | — | 👁 | 👁 | ✔ | ✔ | `REG-10` | ✅ | ✅ |
-| 56 | `/team/analytics` | team | — | ✔ | — | ✔ | ⊘ *(tới khoá)* | ✔ | ✔ | `ANL-03` | ✅ | ⬜ |
+| 56 | `/team/analytics` | team | — | ✔ | — | ✔ | ⊘ *(tới khoá)* | ✔ | ✔ | `ANL-03` | ✅ | ✅ |
 | 57 | `/team/results` | team | — | ✔ | — | ✔ | ✔ | ✔ *(nhóm + chính mình)* | ✔ *(nhóm + chính mình)* | `RPT-03` | ✅ | ✅ |
 | 58 | `/team/action-items` | team | — | 👁 | — | ✔ *(R1/R2)* | ✔ *(mốc binding)* | ✔ | 👁 | `TRI-11`; **`TRI-12`** | ✅ | ✅ *(gộp vào `/team/results`)* |
 
 **Đọc bảng:** `✅` xong · `🟡` có một phần (xem cột Function để biết phần nào) · `⬜` chưa có.
-**31/44 màn đã dựng**, 4 màn có một phần (SCR-03 dashboard tạm, SCR-14 settings, SCR-34 và SCR-51 thiếu
-bảng đóng góp `OBS-02`), 9 màn chưa có. Phần còn lại là **nửa sau của vòng đời một mốc** (bước 3–6 ở §3).
+**43/44 màn đã dựng**, 1 màn có một phần: SCR-03 dashboard (panel tiến độ PM đã có, chưa có dạng 5 mốc).
 
-**Backend (2026-11-19): 9/12 module xong** — thêm OBS (20 mục tài liệu, 26 action) và ANL (5 endpoint) so với
-bản trước. **Còn thiếu endpoint: AI, TRI, RPT.** Màn có API `✅` mà Màn `⬜` là việc FE làm được ngay:
-**SCR-35, SCR-36, SCR-41, SCR-56**, cùng tab 1–5 của **SCR-42** (SCR-42 vẫn API `🟡`: tab ma trận, bảng điểm,
-quyết định và kết quả AI chờ TRI + AI; `OBS-11` thiếu kênh SignalR nên FE phải poll `GET …/minutes`).
+**Backend (2026-11-23): 12/12 module xong.** FE đã theo kịp các bản API mới nhất (2026-11-24): `acd.md` 1.1.0
+(điều kiện `Warning` không chặn, `warningChecks[]`, dẫn PM sang sinh slot), `obs.md` 1.1.0 (`aiFindings` của hồ sơ
+minh chứng — rỗng ≠ `null`), `reg.md` 1.2.0 (phản biện của nhóm sửa workflow đã chốt, lối vào từ SCR-42),
+`usr.md` 1.2.0 (khoá cấu hình hệ thống ở SCR-14), `fwk.md` 1.1.0 (bảng quyết định ở SCR-19), `sch.md` 1.1.0
+(`SESSION_DECISION_ALREADY_APPROVED`). Còn thiếu: kênh realtime `FR-OBS-11` (SignalR — backend chưa có hub, FE
+poll `GET …/minutes`).
 
 **Cột Function là *function chính* của màn, không phải danh sách đủ.** Nó lấy nguyên từ SRS §3.1.2, nên một
 màn có thể còn function phụ không ghi ở đây. Bản đối chiếu đủ hai chiều là **SRS §5.6**

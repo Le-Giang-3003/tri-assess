@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { AiPanel } from '@/features/ai/components/AiPanel';
 import { useSubmission } from '@/features/evd/api/evd-api';
+import { useTeamAccess } from '@/features/reg/api/reg-api';
 import { useTriangulationMatrix } from '@/features/tri/api/tri-api';
 import { DecisionTab } from '@/features/tri/components/DecisionTab';
 import { MatrixTab } from '@/features/tri/components/MatrixTab';
@@ -46,6 +47,8 @@ export function SessionPage() {
   const submission = useSubmission(state.data?.roundId, state.data?.teamId);
   const status = state.data?.sessionStatus;
   const locked = !!state.data?.judgmentLockedAt;
+  // FR-REG-09: phản biện của nhóm sửa được demo workflow đã chốt — lối vào nằm ở đây vì họ không có khu GVHD.
+  const isReviewer = useTeamAccess(state.data?.teamId ?? 0).isReviewer;
 
   return (
     <Page
@@ -61,6 +64,14 @@ export function SessionPage() {
           <Link to={ROUTES.cncDossier(sessionId)} className="self-center text-sm underline">
             Hồ sơ minh chứng
           </Link>
+          {isReviewer && state.data && (
+            <Link
+              to={ROUTES.supDeclarations(state.data.teamId)}
+              className="self-center text-sm underline"
+            >
+              Demo workflow
+            </Link>
+          )}
           {status === 'Scheduled' && (
             <Button disabled={action.isPending} onClick={() => action.mutate('open')}>
               Mở phiên

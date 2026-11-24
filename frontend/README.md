@@ -2,13 +2,13 @@
 
 React 18 + TypeScript + Vite. Nói chuyện với `backend/` qua REST `api/v1` và (giai đoạn sau) SignalR.
 
-> **Trạng thái: 31/44 màn đã dựng** (2 màn một phần, 11 chưa có). Router thật ở `src/app/router/`,
+> **Trạng thái: 43/44 màn đã dựng** (SCR-03 một phần). Router thật ở `src/app/router/`,
 > 12 thư mục `features/` khớp 12 module backend, `lib/api-client.ts` đã viết, bộ token của `/DESIGN.md` v2
 > đã vào `src/styles/globals.css`.
 > **Màn nào xong, màn nào chưa: bảng §7 của `docs/design/frontend-flows.md`** — đó là nơi duy nhất giữ
 > trạng thái từng màn, file này không nhắc lại để khỏi lệch.
-> **Backend xong 12/12 module.** FE đã dựng `ai`, `tri`, `rpt` (2026-11-23). Còn thiếu: kênh realtime
-> `FR-OBS-11` (SignalR), SCR-03 dạng 5 mốc (panel tiến độ PM đã có).
+> **Backend xong 12/12 module.** FE đã theo kịp API ngày 2026-11-23 (ACD 1.1.0, OBS 1.1.0, REG 1.2.0,
+> USR 1.2.0, FWK 1.1.0, SCH 1.1.0). Còn thiếu: kênh realtime `FR-OBS-11` (SignalR), SCR-03 dạng 5 mốc.
 
 ---
 
@@ -113,7 +113,7 @@ mục code chỉ bằng mắt.
 | Thư mục          | Module                      | Function | Trạng thái backend                                       |
 | ---------------- | --------------------------- | -------- | -------------------------------------------------------- |
 | `features/auth/` | Xác thực                    | 6        | **Xong** — 9 endpoint, API doc §3 có input/output đầy đủ |
-| `features/usr/`  | Người dùng và hệ thống      | 6        | 5/6 FR xong — 22 endpoint, còn `FR-USR-02` (chờ AI) |
+| `features/usr/`  | Người dùng và hệ thống      | 6        | **Xong** — 25 endpoint; `FR-USR-02` ở SCR-14 |
 | `features/acd/`  | Thiết lập học vụ            | 9        | **Xong** — 27 endpoint |
 | `features/reg/`  | Phạm vi và truy vết         | 10       | **Xong** — 20 endpoint |
 | `features/fwk/`  | Khung đánh giá              | 7        | **Xong** — 17 mục tài liệu (18 action) |

@@ -256,6 +256,14 @@ export function useTeamAccess(teamId: number) {
     isMember: isStudent && !!membership && !membership.isLeader,
     isSupervisor:
       roles.includes('Lecturer') && !!a?.supervisedTeams.some((t) => t.teamId === teamId),
+    /** Vai Reviewer ở một lượt chưa huỷ của nhóm — phạm vi NHÓM, không phải một buổi (FR-REG-09). */
+    isReviewer:
+      roles.includes('Lecturer') &&
+      !!a?.councilMemberships.some(
+        (c) =>
+          c.councilRole === 'Reviewer' &&
+          c.sessions.some((x) => x.teamId === teamId && x.status !== 'Cancelled'),
+      ),
     isPm: roles.includes('ProgramManager'),
   };
 }

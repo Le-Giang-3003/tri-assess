@@ -1,6 +1,6 @@
 import './login.css';
 
-import { Info } from 'lucide-react';
+import { ChevronDown, Info } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -25,6 +25,8 @@ export default function LoginPage() {
   const [mode, setMode] = useState<'password' | 'forgot'>(
     params.get('mode') === 'forgot' ? 'forgot' : 'password',
   );
+  // Mặc định chỉ hiện Google; form mật khẩu là đường dự phòng nên thu vào phần sổ xuống.
+  const [showPassword, setShowPassword] = useState(false);
 
   const signInWithGoogle = async () => {
     setGoogleError(null);
@@ -34,6 +36,8 @@ export default function LoginPage() {
     } catch (error) {
       setGoogleError(error as ApiError);
       setGooglePending(false);
+      // Thông báo lỗi bảo dùng mật khẩu "bên dưới" — nên mở sẵn form đó.
+      setShowPassword(true);
     }
   };
 
@@ -53,7 +57,12 @@ export default function LoginPage() {
         )}
 
         {mode === 'forgot' ? (
-          <ForgotPasswordForm onBack={() => setMode('password')} />
+          <ForgotPasswordForm
+            onBack={() => {
+              setMode('password');
+              setShowPassword(true);
+            }}
+          />
         ) : (
           <div className="login-options">
             <div className="space-y-2">
@@ -73,12 +82,22 @@ export default function LoginPage() {
               )}
             </div>
 
-            <div className="login-divider">
-              <span>Hoặc đăng nhập bằng tài khoản</span>
-            </div>
-
             {/* Form tài khoản quản trị / khẩn cấp */}
-            <PasswordSignInForm onSignedIn={land} onForgot={() => setMode('forgot')} />
+            <details
+              className="login-more"
+              open={showPassword}
+              onToggle={(e) => setShowPassword(e.currentTarget.open)}
+            >
+              <summary className="login-divider">
+                <span className="login-more-label">
+                  Chọn đăng nhập bằng phương thức khác
+                  <ChevronDown className="login-more-chevron" aria-hidden="true" />
+                </span>
+              </summary>
+              <div className="login-more-body">
+                <PasswordSignInForm onSignedIn={land} onForgot={() => setMode('forgot')} />
+              </div>
+            </details>
 
             <p className="login-privacy">
               Tìm hiểu cách TriAssess xử lý dữ liệu trong{' '}

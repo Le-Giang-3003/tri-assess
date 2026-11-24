@@ -96,6 +96,7 @@ export function DeclarationsScreen({ teamId }: { teamId: number }) {
           teamId={teamId}
           isLeader={access.isLeader}
           isSupervisor={access.isSupervisor}
+          isReviewer={access.isReviewer}
         />
       </Section>
     </div>

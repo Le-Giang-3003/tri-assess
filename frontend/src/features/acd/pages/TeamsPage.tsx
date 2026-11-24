@@ -9,6 +9,7 @@ import { Pager } from '@/components/common/Pager';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MAX_SUPERVISORS_PER_TEAM } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
 import { formatCount } from '@/lib/format';
 import { formText } from '@/lib/utils';
@@ -86,11 +87,11 @@ function CreateTeam({ termId, onCancel }: { termId: number; onCancel: () => void
         />
         <CompositionEditor
           kind="Lecturer"
-          legend="GVHD (tối đa 2)"
+          legend={`GVHD (tối đa ${MAX_SUPERVISORS_PER_TEAM})`}
           flagLabel="GVHD chính"
           rows={supervisors}
           onChange={setSupervisors}
-          max={2}
+          max={MAX_SUPERVISORS_PER_TEAM}
         />
       </div>
       {create.error && <ProblemNotice error={create.error} messages={TEAM_MESSAGES} />}

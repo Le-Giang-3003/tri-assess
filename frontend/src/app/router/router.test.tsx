@@ -96,6 +96,14 @@ describe('route guard', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Kỳ học' })).toBeInTheDocument();
   });
 
+  it('SCR-01 mở ra chỉ có Google; form mật khẩu nằm trong phần sổ xuống', () => {
+    renderAt('/login');
+    const more = screen.getByText('Chọn đăng nhập bằng phương thức khác').closest('details')!;
+    expect(more).not.toHaveAttribute('open');
+    act(() => screen.getByText('Chọn đăng nhập bằng phương thức khác').click());
+    expect(more).toHaveAttribute('open');
+  });
+
   it('đã đăng nhập thì không quay lại trang đăng nhập', () => {
     useSession.setState({ session: session() });
     const router = renderAt('/login');

@@ -86,6 +86,8 @@ export const SCH_MESSAGES: Record<string, string> = {
   ROOM_OCCUPIED: 'Phòng đã có hội đồng khác sử dụng ở slot này.',
   SESSION_ALREADY_COMPLETED: 'Lượt review đã hoàn thành.',
   SESSION_ALREADY_CANCELLED: 'Lượt review đã bị huỷ trước đó.',
+  SESSION_DECISION_ALREADY_APPROVED:
+    'Nhóm đã có quyết định được duyệt hoặc công bố ở mốc này — mở lại quyết định trước rồi mới huỷ lượt.',
   COUNCIL_SLOT_CAPACITY_REACHED: 'Slot của hội đồng đã đủ số lượng nhóm tối đa.',
   SCHEDULE_NOT_READY_TO_PUBLISH: 'Lịch chưa đủ điều kiện công bố.',
   ROOM_CODE_TAKEN: 'Mã phòng đã tồn tại trong hệ thống.',

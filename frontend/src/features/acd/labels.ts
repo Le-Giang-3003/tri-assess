@@ -1,5 +1,6 @@
 // Nhãn hiển thị của enum ACD — docs/api/acd.md (Giá trị enum), SRS §5.5.1–5.5.3.
 
+import { MAX_SUPERVISORS_PER_TEAM } from '@/constants/limits';
 import type { MilestoneType, OutcomeMode } from '@/types/auth';
 
 import type {
@@ -65,6 +66,7 @@ export const ROUND_STATUS_LABEL: Record<RoundStatus, string> = {
 export const CHECK_STATUS_LABEL: Record<CheckStatus, string> = {
   Passed: 'Đạt',
   Failed: 'Chưa đạt',
+  Warning: 'Còn thiếu',
   Deferred: 'Chưa kiểm được',
 };
 
@@ -83,7 +85,7 @@ export const TERM_MESSAGES = {
 export const TEAM_MESSAGES = {
   TEAM_PROJECT_CODE_TAKEN: 'Mã đề tài này đã có trong kỳ.',
   TEAM_LEADER_REQUIRED: 'Nhóm phải có đúng một leader.',
-  TEAM_TOO_MANY_SUPERVISORS: 'Một nhóm có tối đa 2 GVHD.',
+  TEAM_TOO_MANY_SUPERVISORS: `Một nhóm có tối đa ${MAX_SUPERVISORS_PER_TEAM} GVHD.`,
   TEAM_PRIMARY_SUPERVISOR_REQUIRED: 'Có GVHD thì phải chọn đúng một GVHD chính.',
   STUDENT_ALREADY_IN_TEAM: 'Một sinh viên đã thuộc nhóm khác của kỳ này.',
   TEAM_COMPOSITION_LOCKED: 'Một mốc của kỳ đã rời trạng thái Nháp — thành phần nhóm bị khoá.',
