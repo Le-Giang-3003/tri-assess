@@ -8,7 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatShortDateTime } from '@/lib/format';
 
-import { useAddActionItem, useDeleteActionItem, useReviewActionItem } from '../api/tri-api';
+import {
+  useAddActionItem,
+  useDeleteActionItem,
+  useReviewActionItem,
+  useUpdateActionItem,
+} from '../api/tri-api';
 import { ACTION_STATUS_LABEL, PRIORITY_LABEL, TRI_MESSAGES } from '../labels';
 import type { ActionItem, ActionItemPriority, Decision } from '../types';
 
@@ -48,6 +53,63 @@ function AddForm({ decisionId }: { decisionId: number }) {
   );
 }
 
+/** FR-TRI-07: sửa mục trong nháp. Không gửi `dueAt`: `item.dueAt` là hạn THỰC TẾ, gửi lại sẽ ghim hạn của quyết định vào mục. */
+function EditForm({ item, onDone }: { item: ActionItem; onDone: () => void }) {
+  const update = useUpdateActionItem();
+  const [title, setTitle] = useState(item.title);
+  const [priority, setPriority] = useState<ActionItemPriority>(item.priority);
+  const [description, setDescription] = useState(item.description ?? '');
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        update.mutate(
+          {
+            id: item.id,
+            title,
+            priority,
+            description: description.trim() || null,
+            claimDefinitionId: item.claimDefinitionId,
+          },
+          { onSuccess: onDone },
+        );
+      }}
+    >
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Nội dung" className="min-w-64 flex-1">
+          {(p) => <Input {...p} maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)} />}
+        </Field>
+        <Field label="Mức">
+          {(p) => (
+            <Select {...p} value={priority} onChange={(e) => setPriority(e.target.value as ActionItemPriority)}>
+              {Object.entries(PRIORITY_LABEL).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </div>
+      <Field label="Mô tả">
+        {(p) => (
+          <Textarea {...p} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} />
+        )}
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={update.isPending || !title.trim()}>
+          Lưu
+        </Button>
+        <Button type="button" variant="outline" onClick={onDone}>
+          Huỷ
+        </Button>
+      </div>
+      {update.error && <ProblemNotice error={update.error} messages={TRI_MESSAGES} />}
+    </form>
+  );
+}
+
 /** Xác minh / từ chối phản hồi của sinh viên (FR-TRI-12). Từ chối bắt buộc có nhận xét. */
 function ReviewControls({ item }: { item: ActionItem }) {
   const review = useReviewActionItem();
@@ -81,11 +143,12 @@ function ReviewControls({ item }: { item: ActionItem }) {
 }
 
 /**
- * Mục cần xử lý của một quyết định (FR-TRI-07, 11, 12). Nháp: thêm / xoá. Đã công bố: người duyệt
+ * Mục cần xử lý của một quyết định (FR-TRI-07, 11, 12). Nháp: thêm / sửa / xoá. Đã công bố: người duyệt
  * xác minh hoặc từ chối phản hồi đã gửi. Việc trả lời là của sinh viên, ở SCR-58.
  */
 export function ActionItems({ decision }: { decision: Decision }) {
   const remove = useDeleteActionItem();
+  const [editing, setEditing] = useState<number | null>(null);
   const draft = decision.status === 'Draft';
   const published = decision.status === 'Published';
   return (
@@ -106,18 +169,30 @@ export function ActionItems({ decision }: { decision: Decision }) {
               {item.dueAt && (
                 <span className="text-muted-foreground">hạn {formatShortDateTime(item.dueAt)}</span>
               )}
-              {draft && (
-                <Button
-                  variant="outline"
-                  className="ml-auto h-8 px-2"
-                  disabled={remove.isPending}
-                  onClick={() => remove.mutate(item.id)}
-                >
-                  Xoá
-                </Button>
+              {draft && editing !== item.id && (
+                <span className="ml-auto flex gap-2">
+                  <Button variant="outline" className="h-8 px-2" onClick={() => setEditing(item.id)}>
+                    Sửa
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="h-8 px-2"
+                    disabled={remove.isPending}
+                    onClick={() => remove.mutate(item.id)}
+                  >
+                    Xoá
+                  </Button>
+                </span>
               )}
             </div>
-            <div>{item.title}</div>
+            {draft && editing === item.id ? (
+              <EditForm item={item} onDone={() => setEditing(null)} />
+            ) : (
+              <>
+                <div>{item.title}</div>
+                {item.description && <p className="text-muted-foreground whitespace-pre-wrap">{item.description}</p>}
+              </>
+            )}
             {item.response && <p className="bg-muted/50 rounded-md p-2">Phản hồi: {item.response}</p>}
             {item.verificationNote && (
               <p className="text-muted-foreground">Nhận xét: {item.verificationNote}</p>

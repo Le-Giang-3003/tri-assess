@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 
 import { useDefenseScores, useSaveDefenseScores, useScoreAggregate } from '../api/tri-api';
 import { OUTCOME_LABEL, TRI_MESSAGES } from '../labels';
-import type { DefenseScoreMatrix } from '../types';
+import type { DefenseScoreAggregate, DefenseScoreMatrix } from '../types';
 
 const keyOf = (componentId: number, studentId: number | null) => `${componentId}:${studentId ?? 'team'}`;
 
@@ -69,28 +69,31 @@ function ScoreForm({ matrix, sessionId }: { matrix: DefenseScoreMatrix; sessionI
 }
 
 /** Tổng hợp điểm — chỉ Chủ tịch và PM đọc được; người khác nhận 403 nên chỉ bật khi `showAggregate`. */
+/** Kết quả tổng hợp theo sinh viên — dùng cho tổng hợp trực tiếp lẫn bảng điểm đã chụp lúc công bố. */
+export function AggregateView({ a, title }: { a: DefenseScoreAggregate; title: string }) {
+  return (
+    <div className="space-y-2">
+      <h3 className="text-sm font-medium">{title}</h3>
+      {a.passScoreThreshold == null && <Note>{TRI_MESSAGES.PASS_THRESHOLD_NOT_CONFIGURED}</Note>}
+      <ul className="space-y-1 text-sm">
+        {a.students.map((s) => (
+          <li key={s.studentId}>
+            {s.fullName}: <b>{s.totalScore ?? 'chưa đủ điểm'}</b>
+            {s.finalResult && ` · ${OUTCOME_LABEL[s.finalResult]}`}
+            {s.componentsBelowFloor.length > 0 && ` · dưới sàn: ${s.componentsBelowFloor.join(', ')}`}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Aggregate({ sessionId }: { sessionId: number }) {
   const query = useScoreAggregate(sessionId, true);
   if (query.error) return null;
   return (
     <Loaded query={query} messages={TRI_MESSAGES}>
-      {(a) => (
-        <div className="space-y-2">
-          <h3 className="text-sm font-medium">Tổng hợp</h3>
-          {a.passScoreThreshold == null && (
-            <Note>{TRI_MESSAGES.PASS_THRESHOLD_NOT_CONFIGURED}</Note>
-          )}
-          <ul className="space-y-1 text-sm">
-            {a.students.map((s) => (
-              <li key={s.studentId}>
-                {s.fullName}: <b>{s.totalScore ?? 'chưa đủ điểm'}</b>
-                {s.finalResult && ` · ${OUTCOME_LABEL[s.finalResult]}`}
-                {s.componentsBelowFloor.length > 0 && ` · dưới sàn: ${s.componentsBelowFloor.join(', ')}`}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {(a) => <AggregateView a={a} title="Tổng hợp" />}
     </Loaded>
   );
 }

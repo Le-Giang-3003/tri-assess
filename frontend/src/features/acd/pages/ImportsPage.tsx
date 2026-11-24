@@ -1,7 +1,7 @@
-import { FileUp, Info, LoaderCircle } from 'lucide-react';
+import { FileUp, LoaderCircle } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { Note, StatusTag } from '@/components/common/DataList';
+import { StatusTag } from '@/components/common/DataList';
 import { FileField } from '@/components/common/FileField';
 import { Hint } from '@/components/common/Hint';
 import { Loaded, Page } from '@/components/common/Page';
@@ -211,7 +211,7 @@ export default function ImportsPage() {
     <Page
       className="acd-workspace"
       title="Import"
-      description={`Import giảng viên trước — file nhóm chỉ gắn GVHD đã có tài khoản. File .xlsx hoặc .csv, tối đa ${MAX_UPLOAD_MB} MB; tên cột không phân biệt hoa thường, bỏ qua khoảng trắng, _ và -.`}
+      description={`${isPm ? 'Import giảng viên trước — file nhóm chỉ gắn GVHD đã có tài khoản. ' : ''}File .xlsx hoặc .csv, tối đa ${MAX_UPLOAD_MB} MB; tên cột không phân biệt hoa thường, bỏ qua khoảng trắng, _ và -.`}
       actions={terms.data && <TermPicker terms={terms.data} term={term} onChange={setTerm} />}
     >
       <Loaded query={terms} rows={4}>
@@ -224,9 +224,9 @@ export default function ImportsPage() {
             <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
               <Section
                 id="lecturers"
-                title={`1 · ${KINDS.lecturers.title}`}
+                title={isPm ? `1 · ${KINDS.lecturers.title}` : KINDS.lecturers.title}
                 aside={`kỳ ${term.code}`}
-                className="xl:col-span-6"
+                className={isPm ? 'xl:col-span-6' : 'xl:col-span-12'}
               >
                 <Uploader
                   key={term.id}
@@ -245,37 +245,31 @@ export default function ImportsPage() {
                   </div>
                 )}
               </Section>
-              <Section
-                id="teams"
-                title={`2 · ${KINDS.teams.title}`}
-                aside={`kỳ ${term.code}`}
-                className="xl:col-span-6"
-              >
-                {isPm ? (
-                  <>
-                    <Uploader
-                      key={term.id}
-                      kind="teams"
-                      termId={term.id}
-                      onStarted={(id) =>
-                        setLiveByTerm((previous) => ({
-                          ...previous,
-                          [term.id]: { ...previous[term.id], teams: id },
-                        }))
-                      }
-                    />
-                    {live.teams && (
-                      <div className="mt-5">
-                        <LiveBatch id={live.teams} />
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <Note icon={Info}>
-                    Import nhóm là việc của Program Manager. Admin chỉ import danh sách giảng viên.
-                  </Note>
-                )}
-              </Section>
+              {isPm && (
+                <Section
+                  id="teams"
+                  title={`2 · ${KINDS.teams.title}`}
+                  aside={`kỳ ${term.code}`}
+                  className="xl:col-span-6"
+                >
+                  <Uploader
+                    key={term.id}
+                    kind="teams"
+                    termId={term.id}
+                    onStarted={(id) =>
+                      setLiveByTerm((previous) => ({
+                        ...previous,
+                        [term.id]: { ...previous[term.id], teams: id },
+                      }))
+                    }
+                  />
+                  {live.teams && (
+                    <div className="mt-5">
+                      <LiveBatch id={live.teams} />
+                    </div>
+                  )}
+                </Section>
+              )}
               <Section
                 id="history"
                 title="Lịch sử import"
