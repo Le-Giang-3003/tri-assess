@@ -111,8 +111,8 @@ export const NAV_GROUPS: NavGroup[] = [
           },
           {
             screen: 'SCR-14',
-            title: 'Thông báo xử lý dữ liệu',
-            description: 'Đăng phiên bản mới, rút bản chờ, xem ai chưa xác nhận.',
+            title: 'Cài đặt hệ thống',
+            description: 'Thông báo xử lý dữ liệu, công tắc AI theo kỳ và các khoá cấu hình hệ thống.',
             path: ROUTES.adminSettings,
             icon: ShieldCheck,
             status: 'ready',

@@ -300,6 +300,44 @@
 .login-divider span {
   max-width: 80%;
 }
+/* Phần sổ xuống của form mật khẩu: summary dùng lại kiểu đường kẻ của .login-divider. */
+.login-more > summary {
+  list-style: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.login-more > summary::-webkit-details-marker {
+  display: none;
+}
+.login-more > summary:hover,
+.login-more[open] > summary {
+  color: var(--text);
+}
+.login-more > summary:focus-visible {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: 4px;
+}
+.login-more-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.login-more-chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform 150ms ease;
+}
+.login-more[open] .login-more-chevron {
+  transform: rotate(180deg);
+}
+.login-more-body {
+  padding-top: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-more-chevron {
+    transition: none;
+  }
+}
 .login-shell .login-label {
   color: var(--text);
   font-size: 14px;

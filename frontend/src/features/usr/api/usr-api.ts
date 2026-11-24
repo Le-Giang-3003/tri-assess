@@ -16,6 +16,7 @@ import type {
   PrivacyNoticeVersionDetail,
   PrivacyNoticeVersionSummary,
   StartPermissionReportRequest,
+  SystemSetting,
   UserActivation,
   UserDetail,
   UserListItem,
@@ -433,5 +434,27 @@ export function usePermissionConflicts(params: PermissionConflictQuery) {
         params,
       }),
     enabled: hasScope,
+  });
+}
+
+/** FR-USR-02 · Danh mục khoá cấu hình — chỉ sửa giá trị, không tạo hay xoá khoá. */
+export function useSystemSettings() {
+  return useQuery({
+    queryKey: ['usr', 'settings'],
+    queryFn: () => apiRequest<SystemSetting[]>({ method: 'GET', url: '/settings' }),
+  });
+}
+
+/** Server kiểm và chuẩn hoá theo `valueType` (`TRUE` → `"true"`). */
+export function useUpdateSystemSetting() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, value }: { key: string; value: string }) =>
+      apiRequest<SystemSetting>({
+        method: 'PUT',
+        url: `/settings/${encodeURIComponent(key)}`,
+        data: { value },
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['usr', 'settings'] }),
   });
 }

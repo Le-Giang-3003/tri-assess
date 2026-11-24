@@ -340,8 +340,17 @@ describe('SCR-19 · lịch sử tiêu chí', () => {
     code: history.code,
     version: 2,
     rounds: [],
-    decisions: [],
-    decisionsNotAvailableYet: true,
+    decisions: [
+      {
+        decisionId: 31,
+        roundId: 5,
+        teamId: 7,
+        teamProjectCode: 'FA26SE121',
+        frameworkVersion: 2,
+        publishedAt: '2026-11-20T03:00:00Z',
+      },
+    ],
+    decisionsNotAvailableYet: false,
   };
   const seed = (c: QueryClient) => {
     c.setQueryData(['fwk', 'framework', 9], { ...framework, id: 9, version: 2 });
@@ -350,7 +359,7 @@ describe('SCR-19 · lịch sử tiêu chí', () => {
     c.setQueryData(['fwk', 'usages', 9], usages);
   };
 
-  it('giảng viên xem chuỗi phiên bản, so sánh, và ghi chú quyết định "chưa hiện thực"', () => {
+  it('giảng viên xem chuỗi phiên bản, so sánh, và quyết định đã công bố', () => {
     renderAt('/frameworks/9/history', seed, ['Lecturer']);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Lịch sử tiêu chí · SE-COMMITTEE-1.1',
@@ -358,7 +367,7 @@ describe('SCR-19 · lịch sử tiêu chí', () => {
     expect(screen.getByText('đang xem')).toBeInTheDocument();
     expect(screen.getByText('Ngưỡng')).toBeInTheDocument();
     expect(screen.getByText('Nguồn Industry · Khoá đo')).toBeInTheDocument();
-    expect(screen.getByText(/Danh sách quyết định.*chưa khả dụng/)).toBeInTheDocument();
+    expect(screen.getByText('FA26SE121')).toBeInTheDocument();
     expect(screen.queryByText(/Chưa có quyết định nào/)).not.toBeInTheDocument();
     // Giảng viên không có lối sang màn soạn của PM.
     expect(screen.queryByRole('link', { name: /màn soạn/ })).not.toBeInTheDocument();

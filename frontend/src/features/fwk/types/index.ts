@@ -192,6 +192,16 @@ export interface FrameworkDiff {
   frameworkChanges: FieldChange[];
 }
 
+export interface UsageDecision {
+  decisionId: number;
+  roundId: number;
+  teamId: number;
+  teamProjectCode: string;
+  /** Phiên bản chép lúc soạn quyết định (FR-TRI-06), không đọc lại từ mốc. */
+  frameworkVersion: number;
+  publishedAt: string;
+}
+
 export interface FrameworkUsage {
   frameworkId: number;
   code: string;
@@ -205,9 +215,9 @@ export interface FrameworkUsage {
     sequence: number;
     status: string;
   }[];
-  /** Luôn rỗng tới khi module TRI được hiện thực. */
-  decisions: unknown[];
-  /** Luôn `true` hiện nay — "chưa làm xong", không phải "chưa có quyết định". */
+  /** Quyết định đã `Published` dựa trên phiên bản này, mới nhất trước (docs/api/fwk.md 1.1.0). */
+  decisions: UsageDecision[];
+  /** Luôn `false` từ fwk.md 1.1.0 — giữ để khớp hợp đồng. */
   decisionsNotAvailableYet: boolean;
 }
 

@@ -178,3 +178,17 @@ export interface PermissionConflictQuery {
   roundId?: number;
   teamId?: number;
 }
+
+/** FR-USR-02 — một khoá của danh mục ĐÓNG (docs/api/usr.md 1.2.0). Không khoá nào là secret. */
+export interface SystemSetting {
+  key: string;
+  /** Giá trị đang có hiệu lực — đã lưu, hoặc mặc định của danh mục. */
+  value: string;
+  valueType: 'Boolean' | 'Integer' | 'String';
+  description: string;
+  isRequired: boolean;
+  /** false = chưa ai sửa, đang dùng giá trị mặc định. */
+  isStored: boolean;
+  updatedByUserId: number | null;
+  updatedAt: string | null;
+}

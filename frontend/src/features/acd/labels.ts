@@ -65,6 +65,7 @@ export const ROUND_STATUS_LABEL: Record<RoundStatus, string> = {
 export const CHECK_STATUS_LABEL: Record<CheckStatus, string> = {
   Passed: 'Đạt',
   Failed: 'Chưa đạt',
+  Warning: 'Còn thiếu',
   Deferred: 'Chưa kiểm được',
 };
 
