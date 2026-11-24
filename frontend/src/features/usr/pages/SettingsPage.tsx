@@ -256,7 +256,7 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
       role: (f.get('role') as AccountRole) || undefined,
       q: formText(f, 'q') || undefined,
       page: 1,
-      pageSize: 20,
+      pageSize: query.pageSize,
     });
   };
 
@@ -355,7 +355,11 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
                 ))}
               </ul>
             )}
-            <Pager pagination={pagination} onPage={(page) => setQuery({ ...query, page })} />
+            <Pager
+              pagination={pagination}
+              onPage={(page) => setQuery({ ...query, page })}
+              onPageSize={(pageSize) => setQuery({ ...query, page: 1, pageSize })}
+            />
           </div>
         )}
       </Loaded>

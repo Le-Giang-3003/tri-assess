@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
+import { ClientPaged } from '@/components/common/ClientPaged';
 import { Missing, Note } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
@@ -347,19 +348,23 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
           ) : (
             <div className="space-y-2">
               <p className="text-sm font-medium">Quyết định đã công bố</p>
-              <ul className="divide-border border-border divide-y border-y">
-                {u.decisions.map((d) => (
-                  <li
-                    key={d.decisionId}
-                    className="grid gap-x-3 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto]"
-                  >
-                    <span className="figures font-medium">{d.teamProjectCode}</span>
-                    <span className="text-muted-foreground text-xs">
-                      v{d.frameworkVersion} · công bố {formatShortDateTime(d.publishedAt)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <ClientPaged items={u.decisions} initialPageSize={10}>
+                {(rows) => (
+                  <ul className="divide-border border-border divide-y border-y">
+                    {rows.map((d) => (
+                      <li
+                        key={d.decisionId}
+                        className="grid gap-x-3 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto]"
+                      >
+                        <span className="figures font-medium">{d.teamProjectCode}</span>
+                        <span className="text-muted-foreground text-xs">
+                          v{d.frameworkVersion} · công bố {formatShortDateTime(d.publishedAt)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </ClientPaged>
             </div>
           )}
         </div>

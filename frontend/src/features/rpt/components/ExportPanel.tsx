@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { StatusTag } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
+import { Pager } from '@/components/common/Pager';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { formatShortDateTime } from '@/lib/format';
@@ -15,7 +16,9 @@ import type { ReportFormat, ReportType } from '../types';
  * Nút tải chỉ vẽ khi file sẵn sàng nên không bao giờ gặp REPORT_NOT_READY; `Failed` hiện `errorMessage`.
  */
 export function ExportPanel({ type, scope }: { type: ReportType; scope: Omit<RequestReportInput, 'format'> }) {
-  const jobs = useReportJobs(type);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const jobs = useReportJobs(type, page, pageSize);
   const request = useRequestReport(type);
   const [format, setFormat] = useState<ReportFormat>('Xlsx');
   const [downloadError, setDownloadError] = useState(false);
@@ -31,7 +34,7 @@ export function ExportPanel({ type, scope }: { type: ReportType; scope: Omit<Req
             </Select>
           )}
         </Field>
-        <Button disabled={request.isPending} onClick={() => request.mutate({ ...scope, format })}>
+        <Button disabled={request.isPending} onClick={() => request.mutate({ ...scope, format }, { onSuccess: () => setPage(1) })}>
           Xuất file
         </Button>
       </div>
@@ -61,6 +64,16 @@ export function ExportPanel({ type, scope }: { type: ReportType; scope: Omit<Req
           </li>
         ))}
       </ul>
+      {jobs.data && jobs.data.pagination.totalItems > 0 && (
+        <Pager
+          pagination={jobs.data.pagination}
+          onPage={setPage}
+          onPageSize={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
+        />
+      )}
     </div>
   );
 }

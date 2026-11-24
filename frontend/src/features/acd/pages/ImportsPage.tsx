@@ -1,6 +1,7 @@
 import { FileUp, LoaderCircle } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
+import { ClientPaged } from '@/components/common/ClientPaged';
 import { StatusTag } from '@/components/common/DataList';
 import { FileField } from '@/components/common/FileField';
 import { Hint } from '@/components/common/Hint';
@@ -283,44 +284,51 @@ export default function ImportsPage() {
                         Kỳ {term.code} chưa có lần import nào.
                       </p>
                     ) : (
-                      <ul className="divide-border border-border divide-y border-y">
-                        {list.map((b) => (
-                          <li key={b.id} className="py-2.5">
-                            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
-                              <p className="min-w-0">
-                                <span className="font-medium">{KIND_OF[b.importType]}</span>
-                                <span className="text-muted-foreground"> · {b.fileName} · </span>
-                                <span className="figures text-muted-foreground">
-                                  {formatDateTime(b.createdAt)}
-                                </span>
-                              </p>
-                              <div className="flex items-center gap-3">
-                                <span className="figures text-muted-foreground text-xs">
-                                  {formatCount(b.succeededRows)}/{formatCount(b.totalRows)} ·{' '}
-                                  {formatCount(b.failedRows)} lỗi
-                                </span>
-                                <StatusTag tone={b.status === 'Failed' ? 'alert' : 'neutral'}>
-                                  {IMPORT_STATUS_LABEL[b.status]}
-                                </StatusTag>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  aria-expanded={open === b.id}
-                                  onClick={() => setOpen(open === b.id ? null : b.id)}
-                                  className="h-8 px-2.5"
-                                >
-                                  {open === b.id ? 'Ẩn' : 'Chi tiết'}
-                                </Button>
-                              </div>
-                            </div>
-                            {open === b.id && (
-                              <div className="mt-3">
-                                <BatchResult batch={b} />
-                              </div>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
+                      <ClientPaged items={list} initialPageSize={10}>
+                        {(rows) => (
+                          <ul className="divide-border border-border divide-y border-y">
+                            {rows.map((b) => (
+                              <li key={b.id} className="py-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
+                                  <p className="min-w-0">
+                                    <span className="font-medium">{KIND_OF[b.importType]}</span>
+                                    <span className="text-muted-foreground">
+                                      {' '}
+                                      · {b.fileName} ·{' '}
+                                    </span>
+                                    <span className="figures text-muted-foreground">
+                                      {formatDateTime(b.createdAt)}
+                                    </span>
+                                  </p>
+                                  <div className="flex items-center gap-3">
+                                    <span className="figures text-muted-foreground text-xs">
+                                      {formatCount(b.succeededRows)}/{formatCount(b.totalRows)} ·{' '}
+                                      {formatCount(b.failedRows)} lỗi
+                                    </span>
+                                    <StatusTag tone={b.status === 'Failed' ? 'alert' : 'neutral'}>
+                                      {IMPORT_STATUS_LABEL[b.status]}
+                                    </StatusTag>
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      aria-expanded={open === b.id}
+                                      onClick={() => setOpen(open === b.id ? null : b.id)}
+                                      className="h-8 px-2.5"
+                                    >
+                                      {open === b.id ? 'Ẩn' : 'Chi tiết'}
+                                    </Button>
+                                  </div>
+                                </div>
+                                {open === b.id && (
+                                  <div className="mt-3">
+                                    <BatchResult batch={b} />
+                                  </div>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </ClientPaged>
                     )
                   }
                 </Loaded>

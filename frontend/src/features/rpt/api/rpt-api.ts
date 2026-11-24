@@ -29,10 +29,11 @@ export function useRoundProgress(roundId: number) {
 const path = (type: ReportType) =>
   type === 'RoundSummary' ? '/reports/round-summary' : '/reports/research-dataset';
 
-export function useReportJobs(type: ReportType) {
+export function useReportJobs(type: ReportType, page: number, pageSize: number) {
   return useQuery({
-    queryKey: [...RPT, 'jobs', type],
-    queryFn: () => apiPaged<ReportJob>(path(type), { page: 1, pageSize: 10 }),
+    queryKey: [...RPT, 'jobs', type, page, pageSize],
+    queryFn: () => apiPaged<ReportJob>(path(type), { page, pageSize }),
+    placeholderData: (previous) => previous,
     // Còn lần xuất đang chạy thì poll; xong hết thì dừng.
     refetchInterval: (q) =>
       q.state.data?.items.some((j) => j.status === 'Queued' || j.status === 'Running') ? 3000 : false,
@@ -76,10 +77,10 @@ export function useUnreadCount() {
   });
 }
 
-export function useNotifications(unreadOnly: boolean, page: number) {
+export function useNotifications(unreadOnly: boolean, page: number, pageSize: number) {
   return useQuery({
-    queryKey: [...RPT, 'notifications', unreadOnly, page],
-    queryFn: () => apiPaged<AppNotification>('/me/notifications', { unreadOnly, page, pageSize: 20 }),
+    queryKey: [...RPT, 'notifications', unreadOnly, page, pageSize],
+    queryFn: () => apiPaged<AppNotification>('/me/notifications', { unreadOnly, page, pageSize }),
   });
 }
 

@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { MAX_SUPERVISORS_PER_TEAM } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
 import { formatCount } from '@/lib/format';
+import { parsePageSize } from '@/lib/pagination';
 import { formText } from '@/lib/utils';
 
 import { type TeamQuery, useCreateTeam, useTeams } from '../api/acd-api';
@@ -119,7 +120,7 @@ export default function TeamsPage() {
     missingLeader: params.get('missingLeader') === 'true' || undefined,
     missingSupervisor: params.get('missingSupervisor') === 'true' || undefined,
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-    pageSize: 30,
+    pageSize: parsePageSize(params.get('pageSize')),
   };
   const teams = useTeams(term?.id, query);
 
@@ -128,6 +129,9 @@ export default function TeamsPage() {
     const f = new FormData(e.currentTarget);
     const next = new URLSearchParams();
     if (term) next.set('term', String(term.id));
+    // Lọc lại thì về trang 1 nhưng giữ số dòng người dùng đã chọn.
+    const size = params.get('pageSize');
+    if (size) next.set('pageSize', size);
     for (const [k, v] of f)
       if (typeof v === 'string' && v.trim()) next.set(k, v === 'on' ? 'true' : v.trim());
     setParams(next);
@@ -135,6 +139,12 @@ export default function TeamsPage() {
   const goPage = (page: number) => {
     const next = new URLSearchParams(params);
     next.set('page', String(page));
+    setParams(next);
+  };
+  const goPageSize = (pageSize: number) => {
+    const next = new URLSearchParams(params);
+    next.set('pageSize', String(pageSize));
+    next.delete('page');
     setParams(next);
   };
 
@@ -289,7 +299,7 @@ export default function TeamsPage() {
                       </li>
                     ))}
                   </ul>
-                  <Pager pagination={pagination} onPage={goPage} />
+                  <Pager pagination={pagination} onPage={goPage} onPageSize={goPageSize} />
                 </>
               )
             }

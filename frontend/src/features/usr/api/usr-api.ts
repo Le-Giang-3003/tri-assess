@@ -367,10 +367,10 @@ const PERMISSION = ['usr', 'permission-report'] as const;
 const POLL_MS = 1500;
 
 /** Các lần xuất, mới nhất trước — lịch sử của SCR-12. */
-export function usePermissionReportExports(page: number) {
+export function usePermissionReportExports(page: number, pageSize: number) {
   return useQuery({
-    queryKey: [...PERMISSION, 'exports', page],
-    queryFn: () => apiPaged<PermissionReportExport>('/reports/permission', { page, pageSize: 10 }),
+    queryKey: [...PERMISSION, 'exports', page, pageSize],
+    queryFn: () => apiPaged<PermissionReportExport>('/reports/permission', { page, pageSize }),
     placeholderData: (previous) => previous,
   });
 }

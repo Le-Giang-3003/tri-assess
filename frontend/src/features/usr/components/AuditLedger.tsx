@@ -40,6 +40,7 @@ export function AuditLedger({
   caption,
   empty,
   onPage,
+  onPageSize,
   hideRoutine = false,
   limit,
   onPickEntity,
@@ -49,6 +50,7 @@ export function AuditLedger({
   caption: string;
   empty: string;
   onPage?: (page: number) => void;
+  onPageSize?: (pageSize: number) => void;
   /** Ẩn đăng nhập và cập nhật tự động đi kèm — cho dashboard; SCR-13 luôn thấy đủ. */
   hideRoutine?: boolean;
   /** Số dòng tối đa sau khi lọc. */
@@ -173,7 +175,7 @@ export function AuditLedger({
         </p>
       )}
       {onPage && audit.data && audit.data.pagination.totalItems > 0 && (
-        <Pager pagination={audit.data.pagination} onPage={onPage} />
+        <Pager pagination={audit.data.pagination} onPage={onPage} onPageSize={onPageSize} />
       )}
     </>
   );
