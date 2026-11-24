@@ -6,6 +6,7 @@ import { Loaded, Page } from '@/components/common/Page';
 import { Pager } from '@/components/common/Pager';
 import { Button } from '@/components/ui/button';
 import { formatShortDateTime } from '@/lib/format';
+import { DEFAULT_PAGE_SIZE } from '@/lib/pagination';
 
 import { useMarkRead, useNotifications } from '../api/rpt-api';
 import { NOTIFICATION_TYPE_LABEL, RPT_MESSAGES } from '../labels';
@@ -14,7 +15,8 @@ import { NOTIFICATION_TYPE_LABEL, RPT_MESSAGES } from '../labels';
 export function NotificationsPage() {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [page, setPage] = useState(1);
-  const query = useNotifications(unreadOnly, page);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const query = useNotifications(unreadOnly, page, pageSize);
   const { one, all } = useMarkRead();
 
   return (
@@ -64,7 +66,14 @@ export function NotificationsPage() {
                 </li>
               ))}
             </ul>
-            <Pager pagination={pagination} onPage={setPage} />
+            <Pager
+              pagination={pagination}
+              onPage={setPage}
+              onPageSize={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
           </>
         )}
       </Loaded>

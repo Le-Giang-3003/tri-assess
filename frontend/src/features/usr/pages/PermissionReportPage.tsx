@@ -98,10 +98,11 @@ export default function PermissionReportPage() {
   const [roundId, setRoundId] = useState<number>();
   const [role, setRole] = useState<AccountRole>();
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const terms = useTerms();
   const rounds = useRounds(termId);
-  const exports = usePermissionReportExports(page);
+  const exports = usePermissionReportExports(page, pageSize);
   const start = useStartPermissionReport();
 
   // Không lọc theo nhóm: Admin chưa đọc được danh sách nhóm (GET /terms/{id}/teams chỉ PM), và bắt
@@ -243,7 +244,14 @@ export default function PermissionReportPage() {
                     </tbody>
                   </table>
                 </div>
-                {pagination.totalPages > 1 && <Pager pagination={pagination} onPage={setPage} />}
+                <Pager
+                  pagination={pagination}
+                  onPage={setPage}
+                  onPageSize={(size) => {
+                    setPageSize(size);
+                    setPage(1);
+                  }}
+                />
               </>
             )
           }

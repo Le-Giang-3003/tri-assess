@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AUDIT_MAX_RANGE_DAYS } from '@/constants/limits';
 import { formatDate } from '@/lib/format';
+import { parsePageSize } from '@/lib/pagination';
 
 import type { AuditQuery } from '../api/usr-api';
 import { AuditLedger } from '../components/AuditLedger';
@@ -63,7 +64,7 @@ export default function AuditPage() {
     entityId,
     userId: Number(params.get('userId')) || undefined,
     page: Number(params.get('page')) || 1,
-    pageSize: 30,
+    pageSize: parsePageSize(params.get('pageSize')),
   };
 
   const apply = (e: FormEvent<HTMLFormElement>) => {
@@ -74,6 +75,8 @@ export default function AuditPage() {
     }
     // Id đối tượng chỉ có nghĩa với đúng loại đã bấm; đổi loại mà giữ id là lọc sang một đối tượng khác.
     if (next.get('entityType') !== (entityType ?? null)) next.delete('entityId');
+    const size = params.get('pageSize');
+    if (size) next.set('pageSize', size);
     setParams(next);
   };
   /** Đổi một vài khoá của bộ lọc, giữ phần còn lại; mọi thay đổi bộ lọc quay về trang 1. */
@@ -87,6 +90,7 @@ export default function AuditPage() {
     setParams(next);
   };
   const goPage = (page: number) => patch({ page: String(page) });
+  const goPageSize = (pageSize: number) => patch({ pageSize: String(pageSize) });
 
   return (
     <Page
@@ -192,6 +196,7 @@ export default function AuditPage() {
             caption="Thay đổi dữ liệu khớp bộ lọc"
             empty="Không có thay đổi nào khớp bộ lọc trong khoảng này."
             onPage={goPage}
+            onPageSize={goPageSize}
             onPickEntity={(item) => patch({ entityType: item.entityType, entityId: item.entityId })}
             onPickUser={(user) => patch({ userId: String(user.id) })}
           />
