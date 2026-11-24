@@ -8,6 +8,7 @@ import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
+import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useMe } from '@/features/auth/api/auth-api';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { useSession } from '@/stores/session';
@@ -51,7 +52,7 @@ type Kind = keyof typeof KINDS;
 const UPLOAD_MESSAGES = {
   IMPORT_FILE_REQUIRED: 'Chọn một file .xlsx hoặc .csv không rỗng.',
   UNSUPPORTED_MEDIA_TYPE: 'Chỉ nhận file .xlsx hoặc .csv.',
-  PAYLOAD_TOO_LARGE: 'File lớn hơn 50 MB.',
+  PAYLOAD_TOO_LARGE: `File lớn hơn ${MAX_UPLOAD_MB} MB.`,
 };
 
 const KIND_OF: Record<ImportBatch['importType'], string> = {
@@ -167,7 +168,7 @@ function Uploader({
           id={`file-${kind}`}
           name="file"
           aria-label={`File ${info.title.toLowerCase()}`}
-          hint=".xlsx hoặc .csv, tối đa 50 MB"
+          hint={`.xlsx hoặc .csv, tối đa ${MAX_UPLOAD_MB} MB`}
           required
           accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
           className="min-w-0 flex-1 basis-64"
@@ -210,7 +211,7 @@ export default function ImportsPage() {
     <Page
       className="acd-workspace"
       title="Import"
-      description="Import giảng viên trước — file nhóm chỉ gắn GVHD đã có tài khoản. File .xlsx hoặc .csv, tối đa 50 MB; tên cột không phân biệt hoa thường, bỏ qua khoảng trắng, _ và -."
+      description={`Import giảng viên trước — file nhóm chỉ gắn GVHD đã có tài khoản. File .xlsx hoặc .csv, tối đa ${MAX_UPLOAD_MB} MB; tên cột không phân biệt hoa thường, bỏ qua khoảng trắng, _ và -.`}
       actions={terms.data && <TermPicker terms={terms.data} term={term} onChange={setTerm} />}
     >
       <Loaded query={terms} rows={4}>

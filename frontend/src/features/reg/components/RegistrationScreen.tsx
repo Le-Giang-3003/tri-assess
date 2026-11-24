@@ -8,6 +8,7 @@ import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
+import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useTeam, useTerms } from '@/features/acd/api/acd-api';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
@@ -213,7 +214,7 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
       <div className="border-border space-y-3 border-t pt-6">
         <h3 className="text-sm font-semibold">Gửi GVHD duyệt</h3>
         <p className="text-muted-foreground max-w-[64ch] text-xs">
-          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa 50 MB. Mã SHA-256 giúp đối chiếu
+          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa {MAX_UPLOAD_MB} MB. Mã SHA-256 giúp đối chiếu
           đúng bản đã gửi.
         </p>
         <label htmlFor="submit-file" className="sr-only">

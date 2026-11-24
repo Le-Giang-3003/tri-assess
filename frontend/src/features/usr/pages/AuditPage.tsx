@@ -7,6 +7,7 @@ import { Page } from '@/components/common/Page';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { AUDIT_MAX_RANGE_DAYS } from '@/constants/limits';
 import { formatDate } from '@/lib/format';
 
 import type { AuditQuery } from '../api/usr-api';
@@ -15,7 +16,6 @@ import { UserPicker } from '../components/UserPicker';
 import { ACTION_LABEL, AUDIT_ENTITY_LABEL } from '../labels';
 
 const DAY_MS = 86_400_000;
-const MAX_DAYS = 31;
 // docs/api/usr.md — chỉ 6 giá trị này lọc được; 3 giá trị còn lại chỉ xuất hiện trong kết quả.
 const FILTERABLE_ACTIONS = [
   'Create',
@@ -49,8 +49,8 @@ export default function AuditPage() {
     ? 'Ngày không hợp lệ. Hãy chọn lại ngày bắt đầu và kết thúc.'
     : days < 1
       ? 'Ngày kết thúc phải sau ngày bắt đầu.'
-      : days > MAX_DAYS
-        ? `Mỗi lần tra tối đa ${MAX_DAYS} ngày — đang chọn ${days} ngày.`
+      : days > AUDIT_MAX_RANGE_DAYS
+        ? `Mỗi lần tra tối đa ${AUDIT_MAX_RANGE_DAYS} ngày — đang chọn ${days} ngày.`
         : undefined;
   const entityType = params.get('entityType') || undefined;
   const entityId = entityType ? params.get('entityId') || undefined : undefined;

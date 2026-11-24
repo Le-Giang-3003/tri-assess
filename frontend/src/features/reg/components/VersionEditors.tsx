@@ -4,6 +4,7 @@ import { Select } from '@/components/common/Field';
 import { FileField } from '@/components/common/FileField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { cn } from '@/lib/utils';
 
 import type { FeatureInput } from '../api/reg-api';
@@ -234,7 +235,7 @@ export function ChangeEditor({
   );
 }
 
-/** File phiếu: .docx hoặc .pdf, ≤ 50 MB. */
+/** File phiếu: .docx hoặc .pdf, ≤ MAX_UPLOAD_MB. */
 export function RegistrationFileInput({
   id,
   onChange,
@@ -245,7 +246,7 @@ export function RegistrationFileInput({
   return (
     <FileField
       id={id}
-      hint=".docx hoặc .pdf, tối đa 50 MB"
+      hint={`.docx hoặc .pdf, tối đa ${MAX_UPLOAD_MB} MB`}
       accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       onChange={(e) => onChange(e.target.files?.[0] ?? null)}
       className="max-w-md"

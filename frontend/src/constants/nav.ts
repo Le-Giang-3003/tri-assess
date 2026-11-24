@@ -29,6 +29,7 @@ import {
 
 import type { AccountRole } from '@/types/auth';
 
+import { AUDIT_MAX_RANGE_DAYS } from './limits';
 import { ROUTES } from './routes';
 
 /**
@@ -125,7 +126,7 @@ export const NAV_GROUPS: NavGroup[] = [
           {
             screen: 'SCR-13',
             title: 'Audit log',
-            description: 'Ai đổi gì, lúc nào — giá trị cũ và mới; mỗi lần tra tối đa 31 ngày.',
+            description: `Ai đổi gì, lúc nào — giá trị cũ và mới; mỗi lần tra tối đa ${AUDIT_MAX_RANGE_DAYS} ngày.`,
             path: ROUTES.adminAudit,
             icon: ScrollText,
             status: 'ready',

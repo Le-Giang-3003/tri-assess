@@ -330,9 +330,8 @@ export default function FrameworksPage() {
                 </p>
               ) : (
                 <Note>
-                  Chưa có khung nào. Hệ thống thường có sẵn ba khung Nháp của Fall 2026 (Review 1,
-                  Review 2, Hội đồng 1.1); khung Hội đồng bảo vệ thì tạo bằng nút &ldquo;Tạo
-                  khung&rdquo;.
+                  Chưa có khung nào. Bộ seed thường nạp sẵn ba khung Nháp (Review 1, Review 2,
+                  Hội đồng 1.1); khung Hội đồng bảo vệ thì tạo bằng nút &ldquo;Tạo khung&rdquo;.
                 </Note>
               )
             ) : (
