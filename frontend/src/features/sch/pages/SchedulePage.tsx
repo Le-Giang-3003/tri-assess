@@ -203,7 +203,7 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
       }
     >
       {round && round.status !== 'Scheduling' && round.status !== 'SlotRegistration' && (
-        <Note className="mb-6">
+        <Note dismissible className="mb-6">
           Mốc đang ở trạng thái “{ROUND_STATUS_LABEL[round.status]}”. Chạy xếp lịch cần mốc ở “Xếp
           lịch”; sinh slot chỉ được khi mốc chưa qua “Đăng ký slot”.
         </Note>

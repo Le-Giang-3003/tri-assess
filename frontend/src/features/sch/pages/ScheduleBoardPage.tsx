@@ -98,7 +98,7 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
         </div>
       )}
       {move.data?.submissionKeptSealed && (
-        <Note>
+        <Note dismissible>
           Bộ minh chứng của nhóm đã niêm phong nên hạn nộp không đổi — nhóm vẫn được chấm trên bản
           đã niêm phong dù buổi review đã lùi lại.
         </Note>
@@ -364,7 +364,7 @@ function ScheduleBoard({ context }: { context: ReturnType<typeof useScheduleRoun
           />
         )}
         {publish.data && (
-          <Note>
+          <Note dismissible>
             Đã công bố {publish.data.sessionCount} lượt; thông báo{' '}
             {publish.data.notifiedLecturerCount} giảng viên và {publish.data.notifiedStudentCount}{' '}
             sinh viên.

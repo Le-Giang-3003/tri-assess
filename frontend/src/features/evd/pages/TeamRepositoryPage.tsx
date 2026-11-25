@@ -171,14 +171,14 @@ export default function TeamRepositoryPage() {
             </Section>
 
             {!isLeader && (
-              <Note icon={ShieldAlert}>
+              <Note dismissible icon={ShieldAlert}>
                 Bạn đang xem với tư cách thành viên nhóm (Member). Chỉ Trưởng nhóm (Leader) mới có
                 quyền đăng ký hoặc thay đổi repository GitHub của nhóm.
               </Note>
             )}
 
             {successMessage && (
-              <Note icon={CheckCircle2}>
+              <Note dismissible icon={CheckCircle2}>
                 Đăng ký repository GitHub thành công. Hệ thống đã xác thực quyền truy cập
                 repository.
               </Note>

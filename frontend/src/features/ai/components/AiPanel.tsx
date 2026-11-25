@@ -157,7 +157,7 @@ export function AiPanel({
 
   return (
     <div className="space-y-5">
-      <Note>AI chỉ tư vấn. Kết quả do AI tạo, không thay quyết định của GVHD hay hội đồng.</Note>
+      <Note dismissible>AI chỉ tư vấn. Kết quả do AI tạo, không thay quyết định của GVHD hay hội đồng.</Note>
       <div className="flex flex-wrap gap-2">
         <Button disabled={trigger.isPending || busy} onClick={() => trigger.mutate({})}>
           Chạy AI

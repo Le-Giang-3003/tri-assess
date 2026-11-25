@@ -74,7 +74,7 @@ export function AggregateView({ a, title }: { a: DefenseScoreAggregate; title: s
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium">{title}</h3>
-      {a.passScoreThreshold == null && <Note>{TRI_MESSAGES.PASS_THRESHOLD_NOT_CONFIGURED}</Note>}
+      {a.passScoreThreshold == null && <Note dismissible>{TRI_MESSAGES.PASS_THRESHOLD_NOT_CONFIGURED}</Note>}
       <ul className="space-y-1 text-sm">
         {a.students.map((s) => (
           <li key={s.studentId}>

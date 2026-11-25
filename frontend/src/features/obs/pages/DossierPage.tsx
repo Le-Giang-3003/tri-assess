@@ -36,7 +36,7 @@ export function DossierPage() {
               Nhóm {d.projectCode} · niêm phong {formatShortDateTime(d.sealedAt)}
               {d.commitSha && ` · commit ${d.commitSha.slice(0, 7)}`}
             </p>
-            {d.isIncomplete && <Note>Bộ minh chứng chưa đủ tài liệu bắt buộc khi niêm phong.</Note>}
+            {d.isIncomplete && <Note dismissible>Bộ minh chứng chưa đủ tài liệu bắt buộc khi niêm phong.</Note>}
 
             <Section id="use-cases" title="Use case">
               <p className="text-sm">

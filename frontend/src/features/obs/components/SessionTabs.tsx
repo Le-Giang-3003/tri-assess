@@ -140,7 +140,7 @@ function DemoForm({ data, sessionId }: { data: DemoResultSet; sessionId: number 
         {(a) => <Input {...a} maxLength={40} value={sha} onChange={(e) => setSha(e.target.value)} />}
       </Field>
       {data.isCommitMismatch === true && (
-        <Note>
+        <Note dismissible>
           Bản demo ({data.demoBuildSha}) lệch với commit đã niêm phong ({data.sealedCommitSha}) — nên hỏi nhóm.
           Không chặn ghi.
         </Note>
@@ -289,12 +289,12 @@ export function JudgmentsTab({ sessionId }: { sessionId: number }) {
       {(data) => (
         <div className="space-y-6">
           {data.judgmentLockedAt ? (
-            <Note>
+            <Note dismissible>
               Đã khoá đánh giá lúc {formatShortDateTime(data.judgmentLockedAt)}. Sửa từ đây phải kèm ghi
               chú; giá trị ban đầu được giữ lại.
             </Note>
           ) : (
-            <Note>Chưa khoá — ghi tự do. Bằng chứng Industry mở sau khi khoá.</Note>
+            <Note dismissible>Chưa khoá — ghi tự do. Bằng chứng Industry mở sau khi khoá.</Note>
           )}
           <JudgmentTable
             slots={data.claims}
@@ -381,7 +381,7 @@ export function MinutesTab({ sessionId }: { sessionId: number }) {
           <Hint label="Tự nạp lại">
             Tự nạp lại mỗi 5 giây (chưa có kênh realtime). Bạn là {data.myCouncilRole}.
           </Hint>
-          {data.isReadOnly && <Note>{OBS_MESSAGES.MINUTES_READ_ONLY}</Note>}
+          {data.isReadOnly && <Note dismissible>{OBS_MESSAGES.MINUTES_READ_ONLY}</Note>}
           {data.entries.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               {data.isReadOnly

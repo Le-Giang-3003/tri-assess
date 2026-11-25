@@ -39,7 +39,7 @@ function EditTerm({ term }: { term: Term }) {
     <form onSubmit={submit} className="space-y-4">
       <TermFields term={term} />
       {update.error && <ProblemNotice error={update.error} messages={TERM_MESSAGES} />}
-      {update.isSuccess && <Note icon={CircleCheck}>Đã lưu kỳ {update.data.code}.</Note>}
+      {update.isSuccess && <Note dismissible icon={CircleCheck}>Đã lưu kỳ {update.data.code}.</Note>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={update.isPending}>
           Lưu kỳ
@@ -83,7 +83,7 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
   return (
     <div className="space-y-4">
       {set.isLocked && (
-        <Note icon={Lock}>
+        <Note dismissible icon={Lock}>
           Kỳ đã có <span className="figures font-semibold">{formatCount(set.ogaScoreCount)}</span>{' '}
           điểm OGA nên bộ phần điểm bị khoá — sửa sẽ làm sai điểm đã nhập.
         </Note>
@@ -180,7 +180,7 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
           }}
         />
       )}
-      {save.isSuccess && <Note icon={CircleCheck}>Đã lưu bộ phần OGA.</Note>}
+      {save.isSuccess && <Note dismissible icon={CircleCheck}>Đã lưu bộ phần OGA.</Note>}
       {!set.isLocked && (
         <Button
           type="button"

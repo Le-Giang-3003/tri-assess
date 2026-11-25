@@ -194,21 +194,21 @@ function TeamAvailability({
             </Section>
 
             {!isLeader && (
-              <Note icon={ShieldAlert}>
+              <Note dismissible icon={ShieldAlert}>
                 Bạn đang xem với tư cách thành viên nhóm (Member). Chỉ Trưởng nhóm (Leader) mới có
                 quyền lưu lịch rảnh của nhóm.
               </Note>
             )}
 
             {!data.isOpen && (
-              <Note icon={Lock}>
+              <Note dismissible icon={Lock}>
                 Cửa sổ đăng ký lịch rảnh hiện đã đóng hoặc quá hạn của mốc. Giao diện đang ở chế độ
                 chỉ đọc.
               </Note>
             )}
 
             {saveSuccess && (
-              <Note icon={CheckCircle2}>
+              <Note dismissible icon={CheckCircle2}>
                 Đã lưu lịch rảnh của nhóm thành công ({formatCount(requiredCount)} slot).
               </Note>
             )}

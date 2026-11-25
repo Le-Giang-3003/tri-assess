@@ -109,7 +109,7 @@ export function SessionPage() {
     >
       <div className="space-y-6">
         {action.error && <ProblemNotice error={action.error} messages={OBS_MESSAGES} />}
-        {status === 'Cancelled' && <Note>Phiên đã huỷ.</Note>}
+        {status === 'Cancelled' && <Note dismissible>Phiên đã huỷ.</Note>}
         {/* Chín tab không vừa bề ngang điện thoại: cho cuộn ngang thay vì để nhãn vỡ dòng giữa chữ.
             overflow-y phải khai tường minh — đặt overflow-x khiến CSS tự nâng trục kia lên `auto`, và
             `-mb-px` của nút cao hơn nav 1px nên sinh ra một thanh cuộn dọc. */}

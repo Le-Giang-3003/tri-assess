@@ -187,7 +187,7 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
         <ChangeEditor rows={changes} onChange={setChanges} badRow={badRow} />
       </div>
       {patch.error && <ProblemNotice error={patch.error} messages={REG_MESSAGES} />}
-      {patch.isSuccess && <Note icon={CircleCheck}>Đã lưu bản nháp.</Note>}
+      {patch.isSuccess && <Note dismissible icon={CircleCheck}>Đã lưu bản nháp.</Note>}
       <Button
         type="button"
         disabled={invalid || patch.isPending}
@@ -391,7 +391,7 @@ function VersionPanel({
               </Note>
             )}
             {v.sequence === 1 && (
-              <Note icon={Lock}>
+              <Note dismissible icon={Lock}>
                 Phiếu v1.0 là bản đã đăng ký với Nhà trường — không bao giờ sửa được.
               </Note>
             )}

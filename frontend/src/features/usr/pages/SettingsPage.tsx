@@ -170,7 +170,7 @@ function PublishForm({
 
   if (blockedByPending) {
     return (
-      <Note icon={Info}>
+      <Note dismissible icon={Info}>
         Đang có <span className="figures font-semibold">v{blockedByPending.version}</span> chờ hiệu
         lực từ <span className="figures">{formatDateTime(blockedByPending.effectiveAt)}</span>. Rút
         bản đó ở trên trước khi soạn bản mới.
@@ -217,7 +217,7 @@ function PublishForm({
       </Field>
       {publish.error && <ProblemNotice error={publish.error} messages={NOTICE_MESSAGES} />}
       {publish.isSuccess && (
-        <Note icon={CircleCheck}>
+        <Note dismissible icon={CircleCheck}>
           Đã đăng <span className="figures font-semibold">v{publish.data.version}</span> —{' '}
           {publish.data.status === 'Current'
             ? 'hiệu lực ngay.'

@@ -207,7 +207,7 @@ function Transitions({ round }: { round: Round }) {
         </div>
       )}
       {transition.data && (
-        <Note icon={CircleCheck}>
+        <Note dismissible icon={CircleCheck}>
           <p>
             Đã chuyển từ {ROUND_STATUS_LABEL[transition.data.from]} sang{' '}
             {ROUND_STATUS_LABEL[transition.data.to]}.
@@ -269,7 +269,7 @@ function Config({ round, rounds }: { round: Round; rounds: Round[] }) {
       onSubmit={submit}
       className="flex flex-col items-start gap-4"
     >
-      {locked && <Note icon={Lock}>Mốc đã qua giai đoạn đăng ký slot — cấu hình chỉ đọc.</Note>}
+      {locked && <Note dismissible icon={Lock}>Mốc đã qua giai đoạn đăng ký slot — cấu hình chỉ đọc.</Note>}
       <fieldset disabled={locked} className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Tên mốc">
           {(a) => (
@@ -407,7 +407,7 @@ function Config({ round, rounds }: { round: Round; rounds: Round[] }) {
         </Field>
       </fieldset>
       {update.error && <ProblemNotice error={update.error} messages={ROUND_MESSAGES} />}
-      {update.isSuccess && <Note icon={CircleCheck}>Đã lưu cấu hình mốc.</Note>}
+      {update.isSuccess && <Note dismissible icon={CircleCheck}>Đã lưu cấu hình mốc.</Note>}
       {!locked && (
         <Button type="submit" disabled={update.isPending}>
           Lưu cấu hình
@@ -458,7 +458,7 @@ function CouncilRoles({ round }: { round: Round }) {
         #1).
       </Hint>
       {save.error && <ProblemNotice error={save.error} messages={ROUND_MESSAGES} />}
-      {save.isSuccess && <Note icon={CircleCheck}>Đã lưu thành phần hội đồng.</Note>}
+      {save.isSuccess && <Note dismissible icon={CircleCheck}>Đã lưu thành phần hội đồng.</Note>}
       {round.isConfigurable && (
         <Button
           type="button"
@@ -523,7 +523,7 @@ function RequiredArtifacts({ roundId }: { roundId: number }) {
               </p>
             )}
             {save.error && <ProblemNotice error={save.error} messages={ROUND_MESSAGES} />}
-            {save.isSuccess && <Note icon={CircleCheck}>Đã lưu tài liệu bắt buộc.</Note>}
+            {save.isSuccess && <Note dismissible icon={CircleCheck}>Đã lưu tài liệu bắt buộc.</Note>}
             {t.isConfigurable && t.available.length > 0 && (
               <Button
                 type="button"

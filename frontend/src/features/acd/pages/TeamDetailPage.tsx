@@ -126,7 +126,7 @@ function EditTeam({ team }: { team: TeamDetail }) {
           }}
         />
       )}
-      {update.isSuccess && <Note icon={CircleCheck}>Đã lưu nhóm {update.data.projectCode}.</Note>}
+      {update.isSuccess && <Note dismissible icon={CircleCheck}>Đã lưu nhóm {update.data.projectCode}.</Note>}
       <Button type="submit" disabled={update.isPending}>
         Lưu nhóm
       </Button>

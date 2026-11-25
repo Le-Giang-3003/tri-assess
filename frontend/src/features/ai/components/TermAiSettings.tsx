@@ -47,7 +47,7 @@ export function TermAiSettingsPanel() {
                     {s.model ?? '—'} · prompt {s.promptVersion}
                   </p>
                   {!s.providerConfigured && (
-                    <Note>
+                    <Note dismissible>
                       Hệ thống chưa khai khoá nhà cung cấp AI nên bật cũng chưa chạy được.
                     </Note>
                   )}
@@ -61,7 +61,7 @@ export function TermAiSettingsPanel() {
                       <List items={s.dataNeverSent} />
                     </div>
                   </div>
-                  <Note>
+                  <Note dismissible>
                     Tắt AI không xoá gì; quan sát Industry do AI cung cấp thành "thiếu bằng chứng" ở
                     các lần tính sau.
                   </Note>

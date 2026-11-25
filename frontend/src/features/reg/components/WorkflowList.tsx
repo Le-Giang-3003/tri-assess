@@ -260,7 +260,7 @@ export function WorkflowList({
         return (
           <div className="space-y-5">
             {frozen ? (
-              <Note icon={Lock}>
+              <Note dismissible icon={Lock}>
                 Đã chốt lúc <span className="figures">{formatDateTime(s.frozenAt!)}</span> — đây là
                 tập hạng mục hội đồng sẽ đối chiếu.
                 {isLeader && ' Nhóm chỉ đọc; cần sửa thì nhờ GVHD hoặc phản biện.'}

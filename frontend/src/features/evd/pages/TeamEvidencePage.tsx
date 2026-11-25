@@ -152,7 +152,7 @@ export default function TeamEvidencePage() {
 
               {data.missingRequiredTags.length > 0 && (
                 <div className="mt-4">
-                  <Note icon={AlertTriangle}>
+                  <Note dismissible icon={AlertTriangle}>
                     Nhóm còn thiếu các tag bắt buộc của mốc:{' '}
                     <span className="font-medium">{data.missingRequiredTags.join(', ')}</span>. Bạn
                     vẫn có thể chốt danh sách, nhưng bộ minh chứng sẽ bị niêm phong với cờ
@@ -163,7 +163,7 @@ export default function TeamEvidencePage() {
 
               {!isLeader && (
                 <div className="mt-4">
-                  <Note icon={ShieldAlert}>
+                  <Note dismissible icon={ShieldAlert}>
                     Bạn đang xem với tư cách thành viên nhóm (Member). Chỉ Trưởng nhóm (Leader) mới
                     có quyền tải tài liệu và chốt niêm phong.
                   </Note>
@@ -172,7 +172,7 @@ export default function TeamEvidencePage() {
 
               {data.status === 'Sealed' && (
                 <div className="mt-4">
-                  <Note icon={Lock}>
+                  <Note dismissible icon={Lock}>
                     Bộ minh chứng đã được niêm phong vĩnh viễn vào lúc{' '}
                     <span className="figures">
                       {data.sealedAt ? formatDateTime(data.sealedAt) : ''}
@@ -338,7 +338,7 @@ export default function TeamEvidencePage() {
             )}
 
             {uploadSuccess && (
-              <Note icon={CheckCircle2}>
+              <Note dismissible icon={CheckCircle2}>
                 Đã tải lên tài liệu mới thành công. Phiên bản mới nhất đã được cập nhật.
               </Note>
             )}

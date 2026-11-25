@@ -170,14 +170,14 @@ function LecturerAvailability({
             </Section>
 
             {!data.isOpen && (
-              <Note icon={Lock}>
+              <Note dismissible icon={Lock}>
                 Cửa sổ đăng ký lịch rảnh hiện đã đóng hoặc quá hạn chung của mốc. Giao diện đang ở
                 chế độ chỉ đọc.
               </Note>
             )}
 
             {saveSuccess && (
-              <Note icon={CheckCircle2}>
+              <Note dismissible icon={CheckCircle2}>
                 Đã lưu lịch rảnh thành công. Hệ thống sẽ sử dụng các slot này trong thuật toán xếp
                 lịch.
               </Note>

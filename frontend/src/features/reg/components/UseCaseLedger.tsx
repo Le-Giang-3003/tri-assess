@@ -265,7 +265,7 @@ export function UseCaseLedger({
       {editing === 'new' && <UseCaseForm teamId={teamId} onDone={() => setEditing(null)} />}
       {confirm.error && <ProblemNotice error={confirm.error} messages={REG_MESSAGES} />}
       {confirm.data && (
-        <Note icon={CircleCheck}>Đã xác nhận {formatCount(confirm.data.length)} use case.</Note>
+        <Note dismissible icon={CircleCheck}>Đã xác nhận {formatCount(confirm.data.length)} use case.</Note>
       )}
       <Loaded query={useCases} rows={6}>
         {(list) =>
