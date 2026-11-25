@@ -67,15 +67,16 @@ export function Note({
   return (
     <div className={cn('note', className)}>
       {Icon && <Icon className="lucide" aria-hidden="true" />}
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0">{children}</div>
       {dismissible && (
+        /* Mờ/rõ chứ không đổi màu chữ: `.note svg.lucide` ghim color nên mọi class text-* đều thua. */
         <button
           type="button"
           onClick={() => setClosed(true)}
           aria-label="Đóng thông báo"
-          className="text-muted-foreground hover:text-foreground -my-0.5 -mr-1 shrink-0 self-start rounded p-1"
+          className="-my-0.5 -mr-1 ml-auto shrink-0 self-start rounded p-1 opacity-60 transition-opacity hover:opacity-100"
         >
-          <X className="lucide size-4" aria-hidden="true" />
+          <X className="lucide" aria-hidden="true" />
         </button>
       )}
     </div>
