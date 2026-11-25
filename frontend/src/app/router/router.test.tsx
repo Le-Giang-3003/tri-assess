@@ -168,12 +168,20 @@ describe('trang chủ theo role (SCR-03)', () => {
     );
   });
 
-  it('panel chưa có module gói thành một câu "sẽ có thêm", không thành một khu riêng', () => {
-    useSession.setState({ session: session({}, ['ProgramManager']) });
-    renderAt('/');
-    expect(screen.getByText(/Bảng này sẽ có thêm: Cảnh báo sớm/)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Sẽ gắn vào bảng này' })).not.toBeInTheDocument();
-  });
+  // Trước đây bảng PM còn hai panel `planned` nên test này kiểm câu "sẽ có thêm" CÓ hiện. Giờ cả
+  // bốn bảng đã gắn đủ panel, nên thứ phải kiểm là câu đó KHÔNG hiện — `PlannedNote` vẫn còn trong
+  // `RoleDashboard` cho panel tương lai, chỉ là chưa có gì để nói.
+  it.each(['Admin', 'ProgramManager', 'Lecturer', 'Student'] as const)(
+    '%s: mọi panel đã có module nên không còn câu "sẽ có thêm"',
+    (role) => {
+      useSession.setState({ session: session({}, [role]) });
+      renderAt('/');
+      expect(screen.queryByText(/Bảng này sẽ có thêm/)).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'Sẽ gắn vào bảng này' }),
+      ).not.toBeInTheDocument();
+    },
+  );
 });
 
 describe('trang đích sau đăng nhập', () => {

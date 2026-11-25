@@ -1,14 +1,23 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { Skeleton } from '@/components/common/Page';
+import { Note, StatusTag } from '@/components/common/DataList';
+import { Loaded, Skeleton } from '@/components/common/Page';
 import { PanelLink } from '@/components/common/PanelLink';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { ROUTES } from '@/constants/routes';
+import { useTermAiSettings } from '@/features/ai/api/ai-api';
 import { useDashboardClock } from '@/hooks/useDashboardClock';
-import { formatDateTime } from '@/lib/format';
+import { useWorkingRound } from '@/hooks/useMilestoneRounds';
+import { formatCount, formatDateTime } from '@/lib/format';
 
-import { useAccountCounts, usePrivacyNoticeAcknowledgements } from '../api/usr-api';
+import {
+  useAccountCounts,
+  usePermissionConflicts,
+  usePrivacyNoticeAcknowledgements,
+  useSystemSettings,
+} from '../api/usr-api';
+import { CONFLICT_TYPE_LABEL } from '../labels';
 import { AccountLedger } from './AccountLedger';
 import { AuditLedger } from './AuditLedger';
 import { NoticeStation } from './NoticeStation';
@@ -136,5 +145,133 @@ export function RecentActivityPanel() {
       />
       <PanelLink to={ROUTES.adminAudit}>Mở Audit log</PanelLink>
     </div>
+  );
+}
+
+/** Công tắc AI của kỳ đang hoạt động — tách ra vì nó hỏi một endpoint khác, lỗi của nó không được
+ *  làm mất phần danh mục cấu hình. */
+function AiSwitch() {
+  const working = useWorkingRound(['Reviewing', 'Scheduling']);
+  const settings = useTermAiSettings(working.activeTerm?.id);
+  const failed = working.error ?? settings.error;
+  if (failed)
+    return (
+      <ProblemNotice
+        error={failed}
+        action={
+          <RetryButton
+            what="công tắc AI"
+            onRetry={() => {
+              working.refetch();
+              void settings.refetch();
+            }}
+          />
+        }
+      />
+    );
+  if (working.isLoading) return <Skeleton rows={1} />;
+  // Chưa có kỳ thì `useTermAiSettings` bị tắt và `isPending` đứng mãi — câu này phải đứng trước.
+  if (!working.activeTerm) return <Note>Chưa có kỳ nào đang hoạt động.</Note>;
+  if (!settings.data) return <Skeleton rows={1} />;
+  const s = settings.data;
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-sm">
+      <span className="figures font-medium">{s.termCode}</span>
+      <StatusTag tone={s.aiEnabled ? 'strong' : 'neutral'}>
+        {s.aiEnabled ? 'AI đang bật' : 'AI đang tắt'}
+      </StatusTag>
+      {/* Bật mà chưa khai khoá nhà cung cấp thì mọi lần chạy trả lỗi — nói ở đây, không để hội
+          đồng phát hiện giữa buổi chấm. */}
+      {s.aiEnabled && !s.providerConfigured && (
+        <StatusTag tone="alert">chưa khai khoá nhà cung cấp</StatusTag>
+      )}
+      <span className="text-muted-foreground">
+        ngân sách {formatCount(s.roundTokenBudget)} token mỗi mốc
+      </span>
+    </p>
+  );
+}
+
+/** FR-USR-02, FR-AI-05 — danh mục khoá cấu hình và công tắc đánh giá bằng AI của kỳ. */
+export function SystemSettingsPanel() {
+  const settings = useSystemSettings();
+  return (
+    <div className="space-y-4">
+      <Loaded query={settings} rows={3}>
+        {(keys) => {
+          // `isStored = false` nghĩa là đang chạy bằng mặc định. Với khoá bắt buộc, đó là việc
+          // của Admin, không phải trạng thái bình thường.
+          const missing = keys.filter((k) => k.isRequired && !k.isStored);
+          return (
+            <div className="space-y-2">
+              <dl className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-muted-foreground text-sm">Khoá trong danh mục</dt>
+                  <dd className="figures text-xl">{formatCount(keys.length)}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground text-sm">Bắt buộc, chưa khai</dt>
+                  <dd className={`figures text-xl ${missing.length > 0 ? 'font-semibold' : ''}`}>
+                    {formatCount(missing.length)}
+                  </dd>
+                </div>
+              </dl>
+              {missing.length > 0 && (
+                <ul className="figures text-sm">
+                  {missing.map((k) => (
+                    <li key={k.key}>{k.key}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        }}
+      </Loaded>
+      <AiSwitch />
+      <PanelLink to={ROUTES.adminSettings}>Mở Cấu hình hệ thống</PanelLink>
+    </div>
+  );
+}
+
+/** FR-USR-06 — xung đột phân quyền đang có, ví dụ GVHD ngồi hội đồng của chính nhóm mình. */
+export function PermissionConflictsPanel() {
+  const working = useWorkingRound(['Reviewing', 'Scheduling']);
+  // `usePermissionConflicts` BẮT BUỘC có ít nhất một bộ lọc; gọi với `{}` thì query không chạy và
+  // panel đứng im mãi mãi, trông y như "đang tải". Phạm vi của bảng Admin là kỳ đang hoạt động.
+  const query = usePermissionConflicts({ termId: working.activeTerm?.id });
+
+  if (working.error)
+    return (
+      <ProblemNotice error={working.error} action={<RetryButton what="kỳ hiện tại" onRetry={working.refetch} />} />
+    );
+  if (working.isLoading) return <Skeleton rows={3} />;
+  if (!working.activeTerm) return <Note>Chưa có kỳ nào đang hoạt động để kiểm xung đột.</Note>;
+
+  return (
+    <Loaded query={query} rows={3}>
+      {(conflicts) => (
+        <div className="space-y-3">
+          {conflicts.length === 0 ? (
+            <Note>Không có xung đột phân quyền nào. Bốn mục kiểm tra đều sạch.</Note>
+          ) : (
+            <ul className="divide-border border-border divide-y border-y text-sm">
+              {conflicts.map((c, i) => (
+                <li key={i} className="space-y-0.5 py-2">
+                  <p className="flex flex-wrap items-center gap-2">
+                    <StatusTag tone="alert">
+                      {CONFLICT_TYPE_LABEL[c.type] ?? 'Xung đột phân quyền'}
+                    </StatusTag>
+                    {c.projectCode && <span className="figures">{c.projectCode}</span>}
+                    {c.fullName && <span>{c.fullName}</span>}
+                  </p>
+                  <p className="text-muted-foreground">{c.detail}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <PanelLink to={ROUTES.adminPermissionReport}>Mở Báo cáo phân quyền</PanelLink>
+        </div>
+      )}
+    </Loaded>
   );
 }

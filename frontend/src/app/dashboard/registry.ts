@@ -21,8 +21,18 @@
 // của role gọi được endpoint của nó, và panel theo phân công tự đọc `assignments` của `/auth/me`.
 
 import { MilestoneChainPanel, PmNextStepsPanel } from '@/features/acd/components/DashboardPanels';
+import {
+  LecturerAnalyticsPanel,
+  PmEarlyWarningsPanel,
+  StudentAnalyticsPanel,
+} from '@/features/anl/components/DashboardPanels';
 import { AdminCatalogsPanel, StudentEvidencePanel } from '@/features/evd/components/DashboardPanels';
 import { FrameworkReadinessPanel } from '@/features/fwk/components/DashboardPanels';
+import {
+  ContributionsPanel,
+  CouncilSessionsPanel,
+  InternalAssessmentPanel,
+} from '@/features/obs/components/DashboardPanels';
 import {
   MyRegistrationPanel,
   MyTeamPanel,
@@ -30,18 +40,21 @@ import {
   StudentTodoPanel,
   SupervisedTeamsPanel,
 } from '@/features/reg/components/DashboardPanels';
-import { RoundProgressPanel } from '@/features/rpt/components/DashboardPanels';
+import { MyDecisionsPanel, RoundProgressPanel } from '@/features/rpt/components/DashboardPanels';
 import {
   LecturerAvailabilityPanel,
   LecturerSchedulePanel,
   PmSchedulePanel,
   StudentSchedulePanel,
 } from '@/features/sch/components/DashboardPanels';
+import { CarryOverPanel } from '@/features/tri/components/DashboardPanels';
 import {
   AccountsPanel,
   AdminAttentionPanel,
+  PermissionConflictsPanel,
   PrivacyNoticePanel,
   RecentActivityPanel,
+  SystemSettingsPanel,
 } from '@/features/usr/components/DashboardPanels';
 import type { AccountRole } from '@/types/auth';
 import type { DashboardDef } from '@/types/dashboard';
@@ -99,24 +112,24 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 12,
         Component: AdminCatalogsPanel,
       },
-    ],
-    planned: [
       {
         id: 'permission-report',
-        title: 'Báo cáo phân quyền',
+        title: 'Xung đột phân quyền',
         module: 'USR',
         functions: ['FR-USR-06'],
-        description:
-          'Ai giữ role và phân công nào; xung đột như GVHD ngồi hội đồng của chính nhóm mình.',
+        span: 7,
+        Component: PermissionConflictsPanel,
       },
       {
         id: 'settings',
         title: 'Cấu hình hệ thống & AI',
         module: 'USR',
         functions: ['FR-USR-02', 'FR-AI-05'],
-        description: 'Các khoá cấu hình, kỳ nào đang bật đánh giá bằng AI và ngân sách token.',
+        span: 5,
+        Component: SystemSettingsPanel,
       },
     ],
+    planned: [],
   },
 
   ProgramManager: {
@@ -166,23 +179,27 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 12,
         Component: RoundProgressPanel,
       },
-    ],
-    planned: [
       {
         id: 'early-warnings',
         title: 'Cảnh báo sớm',
+        aside: 'theo mốc đang làm việc',
         module: 'ANL',
         functions: ['FR-ANL-04'],
-        description: 'Nhóm có dấu hiệu làm dồn hoặc đóng góp lệch trước mốc.',
+        span: 7,
+        Component: PmEarlyWarningsPanel,
       },
       {
+        // `FR-RPT-02` của dòng `planned` cũ đã bỏ: file tổng hợp mốc nằm ở màn Tiến độ mốc, panel
+        // này không hiện dữ liệu nào của nó, và `functions` chỉ được nêu thứ panel thật sự hiện.
         id: 'carry-over',
         title: 'Chuyển sang Council 2',
         module: 'TRI',
-        functions: ['FR-TRI-14', 'FR-RPT-02'],
-        description: 'Hạng mục không đạt chờ chuyển sang lần bảo vệ thứ hai, và file tổng hợp mốc.',
+        functions: ['FR-TRI-14'],
+        span: 5,
+        Component: CarryOverPanel,
       },
     ],
+    planned: [],
   },
 
   Lecturer: {
@@ -217,31 +234,35 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 7,
         Component: LecturerSchedulePanel,
       },
-    ],
-    planned: [
       {
         id: 'councils',
         title: 'Lượt chấm được phân công',
         module: 'OBS',
         functions: ['FR-OBS-04', 'FR-OBS-10'],
-        description: 'Lượt review bạn ngồi hội đồng, lượt nào chưa khoá đánh giá.',
+        span: 12,
+        Component: CouncilSessionsPanel,
       },
       {
         id: 'internal-assessment',
         title: 'Đánh giá Internal',
+        aside: 'mốc chưa đóng của kỳ',
         module: 'OBS',
         functions: ['FR-OBS-01', 'FR-OBS-03'],
-        description:
-          'Nhóm hướng dẫn nào còn chưa ghi đánh giá Internal hoặc điểm OGA trước niêm phong.',
+        span: 7,
+        Component: InternalAssessmentPanel,
       },
       {
         id: 'analytics',
         title: 'Phân tích repository',
+        // Panel chỉ hiện cảnh báo sớm (FR-ANL-04); số liệu đóng góp đầy đủ nằm ở màn nó dẫn tới.
+        aside: 'cảnh báo sớm',
         module: 'ANL',
-        functions: ['FR-ANL-03', 'FR-ANL-04'],
-        description: 'Đóng góp theo tuần và cảnh báo sớm của các nhóm bạn hướng dẫn.',
+        functions: ['FR-ANL-04'],
+        span: 5,
+        Component: LecturerAnalyticsPanel,
       },
     ],
+    planned: [],
   },
 
   Student: {
@@ -300,29 +321,32 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 7,
         Component: MyTeamPanel,
       },
-    ],
-    planned: [
-      {
-        id: 'contribution',
-        title: 'Bảng đóng góp',
-        module: 'OBS',
-        functions: ['FR-OBS-02'],
-        description: 'Ai phụ trách phần nào — khai trước mốc, GVHD xác nhận.',
-      },
       {
         id: 'decisions',
         title: 'Quyết định đã công bố',
         module: 'RPT',
         functions: ['FR-RPT-03', 'FR-TRI-11'],
-        description: 'Kết luận của nhóm và của chính bạn, mục cần xử lý và hạn phản hồi.',
+        span: 12,
+        Component: MyDecisionsPanel,
+      },
+      {
+        id: 'contribution',
+        title: 'Bảng đóng góp',
+        aside: 'mốc chưa đóng của kỳ',
+        module: 'OBS',
+        functions: ['FR-OBS-02'],
+        span: 5,
+        Component: ContributionsPanel,
       },
       {
         id: 'analytics',
         title: 'Phân tích repository',
         module: 'ANL',
         functions: ['FR-ANL-03'],
-        description: 'Commit theo tuần của từng thành viên và tỉ lệ PR có review.',
+        span: 7,
+        Component: StudentAnalyticsPanel,
       },
     ],
+    planned: [],
   },
 };

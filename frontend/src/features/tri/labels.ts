@@ -55,6 +55,30 @@ export const TRI_MESSAGES: Record<string, string> = {
   ROUND_NOT_SECOND_DEFENSE: 'Chỉ mốc Council 2 mới nhận hạng mục chuyển tiếp.',
   SOURCE_DECISION_NOT_PUBLISHED: 'Quyết định nguồn chưa công bố nên chưa chuyển được.',
   CARRY_OVER_ALREADY_EXISTS: 'Có hạng mục đã được chuyển trước đó — tải lại danh sách.',
+  // Mười mã dưới đây BẮT BUỘC có bản dịch, không phải để câu chữ đẹp hơn: câu mặc định của
+  // backend nêu mã FR và tên trạng thái trong enum — thứ chỉ có nghĩa với người đọc tài liệu API.
+  // `ProblemNotice` lấy map này TRƯỚC `detail`, nên thiếu một dòng ở đây là một lần hội đồng
+  // đọc được "(FR-TRI-08)" hay "RetakeDefense2" ngay trên màn hình.
+  DECISION_ALREADY_EXISTS:
+    'Nhóm đã có quyết định ở mốc này — mở bản nháp đang có để sửa, đừng tạo mới.',
+  DECISION_ALREADY_SIGNED:
+    'Bạn đã ký quyết định này. Muốn đổi ý thì bấm Từ chối — việc đó xoá mọi chữ ký và trả quyết định về bản nháp.',
+  DECISION_STATUS_INVALID:
+    'Quyết định đang ở trạng thái khác nên thao tác này chưa làm được — tải lại để xem trạng thái hiện tại.',
+  REJECTION_COMMENT_REQUIRED:
+    'Từ chối phải kèm nhận xét: nó xoá chữ ký của mọi thành viên, nên nhận xét là thứ duy nhất nói cho hội đồng biết phải sửa gì.',
+  STUDENT_OUTCOMES_INCOMPLETE:
+    'Còn thành viên chưa có kết luận. Mốc ra kết luận phải có kết luận cho mọi thành viên trước khi gửi duyệt.',
+  OUTCOME_MODE_NOT_CLAIM_CEILING:
+    'Mốc này không ra kết luận bằng mức trần nhận định: Review 1 và Review 2 chỉ có biên bản và mục cần xử lý, còn mốc bảo vệ đọc kết quả ở tab Điểm.',
+  OUTCOME_MODE_NOT_SCORE_MATRIX:
+    'Mốc này không dùng ma trận điểm nên không nhập điểm bảo vệ được — kết quả của mốc đọc ở tab Quyết định.',
+  SCORE_COMPONENT_NOT_IN_FRAMEWORK:
+    'Bảng điểm có thành phần không thuộc khung của mốc này — tải lại tab Điểm rồi nhập lại.',
+  SCORE_COMPONENT_SCOPE_MISMATCH:
+    'Có thành phần chấm cho từng sinh viên bị nhập như chấm cả nhóm, hoặc ngược lại — tải lại tab Điểm rồi nhập lại.',
+  NO_CARRY_OVER_CANDIDATES:
+    'Quyết định nguồn không có hạng mục nào cần làm lại ở Council 2 — chỉ quyết định phải bảo vệ lại mới chuyển được.',
 };
 
 export const PRIORITY_LABEL = { Mandatory: 'Bắt buộc', Recommended: 'Khuyến nghị' } as const;
