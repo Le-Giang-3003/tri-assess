@@ -1,12 +1,13 @@
-import { Note } from '@/components/common/DataList';
+import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded } from '@/components/common/Page';
 import { PanelLink } from '@/components/common/PanelLink';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { ROUTES } from '@/constants/routes';
+import { OUTCOME_LABEL } from '@/features/tri/labels';
 import { useWorkingRound } from '@/hooks/useMilestoneRounds';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatShortDateTime } from '@/lib/format';
 
-import { useRoundProgress } from '../api/rpt-api';
+import { useMyResults, useRoundProgress } from '../api/rpt-api';
 import { RPT_MESSAGES } from '../labels';
 
 function Figure({ label, value, alert }: { label: string; value: number; alert?: boolean }) {
@@ -53,5 +54,52 @@ export function RoundProgressPanel() {
     <Counts roundId={working.targetRound.id} />
   ) : (
     <Note>Kỳ chưa có mốc nào.</Note>
+  );
+}
+
+/**
+ * FR-RPT-03, FR-TRI-11 — kết luận đã công bố của nhóm và của chính sinh viên, kèm mục cần xử lý
+ * còn phải trả lời. Mảng rỗng là câu trả lời HỢP LỆ (chưa mốc nào công bố), không phải lỗi.
+ */
+export function MyDecisionsPanel() {
+  const query = useMyResults();
+  return (
+    <Loaded query={query} rows={4} messages={RPT_MESSAGES}>
+      {(results) =>
+        results.length === 0 ? (
+          <Note>
+            Chưa mốc nào công bố kết quả cho nhóm bạn. Kết quả hiện ở đây ngay khi hội đồng công bố.
+          </Note>
+        ) : (
+          <div className="space-y-4">
+            {/* Mốc mới nhất trước: kết quả vừa công bố là thứ sinh viên vào đây để xem. */}
+            {[...results]
+              .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+              .map((r) => {
+                const open = r.actionItems.filter((i) => i.status !== 'Verified');
+                const mine = r.myOutcome?.effectiveOutcome ?? null;
+                return (
+                  <section key={r.roundId} className="space-y-1.5">
+                    <p className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-medium">{r.roundName}</span>
+                      <StatusTag tone="neutral">
+                        Nhóm: {r.teamOutcome ? OUTCOME_LABEL[r.teamOutcome] : 'không có kết luận'}
+                      </StatusTag>
+                      {mine && <StatusTag tone="strong">Của bạn: {OUTCOME_LABEL[mine]}</StatusTag>}
+                    </p>
+                    {open.length > 0 && (
+                      <p className="text-sm">
+                        {formatCount(open.length)} mục cần xử lý chưa xong
+                        {r.revisionDueAt && ` · hạn ${formatShortDateTime(r.revisionDueAt)}`}
+                      </p>
+                    )}
+                  </section>
+                );
+              })}
+            <PanelLink to={ROUTES.teamResults}>Mở Kết quả của tôi</PanelLink>
+          </div>
+        )
+      }
+    </Loaded>
   );
 }

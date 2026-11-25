@@ -54,7 +54,7 @@ function AttendanceForm({ data, sessionId }: { data: AttendanceSet; sessionId: n
             <span className="min-w-40 text-sm">{r.studentName}</span>
             <Select
               aria-label={`Điểm danh ${r.studentName}`}
-              className="max-w-40"
+              className="w-auto"
               value={r.isPresent === null ? '' : String(r.isPresent)}
               onChange={(e) => set(i, { isPresent: e.target.value === '' ? null : e.target.value === 'true' })}
             >
@@ -103,7 +103,7 @@ export function AttendanceTab({ sessionId }: { sessionId: number }) {
       {(data) => (
         <div className="space-y-3">
           <p className="text-muted-foreground text-sm">
-            Điểm danh buổi review (dữ liệu của C5), khác tỉ lệ dự họp với GVHD của S2.{' '}
+            Điểm danh buổi review — khác với tỉ lệ dự họp cùng GVHD.{' '}
             {data.isComplete ? 'Đã đủ — có thể đóng buổi.' : 'Chưa đủ — cần điểm danh mọi thành viên trước khi đóng buổi.'}
           </p>
           <AttendanceForm key={`${data.isComplete}-${data.rows.map((r) => r.recordedAt).join()}`} data={data} sessionId={sessionId} />
@@ -119,7 +119,7 @@ const RESULTS = Object.keys(DEMO_RESULT_LABEL) as DemoResult[];
 
 function ResultSelect({ label, value, onChange }: { label: string; value: DemoResult; onChange: (v: DemoResult) => void }) {
   return (
-    <Select aria-label={label} className="max-w-40" value={value} onChange={(e) => onChange(e.target.value as DemoResult)}>
+    <Select aria-label={label} className="w-auto" value={value} onChange={(e) => onChange(e.target.value as DemoResult)}>
       {RESULTS.map((r) => (
         <option key={r} value={r}>
           {DEMO_RESULT_LABEL[r]}
@@ -141,8 +141,8 @@ function DemoForm({ data, sessionId }: { data: DemoResultSet; sessionId: number 
       </Field>
       {data.isCommitMismatch === true && (
         <Note>
-          Bản demo ({data.demoBuildSha}) lệch với commit đã niêm phong ({data.sealedCommitSha}) — hỏi nhóm
-          (BR-42). Không chặn ghi.
+          Bản demo ({data.demoBuildSha}) lệch với commit đã niêm phong ({data.sealedCommitSha}) — nên hỏi nhóm.
+          Không chặn ghi.
         </Note>
       )}
       <h3 className="text-sm font-semibold">Workflow</h3>
@@ -215,7 +215,7 @@ function IssuesBlock({ sessionId }: { sessionId: number }) {
                   </span>
                   <Select
                     aria-label={`Mức độ lỗi #${i.sequence}`}
-                    className="max-w-40"
+                    className="w-auto"
                     value={i.severity}
                     disabled={update.isPending}
                     onChange={(e) =>
@@ -251,7 +251,7 @@ function IssuesBlock({ sessionId }: { sessionId: number }) {
         }}
       >
         <Input aria-label="Tiêu đề lỗi" required maxLength={300} placeholder="Mô tả ngắn lỗi" className="min-w-64 flex-1" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <Select aria-label="Mức độ" className="max-w-40" value={severity} onChange={(e) => setSeverity(e.target.value as DemoIssueSeverity)}>
+        <Select aria-label="Mức độ" className="w-auto" value={severity} onChange={(e) => setSeverity(e.target.value as DemoIssueSeverity)}>
           {(Object.keys(SEVERITY_LABEL) as DemoIssueSeverity[]).map((s) => (
             <option key={s} value={s}>
               {SEVERITY_LABEL[s]}
@@ -294,7 +294,7 @@ export function JudgmentsTab({ sessionId }: { sessionId: number }) {
               chú; giá trị ban đầu được giữ lại.
             </Note>
           ) : (
-            <Note>Chưa khoá — ghi tự do. Bằng chứng Industry mở sau khi khoá (BR-31).</Note>
+            <Note>Chưa khoá — ghi tự do. Bằng chứng Industry mở sau khi khoá.</Note>
           )}
           <JudgmentTable
             slots={data.claims}
@@ -382,11 +382,19 @@ export function MinutesTab({ sessionId }: { sessionId: number }) {
             Tự nạp lại mỗi 5 giây (chưa có kênh realtime). Bạn là {data.myCouncilRole}.
           </Hint>
           {data.isReadOnly && <Note>{OBS_MESSAGES.MINUTES_READ_ONLY}</Note>}
-          <ul>
-            {data.entries.map((e) => (
-              <MinuteRow key={`${e.id}-${e.rowVersion}`} entry={e} readOnly={data.isReadOnly} />
-            ))}
-          </ul>
+          {data.entries.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              {data.isReadOnly
+                ? 'Phiên này không có dòng biên bản nào.'
+                : 'Chưa có dòng biên bản nào — thêm dòng đầu tiên ở ô bên dưới.'}
+            </p>
+          ) : (
+            <ul>
+              {data.entries.map((e) => (
+                <MinuteRow key={`${e.id}-${e.rowVersion}`} entry={e} readOnly={data.isReadOnly} />
+              ))}
+            </ul>
+          )}
           {!data.isReadOnly && (
             <form
               className="space-y-2"

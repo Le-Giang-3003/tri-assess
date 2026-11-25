@@ -102,7 +102,7 @@ export default function RoomsPage() {
     <Page
       className="sch-workspace"
       title="Phòng hội đồng"
-      description="Danh mục phòng họp. Phòng chỉ bị vô hiệu hoá, không xoá — lịch của mốc đã đóng vẫn phải đọc được tên phòng."
+      description="Danh mục phòng họp. Phòng chỉ vô hiệu hoá, không xoá — lịch cũ vẫn phải đọc được tên phòng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Section

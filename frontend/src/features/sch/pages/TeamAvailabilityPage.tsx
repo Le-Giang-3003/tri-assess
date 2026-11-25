@@ -152,7 +152,7 @@ function TeamAvailability({
           ? `Lịch rảnh nhóm · ${availability.data.projectCode} · ${availability.data.roundName}`
           : 'Lịch rảnh nhóm'
       }
-      description="Đăng ký các slot thời gian nhóm có thể tham gia bảo vệ. Quy định của mốc: nhóm phải chọn đúng số lượng slot được yêu cầu."
+      description="Đăng ký slot nhóm có thể bảo vệ. Mốc quy định số slot phải chọn."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={availability} rows={8}>

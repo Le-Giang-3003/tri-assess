@@ -47,7 +47,7 @@ export default function TermsPage() {
     <Page
       className="acd-workspace"
       title="Kỳ học & OGA"
-      description="Một kỳ gom nhóm, chuỗi mốc và bảy phần điểm OGA. Hạn chốt baseline đặt ở đây; GVHD chốt phiếu đăng ký trước hạn đó."
+      description="Một kỳ gom nhóm, chuỗi mốc và bảy phần điểm OGA. Hạn chốt baseline đặt ở đây."
       actions={
         <Button
           type="button"

@@ -239,7 +239,7 @@ export default function FrameworksPage() {
     <Page
       className="fwk-workspace"
       title="Khung đánh giá"
-      description="Mỗi khung là một phiên bản bất biến của bộ tiêu chí cho một loại mốc. Đã publish thì chỉ đọc; đổi tiêu chí bằng cách tạo phiên bản mới."
+      description="Mỗi khung là một phiên bản bất biến của bộ tiêu chí. Đã publish thì chỉ đọc — đổi bằng phiên bản mới."
       actions={
         <Button
           type="button"

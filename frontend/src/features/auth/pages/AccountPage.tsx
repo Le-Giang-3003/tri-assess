@@ -289,7 +289,7 @@ export default function AccountPage() {
     <Page
       className="usr-workspace"
       title="Tài khoản của tôi"
-      description="Hồ sơ đến từ danh sách import của chương trình — sai thì báo Program Manager. Ở đây bạn đổi mật khẩu dự phòng, GitHub username và lựa chọn nghiên cứu."
+      description="Hồ sơ đến từ danh sách import của chương trình — sai thì báo Program Manager."
     >
       <Loaded query={me} rows={8}>
         {(data) => (

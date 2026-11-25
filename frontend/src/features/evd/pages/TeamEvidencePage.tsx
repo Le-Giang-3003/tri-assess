@@ -141,7 +141,7 @@ export default function TeamEvidencePage() {
   return (
     <Page
       title={sub ? `Minh chứng · ${sub.projectCode} · ${sub.roundName}` : 'Nộp minh chứng'}
-      description="Quản lý và nộp các tài liệu minh chứng theo tag bắt buộc của mốc. Tài liệu tải lên được niêm phong khi hết hạn nộp."
+      description="Nộp minh chứng theo tag bắt buộc của mốc. Hết hạn nộp là tài liệu bị niêm phong."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={submission} rows={8} messages={EVD_MESSAGES} waiting={['NOT_FOUND']}>

@@ -25,5 +25,8 @@ export const ANL_MESSAGES: Record<string, string> = {
   ANALYTICS_SNAPSHOT_NOT_AVAILABLE:
     'Snapshot chỉ có sau khi bộ minh chứng được niêm phong và hệ thống chụp xong (vài phút).',
   FORBIDDEN_BEFORE_JUDGMENT_LOCK:
-    'Số liệu này mở cho hội đồng sau khi khoá đánh giá (BR-31) — đánh giá của hội đồng phải độc lập với dữ liệu Industry.',
+    'Số liệu mở cho hội đồng sau khi khoá đánh giá — để đánh giá của hội đồng độc lập với dữ liệu Industry.',
+  // Phải dịch: câu mặc định của backend kết thúc bằng "(NFR-10)".
+  ANALYTICS_PROVIDER_UNAVAILABLE:
+    'GitHub hiện không phản hồi nên lần đồng bộ này không chạy. Số liệu đã đồng bộ trước đó vẫn dùng được, và hệ thống sẽ tự thử lại.',
 };

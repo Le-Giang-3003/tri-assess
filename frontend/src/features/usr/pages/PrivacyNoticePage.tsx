@@ -65,6 +65,12 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
             {notice.error ? (
               <ProblemNotice
                 error={notice.error}
+                // Câu mặc định của backend chỉ dẫn đường POST và mã FR — vô nghĩa với người đang
+                // bị chặn ở cửa này, và họ cũng không phải người sửa được.
+                messages={{
+                  PRIVACY_NOTICE_NOT_CONFIGURED:
+                    'Hệ thống chưa có thông báo xử lý dữ liệu nào đang hiệu lực. Admin cần đăng một phiên bản trước khi bạn xác nhận được.',
+                }}
                 action={<RetryButton onRetry={() => void notice.refetch()} what="tải thông báo" />}
               />
             ) : data ? (

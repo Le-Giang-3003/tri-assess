@@ -92,7 +92,7 @@ export default function MySchedulePage() {
 
                             {item.role !== 'TeamLeader' && item.role !== 'TeamMember' && item.status !== 'Cancelled' && (
                               <Link to={ROUTES.cncSession(item.reviewSessionId)} className="text-sm underline">
-                                Mở phiên
+                                Vào phiên
                               </Link>
                             )}
                             <span className="figures text-muted-foreground text-xs">
