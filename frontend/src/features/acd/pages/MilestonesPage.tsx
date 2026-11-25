@@ -275,7 +275,7 @@ export default function MilestonesPage() {
     <Page
       className="acd-workspace"
       title="Chuỗi mốc"
-      description="Các mốc đánh giá của kỳ theo thứ tự. Mỗi mốc gắn một khung đánh giá và đi qua vòng đời Nháp → Đăng ký slot → Xếp lịch → Nộp minh chứng → Đang đánh giá → Đã đóng."
+      description="Các mốc đánh giá của kỳ, theo thứ tự. Mỗi mốc gắn một khung đánh giá."
       actions={
         <>
           {terms.data && <TermPicker terms={terms.data} term={term} onChange={setTerm} />}

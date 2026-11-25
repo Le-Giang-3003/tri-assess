@@ -358,11 +358,7 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
         </Loaded>
       </Section>
 
-      <Section
-        id="conflicts"
-        title="Xung đột phân quyền"
-        hint="FR-USR-06 — kiểm trước khi công bố lịch"
-      >
+      <Section id="conflicts" title="Xung đột phân quyền" hint="Kiểm trước khi công bố lịch">
         <PermissionConflictList params={{ roundId }} />
       </Section>
     </Page>

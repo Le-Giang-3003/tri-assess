@@ -70,7 +70,7 @@ export default function TeamRepositoryPage() {
   return (
     <Page
       title={`Repository GitHub · ${team.projectCode}`}
-      description="Quản lý repository mã nguồn của nhóm. Hệ thống sẽ lấy commit SHA tại hạn nộp từ nhánh mặc định của repository đang hoạt động để làm căn cứ đánh giá và đối chiếu code."
+      description="Repository mã nguồn của nhóm. Commit tại hạn nộp trên nhánh mặc định là căn cứ đánh giá."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={repository} rows={5}>

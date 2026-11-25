@@ -462,7 +462,7 @@ export default function SettingsPage() {
     <Page
       className="usr-workspace"
       title="Cài đặt hệ thống"
-      description="Thông báo xử lý dữ liệu: người dùng chưa xác nhận phiên bản hiện hành bị chặn ở màn thông báo cho tới khi xác nhận."
+      description="Thông báo xử lý dữ liệu. Ai chưa xác nhận phiên bản hiện hành sẽ bị chặn cho tới khi xác nhận."
     >
       <Loaded query={versions} rows={6}>
         {(list) => (
@@ -495,7 +495,7 @@ export default function SettingsPage() {
             <Section
               id="system"
               title="Cấu hình hệ thống"
-              hint="FR-USR-02 · danh mục khoá đóng, chỉ sửa giá trị"
+              hint="Danh mục khoá đóng, chỉ sửa giá trị"
               className="xl:col-span-12"
             >
               <SystemSettings />

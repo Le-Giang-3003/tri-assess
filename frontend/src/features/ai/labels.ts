@@ -43,7 +43,7 @@ export const AI_MESSAGES: Record<string, string> = {
   AI_DISABLED_FOR_TERM:
     'Admin đã tắt AI cho kỳ này. Quan sát Industry sẽ là "thiếu bằng chứng" — đây không phải lỗi của nhóm.',
   AI_PROVIDER_NOT_CONFIGURED: 'Hệ thống chưa khai khoá nhà cung cấp AI — việc của người vận hành.',
-  AI_SUBMISSION_NOT_SEALED: 'Bộ minh chứng chưa niêm phong nên chưa chạy AI được (BR-14).',
+  AI_SUBMISSION_NOT_SEALED: 'Bộ minh chứng chưa niêm phong nên chưa chạy AI được.',
   AI_RUN_IN_PROGRESS: 'Đã có một lần chạy đang dở — theo dõi lần đó.',
   AI_BUDGET_EXCEEDED: 'Mốc này đã hết hạn mức token AI.',
   AI_NO_CHECKS_IN_FRAMEWORK: 'Khung của mốc này không có nhận định nào do AI kiểm.',

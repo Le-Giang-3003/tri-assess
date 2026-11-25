@@ -138,7 +138,7 @@ function LecturerAvailability({
           ? `Đăng ký lịch rảnh · ${availability.data.roundName}`
           : 'Đăng ký lịch rảnh'
       }
-      description="Chọn các slot thời gian bạn có thể tham gia chấm hội đồng. Không giới hạn số slot — bạn có thể chọn toàn bộ slot rảnh hoặc để trống nếu bận cả kỳ."
+      description="Chọn slot bạn có thể chấm hội đồng. Không giới hạn số slot."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={availability} rows={8}>

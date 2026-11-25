@@ -102,7 +102,7 @@ export function MatrixTab({ sessionId }: { sessionId: number }) {
         <div className="space-y-3">
           <p className="text-muted-foreground text-sm">
             {m.conflictCount} xung đột · {m.pendingCount} nhận định còn chờ nguồn.
-            {m.industryMasked && ' Cột Industry đang che tới khi khoá đánh giá (BR-31).'}
+            {m.industryMasked && ' Cột Industry che tới khi khoá đánh giá.'}
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[44rem] border-collapse text-sm">

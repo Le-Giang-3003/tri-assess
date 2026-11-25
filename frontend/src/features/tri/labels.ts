@@ -35,14 +35,14 @@ export const DECISION_STATUS_LABEL: Record<DecisionStatus, string> = {
 export const TRI_MESSAGES: Record<string, string> = {
   CLAIM_RESULT_NOT_IN_CONFLICT: 'Nhận định này không còn xung đột — tải lại ma trận.',
   RESOLUTION_VALUE_OUT_OF_RANGE:
-    'Giá trị chốt phải nằm giữa các giá trị mà các trụ đã ghi: hội đồng chọn giữa các bằng chứng, không thêm giá trị mới (BR-41).',
+    'Giá trị chốt phải nằm giữa các giá trị mà các trụ đã ghi: hội đồng chọn giữa các bằng chứng, không thêm giá trị mới.',
   OUTCOME_BETTER_THAN_SUGGESTED:
-    'Kết luận không được tốt hơn gợi ý của hệ thống (BR-28). Chọn bằng hoặc xấu hơn.',
+    'Kết luận không được tốt hơn gợi ý của hệ thống — chọn bằng hoặc xấu hơn.',
   OUTCOME_NOTE_REQUIRED: 'Chọn kết luận xấu hơn gợi ý phải ghi lý do.',
   STUDENT_OUTCOME_BETTER_THAN_TEAM:
-    'Kết luận của sinh viên không được tốt hơn kết luận của nhóm (BR-35).',
+    'Kết luận của sinh viên không được tốt hơn kết luận của nhóm.',
   REVISION_PLAN_REQUIRED: 'Đạt-cần-chỉnh-sửa cần hạn sửa và ít nhất một mục bắt buộc.',
-  MANDATORY_CLAIMS_UNSETTLED: 'Còn nhận định điều kiện chưa chốt (BR-32) — xử lý ở tab Ma trận.',
+  MANDATORY_CLAIMS_UNSETTLED: 'Còn nhận định điều kiện chưa chốt — xử lý ở tab Ma trận.',
   DEFENSE_SCORES_INCOMPLETE: 'Bảng điểm còn ô thiếu — hoàn tất ở tab Điểm.',
   PASS_THRESHOLD_NOT_CONFIGURED:
     'Khung chưa khai ngưỡng đạt — việc của Program Manager, chưa phải của hội đồng.',

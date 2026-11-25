@@ -87,7 +87,7 @@ export default function UsersPage() {
     <Page
       className="usr-workspace"
       title="Người dùng & role"
-      description="Tài khoản đến từ import, không tự đăng ký. Mở một người để cấp Admin / Program Manager, vô hiệu hoá, hoặc gỡ GitHub username bị chiếm."
+      description="Tài khoản đến từ import, không tự đăng ký."
     >
       <form
         key={params.toString()}

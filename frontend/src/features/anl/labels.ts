@@ -25,5 +25,5 @@ export const ANL_MESSAGES: Record<string, string> = {
   ANALYTICS_SNAPSHOT_NOT_AVAILABLE:
     'Snapshot chỉ có sau khi bộ minh chứng được niêm phong và hệ thống chụp xong (vài phút).',
   FORBIDDEN_BEFORE_JUDGMENT_LOCK:
-    'Số liệu này mở cho hội đồng sau khi khoá đánh giá (BR-31) — đánh giá của hội đồng phải độc lập với dữ liệu Industry.',
+    'Số liệu mở cho hội đồng sau khi khoá đánh giá — để đánh giá của hội đồng độc lập với dữ liệu Industry.',
 };

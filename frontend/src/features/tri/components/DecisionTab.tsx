@@ -204,7 +204,7 @@ export function DecisionTab({ sessionId, outcomeMode }: { sessionId: number; out
           {suggested.data?.unsettledMandatoryClaimCodes.length ? (
             <Note>
               Còn nhận định chưa chốt: {suggested.data.unsettledMandatoryClaimCodes.join(', ')}.
-              {suggested.data.unsettledBlocksApproval && ' Chặn gửi ký duyệt (BR-32).'}
+              {suggested.data.unsettledBlocksApproval && ' Chặn gửi ký duyệt.'}
             </Note>
           ) : null}
           {d.status === 'Draft' ? (
