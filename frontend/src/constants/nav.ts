@@ -113,7 +113,8 @@ export const NAV_GROUPS: NavGroup[] = [
           {
             screen: 'SCR-14',
             title: 'Cài đặt hệ thống',
-            description: 'Thông báo xử lý dữ liệu, công tắc AI theo kỳ và các khoá cấu hình hệ thống.',
+            description:
+              'Thông báo xử lý dữ liệu, công tắc AI theo kỳ và các khoá cấu hình hệ thống.',
             path: ROUTES.adminSettings,
             icon: ShieldCheck,
             status: 'ready',
@@ -197,7 +198,8 @@ export const NAV_GROUPS: NavGroup[] = [
           {
             screen: 'SCR-27',
             title: 'Tiến độ mốc',
-            description: 'Lịch, minh chứng, nhận định, quyết định và kết luận của một mốc; xuất tổng hợp.',
+            description:
+              'Lịch, minh chứng, nhận định, quyết định và kết luận của một mốc; xuất tổng hợp.',
             path: ROUTES.pmProgress,
             icon: ChartColumn,
             status: 'ready',
@@ -275,17 +277,9 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Lịch review',
         sheets: [
           {
-            screen: 'SCR-30',
-            title: 'Lịch rảnh',
-            description: 'Khai các slot bạn rảnh ở mốc đang mở đăng ký, không giới hạn số slot.',
-            path: '/me/availability',
-            icon: CalendarCheck,
-            status: 'ready',
-          },
-          {
             screen: 'SCR-31',
             title: 'Lịch của tôi',
-            description: 'Các buổi hội đồng bạn được xếp, giờ, phòng, vai trò.',
+            description: 'Xem lịch đã phân công và đăng ký lịch rảnh.',
             path: ROUTES.meSchedule,
             icon: CalendarClock,
             status: 'ready',

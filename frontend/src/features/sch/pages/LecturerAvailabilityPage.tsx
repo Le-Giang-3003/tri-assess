@@ -1,7 +1,8 @@
-import { CheckCircle2, Clock, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
@@ -9,11 +10,12 @@ import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { useWorkingRound } from '@/hooks/useMilestoneRounds';
-import { formatClock, formatCount, formatDate, formatDateTime } from '@/lib/format';
+import { formatCount, formatDateTime } from '@/lib/format';
 
 import { useMyAvailability, useReplaceMyAvailability } from '../api/sch-api';
+import { PersonalScheduleNav } from '../components/PersonalScheduleNav';
+import { ScheduleGrid } from '../components/ScheduleGrid';
 import { SCH_MESSAGES } from '../labels';
-import type { SlotAvailability } from '../types';
 
 export default function LecturerAvailabilityPage() {
   const params = useParams();
@@ -54,18 +56,6 @@ function LecturerAvailability({
   const isDirty = draft !== null;
   const isOpen = availability.data?.isOpen ?? false;
 
-  // Gom nhóm slot theo ngày đánh giá
-  const groupedSlots = useMemo(() => {
-    const map = new Map<string, SlotAvailability[]>();
-    for (const slot of slots) {
-      const dateKey = formatDate(slot.startAt);
-      const list = map.get(dateKey) ?? [];
-      list.push(slot);
-      map.set(dateKey, list);
-    }
-    return Array.from(map.entries());
-  }, [slots]);
-
   const handleToggle = (slotId: number) => {
     if (!isOpen) return;
     setSaveSuccess(false);
@@ -104,9 +94,10 @@ function LecturerAvailability({
     return (
       <Page
         className="sch-workspace"
-        title="Đăng ký lịch rảnh"
+        title="Lịch của tôi"
         back={{ to: ROUTES.home, label: 'Trang chủ' }}
       >
+        <PersonalScheduleNav />
         <Skeleton rows={6} />
       </Page>
     );
@@ -115,9 +106,10 @@ function LecturerAvailability({
     return (
       <Page
         className="sch-workspace"
-        title="Đăng ký lịch rảnh"
+        title="Lịch của tôi"
         back={{ to: ROUTES.home, label: 'Trang chủ' }}
       >
+        <PersonalScheduleNav />
         {working.error ? (
           <ProblemNotice
             error={working.error}
@@ -141,6 +133,7 @@ function LecturerAvailability({
       description="Chọn slot bạn có thể chấm hội đồng. Không giới hạn số slot."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
+      <PersonalScheduleNav />
       <Loaded query={availability} rows={8}>
         {(data) => (
           <div className="space-y-6">
@@ -177,17 +170,17 @@ function LecturerAvailability({
             )}
 
             {saveSuccess && (
-              <Note dismissible icon={CheckCircle2}>
+              <ActionSuccess>
                 Đã lưu lịch rảnh thành công. Hệ thống sẽ sử dụng các slot này trong thuật toán xếp
                 lịch.
-              </Note>
+              </ActionSuccess>
             )}
 
             {replace.error && <ProblemNotice error={replace.error} messages={SCH_MESSAGES} />}
 
             <Section
               id="slots"
-              title="Danh sách slot theo ngày"
+              title="Chọn khung giờ rảnh"
               aside={
                 isOpen ? (
                   <div className="flex items-center gap-2">
@@ -201,65 +194,32 @@ function LecturerAvailability({
                 ) : undefined
               }
             >
-              {groupedSlots.length === 0 ? (
-                <p className="text-muted-foreground border-border border-t py-6 text-sm">
-                  Mốc này chưa được sinh slot thời gian nào.
-                </p>
+              {slots.length === 0 ? (
+                <Note>Mốc này chưa có khung giờ đăng ký.</Note>
               ) : (
-                <div className="space-y-6">
-                  {groupedSlots.map(([dateKey, daySlots]) => (
-                    <div key={dateKey} className="border-border space-y-3 rounded-md border p-4">
-                      <div className="border-border flex items-center justify-between border-b pb-2">
-                        <span className="flex items-center gap-2 text-sm font-medium">
-                          <Clock className="text-muted-foreground size-4" aria-hidden="true" />
-                          Ngày <span className="figures">{dateKey}</span>
-                        </span>
-                        <span className="figures text-muted-foreground text-xs">
-                          {formatCount(
-                            daySlots.filter((s) => selectedIds.has(s.timeSlotId)).length,
-                          )}
-                          /{formatCount(daySlots.length)} slot đã chọn
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                        {daySlots.map((slot) => {
-                          const isChecked = selectedIds.has(slot.timeSlotId);
-                          return (
-                            <label
-                              key={slot.timeSlotId}
-                              className={`flex items-start gap-2.5 rounded-md border p-3 text-sm transition-colors ${
-                                !isOpen
-                                  ? 'cursor-not-allowed opacity-75'
-                                  : 'hover:bg-muted/50 cursor-pointer'
-                              } ${
-                                isChecked
-                                  ? 'border-primary/50 bg-primary/5'
-                                  : 'border-border bg-background'
-                              }`}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={isChecked}
-                                disabled={!isOpen || replace.isPending}
-                                onChange={() => handleToggle(slot.timeSlotId)}
-                                className="accent-foreground mt-0.5 size-4 shrink-0"
-                              />
-                              <div className="min-w-0 space-y-0.5">
-                                <span className="figures block font-medium">
-                                  Slot {slot.slotNumber}
-                                </span>
-                                <span className="figures text-muted-foreground block text-xs">
-                                  {formatClock(slot.startAt)} – {formatClock(slot.endAt)}
-                                </span>
-                              </div>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <ScheduleGrid
+                  items={slots}
+                  label="Lịch rảnh theo ngày và giờ"
+                  render={(slot) => {
+                    const selected = selectedIds.has(slot.timeSlotId);
+                    return (
+                      <label
+                        key={slot.timeSlotId}
+                        className={`flex cursor-pointer items-center gap-2 rounded-md border p-2 text-sm ${selected ? 'border-primary/40 bg-primary/10' : 'border-border'}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selected}
+                          disabled={!isOpen || replace.isPending}
+                          onChange={() => handleToggle(slot.timeSlotId)}
+                          aria-label={`Slot ${slot.slotNumber}, ${formatDateTime(slot.startAt)}`}
+                          className="accent-foreground size-4 shrink-0"
+                        />
+                        <span>{selected ? 'Đã chọn' : isOpen ? 'Đăng ký' : 'Chưa chọn'}</span>
+                      </label>
+                    );
+                  }}
+                />
               )}
             </Section>
 

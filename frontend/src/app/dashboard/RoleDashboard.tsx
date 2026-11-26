@@ -1,8 +1,11 @@
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
+import { Bell, RefreshCw } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { Link } from 'react-router';
 
 import { Section } from '@/components/common/Section';
+import { ROUTES } from '@/constants/routes';
+import { useUnreadCount } from '@/features/rpt/api/rpt-api';
 import { DashboardClock } from '@/hooks/useDashboardClock';
 import { formatClock } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -16,6 +19,13 @@ const SPAN: Record<PanelSpan, string> = {
   7: 'xl:col-span-7',
   8: 'xl:col-span-8',
   12: 'xl:col-span-12',
+};
+
+const PRIORITY: Record<DashboardDef['role'], string[]> = {
+  Admin: ['attention', 'notice'],
+  ProgramManager: ['next', 'progress'],
+  Lecturer: ['my-schedule', 'availability'],
+  Student: ['todo', 'schedule'],
 };
 
 /**
@@ -45,6 +55,10 @@ function PlannedNote({ items }: { items: PlannedPanel[] }) {
  */
 export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?: ReactNode }) {
   const queryClient = useQueryClient();
+  const unread = useUnreadCount();
+  const ordered = PRIORITY[def.role];
+  const priority = ordered.flatMap((id) => def.panels.filter((panel) => panel.id === id));
+  const remaining = def.panels.filter((panel) => !ordered.includes(panel.id));
   const [clock, setClock] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
   const [announced, setAnnounced] = useState('');
@@ -75,14 +89,25 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
       )}
     >
       {switcher}
-      <div className="page-heading flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="border-border bg-muted/35 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl border p-5 sm:p-7">
         <div className="min-w-0">
           <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
             {def.title}
           </h1>
           <p className="text-muted-foreground mt-1.5 max-w-[64ch] text-sm">{def.description}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to={ROUTES.notifications}
+            className="border-border hover:bg-accent inline-flex min-h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium"
+          >
+            <Bell className="size-4" aria-hidden="true" /> Thông báo
+            {!!unread.data?.unread && (
+              <span className="bg-primary text-primary-foreground rounded-full px-2 py-0.5 text-xs">
+                {unread.data.unread} chưa đọc
+              </span>
+            )}
+          </Link>
           <p className="figures text-muted-foreground text-sm">
             {fetching > 0 ? 'Đang tải…' : `Dữ liệu lúc ${formatClock(loadedAt || clock)}`}
           </p>
@@ -103,17 +128,36 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
       </div>
 
       <DashboardClock.Provider value={clock}>
-        <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          {def.panels.map(({ id, title, aside, span, Component }) => (
-            <Section key={id} id={id} title={title} aside={aside} className={SPAN[span]}>
-              <Component />
-            </Section>
-          ))}
-          {def.planned.length > 0 && (
-            <div className="xl:col-span-12">
-              <PlannedNote items={def.planned} />
+        <div className="mt-7 space-y-7">
+          <div aria-labelledby="dashboard-priority">
+            <h2 id="dashboard-priority" className="mb-3 text-lg font-semibold">
+              Ưu tiên hôm nay
+            </h2>
+            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+              {priority.map(({ id, title, aside, Component }) => (
+                <Section key={id} id={id} title={title} aside={aside} className="bg-muted/25">
+                  <Component />
+                </Section>
+              ))}
             </div>
-          )}
+          </div>
+          <div aria-labelledby="dashboard-overview">
+            <h2 id="dashboard-overview" className="mb-3 text-lg font-semibold">
+              Theo dõi công việc
+            </h2>
+            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+              {remaining.map(({ id, title, aside, span, Component }) => (
+                <Section key={id} id={id} title={title} aside={aside} className={SPAN[span]}>
+                  <Component />
+                </Section>
+              ))}
+              {def.planned.length > 0 && (
+                <div className="xl:col-span-12">
+                  <PlannedNote items={def.planned} />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </DashboardClock.Provider>
     </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
@@ -24,6 +25,7 @@ import {
   useRoundCouncils,
 } from '../api/sch-api';
 import { BlockerList } from '../components/BlockerList';
+import { ScheduleGrid } from '../components/ScheduleGrid';
 import { useScheduleRound } from '../hooks/useScheduleRound';
 import { COUNCIL_ROLE_LABEL, REVIEW_SESSION_STATUS_LABEL, SCH_MESSAGES } from '../labels';
 import type { Council, CouncilSlot, ReviewSession } from '../types';
@@ -103,6 +105,8 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
           đã niêm phong dù buổi review đã lùi lại.
         </Note>
       )}
+      {move.isSuccess && <ActionSuccess>Đã chuyển lượt review.</ActionSuccess>}
+      {cancel.isSuccess && <ActionSuccess>Đã huỷ lượt review.</ActionSuccess>}
       {(move.error || cancel.error) && (
         <ProblemNotice
           error={move.error ?? cancel.error}
@@ -173,6 +177,7 @@ function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] 
           Lưu phòng
         </Button>
       </div>
+      {assign.isSuccess && <ActionSuccess>Đã lưu thông tin phòng.</ActionSuccess>}
       {assign.error && <ProblemNotice error={assign.error} messages={SCH_MESSAGES} />}
       <ul>
         {slot.sessions.map((s) => (
@@ -236,6 +241,7 @@ function ReplaceMember({ council, lecturerId }: { council: Council; lecturerId: 
           </Field>
         </div>
       </InlineConfirm>
+      {replace.isSuccess && <ActionSuccess>Đã thay thành viên hội đồng.</ActionSuccess>}
       {replace.error && (
         <ProblemNotice
           error={replace.error}
@@ -247,7 +253,7 @@ function ReplaceMember({ council, lecturerId }: { council: Council; lecturerId: 
   );
 }
 
-function CouncilCard({ council, councils }: { council: Council; councils: Council[] }) {
+function CouncilCard({ council }: { council: Council }) {
   const del = useDeleteCouncil();
   const sessionCount = council.slots.reduce((n, s) => n + s.sessions.length, 0);
   return (
@@ -266,11 +272,6 @@ function CouncilCard({ council, councils }: { council: Council; councils: Counci
           </li>
         ))}
       </ul>
-      <div className="divide-border divide-y">
-        {council.slots.map((s) => (
-          <SlotBlock key={s.id} slot={s} councils={councils} />
-        ))}
-      </div>
       {sessionCount === 0 && (
         <div className="mt-3">
           <InlineConfirm
@@ -286,6 +287,103 @@ function CouncilCard({ council, councils }: { council: Council; councils: Counci
         </div>
       )}
     </Section>
+  );
+}
+
+function BoardCalendar({ councils }: { councils: Council[] }) {
+  const [councilId, setCouncilId] = useState('');
+  const [room, setRoom] = useState('');
+  const [slotId, setSlotId] = useState<number>();
+  const allSlots = councils.flatMap((council) =>
+    council.slots.map((slot) => ({ ...slot, council })),
+  );
+  const rooms = [
+    ...new Set(allSlots.flatMap((slot) => (slot.roomCode ? [slot.roomCode] : []))),
+  ].sort();
+  const visibleCouncils = councils.filter(
+    (council) => !councilId || String(council.id) === councilId,
+  );
+  const slots = allSlots.filter(
+    (slot) =>
+      (!councilId || String(slot.council.id) === councilId) &&
+      (!room || (room === 'missing' ? !slot.roomId : slot.roomCode === room)),
+  );
+  const active = slots.find((slot) => slot.id === slotId);
+  return (
+    <div className="space-y-5">
+      <div className="border-border bg-muted/30 flex flex-wrap items-end gap-3 rounded-lg border p-4">
+        <Field label="Hội đồng">
+          {(props) => (
+            <Select {...props} value={councilId} onChange={(e) => setCouncilId(e.target.value)}>
+              <option value="">Tất cả hội đồng</option>
+              {councils.map((council) => (
+                <option key={council.id} value={council.id}>
+                  {council.code}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label="Phòng">
+          {(props) => (
+            <Select {...props} value={room} onChange={(e) => setRoom(e.target.value)}>
+              <option value="">Tất cả phòng</option>
+              <option value="missing">Chưa gán phòng</option>
+              {rooms.map((code) => (
+                <option key={code}>{code}</option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <p className="text-muted-foreground py-2 text-sm">
+          {slots.length} slot · {slots.filter((slot) => !slot.roomId).length} thiếu phòng
+        </p>
+      </div>
+      {slots.length ? (
+        <ScheduleGrid
+          items={slots}
+          label="Bảng xếp lịch hội đồng"
+          render={(slot) => (
+            <button
+              key={slot.id}
+              type="button"
+              aria-pressed={active?.id === slot.id}
+              aria-controls="slot-editor"
+              onClick={() => setSlotId(slot.id)}
+              className="border-border hover:bg-accent aria-pressed:border-primary aria-pressed:bg-accent block w-full rounded-md border px-2 py-1.5 text-left"
+            >
+              <span className="block font-semibold">{slot.council.code}</span>
+              <span className="text-muted-foreground block text-xs">
+                {slot.sessions.length} lượt · {slot.roomCode ?? 'Chưa gán phòng'}
+              </span>
+              {!slot.roomId && <StatusTag tone="alert">Thiếu phòng</StatusTag>}
+            </button>
+          )}
+        />
+      ) : (
+        <Note>Không có slot khớp bộ lọc.</Note>
+      )}
+      <Section
+        id="slot-editor"
+        title={active ? 'Chỉnh slot · Hội đồng ' + active.council.code : 'Chi tiết slot'}
+      >
+        {active ? (
+          <SlotBlock key={active.id} slot={active} councils={councils} />
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            Chọn một ô trên lịch để xem và chỉnh lượt review.
+          </p>
+        )}
+      </Section>
+      <details className="border-border rounded-lg border p-4">
+        <summary className="cursor-pointer font-semibold">Thành viên hội đồng</summary>
+        <div className="mt-4 space-y-4">
+          {visibleCouncils.map((council) => (
+            <CouncilCard key={council.id} council={council} />
+          ))}
+        </div>
+      </details>
+    </div>
   );
 }
 
@@ -330,7 +428,7 @@ function ScheduleBoard({ context }: { context: ReturnType<typeof useScheduleRoun
     <Page
       className="sch-workspace"
       title="Bảng xếp lịch"
-      description="Hội đồng → slot → lượt review. Chỉnh tay phải thoả cùng các ràng buộc cứng mà thuật toán xếp lịch dùng."
+      description="Xem lịch theo khung giờ, kiểm tra phòng và chỉnh các lượt review trước khi công bố."
       back={{ to: ROUTES.pmSchedule(roundId), label: 'Lượt xếp lịch' }}
       actions={
         <>
@@ -341,7 +439,7 @@ function ScheduleBoard({ context }: { context: ReturnType<typeof useScheduleRoun
         </>
       }
     >
-      <div className="usr-filter-panel space-y-3">
+      <div className="border-border bg-muted/30 mb-5 space-y-3 rounded-lg border p-4">
         <InlineConfirm
           label="Công bố lịch"
           confirmLabel="Công bố"
@@ -364,13 +462,13 @@ function ScheduleBoard({ context }: { context: ReturnType<typeof useScheduleRoun
           />
         )}
         {publish.data && (
-          <Note dismissible>
+          <ActionSuccess>
             Đã công bố {publish.data.sessionCount} lượt; thông báo{' '}
             {publish.data.notifiedLecturerCount} giảng viên và {publish.data.notifiedStudentCount}{' '}
             sinh viên.
             {publish.data.councilSlotsWithoutRoom > 0 &&
               ` Còn ${publish.data.councilSlotsWithoutRoom} slot chưa có phòng.`}
-          </Note>
+          </ActionSuccess>
         )}
       </div>
 
@@ -379,7 +477,7 @@ function ScheduleBoard({ context }: { context: ReturnType<typeof useScheduleRoun
           list.length === 0 ? (
             <Note>Mốc chưa có hội đồng nào. Chạy và áp dụng pha 1 ở màn Lượt xếp lịch.</Note>
           ) : (
-            list.map((c) => <CouncilCard key={c.id} council={c} councils={list} />)
+            <BoardCalendar councils={list} />
           )
         }
       </Loaded>
