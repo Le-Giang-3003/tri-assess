@@ -587,3 +587,15 @@
   .app-shell label:has(> input:is([type='checkbox'], [type='radio'])) { min-height: 2.75rem; }
   .app-shell a:not([data-slot='button']):not(.usr-person-link) { text-underline-offset: 0.2em; }
 }
+
+.section.dashboard-panel {
+  background: var(--surface);
+}
+
+.section.dashboard-panel > header {
+  padding-top: 0;
+}
+
+.section.dashboard-panel > header::before {
+  content: none;
+}

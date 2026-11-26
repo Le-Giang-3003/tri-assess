@@ -9,17 +9,10 @@ import { useUnreadCount } from '@/features/rpt/api/rpt-api';
 import { DashboardClock } from '@/hooks/useDashboardClock';
 import { formatClock } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { DashboardDef, PanelSpan, PlannedPanel } from '@/types/dashboard';
+import type { DashboardDef, PlannedPanel } from '@/types/dashboard';
 
-// Lớp tĩnh để Tailwind thấy được — không ghép chuỗi `xl:col-span-${n}`.
-const SPAN: Record<PanelSpan, string> = {
-  4: 'xl:col-span-4',
-  5: 'xl:col-span-5',
-  6: 'xl:col-span-6',
-  7: 'xl:col-span-7',
-  8: 'xl:col-span-8',
-  12: 'xl:col-span-12',
-};
+const PANEL_GRID = 'grid grid-cols-1 items-stretch gap-4 @min-[46rem]:grid-cols-2';
+const PANEL = 'dashboard-panel min-w-0 self-stretch';
 
 const PRIORITY: Record<DashboardDef['role'], string[]> = {
   Admin: ['attention', 'notice'],
@@ -49,7 +42,7 @@ function PlannedNote({ items }: { items: PlannedPanel[] }) {
 }
 
 /**
- * Một dashboard của SCR-03: ô chọn bảng (khi giữ nhiều role), tiêu đề, các panel trên lưới 12 cột,
+ * Một dashboard của SCR-03: ô chọn bảng (khi giữ nhiều role), tiêu đề, các panel trên lưới hai cột,
  * rồi một câu về những gì sẽ có thêm. "Tải lại" làm mới các query đang hiện trên trang và dời mốc
  * thời gian chung của các panel.
  */
@@ -84,12 +77,12 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
   return (
     <div
       className={cn(
-        'mx-auto max-w-[1400px] px-4 pt-8 pb-16 sm:px-8 lg:px-10',
+        '@container mx-auto max-w-[1400px] px-4 pt-8 pb-16 sm:px-8 lg:px-10',
         def.role === 'Admin' && 'usr-workspace',
       )}
     >
       {switcher}
-      <div className="border-border bg-muted/35 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl border p-5 sm:p-7">
+      <div className="border-border bg-muted/35 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl border p-5 sm:p-7">
         <div className="min-w-0">
           <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
             {def.title}
@@ -129,35 +122,41 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
 
       <DashboardClock.Provider value={clock}>
         <div className="mt-7 space-y-7">
-          <div aria-labelledby="dashboard-priority">
+          <section aria-labelledby="dashboard-priority">
             <h2 id="dashboard-priority" className="mb-3 text-lg font-semibold">
               Ưu tiên hôm nay
             </h2>
-            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+            <div className={PANEL_GRID}>
               {priority.map(({ id, title, aside, Component }) => (
-                <Section key={id} id={id} title={title} aside={aside} className="bg-muted/25">
+                <Section key={id} id={id} title={title} aside={aside} className={PANEL}>
                   <Component />
                 </Section>
               ))}
             </div>
-          </div>
-          <div aria-labelledby="dashboard-overview">
+          </section>
+          <section aria-labelledby="dashboard-overview">
             <h2 id="dashboard-overview" className="mb-3 text-lg font-semibold">
               Theo dõi công việc
             </h2>
-            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+            <div className={PANEL_GRID}>
               {remaining.map(({ id, title, aside, span, Component }) => (
-                <Section key={id} id={id} title={title} aside={aside} className={SPAN[span]}>
+                <Section
+                  key={id}
+                  id={id}
+                  title={title}
+                  aside={aside}
+                  className={cn(PANEL, span === 12 && 'col-span-full')}
+                >
                   <Component />
                 </Section>
               ))}
               {def.planned.length > 0 && (
-                <div className="xl:col-span-12">
+                <div className="col-span-full">
                   <PlannedNote items={def.planned} />
                 </div>
               )}
             </div>
-          </div>
+          </section>
         </div>
       </DashboardClock.Provider>
     </div>

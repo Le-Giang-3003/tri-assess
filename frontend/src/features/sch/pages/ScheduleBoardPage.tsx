@@ -343,6 +343,7 @@ function BoardCalendar({ councils }: { councils: Council[] }) {
         <ScheduleGrid
           items={slots}
           label="Bảng xếp lịch hội đồng"
+          weekly
           render={(slot) => (
             <button
               key={slot.id}
@@ -350,7 +351,7 @@ function BoardCalendar({ councils }: { councils: Council[] }) {
               aria-pressed={active?.id === slot.id}
               aria-controls="slot-editor"
               onClick={() => setSlotId(slot.id)}
-              className="border-border hover:bg-accent aria-pressed:border-primary aria-pressed:bg-accent block w-full rounded-md border px-2 py-1.5 text-left"
+              className="border-primary/30 bg-primary/10 text-foreground hover:bg-primary/15 aria-pressed:border-primary aria-pressed:bg-primary/20 aria-pressed:ring-primary block min-h-10 w-full rounded-lg border px-2 py-1 text-center aria-pressed:ring-1"
             >
               <span className="block font-semibold">{slot.council.code}</span>
               <span className="text-muted-foreground block text-xs">

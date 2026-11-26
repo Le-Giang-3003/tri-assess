@@ -2,18 +2,36 @@
 
 import { Select } from '@/components/common/Field';
 import { formatClock, formatDate, toVnInput } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 type TimeRange = { startAt: string; endAt: string };
 const DAYS_PER_PAGE = 7;
+const DAY_MS = 86_400_000;
+
+function shiftDay(date: string, count: number) {
+  return new Date(Date.parse(date) + count * DAY_MS).toISOString().slice(0, 10);
+}
+
+function monday(date: string) {
+  const day = new Date(date).getUTCDay();
+  return shiftDay(date, -((day + 6) % 7));
+}
+
+function weekday(date: string) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 ? 'CN' : 'T' + (day + 1);
+}
 
 export function ScheduleGrid<T extends TimeRange>({
   items,
   label,
   render,
+  weekly = false,
 }: {
   items: readonly T[];
   label: string;
   render: (item: T) => ReactNode;
+  weekly?: boolean;
 }) {
   const [offset, setOffset] = useState(0);
   const [mobileDay, setMobileDay] = useState('');
@@ -31,13 +49,25 @@ export function ScheduleGrid<T extends TimeRange>({
   const firstDay = dates[0];
   if (!firstDay) return null;
   const day = dates.includes(mobileDay) ? mobileDay : firstDay;
-  const page = Math.min(offset, Math.floor((dates.length - 1) / DAYS_PER_PAGE));
-  const visible = dates.slice(page * DAYS_PER_PAGE, (page + 1) * DAYS_PER_PAGE);
-  const times = [...new Set(visible.flatMap((date) => [...days.get(date)!.keys()]))].sort();
+  const weeks = [...new Set(dates.map(monday))];
+  const pageCount = weekly ? weeks.length : Math.ceil(dates.length / DAYS_PER_PAGE);
+  const page = Math.min(offset, pageCount - 1);
+  const week = weeks[page] ?? monday(firstDay);
+  const visible = weekly
+    ? Array.from({ length: DAYS_PER_PAGE }, (_, index) => shiftDay(week, index)).filter(
+        (date) => weekday(date) !== 'CN' || days.has(date),
+      )
+    : dates.slice(page * DAYS_PER_PAGE, (page + 1) * DAYS_PER_PAGE);
+  const times = [...new Set(visible.flatMap((date) => [...(days.get(date)?.keys() ?? [])]))].sort();
   const dateLabel = (date: string) => formatDate(`${date}T12:00:00+07:00`);
 
   return (
-    <div className="space-y-3">
+    <div
+      className={cn(
+        'space-y-3',
+        weekly && 'border-border bg-surface text-foreground rounded-xl border p-3 sm:p-4',
+      )}
+    >
       <div className="space-y-3 md:hidden">
         <Select
           aria-label="Ngày xem lịch"
@@ -60,7 +90,7 @@ export function ScheduleGrid<T extends TimeRange>({
           ))}
       </div>
       <div className="hidden space-y-2 md:block">
-        {dates.length > DAYS_PER_PAGE && (
+        {(weekly || pageCount > 1) && (
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <button
               type="button"
@@ -70,51 +100,98 @@ export function ScheduleGrid<T extends TimeRange>({
             >
               Trước
             </button>
-            <span>
-              {dateLabel(visible[0] ?? firstDay)} – {dateLabel(visible.at(-1) ?? firstDay)}
+            <span className={weekly ? 'text-muted-foreground' : undefined}>
+              {weekly && <strong className="text-foreground mr-2">Tuần {page + 1}</strong>}
+              {dateLabel(visible[0] ?? firstDay).slice(0, weekly ? 5 : undefined)} –{' '}
+              {dateLabel(visible.at(-1) ?? firstDay).slice(0, weekly ? 5 : undefined)}
             </span>
             <button
               type="button"
               className="rounded border px-3 py-1 disabled:opacity-50"
-              disabled={(page + 1) * DAYS_PER_PAGE >= dates.length}
+              disabled={page + 1 >= pageCount}
               onClick={() => setOffset(page + 1)}
             >
               Sau
             </button>
           </div>
         )}
-        <div className="border-border overflow-x-auto rounded-lg border">
-          <table aria-label={label} className="w-full border-collapse text-sm">
-            <thead className="bg-muted">
+        <div className={cn('overflow-x-auto', !weekly && 'border-border rounded-lg border')}>
+          <table
+            aria-label={label}
+            className={cn(
+              'w-full text-sm',
+              weekly
+                ? 'table-fixed border-separate border-spacing-x-1 border-spacing-y-2'
+                : 'border-collapse',
+            )}
+          >
+            <thead className={weekly ? undefined : 'bg-muted'}>
               <tr>
-                <th scope="col" className="p-3 text-left whitespace-nowrap">
-                  Khung giờ
+                <th
+                  scope="col"
+                  className={cn(
+                    'text-left whitespace-nowrap',
+                    weekly ? 'text-muted-foreground w-28' : 'p-3',
+                  )}
+                >
+                  {weekly ? 'Slot' : 'Khung giờ'}
                 </th>
                 {visible.map((date) => (
                   <th
                     key={date}
                     scope="col"
-                    className="border-border min-w-32 border-l p-3 text-left"
+                    className={
+                      weekly ? 'text-center' : 'border-border min-w-32 border-l p-3 text-left'
+                    }
                   >
-                    {dateLabel(date)}
+                    {weekly ? (
+                      <>
+                        <span className="block">{weekday(date)}</span>
+                        <span className="text-muted-foreground text-xs font-normal">
+                          {dateLabel(date).slice(0, 5)}
+                        </span>
+                      </>
+                    ) : (
+                      dateLabel(date)
+                    )}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {times.map((time) => (
-                <tr key={time} className="border-border border-t align-top">
+              {times.map((time, index) => (
+                <tr
+                  key={time}
+                  className={weekly ? 'align-top' : 'border-border border-t align-top'}
+                >
                   <th
                     scope="row"
-                    className="figures bg-muted/40 p-3 text-left font-medium whitespace-nowrap"
+                    className={
+                      weekly
+                        ? 'figures py-1 text-left'
+                        : 'figures bg-muted/40 p-3 text-left font-medium whitespace-nowrap'
+                    }
                   >
-                    {time}
+                    {weekly && <span className="block">Slot {index + 1}</span>}
+                    <span
+                      className={weekly ? 'text-muted-foreground text-xs font-normal' : undefined}
+                    >
+                      {time}
+                    </span>
                   </th>
                   {visible.map((date) => (
-                    <td key={date} className="border-border space-y-1.5 border-l p-2">
-                      {days.get(date)?.get(time)?.map(render) ?? (
-                        <span className="text-muted-foreground">—</span>
-                      )}
+                    <td
+                      key={date}
+                      className={weekly ? 'space-y-1' : 'border-border space-y-1.5 border-l p-2'}
+                    >
+                      {days.get(date)?.get(time)?.map(render) ??
+                        (weekly ? (
+                          <div className="border-border bg-surface-subtle/40 min-h-10 rounded-lg border">
+                            <span className="sr-only">Trống</span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        ))}
                     </td>
                   ))}
                 </tr>
