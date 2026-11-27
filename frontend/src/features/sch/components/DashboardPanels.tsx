@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/common/Page';
 import { PanelLink } from '@/components/common/PanelLink';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { ROUTES } from '@/constants/routes';
+import { useDashboardClock } from '@/hooks/useDashboardClock';
 import { useWorkingRound } from '@/hooks/useMilestoneRounds';
 import { useMyTeam } from '@/hooks/useMyTeam';
 import { formatClock, formatCount, formatDateTime } from '@/lib/format';
@@ -311,6 +312,7 @@ function StudentScheduleContent({
 }) {
   const avail = useTeamAvailability(roundId, teamId);
   const mySchedule = useMySchedule();
+  const now = useDashboardClock();
 
   const failed = avail.error ?? mySchedule.error;
   if (failed) {
@@ -334,7 +336,10 @@ function StudentScheduleContent({
 
   const aData = avail.data;
   const sessions = mySchedule.data ?? [];
-  const teamSession = sessions.find((s) => s.teamId === teamId && s.status !== 'Cancelled');
+  // "Sắp tới" = buổi chưa kết thúc, sớm nhất trước — /me/schedule trả cả buổi đã qua.
+  const teamSession = sessions
+    .filter((s) => s.teamId === teamId && s.status !== 'Cancelled' && Date.parse(s.endAt) >= now)
+    .sort((x, y) => Date.parse(x.startAt) - Date.parse(y.startAt))[0];
 
   return (
     <div className="space-y-4">

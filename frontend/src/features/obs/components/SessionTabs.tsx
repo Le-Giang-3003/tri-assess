@@ -433,6 +433,9 @@ export function MetricsTab({ submissionId }: { submissionId: number | undefined 
             {snap.toolVersions && ` · ${Object.entries(snap.toolVersions).map(([k, v]) => `${k} ${v}`).join(', ')}`}
           </p>
           {snap.status === 'Failed' && <Note>Công cụ lỗi khi chụp: {snap.errorMessage ?? 'không rõ lý do'}.</Note>}
+          {snap.status === 'Succeeded' && snap.values.length === 0 && (
+            <Note>Snapshot không có số đo nào — repository có thể chưa được đồng bộ trước lúc niêm phong.</Note>
+          )}
           <ul className="divide-border divide-y text-sm">
             {snap.values.map((v, i) => (
               <li key={i} className="flex justify-between gap-4 py-2">

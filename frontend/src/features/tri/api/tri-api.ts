@@ -28,7 +28,12 @@ function useTriMutation<TVars, TData>(fn: (vars: TVars) => Promise<TData>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: TRI }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: TRI }),
+        // Màn "Kết quả của tôi" (RPT) đọc lại quyết định và mục cần xử lý dưới key của RPT.
+        queryClient.invalidateQueries({ queryKey: ['rpt', 'my-results'] }),
+      ]),
   });
 }
 
