@@ -11,7 +11,8 @@ export type FrameworkStatus = 'Draft' | 'Published' | 'Archived';
 export type ImportType = 'TeamList' | 'LecturerList';
 export type ImportStatus = 'Processing' | 'Completed' | 'Failed';
 export type FrameworkStrategy = 'KeepVersion' | 'LatestPublished';
-export type CheckStatus = 'Passed' | 'Failed' | 'Deferred';
+/** `Warning` = chưa đạt nhưng KHÔNG chặn (docs/api/acd.md 1.1.0). `Deferred` hiện không mục nào dùng. */
+export type CheckStatus = 'Passed' | 'Failed' | 'Warning' | 'Deferred';
 
 export interface Term {
   id: number;
@@ -176,7 +177,10 @@ export interface TransitionResult {
   from: RoundStatus;
   to: RoundStatus;
   transitionedAt: string;
+  /** Nay luôn rỗng — giữ cho khớp hợp đồng. */
   deferredChecks: TransitionCheck[];
+  /** Điều kiện chưa đạt nhưng không chặn, đã ghi vào AuditLogs. */
+  warningChecks: TransitionCheck[];
   round: Round;
 }
 

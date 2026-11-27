@@ -152,7 +152,7 @@ function TeamAvailability({
           ? `Lịch rảnh nhóm · ${availability.data.projectCode} · ${availability.data.roundName}`
           : 'Lịch rảnh nhóm'
       }
-      description="Đăng ký các slot thời gian nhóm có thể tham gia bảo vệ. Quy định của mốc: nhóm phải chọn đúng số lượng slot được yêu cầu."
+      description="Đăng ký slot nhóm có thể bảo vệ. Mốc quy định số slot phải chọn."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={availability} rows={8}>
@@ -194,21 +194,21 @@ function TeamAvailability({
             </Section>
 
             {!isLeader && (
-              <Note icon={ShieldAlert}>
+              <Note dismissible icon={ShieldAlert}>
                 Bạn đang xem với tư cách thành viên nhóm (Member). Chỉ Trưởng nhóm (Leader) mới có
                 quyền lưu lịch rảnh của nhóm.
               </Note>
             )}
 
             {!data.isOpen && (
-              <Note icon={Lock}>
+              <Note dismissible icon={Lock}>
                 Cửa sổ đăng ký lịch rảnh hiện đã đóng hoặc quá hạn của mốc. Giao diện đang ở chế độ
                 chỉ đọc.
               </Note>
             )}
 
             {saveSuccess && (
-              <Note icon={CheckCircle2}>
+              <Note dismissible icon={CheckCircle2}>
                 Đã lưu lịch rảnh của nhóm thành công ({formatCount(requiredCount)} slot).
               </Note>
             )}

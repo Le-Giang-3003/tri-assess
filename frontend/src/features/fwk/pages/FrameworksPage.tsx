@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
 import { formatCount, formatShortDateTime } from '@/lib/format';
+import { parsePageSize } from '@/lib/pagination';
 import { ApiError } from '@/lib/problem-details';
 import { formText } from '@/lib/utils';
 
@@ -30,7 +31,6 @@ import type {
   MilestoneTypeWithFramework,
 } from '../types';
 
-const PAGE_SIZE = 25;
 const STATUSES = Object.keys(FRAMEWORK_STATUS_LABEL) as FrameworkStatus[];
 
 const SORTS: Array<[string, string]> = [
@@ -54,7 +54,7 @@ function readQuery(params: URLSearchParams): FrameworkQuery {
     status: STATUSES.includes(status as FrameworkStatus) ? (status as FrameworkStatus) : undefined,
     sort: SORTS.some(([value]) => value === sort) ? sort || undefined : undefined,
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-    pageSize: PAGE_SIZE,
+    pageSize: parsePageSize(params.get('pageSize')),
   };
 }
 
@@ -218,6 +218,9 @@ export default function FrameworksPage() {
     for (const [key, value] of new FormData(e.currentTarget)) {
       if (typeof value === 'string' && value.trim()) next.set(key, value.trim());
     }
+    // Lọc lại thì về trang 1 nhưng giữ số dòng người dùng đã chọn.
+    const size = params.get('pageSize');
+    if (size) next.set('pageSize', size);
     setParams(next);
   };
   const goPage = (page: number) => {
@@ -225,12 +228,18 @@ export default function FrameworksPage() {
     next.set('page', String(page));
     setParams(next);
   };
+  const goPageSize = (pageSize: number) => {
+    const next = new URLSearchParams(params);
+    next.set('pageSize', String(pageSize));
+    next.delete('page');
+    setParams(next);
+  };
 
   return (
     <Page
       className="fwk-workspace"
       title="Khung đánh giá"
-      description="Mỗi khung là một phiên bản bất biến của bộ tiêu chí cho một loại mốc. Đã publish thì chỉ đọc; đổi tiêu chí bằng cách tạo phiên bản mới."
+      description="Mỗi khung là một phiên bản bất biến của bộ tiêu chí. Đã publish thì chỉ đọc — đổi bằng phiên bản mới."
       actions={
         <Button
           type="button"
@@ -330,9 +339,8 @@ export default function FrameworksPage() {
                 </p>
               ) : (
                 <Note>
-                  Chưa có khung nào. Hệ thống thường có sẵn ba khung Nháp của Fall 2026 (Review 1,
-                  Review 2, Hội đồng 1.1); khung Hội đồng bảo vệ thì tạo bằng nút &ldquo;Tạo
-                  khung&rdquo;.
+                  Chưa có khung nào. Bộ seed thường nạp sẵn ba khung Nháp (Review 1, Review 2,
+                  Hội đồng 1.1); khung Hội đồng bảo vệ thì tạo bằng nút &ldquo;Tạo khung&rdquo;.
                 </Note>
               )
             ) : (
@@ -436,7 +444,7 @@ export default function FrameworksPage() {
                     </tbody>
                   </table>
                 </div>
-                <Pager pagination={pagination} onPage={goPage} />
+                <Pager pagination={pagination} onPage={goPage} onPageSize={goPageSize} />
               </>
             )
           }

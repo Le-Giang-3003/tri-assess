@@ -33,6 +33,9 @@ export const SESSION_STATUS_LABEL: Record<ReviewSessionStatus, string> = {
   Cancelled: 'Đã huỷ',
 };
 
+/** Toán tử ngưỡng hiện bằng ký hiệu toán học, không phải tên enum của backend. */
+export const COMPARATOR_LABEL: Record<string, string> = { Gte: '≥', Lte: '≤' };
+
 export const REASON_LABEL: Record<EligibilityReasonCode, string> = {
   oga_part_below_floor: 'Có phần OGA dưới mức sàn',
   oga_average_below_threshold: 'Điểm OGA trung bình dưới ngưỡng',
@@ -42,7 +45,7 @@ export const REASON_LABEL: Record<EligibilityReasonCode, string> = {
 
 export const OBS_MESSAGES: Record<string, string> = {
   OBSERVATION_SEALED:
-    'Bộ minh chứng đã niêm phong nên đánh giá Internal chỉ đọc (BR-40): không ai được sửa trụ của mình sau khi thấy trụ khác.',
+    'Bộ minh chứng đã niêm phong nên đánh giá Internal chỉ đọc: không ai được sửa trụ của mình sau khi thấy trụ khác.',
   CLAIM_NOT_IN_ROUND_FRAMEWORK:
     'Nhận định không thuộc khung của mốc — tải lại trang, khung có thể vừa đổi.',
   CLAIM_SOURCE_NOT_MANUAL: 'Trụ này của nhận định lấy từ công cụ, không nhập tay.',
@@ -61,7 +64,7 @@ export const OBS_MESSAGES: Record<string, string> = {
     'Sửa sau khi khoá phải kèm ghi chú: bằng chứng nào làm hội đồng đổi phán định.',
   DEMO_TARGET_NOT_IN_TEAM: 'Use case hoặc workflow không thuộc nhóm của buổi — tải lại danh sách.',
   SUBMISSION_NOT_SEALED:
-    'Bộ minh chứng chưa niêm phong (BR-19): hội đồng, công cụ và nhóm phải nhìn cùng một bộ tài liệu.',
+    'Bộ minh chứng chưa niêm phong: hội đồng, công cụ và nhóm phải nhìn cùng một bộ tài liệu.',
   REVIEW_SESSION_NOT_OPENABLE: 'Buổi đã đóng hoặc đã huỷ nên không mở được nữa.',
   JUDGMENTS_ALREADY_LOCKED: 'Đánh giá đã được khoá — tải lại để thấy trạng thái mới.',
   JUDGMENTS_NOT_LOCKED: 'Phải khoá đánh giá trước khi đóng buổi.',

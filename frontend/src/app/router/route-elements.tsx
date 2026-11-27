@@ -4,7 +4,6 @@ import { Page } from '@/components/common/Page';
 import { ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 import { useMe, useSignOut } from '@/features/auth/api/auth-api';
-import { DashboardHub } from '@/features/usr/components/DashboardHub';
 import PrivacyNoticePage from '@/features/usr/pages/PrivacyNoticePage';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
@@ -69,11 +68,6 @@ export function RequireRole({ roles }: { roles: AccountRole[] }) {
       </Link>
     </Page>
   );
-}
-
-/** SCR-03: Bảng vận hành theo role (Student Leader/Member, GVHD, PM, Admin). */
-export function HomePage() {
-  return <DashboardHub />;
 }
 
 export function NotFound() {

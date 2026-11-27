@@ -80,7 +80,7 @@ export function TeamEvidenceScreen({ teamId }: { teamId: number }) {
               <SubmissionStatusList data={data} />
               <div className="mt-4 space-y-3">
                 {data.status === 'Sealed' ? (
-                  <Note icon={Lock}>
+                  <Note dismissible icon={Lock}>
                     Đã niêm phong lúc{' '}
                     <span className="figures">
                       {data.sealedAt ? formatDateTime(data.sealedAt) : ''}
@@ -89,13 +89,13 @@ export function TeamEvidenceScreen({ teamId }: { teamId: number }) {
                     Hội đồng chấm trên đúng bộ này.
                   </Note>
                 ) : (
-                  <Note icon={Eye}>
+                  <Note dismissible icon={Eye}>
                     Chưa niêm phong — chỉ nhóm và GVHD thấy. Hội đồng chỉ xem được sau khi bộ được
                     niêm phong tại hạn nộp.
                   </Note>
                 )}
                 {data.missingRequiredTags.length > 0 && (
-                  <Note icon={AlertTriangle}>
+                  <Note dismissible icon={AlertTriangle}>
                     Còn thiếu tag bắt buộc:{' '}
                     <span className="font-medium">{data.missingRequiredTags.join(', ')}</span>.
                     {data.status !== 'Sealed' &&

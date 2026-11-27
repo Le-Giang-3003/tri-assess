@@ -73,7 +73,7 @@ function Lifecycle({ round }: { round: Round }) {
   );
 }
 
-function CheckList({ checks }: { checks: TransitionCheck[] }) {
+function CheckList({ checks, roundId }: { checks: TransitionCheck[]; roundId: number }) {
   return (
     <ul className="divide-border border-border divide-y border-y">
       {checks.map((c) => (
@@ -82,7 +82,10 @@ function CheckList({ checks }: { checks: TransitionCheck[] }) {
           className="grid gap-x-4 gap-y-1 py-2 text-sm sm:grid-cols-[7.5rem_minmax(0,1fr)]"
         >
           <span>
-            <StatusTag tone={c.status === 'Failed' ? 'alert' : 'neutral'}>
+            {/* Warning không chặn nút chuyển nhưng vẫn là việc còn thiếu — không vẽ như Passed. */}
+            <StatusTag
+              tone={c.status === 'Failed' ? 'alert' : c.status === 'Warning' ? 'strong' : 'neutral'}
+            >
               {CHECK_STATUS_LABEL[c.status]}
             </StatusTag>
           </span>
@@ -91,6 +94,18 @@ function CheckList({ checks }: { checks: TransitionCheck[] }) {
             {(c.detail || c.pendingFunction) && (
               <span className="text-muted-foreground block text-xs">
                 {c.detail}
+                {c.status === 'Warning' && ' · Không chặn bước chuyển.'}
+                {c.key === 'timeSlots.generated' && c.status === 'Failed' && (
+                  <>
+                    {' '}
+                    <Link
+                      to={ROUTES.pmSchedule(roundId)}
+                      className="text-foreground font-medium underline underline-offset-2"
+                    >
+                      Sinh slot ở màn Xếp lịch
+                    </Link>
+                  </>
+                )}
                 {c.pendingFunction && (
                   <>
                     {' '}
@@ -137,7 +152,7 @@ function Transitions({ round }: { round: Round }) {
                       </span>
                     )}
                   </p>
-                  <CheckList checks={t.checks} />
+                  <CheckList checks={t.checks} roundId={round.id} />
                   <InlineConfirm
                     variant={t.isRollback ? 'outline' : 'default'}
                     label={`${t.isRollback ? 'Quay lui về' : 'Chuyển sang'} ${ROUND_STATUS_LABEL[t.to]}`}
@@ -147,7 +162,7 @@ function Transitions({ round }: { round: Round }) {
                     consequence={
                       t.isRollback
                         ? 'Mốc về Nháp để sửa cấu hình. Lý do được ghi vào audit log.'
-                        : `Mốc sang ${ROUND_STATUS_LABEL[t.to]}. Mỗi lần chỉ đi một bước; điều kiện "chưa kiểm được" được ghi lại, không chặn.`
+                        : `Mốc sang ${ROUND_STATUS_LABEL[t.to]}. Mỗi lần chỉ đi một bước; mục "còn thiếu" được ghi vào audit log, không chặn.`
                     }
                     pending={transition.isPending}
                     onConfirm={async () => {
@@ -188,20 +203,24 @@ function Transitions({ round }: { round: Round }) {
               ROUND_CLOSED: 'Mốc đã đóng.',
             }}
           />
-          {blockers && <CheckList checks={blockers} />}
+          {blockers && <CheckList checks={blockers} roundId={round.id} />}
         </div>
       )}
       {transition.data && (
-        <Note icon={CircleCheck}>
+        <Note dismissible icon={CircleCheck}>
           <p>
             Đã chuyển từ {ROUND_STATUS_LABEL[transition.data.from]} sang{' '}
             {ROUND_STATUS_LABEL[transition.data.to]}.
           </p>
-          {transition.data.deferredChecks.length > 0 && (
-            <p className="mt-1">
-              Chưa kiểm được lúc chuyển:{' '}
-              {transition.data.deferredChecks.map((c) => c.description).join('; ')}.
-            </p>
+          {transition.data.warningChecks.length > 0 && (
+            <ul className="mt-1 space-y-1">
+              {transition.data.warningChecks.map((c) => (
+                <li key={c.key}>
+                  Còn thiếu lúc chuyển — {c.description}
+                  {c.detail && <span className="text-muted-foreground">: {c.detail}</span>}
+                </li>
+              ))}
+            </ul>
           )}
         </Note>
       )}
@@ -250,7 +269,11 @@ function Config({ round, rounds }: { round: Round; rounds: Round[] }) {
       onSubmit={submit}
       className="flex flex-col items-start gap-4"
     >
-      {locked && <Note icon={Lock}>Mốc đã qua giai đoạn đăng ký slot — cấu hình chỉ đọc.</Note>}
+      {locked && (
+        <Note dismissible icon={Lock}>
+          Mốc đã qua giai đoạn đăng ký slot — cấu hình chỉ đọc.
+        </Note>
+      )}
       <fieldset disabled={locked} className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Tên mốc">
           {(a) => (
@@ -388,7 +411,11 @@ function Config({ round, rounds }: { round: Round; rounds: Round[] }) {
         </Field>
       </fieldset>
       {update.error && <ProblemNotice error={update.error} messages={ROUND_MESSAGES} />}
-      {update.isSuccess && <Note icon={CircleCheck}>Đã lưu cấu hình mốc.</Note>}
+      {update.isSuccess && (
+        <Note dismissible icon={CircleCheck}>
+          Đã lưu cấu hình mốc.
+        </Note>
+      )}
       {!locked && (
         <Button type="submit" disabled={update.isPending}>
           Lưu cấu hình
@@ -439,7 +466,11 @@ function CouncilRoles({ round }: { round: Round }) {
         #1).
       </Hint>
       {save.error && <ProblemNotice error={save.error} messages={ROUND_MESSAGES} />}
-      {save.isSuccess && <Note icon={CircleCheck}>Đã lưu thành phần hội đồng.</Note>}
+      {save.isSuccess && (
+        <Note dismissible icon={CircleCheck}>
+          Đã lưu thành phần hội đồng.
+        </Note>
+      )}
       {round.isConfigurable && (
         <Button
           type="button"
@@ -504,7 +535,11 @@ function RequiredArtifacts({ roundId }: { roundId: number }) {
               </p>
             )}
             {save.error && <ProblemNotice error={save.error} messages={ROUND_MESSAGES} />}
-            {save.isSuccess && <Note icon={CircleCheck}>Đã lưu tài liệu bắt buộc.</Note>}
+            {save.isSuccess && (
+              <Note dismissible icon={CircleCheck}>
+                Đã lưu tài liệu bắt buộc.
+              </Note>
+            )}
             {t.isConfigurable && t.available.length > 0 && (
               <Button
                 type="button"

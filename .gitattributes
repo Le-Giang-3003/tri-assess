@@ -1,0 +1,21 @@
+# Ký tự xuống dòng của kho — KHÔNG phụ thuộc `core.autocrlf` của từng máy.
+#
+# Trước file này, kho sạch LF chỉ vì cả nhóm tình cờ cùng để `core.autocrlf=true`.
+# Một người đặt `false` là bắt đầu commit CRLF vào kho, và lúc đó mọi diff của file
+# đó đỏ nguyên trang dù không ai sửa gì. `text=auto` để git tự nhận text/nhị phân,
+# `eol=lf` chốt LF cho cả kho lẫn thư mục làm việc trên mọi hệ điều hành.
+#
+# Hệ quả: kho vẫn y nguyên (đang sạch LF rồi), nhưng file trên đĩa Windows còn là CRLF
+# cho tới khi được checkout lại. Muốn đổi ngay thì COMMIT HẾT trước, rồi chạy một lần:
+#     git rm --cached -r . && git reset --hard
+# (`git add --renormalize` chỉ chuẩn hoá index, không viết lại file trên đĩa.)
+# Làm xong thì `endOfLine: "lf"` của Prettier mới khớp thực tế, và `npm run format:check`
+# trên Windows thôi báo đỏ toàn bộ file.
+* text=auto eol=lf
+
+# Tài liệu nộp và ảnh: git không được coi là text, dù dò nội dung thấy giống.
+# Một lần nhận nhầm là một file .docx nộp bài hỏng mà không ai biết cho tới lúc mở.
+*.docx binary
+*.pdf  binary
+*.png  binary
+*.ico  binary

@@ -35,7 +35,7 @@ function Body({ p }: { p: RoundProgress }) {
         {formatCount(p.totalTeams)} nhóm · cập nhật {formatDateTime(p.generatedAt)}
       </p>
       {s.teamsUnscheduled > 0 && (
-        <Note>{s.teamsUnscheduled} nhóm chưa có lượt hội đồng — việc cần làm trước.</Note>
+        <Note dismissible>{s.teamsUnscheduled} nhóm chưa có lượt hội đồng — việc cần làm trước.</Note>
       )}
       <Group title="Lịch hội đồng">
         <Stat label="Nhóm chưa xếp lượt" value={s.teamsUnscheduled} strong />

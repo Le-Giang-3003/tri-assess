@@ -1,6 +1,7 @@
 import { CircleCheck, Pencil, Plus } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
+import { ClientPaged } from '@/components/common/ClientPaged';
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
@@ -264,7 +265,9 @@ export function UseCaseLedger({
       {editing === 'new' && <UseCaseForm teamId={teamId} onDone={() => setEditing(null)} />}
       {confirm.error && <ProblemNotice error={confirm.error} messages={REG_MESSAGES} />}
       {confirm.data && (
-        <Note icon={CircleCheck}>Đã xác nhận {formatCount(confirm.data.length)} use case.</Note>
+        <Note dismissible icon={CircleCheck}>
+          Đã xác nhận {formatCount(confirm.data.length)} use case.
+        </Note>
       )}
       <Loaded query={useCases} rows={6}>
         {(list) =>
@@ -274,136 +277,142 @@ export function UseCaseLedger({
               {canWrite && ' Thêm use case đầu tiên và gắn nó với một tính năng của phiếu.'}
             </p>
           ) : (
-            <div
-              className="usr-table-scroll"
-              role="region"
-              aria-label="Bảng use case, cuộn ngang để xem đầy đủ"
-              tabIndex={0}
-            >
-              <table className="ledger min-w-[900px]">
-                <caption className="sr-only">Sổ use case của nhóm, ba nguồn mỗi use case</caption>
-                <thead>
-                  <tr className="border-border text-muted-foreground border-b text-left align-bottom text-xs">
-                    {canConfirm && (
-                      <th scope="col" className="w-8">
-                        <span className="sr-only">Chọn</span>
-                      </th>
-                    )}
-                    <th scope="col" className="min-w-64">
-                      Use case
-                    </th>
-                    <th scope="col" className="w-28">
-                      Tính năng
-                    </th>
-                    <th scope="col" className="num w-20">
-                      Transaction
-                    </th>
-                    <th scope="col" className="w-44">
-                      <PillarLabel pillar="Internal" note="nhóm khai" />
-                    </th>
-                    <th scope="col" className="w-32">
-                      <PillarLabel pillar="External" note="hội đồng demo" />
-                    </th>
-                    <th scope="col" className="w-36">
-                      <PillarLabel pillar="Industry" note="đọc code" />
-                    </th>
-                    <th scope="col" className="w-36">
-                      Kết luận
-                    </th>
-                    {canWrite && (
-                      <th scope="col" className="w-12">
-                        <span className="sr-only">Sửa</span>
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.map((uc) =>
-                    editing === uc.id ? (
-                      <tr key={uc.id}>
-                        <td colSpan={9}>
-                          <UseCaseForm
-                            teamId={teamId}
-                            useCase={uc}
-                            onDone={() => setEditing(null)}
-                          />
-                        </td>
-                      </tr>
-                    ) : (
-                      <tr
-                        key={uc.id}
-                        className={cn(
-                          'border-border border-b align-top',
-                          uc.teamStatus === 'Dropped' && 'text-muted-foreground',
-                        )}
-                      >
+            <ClientPaged items={list}>
+              {(rows) => (
+                <div
+                  className="usr-table-scroll"
+                  role="region"
+                  aria-label="Bảng use case, cuộn ngang để xem đầy đủ"
+                  tabIndex={0}
+                >
+                  <table className="ledger min-w-[900px]">
+                    <caption className="sr-only">
+                      Sổ use case của nhóm, ba nguồn mỗi use case
+                    </caption>
+                    <thead>
+                      <tr className="border-border text-muted-foreground border-b text-left align-bottom text-xs">
                         {canConfirm && (
-                          <td>
-                            <input
-                              type="checkbox"
-                              aria-label={`Chọn ${uc.code}`}
-                              disabled={uc.teamStatus === 'Dropped'}
-                              checked={picked.has(uc.id)}
-                              onChange={(e) => {
-                                const next = new Set(picked);
-                                if (e.target.checked) next.add(uc.id);
-                                else next.delete(uc.id);
-                                setPicked(next);
-                              }}
-                              className="accent-foreground size-4"
-                            />
-                          </td>
+                          <th scope="col" className="w-8">
+                            <span className="sr-only">Chọn</span>
+                          </th>
                         )}
-                        <td>
-                          <span className="figures font-medium">{uc.code}</span> {uc.name}
-                          {uc.teamStatus === 'Dropped' && uc.changeNote && (
-                            <span className="block text-xs">Lý do bỏ: {uc.changeNote}</span>
-                          )}
-                          {!uc.registeredInReport3 && (
-                            <span className="text-muted-foreground block text-xs">
-                              không có trong Report 3
-                            </span>
-                          )}
-                        </td>
-                        <td className="figures">
-                          {uc.featureCode ?? <StatusTag tone="alert">Chưa gắn</StatusTag>}
-                        </td>
-                        <td className="figures num">{uc.transactionCount}</td>
-                        <Sources uc={uc} />
-                        <td>
-                          {uc.isContradictedByDemo ? (
-                            <StatusTag tone="alert">Demo mâu thuẫn</StatusTag>
-                          ) : uc.isCompleted ? (
-                            <StatusTag tone="strong">Hoàn thành</StatusTag>
-                          ) : uc.isClaimedButNotVerified ? (
-                            <StatusTag>Khai xong, chưa chứng minh</StatusTag>
-                          ) : (
-                            <Missing>Chưa hoàn thành</Missing>
-                          )}
-                          <span className="text-muted-foreground block pt-1 text-xs">
-                            {formatCount(uc.workflowCount)} workflow
-                          </span>
-                        </td>
+                        <th scope="col" className="min-w-64">
+                          Use case
+                        </th>
+                        <th scope="col" className="w-28">
+                          Tính năng
+                        </th>
+                        <th scope="col" className="num w-20">
+                          Transaction
+                        </th>
+                        <th scope="col" className="w-44">
+                          <PillarLabel pillar="Internal" note="nhóm khai" />
+                        </th>
+                        <th scope="col" className="w-32">
+                          <PillarLabel pillar="External" note="hội đồng demo" />
+                        </th>
+                        <th scope="col" className="w-36">
+                          <PillarLabel pillar="Industry" note="đọc code" />
+                        </th>
+                        <th scope="col" className="w-36">
+                          Kết luận
+                        </th>
                         {canWrite && (
-                          <td>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              title={`Sửa ${uc.code}`}
-                              onClick={() => setEditing(uc.id)}
-                              className="h-8 px-2"
-                            >
-                              <Pencil aria-hidden="true" />
-                              <span className="sr-only">Sửa {uc.code}</span>
-                            </Button>
-                          </td>
+                          <th scope="col" className="w-12">
+                            <span className="sr-only">Sửa</span>
+                          </th>
                         )}
                       </tr>
-                    ),
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody>
+                      {rows.map((uc) =>
+                        editing === uc.id ? (
+                          <tr key={uc.id}>
+                            <td colSpan={9}>
+                              <UseCaseForm
+                                teamId={teamId}
+                                useCase={uc}
+                                onDone={() => setEditing(null)}
+                              />
+                            </td>
+                          </tr>
+                        ) : (
+                          <tr
+                            key={uc.id}
+                            className={cn(
+                              'border-border border-b align-top',
+                              uc.teamStatus === 'Dropped' && 'text-muted-foreground',
+                            )}
+                          >
+                            {canConfirm && (
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  aria-label={`Chọn ${uc.code}`}
+                                  disabled={uc.teamStatus === 'Dropped'}
+                                  checked={picked.has(uc.id)}
+                                  onChange={(e) => {
+                                    const next = new Set(picked);
+                                    if (e.target.checked) next.add(uc.id);
+                                    else next.delete(uc.id);
+                                    setPicked(next);
+                                  }}
+                                  className="accent-foreground size-4"
+                                />
+                              </td>
+                            )}
+                            <td>
+                              <span className="figures font-medium">{uc.code}</span> {uc.name}
+                              {uc.teamStatus === 'Dropped' && uc.changeNote && (
+                                <span className="block text-xs">Lý do bỏ: {uc.changeNote}</span>
+                              )}
+                              {!uc.registeredInReport3 && (
+                                <span className="text-muted-foreground block text-xs">
+                                  không có trong Report 3
+                                </span>
+                              )}
+                            </td>
+                            <td className="figures">
+                              {uc.featureCode ?? <StatusTag tone="alert">Chưa gắn</StatusTag>}
+                            </td>
+                            <td className="figures num">{uc.transactionCount}</td>
+                            <Sources uc={uc} />
+                            <td>
+                              {uc.isContradictedByDemo ? (
+                                <StatusTag tone="alert">Demo mâu thuẫn</StatusTag>
+                              ) : uc.isCompleted ? (
+                                <StatusTag tone="strong">Hoàn thành</StatusTag>
+                              ) : uc.isClaimedButNotVerified ? (
+                                <StatusTag>Khai xong, chưa chứng minh</StatusTag>
+                              ) : (
+                                <Missing>Chưa hoàn thành</Missing>
+                              )}
+                              <span className="text-muted-foreground block pt-1 text-xs">
+                                {formatCount(uc.workflowCount)} workflow
+                              </span>
+                            </td>
+                            {canWrite && (
+                              <td>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  title={`Sửa ${uc.code}`}
+                                  onClick={() => setEditing(uc.id)}
+                                  className="h-8 px-2"
+                                >
+                                  <Pencil aria-hidden="true" />
+                                  <span className="sr-only">Sửa {uc.code}</span>
+                                </Button>
+                              </td>
+                            )}
+                          </tr>
+                        ),
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </ClientPaged>
           )
         }
       </Loaded>

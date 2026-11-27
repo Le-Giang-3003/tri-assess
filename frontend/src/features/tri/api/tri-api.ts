@@ -10,6 +10,7 @@ import type {
   CarryOverInput,
   ClaimResult,
   Decision,
+  DecisionDocument,
   DecisionEditInput,
   DefenseScoreAggregate,
   DefenseScoreInput,
@@ -27,7 +28,12 @@ function useTriMutation<TVars, TData>(fn: (vars: TVars) => Promise<TData>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: TRI }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: TRI }),
+        // Màn "Kết quả của tôi" (RPT) đọc lại quyết định và mục cần xử lý dưới key của RPT.
+        queryClient.invalidateQueries({ queryKey: ['rpt', 'my-results'] }),
+      ]),
   });
 }
 
@@ -57,6 +63,20 @@ export function useSuggestedOutcome(sessionId: number, enabled: boolean) {
     queryKey: [...TRI, 'suggested', sessionId],
     queryFn: () =>
       apiRequest<SuggestedOutcome>({ method: 'GET', url: `${session(sessionId)}/suggested-outcome` }),
+    enabled,
+  });
+}
+
+/** FR-TRI-02: rẻ hơn ma trận — nút gửi duyệt chỉ cần biết còn bao nhiêu xung đột. */
+export function useClaimResults(sessionId: number, status?: ClaimResult['status'], enabled = true) {
+  return useQuery({
+    queryKey: [...TRI, 'claim-results', sessionId, status],
+    queryFn: () =>
+      apiRequest<ClaimResult[]>({
+        method: 'GET',
+        url: `${session(sessionId)}/claim-results`,
+        params: status ? { status } : undefined,
+      }),
     enabled,
   });
 }
@@ -102,6 +122,13 @@ export function useAddActionItem(decisionId: number) {
   );
 }
 
+/** FR-TRI-07: sửa mục khi quyết định còn nháp. Cùng body với POST. */
+export function useUpdateActionItem() {
+  return useTriMutation(({ id, ...data }: ActionItemInput & { id: number }) =>
+    apiRequest<ActionItem>({ method: 'PATCH', url: `/action-items/${id}`, data }),
+  );
+}
+
 export function useDeleteActionItem() {
   return useTriMutation((id: number) =>
     apiRequest<void>({ method: 'DELETE', url: `/action-items/${id}` }),
@@ -138,6 +165,28 @@ export function useScoreAggregate(sessionId: number, enabled: boolean) {
         method: 'GET',
         url: `${session(sessionId)}/defense-scores/aggregate`,
       }),
+    enabled,
+    retry: false,
+  });
+}
+
+/** FR-TRI-09: biên bản và bảng yêu cầu sửa của quyết định. */
+export function useDecisionDocument(decisionId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [...TRI, 'document', decisionId],
+    queryFn: () =>
+      apiRequest<DecisionDocument>({ method: 'GET', url: `/decisions/${decisionId}/minutes-document` }),
+    enabled,
+    retry: false,
+  });
+}
+
+/** FR-TRI-13: bảng điểm đã chụp lúc công bố — không tính lại, nên khớp với con số sinh viên nhận. */
+export function useScoreSheet(decisionId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [...TRI, 'score-sheet', decisionId],
+    queryFn: () =>
+      apiRequest<DefenseScoreAggregate>({ method: 'GET', url: `/decisions/${decisionId}/score-sheet` }),
     enabled,
     retry: false,
   });

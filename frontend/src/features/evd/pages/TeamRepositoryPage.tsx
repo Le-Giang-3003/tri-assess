@@ -70,7 +70,7 @@ export default function TeamRepositoryPage() {
   return (
     <Page
       title={`Repository GitHub · ${team.projectCode}`}
-      description="Quản lý repository mã nguồn của nhóm. Hệ thống sẽ lấy commit SHA tại hạn nộp từ nhánh mặc định của repository đang hoạt động để làm căn cứ đánh giá và đối chiếu code."
+      description="Repository mã nguồn của nhóm. Commit tại hạn nộp trên nhánh mặc định là căn cứ đánh giá."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={repository} rows={5}>
@@ -171,14 +171,14 @@ export default function TeamRepositoryPage() {
             </Section>
 
             {!isLeader && (
-              <Note icon={ShieldAlert}>
+              <Note dismissible icon={ShieldAlert}>
                 Bạn đang xem với tư cách thành viên nhóm (Member). Chỉ Trưởng nhóm (Leader) mới có
                 quyền đăng ký hoặc thay đổi repository GitHub của nhóm.
               </Note>
             )}
 
             {successMessage && (
-              <Note icon={CheckCircle2}>
+              <Note dismissible icon={CheckCircle2}>
                 Đăng ký repository GitHub thành công. Hệ thống đã xác thực quyền truy cập
                 repository.
               </Note>

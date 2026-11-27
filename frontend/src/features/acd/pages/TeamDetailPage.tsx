@@ -9,6 +9,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MAX_SUPERVISORS_PER_TEAM } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
 import { formatDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
@@ -109,11 +110,11 @@ function EditTeam({ team }: { team: TeamDetail }) {
         />
         <CompositionEditor
           kind="Lecturer"
-          legend="GVHD (tối đa 2)"
+          legend={`GVHD (tối đa ${MAX_SUPERVISORS_PER_TEAM})`}
           flagLabel="GVHD chính"
           rows={supervisors}
           onChange={setSupervisors}
-          max={2}
+          max={MAX_SUPERVISORS_PER_TEAM}
         />
       </div>
       {update.error && (
@@ -125,7 +126,11 @@ function EditTeam({ team }: { team: TeamDetail }) {
           }}
         />
       )}
-      {update.isSuccess && <Note icon={CircleCheck}>Đã lưu nhóm {update.data.projectCode}.</Note>}
+      {update.isSuccess && (
+        <Note dismissible icon={CircleCheck}>
+          Đã lưu nhóm {update.data.projectCode}.
+        </Note>
+      )}
       <Button type="submit" disabled={update.isPending}>
         Lưu nhóm
       </Button>

@@ -5,7 +5,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
-import { Field, Select, Textarea } from '@/components/common/Field';
+import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { NamePlate } from '@/components/common/NamePlate';
 import { Loaded, Page } from '@/components/common/Page';
@@ -27,10 +27,12 @@ import {
   usePrivacyNoticeVersion,
   usePrivacyNoticeVersions,
   usePublishPrivacyNotice,
+  useSystemSettings,
+  useUpdateSystemSetting,
   useWithdrawPrivacyNotice,
 } from '../api/usr-api';
 import { NoticeMarkdown } from '../components/NoticeMarkdown';
-import type { PrivacyNoticeStatus, PrivacyNoticeVersionSummary } from '../types';
+import type { PrivacyNoticeStatus, PrivacyNoticeVersionSummary, SystemSetting } from '../types';
 
 const STATUS_LABEL: Record<PrivacyNoticeStatus, string> = {
   Current: 'Hiện hành',
@@ -168,7 +170,7 @@ function PublishForm({
 
   if (blockedByPending) {
     return (
-      <Note icon={Info}>
+      <Note dismissible icon={Info}>
         Đang có <span className="figures font-semibold">v{blockedByPending.version}</span> chờ hiệu
         lực từ <span className="figures">{formatDateTime(blockedByPending.effectiveAt)}</span>. Rút
         bản đó ở trên trước khi soạn bản mới.
@@ -215,7 +217,7 @@ function PublishForm({
       </Field>
       {publish.error && <ProblemNotice error={publish.error} messages={NOTICE_MESSAGES} />}
       {publish.isSuccess && (
-        <Note icon={CircleCheck}>
+        <Note dismissible icon={CircleCheck}>
           Đã đăng <span className="figures font-semibold">v{publish.data.version}</span> —{' '}
           {publish.data.status === 'Current'
             ? 'hiệu lực ngay.'
@@ -254,7 +256,7 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
       role: (f.get('role') as AccountRole) || undefined,
       q: formText(f, 'q') || undefined,
       page: 1,
-      pageSize: 20,
+      pageSize: query.pageSize,
     });
   };
 
@@ -353,7 +355,11 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
                 ))}
               </ul>
             )}
-            <Pager pagination={pagination} onPage={(page) => setQuery({ ...query, page })} />
+            <Pager
+              pagination={pagination}
+              onPage={(page) => setQuery({ ...query, page })}
+              onPageSize={(pageSize) => setQuery({ ...query, page: 1, pageSize })}
+            />
           </div>
         )}
       </Loaded>
@@ -361,9 +367,92 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
   );
 }
 
+/** FR-USR-02 · Mỗi khoá một dòng, widget theo `valueType`; server chuẩn hoá giá trị. */
+function SystemSettings() {
+  const settings = useSystemSettings();
+  return (
+    <Loaded query={settings} rows={2}>
+      {(list) =>
+        list.length === 0 ? (
+          <p className="text-muted-foreground text-sm">Danh mục chưa có khoá nào.</p>
+        ) : (
+          <ul className="divide-border border-border divide-y border-y">
+            {list.map((s) => (
+              <SettingRow key={`${s.key}:${s.value}`} setting={s} />
+            ))}
+          </ul>
+        )
+      }
+    </Loaded>
+  );
+}
+
+function SettingRow({ setting }: { setting: SystemSetting }) {
+  const update = useUpdateSystemSetting();
+  const [value, setValue] = useState(setting.value);
+  const dirty = value !== setting.value;
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    update.mutate({ key: setting.key, value: value.trim() });
+  };
+
+  return (
+    <li className="py-3">
+      <form
+        noValidate
+        onSubmit={submit}
+        className="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_16rem_auto] sm:items-start"
+      >
+        <div className="min-w-0 space-y-1">
+          <p className="figures text-sm font-medium">{setting.key}</p>
+          <p className="text-muted-foreground text-xs">{setting.description}</p>
+          <p className="text-muted-foreground text-xs">
+            {setting.isStored && setting.updatedAt
+              ? `Sửa lần cuối ${formatDateTime(setting.updatedAt)}`
+              : 'Đang dùng giá trị mặc định'}
+          </p>
+        </div>
+        {setting.valueType === 'Boolean' ? (
+          <Checkbox
+            label="Bật"
+            checked={value.toLowerCase() === 'true'}
+            onChange={(e) => setValue(e.target.checked ? 'true' : 'false')}
+            className="sm:pt-1"
+          />
+        ) : (
+          <Input
+            aria-label={`Giá trị ${setting.key}`}
+            type={setting.valueType === 'Integer' ? 'number' : 'text'}
+            step={setting.valueType === 'Integer' ? 1 : undefined}
+            value={value}
+            required={setting.isRequired}
+            onChange={(e) => setValue(e.target.value)}
+            className={setting.valueType === 'Integer' ? 'figures' : undefined}
+          />
+        )}
+        <Button type="submit" variant="outline" disabled={!dirty || update.isPending}>
+          {update.isPending ? 'Đang lưu…' : 'Lưu'}
+        </Button>
+        {update.error && (
+          <div className="sm:col-span-3">
+            <ProblemNotice
+              error={update.error}
+              messages={{
+                SETTING_VALUE_INVALID: `Giá trị không đúng dạng ${setting.valueType}.`,
+                SETTING_NOT_FOUND: 'Khoá này không còn trong danh mục — tải lại trang.',
+              }}
+            />
+          </div>
+        )}
+      </form>
+    </li>
+  );
+}
+
 /**
  * SCR-14 · Cài đặt hệ thống — phần thông báo xử lý dữ liệu (FR-USR-05): lịch sử phiên bản, soạn
- * bản mới, ai chưa xác nhận. Công tắc AI theo kỳ (AI-05) và cấu hình hệ thống (USR-02) chưa có API.
+ * bản mới, ai chưa xác nhận; công tắc AI theo kỳ (AI-05) và danh mục cấu hình hệ thống (USR-02).
  */
 export default function SettingsPage() {
   const versions = usePrivacyNoticeVersions();
@@ -372,8 +461,8 @@ export default function SettingsPage() {
   return (
     <Page
       className="usr-workspace"
-      title="Thông báo xử lý dữ liệu"
-      description="Người dùng chưa xác nhận phiên bản hiện hành bị chặn ở màn thông báo cho tới khi xác nhận."
+      title="Cài đặt hệ thống"
+      description="Thông báo xử lý dữ liệu. Ai chưa xác nhận phiên bản hiện hành sẽ bị chặn cho tới khi xác nhận."
     >
       <Loaded query={versions} rows={6}>
         {(list) => (
@@ -402,6 +491,14 @@ export default function SettingsPage() {
             </Section>
             <Section id="ai" title="AI theo kỳ" className="xl:col-span-12">
               <TermAiSettingsPanel />
+            </Section>
+            <Section
+              id="system"
+              title="Cấu hình hệ thống"
+              hint="Danh mục khoá đóng, chỉ sửa giá trị"
+              className="xl:col-span-12"
+            >
+              <SystemSettings />
             </Section>
           </div>
         )}

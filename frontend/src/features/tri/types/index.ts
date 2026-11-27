@@ -303,7 +303,6 @@ export interface DecisionDocument {
 
 // Input của các đường ghi — docs/api/tri.md.
 export interface DecisionEditInput {
-  minutes?: string | null;
   finalOutcome?: MilestoneOutcome | null;
   outcomeNote?: string | null;
   revisionDueAt?: string | null;

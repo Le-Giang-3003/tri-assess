@@ -183,7 +183,10 @@ function Activation({ user }: { user: UserDetail }) {
       )}
       {setActive.error && <ProblemNotice error={setActive.error} messages={USR_MESSAGES} />}
       {result && !result.isActive && (
-        <Note icon={hasAssignments(result.activeAssignments) ? TriangleAlert : CircleCheck}>
+        <Note
+          dismissible
+          icon={hasAssignments(result.activeAssignments) ? TriangleAlert : CircleCheck}
+        >
           <p>
             Đã vô hiệu hoá,{' '}
             <span className="figures font-semibold">{result.revokedSessionCount}</span> phiên bị
@@ -248,7 +251,11 @@ function GitHubRelease({ user }: { user: UserDetail }) {
         </InlineConfirm>
       )}
       {release.error && <ProblemNotice error={release.error} messages={USR_MESSAGES} />}
-      {release.data && <Note icon={CircleCheck}>Đã gỡ {release.data.releasedGitHubUsername}.</Note>}
+      {release.data && (
+        <Note dismissible icon={CircleCheck}>
+          Đã gỡ {release.data.releasedGitHubUsername}.
+        </Note>
+      )}
     </div>
   );
 }

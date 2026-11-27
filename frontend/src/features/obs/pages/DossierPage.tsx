@@ -1,14 +1,17 @@
 import { useParams } from 'react-router';
 
-import { Note } from '@/components/common/DataList';
+import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Page } from '@/components/common/Page';
 import { Section } from '@/components/common/Section';
 import { ROUTES } from '@/constants/routes';
+import { SEVERITY_LABEL } from '@/features/ai/labels';
+import type { AiFindingSeverity } from '@/features/ai/types';
 import { useSubmission } from '@/features/evd/api/evd-api';
 import { formatShortDateTime } from '@/lib/format';
 
 import { useDossier, useExternalJudgments } from '../api/obs-api';
 import { OBS_MESSAGES, REASON_LABEL } from '../labels';
+import type { DossierIndustry } from '../types';
 
 /**
  * SCR-41 — hồ sơ minh chứng đọc trước buổi (FR-OBS-08), chỉ bản đã niêm phong. Phần Industry chưa khoá
@@ -33,7 +36,7 @@ export function DossierPage() {
               Nhóm {d.projectCode} · niêm phong {formatShortDateTime(d.sealedAt)}
               {d.commitSha && ` · commit ${d.commitSha.slice(0, 7)}`}
             </p>
-            {d.isIncomplete && <Note>Bộ minh chứng chưa đủ tài liệu bắt buộc khi niêm phong.</Note>}
+            {d.isIncomplete && <Note dismissible>Bộ minh chứng chưa đủ tài liệu bắt buộc khi niêm phong.</Note>}
 
             <Section id="use-cases" title="Use case">
               <p className="text-sm">
@@ -82,21 +85,60 @@ export function DossierPage() {
             <Section id="industry" title="Bằng chứng Industry">
               {d.industry === null ? (
                 <Note>Được mở sau khi hội đồng khoá đánh giá.</Note>
-              ) : d.industry.unavailableReason ? (
-                <Note>{d.industry.unavailableReason}</Note>
               ) : (
-                <ul className="divide-border divide-y text-sm">
-                  {d.industry.observations.map((o, i) => (
-                    <li key={i} className="py-2">
-                      {o.claimCode} · {o.title} — {o.level ?? o.value ?? o.status}
-                    </li>
-                  ))}
-                </ul>
+                <div className="space-y-4">
+                  {/* Ghi chú, không phải lỗi: chỉ nói phần nào trống, phần còn lại vẫn hiện. */}
+                  {d.industry.unavailableReason && <Note>{d.industry.unavailableReason}</Note>}
+                  {d.industry.observations.length > 0 && (
+                    <ul className="divide-border divide-y text-sm">
+                      {d.industry.observations.map((o, i) => (
+                        <li key={i} className="py-2">
+                          {o.claimCode} · {o.title} — {o.level ?? o.value ?? o.status}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <AiFindings findings={d.industry.aiFindings} />
+                </div>
               )}
             </Section>
           </div>
         )}
       </Loaded>
     </Page>
+  );
+}
+
+/**
+ * FR-AI-03 qua FR-OBS-08: `[]` = AI đã chạy và không nêu gì; `null` = chưa có lần chạy thành công
+ * (lý do ở `unavailableReason`). Gộp hai thứ là nói với hội đồng điều AI chưa từng kiểm (BR-34).
+ */
+function AiFindings({ findings }: { findings: DossierIndustry['aiFindings'] }) {
+  if (findings === null) return null;
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">
+        Phát hiện của AI{' '}
+        <span className="text-muted-foreground text-xs font-normal">
+          · do AI sinh, lần chạy thành công gần nhất
+        </span>
+      </p>
+      {findings.length === 0 ? (
+        <p className="text-muted-foreground text-sm">AI đã chạy và không nêu vấn đề nào.</p>
+      ) : (
+        <ul className="divide-border divide-y text-sm">
+          {findings.map((f, i) => (
+            <li key={i} className="flex gap-3 py-2">
+              <StatusTag tone={f.severity === 'High' ? 'alert' : 'neutral'}>
+                {SEVERITY_LABEL[f.severity as AiFindingSeverity] ?? f.severity}
+              </StatusTag>
+              <span className="min-w-0">
+                <span className="figures text-muted-foreground">{f.checkKey}</span> · {f.summary}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

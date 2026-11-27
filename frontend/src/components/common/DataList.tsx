@@ -1,5 +1,5 @@
-import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type LucideIcon, X } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -46,20 +46,39 @@ export function StatusTag({
   );
 }
 
-/** Ghi chú trong dòng trên nền nước cam ấm (thông tin, không phải lỗi). */
+/**
+ * Ghi chú trong dòng trên nền nước cam ấm (thông tin, không phải lỗi).
+ * `dismissible` cho ghi chú đọc một lần là xong (biểu ngữ đầu trang): người xem tắt đi để lấy lại
+ * chỗ. ĐỪNG đặt cho ghi chú trạng thái rỗng ("chưa có dữ liệu") — tắt nó chỉ còn khoảng trắng.
+ */
 export function Note({
   icon: Icon,
   children,
   className,
+  dismissible,
 }: {
   icon?: LucideIcon;
   children: ReactNode;
   className?: string;
+  dismissible?: boolean;
 }) {
+  const [closed, setClosed] = useState(false);
+  if (closed) return null;
   return (
     <div className={cn('note', className)}>
       {Icon && <Icon className="lucide" aria-hidden="true" />}
       <div className="min-w-0">{children}</div>
+      {dismissible && (
+        /* Mờ/rõ chứ không đổi màu chữ: `.note svg.lucide` ghim color nên mọi class text-* đều thua. */
+        <button
+          type="button"
+          onClick={() => setClosed(true)}
+          aria-label="Đóng thông báo"
+          className="-my-0.5 -mr-1 ml-auto shrink-0 self-start rounded p-1 opacity-60 transition-opacity hover:opacity-100"
+        >
+          <X className="lucide" aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

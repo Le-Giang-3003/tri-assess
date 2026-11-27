@@ -11,11 +11,10 @@ import { Input } from '@/components/ui/input';
 import { ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 import { formatShortDateTime } from '@/lib/format';
+import { parsePageSize } from '@/lib/pagination';
 
 import { ACCOUNT_ROLES, type UserQuery, useUsers } from '../api/usr-api';
 import type { UserListItem } from '../types';
-
-const PAGE_SIZE = 25;
 
 const SORTS: Array<[string, string]> = [
   ['email', 'Email A → Z'],
@@ -38,7 +37,7 @@ function readQuery(params: URLSearchParams): UserQuery {
     gitHubUsername: params.get('gitHubUsername') || undefined,
     sort,
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-    pageSize: PAGE_SIZE,
+    pageSize: parsePageSize(params.get('pageSize')),
   };
 }
 
@@ -67,6 +66,9 @@ export default function UsersPage() {
     for (const [key, value] of new FormData(e.currentTarget)) {
       if (typeof value === 'string' && value.trim()) next.set(key, value.trim());
     }
+    // Lọc lại thì về trang 1 nhưng giữ số dòng người dùng đã chọn.
+    const size = params.get('pageSize');
+    if (size) next.set('pageSize', size);
     setParams(next);
   };
   const goPage = (page: number) => {
@@ -74,12 +76,18 @@ export default function UsersPage() {
     next.set('page', String(page));
     setParams(next);
   };
+  const goPageSize = (pageSize: number) => {
+    const next = new URLSearchParams(params);
+    next.set('pageSize', String(pageSize));
+    next.delete('page');
+    setParams(next);
+  };
 
   return (
     <Page
       className="usr-workspace"
       title="Người dùng & role"
-      description="Tài khoản đến từ import, không tự đăng ký. Mở một người để cấp Admin / Program Manager, vô hiệu hoá, hoặc gỡ GitHub username bị chiếm."
+      description="Tài khoản đến từ import, không tự đăng ký."
     >
       <form
         key={params.toString()}
@@ -270,7 +278,7 @@ export default function UsersPage() {
                     </tbody>
                   </table>
                 </div>
-                <Pager pagination={pagination} onPage={goPage} />
+                <Pager pagination={pagination} onPage={goPage} onPageSize={goPageSize} />
               </>
             )
           }

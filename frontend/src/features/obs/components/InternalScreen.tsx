@@ -31,7 +31,7 @@ function OgaTable({ data, canEdit, teamId }: { data: OgaScoreSet; canEdit: boole
   return (
     <div className="space-y-3">
       {data.lock.lockedReportNumbers.length > 0 && (
-        <Note>
+        <Note dismissible>
           Các phần {data.lock.lockedReportNumbers.join(', ')} đã khoá vì buổi hội đồng của nhóm đã bắt
           đầu. Gửi điểm của phần đã khoá sẽ bị từ chối cả request.
         </Note>
@@ -141,7 +141,7 @@ export function InternalScreen({ teamId }: { teamId: number }) {
         <Loaded query={internal} rows={6} messages={OBS_MESSAGES}>
           {(data) => (
             <div className="space-y-3">
-              {data.isReadOnly && <Note>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>}
+              {data.isReadOnly && <Note dismissible>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>}
               <JudgmentTable
                 slots={data.claims}
                 readOnly={data.isReadOnly || !access.isSupervisor}

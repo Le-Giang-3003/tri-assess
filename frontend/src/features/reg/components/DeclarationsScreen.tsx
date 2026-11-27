@@ -79,7 +79,7 @@ export function DeclarationsScreen({ teamId }: { teamId: number }) {
         />
       </Section>
       {round.roundId && (
-        <Section id="contributions" title="Bảng đóng góp" hint="FR-OBS-02 · leader khai, GVHD xác nhận">
+        <Section id="contributions" title="Bảng đóng góp" hint="Leader khai, GVHD xác nhận">
           <div className="space-y-6">
             <RoundPicker round={round} />
             <ContributionsSection
@@ -96,6 +96,7 @@ export function DeclarationsScreen({ teamId }: { teamId: number }) {
           teamId={teamId}
           isLeader={access.isLeader}
           isSupervisor={access.isSupervisor}
+          isReviewer={access.isReviewer}
         />
       </Section>
     </div>

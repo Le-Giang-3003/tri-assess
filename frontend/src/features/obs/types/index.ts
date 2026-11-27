@@ -281,7 +281,7 @@ export interface DossierIndustry {
     commitSharePercent: number | null;
     deltaPercent: number | null;
   }[] | null;
-  /** Luôn null trong bản này — module AI chưa hiện thực. */
+  /** Lần chạy AI Succeeded gần nhất; `[]` = đã chạy, không nêu gì; `null` = chưa chạy được. */
   aiFindings: { checkKey: string; severity: string; summary: string }[] | null;
   unavailableReason: string | null;
 }

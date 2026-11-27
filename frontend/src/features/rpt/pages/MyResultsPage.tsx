@@ -6,6 +6,7 @@ import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
+import { useMe } from '@/features/auth/api/auth-api';
 import { useRespondActionItem } from '@/features/tri/api/tri-api';
 import {
   ACTION_STATUS_LABEL,
@@ -19,7 +20,7 @@ import { useMyResults } from '../api/rpt-api';
 import { CLAIM_VERDICT_LABEL, RPT_MESSAGES } from '../labels';
 import type { MyActionItem, MyResult } from '../types';
 
-/** SCR-58: trả lời một mục cần xử lý. Chỉ nhóm trưởng được; server trả 403 cho người khác. */
+/** SCR-58: trả lời một mục cần xử lý. Chỉ nhóm trưởng thấy form (BR-05); server vẫn trả 403 cho người khác. */
 function RespondForm({ item }: { item: MyActionItem }) {
   const respond = useRespondActionItem();
   const [text, setText] = useState('');
@@ -42,7 +43,7 @@ function RespondForm({ item }: { item: MyActionItem }) {
   );
 }
 
-function Result({ r }: { r: MyResult }) {
+function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
   // Hiện effectiveOutcome: đó là thứ có hiệu lực sau khi theo dõi hạn sửa.
   const mine = r.myOutcome?.effectiveOutcome ?? r.myOutcome?.outcome ?? null;
   return (
@@ -118,7 +119,8 @@ function Result({ r }: { r: MyResult }) {
                 </div>
                 <div>{a.title}</div>
                 {a.verificationNote && <p className="text-muted-foreground">Nhận xét: {a.verificationNote}</p>}
-                {(a.status === 'Open' || a.status === 'Rejected') && <RespondForm item={a} />}
+                {/* BR-05: chỉ nhóm trưởng trả lời; thành viên chỉ xem. */}
+                {isLeader && (a.status === 'Open' || a.status === 'Rejected') && <RespondForm item={a} />}
               </div>
             ))}
           </div>
@@ -131,6 +133,7 @@ function Result({ r }: { r: MyResult }) {
 /** SCR-57/58 — kết quả đã công bố của chính sinh viên và việc cần xử lý (FR-RPT-03, FR-TRI-11). */
 export function MyResultsPage() {
   const query = useMyResults();
+  const teams = useMe().data?.assignments.teams ?? [];
   return (
     <Page title="Kết quả của tôi">
       <Loaded query={query} messages={RPT_MESSAGES}>
@@ -140,7 +143,11 @@ export function MyResultsPage() {
           ) : (
             <div className="space-y-10">
               {rows.map((r) => (
-                <Result key={r.roundId} r={r} />
+                <Result
+                  key={r.roundId}
+                  r={r}
+                  isLeader={teams.some((t) => t.teamId === r.teamId && t.isLeader)}
+                />
               ))}
             </div>
           )

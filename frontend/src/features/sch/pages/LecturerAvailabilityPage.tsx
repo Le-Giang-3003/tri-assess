@@ -138,7 +138,7 @@ function LecturerAvailability({
           ? `Đăng ký lịch rảnh · ${availability.data.roundName}`
           : 'Đăng ký lịch rảnh'
       }
-      description="Chọn các slot thời gian bạn có thể tham gia chấm hội đồng. Không giới hạn số slot — bạn có thể chọn toàn bộ slot rảnh hoặc để trống nếu bận cả kỳ."
+      description="Chọn slot bạn có thể chấm hội đồng. Không giới hạn số slot."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={availability} rows={8}>
@@ -170,14 +170,14 @@ function LecturerAvailability({
             </Section>
 
             {!data.isOpen && (
-              <Note icon={Lock}>
+              <Note dismissible icon={Lock}>
                 Cửa sổ đăng ký lịch rảnh hiện đã đóng hoặc quá hạn chung của mốc. Giao diện đang ở
                 chế độ chỉ đọc.
               </Note>
             )}
 
             {saveSuccess && (
-              <Note icon={CheckCircle2}>
+              <Note dismissible icon={CheckCircle2}>
                 Đã lưu lịch rảnh thành công. Hệ thống sẽ sử dụng các slot này trong thuật toán xếp
                 lịch.
               </Note>

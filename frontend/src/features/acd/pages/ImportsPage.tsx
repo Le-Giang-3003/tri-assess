@@ -1,13 +1,15 @@
-import { FileUp, Info, LoaderCircle } from 'lucide-react';
+import { FileUp, LoaderCircle } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { Note, StatusTag } from '@/components/common/DataList';
+import { ClientPaged } from '@/components/common/ClientPaged';
+import { StatusTag } from '@/components/common/DataList';
 import { FileField } from '@/components/common/FileField';
 import { Hint } from '@/components/common/Hint';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
+import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useMe } from '@/features/auth/api/auth-api';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { useSession } from '@/stores/session';
@@ -51,7 +53,7 @@ type Kind = keyof typeof KINDS;
 const UPLOAD_MESSAGES = {
   IMPORT_FILE_REQUIRED: 'Chọn một file .xlsx hoặc .csv không rỗng.',
   UNSUPPORTED_MEDIA_TYPE: 'Chỉ nhận file .xlsx hoặc .csv.',
-  PAYLOAD_TOO_LARGE: 'File lớn hơn 50 MB.',
+  PAYLOAD_TOO_LARGE: `File lớn hơn ${MAX_UPLOAD_MB} MB.`,
 };
 
 const KIND_OF: Record<ImportBatch['importType'], string> = {
@@ -167,7 +169,7 @@ function Uploader({
           id={`file-${kind}`}
           name="file"
           aria-label={`File ${info.title.toLowerCase()}`}
-          hint=".xlsx hoặc .csv, tối đa 50 MB"
+          hint={`.xlsx hoặc .csv, tối đa ${MAX_UPLOAD_MB} MB`}
           required
           accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
           className="min-w-0 flex-1 basis-64"
@@ -210,7 +212,7 @@ export default function ImportsPage() {
     <Page
       className="acd-workspace"
       title="Import"
-      description="Import giảng viên trước — file nhóm chỉ gắn GVHD đã có tài khoản. File .xlsx hoặc .csv, tối đa 50 MB; tên cột không phân biệt hoa thường, bỏ qua khoảng trắng, _ và -."
+      description={`${isPm ? 'Import giảng viên trước — file nhóm chỉ gắn GVHD đã có tài khoản. ' : ''}File .xlsx hoặc .csv, tối đa ${MAX_UPLOAD_MB} MB; tên cột không phân biệt hoa thường, bỏ qua khoảng trắng, _ và -.`}
       actions={terms.data && <TermPicker terms={terms.data} term={term} onChange={setTerm} />}
     >
       <Loaded query={terms} rows={4}>
@@ -223,9 +225,9 @@ export default function ImportsPage() {
             <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
               <Section
                 id="lecturers"
-                title={`1 · ${KINDS.lecturers.title}`}
+                title={isPm ? `1 · ${KINDS.lecturers.title}` : KINDS.lecturers.title}
                 aside={`kỳ ${term.code}`}
-                className="xl:col-span-6"
+                className={isPm ? 'xl:col-span-6' : 'xl:col-span-12'}
               >
                 <Uploader
                   key={term.id}
@@ -244,37 +246,31 @@ export default function ImportsPage() {
                   </div>
                 )}
               </Section>
-              <Section
-                id="teams"
-                title={`2 · ${KINDS.teams.title}`}
-                aside={`kỳ ${term.code}`}
-                className="xl:col-span-6"
-              >
-                {isPm ? (
-                  <>
-                    <Uploader
-                      key={term.id}
-                      kind="teams"
-                      termId={term.id}
-                      onStarted={(id) =>
-                        setLiveByTerm((previous) => ({
-                          ...previous,
-                          [term.id]: { ...previous[term.id], teams: id },
-                        }))
-                      }
-                    />
-                    {live.teams && (
-                      <div className="mt-5">
-                        <LiveBatch id={live.teams} />
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <Note icon={Info}>
-                    Import nhóm là việc của Program Manager. Admin chỉ import danh sách giảng viên.
-                  </Note>
-                )}
-              </Section>
+              {isPm && (
+                <Section
+                  id="teams"
+                  title={`2 · ${KINDS.teams.title}`}
+                  aside={`kỳ ${term.code}`}
+                  className="xl:col-span-6"
+                >
+                  <Uploader
+                    key={term.id}
+                    kind="teams"
+                    termId={term.id}
+                    onStarted={(id) =>
+                      setLiveByTerm((previous) => ({
+                        ...previous,
+                        [term.id]: { ...previous[term.id], teams: id },
+                      }))
+                    }
+                  />
+                  {live.teams && (
+                    <div className="mt-5">
+                      <LiveBatch id={live.teams} />
+                    </div>
+                  )}
+                </Section>
+              )}
               <Section
                 id="history"
                 title="Lịch sử import"
@@ -288,44 +284,51 @@ export default function ImportsPage() {
                         Kỳ {term.code} chưa có lần import nào.
                       </p>
                     ) : (
-                      <ul className="divide-border border-border divide-y border-y">
-                        {list.map((b) => (
-                          <li key={b.id} className="py-2.5">
-                            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
-                              <p className="min-w-0">
-                                <span className="font-medium">{KIND_OF[b.importType]}</span>
-                                <span className="text-muted-foreground"> · {b.fileName} · </span>
-                                <span className="figures text-muted-foreground">
-                                  {formatDateTime(b.createdAt)}
-                                </span>
-                              </p>
-                              <div className="flex items-center gap-3">
-                                <span className="figures text-muted-foreground text-xs">
-                                  {formatCount(b.succeededRows)}/{formatCount(b.totalRows)} ·{' '}
-                                  {formatCount(b.failedRows)} lỗi
-                                </span>
-                                <StatusTag tone={b.status === 'Failed' ? 'alert' : 'neutral'}>
-                                  {IMPORT_STATUS_LABEL[b.status]}
-                                </StatusTag>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  aria-expanded={open === b.id}
-                                  onClick={() => setOpen(open === b.id ? null : b.id)}
-                                  className="h-8 px-2.5"
-                                >
-                                  {open === b.id ? 'Ẩn' : 'Chi tiết'}
-                                </Button>
-                              </div>
-                            </div>
-                            {open === b.id && (
-                              <div className="mt-3">
-                                <BatchResult batch={b} />
-                              </div>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
+                      <ClientPaged items={list} initialPageSize={10}>
+                        {(rows) => (
+                          <ul className="divide-border border-border divide-y border-y">
+                            {rows.map((b) => (
+                              <li key={b.id} className="py-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
+                                  <p className="min-w-0">
+                                    <span className="font-medium">{KIND_OF[b.importType]}</span>
+                                    <span className="text-muted-foreground">
+                                      {' '}
+                                      · {b.fileName} ·{' '}
+                                    </span>
+                                    <span className="figures text-muted-foreground">
+                                      {formatDateTime(b.createdAt)}
+                                    </span>
+                                  </p>
+                                  <div className="flex items-center gap-3">
+                                    <span className="figures text-muted-foreground text-xs">
+                                      {formatCount(b.succeededRows)}/{formatCount(b.totalRows)} ·{' '}
+                                      {formatCount(b.failedRows)} lỗi
+                                    </span>
+                                    <StatusTag tone={b.status === 'Failed' ? 'alert' : 'neutral'}>
+                                      {IMPORT_STATUS_LABEL[b.status]}
+                                    </StatusTag>
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      aria-expanded={open === b.id}
+                                      onClick={() => setOpen(open === b.id ? null : b.id)}
+                                      className="h-8 px-2.5"
+                                    >
+                                      {open === b.id ? 'Ẩn' : 'Chi tiết'}
+                                    </Button>
+                                  </div>
+                                </div>
+                                {open === b.id && (
+                                  <div className="mt-3">
+                                    <BatchResult batch={b} />
+                                  </div>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </ClientPaged>
                     )
                   }
                 </Loaded>

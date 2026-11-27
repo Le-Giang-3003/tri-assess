@@ -11,6 +11,7 @@ import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
 import { useWorkingRound } from '@/hooks/useMilestoneRounds';
 import { useMyTeam } from '@/hooks/useMyTeam';
@@ -26,7 +27,7 @@ import {
 } from '../api/evd-api';
 import { SubmissionArtifactsSection, SubmissionStatusList } from '../components/SubmissionDetails';
 import { EVD_MESSAGES } from '../labels';
-import { ALLOWED_ARTIFACT_EXTENSIONS, MAX_ARTIFACT_BYTES } from '../types';
+import { ALLOWED_ARTIFACT_EXTENSIONS } from '../types';
 
 export default function TeamEvidencePage() {
   const params = useParams();
@@ -72,8 +73,8 @@ export default function TeamEvidencePage() {
     }
 
     if (hasFile) {
-      if (file.size > MAX_ARTIFACT_BYTES) {
-        setClientError('File vượt quá giới hạn 50 MB.');
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setClientError(`File vượt quá giới hạn ${MAX_UPLOAD_MB} MB.`);
         return;
       }
       const ext = '.' + file.name.split('.').pop()?.toLowerCase();
@@ -140,7 +141,7 @@ export default function TeamEvidencePage() {
   return (
     <Page
       title={sub ? `Minh chứng · ${sub.projectCode} · ${sub.roundName}` : 'Nộp minh chứng'}
-      description="Quản lý và nộp các tài liệu minh chứng theo tag bắt buộc của mốc. Tài liệu tải lên được niêm phong khi hết hạn nộp."
+      description="Nộp minh chứng theo tag bắt buộc của mốc. Hết hạn nộp là tài liệu bị niêm phong."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={submission} rows={8} messages={EVD_MESSAGES} waiting={['NOT_FOUND']}>
@@ -151,7 +152,7 @@ export default function TeamEvidencePage() {
 
               {data.missingRequiredTags.length > 0 && (
                 <div className="mt-4">
-                  <Note icon={AlertTriangle}>
+                  <Note dismissible icon={AlertTriangle}>
                     Nhóm còn thiếu các tag bắt buộc của mốc:{' '}
                     <span className="font-medium">{data.missingRequiredTags.join(', ')}</span>. Bạn
                     vẫn có thể chốt danh sách, nhưng bộ minh chứng sẽ bị niêm phong với cờ
@@ -162,7 +163,7 @@ export default function TeamEvidencePage() {
 
               {!isLeader && (
                 <div className="mt-4">
-                  <Note icon={ShieldAlert}>
+                  <Note dismissible icon={ShieldAlert}>
                     Bạn đang xem với tư cách thành viên nhóm (Member). Chỉ Trưởng nhóm (Leader) mới
                     có quyền tải tài liệu và chốt niêm phong.
                   </Note>
@@ -171,7 +172,7 @@ export default function TeamEvidencePage() {
 
               {data.status === 'Sealed' && (
                 <div className="mt-4">
-                  <Note icon={Lock}>
+                  <Note dismissible icon={Lock}>
                     Bộ minh chứng đã được niêm phong vĩnh viễn vào lúc{' '}
                     <span className="figures">
                       {data.sealedAt ? formatDateTime(data.sealedAt) : ''}
@@ -264,7 +265,7 @@ export default function TeamEvidencePage() {
 
                       <Field
                         label="File đính kèm"
-                        hint={`Hỗ trợ: ${ALLOWED_ARTIFACT_EXTENSIONS.join(' ')} (tối đa 50 MB)`}
+                        hint={`Hỗ trợ: ${ALLOWED_ARTIFACT_EXTENSIONS.join(' ')} (tối đa ${MAX_UPLOAD_MB} MB)`}
                       >
                         {(a) => (
                           <FileField
@@ -337,7 +338,7 @@ export default function TeamEvidencePage() {
             )}
 
             {uploadSuccess && (
-              <Note icon={CheckCircle2}>
+              <Note dismissible icon={CheckCircle2}>
                 Đã tải lên tài liệu mới thành công. Phiên bản mới nhất đã được cập nhật.
               </Note>
             )}

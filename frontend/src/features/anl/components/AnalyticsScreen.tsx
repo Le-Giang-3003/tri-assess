@@ -86,7 +86,7 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
           </Button>
         )}
       </div>
-      {tooSoon && <Note>{ANL_MESSAGES.REPOSITORY_SYNC_TOO_SOON}</Note>}
+      {tooSoon && <Note dismissible>{ANL_MESSAGES.REPOSITORY_SYNC_TOO_SOON}</Note>}
       {sync.error && !tooSoon && <ProblemNotice error={sync.error} messages={ANL_MESSAGES} />}
 
       <Loaded query={analytics} rows={8} messages={ANL_MESSAGES}>

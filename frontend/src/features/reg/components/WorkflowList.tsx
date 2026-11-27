@@ -25,7 +25,7 @@ import {
 import { DEMO_RESULT_LABEL, REG_MESSAGES } from '../labels';
 import type { DemoWorkflow } from '../types';
 
-/** Thêm / sửa một workflow. Sau khi chốt chỉ GVHD sửa, và bắt buộc ghi chú thay đổi. */
+/** Thêm / sửa một workflow. Sau khi chốt chỉ GVHD hoặc phản biện của nhóm sửa, và bắt buộc ghi chú thay đổi. */
 function WorkflowForm({
   teamId,
   workflow,
@@ -231,16 +231,18 @@ function WorkflowForm({
 
 /**
  * Demo workflow — FR-REG-08 (leader đăng ký), FR-REG-09 (GVHD chốt). Trước khi chốt là nháp của nhóm;
- * sau khi chốt là hợp đồng demo: nhóm chỉ đọc, GVHD sửa kèm ghi chú, không ai xoá được.
+ * sau khi chốt là hợp đồng demo: nhóm chỉ đọc, GVHD hoặc phản biện sửa kèm ghi chú, không ai xoá được.
  */
 export function WorkflowList({
   teamId,
   isLeader,
   isSupervisor,
+  isReviewer,
 }: {
   teamId: number;
   isLeader: boolean;
   isSupervisor: boolean;
+  isReviewer: boolean;
 }) {
   const set = useDemoWorkflows(teamId);
   const freeze = useFreezeWorkflows(teamId);
@@ -251,17 +253,17 @@ export function WorkflowList({
     <Loaded query={set} rows={6}>
       {(s) => {
         const frozen = s.frozenAt !== null;
-        const canEdit = frozen ? isSupervisor : isLeader;
+        const canEdit = frozen ? isSupervisor || isReviewer : isLeader;
         const blockers =
           freeze.error instanceof ApiError ? freeze.error.problem.blockers : undefined;
         const freezeErrors = Array.isArray(blockers) ? blockers.map(String) : [];
         return (
           <div className="space-y-5">
             {frozen ? (
-              <Note icon={Lock}>
+              <Note dismissible icon={Lock}>
                 Đã chốt lúc <span className="figures">{formatDateTime(s.frozenAt!)}</span> — đây là
                 tập hạng mục hội đồng sẽ đối chiếu.
-                {isLeader && ' Nhóm chỉ đọc; cần sửa thì nhờ GVHD.'}
+                {isLeader && ' Nhóm chỉ đọc; cần sửa thì nhờ GVHD hoặc phản biện.'}
               </Note>
             ) : (
               <div className="space-y-2">
@@ -312,7 +314,7 @@ export function WorkflowList({
                   label="Chốt danh sách"
                   confirmLabel="Chốt danh sách workflow"
                   disabled={s.freezeBlockers.length > 0}
-                  consequence="Sau khi chốt, nhóm không thêm, sửa hay xoá workflow được nữa. GVHD vẫn sửa được (kèm ghi chú) nhưng không ai xoá được."
+                  consequence="Sau khi chốt, nhóm không thêm, sửa hay xoá workflow được nữa. GVHD và phản biện của nhóm vẫn sửa được (kèm ghi chú) nhưng không ai xoá được."
                   pending={freeze.isPending}
                   onConfirm={() => freeze.mutateAsync()}
                 />

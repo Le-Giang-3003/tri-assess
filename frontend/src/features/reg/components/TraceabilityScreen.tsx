@@ -104,7 +104,7 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
               ))}
             </dl>
             {m.baselineVersionLabel === null && (
-              <Note icon={Info}>
+              <Note dismissible icon={Info}>
                 Nhóm chưa có baseline — ma trận đang dựng trên{' '}
                 {m.sourceVersionLabel ? `phiếu v${m.sourceVersionLabel}` : 'chưa có phiếu nào'},
                 phạm vi còn có thể đổi.

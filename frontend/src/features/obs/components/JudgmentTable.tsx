@@ -6,7 +6,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-import { LEVEL_LABEL, OBS_MESSAGES } from '../labels';
+import { COMPARATOR_LABEL, LEVEL_LABEL, OBS_MESSAGES } from '../labels';
 import type { ClaimLevel, ClaimObservationSlot, ManualJudgmentInput } from '../types';
 
 function Row({
@@ -49,7 +49,7 @@ function Row({
         </p>
         {slot.threshold !== null && (
           <span className="text-muted-foreground text-xs">
-            Ngưỡng {slot.comparator} {slot.threshold}
+            Ngưỡng {slot.comparator && (COMPARATOR_LABEL[slot.comparator] ?? slot.comparator)} {slot.threshold}
           </span>
         )}
       </div>

@@ -62,6 +62,8 @@ export const REG_MESSAGES = {
   REGISTRATION_VERSION_NOT_APPROVED: 'Phải duyệt phiên bản trước khi chốt baseline.',
   REGISTRATION_CHANGE_REASON_REQUIRED:
     'Mỗi dòng Record of Changes phải chọn mục cần xử lý hoặc ghi căn cứ.',
+  REGISTRATION_CHANGE_REASON_NOT_FOUND:
+    'Mã mục cần xử lý không tồn tại hoặc không thuộc nhóm này — kiểm lại mã ở màn Kết quả.',
   REGISTRATION_RETURN_COMMENT_REQUIRED: 'Trả lại phải kèm nhận xét.',
   BASELINE_DEADLINE_NOT_SET: 'Kỳ chưa đặt hạn chốt baseline — Program Manager đặt ở màn Kỳ học.',
   BASELINE_DEADLINE_PASSED:

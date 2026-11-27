@@ -36,18 +36,18 @@ import {
 import { rangeDays, viDate } from '../review-dates';
 import type { ScheduleRun, StartScheduleRunRequest } from '../types';
 
+// Không chép mặc định của server vào đây (NFR-21): ô để trống thì field không được gửi và server tự dùng mặc định.
 const WEIGHTS: {
   key: keyof StartScheduleRunRequest;
   label: string;
-  def: number;
   phase2?: boolean;
 }[] = [
-  { key: 'workloadBalanceWeight', label: 'Cân bằng khối lượng', def: 1.0 },
-  { key: 'slotFillWeight', label: 'Lấp đầy slot', def: 0.5 },
-  { key: 'consecutiveSlotWeight', label: 'Slot liên tiếp', def: 0.3 },
-  { key: 'reviewDaySpreadWeight', label: 'Dồn ngày review', def: 0.8 },
-  { key: 'roomChangeWeight', label: 'Hạn chế đổi phòng', def: 1.0, phase2: true },
-  { key: 'sameBuildingWeight', label: 'Cùng toà nhà', def: 0.4, phase2: true },
+  { key: 'workloadBalanceWeight', label: 'Cân bằng khối lượng' },
+  { key: 'slotFillWeight', label: 'Lấp đầy slot' },
+  { key: 'consecutiveSlotWeight', label: 'Slot liên tiếp' },
+  { key: 'reviewDaySpreadWeight', label: 'Dồn ngày review' },
+  { key: 'roomChangeWeight', label: 'Hạn chế đổi phòng', phase2: true },
+  { key: 'sameBuildingWeight', label: 'Cùng toà nhà', phase2: true },
 ];
 
 /** Một lần chạy: tự poll tới khi rời `Running`; Áp dụng chỉ khi pha 1 `Succeeded`. */
@@ -203,7 +203,7 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
       }
     >
       {round && round.status !== 'Scheduling' && round.status !== 'SlotRegistration' && (
-        <Note className="mb-6">
+        <Note dismissible className="mb-6">
           Mốc đang ở trạng thái “{ROUND_STATUS_LABEL[round.status]}”. Chạy xếp lịch cần mốc ở “Xếp
           lịch”; sinh slot chỉ được khi mốc chưa qua “Đăng ký slot”.
         </Note>
@@ -297,7 +297,7 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
             <Field
               key={w.key}
               label={w.label}
-              hint={`Mặc định ${w.def}${w.phase2 ? ' · chỉ pha 2' : ''}`}
+              hint={`Để trống = mặc định của hệ thống${w.phase2 ? ' · chỉ pha 2' : ''}`}
             >
               {(a) => (
                 <Input
@@ -358,11 +358,7 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
         </Loaded>
       </Section>
 
-      <Section
-        id="conflicts"
-        title="Xung đột phân quyền"
-        hint="FR-USR-06 — kiểm trước khi công bố lịch"
-      >
+      <Section id="conflicts" title="Xung đột phân quyền" hint="Kiểm trước khi công bố lịch">
         <PermissionConflictList params={{ roundId }} />
       </Section>
     </Page>

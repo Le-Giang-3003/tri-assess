@@ -1,6 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router';
 
-import { Note } from '@/components/common/DataList';
+import { Note, StatusTag } from '@/components/common/DataList';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { AiPanel } from '@/features/ai/components/AiPanel';
 import { useSubmission } from '@/features/evd/api/evd-api';
+import { useTeamAccess } from '@/features/reg/api/reg-api';
 import { useTriangulationMatrix } from '@/features/tri/api/tri-api';
 import { DecisionTab } from '@/features/tri/components/DecisionTab';
 import { MatrixTab } from '@/features/tri/components/MatrixTab';
@@ -46,21 +47,40 @@ export function SessionPage() {
   const submission = useSubmission(state.data?.roundId, state.data?.teamId);
   const status = state.data?.sessionStatus;
   const locked = !!state.data?.judgmentLockedAt;
+  // FR-REG-09: phản biện của nhóm sửa được demo workflow đã chốt — lối vào nằm ở đây vì họ không có khu GVHD.
+  const isReviewer = useTeamAccess(state.data?.teamId ?? 0).isReviewer;
 
   return (
     <Page
       title="Phiên hội đồng"
       back={{ to: ROUTES.cncSessions, label: 'Buổi hội đồng của tôi' }}
       description={
-        status
-          ? `${SESSION_STATUS_LABEL[status]}${locked ? ` · khoá đánh giá ${formatShortDateTime(state.data!.judgmentLockedAt!)}` : ''}`
-          : undefined
+        status ? (
+          // Cùng nhãn trạng thái với màn lịch hội đồng: trạng thái phiên quyết định hành động nào
+          // mở, nên nó phải đọc được ngay chứ không chìm vào chữ phụ.
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <StatusTag
+              tone={status === 'Cancelled' ? 'alert' : status === 'Completed' ? 'neutral' : 'strong'}
+            >
+              {SESSION_STATUS_LABEL[status]}
+            </StatusTag>
+            {locked && <>Khoá đánh giá {formatShortDateTime(state.data!.judgmentLockedAt!)}</>}
+          </span>
+        ) : undefined
       }
       actions={
         <div className="flex flex-wrap gap-2">
           <Link to={ROUTES.cncDossier(sessionId)} className="self-center text-sm underline">
             Hồ sơ minh chứng
           </Link>
+          {isReviewer && state.data && (
+            <Link
+              to={ROUTES.supDeclarations(state.data.teamId)}
+              className="self-center text-sm underline"
+            >
+              Demo workflow
+            </Link>
+          )}
           {status === 'Scheduled' && (
             <Button disabled={action.isPending} onClick={() => action.mutate('open')}>
               Mở phiên
@@ -89,14 +109,20 @@ export function SessionPage() {
     >
       <div className="space-y-6">
         {action.error && <ProblemNotice error={action.error} messages={OBS_MESSAGES} />}
-        {status === 'Cancelled' && <Note>Phiên đã huỷ.</Note>}
-        <nav className="border-border flex gap-4 border-b" aria-label="Các phần của phiên">
+        {status === 'Cancelled' && <Note dismissible>Phiên đã huỷ.</Note>}
+        {/* Chín tab không vừa bề ngang điện thoại: cho cuộn ngang thay vì để nhãn vỡ dòng giữa chữ.
+            overflow-y phải khai tường minh — đặt overflow-x khiến CSS tự nâng trục kia lên `auto`, và
+            `-mb-px` của nút cao hơn nav 1px nên sinh ra một thanh cuộn dọc. */}
+        <nav
+          className="border-border flex gap-4 overflow-x-auto overflow-y-hidden border-b"
+          aria-label="Các phần của phiên"
+        >
           {visibleTabs.map((t) => (
             <button
               key={t.key}
               type="button"
               aria-current={t.key === tab ? 'page' : undefined}
-              className={`-mb-px border-b-2 py-2 text-sm ${t.key === tab ? 'border-foreground font-medium' : 'text-muted-foreground border-transparent'}`}
+              className={`-mb-px shrink-0 border-b-2 py-2 text-sm whitespace-nowrap ${t.key === tab ? 'border-foreground font-medium' : 'text-muted-foreground border-transparent'}`}
               onClick={() => setParams({ tab: t.key })}
             >
               {t.label}

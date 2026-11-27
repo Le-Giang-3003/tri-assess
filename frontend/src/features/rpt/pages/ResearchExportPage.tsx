@@ -8,7 +8,7 @@ export function ResearchExportPage() {
   return (
     <Page title="Xuất dữ liệu nghiên cứu">
       <div className="space-y-6">
-        <Note>
+        <Note dismissible>
           <ul className="list-disc space-y-1 pl-4">
             <li>Chỉ gồm dữ liệu của người đã đồng ý nghiên cứu: một người chưa đồng ý là bỏ cả dòng.</li>
             <li>Số dòng bị bỏ nằm ngay trong file, ở sheet “Loại trừ”.</li>

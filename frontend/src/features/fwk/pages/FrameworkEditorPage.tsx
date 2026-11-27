@@ -275,9 +275,13 @@ function Editor({ framework }: { framework: Framework }) {
     <div className="space-y-6">
       {(copied || !framework.isEditable || framework.usedByRoundCount > 0) && (
         <div className="max-w-3xl space-y-3">
-          {copied && <Note icon={CircleCheck}>{copied}</Note>}
+          {copied && (
+            <Note icon={CircleCheck} dismissible>
+              {copied}
+            </Note>
+          )}
           {!framework.isEditable && (
-            <Note icon={Lock}>
+            <Note icon={Lock} dismissible>
               {framework.status === 'Published' ? 'Đã publish' : 'Đã lưu trữ'}
               {framework.publishedAt && (
                 <>
@@ -290,7 +294,7 @@ function Editor({ framework }: { framework: Framework }) {
             </Note>
           )}
           {framework.usedByRoundCount > 0 && (
-            <Note>
+            <Note dismissible>
               Đang được <span className="figures">{framework.usedByRoundCount}</span> mốc dùng — xem
               ở{' '}
               <Link

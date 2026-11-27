@@ -29,6 +29,7 @@ import {
 
 import type { AccountRole } from '@/types/auth';
 
+import { AUDIT_MAX_RANGE_DAYS } from './limits';
 import { ROUTES } from './routes';
 
 /**
@@ -111,8 +112,8 @@ export const NAV_GROUPS: NavGroup[] = [
           },
           {
             screen: 'SCR-14',
-            title: 'Thông báo xử lý dữ liệu',
-            description: 'Đăng phiên bản mới, rút bản chờ, xem ai chưa xác nhận.',
+            title: 'Cài đặt hệ thống',
+            description: 'Thông báo xử lý dữ liệu, công tắc AI theo kỳ và các khoá cấu hình hệ thống.',
             path: ROUTES.adminSettings,
             icon: ShieldCheck,
             status: 'ready',
@@ -125,7 +126,7 @@ export const NAV_GROUPS: NavGroup[] = [
           {
             screen: 'SCR-13',
             title: 'Audit log',
-            description: 'Ai đổi gì, lúc nào — giá trị cũ và mới; mỗi lần tra tối đa 31 ngày.',
+            description: `Ai đổi gì, lúc nào — giá trị cũ và mới; mỗi lần tra tối đa ${AUDIT_MAX_RANGE_DAYS} ngày.`,
             path: ROUTES.adminAudit,
             icon: ScrollText,
             status: 'ready',
