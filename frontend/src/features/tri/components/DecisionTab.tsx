@@ -6,6 +6,7 @@ import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
+import { useMe } from '@/features/auth/api/auth-api';
 import { formatShortDateTime } from '@/lib/format';
 import { toApiError } from '@/lib/problem-details';
 
@@ -31,19 +32,26 @@ function allowedOutcomes(suggested: MilestoneOutcome | null) {
   return OUTCOME_ORDER.slice(from);
 }
 
-function DraftEditor({ decision }: { decision: Decision }) {
+/** Biên bản do hệ thống ghép lúc soạn nháp; PATCH không nhận `minutes` nên chỉ hiện, không cho sửa. */
+function Minutes({ text }: { text: string | null }) {
+  return text ? <div className="text-sm whitespace-pre-wrap">{text}</div> : null;
+}
+
+function DraftEditor({ decision, outcomeMode }: { decision: Decision; outcomeMode: OutcomeMode }) {
   const edit = useEditDecision(decision.id);
   const [outcome, setOutcome] = useState<MilestoneOutcome | ''>(decision.finalOutcome ?? '');
   const [note, setNote] = useState(decision.outcomeNote ?? '');
-  const [minutes, setMinutes] = useState(decision.minutes ?? '');
   const worse = outcome !== '' && outcome !== decision.suggestedOutcome;
+
+  // BR-27: mốc không ra kết luận (Review 1/2) — server trả 409 nếu gửi kết luận, nên không có gì để lưu.
+  if (outcomeMode === 'None') return <Minutes text={decision.minutes} />;
 
   return (
     <form
       className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
-        edit.mutate({ minutes, finalOutcome: outcome || null, outcomeNote: note || null });
+        edit.mutate({ finalOutcome: outcome || null, outcomeNote: note || null });
       }}
     >
       <Field label="Kết luận" hint="Chỉ chọn được bằng hoặc xấu hơn gợi ý của hệ thống.">
@@ -63,9 +71,7 @@ function DraftEditor({ decision }: { decision: Decision }) {
           {(p) => <Textarea {...p} value={note} onChange={(e) => setNote(e.target.value)} />}
         </Field>
       )}
-      <Field label="Biên bản kết luận">
-        {(p) => <Textarea {...p} rows={6} value={minutes} onChange={(e) => setMinutes(e.target.value)} />}
-      </Field>
+      <Minutes text={decision.minutes} />
       <Button type="submit" disabled={edit.isPending}>
         Lưu nháp
       </Button>
@@ -82,6 +88,9 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
   const [comment, setComment] = useState('');
   const s = decision.status;
   const error = step.error ?? reject.error;
+  // lecturerId dùng chung khoá với user.id (Lecturer.UserId).
+  const myId = useMe().data?.user.id;
+  const signed = decision.approvals.some((a) => a.lecturerId === myId && a.decision === 'Approved');
 
   return (
     <div className="space-y-3">
@@ -101,6 +110,9 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
         )}
         {s === 'PendingApproval' && (
           <>
+            {signed ? (
+              <span className="text-muted-foreground self-center text-sm">Bạn đã ký duyệt.</span>
+            ) : (
             <InlineConfirm
               variant="default"
               label="Ký duyệt"
@@ -109,6 +121,7 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
               pending={step.isPending}
               onConfirm={() => step.mutateAsync('approve')}
             />
+            )}
             <InlineConfirm
               label="Từ chối"
               confirmLabel="Từ chối"
@@ -208,14 +221,14 @@ export function DecisionTab({ sessionId, outcomeMode }: { sessionId: number; out
             </Note>
           ) : null}
           {d.status === 'Draft' ? (
-            <DraftEditor key={d.rowVersion} decision={d} />
+            <DraftEditor key={d.rowVersion} decision={d} outcomeMode={outcomeMode} />
           ) : (
             <dl className="space-y-1 text-sm">
               <div>
                 Kết luận: <b>{d.finalOutcome ? OUTCOME_LABEL[d.finalOutcome] : 'Không có (mốc không ra kết luận)'}</b>
               </div>
               {d.outcomeNote && <div>Lý do: {d.outcomeNote}</div>}
-              {d.minutes && <div className="whitespace-pre-wrap">{d.minutes}</div>}
+              <Minutes text={d.minutes} />
             </dl>
           )}
           {d.approvals.length > 0 && (
@@ -224,6 +237,13 @@ export function DecisionTab({ sessionId, outcomeMode }: { sessionId: number; out
               {d.approvals.some((a) => a.decision === 'Rejected') && ' · có thành viên từ chối'}
             </p>
           )}
+          {d.approvals
+            .filter((a) => a.decision === 'Rejected' && a.comment)
+            .map((a) => (
+              <Note key={a.lecturerId}>
+                {a.fullName} từ chối ({formatShortDateTime(a.signedAt)}): {a.comment}
+              </Note>
+            ))}
           {d.status === 'Published' && <PublishedDocuments decision={d} outcomeMode={outcomeMode} />}
           <ActionItems decision={d} />
           <Workflow decision={d} sessionId={sessionId} />
