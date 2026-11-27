@@ -23,12 +23,13 @@ import {
   useReplaceCouncilMember,
   useRooms,
   useRoundCouncils,
+  useRoundTimeSlots,
 } from '../api/sch-api';
 import { BlockerList } from '../components/BlockerList';
 import { ScheduleGrid } from '../components/ScheduleGrid';
 import { useScheduleRound } from '../hooks/useScheduleRound';
 import { COUNCIL_ROLE_LABEL, REVIEW_SESSION_STATUS_LABEL, SCH_MESSAGES } from '../labels';
-import type { Council, CouncilSlot, ReviewSession } from '../types';
+import type { Council, CouncilSlot, ReviewSession, TimeSlot } from '../types';
 
 /** FR-SCH-12 — chuyển lượt sang council slot khác (kèm cảnh báo bản đã niêm phong) hoặc huỷ có lý do. */
 function SessionRow({ session, councils }: { session: ReviewSession; councils: Council[] }) {
@@ -290,7 +291,7 @@ function CouncilCard({ council }: { council: Council }) {
   );
 }
 
-function BoardCalendar({ councils }: { councils: Council[] }) {
+function BoardCalendar({ councils, timeSlots }: { councils: Council[]; timeSlots: TimeSlot[] }) {
   const [councilId, setCouncilId] = useState('');
   const [room, setRoom] = useState('');
   const [slotId, setSlotId] = useState<number>();
@@ -339,9 +340,10 @@ function BoardCalendar({ councils }: { councils: Council[] }) {
           {slots.length} slot · {slots.filter((slot) => !slot.roomId).length} thiếu phòng
         </p>
       </div>
-      {slots.length ? (
+      {slots.length || timeSlots.length ? (
         <ScheduleGrid
           items={slots}
+          timeSlots={timeSlots}
           label="Bảng xếp lịch hội đồng"
           weekly
           render={(slot) => (
@@ -351,7 +353,7 @@ function BoardCalendar({ councils }: { councils: Council[] }) {
               aria-pressed={active?.id === slot.id}
               aria-controls="slot-editor"
               onClick={() => setSlotId(slot.id)}
-              className="border-primary/30 bg-primary/10 text-foreground hover:bg-primary/15 aria-pressed:border-primary aria-pressed:bg-primary/20 aria-pressed:ring-primary block min-h-10 w-full rounded-lg border px-2 py-1 text-center aria-pressed:ring-1"
+              className="border-primary/30 bg-primary/10 text-foreground hover:bg-primary/15 aria-pressed:border-primary aria-pressed:bg-primary/20 aria-pressed:ring-primary flex min-h-16 w-full flex-col items-center justify-center rounded-lg border px-2 py-1 text-center aria-pressed:ring-1 md:h-16"
             >
               <span className="block font-semibold">{slot.council.code}</span>
               <span className="text-muted-foreground block text-xs">
@@ -397,6 +399,7 @@ export default function ScheduleBoardPage() {
 function ScheduleBoard({ context }: { context: ReturnType<typeof useScheduleRound> }) {
   const { working, roundId, picker } = context;
   const councils = useRoundCouncils(roundId);
+  const timeSlots = useRoundTimeSlots(roundId);
   const publish = usePublishSchedule(roundId);
 
   if (working.isLoading) {
@@ -474,13 +477,20 @@ function ScheduleBoard({ context }: { context: ReturnType<typeof useScheduleRoun
       </div>
 
       <Loaded query={councils} rows={5}>
-        {(list) =>
-          list.length === 0 ? (
-            <Note>Mốc chưa có hội đồng nào. Chạy và áp dụng pha 1 ở màn Lượt xếp lịch.</Note>
-          ) : (
-            <BoardCalendar councils={list} />
-          )
-        }
+        {(list) => (
+          <Loaded query={timeSlots} rows={5}>
+            {(slots) => (
+              <>
+                {list.length === 0 && (
+                  <Note>Mốc chưa có hội đồng nào. Chạy và áp dụng pha 1 ở màn Lượt xếp lịch.</Note>
+                )}
+                {(list.length > 0 || slots.length > 0) && (
+                  <BoardCalendar councils={list} timeSlots={slots} />
+                )}
+              </>
+            )}
+          </Loaded>
+        )}
       </Loaded>
     </Page>
   );

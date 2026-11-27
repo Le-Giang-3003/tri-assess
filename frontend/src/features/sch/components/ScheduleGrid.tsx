@@ -27,15 +27,26 @@ export function ScheduleGrid<T extends TimeRange>({
   label,
   render,
   weekly = false,
+  timeSlots = [],
 }: {
   items: readonly T[];
   label: string;
   render: (item: T) => ReactNode;
   weekly?: boolean;
+  timeSlots?: readonly (TimeRange & { slotNumber: number })[];
 }) {
   const [offset, setOffset] = useState(0);
   const [mobileDay, setMobileDay] = useState('');
   const days = new Map<string, Map<string, T[]>>();
+  const slotNumbers = new Map<string, number>();
+  for (const slot of timeSlots) {
+    const day = toVnInput(slot.startAt).slice(0, 10);
+    const time = `${formatClock(slot.startAt)} – ${formatClock(slot.endAt)}`;
+    const slots = days.get(day) ?? new Map<string, T[]>();
+    slots.set(time, []);
+    days.set(day, slots);
+    slotNumbers.set(time, slot.slotNumber);
+  }
   for (const item of items) {
     const day = toVnInput(item.startAt).slice(0, 10);
     const time = `${formatClock(item.startAt)} – ${formatClock(item.endAt)}`;
@@ -85,6 +96,7 @@ export function ScheduleGrid<T extends TimeRange>({
           .map(([time, entries]) => (
             <div key={time} className="border-border space-y-2 rounded-md border p-3">
               <p className="figures text-sm font-semibold">{time}</p>
+              {entries.length === 0 && <p className="text-muted-foreground text-xs">Trống</p>}
               {entries.map(render)}
             </div>
           ))}
@@ -172,28 +184,34 @@ export function ScheduleGrid<T extends TimeRange>({
                         : 'figures bg-muted/40 p-3 text-left font-medium whitespace-nowrap'
                     }
                   >
-                    {weekly && <span className="block">Slot {index + 1}</span>}
+                    {weekly && (
+                      <span className="block">Slot {slotNumbers.get(time) ?? index + 1}</span>
+                    )}
                     <span
                       className={weekly ? 'text-muted-foreground text-xs font-normal' : undefined}
                     >
                       {time}
                     </span>
                   </th>
-                  {visible.map((date) => (
-                    <td
-                      key={date}
-                      className={weekly ? 'space-y-1' : 'border-border space-y-1.5 border-l p-2'}
-                    >
-                      {days.get(date)?.get(time)?.map(render) ??
-                        (weekly ? (
-                          <div className="border-border bg-surface-subtle/40 min-h-10 rounded-lg border">
+                  {visible.map((date) => {
+                    const entries = days.get(date)?.get(time);
+                    return (
+                      <td
+                        key={date}
+                        className={weekly ? 'space-y-1' : 'border-border space-y-1.5 border-l p-2'}
+                      >
+                        {entries?.length ? (
+                          entries.map(render)
+                        ) : weekly ? (
+                          <div className="border-border bg-surface-subtle/40 h-16 rounded-lg border">
                             <span className="sr-only">Trống</span>
                           </div>
                         ) : (
                           <span className="text-muted-foreground">—</span>
-                        ))}
-                    </td>
-                  ))}
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
