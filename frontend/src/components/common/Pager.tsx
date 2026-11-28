@@ -15,10 +15,12 @@ export function Pager({
   pagination,
   onPage,
   onPageSize,
+  summary = 'range',
 }: {
   pagination: Pagination;
   onPage: (page: number) => void;
   onPageSize?: (pageSize: number) => void;
+  summary?: 'range' | 'total';
 }) {
   const sizeId = useId();
   const { page, pageSize, totalItems, totalPages } = pagination;
@@ -31,7 +33,9 @@ export function Pager({
     >
       <div className="flex flex-wrap items-center gap-3">
         <p className="figures text-muted-foreground">
-          {formatCount(first)}–{formatCount(last)} / {formatCount(totalItems)}
+          {summary === 'total'
+            ? `Tổng: ${formatCount(totalItems)}`
+            : `${formatCount(first)}–${formatCount(last)} / ${formatCount(totalItems)}`}
         </p>
         {onPageSize && (
           <span className="flex items-center gap-2">

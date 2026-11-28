@@ -10,10 +10,12 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/lib/pagination';
 export function ClientPaged<T>({
   items,
   initialPageSize = DEFAULT_PAGE_SIZE,
+  summary = 'range',
   children,
 }: {
   items: readonly T[];
   initialPageSize?: number;
+  summary?: 'range' | 'total';
   children: (pageItems: T[]) => ReactNode;
 }) {
   const [page, setPage] = useState(1);
@@ -28,6 +30,7 @@ export function ClientPaged<T>({
       {totalItems > PAGE_SIZE_OPTIONS[0] && (
         <Pager
           pagination={{ page: current, pageSize, totalItems, totalPages }}
+          summary={summary}
           onPage={setPage}
           onPageSize={(size) => {
             setPageSize(size);

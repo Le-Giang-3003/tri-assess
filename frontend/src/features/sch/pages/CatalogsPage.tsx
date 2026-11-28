@@ -1,5 +1,7 @@
+import { Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
+import { ClientPaged } from '@/components/common/ClientPaged';
 import { Note, StatusTag } from '@/components/common/DataList';
 import { Checkbox, Field } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
@@ -83,23 +85,99 @@ function SlotTemplates({ templates }: { templates: SlotTemplate[] }) {
 
 function ArtifactTypeRow({ type }: { type: ArtifactType }) {
   const update = useUpdateArtifactType(type.code);
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(type.name);
+  const [sortOrder, setSortOrder] = useState(String(type.sortOrder));
+
+  const saveEdit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const parsedOrder = Number(sortOrder);
+    if (!name.trim() || Number.isNaN(parsedOrder) || parsedOrder < 0) return;
+    void update.mutateAsync({ name: name.trim(), sortOrder: parsedOrder }).then(
+      () => setEditing(false),
+      () => undefined,
+    );
+  };
+
   return (
-    <li className="border-border flex flex-wrap items-center justify-between gap-3 border-b py-2.5 text-sm">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="figures font-medium">{type.code}</span>
-        <span>{type.name}</span>
-        <StatusTag tone={type.isActive ? 'neutral' : 'alert'}>
-          {type.isActive ? 'Đang dùng' : 'Đã vô hiệu hoá'}
-        </StatusTag>
+    <li className="border-border space-y-3 border-b py-2.5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <span className="figures text-muted-foreground text-xs">#{type.sortOrder}</span>
+          <span className="figures font-medium">{type.code}</span>
+          <span className="min-w-0 break-words">{type.name}</span>
+          <StatusTag tone={type.isActive ? 'neutral' : 'alert'}>
+            {type.isActive ? 'Đang dùng' : 'Đã vô hiệu hoá'}
+          </StatusTag>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {!editing && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setName(type.name);
+                setSortOrder(String(type.sortOrder));
+                setEditing(true);
+              }}
+            >
+              Sửa
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={update.isPending}
+            onClick={() => update.mutate({ isActive: !type.isActive })}
+          >
+            {type.isActive ? 'Vô hiệu hoá' : 'Bật lại'}
+          </Button>
+        </div>
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={update.isPending}
-        onClick={() => update.mutate({ isActive: !type.isActive })}
-      >
-        {type.isActive ? 'Vô hiệu hoá' : 'Bật lại'}
-      </Button>
+
+      {editing && (
+        <form onSubmit={saveEdit} className="flex flex-wrap items-end gap-3 pt-1">
+          <Field label="Tên hiển thị" className="min-w-[14rem] flex-1">
+            {(a) => (
+              <Input
+                {...a}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={100}
+                required
+              />
+            )}
+          </Field>
+          <Field label="Thứ tự" className="w-28">
+            {(a) => (
+              <Input
+                {...a}
+                type="number"
+                min={0}
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+                required
+                className="figures"
+              />
+            )}
+          </Field>
+          <Button type="submit" size="sm" disabled={update.isPending}>
+            {update.isPending ? 'Đang lưu…' : 'Lưu'}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setEditing(false)}
+            disabled={update.isPending}
+          >
+            Huỷ
+          </Button>
+        </form>
+      )}
+
       {update.error && (
         <ProblemNotice error={update.error} messages={EVD_MESSAGES} className="w-full" />
       )}
@@ -112,15 +190,20 @@ export default function CatalogsPage() {
   const templates = useSlotTemplates();
   const types = useArtifactTypes(true);
   const create = useCreateArtifactType();
+  const [search, setSearch] = useState('');
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
-    void create.mutateAsync({ code: formText(f, 'code'), name: formText(f, 'name') }).then(
-      () => form.reset(),
-      () => undefined,
-    );
+    const rawOrder = formText(f, 'sortOrder');
+    const sortOrder = rawOrder ? Number(rawOrder) : undefined;
+    void create
+      .mutateAsync({ code: formText(f, 'code'), name: formText(f, 'name'), sortOrder })
+      .then(
+        () => form.reset(),
+        () => undefined,
+      );
   };
 
   return (
@@ -151,24 +234,69 @@ export default function CatalogsPage() {
         title="Tag tài liệu"
         hint="Vô hiệu hoá, không xoá — bộ nộp cũ vẫn cần đọc được tag"
       >
-        <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-3">
-          <Field label="Mã tag">{(a) => <Input {...a} name="code" required />}</Field>
-          <Field label="Tên hiển thị">{(a) => <Input {...a} name="name" required />}</Field>
-          <Button type="submit" disabled={create.isPending}>
-            Thêm tag
-          </Button>
-        </form>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+            <Field label="Mã tag" className="w-36">
+              {(a) => <Input {...a} name="code" maxLength={20} required />}
+            </Field>
+            <Field label="Tên hiển thị" className="w-56">
+              {(a) => <Input {...a} name="name" maxLength={100} required />}
+            </Field>
+            <Field label="Thứ tự" className="w-24">
+              {(a) => <Input {...a} name="sortOrder" type="number" min={0} placeholder="Tự động" />}
+            </Field>
+            <Button type="submit" disabled={create.isPending}>
+              Thêm tag
+            </Button>
+          </form>
+
+          <Field label="Tìm tag" className="w-56">
+            {(a) => (
+              <div className="relative">
+                <Search
+                  className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
+                  aria-hidden="true"
+                />
+                <Input
+                  {...a}
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Mã hoặc tên…"
+                  className="pl-8"
+                />
+              </div>
+            )}
+          </Field>
+        </div>
         {create.error && (
           <ProblemNotice error={create.error} messages={EVD_MESSAGES} className="mb-3" />
         )}
         <Loaded query={types} rows={3}>
-          {(list) => (
-            <ul>
-              {list.map((t) => (
-                <ArtifactTypeRow key={t.code} type={t} />
-              ))}
-            </ul>
-          )}
+          {(list) => {
+            const q = search.trim().toLowerCase();
+            const filtered = q
+              ? list.filter(
+                  (t) => t.code.toLowerCase().includes(q) || t.name.toLowerCase().includes(q),
+                )
+              : list;
+
+            return list.length === 0 ? (
+              <Note>Chưa có tag tài liệu nào.</Note>
+            ) : filtered.length === 0 ? (
+              <Note>Không tìm thấy tag nào khớp &quot;{search.trim()}&quot;.</Note>
+            ) : (
+              <ClientPaged items={filtered} initialPageSize={5} summary="total">
+                {(rows) => (
+                  <ul>
+                    {rows.map((t) => (
+                      <ArtifactTypeRow key={t.code} type={t} />
+                    ))}
+                  </ul>
+                )}
+              </ClientPaged>
+            );
+          }}
         </Loaded>
       </Section>
     </Page>

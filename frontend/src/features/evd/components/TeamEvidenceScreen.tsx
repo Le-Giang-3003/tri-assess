@@ -76,35 +76,41 @@ export function TeamEvidenceScreen({ teamId }: { teamId: number }) {
       <Loaded query={submission} rows={8} messages={EVD_MESSAGES} waiting={['NOT_FOUND']}>
         {(data) => (
           <div className="space-y-8">
-            <Section id="overview" title="Tình trạng bộ minh chứng">
-              <SubmissionStatusList data={data} />
-              <div className="mt-4 space-y-3">
-                {data.status === 'Sealed' ? (
-                  <Note dismissible icon={Lock}>
-                    Đã niêm phong lúc{' '}
-                    <span className="figures">
-                      {data.sealedAt ? formatDateTime(data.sealedAt) : ''}
-                    </span>
-                    {data.isAutoFinalized && ' — nhóm không tự chốt, hệ thống chốt tại hạn nộp'}.
-                    Hội đồng chấm trên đúng bộ này.
-                  </Note>
-                ) : (
-                  <Note dismissible icon={Eye}>
-                    Chưa niêm phong — chỉ nhóm và GVHD thấy. Hội đồng chỉ xem được sau khi bộ được
-                    niêm phong tại hạn nộp.
-                  </Note>
-                )}
-                {data.missingRequiredTags.length > 0 && (
-                  <Note dismissible icon={AlertTriangle}>
-                    Còn thiếu tag bắt buộc:{' '}
-                    <span className="font-medium">{data.missingRequiredTags.join(', ')}</span>.
-                    {data.status !== 'Sealed' &&
-                      ' Nếu không bổ sung trước hạn, bộ sẽ bị niêm phong với cờ "Thiếu tài liệu bắt buộc".'}
-                  </Note>
-                )}
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-5">
+                <Section id="overview" title="Tình trạng bộ minh chứng">
+                  <SubmissionStatusList data={data} columns={2} />
+                  <div className="mt-4 space-y-3">
+                    {data.status === 'Sealed' ? (
+                      <Note dismissible icon={Lock}>
+                        Đã niêm phong lúc{' '}
+                        <span className="figures">
+                          {data.sealedAt ? formatDateTime(data.sealedAt) : ''}
+                        </span>
+                        {data.isAutoFinalized && ' — nhóm không tự chốt, hệ thống chốt tại hạn nộp'}
+                        . Hội đồng chấm trên đúng bộ này.
+                      </Note>
+                    ) : (
+                      <Note dismissible icon={Eye}>
+                        Chưa niêm phong — chỉ nhóm và GVHD thấy. Hội đồng chỉ xem được sau khi bộ
+                        được niêm phong tại hạn nộp.
+                      </Note>
+                    )}
+                    {data.missingRequiredTags.length > 0 && (
+                      <Note dismissible icon={AlertTriangle}>
+                        Còn thiếu tag bắt buộc:{' '}
+                        <span className="font-medium">{data.missingRequiredTags.join(', ')}</span>.
+                        {data.status !== 'Sealed' &&
+                          ' Nếu không bổ sung trước hạn, bộ sẽ bị niêm phong với cờ "Thiếu tài liệu bắt buộc".'}
+                      </Note>
+                    )}
+                  </div>
+                </Section>
               </div>
-            </Section>
-            <SubmissionArtifactsSection data={data} />
+              <div className="min-w-0 lg:col-span-7">
+                <SubmissionArtifactsSection data={data} />
+              </div>
+            </div>
             {isLecturer && data.status === 'Sealed' && (
               <Section id="ai" title="AI tư vấn">
                 <AiPanel submissionId={data.id} resultsVisible />
