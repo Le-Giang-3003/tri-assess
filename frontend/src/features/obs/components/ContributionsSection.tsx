@@ -118,10 +118,9 @@ function MemberEditDialog({
             </div>
             <Dialog.Close
               aria-label="Đóng hộp thoại"
-              className="border-border hover:bg-accent inline-flex h-8 shrink-0 items-center gap-1 rounded-md border px-2.5 text-sm transition-colors"
+              className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-8 shrink-0 items-center justify-center rounded-md transition-colors"
             >
               <X className="size-4" aria-hidden="true" />
-              Đóng
             </Dialog.Close>
           </header>
 
@@ -154,6 +153,7 @@ function MemberEditDialog({
                       {...a}
                       type="number"
                       min={0}
+                      step="0.1"
                       className="figures"
                       value={local.manHours}
                       onChange={(e) => set({ manHours: e.target.value })}
@@ -320,7 +320,7 @@ function Editor({
       <ShareAllocationBar total={total} />
 
       <div className="usr-table-scroll">
-        <table className="w-full min-w-[42rem] text-left text-sm">
+        <table className="w-full min-w-[34rem] text-left text-sm">
           <caption className="sr-only">
             Danh sách thành viên để khai báo bảng đóng góp
           </caption>
@@ -335,13 +335,13 @@ function Editor({
               <th scope="col" className="px-4 py-2.5 font-medium">
                 Đường dẫn & công việc
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+              <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
                 Giờ công
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+              <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
                 Tỉ lệ
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+              <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
                 Thao tác
               </th>
             </tr>
@@ -545,7 +545,7 @@ export function ContributionsSection({
               <Note>Nhóm chưa khai bảng đóng góp cho mốc này.</Note>
             ) : (
               <div className="usr-table-scroll">
-                <table className="w-full min-w-[48rem] text-left text-sm">
+                <table className="w-full min-w-[34rem] text-left text-sm">
                   <caption className="sr-only">
                     Bảng đóng góp của nhóm: vai trò, công việc, đường dẫn phụ trách, giờ công và tỉ lệ
                   </caption>
@@ -563,10 +563,10 @@ export function ContributionsSection({
                       <th scope="col" className="px-4 py-2.5 font-medium">
                         Đường dẫn phụ trách
                       </th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                      <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
                         Giờ công
                       </th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                      <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
                         Tỉ lệ
                       </th>
                     </tr>
@@ -583,7 +583,7 @@ export function ContributionsSection({
                           )}
                         </td>
                         <td className="px-4 py-3">{r.roleTitle}</td>
-                        <td className="max-w-xs space-y-1 px-4 py-3 text-xs">
+                        <td className="max-w-xs space-y-1 px-4 py-3 text-xs break-words">
                           {r.developmentWork && (
                             <p>
                               <span className="text-muted-foreground">Lập trình:</span>{' '}
@@ -603,11 +603,11 @@ export function ContributionsSection({
                             <span className="text-muted-foreground">—</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs whitespace-pre-line">
+                        <td className="px-4 py-3 font-mono text-xs break-all whitespace-pre-line">
                           {r.ownedPaths.join('\n') || '—'}
                         </td>
-                        <td className="figures px-4 py-3 text-right">{r.manHours}</td>
-                        <td className="figures px-4 py-3 text-right font-medium">{r.sharePercent}%</td>
+                        <td className="figures px-4 py-3 text-right whitespace-nowrap">{r.manHours}</td>
+                        <td className="figures px-4 py-3 text-right font-medium whitespace-nowrap">{r.sharePercent}%</td>
                       </tr>
                     ))}
                   </tbody>
@@ -622,7 +622,7 @@ export function ContributionsSection({
                   disabled={confirm.isPending || data.isConfirmed || data.totalSharePercent !== 100}
                   onClick={() => confirm.mutate()}
                 >
-                  <Lock className="size-4" aria-hidden="true" />
+                  <Check className="size-4" aria-hidden="true" />
                   {data.isConfirmed ? 'Đã xác nhận bảng đóng góp' : 'Xác nhận bảng đóng góp'}
                 </Button>
                 {!data.isConfirmed && data.totalSharePercent !== 100 && (

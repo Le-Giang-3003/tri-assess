@@ -29,7 +29,11 @@ import { JudgmentTable } from './JudgmentTable';
 import { RoundPicker } from './RoundPicker';
 import { SourceBadge } from './SourceBadge';
 
-function OgaTable({
+function shortReportTitle(name: string, reportNo: number): string {
+  return name.replace(new RegExp(`\\s*\\(Report\\s*${reportNo}\\)\\s*$`, 'i'), '').trim() || name;
+}
+
+export function OgaTable({
   data,
   canEdit,
   isPm,
@@ -42,6 +46,7 @@ function OgaTable({
 }) {
   const save = useSaveOgaScores(teamId);
   const [draft, setDraft] = useState<Record<string, string>>({});
+
   const key = (studentId: number, reportNo: number) => `${studentId}-${reportNo}`;
   const entries = Object.entries(draft).filter(([, v]) => v !== '');
 
@@ -69,28 +74,38 @@ function OgaTable({
           bắt đầu. Gửi điểm của phần đã khoá sẽ bị từ chối cả request.
         </Note>
       )}
+
       <div className="usr-table-scroll">
-        <table className="w-full min-w-[44rem] text-left text-sm">
+        <table className="w-full text-left text-sm">
           <caption className="sr-only">
             Điểm OGA từng sinh viên theo phần báo cáo.{' '}
             {data.components
               .map((c) => `${c.name}: trọng số ${c.weightPercent}%, sàn ${c.minPartScore}`)
               .join('; ')}
           </caption>
-          <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
+          <thead className="bg-surface-subtle text-muted-foreground border-border border-b">
             <tr>
-              <th scope="col" className="px-4 py-2.5 font-medium">
+              <th
+                scope="col"
+                className="bg-surface-subtle border-border sticky left-0 z-10 min-w-44 border-r px-4 py-2.5 font-medium whitespace-nowrap"
+              >
                 Sinh viên
               </th>
               {data.components.map((c) => (
-                <th key={c.reportNo} scope="col" className="px-3 py-2.5 text-right font-medium">
-                  <div>{c.name}</div>
+                <th
+                  key={c.reportNo}
+                  scope="col"
+                  className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap"
+                >
+                  <div className="text-foreground">
+                    <span className="sr-only">{c.name} — </span>R{c.reportNo}
+                  </div>
                   <div className="figures text-muted-foreground text-xs font-normal">
-                    {c.weightPercent}% · sàn ≥ {c.minPartScore}
+                    {c.weightPercent}% · ≥ {c.minPartScore}
                   </div>
                 </th>
               ))}
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+              <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
                 OGA hiện tại
               </th>
             </tr>
@@ -98,10 +113,12 @@ function OgaTable({
           <tbody>
             {data.students.map((s) => (
               <tr key={s.studentId} className="border-border border-t align-middle">
-                <td className="px-4 py-3">
-                  <div className="font-medium">{s.studentName}</div>
+                <td className="bg-surface border-border sticky left-0 z-10 min-w-44 border-r px-4 py-3 whitespace-nowrap">
+                  <div className="font-medium whitespace-nowrap">{s.studentName}</div>
                   {s.studentCode && (
-                    <div className="figures text-muted-foreground text-xs">{s.studentCode}</div>
+                    <div className="figures text-muted-foreground text-xs whitespace-nowrap">
+                      {s.studentCode}
+                    </div>
                   )}
                 </td>
                 {s.parts.map((p) => {
@@ -114,7 +131,7 @@ function OgaTable({
                     effectiveScore !== null && !Number.isNaN(effectiveScore) && effectiveScore < minScore;
 
                   return (
-                    <td key={p.reportNo} className="px-3 py-3 text-right">
+                    <td key={p.reportNo} className="px-2.5 py-2.5 text-right whitespace-nowrap">
                       {canEdit && !p.isLocked ? (
                         <div className="flex flex-col items-end gap-1">
                           <Input
@@ -123,7 +140,7 @@ function OgaTable({
                             min={0}
                             max={10}
                             step="0.1"
-                            className={`figures ml-auto w-20 text-right ${
+                            className={`figures ml-auto w-16 text-right ${
                               hasDraft ? 'border-primary' : ''
                             }`}
                             placeholder={p.score === null ? '—' : String(p.score)}
@@ -165,7 +182,7 @@ function OgaTable({
                     </td>
                   );
                 })}
-                <td className="figures px-4 py-3 text-right font-semibold">
+                <td className="figures px-4 py-3 text-right font-semibold whitespace-nowrap">
                   {s.currentOga ?? '—'}
                 </td>
               </tr>
@@ -173,6 +190,21 @@ function OgaTable({
           </tbody>
         </table>
       </div>
+      {data.components.length > 0 && (
+        <details className="text-muted-foreground text-xs">
+          <summary className="hover:text-foreground w-fit cursor-pointer select-none">
+            Tên đầy đủ các báo cáo (R1–R{data.components.length})
+          </summary>
+          <ul className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+            {data.components.map((c) => (
+              <li key={c.reportNo} className="figures">
+                <span className="text-foreground font-medium">R{c.reportNo}</span>:{' '}
+                {shortReportTitle(c.name, c.reportNo)} ({c.weightPercent}%, sàn ≥ {c.minPartScore})
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {canEdit && (
         <div className="flex flex-wrap items-center gap-3">
           <Button
@@ -286,7 +318,6 @@ export function InternalScreen({ teamId }: { teamId: number }) {
                 saving={save.isPending}
                 error={save.error}
                 onSave={(input) => save.mutate([input])}
-                onSaveMany={(inputs) => save.mutate(inputs)}
               />
             </div>
           )}

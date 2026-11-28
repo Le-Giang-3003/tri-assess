@@ -948,7 +948,6 @@ export function JudgmentsTab({ sessionId }: { sessionId: number }) {
               saving={save.isPending}
               error={save.error}
               onSave={(input) => save.mutate([input])}
-              onSaveMany={(inputs) => save.mutate(inputs)}
             />
 
             <div className="border-border space-y-3 border-t pt-6">

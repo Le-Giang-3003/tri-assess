@@ -53,7 +53,7 @@ export function EligibilityTable({ list }: { list: IndividualEligibility[] }) {
 
   return (
     <div className="usr-table-scroll">
-      <table className="w-full min-w-[40rem] text-left text-sm">
+      <table className="w-full min-w-[34rem] text-left text-sm">
         <caption className="sr-only">
           Điều kiện cá nhân A3 (sàn OGA), S1 (OGA hiện tại), S2 (dự họp GVHD) từng sinh viên
         </caption>

@@ -16,6 +16,7 @@ import type { ClaimObservationSlot, ManualJudgmentInput } from '../types';
 import { ContributionsSection } from './ContributionsSection';
 import { ContributionsPanel, CouncilSessionsPanel, InternalAssessmentPanel } from './DashboardPanels';
 import { EligibilityTable } from './EligibilityTable';
+import { OgaTable } from './InternalScreen';
 import { JudgmentTable } from './JudgmentTable';
 import { DemoTab, MinutesTab } from './SessionTabs';
 
@@ -69,6 +70,7 @@ function table(s: ClaimObservationSlot, props: { readOnly?: boolean; requireNote
 describe('JudgmentTable', () => {
   it('đánh "không có số liệu" thì xoá giá trị đã nhập khỏi payload', () => {
     const onSave = table(slot());
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa C1a' }));
     fireEvent.change(screen.getByLabelText('Giá trị'), { target: { value: '7' } });
     fireEvent.click(screen.getByLabelText('Không có số liệu'));
     fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
@@ -81,11 +83,13 @@ describe('JudgmentTable', () => {
 
   it('sau khi khoá, ô ghi chú tự nói là bắt buộc chứ không đợi lỗi từ server', () => {
     table(slot(), { requireNote: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa C1a' }));
     expect(screen.getByLabelText('Ghi chú (bắt buộc khi đổi)')).toBeInTheDocument();
   });
 
   it('trước khi khoá, ô ghi chú không đòi gì', () => {
     table(slot());
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa C1a' }));
     expect(screen.getByLabelText('Ghi chú')).toBeInTheDocument();
   });
 
@@ -97,37 +101,23 @@ describe('JudgmentTable', () => {
 
   it('chỉ đọc thì không có đường lưu nào', () => {
     table(slot(), { readOnly: true });
+    expect(screen.queryByRole('button', { name: /Chỉnh sửa/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lưu' })).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Giá trị')).toBeDisabled();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
   });
 
-  it('lưu tất cả thay đổi gửi toàn bộ dòng đã sửa một lần', () => {
-    const onSaveMany = vi.fn<(inputs: ManualJudgmentInput[]) => void>();
-    render(
-      <JudgmentTable
-        slots={[
-          slot({ claimDefinitionId: 1, claimCode: 'C1a', title: 'Tiêu chí 1' }),
-          slot({ claimDefinitionId: 2, claimCode: 'C1b', title: 'Tiêu chí 2' }),
-        ]}
-        readOnly={false}
-        saving={false}
-        error={null}
-        onSave={vi.fn()}
-        onSaveMany={onSaveMany}
-      />,
-    );
-    const inputs = screen.getAllByLabelText('Giá trị');
-    fireEvent.change(inputs[0]!, { target: { value: '3' } });
-    fireEvent.change(inputs[1]!, { target: { value: '5' } });
-    fireEvent.click(screen.getByRole('button', { name: /Lưu tất cả thay đổi \(2\)/ }));
-    expect(onSaveMany).toHaveBeenCalledWith([
-      expect.objectContaining({ claimDefinitionId: 1, number: 3 }),
-      expect.objectContaining({ claimDefinitionId: 2, number: 5 }),
-    ]);
+  it('popup chỉnh sửa chỉ có hai nút Huỷ và Lưu gọn theo design system', () => {
+    table(slot());
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa C1a' }));
+    expect(screen.getByRole('button', { name: 'Huỷ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Giữ vào nháp/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Lưu & tiếp/ })).not.toBeInTheDocument();
   });
 
   it('sau khi khoá, đổi giá trị mà không nhập ghi chú thì khoá nút lưu và nhắc lý do', () => {
     table(slot({ number: 5 }), { requireNote: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa C1a' }));
     fireEvent.change(screen.getByLabelText('Giá trị'), { target: { value: '6' } });
     expect(screen.getByText(/Đã khoá đánh giá: nhập ghi chú lý do/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled();
@@ -634,5 +624,55 @@ describe('SessionTabs enhancements', () => {
     fireEvent.change(screen.getByLabelText('Vai trò'), { target: { value: 'Backend' } });
     fireEvent.click(screen.getByRole('button', { name: 'Xong' }));
     expect(screen.getByText('Tổng phân bổ: 100% / 100%')).toBeInTheDocument();
+  });
+
+  it('OgaTable hiển thị header gọn R1..R7 và xem được tên đầy đủ khi mở chú thích', () => {
+    vi.mocked(apiRequest).mockReset().mockResolvedValue({});
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <OgaTable
+            teamId={7}
+            canEdit
+            isPm={false}
+            data={{
+              teamId: 7,
+              components: [
+                { reportNo: 1, name: 'Project Introduction (Report 1)', weightPercent: 4, minPartScore: 2 },
+                { reportNo: 2, name: 'Project Management Plan (Report 2)', weightPercent: 8, minPartScore: 2 },
+              ],
+              students: [
+                {
+                  studentId: 101,
+                  studentName: 'Nguyễn Đức Kiên',
+                  studentCode: 'SE182121',
+                  parts: [
+                    { reportNo: 1, score: null, isBelowMinimum: false, isLocked: false },
+                    { reportNo: 2, score: null, isBelowMinimum: false, isLocked: true },
+                  ],
+                  currentOga: null,
+                  partsBelowMinimum: [],
+                },
+              ],
+              lock: {
+                eligibilityCommitteeStartedAt: null,
+                defenseCommitteeStartedAt: null,
+                lockedReportNumbers: [2],
+              },
+            }}
+          />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole('columnheader', { name: /R1/ })).toBeInTheDocument();
+    expect(screen.getByText('Tên đầy đủ các báo cáo (R1–R2)')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Tên đầy đủ các báo cáo (R1–R2)'));
+    expect(screen.getAllByText(/Project Introduction/).length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByLabelText('Điểm phần 1 của Nguyễn Đức Kiên'), {
+      target: { value: '8.5' },
+    });
+    expect(screen.getByRole('button', { name: 'Lưu điểm OGA (1)' })).toBeInTheDocument();
   });
 });

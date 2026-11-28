@@ -258,7 +258,7 @@ export function DossierPage() {
                 <p className="text-muted-foreground text-sm">Nhóm chưa khai bảng đóng góp.</p>
               ) : (
                 <div className="usr-table-scroll">
-                  <table className="w-full min-w-[42rem] text-left text-sm">
+                  <table className="w-full min-w-[34rem] text-left text-sm">
                     <caption className="sr-only">
                       Bảng đóng góp của nhóm trong hồ sơ minh chứng
                     </caption>
