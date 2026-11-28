@@ -227,6 +227,58 @@ describe('CouncilSessionsPanel', () => {
     expect(screen.getByText(/khoá đánh giá/)).toBeInTheDocument();
   });
 
+  it('đưa lượt đang diễn ra lên trước và thu gọn các lượt đã đóng/huỷ vào khối mở rộng', async () => {
+    useSession.setState({ session: authSession() });
+    const base = me(null);
+    vi.mocked(apiRequest)
+      .mockReset()
+      .mockResolvedValue({
+        ...base,
+        assignments: {
+          ...base.assignments,
+          councilMemberships: [
+            {
+              councilId: 3,
+              roundId: 1,
+              roundName: 'Review 1',
+              milestoneType: 'ScopeReview',
+              outcomeMode: 'None',
+              councilRole: 'Reviewer',
+              sessions: [
+                {
+                  sessionId: 1,
+                  teamId: 5,
+                  projectCode: 'FA26SE104',
+                  status: 'Completed',
+                  judgmentLockedAt: '2026-10-31T03:10:00Z',
+                },
+                {
+                  sessionId: 2,
+                  teamId: 6,
+                  projectCode: 'FA26SE108',
+                  status: 'Cancelled',
+                  judgmentLockedAt: null,
+                },
+              ],
+            },
+            ...base.assignments.councilMemberships,
+          ],
+        },
+      });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <CouncilSessionsPanel />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByRole('link', { name: /FA26SE101/ });
+    const summary = screen.getByText(/Các lượt đã đóng \/ đã huỷ \(2 lượt\)/);
+    const details = summary.closest('details');
+    expect(details?.open).toBe(false);
+    expect(screen.getByRole('link', { name: /FA26SE104/ })).toBeInTheDocument();
+  });
+
   it('chưa được phân công thì nói rõ ai xếp hội đồng, không để bảng trống', async () => {
     useSession.setState({ session: authSession() });
     vi.mocked(apiRequest)

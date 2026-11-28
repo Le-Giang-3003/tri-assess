@@ -1,3 +1,4 @@
+import { Info, Lock, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Note, StatusTag } from '@/components/common/DataList';
@@ -91,7 +92,7 @@ function FindingRow({ f }: { f: AiFinding }) {
 function RunResults({ run, visible }: { run: AiRun; visible: boolean }) {
   const claims = useAiClaimResults(run.id, visible);
   const findings = useAiFindings(run.id, visible);
-  if (!visible) return <Note>Kết quả AI mở sau khi khoá đánh giá.</Note>;
+  if (!visible) return <Note icon={Lock}>Kết quả AI mở sau khi khoá đánh giá.</Note>;
   return (
     <div className="space-y-6">
       <Loaded query={claims} messages={AI_MESSAGES}>
@@ -124,7 +125,9 @@ function RunResults({ run, visible }: { run: AiRun; visible: boolean }) {
           <>
             <h3 className="font-medium">Nhận xét ({rows.length})</h3>
             {rows.length === 0 ? (
-              <Note>Lần chạy này không có nhận xét nào.</Note>
+              <p className="border-border text-muted-foreground rounded-lg border border-dashed px-4 py-3 text-sm">
+                Lần chạy này không có nhận xét nào.
+              </p>
             ) : (
               <ul className="divide-border divide-y">
                 {rows.map((f) => (
@@ -152,12 +155,31 @@ export function AiPanel({
 }) {
   const runs = useAiRuns(submissionId);
   const trigger = useTriggerAiRun(submissionId);
+  const [noticeClosed, setNoticeClosed] = useState(false);
   const latest = runs.data?.[0];
   const busy = latest?.status === 'Queued' || latest?.status === 'Running';
 
   return (
     <div className="space-y-5">
-      <Note dismissible>AI chỉ tư vấn. Kết quả do AI tạo, không thay quyết định của GVHD hay hội đồng.</Note>
+      {!noticeClosed && (
+        <div
+          role="note"
+          className="border-status-info/25 bg-status-info-bg text-status-info flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm"
+        >
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <div className="min-w-0">
+            AI chỉ tư vấn. Kết quả do AI tạo, không thay quyết định của GVHD hay hội đồng.
+          </div>
+          <button
+            type="button"
+            onClick={() => setNoticeClosed(true)}
+            aria-label="Đóng thông báo"
+            className="-my-0.5 -mr-1 ml-auto shrink-0 self-start rounded p-1 opacity-60 transition-opacity hover:opacity-100"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button disabled={trigger.isPending || busy} onClick={() => trigger.mutate({})}>
           Chạy AI
@@ -176,7 +198,9 @@ export function AiPanel({
       <Loaded query={runs} messages={AI_MESSAGES}>
         {(list) =>
           !latest ? (
-            <Note>Chưa có lần chạy AI nào{list.length === 0 ? '.' : ''}</Note>
+            <p className="border-border text-muted-foreground rounded-lg border border-dashed px-4 py-3 text-sm">
+              Chưa có lần chạy AI nào{list.length === 0 ? '.' : ''}
+            </p>
           ) : (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">

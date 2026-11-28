@@ -87,10 +87,10 @@ function SlotCountdown({
   const overdue = diff < 0;
   return (
     <span
-      className={`figures inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium ${
+      className={`figures inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium ${
         overdue
-          ? 'bg-status-warning-bg text-status-warning'
-          : 'bg-surface-subtle text-foreground'
+          ? 'border-status-warning/30 bg-status-warning-bg text-status-warning'
+          : 'border-border bg-surface-subtle text-foreground'
       }`}
     >
       <Clock className="size-3.5" aria-hidden="true" />
@@ -187,7 +187,7 @@ export function SessionPage() {
           />
         ) : (
           <>
-            <div className="border-border bg-surface/95 sticky top-0 z-30 -mx-4 space-y-3 border-b px-4 pt-2 pb-0 backdrop-blur-sm sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
+            <div className="border-border bg-canvas/95 sticky top-0 z-30 -mx-4 space-y-3 border-b px-4 pt-2 pb-3 backdrop-blur-sm sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   {status && (
@@ -240,10 +240,9 @@ export function SessionPage() {
               </div>
 
               {/* Chín tab không vừa bề ngang điện thoại: cho cuộn ngang thay vì để nhãn vỡ dòng giữa chữ.
-                  overflow-y phải khai tường minh — đặt overflow-x khiến CSS tự nâng trục kia lên `auto`, và
-                  `-mb-px` của nút cao hơn nav 1px nên sinh ra một thanh cuộn dọc. */}
+                  overflow-y phải khai tường minh — đặt overflow-x khiến CSS tự nâng trục kia lên `auto`. */}
               <nav
-                className="flex gap-4 overflow-x-auto overflow-y-hidden"
+                className="border-border bg-surface-subtle/80 flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border p-1"
                 aria-label="Các phần của phiên"
               >
                 {visibleTabs.map((t) => {
@@ -254,14 +253,22 @@ export function SessionPage() {
                       key={t.key}
                       type="button"
                       aria-current={active ? 'page' : undefined}
-                      className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 py-2.5 text-sm whitespace-nowrap ${
-                        active ? 'border-foreground font-medium' : 'text-muted-foreground border-transparent'
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${
+                        active
+                          ? 'border-border bg-surface text-foreground border font-semibold shadow-xs'
+                          : 'text-muted-foreground hover:bg-surface/60 hover:text-foreground border border-transparent'
                       }`}
                       onClick={() => setParams({ tab: t.key })}
                     >
                       <span>{t.label}</span>
                       {badge && (
-                        <span className="figures bg-surface-subtle text-muted-foreground rounded px-1.5 py-0.5 text-xs">
+                        <span
+                          className={`figures rounded px-1.5 py-0.5 text-xs ${
+                            active
+                              ? 'bg-surface-subtle text-foreground'
+                              : 'bg-surface/80 text-muted-foreground'
+                          }`}
+                        >
                           {badge}
                         </span>
                       )}
@@ -291,47 +298,49 @@ export function SessionPage() {
             )}
             {status === 'Cancelled' && <Note dismissible>Phiên đã huỷ.</Note>}
 
-            {tab === 'attendance' && <AttendanceTab sessionId={sessionId} readOnly={isReadOnly} />}
-            {tab === 'demo' && <DemoTab sessionId={sessionId} readOnly={isReadOnly} />}
-            {tab === 'judgments' && <JudgmentsTab sessionId={sessionId} />}
-            {tab === 'metrics' &&
-              (submission.error ? (
-                <ProblemNotice
-                  error={submission.error}
-                  messages={OBS_MESSAGES}
-                  action={
-                    <RetryButton
-                      what="bộ minh chứng"
-                      onRetry={() => void submission.refetch()}
-                    />
-                  }
-                />
-              ) : (
-                <MetricsTab submissionId={submission.data?.id} />
-              ))}
-            {tab === 'minutes' && <MinutesTab sessionId={sessionId} />}
-            {tab === 'matrix' && <MatrixTab sessionId={sessionId} />}
-            {tab === 'scores' && <ScoresTab sessionId={sessionId} />}
-            {tab === 'ai' &&
-              (submission.error ? (
-                <ProblemNotice
-                  error={submission.error}
-                  messages={OBS_MESSAGES}
-                  action={
-                    <RetryButton
-                      what="bộ minh chứng"
-                      onRetry={() => void submission.refetch()}
-                    />
-                  }
-                />
-              ) : (
-                submission.data && (
-                  <AiPanel submissionId={submission.data.id} resultsVisible={locked} />
-                )
-              ))}
-            {tab === 'decision' && outcomeMode && (
-              <DecisionTab sessionId={sessionId} outcomeMode={outcomeMode} />
-            )}
+            <div className="border-border bg-surface rounded-xl border p-4 sm:p-6">
+              {tab === 'attendance' && <AttendanceTab sessionId={sessionId} readOnly={isReadOnly} />}
+              {tab === 'demo' && <DemoTab sessionId={sessionId} readOnly={isReadOnly} />}
+              {tab === 'judgments' && <JudgmentsTab sessionId={sessionId} />}
+              {tab === 'metrics' &&
+                (submission.error ? (
+                  <ProblemNotice
+                    error={submission.error}
+                    messages={OBS_MESSAGES}
+                    action={
+                      <RetryButton
+                        what="bộ minh chứng"
+                        onRetry={() => void submission.refetch()}
+                      />
+                    }
+                  />
+                ) : (
+                  <MetricsTab submissionId={submission.data?.id} />
+                ))}
+              {tab === 'minutes' && <MinutesTab sessionId={sessionId} />}
+              {tab === 'matrix' && <MatrixTab sessionId={sessionId} />}
+              {tab === 'scores' && <ScoresTab sessionId={sessionId} />}
+              {tab === 'ai' &&
+                (submission.error ? (
+                  <ProblemNotice
+                    error={submission.error}
+                    messages={OBS_MESSAGES}
+                    action={
+                      <RetryButton
+                        what="bộ minh chứng"
+                        onRetry={() => void submission.refetch()}
+                      />
+                    }
+                  />
+                ) : (
+                  submission.data && (
+                    <AiPanel submissionId={submission.data.id} resultsVisible={locked} />
+                  )
+                ))}
+              {tab === 'decision' && outcomeMode && (
+                <DecisionTab sessionId={sessionId} outcomeMode={outcomeMode} />
+              )}
+            </div>
           </>
         )}
       </div>

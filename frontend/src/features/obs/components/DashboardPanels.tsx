@@ -38,7 +38,7 @@ function useOpenRoundId(termId: number | undefined) {
 
 // ---- Giảng viên ----
 
-/** FR-OBS-04, FR-OBS-10 — lượt review bạn ngồi hội đồng, và lượt nào chưa khoá đánh giá. */
+/** FR-OBS-04, FR-OBS-10 — lượt review bạn ngồi hội đồng, ưu tiên buổi đang mở/chưa khoá đánh giá. */
 export function CouncilSessionsPanel() {
   const me = useMe();
   return (
@@ -52,51 +52,115 @@ export function CouncilSessionsPanel() {
               lịch của mốc.
             </Note>
           );
+
+        const isPendingSession = (status: string) => status === 'InProgress' || status === 'Scheduled';
+        const sortPending = <
+          T extends { status: string; judgmentLockedAt: string | null },
+        >(
+          list: T[],
+        ) =>
+          [...list].sort((a, b) => {
+            if (a.status !== b.status) return a.status === 'InProgress' ? -1 : 1;
+            return Number(!!a.judgmentLockedAt) - Number(!!b.judgmentLockedAt);
+          });
+
+        const activeCouncils = councils
+          .map((c) => ({ ...c, sessions: sortPending(c.sessions.filter((s) => isPendingSession(s.status))) }))
+          .filter((c) => c.sessions.length > 0);
+        const archivedCouncils = councils
+          .map((c) => ({ ...c, sessions: c.sessions.filter((s) => !isPendingSession(s.status)) }))
+          .filter((c) => c.sessions.length > 0);
+        const archivedCount = archivedCouncils.reduce((sum, c) => sum + c.sessions.length, 0);
+
+        const renderSessionRow = (
+          s: (typeof councils)[number]['sessions'][number],
+          showAction: boolean,
+        ) => (
+          <li
+            key={s.sessionId}
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to={ROUTES.cncSession(s.sessionId)}
+                className="figures font-semibold underline-offset-2 hover:underline"
+              >
+                {s.projectCode}
+                <span className="sr-only"> — mở phiên hội đồng</span>
+              </Link>
+              <StatusTag
+                tone={
+                  s.status === 'Cancelled'
+                    ? 'alert'
+                    : s.status === 'Completed'
+                      ? 'neutral'
+                      : 'strong'
+                }
+              >
+                {SESSION_STATUS_LABEL[s.status]}
+              </StatusTag>
+              {s.status !== 'Cancelled' &&
+                (s.judgmentLockedAt ? (
+                  <span className="text-muted-foreground inline-flex items-center gap-1">
+                    <Lock className="size-3" aria-hidden="true" />
+                    khoá đánh giá {formatShortDateTime(s.judgmentLockedAt)}
+                  </span>
+                ) : (
+                  // Chưa khoá là VIỆC, không phải thông tin phụ: bằng chứng Industry vẫn
+                  // đang che, và chỉ sau khi khoá hội đồng mới đọc được trụ thứ ba.
+                  <StatusTag tone="strong">chưa khoá đánh giá</StatusTag>
+                ))}
+            </div>
+            {showAction && (
+              <Link
+                to={ROUTES.cncSession(s.sessionId)}
+                className="text-muted-foreground hover:text-foreground text-xs font-medium underline-offset-2 hover:underline"
+              >
+                Mở phiên →
+              </Link>
+            )}
+          </li>
+        );
+
         return (
           <div className="space-y-4">
-            {councils.map((c) => (
-              <section key={c.councilId} className="space-y-1.5">
-                <p className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-medium">{c.roundName}</span>
-                  <StatusTag>{COUNCIL_ROLE_LABEL[c.councilRole]}</StatusTag>
-                </p>
-                <ul className="divide-border border-border divide-y border-y text-sm">
-                  {c.sessions.map((s) => (
-                    <li key={s.sessionId} className="flex flex-wrap items-center gap-2 py-2">
-                      <Link
-                        to={ROUTES.cncSession(s.sessionId)}
-                        className="figures font-semibold underline-offset-2 hover:underline"
-                      >
-                        {s.projectCode}
-                        <span className="sr-only"> — mở phiên hội đồng</span>
-                      </Link>
-                      <StatusTag
-                        tone={
-                          s.status === 'Cancelled'
-                            ? 'alert'
-                            : s.status === 'Completed'
-                              ? 'neutral'
-                              : 'strong'
-                        }
-                      >
-                        {SESSION_STATUS_LABEL[s.status]}
-                      </StatusTag>
-                      {s.status !== 'Cancelled' &&
-                        (s.judgmentLockedAt ? (
-                          <span className="text-muted-foreground inline-flex items-center gap-1">
-                            <Lock className="size-3" aria-hidden="true" />
-                            khoá đánh giá {formatShortDateTime(s.judgmentLockedAt)}
-                          </span>
-                        ) : (
-                          // Chưa khoá là VIỆC, không phải thông tin phụ: bằng chứng Industry vẫn
-                          // đang che, và chỉ sau khi khoá hội đồng mới đọc được trụ thứ ba.
-                          <span className="font-medium">chưa khoá đánh giá</span>
-                        ))}
-                    </li>
+            {activeCouncils.length === 0 ? (
+              <Note>Không còn lượt chấm nào đang diễn ra hoặc chờ mở.</Note>
+            ) : (
+              activeCouncils.map((c) => (
+                <section key={c.councilId} className="space-y-1.5">
+                  <p className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="font-medium">{c.roundName}</span>
+                    <StatusTag>{COUNCIL_ROLE_LABEL[c.councilRole]}</StatusTag>
+                  </p>
+                  <ul className="divide-border border-border divide-y border-y text-sm">
+                    {c.sessions.map((s) => renderSessionRow(s, true))}
+                  </ul>
+                </section>
+              ))
+            )}
+
+            {archivedCouncils.length > 0 && (
+              <details className="space-y-3">
+                <summary className="text-muted-foreground hover:text-foreground w-fit cursor-pointer text-xs select-none">
+                  Các lượt đã đóng / đã huỷ ({formatCount(archivedCount)} lượt)
+                </summary>
+                <div className="mt-3 space-y-4">
+                  {archivedCouncils.map((c) => (
+                    <section key={c.councilId} className="space-y-1.5">
+                      <p className="flex flex-wrap items-center gap-2 text-sm">
+                        <span className="font-medium">{c.roundName}</span>
+                        <StatusTag>{COUNCIL_ROLE_LABEL[c.councilRole]}</StatusTag>
+                      </p>
+                      <ul className="divide-border border-border divide-y border-y text-sm">
+                        {c.sessions.map((s) => renderSessionRow(s, false))}
+                      </ul>
+                    </section>
                   ))}
-                </ul>
-              </section>
-            ))}
+                </div>
+              </details>
+            )}
+
             <PanelLink to={ROUTES.cncSessions}>Mở Buổi hội đồng của tôi</PanelLink>
           </div>
         );
@@ -139,32 +203,40 @@ function InternalLine({
   const sealed = judgments.data.sealedAt !== null;
 
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2 py-0.5 text-sm">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <Link
+          to={ROUTES.supInternal(teamId)}
+          className="figures font-semibold underline-offset-2 hover:underline"
+        >
+          {projectCode}
+          <span className="sr-only"> — mở đánh giá Internal</span>
+        </Link>
+        {missing > 0 ? (
+          <StatusTag tone={sealed ? 'neutral' : 'strong'}>
+            {formatCount(missing)} ô chưa ghi
+          </StatusTag>
+        ) : (
+          <StatusTag tone="neutral">Đã ghi đủ</StatusTag>
+        )}
+        {ogaMissing > 0 && (
+          <StatusTag tone="neutral">{formatCount(ogaMissing)} sinh viên thiếu điểm OGA</StatusTag>
+        )}
+        {/* Niêm phong rồi thì ô trống không còn là việc — nói ra để GVHD khỏi đi tìm nút sửa. */}
+        {sealed && (
+          <span className="text-muted-foreground inline-flex items-center gap-1">
+            <Lock className="size-3" aria-hidden="true" />
+            bộ minh chứng đã niêm phong
+          </span>
+        )}
+      </div>
       <Link
         to={ROUTES.supInternal(teamId)}
-        className="figures font-semibold underline-offset-2 hover:underline"
+        className="text-muted-foreground hover:text-foreground text-xs font-medium underline-offset-2 hover:underline"
       >
-        {projectCode}
-        <span className="sr-only"> — mở đánh giá Internal</span>
+        {sealed ? 'Xem →' : 'Ghi đánh giá →'}
       </Link>
-      {missing > 0 ? (
-        <StatusTag tone={sealed ? 'neutral' : 'strong'}>
-          {formatCount(missing)} ô chưa ghi
-        </StatusTag>
-      ) : (
-        <StatusTag tone="neutral">Đã ghi đủ</StatusTag>
-      )}
-      {ogaMissing > 0 && (
-        <StatusTag tone="neutral">{formatCount(ogaMissing)} sinh viên thiếu điểm OGA</StatusTag>
-      )}
-      {/* Niêm phong rồi thì ô trống không còn là việc — nói ra để GVHD khỏi đi tìm nút sửa. */}
-      {sealed && (
-        <span className="text-muted-foreground inline-flex items-center gap-1">
-          <Lock className="size-3" aria-hidden="true" />
-          bộ minh chứng đã niêm phong
-        </span>
-      )}
-    </p>
+    </div>
   );
 }
 
@@ -190,17 +262,21 @@ export function InternalAssessmentPanel() {
   if (rounds.isPending) return <Skeleton rows={3} />;
   if (!roundId) return <Note>Kỳ chưa có mốc nào để ghi đánh giá.</Note>;
 
+  const onlyTeam = teams.length === 1 ? teams[0] : undefined;
+
   return (
     <div className="space-y-3">
       <p className="text-muted-foreground text-sm">{roundName}</p>
-      <ul className="space-y-2">
+      <ul className="divide-border border-border divide-y border-y">
         {teams.map((t) => (
-          <li key={t.teamId}>
+          <li key={t.teamId} className="py-1.5">
             <InternalLine teamId={t.teamId} projectCode={t.projectCode} roundId={roundId} />
           </li>
         ))}
       </ul>
-      <PanelLink to={ROUTES.supTeams}>Mở Nhóm hướng dẫn</PanelLink>
+      <PanelLink to={onlyTeam ? ROUTES.supInternal(onlyTeam.teamId) : ROUTES.supTeams}>
+        {onlyTeam ? 'Mở Đánh giá Internal' : 'Mở Nhóm hướng dẫn'}
+      </PanelLink>
     </div>
   );
 }

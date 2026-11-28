@@ -103,7 +103,7 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
       </div>
 
       <DashboardClock.Provider value={clock}>
-        <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
           {def.panels.map(({ id, title, aside, span, Component }) => (
             <Section key={id} id={id} title={title} aside={aside} className={SPAN[span]}>
               <Component />

@@ -241,12 +241,19 @@ export function LecturerSchedulePanel() {
 
   if (schedule.isLoading) return <Skeleton rows={4} />;
 
-  const items = schedule.data ?? [];
-  const upcoming = items
-    .filter((s) => s.status !== 'Cancelled')
-    .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
+  const items = (schedule.data ?? []).filter((s) => s.status !== 'Cancelled');
+  const active = items
+    .filter((s) => s.status === 'InProgress' || s.status === 'Scheduled')
+    .sort((a, b) => {
+      if (a.status !== b.status) return a.status === 'InProgress' ? -1 : 1;
+      return Date.parse(a.startAt) - Date.parse(b.startAt);
+    });
+  const recent = items
+    .filter((s) => s.status === 'Completed')
+    .sort((a, b) => Date.parse(b.startAt) - Date.parse(a.startAt));
+  const shown = active.length > 0 ? active : recent;
 
-  if (upcoming.length === 0) {
+  if (shown.length === 0) {
     return (
       <div className="space-y-4">
         <Note>Bạn chưa có buổi hội đồng nào được xếp.</Note>
@@ -257,14 +264,20 @@ export function LecturerSchedulePanel() {
 
   return (
     <div className="space-y-4">
+      {active.length === 0 && (
+        <p className="text-muted-foreground text-xs">Không còn buổi sắp tới — các buổi gần nhất:</p>
+      )}
       <ul className="divide-border divide-y text-sm">
-        {upcoming.slice(0, 3).map((item) => (
+        {shown.slice(0, 3).map((item) => (
           <li key={`${item.reviewSessionId}-${item.role}`} className="space-y-1 py-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="figures font-medium">
                 {formatDateTime(item.startAt)} – {formatClock(item.endAt)}
               </span>
-              <StatusTag tone="strong">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
+              <div className="flex items-center gap-1.5">
+                {item.status === 'InProgress' && <StatusTag tone="strong">Đang diễn ra</StatusTag>}
+                <StatusTag tone="strong">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
+              </div>
             </div>
             <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
               <span>
@@ -286,9 +299,9 @@ export function LecturerSchedulePanel() {
         ))}
       </ul>
 
-      {upcoming.length > 3 && (
+      {shown.length > 3 && (
         <p className="figures text-muted-foreground text-xs">
-          Và {formatCount(upcoming.length - 3)} buổi hội đồng khác
+          Và {formatCount(shown.length - 3)} buổi hội đồng khác
         </p>
       )}
 

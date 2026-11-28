@@ -36,4 +36,15 @@ describe('AiPanel', () => {
     const urls = vi.mocked(apiRequest).mock.calls.map(([c]) => (c as { url: string }).url);
     expect(urls.some((u) => u.includes('claim-results') || u.includes('findings'))).toBe(false);
   });
+
+  it('distinguishes the advisory banner from the empty run state', async () => {
+    vi.mocked(apiRequest).mockReset().mockResolvedValue([] as never);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AiPanel submissionId={9} resultsVisible={true} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole('note')).toHaveTextContent(/AI chỉ tư vấn/);
+    expect(await screen.findByText('Chưa có lần chạy AI nào.')).toBeInTheDocument();
+  });
 });

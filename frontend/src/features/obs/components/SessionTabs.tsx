@@ -107,9 +107,12 @@ function AttendanceForm({
         )}
       </div>
 
-      <ul>
+      <ul className="border-border divide-border divide-y overflow-hidden rounded-lg border">
         {rows.map((r, i) => (
-          <li key={r.studentId} className="border-border flex flex-wrap items-center gap-3 border-t py-2.5">
+          <li
+            key={r.studentId}
+            className="hover:bg-surface-subtle/40 flex flex-wrap items-center gap-3 px-3 py-2.5 transition-colors"
+          >
             <div className="min-w-44">
               <div className="text-sm font-medium">{r.studentName}</div>
               <div className="figures text-muted-foreground text-xs">
@@ -121,7 +124,12 @@ function AttendanceForm({
               <Button
                 type="button"
                 size="sm"
-                variant={r.isPresent === true ? 'default' : 'outline'}
+                variant="outline"
+                className={
+                  r.isPresent === true
+                    ? 'border-foreground/55 bg-surface-subtle text-foreground hover:bg-surface-subtle font-semibold'
+                    : 'text-muted-foreground'
+                }
                 aria-pressed={r.isPresent === true}
                 disabled={readOnly}
                 onClick={() => set(i, { isPresent: r.isPresent === true ? null : true })}
@@ -133,6 +141,11 @@ function AttendanceForm({
                 type="button"
                 size="sm"
                 variant={r.isPresent === false ? 'destructive' : 'outline'}
+                className={
+                  r.isPresent === false
+                    ? 'border-destructive/40 font-semibold'
+                    : 'text-muted-foreground'
+                }
                 aria-pressed={r.isPresent === false}
                 disabled={readOnly}
                 onClick={() => set(i, { isPresent: r.isPresent === false ? null : false })}
