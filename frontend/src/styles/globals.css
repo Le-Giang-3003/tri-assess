@@ -863,3 +863,15 @@
     text-underline-offset: 0.2em;
   }
 }
+
+.section.dashboard-panel {
+  background: var(--surface);
+}
+
+.section.dashboard-panel > header {
+  padding-top: 0;
+}
+
+.section.dashboard-panel > header::before {
+  content: none;
+}

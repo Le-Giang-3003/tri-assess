@@ -1,21 +1,24 @@
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
+import { Bell, RefreshCw } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { Link } from 'react-router';
 
 import { Section } from '@/components/common/Section';
+import { ROUTES } from '@/constants/routes';
+import { useUnreadCount } from '@/features/rpt/api/rpt-api';
 import { DashboardClock } from '@/hooks/useDashboardClock';
 import { formatClock } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { DashboardDef, PanelSpan, PlannedPanel } from '@/types/dashboard';
+import type { DashboardDef, PlannedPanel } from '@/types/dashboard';
 
-// Lớp tĩnh để Tailwind thấy được — không ghép chuỗi `xl:col-span-${n}`.
-const SPAN: Record<PanelSpan, string> = {
-  4: 'xl:col-span-4',
-  5: 'xl:col-span-5',
-  6: 'xl:col-span-6',
-  7: 'xl:col-span-7',
-  8: 'xl:col-span-8',
-  12: 'xl:col-span-12',
+const PANEL_GRID = 'grid grid-cols-1 items-stretch gap-4 @min-[46rem]:grid-cols-2';
+const PANEL = 'dashboard-panel min-w-0 self-stretch';
+
+const PRIORITY: Record<DashboardDef['role'], string[]> = {
+  Admin: ['attention', 'notice'],
+  ProgramManager: ['next', 'progress'],
+  Lecturer: ['my-schedule', 'availability'],
+  Student: ['todo', 'schedule'],
 };
 
 /**
@@ -39,12 +42,16 @@ function PlannedNote({ items }: { items: PlannedPanel[] }) {
 }
 
 /**
- * Một dashboard của SCR-03: ô chọn bảng (khi giữ nhiều role), tiêu đề, các panel trên lưới 12 cột,
+ * Một dashboard của SCR-03: ô chọn bảng (khi giữ nhiều role), tiêu đề, các panel trên lưới hai cột,
  * rồi một câu về những gì sẽ có thêm. "Tải lại" làm mới các query đang hiện trên trang và dời mốc
  * thời gian chung của các panel.
  */
 export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?: ReactNode }) {
   const queryClient = useQueryClient();
+  const unread = useUnreadCount();
+  const ordered = PRIORITY[def.role];
+  const priority = ordered.flatMap((id) => def.panels.filter((panel) => panel.id === id));
+  const remaining = def.panels.filter((panel) => !ordered.includes(panel.id));
   const [clock, setClock] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
   const [announced, setAnnounced] = useState('');
@@ -70,19 +77,30 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
   return (
     <div
       className={cn(
-        'mx-auto max-w-[1400px] px-4 pt-8 pb-16 sm:px-8 lg:px-10',
+        '@container mx-auto max-w-[1400px] px-4 pt-8 pb-16 sm:px-8 lg:px-10',
         def.role === 'Admin' && 'usr-workspace',
       )}
     >
       {switcher}
-      <div className="page-heading flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="border-border bg-muted/35 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl border p-5 sm:p-7">
         <div className="min-w-0">
           <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
             {def.title}
           </h1>
           <p className="text-muted-foreground mt-1.5 max-w-[64ch] text-sm">{def.description}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to={ROUTES.notifications}
+            className="border-border hover:bg-accent inline-flex min-h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium"
+          >
+            <Bell className="size-4" aria-hidden="true" /> Thông báo
+            {!!unread.data?.unread && (
+              <span className="bg-primary text-primary-foreground rounded-full px-2 py-0.5 text-xs">
+                {unread.data.unread} chưa đọc
+              </span>
+            )}
+          </Link>
           <p className="figures text-muted-foreground text-sm">
             {fetching > 0 ? 'Đang tải…' : `Dữ liệu lúc ${formatClock(loadedAt || clock)}`}
           </p>
@@ -103,17 +121,42 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
       </div>
 
       <DashboardClock.Provider value={clock}>
-        <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
-          {def.panels.map(({ id, title, aside, span, Component }) => (
-            <Section key={id} id={id} title={title} aside={aside} className={SPAN[span]}>
-              <Component />
-            </Section>
-          ))}
-          {def.planned.length > 0 && (
-            <div className="xl:col-span-12">
-              <PlannedNote items={def.planned} />
+        <div className="mt-7 space-y-7">
+          <section aria-labelledby="dashboard-priority">
+            <h2 id="dashboard-priority" className="mb-3 text-lg font-semibold">
+              Ưu tiên hôm nay
+            </h2>
+            <div className={PANEL_GRID}>
+              {priority.map(({ id, title, aside, Component }) => (
+                <Section key={id} id={id} title={title} aside={aside} className={PANEL}>
+                  <Component />
+                </Section>
+              ))}
             </div>
-          )}
+          </section>
+          <section aria-labelledby="dashboard-overview">
+            <h2 id="dashboard-overview" className="mb-3 text-lg font-semibold">
+              Theo dõi công việc
+            </h2>
+            <div className={PANEL_GRID}>
+              {remaining.map(({ id, title, aside, span, Component }) => (
+                <Section
+                  key={id}
+                  id={id}
+                  title={title}
+                  aside={aside}
+                  className={cn(PANEL, span === 12 && 'col-span-full')}
+                >
+                  <Component />
+                </Section>
+              ))}
+              {def.planned.length > 0 && (
+                <div className="col-span-full">
+                  <PlannedNote items={def.planned} />
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       </DashboardClock.Provider>
     </div>
