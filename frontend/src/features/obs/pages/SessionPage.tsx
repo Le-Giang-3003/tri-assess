@@ -5,7 +5,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { Note, StatusTag } from '@/components/common/DataList';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Page } from '@/components/common/Page';
-import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { AiPanel } from '@/features/ai/components/AiPanel';
@@ -152,6 +152,7 @@ export function SessionPage() {
 
   return (
     <Page
+      className="obs-workspace"
       title={slot ? `Phiên hội đồng · ${slot.projectCode}` : 'Phiên hội đồng'}
       back={{ to: ROUTES.cncSessions, label: 'Buổi hội đồng của tôi' }}
       description={
@@ -178,119 +179,161 @@ export function SessionPage() {
       }
     >
       <div className="space-y-6">
-        <div className="border-border bg-surface/95 sticky top-0 z-30 -mx-4 space-y-3 border-b px-4 pt-2 pb-0 backdrop-blur-sm sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {status && (
-                <StatusTag
-                  tone={status === 'Cancelled' ? 'alert' : status === 'Completed' ? 'neutral' : 'strong'}
-                >
-                  {SESSION_STATUS_LABEL[status]}
-                </StatusTag>
-              )}
-              {locked ? (
-                <StatusTag tone="strong">
-                  <Lock className="size-3" aria-hidden="true" />
-                  Đã khoá {formatShortDateTime(state.data!.judgmentLockedAt!)}
-                </StatusTag>
-              ) : (
-                status === 'InProgress' && (
-                  <StatusTag tone="neutral">Chưa khoá đánh giá (Industry đang che)</StatusTag>
-                )
-              )}
-              {slot && (
-                <SlotCountdown startAt={slot.startAt} endAt={slot.endAt} status={status} />
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {status === 'Scheduled' && (
-                <Button disabled={action.isPending} onClick={() => action.mutate('open')}>
-                  Mở phiên
-                </Button>
-              )}
-              {status === 'InProgress' && !locked && (
-                <InlineConfirm
-                  label="Khoá đánh giá"
-                  confirmLabel="Khoá"
-                  consequence="Khoá một chiều: chụp giá trị ban đầu, mở bằng chứng Industry, và mọi sửa nhận định sau đó phải kèm ghi chú."
-                  pending={action.isPending}
-                  onConfirm={() => action.mutateAsync('lock-judgments')}
-                />
-              )}
-              {status === 'InProgress' && locked && (
-                <InlineConfirm
-                  label="Đóng phiên"
-                  confirmLabel="Đóng"
-                  consequence="Đóng phiên: biên bản thành chỉ đọc và không mở lại được. Cần điểm danh đủ mọi thành viên."
-                  pending={action.isPending}
-                  onConfirm={() => action.mutateAsync('close')}
-                />
-              )}
-            </div>
-          </div>
-
-          {/* Chín tab không vừa bề ngang điện thoại: cho cuộn ngang thay vì để nhãn vỡ dòng giữa chữ.
-              overflow-y phải khai tường minh — đặt overflow-x khiến CSS tự nâng trục kia lên `auto`, và
-              `-mb-px` của nút cao hơn nav 1px nên sinh ra một thanh cuộn dọc. */}
-          <nav
-            className="flex gap-4 overflow-x-auto overflow-y-hidden"
-            aria-label="Các phần của phiên"
-          >
-            {visibleTabs.map((t) => {
-              const badge = tabCount[t.key];
-              const active = t.key === tab;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  aria-current={active ? 'page' : undefined}
-                  className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 py-2.5 text-sm whitespace-nowrap ${
-                    active ? 'border-foreground font-medium' : 'text-muted-foreground border-transparent'
-                  }`}
-                  onClick={() => setParams({ tab: t.key })}
-                >
-                  <span>{t.label}</span>
-                  {badge && (
-                    <span className="figures bg-surface-subtle text-muted-foreground rounded px-1.5 py-0.5 text-xs">
-                      {badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {action.error && (
+        {state.error ? (
           <ProblemNotice
-            error={action.error}
+            error={state.error}
             messages={OBS_MESSAGES}
-            action={
-              isAttendanceIncomplete ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setParams({ tab: 'attendance' })}
-                >
-                  Mở tab Điểm danh
-                </Button>
-              ) : undefined
-            }
+            action={<RetryButton what="phiên hội đồng" onRetry={() => void state.refetch()} />}
           />
-        )}
-        {status === 'Cancelled' && <Note dismissible>Phiên đã huỷ.</Note>}
+        ) : (
+          <>
+            <div className="border-border bg-surface/95 sticky top-0 z-30 -mx-4 space-y-3 border-b px-4 pt-2 pb-0 backdrop-blur-sm sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {status && (
+                    <StatusTag
+                      tone={status === 'Cancelled' ? 'alert' : status === 'Completed' ? 'neutral' : 'strong'}
+                    >
+                      {SESSION_STATUS_LABEL[status]}
+                    </StatusTag>
+                  )}
+                  {locked ? (
+                    <StatusTag tone="strong">
+                      <Lock className="size-3" aria-hidden="true" />
+                      Đã khoá {formatShortDateTime(state.data!.judgmentLockedAt!)}
+                    </StatusTag>
+                  ) : (
+                    status === 'InProgress' && (
+                      <StatusTag tone="neutral">Chưa khoá đánh giá (Industry đang che)</StatusTag>
+                    )
+                  )}
+                  {slot && (
+                    <SlotCountdown startAt={slot.startAt} endAt={slot.endAt} status={status} />
+                  )}
+                </div>
 
-        {tab === 'attendance' && <AttendanceTab sessionId={sessionId} readOnly={isReadOnly} />}
-        {tab === 'demo' && <DemoTab sessionId={sessionId} readOnly={isReadOnly} />}
-        {tab === 'judgments' && <JudgmentsTab sessionId={sessionId} />}
-        {tab === 'metrics' && <MetricsTab submissionId={submission.data?.id} />}
-        {tab === 'minutes' && <MinutesTab sessionId={sessionId} />}
-        {tab === 'matrix' && <MatrixTab sessionId={sessionId} />}
-        {tab === 'scores' && <ScoresTab sessionId={sessionId} />}
-        {tab === 'ai' && submission.data && <AiPanel submissionId={submission.data.id} resultsVisible={locked} />}
-        {tab === 'decision' && outcomeMode && <DecisionTab sessionId={sessionId} outcomeMode={outcomeMode} />}
+                <div className="flex flex-wrap items-center gap-2">
+                  {status === 'Scheduled' && (
+                    <Button disabled={action.isPending} onClick={() => action.mutate('open')}>
+                      Mở phiên
+                    </Button>
+                  )}
+                  {status === 'InProgress' && !locked && (
+                    <InlineConfirm
+                      label="Khoá đánh giá"
+                      confirmLabel="Khoá"
+                      consequence="Khoá một chiều: chụp giá trị ban đầu, mở bằng chứng Industry, và mọi sửa nhận định sau đó phải kèm ghi chú."
+                      pending={action.isPending}
+                      onConfirm={() => action.mutateAsync('lock-judgments')}
+                    />
+                  )}
+                  {status === 'InProgress' && locked && (
+                    <InlineConfirm
+                      label="Đóng phiên"
+                      confirmLabel="Đóng"
+                      consequence="Đóng phiên: biên bản thành chỉ đọc và không mở lại được. Cần điểm danh đủ mọi thành viên."
+                      pending={action.isPending}
+                      onConfirm={() => action.mutateAsync('close')}
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* Chín tab không vừa bề ngang điện thoại: cho cuộn ngang thay vì để nhãn vỡ dòng giữa chữ.
+                  overflow-y phải khai tường minh — đặt overflow-x khiến CSS tự nâng trục kia lên `auto`, và
+                  `-mb-px` của nút cao hơn nav 1px nên sinh ra một thanh cuộn dọc. */}
+              <nav
+                className="flex gap-4 overflow-x-auto overflow-y-hidden"
+                aria-label="Các phần của phiên"
+              >
+                {visibleTabs.map((t) => {
+                  const badge = tabCount[t.key];
+                  const active = t.key === tab;
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      aria-current={active ? 'page' : undefined}
+                      className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 py-2.5 text-sm whitespace-nowrap ${
+                        active ? 'border-foreground font-medium' : 'text-muted-foreground border-transparent'
+                      }`}
+                      onClick={() => setParams({ tab: t.key })}
+                    >
+                      <span>{t.label}</span>
+                      {badge && (
+                        <span className="figures bg-surface-subtle text-muted-foreground rounded px-1.5 py-0.5 text-xs">
+                          {badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {action.error && (
+              <ProblemNotice
+                error={action.error}
+                messages={OBS_MESSAGES}
+                action={
+                  isAttendanceIncomplete ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setParams({ tab: 'attendance' })}
+                    >
+                      Mở tab Điểm danh
+                    </Button>
+                  ) : undefined
+                }
+              />
+            )}
+            {status === 'Cancelled' && <Note dismissible>Phiên đã huỷ.</Note>}
+
+            {tab === 'attendance' && <AttendanceTab sessionId={sessionId} readOnly={isReadOnly} />}
+            {tab === 'demo' && <DemoTab sessionId={sessionId} readOnly={isReadOnly} />}
+            {tab === 'judgments' && <JudgmentsTab sessionId={sessionId} />}
+            {tab === 'metrics' &&
+              (submission.error ? (
+                <ProblemNotice
+                  error={submission.error}
+                  messages={OBS_MESSAGES}
+                  action={
+                    <RetryButton
+                      what="bộ minh chứng"
+                      onRetry={() => void submission.refetch()}
+                    />
+                  }
+                />
+              ) : (
+                <MetricsTab submissionId={submission.data?.id} />
+              ))}
+            {tab === 'minutes' && <MinutesTab sessionId={sessionId} />}
+            {tab === 'matrix' && <MatrixTab sessionId={sessionId} />}
+            {tab === 'scores' && <ScoresTab sessionId={sessionId} />}
+            {tab === 'ai' &&
+              (submission.error ? (
+                <ProblemNotice
+                  error={submission.error}
+                  messages={OBS_MESSAGES}
+                  action={
+                    <RetryButton
+                      what="bộ minh chứng"
+                      onRetry={() => void submission.refetch()}
+                    />
+                  }
+                />
+              ) : (
+                submission.data && (
+                  <AiPanel submissionId={submission.data.id} resultsVisible={locked} />
+                )
+              ))}
+            {tab === 'decision' && outcomeMode && (
+              <DecisionTab sessionId={sessionId} outcomeMode={outcomeMode} />
+            )}
+          </>
+        )}
       </div>
     </Page>
   );

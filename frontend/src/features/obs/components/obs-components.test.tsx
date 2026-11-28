@@ -13,6 +13,7 @@ import { useSession } from '@/stores/session';
 import type { AuthSession } from '@/types/auth';
 
 import type { ClaimObservationSlot, ManualJudgmentInput } from '../types';
+import { ContributionsSection } from './ContributionsSection';
 import { ContributionsPanel, CouncilSessionsPanel, InternalAssessmentPanel } from './DashboardPanels';
 import { EligibilityTable } from './EligibilityTable';
 import { JudgmentTable } from './JudgmentTable';
@@ -130,6 +131,25 @@ describe('JudgmentTable', () => {
     fireEvent.change(screen.getByLabelText('Giá trị'), { target: { value: '6' } });
     expect(screen.getByText(/Đã khoá đánh giá: nhập ghi chú lý do/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled();
+  });
+
+  it('lọc nhanh các ô nhận định chưa ghi', () => {
+    render(
+      <JudgmentTable
+        slots={[
+          slot({ claimDefinitionId: 1, claimCode: 'C1a', title: 'Đã chấm', status: 'Recorded', number: 4 }),
+          slot({ claimDefinitionId: 2, claimCode: 'C1b', title: 'Chưa chấm', status: null }),
+        ]}
+        readOnly={false}
+        saving={false}
+        error={null}
+        onSave={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/Đã chấm/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Chưa ghi (1)' }));
+    expect(screen.queryByText(/Đã chấm/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Chưa chấm/)).toBeInTheDocument();
   });
 });
 
@@ -445,5 +465,174 @@ describe('SessionTabs enhancements', () => {
     expect(await screen.findByText(/Nội dung mới từ thư ký/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nạp bản máy chủ' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Gửi đè bằng bản của tôi' })).toBeInTheDocument();
+  });
+
+  it('tab Demo lọc được danh sách use case mâu thuẫn lời khai', async () => {
+    vi.mocked(apiRequest)
+      .mockReset()
+      .mockImplementation((cfg) => {
+        const url = cfg.url ?? '';
+        if (url.endsWith('/demo-results') && cfg.method === 'GET') {
+          return Promise.resolve({
+            reviewSessionId: 11,
+            teamId: 7,
+            demoBuildSha: null,
+            sealedCommitSha: null,
+            isCommitMismatch: null,
+            transactionCheckUseCaseIds: [],
+            workflows: [],
+            useCases: [
+              {
+                useCaseId: 10,
+                code: 'UC-01',
+                name: 'Đăng nhập',
+                teamStatus: 'Completed',
+                demoResult: 'Passed',
+                demoTransactionsVerified: null,
+                transactionCount: 2,
+                isSelectedForTransactionCheck: false,
+                isCompleted: true,
+                isContradictedByDemo: false,
+              },
+              {
+                useCaseId: 11,
+                code: 'UC-02',
+                name: 'Thanh toán',
+                teamStatus: 'Completed',
+                demoResult: 'Failed',
+                demoTransactionsVerified: null,
+                transactionCount: 5,
+                isSelectedForTransactionCheck: false,
+                isCompleted: false,
+                isContradictedByDemo: true,
+              },
+            ],
+          });
+        }
+        return Promise.resolve({
+          reviewSessionId: 11,
+          minorCount: 0,
+          logicErrorCount: 0,
+          showStopperCount: 0,
+          items: [],
+        });
+      });
+
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <DemoTab sessionId={11} />
+      </QueryClientProvider>,
+    );
+
+    await screen.findByText(/UC-01/);
+    fireEvent.click(screen.getByRole('button', { name: 'Mâu thuẫn (1)' }));
+    expect(screen.queryByText(/UC-01/)).not.toBeInTheDocument();
+    expect(screen.getByText(/UC-02/)).toBeInTheDocument();
+  });
+
+  it('ContributionsSection tự điền thành viên nhóm khi mốc chưa có bảng đóng góp', async () => {
+    vi.mocked(apiRequest)
+      .mockReset()
+      .mockImplementation((cfg) => {
+        const url = cfg.url ?? '';
+        if (url.endsWith('/contributions')) {
+          return Promise.resolve({
+            roundId: 2,
+            teamId: 7,
+            totalSharePercent: 0,
+            isConfirmed: false,
+            supervisorConfirmedAt: null,
+            rows: [],
+          });
+        }
+        if (url === '/teams/7') {
+          return Promise.resolve({
+            id: 7,
+            termId: 1,
+            projectCode: 'FA26SE105',
+            nameEn: 'StockWise',
+            nameVi: null,
+            description: null,
+            status: 'Active',
+            importBatchId: null,
+            members: [
+              {
+                studentId: 101,
+                studentCode: 'SE182121',
+                fullName: 'Nguyễn Đức Kiên',
+                email: 'kien@fpt.edu.vn',
+                major: null,
+                cohort: null,
+                isLeader: true,
+              },
+              {
+                studentId: 102,
+                studentCode: 'SE182122',
+                fullName: 'Võ Văn Lộc',
+                email: 'loc@fpt.edu.vn',
+                major: null,
+                cohort: null,
+                isLeader: false,
+              },
+            ],
+            supervisors: [],
+            createdAt: '2026-10-01T00:00:00Z',
+          });
+        }
+        if (url.endsWith('/submission')) {
+          return Promise.resolve({
+            id: 20,
+            teamId: 7,
+            projectCode: 'FA26SE105',
+            roundId: 2,
+            roundName: 'Review 2',
+            milestoneType: 'DesignReview',
+            status: 'Draft',
+            lockAt: null,
+            canUpload: true,
+            finalizedAt: null,
+            finalizedByStudentId: null,
+            sealedAt: null,
+            isAutoFinalized: false,
+            isIncomplete: false,
+            commitSha: null,
+            note: null,
+            rowVersion: 1,
+            requiredTags: [],
+            missingRequiredTags: [],
+            artifacts: [],
+          });
+        }
+        return Promise.resolve({});
+      });
+
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ContributionsSection teamId={7} roundId={2} canEdit canConfirm={false} />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText(/Nguyễn Đức Kiên/)).toBeInTheDocument();
+    expect(screen.getByText('Võ Văn Lộc')).toBeInTheDocument();
+    expect(screen.getByText('Team Leader')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa Nguyễn Đức Kiên' }));
+    expect(await screen.findByDisplayValue('Team Leader')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Tỉ lệ đóng góp (%)'), { target: { value: '60' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Xong' }));
+
+    expect(screen.getByText('Tổng phân bổ: 60% / 100%')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa Võ Văn Lộc' }));
+    const shareInput = await screen.findByLabelText('Tỉ lệ đóng góp (%)');
+    expect(shareInput).toHaveAttribute('max', '40');
+    fireEvent.change(shareInput, { target: { value: '50' } });
+    expect(screen.getByText(/Tỉ lệ tối đa có thể nhập là 40%/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Xong' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng tối đa (40%)' }));
+    fireEvent.change(screen.getByLabelText('Vai trò'), { target: { value: 'Backend' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Xong' }));
+    expect(screen.getByText('Tổng phân bổ: 100% / 100%')).toBeInTheDocument();
   });
 });

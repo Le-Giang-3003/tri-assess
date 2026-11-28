@@ -47,16 +47,29 @@ function OgaTable({
 
   const isComponentsMissing =
     save.error instanceof ApiError && save.error.code === 'OGA_COMPONENTS_NOT_CONFIGURED';
+  const studentsBelowMinCount = data.students.filter((s) => s.partsBelowMinimum.length > 0).length;
 
   return (
     <div className="space-y-3">
+      {studentsBelowMinCount > 0 && (
+        <div
+          role="status"
+          className="border-status-warning/40 bg-status-warning-bg text-status-warning flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+        >
+          <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
+          <span>
+            <strong className="figures">{studentsBelowMinCount}</strong> sinh viên đang có phần điểm
+            dưới ngưỡng sàn.
+          </span>
+        </div>
+      )}
       {data.lock.lockedReportNumbers.length > 0 && (
         <Note icon={Lock}>
           Các phần {data.lock.lockedReportNumbers.join(', ')} đã khoá vì buổi hội đồng của nhóm đã
           bắt đầu. Gửi điểm của phần đã khoá sẽ bị từ chối cả request.
         </Note>
       )}
-      <div className="overflow-x-auto">
+      <div className="usr-table-scroll">
         <table className="w-full min-w-[44rem] text-left text-sm">
           <caption className="sr-only">
             Điểm OGA từng sinh viên theo phần báo cáo.{' '}
@@ -64,20 +77,20 @@ function OgaTable({
               .map((c) => `${c.name}: trọng số ${c.weightPercent}%, sàn ${c.minPartScore}`)
               .join('; ')}
           </caption>
-          <thead className="text-muted-foreground border-border border-b">
+          <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
             <tr>
-              <th scope="col" className="py-2 pr-4 font-medium">
+              <th scope="col" className="px-4 py-2.5 font-medium">
                 Sinh viên
               </th>
               {data.components.map((c) => (
-                <th key={c.reportNo} scope="col" className="px-2 py-2 text-right font-medium">
+                <th key={c.reportNo} scope="col" className="px-3 py-2.5 text-right font-medium">
                   <div>{c.name}</div>
                   <div className="figures text-muted-foreground text-xs font-normal">
                     {c.weightPercent}% · sàn ≥ {c.minPartScore}
                   </div>
                 </th>
               ))}
-              <th scope="col" className="py-2 pl-3 text-right font-medium">
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">
                 OGA hiện tại
               </th>
             </tr>
@@ -85,7 +98,7 @@ function OgaTable({
           <tbody>
             {data.students.map((s) => (
               <tr key={s.studentId} className="border-border border-t align-middle">
-                <td className="py-2.5 pr-4">
+                <td className="px-4 py-3">
                   <div className="font-medium">{s.studentName}</div>
                   {s.studentCode && (
                     <div className="figures text-muted-foreground text-xs">{s.studentCode}</div>
@@ -101,7 +114,7 @@ function OgaTable({
                     effectiveScore !== null && !Number.isNaN(effectiveScore) && effectiveScore < minScore;
 
                   return (
-                    <td key={p.reportNo} className="px-2 py-2.5 text-right">
+                    <td key={p.reportNo} className="px-3 py-3 text-right">
                       {canEdit && !p.isLocked ? (
                         <div className="flex flex-col items-end gap-1">
                           <Input
@@ -152,7 +165,7 @@ function OgaTable({
                     </td>
                   );
                 })}
-                <td className="figures py-2.5 pl-3 text-right font-semibold">
+                <td className="figures px-4 py-3 text-right font-semibold">
                   {s.currentOga ?? '—'}
                 </td>
               </tr>

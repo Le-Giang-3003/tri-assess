@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronUp,
   Pencil,
+  RefreshCw,
   Trash2,
   UserCheck,
   UserX,
@@ -22,7 +23,7 @@ import { useAnalyticsSnapshot, useMetricDefinitions } from '@/features/anl/api/a
 import { ANL_MESSAGES } from '@/features/anl/labels';
 import { TEAM_STATUS_LABEL } from '@/features/reg/labels';
 import type { UseCaseTeamStatus } from '@/features/reg/types';
-import { formatShortDateTime } from '@/lib/format';
+import { formatClock, formatShortDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
 
 import {
@@ -78,13 +79,20 @@ function AttendanceForm({
     setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   const markedCount = rows.filter((r) => r.isPresent !== null).length;
+  const dirty = rows.some((r, i) => {
+    const orig = data.rows[i];
+    return r.isPresent !== orig?.isPresent || r.absenceReason !== (orig?.absenceReason ?? '');
+  });
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="figures text-muted-foreground text-sm">
-          Đã điểm danh {markedCount} / {rows.length} thành viên
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="figures text-muted-foreground text-sm">
+            Đã điểm danh {markedCount} / {rows.length} thành viên
+          </p>
+          {dirty && !readOnly && <StatusTag tone="strong">Có thay đổi chưa lưu</StatusTag>}
+        </div>
         {!readOnly && (
           <Button
             type="button"
@@ -262,9 +270,52 @@ function DemoForm({
   const [ucTx, setUcTx] = useState<Record<number, boolean | null>>(() =>
     Object.fromEntries(data.useCases.map((u) => [u.useCaseId, u.demoTransactionsVerified])),
   );
+  const [ucFilter, setUcFilter] = useState<'all' | 'notDemoed' | 'contradicted' | 'tx'>('all');
+
+  const wfPassed = data.workflows.filter((w) => (wf[w.workflowId] ?? w.demoResult) === 'Passed').length;
+  const ucPassed = data.useCases.filter((u) => (uc[u.useCaseId] ?? u.demoResult) === 'Passed').length;
+  const contradictedCount = data.useCases.filter((u) => u.isContradictedByDemo).length;
+  const notDemoedUcCount = data.useCases.filter((u) => (uc[u.useCaseId] ?? u.demoResult) === 'NotDemoed').length;
+  const txCheckCount = data.useCases.filter((u) => u.isSelectedForTransactionCheck).length;
+
+  const dirty =
+    sha !== (data.demoBuildSha ?? '') ||
+    data.workflows.some(
+      (w) =>
+        (wf[w.workflowId] ?? w.demoResult) !== w.demoResult ||
+        (wfNotes[w.workflowId] ?? '') !== (w.demoNote ?? ''),
+    ) ||
+    data.useCases.some(
+      (u) =>
+        (uc[u.useCaseId] ?? u.demoResult) !== u.demoResult ||
+        (ucTx[u.useCaseId] ?? null) !== u.demoTransactionsVerified,
+    );
+
+  const visibleUseCases = data.useCases.filter((u) => {
+    if (ucFilter === 'notDemoed') return (uc[u.useCaseId] ?? u.demoResult) === 'NotDemoed';
+    if (ucFilter === 'contradicted') return u.isContradictedByDemo;
+    if (ucFilter === 'tx') return u.isSelectedForTransactionCheck;
+    return true;
+  });
 
   return (
     <div className="space-y-6">
+      <div className="border-border bg-surface-subtle/50 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs">
+        <div className="figures flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>
+            Workflow đạt: <strong>{wfPassed}/{data.workflows.length}</strong>
+          </span>
+          <span>
+            Use case đạt: <strong>{ucPassed}/{data.useCases.length}</strong>
+          </span>
+          {contradictedCount > 0 && (
+            <span className="text-status-error font-medium">
+              Mâu thuẫn lời khai: {contradictedCount}
+            </span>
+          )}
+        </div>
+        {dirty && !readOnly && <StatusTag tone="strong">Có thay đổi chưa lưu</StatusTag>}
+      </div>
       <div className="space-y-2">
         <Field label="SHA bản demo" hint="40 ký tự hex; bỏ trống thì giữ giá trị cũ.">
           {(a) => (
@@ -334,12 +385,42 @@ function DemoForm({
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold">Use case ({data.useCases.length})</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold">Use case ({data.useCases.length})</h3>
+          {data.useCases.length > 0 && (
+            <div className="border-border inline-flex flex-wrap rounded-md border p-0.5 text-xs">
+              {(
+                [
+                  ['all', `Tất cả (${data.useCases.length})`],
+                  ['notDemoed', `Chưa demo (${notDemoedUcCount})`],
+                  ['contradicted', `Mâu thuẫn (${contradictedCount})`],
+                  ['tx', `Kiểm giao dịch (${txCheckCount})`],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={ucFilter === key}
+                  onClick={() => setUcFilter(key)}
+                  className={`rounded px-2 py-1 ${
+                    ucFilter === key
+                      ? 'bg-selected-bg text-selected-fg font-medium'
+                      : 'text-muted-foreground'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         {data.useCases.length === 0 ? (
           <p className="text-muted-foreground text-sm">Nhóm chưa đăng ký use case nào.</p>
+        ) : visibleUseCases.length === 0 ? (
+          <p className="text-muted-foreground text-sm">Không có use case nào khớp bộ lọc đang chọn.</p>
         ) : (
           <ul>
-            {data.useCases.map((u) => (
+            {visibleUseCases.map((u) => (
               <li
                 key={u.useCaseId}
                 className="border-border flex flex-wrap items-start justify-between gap-3 border-t py-2.5 text-sm"
@@ -955,7 +1036,8 @@ function MinuteRow({ entry, readOnly }: { entry: MinuteEntry; readOnly: boolean 
       <p className="text-muted-foreground text-xs">
         <span className="figures">#{entry.sequence}</span> · {entry.authorName} ·{' '}
         {formatShortDateTime(entry.createdAt)}
-        {entry.lastEditedByName && ` · sửa bởi ${entry.lastEditedByName}`}
+        {entry.lastEditedByName &&
+          ` · sửa bởi ${entry.lastEditedByName} (${formatShortDateTime(entry.updatedAt)})`}
       </p>
       {content === null ? (
         <p className="text-sm whitespace-pre-line">{entry.content}</p>
@@ -1088,10 +1170,32 @@ export function MinutesTab({ sessionId }: { sessionId: number }) {
     <Loaded query={query} rows={5} messages={OBS_MESSAGES}>
       {(data) => (
         <div className="space-y-4">
-          <Hint label="Tự nạp lại & nháp cục bộ">
-            Tự nạp lại mỗi 5 giây (chưa có kênh realtime). Bản nháp đang gõ được giữ cục bộ trên
-            trình duyệt khi mất mạng. Vai trò của bạn: {data.myCouncilRole}.
-          </Hint>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Hint label="Tự nạp lại & nháp cục bộ">
+              Tự nạp lại mỗi 5 giây (chưa có kênh realtime). Bản nháp đang gõ được giữ cục bộ trên
+              trình duyệt khi mất mạng. Vai trò của bạn: {data.myCouncilRole}.
+            </Hint>
+            <div className="flex items-center gap-2 text-xs">
+              {query.dataUpdatedAt > 0 && (
+                <span className="figures text-muted-foreground">
+                  Cập nhật {formatClock(query.dataUpdatedAt)}
+                </span>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={query.isFetching}
+                onClick={() => void query.refetch()}
+              >
+                <RefreshCw
+                  className={`size-3.5 ${query.isFetching ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                Làm mới
+              </Button>
+            </div>
+          </div>
           {data.isReadOnly && <Note dismissible>{OBS_MESSAGES.MINUTES_READ_ONLY}</Note>}
           {data.entries.length === 0 ? (
             <p className="text-muted-foreground text-sm">

@@ -52,26 +52,26 @@ export function EligibilityTable({ list }: { list: IndividualEligibility[] }) {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="usr-table-scroll">
       <table className="w-full min-w-[40rem] text-left text-sm">
         <caption className="sr-only">
           Điều kiện cá nhân A3 (sàn OGA), S1 (OGA hiện tại), S2 (dự họp GVHD) từng sinh viên
         </caption>
-        <thead className="text-muted-foreground border-border border-b">
+        <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
           <tr>
-            <th scope="col" className="py-2 pr-4 font-medium">
+            <th scope="col" className="px-4 py-2.5 font-medium">
               Sinh viên
             </th>
-            <th scope="col" className="px-3 py-2 font-medium">
+            <th scope="col" className="px-4 py-2.5 font-medium">
               A3 · Sàn OGA
             </th>
-            <th scope="col" className="px-3 py-2 font-medium">
+            <th scope="col" className="px-4 py-2.5 font-medium">
               S1 · OGA hiện tại
             </th>
-            <th scope="col" className="px-3 py-2 font-medium">
+            <th scope="col" className="px-4 py-2.5 font-medium">
               S2 · Dự họp GVHD
             </th>
-            <th scope="col" className="py-2 pl-3 font-medium">
+            <th scope="col" className="px-4 py-2.5 font-medium">
               Tổng hợp (BR-39)
             </th>
           </tr>
@@ -79,22 +79,22 @@ export function EligibilityTable({ list }: { list: IndividualEligibility[] }) {
         <tbody>
           {list.map((s) => (
             <tr key={s.studentId} className="border-border border-t align-top">
-              <td className="py-2.5 pr-4">
+              <td className="px-4 py-3">
                 <div className="font-medium">{s.studentName}</div>
                 {s.studentCode && (
                   <div className="figures text-muted-foreground text-xs">{s.studentCode}</div>
                 )}
               </td>
-              <td className="px-3 py-2.5">
+              <td className="px-4 py-3">
                 <ConditionCell value={s.meetsOgaPartFloor} />
               </td>
-              <td className="px-3 py-2.5">
+              <td className="px-4 py-3">
                 <ConditionCell
                   value={s.meetsOgaAverage}
                   detail={s.currentOga !== null ? `OGA: ${s.currentOga}` : null}
                 />
               </td>
-              <td className="px-3 py-2.5">
+              <td className="px-4 py-3">
                 <ConditionCell
                   value={s.meetsMeetingAttendance}
                   detail={
@@ -102,7 +102,7 @@ export function EligibilityTable({ list }: { list: IndividualEligibility[] }) {
                   }
                 />
               </td>
-              <td className="space-y-1 py-2.5 pl-3">
+              <td className="space-y-1 px-4 py-3">
                 <StatusTag tone={s.isEligible ? 'strong' : 'alert'}>
                   {!s.isEligible && <AlertTriangle className="size-3" aria-hidden="true" />}
                   {s.isEligible ? 'Không có cảnh báo' : 'Có cảnh báo'}

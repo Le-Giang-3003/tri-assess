@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 
 import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Page } from '@/components/common/Page';
+import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { ROUTES } from '@/constants/routes';
 import { SEVERITY_LABEL } from '@/features/ai/labels';
@@ -109,23 +110,23 @@ function CommitSharesTable({
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium">Đối chiếu tỉ lệ khai báo và tỉ lệ commit</h3>
-      <div className="overflow-x-auto">
+      <div className="usr-table-scroll">
         <table className="w-full min-w-[32rem] text-left text-sm">
           <caption className="sr-only">
             So sánh tỉ lệ đóng góp nhóm khai báo với tỉ lệ commit thực tế
           </caption>
-          <thead className="text-muted-foreground border-border border-b">
+          <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
             <tr>
-              <th scope="col" className="py-2 pr-4 font-medium">
+              <th scope="col" className="px-4 py-2.5 font-medium">
                 Sinh viên
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">
                 Khai báo
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">
                 Commit thực tế
               </th>
-              <th scope="col" className="py-2 pl-3 text-right font-medium">
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">
                 Chênh lệch
               </th>
             </tr>
@@ -133,12 +134,12 @@ function CommitSharesTable({
           <tbody>
             {shares.map((s) => (
               <tr key={s.studentId} className="border-border border-t">
-                <td className="py-2 pr-4 font-medium">{nameOf(s.studentId)}</td>
-                <td className="figures px-3 py-2 text-right">{s.declaredSharePercent.toFixed(1)}%</td>
-                <td className="figures px-3 py-2 text-right">
+                <td className="px-4 py-3 font-medium">{nameOf(s.studentId)}</td>
+                <td className="figures px-4 py-3 text-right">{s.declaredSharePercent.toFixed(1)}%</td>
+                <td className="figures px-4 py-3 text-right">
                   {s.commitSharePercent !== null ? `${s.commitSharePercent.toFixed(1)}%` : 'Chưa có dữ liệu'}
                 </td>
-                <td className="figures py-2 pl-3 text-right">
+                <td className="figures px-4 py-3 text-right">
                   {s.deltaPercent !== null
                     ? `${s.deltaPercent > 0 ? '+' : ''}${s.deltaPercent.toFixed(1)}%`
                     : '—'}
@@ -161,14 +162,33 @@ export function DossierPage() {
   const session = useExternalJudgments(sessionId);
   const submission = useSubmission(session.data?.roundId, session.data?.teamId);
   const dossier = useDossier(submission.data?.id);
+  const upstreamError = session.error ?? submission.error;
 
   return (
     <Page
+      className="obs-workspace"
       title="Hồ sơ minh chứng"
       back={{ to: ROUTES.cncSession(sessionId), label: 'Phiên hội đồng' }}
       description="Sinh ra một lần sau niêm phong để mọi thành viên hội đồng đọc cùng một bản."
     >
-      <Loaded query={dossier} rows={8} messages={OBS_MESSAGES}>
+      {upstreamError ? (
+        <ProblemNotice
+          error={upstreamError}
+          messages={OBS_MESSAGES}
+          action={
+            <RetryButton
+              what={session.error ? 'phiên hội đồng' : 'bộ minh chứng'}
+              onRetry={() => void (session.error ? session.refetch() : submission.refetch())}
+            />
+          }
+        />
+      ) : (
+        <Loaded
+          query={dossier}
+          rows={8}
+          messages={OBS_MESSAGES}
+          waiting={['DOSSIER_NOT_AVAILABLE']}
+        >
         {(d) => (
           <div className="space-y-10">
             <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-4">
@@ -237,26 +257,26 @@ export function DossierPage() {
               {d.contributions.length === 0 ? (
                 <p className="text-muted-foreground text-sm">Nhóm chưa khai bảng đóng góp.</p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="usr-table-scroll">
                   <table className="w-full min-w-[42rem] text-left text-sm">
                     <caption className="sr-only">
                       Bảng đóng góp của nhóm trong hồ sơ minh chứng
                     </caption>
-                    <thead className="text-muted-foreground border-border border-b">
+                    <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
                       <tr>
-                        <th scope="col" className="py-2 pr-4 font-medium">
+                        <th scope="col" className="px-4 py-2.5 font-medium">
                           Sinh viên
                         </th>
-                        <th scope="col" className="py-2 pr-4 font-medium">
+                        <th scope="col" className="px-4 py-2.5 font-medium">
                           Vai trò
                         </th>
-                        <th scope="col" className="py-2 pr-4 font-medium">
+                        <th scope="col" className="px-4 py-2.5 font-medium">
                           Đường dẫn phụ trách
                         </th>
-                        <th scope="col" className="py-2 pr-4 text-right font-medium">
+                        <th scope="col" className="px-4 py-2.5 text-right font-medium">
                           Giờ công
                         </th>
-                        <th scope="col" className="py-2 text-right font-medium">
+                        <th scope="col" className="px-4 py-2.5 text-right font-medium">
                           Tỉ lệ
                         </th>
                       </tr>
@@ -264,18 +284,18 @@ export function DossierPage() {
                     <tbody>
                       {d.contributions.map((r) => (
                         <tr key={r.studentId} className="border-border border-t align-top">
-                          <td className="py-2 pr-4">
+                          <td className="px-4 py-3">
                             <div className="font-medium">{r.studentName}</div>
                             {r.note && (
                               <div className="text-muted-foreground text-xs">{r.note}</div>
                             )}
                           </td>
-                          <td className="py-2 pr-4">{r.roleTitle}</td>
-                          <td className="py-2 pr-4 font-mono text-xs whitespace-pre-line">
+                          <td className="px-4 py-3">{r.roleTitle}</td>
+                          <td className="px-4 py-3 font-mono text-xs whitespace-pre-line">
                             {r.ownedPaths.join('\n') || '—'}
                           </td>
-                          <td className="figures py-2 pr-4 text-right">{r.manHours}</td>
-                          <td className="figures py-2 text-right font-medium">{r.sharePercent}%</td>
+                          <td className="figures px-4 py-3 text-right">{r.manHours}</td>
+                          <td className="figures px-4 py-3 text-right font-medium">{r.sharePercent}%</td>
                         </tr>
                       ))}
                     </tbody>
@@ -323,7 +343,7 @@ export function DossierPage() {
                   và AI được che để bảo đảm phán định độc lập.
                 </Note>
               ) : (
-                <div className="space-y-6">
+                <div className="reveal block space-y-6">
                   {/* Ghi chú, không phải lỗi: chỉ nói phần nào trống, phần còn lại vẫn hiện. */}
                   {d.industry.unavailableReason && <Note>{d.industry.unavailableReason}</Note>}
 
@@ -362,7 +382,8 @@ export function DossierPage() {
             </Section>
           </div>
         )}
-      </Loaded>
+        </Loaded>
+      )}
     </Page>
   );
 }

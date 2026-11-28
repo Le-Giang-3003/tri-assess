@@ -417,38 +417,94 @@
 }
 
 /* Admin workspace: task filters, readable records and consistent section rhythm. */
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace, .evd-workspace)
+:is(
+    .usr-workspace,
+    .acd-workspace,
+    .fwk-workspace,
+    .reg-workspace,
+    .sch-workspace,
+    .evd-workspace,
+    .obs-workspace
+  )
   .page-heading {
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--border);
 }
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace, .evd-workspace)
+:is(
+    .usr-workspace,
+    .acd-workspace,
+    .fwk-workspace,
+    .reg-workspace,
+    .sch-workspace,
+    .evd-workspace,
+    .obs-workspace
+  )
   .page-heading
   h1 {
   font-size: 1.75rem;
   line-height: 2.25rem;
 }
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace, .evd-workspace)
+:is(
+    .usr-workspace,
+    .acd-workspace,
+    .fwk-workspace,
+    .reg-workspace,
+    .sch-workspace,
+    .evd-workspace,
+    .obs-workspace
+  )
   .page-body {
   margin-top: 1.5rem;
 }
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace, .evd-workspace)
+:is(
+    .usr-workspace,
+    .acd-workspace,
+    .fwk-workspace,
+    .reg-workspace,
+    .sch-workspace,
+    .evd-workspace,
+    .obs-workspace
+  )
   .section {
   padding: 1.25rem;
   border-radius: 0.75rem;
 }
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace, .evd-workspace)
+:is(
+    .usr-workspace,
+    .acd-workspace,
+    .fwk-workspace,
+    .reg-workspace,
+    .sch-workspace,
+    .evd-workspace,
+    .obs-workspace
+  )
   .section
   > header {
   padding-top: 0;
   gap: 0.5rem 1rem;
 }
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace, .evd-workspace)
+:is(
+    .usr-workspace,
+    .acd-workspace,
+    .fwk-workspace,
+    .reg-workspace,
+    .sch-workspace,
+    .evd-workspace,
+    .obs-workspace
+  )
   .section
   > header::before {
   content: none;
 }
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace, .evd-workspace)
+:is(
+    .usr-workspace,
+    .acd-workspace,
+    .fwk-workspace,
+    .reg-workspace,
+    .sch-workspace,
+    .evd-workspace,
+    .obs-workspace
+  )
   .section
   > header
   h2 {
@@ -456,12 +512,28 @@
   line-height: 1.75rem;
   letter-spacing: -0.015em;
 }
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace, .evd-workspace)
+:is(
+    .usr-workspace,
+    .acd-workspace,
+    .fwk-workspace,
+    .reg-workspace,
+    .sch-workspace,
+    .evd-workspace,
+    .obs-workspace
+  )
   .section
   > .body {
   padding-top: 1rem;
 }
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace, .evd-workspace)
+:is(
+    .usr-workspace,
+    .acd-workspace,
+    .fwk-workspace,
+    .reg-workspace,
+    .sch-workspace,
+    .evd-workspace,
+    .obs-workspace
+  )
   .section
   .section {
   padding: 0;
@@ -620,7 +692,8 @@
       .fwk-workspace,
       .reg-workspace,
       .sch-workspace,
-      .evd-workspace
+      .evd-workspace,
+      .obs-workspace
     )
     .page-heading
     h1 {
@@ -633,7 +706,8 @@
       .fwk-workspace,
       .reg-workspace,
       .sch-workspace,
-      .evd-workspace
+      .evd-workspace,
+      .obs-workspace
     )
     :is(.section, .usr-filter-panel, .usr-results) {
     padding: 1rem;
@@ -751,10 +825,28 @@
 @media (max-width: 639px) {
   .evd-workspace
     input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']),
-  .evd-workspace select {
+  .evd-workspace select,
+  .obs-workspace
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']),
+  .obs-workspace select {
     font-size: 1rem;
     min-height: 2.75rem;
   }
+}
+
+.obs-workspace {
+  overflow-wrap: anywhere;
+}
+.obs-workspace .section {
+  min-width: 0;
+}
+.obs-workspace
+  input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']),
+.obs-workspace select {
+  min-height: 2.5rem;
+}
+.tag:has(> svg)::before {
+  content: none;
 }
 
 /* Touch controls keep the desktop density while exposing comfortable mobile targets. */

@@ -259,6 +259,7 @@ export function JudgmentTable({
   onSaveMany?: (inputs: ManualJudgmentInput[]) => void;
 }) {
   const [drafts, setDrafts] = useState<Record<string, RowDraft>>({});
+  const [filter, setFilter] = useState<'all' | 'pending'>('all');
 
   if (slots.length === 0) {
     return <p className="text-muted-foreground text-sm">Khung của mốc chưa có nhận định nhập tay.</p>;
@@ -273,6 +274,9 @@ export function JudgmentTable({
 
   const dirtySlots = slots.filter((s) => isRowDirty(s, getDraft(s)));
   const recordedCount = slots.filter((s) => s.status !== null).length;
+  const pendingCount = slots.length - recordedCount;
+  const visibleSlots =
+    filter === 'pending' ? slots.filter((s) => s.status === null || isRowDirty(s, getDraft(s))) : slots;
   const anyMissingNote =
     requireNote &&
     dirtySlots.some((s) => {
@@ -283,10 +287,38 @@ export function JudgmentTable({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <p className="figures text-muted-foreground">
-          Đã ghi {recordedCount} / {slots.length} ô nhận định
-          {dirtySlots.length > 0 && !readOnly && ` · ${dirtySlots.length} ô chưa lưu`}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="figures text-muted-foreground">
+            Đã ghi {recordedCount} / {slots.length} ô nhận định
+            {dirtySlots.length > 0 && !readOnly && ` · ${dirtySlots.length} ô chưa lưu`}
+          </p>
+          {pendingCount > 0 && recordedCount > 0 && (
+            <div className="border-border inline-flex rounded-md border p-0.5 text-xs">
+              <button
+                type="button"
+                aria-pressed={filter === 'all'}
+                onClick={() => setFilter('all')}
+                className={`rounded px-2 py-1 ${
+                  filter === 'all' ? 'bg-selected-bg text-selected-fg font-medium' : 'text-muted-foreground'
+                }`}
+              >
+                Tất cả ({slots.length})
+              </button>
+              <button
+                type="button"
+                aria-pressed={filter === 'pending'}
+                onClick={() => setFilter('pending')}
+                className={`rounded px-2 py-1 ${
+                  filter === 'pending'
+                    ? 'bg-selected-bg text-selected-fg font-medium'
+                    : 'text-muted-foreground'
+                }`}
+              >
+                Chưa ghi ({pendingCount})
+              </button>
+            </div>
+          )}
+        </div>
         {!readOnly && onSaveMany && dirtySlots.length > 0 && (
           <Button
             type="button"
@@ -302,23 +334,27 @@ export function JudgmentTable({
 
       {!!error && <ProblemNotice error={error} messages={OBS_MESSAGES} className="mb-3" />}
 
-      <ul>
-        {slots.map((s) => {
-          const d = getDraft(s);
-          return (
-            <Row
-              key={draftKey(s)}
-              slot={s}
-              draft={d}
-              readOnly={readOnly}
-              requireNote={requireNote}
-              saving={saving}
-              onChange={(patch) => setDraft(s, patch)}
-              onSave={() => onSave(toInput(s, d))}
-            />
-          );
-        })}
-      </ul>
+      {visibleSlots.length === 0 ? (
+        <p className="text-muted-foreground text-sm">Mọi nhận định đã được ghi.</p>
+      ) : (
+        <ul>
+          {visibleSlots.map((s) => {
+            const d = getDraft(s);
+            return (
+              <Row
+                key={draftKey(s)}
+                slot={s}
+                draft={d}
+                readOnly={readOnly}
+                requireNote={requireNote}
+                saving={saving}
+                onChange={(patch) => setDraft(s, patch)}
+                onSave={() => onSave(toInput(s, d))}
+              />
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

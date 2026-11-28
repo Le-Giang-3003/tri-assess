@@ -8,6 +8,7 @@
 // dẫn". Mỗi nhóm là một component con tự gọi query của mình, giống panel của REG — một query lỗi
 // chỉ làm xấu một dòng, không nuốt cả panel thành câu "không còn việc nào".
 
+import { AlertTriangle, Lock } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { Note, StatusTag } from '@/components/common/DataList';
@@ -82,7 +83,8 @@ export function CouncilSessionsPanel() {
                       </StatusTag>
                       {s.status !== 'Cancelled' &&
                         (s.judgmentLockedAt ? (
-                          <span className="text-muted-foreground">
+                          <span className="text-muted-foreground inline-flex items-center gap-1">
+                            <Lock className="size-3" aria-hidden="true" />
                             khoá đánh giá {formatShortDateTime(s.judgmentLockedAt)}
                           </span>
                         ) : (
@@ -152,9 +154,16 @@ function InternalLine({
       ) : (
         <StatusTag tone="neutral">Đã ghi đủ</StatusTag>
       )}
-      {ogaMissing > 0 && <span>{formatCount(ogaMissing)} sinh viên thiếu điểm OGA</span>}
+      {ogaMissing > 0 && (
+        <StatusTag tone="neutral">{formatCount(ogaMissing)} sinh viên thiếu điểm OGA</StatusTag>
+      )}
       {/* Niêm phong rồi thì ô trống không còn là việc — nói ra để GVHD khỏi đi tìm nút sửa. */}
-      {sealed && <span className="text-muted-foreground">bộ minh chứng đã niêm phong</span>}
+      {sealed && (
+        <span className="text-muted-foreground inline-flex items-center gap-1">
+          <Lock className="size-3" aria-hidden="true" />
+          bộ minh chứng đã niêm phong
+        </span>
+      )}
     </p>
   );
 }
@@ -247,7 +256,8 @@ export function ContributionsPanel() {
               </ul>
               {/* Tổng phải đúng 100%: lệch là nhóm chưa chốt xong, nói ngay thay vì để GVHD phát hiện. */}
               {set.totalSharePercent !== 100 && (
-                <p className="text-sm font-medium">
+                <p className="text-status-warning flex items-center gap-1.5 text-sm font-medium">
+                  <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
                   Tổng tỉ lệ đang là {set.totalSharePercent}%, cần đúng 100%.
                 </p>
               )}
