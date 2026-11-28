@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, Lock, Plus, ShieldAlert } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import { Note } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
@@ -31,6 +31,7 @@ import { ALLOWED_ARTIFACT_EXTENSIONS } from '../types';
 
 export default function TeamEvidencePage() {
   const params = useParams();
+  const navigate = useNavigate();
   const working = useWorkingRound(['Submission', 'Scheduling', 'SlotRegistration']);
   const roundId = Number(params.roundId) || working.targetRound?.id || 0;
   const { me, team } = useMyTeam();
@@ -106,7 +107,11 @@ export default function TeamEvidencePage() {
 
   if (me.isLoading) {
     return (
-      <Page title="Nộp minh chứng" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="evd-workspace"
+        title="Nộp minh chứng"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
         <Skeleton rows={6} />
       </Page>
     );
@@ -114,7 +119,11 @@ export default function TeamEvidencePage() {
 
   if (!team) {
     return (
-      <Page title="Nộp minh chứng" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="evd-workspace"
+        title="Nộp minh chứng"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
         <Note>Bạn chưa thuộc nhóm nào trong kỳ hiện tại.</Note>
       </Page>
     );
@@ -123,7 +132,11 @@ export default function TeamEvidencePage() {
   // Không có mốc → query bị tắt (`enabled`) và `Loaded` sẽ quay Skeleton mãi; nói thẳng thay vì thế.
   if (!roundId) {
     return (
-      <Page title="Nộp minh chứng" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="evd-workspace"
+        title="Nộp minh chứng"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
         {working.isLoading ? (
           <Skeleton rows={6} />
         ) : working.error ? (
@@ -140,210 +153,235 @@ export default function TeamEvidencePage() {
 
   return (
     <Page
+      className="evd-workspace"
       title={sub ? `Minh chứng · ${sub.projectCode} · ${sub.roundName}` : 'Nộp minh chứng'}
-      description="Nộp minh chứng theo tag bắt buộc của mốc. Hết hạn nộp là tài liệu bị niêm phong."
+      description="Nộp tài liệu theo tag bắt buộc trước hạn niêm phong."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      actions={
+        working.roundList.length > 0 ? (
+          <div className="flex items-center gap-2">
+            <label htmlFor="evd-round-picker" className="text-muted-foreground text-xs font-medium">
+              Mốc:
+            </label>
+            <Select
+              id="evd-round-picker"
+              value={roundId}
+              onChange={(e) => void navigate(ROUTES.teamEvidence(Number(e.target.value)))}
+              className="h-9 w-auto min-w-[13rem] text-sm"
+            >
+              {working.roundList.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        ) : undefined
+      }
     >
       <Loaded query={submission} rows={8} messages={EVD_MESSAGES} waiting={['NOT_FOUND']}>
         {(data) => (
-          <div className="space-y-8">
-            <Section id="overview" title="Tình trạng bộ minh chứng">
-              <SubmissionStatusList data={data} />
-
-              {data.missingRequiredTags.length > 0 && (
-                <div className="mt-4">
-                  <Note dismissible icon={AlertTriangle}>
-                    Nhóm còn thiếu các tag bắt buộc của mốc:{' '}
-                    <span className="font-medium">{data.missingRequiredTags.join(', ')}</span>. Bạn
-                    vẫn có thể chốt danh sách, nhưng bộ minh chứng sẽ bị niêm phong với cờ
-                    &quot;Thiếu tài liệu bắt buộc&quot;.
-                  </Note>
-                </div>
-              )}
-
-              {!isLeader && (
-                <div className="mt-4">
-                  <Note dismissible icon={ShieldAlert}>
-                    Bạn đang xem với tư cách thành viên nhóm (Member). Chỉ Trưởng nhóm (Leader) mới
-                    có quyền tải tài liệu và chốt niêm phong.
-                  </Note>
-                </div>
-              )}
-
-              {data.status === 'Sealed' && (
-                <div className="mt-4">
-                  <Note dismissible icon={Lock}>
-                    Bộ minh chứng đã được niêm phong vĩnh viễn vào lúc{' '}
-                    <span className="figures">
-                      {data.sealedAt ? formatDateTime(data.sealedAt) : ''}
-                    </span>
-                    . Mọi thay đổi đều đã bị khoá.
-                  </Note>
-                </div>
-              )}
-
-              {isLeader && data.canUpload && (
-                <div className="flex flex-wrap items-center gap-3 pt-4">
-                  {data.status === 'Draft' && (
-                    <InlineConfirm
-                      label="Chốt tài liệu (Finalize)"
-                      confirmLabel="Xác nhận chốt tài liệu"
-                      consequence="Chốt danh sách tài liệu minh chứng để sẵn sàng niêm phong. Sau khi chốt, nhóm vẫn có thể huỷ chốt trước hạn nộp. Khi hết hạn nộp, hệ thống tự động niêm phong vĩnh viễn và chụp commit code từ nhánh mặc định."
-                      disabled={data.artifacts.length === 0 || finalize.isPending}
-                      pending={finalize.isPending}
-                      onConfirm={() => finalize.mutateAsync()}
-                    />
-                  )}
-
-                  {data.status === 'Finalized' && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => unfinalize.mutate()}
-                      disabled={unfinalize.isPending}
-                    >
-                      {unfinalize.isPending ? 'Đang mở lại…' : 'Huỷ chốt (để tải thêm)'}
-                    </Button>
-                  )}
-                </div>
-              )}
-
-              {finalize.error && (
-                <div className="mt-4">
-                  <ProblemNotice error={finalize.error} messages={EVD_MESSAGES} />
-                </div>
-              )}
-
-              {unfinalize.error && (
-                <div className="mt-4">
-                  <ProblemNotice error={unfinalize.error} messages={EVD_MESSAGES} />
-                </div>
-              )}
-            </Section>
-
-            {/* Form tải tài liệu lên */}
-            {canUpload && data.status === 'Draft' && (
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            <div className="min-w-0 space-y-6 lg:col-span-5">
               <Section
-                id="upload"
-                title="Tải lên tài liệu mới"
+                id="overview"
+                title="Tổng quan bộ minh chứng"
                 aside={
-                  !showUploadForm ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setShowUploadForm(true);
-                        setClientError(null);
-                        setUploadSuccess(false);
-                      }}
-                    >
-                      <Plus className="size-4" aria-hidden="true" />
-                      Thêm tài liệu
-                    </Button>
+                  isLeader && data.canUpload ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {data.status === 'Draft' && (
+                        <InlineConfirm
+                          label="Chốt tài liệu"
+                          confirmLabel="Xác nhận chốt"
+                          consequence="Khoá danh sách tài liệu hiện tại (vẫn huỷ chốt được trước hạn). Quá hạn nộp, hệ thống niêm phong vĩnh viễn và tự chụp commit nhánh mặc định."
+                          disabled={data.artifacts.length === 0 || finalize.isPending}
+                          pending={finalize.isPending}
+                          onConfirm={() => finalize.mutateAsync()}
+                        />
+                      )}
+
+                      {data.status === 'Finalized' && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => unfinalize.mutate()}
+                          disabled={unfinalize.isPending}
+                        >
+                          {unfinalize.isPending ? 'Đang mở lại…' : 'Huỷ chốt'}
+                        </Button>
+                      )}
+                    </div>
                   ) : undefined
                 }
               >
-                {showUploadForm && (
-                  <form
-                    onSubmit={handleUploadSubmit}
-                    className="border-border max-w-[800px] space-y-4 rounded-lg border p-5"
-                  >
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <Field label="Tag tài liệu" hint="Chọn loại báo cáo / tài liệu">
-                        {(a) => (
-                          <Select {...a} name="artifactTypeCode" required>
-                            <option value="">-- Chọn tag --</option>
-                            {artifactTypes.data?.map((t) => (
-                              <option key={t.code} value={t.code}>
-                                {t.code} · {t.name}
-                              </option>
-                            ))}
-                          </Select>
-                        )}
-                      </Field>
+                <SubmissionStatusList data={data} columns={2} />
 
-                      <Field
-                        label="File đính kèm"
-                        hint={`Hỗ trợ: ${ALLOWED_ARTIFACT_EXTENSIONS.join(' ')} (tối đa ${MAX_UPLOAD_MB} MB)`}
-                      >
-                        {(a) => (
-                          <FileField
-                            {...a}
-                            name="file"
-                            accept={ALLOWED_ARTIFACT_EXTENSIONS.join(',')}
-                          />
-                        )}
-                      </Field>
+                <div className="mt-4 space-y-2.5">
+                  {data.missingRequiredTags.length > 0 && (
+                    <Note dismissible icon={AlertTriangle}>
+                      Thiếu tag bắt buộc:{' '}
+                      <span className="font-medium">{data.missingRequiredTags.join(', ')}</span>.{' '}
+                      {data.status === 'Sealed'
+                        ? 'Bộ đã niêm phong với cờ thiếu tài liệu.'
+                        : 'Vẫn chốt được, nhưng sẽ niêm phong với cờ thiếu tài liệu nếu chưa bổ sung.'}
+                    </Note>
+                  )}
 
-                      <Field
-                        label="Hoặc liên kết ngoài (URL)"
-                        hint="Dành cho video demo hoặc slide trực tuyến"
-                        className="sm:col-span-2"
-                      >
-                        {(a) => (
-                          <Input
-                            {...a}
-                            name="externalUrl"
-                            type="url"
-                            placeholder="https://..."
-                            maxLength={500}
-                            className="h-9"
-                          />
-                        )}
-                      </Field>
+                  {!isLeader && (
+                    <Note dismissible icon={ShieldAlert}>
+                      Chế độ chỉ đọc (Member) — chỉ Trưởng nhóm mới được tải lên và chốt niêm phong.
+                    </Note>
+                  )}
 
-                      <Field
-                        label="Ghi chú thay đổi"
-                        hint="Tóm tắt nội dung phiên bản mới này"
-                        className="sm:col-span-2"
-                      >
-                        {(a) => (
-                          <Textarea
-                            {...a}
-                            name="changeNote"
-                            maxLength={500}
-                            rows={2}
-                            placeholder="Ví dụ: Bổ sung biểu đồ luồng theo góp ý mốc trước..."
-                          />
-                        )}
-                      </Field>
-                    </div>
+                  {data.status === 'Sealed' && (
+                    <Note dismissible icon={Lock}>
+                      Đã niêm phong lúc{' '}
+                      <span className="figures">
+                        {data.sealedAt ? formatDateTime(data.sealedAt) : ''}
+                      </span>{' '}
+                      — mọi thay đổi đã bị khoá.
+                    </Note>
+                  )}
+                </div>
 
-                    {clientError && (
-                      <p className="text-destructive text-sm font-medium">{clientError}</p>
-                    )}
+                {finalize.error && (
+                  <div className="mt-4">
+                    <ProblemNotice error={finalize.error} messages={EVD_MESSAGES} />
+                  </div>
+                )}
 
-                    {upload.error && <ProblemNotice error={upload.error} messages={EVD_MESSAGES} />}
+                {unfinalize.error && (
+                  <div className="mt-4">
+                    <ProblemNotice error={unfinalize.error} messages={EVD_MESSAGES} />
+                  </div>
+                )}
+              </Section>
 
-                    <div className="flex items-center gap-2 pt-2">
-                      <Button
-                        type="submit"
-                        disabled={upload.isPending}
-                        className="h-9 px-4 font-medium"
-                      >
-                        {upload.isPending ? 'Đang tải lên…' : 'Tải lên tài liệu'}
-                      </Button>
+              {/* Form tải tài liệu lên */}
+              {canUpload && data.status === 'Draft' && (
+                <Section
+                  id="upload"
+                  title="Tải lên tài liệu mới"
+                  aside={
+                    !showUploadForm ? (
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => setShowUploadForm(false)}
+                        size="sm"
+                        onClick={() => {
+                          setShowUploadForm(true);
+                          setClientError(null);
+                          setUploadSuccess(false);
+                        }}
                       >
-                        Huỷ
+                        <Plus className="size-4" aria-hidden="true" />
+                        Thêm tài liệu
                       </Button>
-                    </div>
-                  </form>
-                )}
-              </Section>
-            )}
+                    ) : undefined
+                  }
+                >
+                  {showUploadForm && (
+                    <form onSubmit={handleUploadSubmit} className="space-y-4">
+                      <div className="grid grid-cols-1 gap-4">
+                        <Field label="Tag tài liệu" hint="Chọn loại báo cáo / tài liệu">
+                          {(a) => (
+                            <Select {...a} name="artifactTypeCode" required>
+                              <option value="">-- Chọn tag --</option>
+                              {artifactTypes.data?.map((t) => (
+                                <option key={t.code} value={t.code}>
+                                  {t.code} · {t.name}
+                                </option>
+                              ))}
+                            </Select>
+                          )}
+                        </Field>
 
-            {uploadSuccess && (
-              <Note dismissible icon={CheckCircle2}>
-                Đã tải lên tài liệu mới thành công. Phiên bản mới nhất đã được cập nhật.
-              </Note>
-            )}
+                        <Field
+                          label="File đính kèm"
+                          hint={`Hỗ trợ: ${ALLOWED_ARTIFACT_EXTENSIONS.join(' ')} (tối đa ${MAX_UPLOAD_MB} MB)`}
+                        >
+                          {(a) => (
+                            <FileField
+                              {...a}
+                              name="file"
+                              accept={ALLOWED_ARTIFACT_EXTENSIONS.join(',')}
+                            />
+                          )}
+                        </Field>
 
-            <SubmissionArtifactsSection data={data} />
+                        <Field
+                          label="Hoặc liên kết ngoài (URL)"
+                          hint="Dành cho video demo hoặc slide trực tuyến"
+                        >
+                          {(a) => (
+                            <Input
+                              {...a}
+                              name="externalUrl"
+                              type="url"
+                              placeholder="https://..."
+                              maxLength={500}
+                              className="h-9"
+                            />
+                          )}
+                        </Field>
+
+                        <Field label="Ghi chú thay đổi" hint="Tóm tắt nội dung phiên bản mới này">
+                          {(a) => (
+                            <Textarea
+                              {...a}
+                              name="changeNote"
+                              maxLength={500}
+                              rows={2}
+                              placeholder="Ví dụ: Bổ sung biểu đồ luồng theo góp ý mốc trước..."
+                            />
+                          )}
+                        </Field>
+                      </div>
+
+                      {clientError && (
+                        <p role="alert" className="text-destructive text-sm font-medium">
+                          {clientError}
+                        </p>
+                      )}
+
+                      {upload.error && (
+                        <ProblemNotice error={upload.error} messages={EVD_MESSAGES} />
+                      )}
+
+                      <div className="flex items-center gap-2 pt-2">
+                        <Button
+                          type="submit"
+                          disabled={upload.isPending}
+                          className="h-9 px-4 font-medium"
+                        >
+                          {upload.isPending ? 'Đang tải lên…' : 'Tải lên tài liệu'}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setShowUploadForm(false)}
+                        >
+                          Huỷ
+                        </Button>
+                      </div>
+                    </form>
+                  )}
+                </Section>
+              )}
+
+              {uploadSuccess && (
+                <div role="status">
+                  <Note dismissible icon={CheckCircle2}>
+                    Đã tải lên tài liệu mới thành công. Phiên bản mới nhất đã được cập nhật.
+                  </Note>
+                </div>
+              )}
+            </div>
+
+            <div className="min-w-0 lg:col-span-7">
+              <SubmissionArtifactsSection data={data} />
+            </div>
           </div>
         )}
       </Loaded>

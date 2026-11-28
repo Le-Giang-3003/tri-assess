@@ -194,7 +194,9 @@ function StudentEvidenceContent({
                 Đã nộp đủ ({formatCount(sub.requiredTags.length)} tag)
               </span>
             ) : (
-              <span className="text-destructive">
+              <span
+                className={sub.isIncomplete ? 'text-destructive' : 'text-[var(--status-warning)]'}
+              >
                 Còn thiếu {formatCount(missingCount)}/{formatCount(sub.requiredTags.length)} tag
               </span>
             )}
