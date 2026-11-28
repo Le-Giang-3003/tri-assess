@@ -191,6 +191,7 @@ export interface DemoIssueInput {
   severity: DemoIssueSeverity;
   title: string;
   stepsToReproduce?: string | null;
+  screenshotStorageKey?: string | null;
   workflowId?: number | null;
 }
 

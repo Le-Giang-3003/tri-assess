@@ -1,13 +1,18 @@
-import { useState } from 'react';
+import { AlertTriangle, Clock, Lock, Save } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 
-import { Note } from '@/components/common/DataList';
+import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Skeleton } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ROUTES } from '@/constants/routes';
+import { useSubmission } from '@/features/evd/api/evd-api';
 import { useTeamAccess } from '@/features/reg/api/reg-api';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, formatShortDateTime } from '@/lib/format';
+import { ApiError } from '@/lib/problem-details';
 
 import {
   useIndividualEligibility,
@@ -17,99 +22,187 @@ import {
   useSaveOgaScores,
 } from '../api/obs-api';
 import { useTeamRound } from '../hooks/useTeamRound';
-import { OBS_MESSAGES, REASON_LABEL } from '../labels';
+import { OBS_MESSAGES } from '../labels';
 import type { OgaScoreSet } from '../types';
+import { EligibilityTable } from './EligibilityTable';
 import { JudgmentTable } from './JudgmentTable';
 import { RoundPicker } from './RoundPicker';
+import { SourceBadge } from './SourceBadge';
 
-function OgaTable({ data, canEdit, teamId }: { data: OgaScoreSet; canEdit: boolean; teamId: number }) {
+function OgaTable({
+  data,
+  canEdit,
+  isPm,
+  teamId,
+}: {
+  data: OgaScoreSet;
+  canEdit: boolean;
+  isPm: boolean;
+  teamId: number;
+}) {
   const save = useSaveOgaScores(teamId);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const key = (studentId: number, reportNo: number) => `${studentId}-${reportNo}`;
   const entries = Object.entries(draft).filter(([, v]) => v !== '');
 
+  const isComponentsMissing =
+    save.error instanceof ApiError && save.error.code === 'OGA_COMPONENTS_NOT_CONFIGURED';
+
   return (
     <div className="space-y-3">
       {data.lock.lockedReportNumbers.length > 0 && (
-        <Note dismissible>
-          Các phần {data.lock.lockedReportNumbers.join(', ')} đã khoá vì buổi hội đồng của nhóm đã bắt
-          đầu. Gửi điểm của phần đã khoá sẽ bị từ chối cả request.
+        <Note icon={Lock}>
+          Các phần {data.lock.lockedReportNumbers.join(', ')} đã khoá vì buổi hội đồng của nhóm đã
+          bắt đầu. Gửi điểm của phần đã khoá sẽ bị từ chối cả request.
         </Note>
       )}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-[44rem] text-left text-sm">
           <caption className="sr-only">
             Điểm OGA từng sinh viên theo phần báo cáo.{' '}
             {data.components
               .map((c) => `${c.name}: trọng số ${c.weightPercent}%, sàn ${c.minPartScore}`)
               .join('; ')}
           </caption>
-          <thead className="text-muted-foreground">
+          <thead className="text-muted-foreground border-border border-b">
             <tr>
-              <th scope="col" className="py-2 pr-4 font-normal">
+              <th scope="col" className="py-2 pr-4 font-medium">
                 Sinh viên
               </th>
               {data.components.map((c) => (
-                <th
-                  key={c.reportNo}
-                  scope="col"
-                  className="py-2 pr-3 text-right font-normal"
-                  title={`Trọng số ${c.weightPercent}%, sàn ${c.minPartScore}`}
-                >
-                  {c.name}
+                <th key={c.reportNo} scope="col" className="px-2 py-2 text-right font-medium">
+                  <div>{c.name}</div>
+                  <div className="figures text-muted-foreground text-xs font-normal">
+                    {c.weightPercent}% · sàn ≥ {c.minPartScore}
+                  </div>
                 </th>
               ))}
-              <th scope="col" className="py-2 text-right font-normal">
-                OGA
+              <th scope="col" className="py-2 pl-3 text-right font-medium">
+                OGA hiện tại
               </th>
             </tr>
           </thead>
           <tbody>
             {data.students.map((s) => (
-              <tr key={s.studentId} className="border-border border-t">
-                <td className="py-2 pr-4">{s.studentName}</td>
-                {s.parts.map((p) => (
-                  <td key={p.reportNo} className="py-2 pr-3 text-right">
-                    {canEdit && !p.isLocked ? (
-                      <Input
-                        aria-label={`Điểm phần ${p.reportNo} của ${s.studentName}`}
-                        type="number"
-                        min={0}
-                        max={10}
-                        step="0.1"
-                        className="ml-auto w-20"
-                        placeholder={p.score === null ? '' : String(p.score)}
-                        value={draft[key(s.studentId, p.reportNo)] ?? ''}
-                        onChange={(e) => setDraft((d) => ({ ...d, [key(s.studentId, p.reportNo)]: e.target.value }))}
-                      />
-                    ) : (
-                      <span className={p.isBelowMinimum ? 'text-destructive' : undefined}>{p.score ?? '—'}</span>
-                    )}
-                  </td>
-                ))}
-                <td className="py-2 text-right tabular-nums">{s.currentOga ?? '—'}</td>
+              <tr key={s.studentId} className="border-border border-t align-middle">
+                <td className="py-2.5 pr-4">
+                  <div className="font-medium">{s.studentName}</div>
+                  {s.studentCode && (
+                    <div className="figures text-muted-foreground text-xs">{s.studentCode}</div>
+                  )}
+                </td>
+                {s.parts.map((p) => {
+                  const comp = data.components.find((c) => c.reportNo === p.reportNo);
+                  const minScore = comp?.minPartScore ?? 0;
+                  const draftVal = draft[key(s.studentId, p.reportNo)];
+                  const hasDraft = draftVal !== undefined && draftVal !== '';
+                  const effectiveScore = hasDraft ? Number(draftVal) : p.score;
+                  const belowMin =
+                    effectiveScore !== null && !Number.isNaN(effectiveScore) && effectiveScore < minScore;
+
+                  return (
+                    <td key={p.reportNo} className="px-2 py-2.5 text-right">
+                      {canEdit && !p.isLocked ? (
+                        <div className="flex flex-col items-end gap-1">
+                          <Input
+                            aria-label={`Điểm phần ${p.reportNo} của ${s.studentName}`}
+                            type="number"
+                            min={0}
+                            max={10}
+                            step="0.1"
+                            className={`figures ml-auto w-20 text-right ${
+                              hasDraft ? 'border-primary' : ''
+                            }`}
+                            placeholder={p.score === null ? '—' : String(p.score)}
+                            value={draftVal ?? ''}
+                            onChange={(e) =>
+                              setDraft((d) => ({ ...d, [key(s.studentId, p.reportNo)]: e.target.value }))
+                            }
+                          />
+                          {belowMin && (
+                            <span className="text-status-warning inline-flex items-center gap-0.5 text-xs">
+                              <AlertTriangle className="size-3" aria-hidden="true" />
+                              Dưới sàn
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="inline-flex items-center justify-end gap-1">
+                          {p.isLocked && (
+                            <Lock
+                              className="text-muted-foreground size-3 shrink-0"
+                              aria-label="Đã khoá"
+                            />
+                          )}
+                          <span
+                            className={`figures ${
+                              p.isBelowMinimum ? 'text-status-error font-medium' : ''
+                            }`}
+                          >
+                            {p.score ?? '—'}
+                          </span>
+                          {p.isBelowMinimum && (
+                            <AlertTriangle
+                              className="text-status-error size-3.5 shrink-0"
+                              aria-label="Dưới điểm sàn"
+                            />
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  );
+                })}
+                <td className="figures py-2.5 pl-3 text-right font-semibold">
+                  {s.currentOga ?? '—'}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {canEdit && (
-        <Button
-          disabled={save.isPending || entries.length === 0}
-          onClick={() =>
-            save.mutate(
-              entries.map(([k, v]) => {
-                const [studentId = 0, reportNo = 0] = k.split('-').map(Number);
-                return { studentId, reportNo, score: Number(v) };
-              }),
-              { onSuccess: () => setDraft({}) },
-            )
-          }
-        >
-          Lưu điểm OGA
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            disabled={save.isPending || entries.length === 0}
+            onClick={() =>
+              save.mutate(
+                entries.map(([k, v]) => {
+                  const [studentId = 0, reportNo = 0] = k.split('-').map(Number);
+                  return { studentId, reportNo, score: Number(v) };
+                }),
+                { onSuccess: () => setDraft({}) },
+              )
+            }
+          >
+            <Save className="size-4" aria-hidden="true" />
+            Lưu điểm OGA{entries.length > 0 ? ` (${entries.length})` : ''}
+          </Button>
+          {entries.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={save.isPending}
+              onClick={() => setDraft({})}
+            >
+              Huỷ thay đổi
+            </Button>
+          )}
+        </div>
       )}
-      {save.error && <ProblemNotice error={save.error} messages={OBS_MESSAGES} />}
+      {save.error && (
+        <ProblemNotice
+          error={save.error}
+          messages={OBS_MESSAGES}
+          action={
+            isComponentsMissing && isPm ? (
+              <Link to={ROUTES.pmTerms} className="text-sm underline">
+                Mở màn cấu hình kỳ
+              </Link>
+            ) : undefined
+          }
+        />
+      )}
     </div>
   );
 }
@@ -125,13 +218,43 @@ export function InternalScreen({ teamId }: { teamId: number }) {
   const save = useSaveInternalJudgments(round.roundId ?? 0, teamId);
   const oga = useOgaScores(teamId);
   const eligibility = useIndividualEligibility(round.roundId, teamId);
+  const submission = useSubmission(round.roundId, teamId);
+  const [now, setNow] = useState(() => Date.now());
+  const lockAt = submission.data?.lockAt;
+  const isSealed = Boolean(internal.data?.sealedAt);
+
+  useEffect(() => {
+    if (!lockAt || isSealed) return;
+    const id = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, [lockAt, isSealed]);
 
   if (round.isPending) return <Skeleton rows={6} />;
   if (!round.roundId) return <Note>Kỳ của nhóm chưa có mốc nào.</Note>;
 
+  const isOverdueLock = lockAt ? Date.parse(lockAt) < now : false;
+
   return (
     <div className="space-y-10">
-      <RoundPicker round={round} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <RoundPicker round={round} />
+        <div className="flex flex-wrap items-center gap-2">
+          <SourceBadge source="Internal" note="GVHD" />
+          {internal.data?.sealedAt ? (
+            <StatusTag tone="neutral">
+              <Lock className="size-3" aria-hidden="true" />
+              Niêm phong {formatShortDateTime(internal.data.sealedAt)}
+            </StatusTag>
+          ) : (
+            lockAt && (
+              <StatusTag tone={isOverdueLock ? 'alert' : 'strong'}>
+                <Clock className="size-3" aria-hidden="true" />
+                Hạn niêm phong: {formatDateTime(lockAt)}
+              </StatusTag>
+            )
+          )}
+        </div>
+      </div>
 
       <Section
         id="judgments"
@@ -141,39 +264,46 @@ export function InternalScreen({ teamId }: { teamId: number }) {
         <Loaded query={internal} rows={6} messages={OBS_MESSAGES}>
           {(data) => (
             <div className="space-y-3">
-              {data.isReadOnly && <Note dismissible>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>}
+              {data.isReadOnly && (
+                <Note icon={Lock}>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>
+              )}
               <JudgmentTable
                 slots={data.claims}
                 readOnly={data.isReadOnly || !access.isSupervisor}
                 saving={save.isPending}
                 error={save.error}
                 onSave={(input) => save.mutate([input])}
+                onSaveMany={(inputs) => save.mutate(inputs)}
               />
             </div>
           )}
         </Loaded>
       </Section>
 
-      <Section id="oga" title="Điểm OGA">
+      <Section
+        id="oga"
+        title="Điểm OGA"
+        hint="Báo cáo 1–6 khoá khi Hội đồng 1.1 bắt đầu; Báo cáo 7 khoá khi Hội đồng 1.2 bắt đầu"
+      >
         <Loaded query={oga} rows={5} messages={OBS_MESSAGES}>
-          {(data) => <OgaTable data={data} canEdit={access.isSupervisor} teamId={teamId} />}
+          {(data) => (
+            <OgaTable
+              data={data}
+              canEdit={access.isSupervisor}
+              isPm={access.isPm}
+              teamId={teamId}
+            />
+          )}
         </Loaded>
       </Section>
 
-      <Section id="eligibility" title="Điều kiện cá nhân" hint="Tính lại mỗi lần đọc từ điểm OGA và tỉ lệ dự họp">
+      <Section
+        id="eligibility"
+        title="Điều kiện cá nhân"
+        hint="Tính lại mỗi lần đọc từ điểm OGA và tỉ lệ dự họp; sinh viên chưa đạt vẫn dự Hội đồng 1.1 để xét chính thức (BR-39)"
+      >
         <Loaded query={eligibility} rows={4} messages={OBS_MESSAGES}>
-          {(list) => (
-            <ul className="divide-border divide-y text-sm">
-              {list.map((s) => (
-                <li key={s.studentId} className="py-2">
-                  <strong>{s.studentName}</strong> — {s.isEligible ? 'Đủ điều kiện' : 'Chưa đủ điều kiện'}
-                  {s.reasonCodes.length > 0 && (
-                    <span className="text-muted-foreground"> ({s.reasonCodes.map((c) => REASON_LABEL[c]).join('; ')})</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+          {(list) => <EligibilityTable list={list} />}
         </Loaded>
       </Section>
     </div>

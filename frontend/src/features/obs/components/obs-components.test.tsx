@@ -8,12 +8,15 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { apiRequest } from '@/lib/api-client';
+import { ApiError } from '@/lib/problem-details';
 import { useSession } from '@/stores/session';
 import type { AuthSession } from '@/types/auth';
 
 import type { ClaimObservationSlot, ManualJudgmentInput } from '../types';
 import { ContributionsPanel, CouncilSessionsPanel, InternalAssessmentPanel } from './DashboardPanels';
+import { EligibilityTable } from './EligibilityTable';
 import { JudgmentTable } from './JudgmentTable';
+import { DemoTab, MinutesTab } from './SessionTabs';
 
 vi.mock('@/lib/api-client', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
@@ -95,6 +98,38 @@ describe('JudgmentTable', () => {
     table(slot(), { readOnly: true });
     expect(screen.queryByRole('button', { name: 'Lưu' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Giá trị')).toBeDisabled();
+  });
+
+  it('lưu tất cả thay đổi gửi toàn bộ dòng đã sửa một lần', () => {
+    const onSaveMany = vi.fn<(inputs: ManualJudgmentInput[]) => void>();
+    render(
+      <JudgmentTable
+        slots={[
+          slot({ claimDefinitionId: 1, claimCode: 'C1a', title: 'Tiêu chí 1' }),
+          slot({ claimDefinitionId: 2, claimCode: 'C1b', title: 'Tiêu chí 2' }),
+        ]}
+        readOnly={false}
+        saving={false}
+        error={null}
+        onSave={vi.fn()}
+        onSaveMany={onSaveMany}
+      />,
+    );
+    const inputs = screen.getAllByLabelText('Giá trị');
+    fireEvent.change(inputs[0]!, { target: { value: '3' } });
+    fireEvent.change(inputs[1]!, { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: /Lưu tất cả thay đổi \(2\)/ }));
+    expect(onSaveMany).toHaveBeenCalledWith([
+      expect.objectContaining({ claimDefinitionId: 1, number: 3 }),
+      expect.objectContaining({ claimDefinitionId: 2, number: 5 }),
+    ]);
+  });
+
+  it('sau khi khoá, đổi giá trị mà không nhập ghi chú thì khoá nút lưu và nhắc lý do', () => {
+    table(slot({ number: 5 }), { requireNote: true });
+    fireEvent.change(screen.getByLabelText('Giá trị'), { target: { value: '6' } });
+    expect(screen.getByText(/Đã khoá đánh giá: nhập ghi chú lý do/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled();
   });
 });
 
@@ -247,5 +282,168 @@ describe('panel không có nhóm nào', () => {
       councilMemberships: [],
     });
     expect(await screen.findByText(/chưa thuộc nhóm nào/)).toBeInTheDocument();
+  });
+});
+
+describe('EligibilityTable', () => {
+  it('phân biệt rõ Đạt, Chưa đạt và Chưa đủ dữ liệu cho A3, S1, S2', () => {
+    render(
+      <EligibilityTable
+        list={[
+          {
+            studentId: 1,
+            studentName: 'Nguyễn An',
+            studentCode: 'SE180001',
+            meetsOgaPartFloor: true,
+            currentOga: 7.5,
+            meetsOgaAverage: null,
+            supervisorMeetingRate: 60,
+            meetsMeetingAttendance: false,
+            isEligible: false,
+            reasonCodes: ['meeting_attendance_below_threshold'],
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText('Đạt')).toBeInTheDocument();
+    expect(screen.getByText('Chưa đủ dữ liệu')).toBeInTheDocument();
+    expect(screen.getByText('Chưa đạt')).toBeInTheDocument();
+    expect(screen.getByText('Có cảnh báo')).toBeInTheDocument();
+  });
+});
+
+describe('SessionTabs enhancements', () => {
+  it('tab Demo gửi được kết quả kiểm tra giao dịch cho use case được chọn', async () => {
+    vi.mocked(apiRequest)
+      .mockReset()
+      .mockImplementation((cfg) => {
+        const url = cfg.url ?? '';
+        if (url.endsWith('/demo-results') && cfg.method === 'GET') {
+          return Promise.resolve({
+            reviewSessionId: 11,
+            teamId: 7,
+            demoBuildSha: null,
+            sealedCommitSha: null,
+            isCommitMismatch: null,
+            transactionCheckUseCaseIds: [10],
+            workflows: [],
+            useCases: [
+              {
+                useCaseId: 10,
+                code: 'UC-01',
+                name: 'Đăng nhập',
+                teamStatus: 'Completed',
+                demoResult: 'Passed',
+                demoTransactionsVerified: null,
+                transactionCount: 4,
+                isSelectedForTransactionCheck: true,
+                isCompleted: true,
+                isContradictedByDemo: false,
+              },
+            ],
+          });
+        }
+        if (url.endsWith('/demo-issues')) {
+          return Promise.resolve({
+            reviewSessionId: 11,
+            minorCount: 0,
+            logicErrorCount: 0,
+            showStopperCount: 0,
+            items: [],
+          });
+        }
+        return Promise.resolve({});
+      });
+
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <DemoTab sessionId={11} />
+      </QueryClientProvider>,
+    );
+
+    const txSelect = await screen.findByLabelText('Kiểm tra giao dịch UC-01');
+    fireEvent.change(txSelect, { target: { value: 'true' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu kết quả demo' }));
+
+    await waitFor(() => {
+      const putCall = vi
+        .mocked(apiRequest)
+        .mock.calls.find(([c]) => c.method === 'PUT' && c.url === '/review-sessions/11/demo-results');
+      expect(putCall?.[0].data).toEqual({
+        demoBuildSha: null,
+        workflows: [],
+        useCases: [
+          {
+            useCaseId: 10,
+            demoResult: 'Passed',
+            demoTransactionsVerified: true,
+          },
+        ],
+      });
+    });
+  });
+
+  it('tab Biên bản hiển thị đối chiếu khi gặp 409 MINUTE_ENTRY_CONFLICT', async () => {
+    vi.mocked(apiRequest)
+      .mockReset()
+      .mockImplementation((cfg) => {
+        const url = cfg.url ?? '';
+        if (url.endsWith('/minutes') && cfg.method === 'GET') {
+          return Promise.resolve({
+            reviewSessionId: 11,
+            isReadOnly: false,
+            myCouncilRole: 'Reviewer',
+            entries: [
+              {
+                id: 5,
+                sequence: 1,
+                authorUserId: 1,
+                authorName: 'GV A',
+                content: 'Bản cũ',
+                createdAt: '2026-11-20T08:00:00Z',
+                updatedAt: '2026-11-20T08:00:00Z',
+                lastEditedByUserId: null,
+                lastEditedByName: null,
+                rowVersion: 1,
+                canEdit: true,
+              },
+            ],
+          });
+        }
+        if (url === '/minutes/5' && cfg.method === 'PATCH') {
+          return Promise.reject(
+            new ApiError({
+              type: 'about:blank',
+              title: 'Conflict',
+              status: 409,
+              detail: null,
+              instance: '',
+              code: 'MINUTE_ENTRY_CONFLICT',
+              source: 'Conflict',
+              traceId: 't1',
+              errors: null,
+              currentContent: 'Nội dung mới từ thư ký',
+              currentRowVersion: 2,
+            }),
+          );
+        }
+        return Promise.resolve({});
+      });
+
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MinutesTab sessionId={11} />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }));
+    fireEvent.change(screen.getByLabelText('Nội dung dòng biên bản'), {
+      target: { value: 'Bản tôi đang gõ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
+
+    expect(await screen.findByText(/Nội dung mới từ thư ký/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Nạp bản máy chủ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Gửi đè bằng bản của tôi' })).toBeInTheDocument();
   });
 });

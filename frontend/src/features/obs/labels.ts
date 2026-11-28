@@ -5,6 +5,7 @@ import type {
   DemoIssueSeverity,
   DemoResult,
   EligibilityReasonCode,
+  ObservationStatus,
   ReviewSessionStatus,
 } from './types';
 
@@ -12,6 +13,19 @@ export const LEVEL_LABEL: Record<ClaimLevel, string> = {
   Pass: 'Đạt',
   NeedsRevision: 'Cần chỉnh sửa',
   Fail: 'Không đạt',
+};
+
+export const OBSERVATION_STATUS_LABEL: Record<ObservationStatus, string> = {
+  Declared: 'Nhóm khai',
+  Confirmed: 'GVHD xác nhận',
+  Recorded: 'Đã ghi',
+  Unavailable: 'Chưa có số liệu',
+};
+
+export const SOURCE_LABEL: Record<'Internal' | 'External' | 'Industry', string> = {
+  Internal: 'Nguồn: Internal',
+  External: 'Nguồn: External',
+  Industry: 'Nguồn: Industry',
 };
 
 export const DEMO_RESULT_LABEL: Record<DemoResult, string> = {

@@ -1,5 +1,7 @@
 // Hợp đồng của docs/api/obs.md (TypeScript).
 
+import type { TraceabilityMatrix } from '@/features/reg/types';
+
 export type ClaimValueType = 'Level' | 'YesNo' | 'Number';
 export type ClaimLevel = 'Pass' | 'NeedsRevision' | 'Fail';
 export type ClaimScope = 'Team' | 'Individual';
@@ -296,7 +298,7 @@ export interface EvidenceDossier {
   commitSha: string | null;
   isIncomplete: boolean;
   generatedAt: string;
-  traceability: unknown; // TraceabilityMatrix — xem reg.md
+  traceability: TraceabilityMatrix | null;
   useCases: {
     registeredCount: number;
     completedCount: number;
