@@ -1,22 +1,36 @@
 # TriAssess Backend — Thống kê chức năng & Test plan thủ công (Swagger / Postman)
 
-> **Cập nhật:** 2026-11-22 · **Commit:** `1465e81` (`feat(AI+TRI)`)
+> **Cập nhật:** 2026-11-24 · **Commit:** `18a0f06`
 >
 > Tài liệu này **đếm từ code**, không đếm từ tài liệu. Mỗi endpoint trong bảng dưới đây được trích ra
-> từ attribute `[Route]` + `[HttpGet|Post|Put|Patch|Delete]` + `[Authorize]` của **37 controller class
-> trong 28 file** ở `backend/src/TriAssess.Api/Controllers/`. `CLAUDE.md` §6 đã đồng bộ theo cách đếm này.
+> từ attribute `[Route]` + `[HttpGet|Post|Put|Patch|Delete]` + `[Authorize]` của **40 controller class
+> trong 29 file** ở `backend/src/TriAssess.Api/Controllers/`. `CLAUDE.md` §6 đã đồng bộ theo cách đếm này.
 >
 > **Hai cách đếm, đều đúng:** ở đây một action là một endpoint; `docs/api/<module>.md` đếm theo **mục tài liệu**
 > và gộp các action cùng chia một hợp đồng — ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues`
-> thành một mục (20 mục / 26 action), `tri.md` gộp còn 22 mục / 25 action. Đừng "sửa" bên này cho khớp bên kia.
+> thành một mục (20 mục / 26 action), `tri.md` gộp còn 22 mục / 25 action, `rpt.md` còn 13 mục / 14 action.
+> Đừng "sửa" bên này cho khớp bên kia.
+>
+> **Một endpoint không nhất thiết thuộc module của file controller chứa nó.** Hai chỗ đáng nhớ:
+> `GET /rounds/{id}/progress` ở `RoundsController.cs` nhưng là **`FR-RPT-01`** (đợt 12), còn
+> `GET /people-lookup` là của **ACD** (`Application.Academic.Queries`, `docs/api/acd.md` 1.2.0).
+> Chia module theo FR, không theo tên file.
+>
+> **Cần phủ theo từng endpoint thay vì theo kịch bản?** Dùng `docs/plans/postman-test-plan.md` (222 request,
+> một dòng cho mỗi action, kèm collection Postman import được). Hai file bổ trợ nhau: file này cho *luồng
+> nghiệp vụ*, file kia cho *độ phủ*.
 >
 > Payload đầy đủ của từng endpoint nằm ở `docs/api/<module>.md`. Tài liệu này cho **thứ tự test**,
 > **dữ liệu vào/ra tối thiểu**, **lý do test** và **bảng lỗi → cách sửa**.
 >
 > <details><summary>Lịch sử</summary>
 >
+> - **2026-11-24** — thêm đợt 12 (RPT) — **module cuối, backend xong 12/12**; ACD 27 → 28 endpoint
+>   (`GET /people-lookup`); tổng 202 → **217 endpoint**. Sửa C-24: điều kiện chuyển mốc nay có **bốn**
+>   kết quả và **không mục nào còn `Deferred`**. Thêm nhánh phản biện của `FR-REG-09` (R-17b) và
+>   `aiFindings` của hồ sơ minh chứng (O-31).
 > - **2026-11-22** — thêm đợt 10 (AI) và đợt 11 (TRI); USR 22 → 25 endpoint (`FR-USR-02` đã làm);
->   tổng 165 → **202 endpoint**; 4 → **6 job nền**; dẹp 5 dòng ở bảng *"xong nhưng còn khuyết"* nay đã xong.
+>   tổng 165 → **202 endpoint**; dẹp 5 dòng ở bảng *"xong nhưng còn khuyết"* nay đã xong.
 > - **2026-11-19** — bản đầu, 9 module, 165 endpoint.
 > </details>
 
@@ -28,13 +42,13 @@
 
 | | Số |
 | --- | --- |
-| Module đã hoàn thiện | **11 / 12** (AUTH, USR, ACD, REG, FWK, SCH, EVD, OBS, ANL, **AI**, **TRI**) |
-| Module chưa làm | **1** — RPT |
-| FR đã hiện thực | **93 / 98** (5 FR còn lại đều thuộc RPT) |
-| **Endpoint HTTP thật** | **202 action** |
-| Controller class | 37 (trong 28 file) |
-| Job nền | **6** — niêm phong EVD 5′ · snapshot ANL 5′ · đồng bộ repo ANL 6h · xuất báo cáo phân quyền · **tính lại TRI 5′** · **theo dõi hạn sửa TRI 15′** |
-| Test tự động | 1 406 xanh (1 089 unit + 317 integration) |
+| Module đã hoàn thiện | **12 / 12** — AUTH, USR, ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, **RPT** |
+| FR đã hiện thực | **98 / 98** |
+| **Endpoint HTTP thật** | **217 action** |
+| Controller class | 40 (trong 29 file) |
+| Job theo chu kỳ | **5** — niêm phong EVD 5′ · snapshot ANL 5′ · đồng bộ repo ANL 6h · tính lại TRI 5′ · theo dõi hạn sửa TRI 15′ |
+| Hàng đợi việc nền | **1**, dùng chung bởi 4 loại việc: báo cáo phân quyền (`FR-USR-06`) · tổng hợp mốc (`FR-RPT-02`) · bộ dữ liệu nghiên cứu (`FR-RPT-05`) · lần chạy AI (`FR-AI-02`) |
+| Test tự động | 1 508 xanh (1 164 unit + 344 integration) |
 
 ### A.2 Chi tiết từng module
 
@@ -42,7 +56,7 @@
 | --- | --- | --- | --- | --- |
 | **AUTH** — Xác thực | 6/6 | **9** | `AuthController` | ✅ Xong |
 | **USR** — Người dùng, quyền, cấu hình | 6/6 | **25** | `UsersController` (7) · `PrivacyNoticeAdminController` (5) · `PermissionReportsController` (5) · `SystemSettingsController` (3) · `PrivacyNoticeController` (2) · `MeController` (2) · `AuditLogsController` (1) | ✅ Xong — `FR-USR-02` đã làm cùng đợt AI |
-| **ACD** — Thiết lập học vụ | 9/9 | **27** | `TermsController` (16) · `RoundsController` (7) · `TeamsController` (3) · `ImportBatchesController` (1) | ✅ Xong |
+| **ACD** — Thiết lập học vụ | 9/9 | **28** | `TermsController` (16) · `RoundsController` (7) · `TeamsController` (3) · `ImportBatchesController` (1) · `PeopleLookupController` (1) | ✅ Xong — `GET /people-lookup` thêm 2026-11-24 |
 | **REG** — Phiếu đăng ký & truy vết | 10/10 | **20** | `TeamRegistrationController` (11) · `RegistrationVersionsController` (6) · `DemoWorkflowsController` (2) · `UseCasesController` (1) | ✅ Xong |
 | **FWK** — Khung đánh giá | 7/7 | **18** | `FrameworksController` (14) · `ClaimsController` (4) | ✅ `FR-FWK-06` là seeder, không có endpoint |
 | **SCH** — Xếp lịch | 13/13 | **27** | `RoundSchedulingController` (12) · `CouncilsController` (4) · `RoomsController` (3) · `ScheduleRunsController` (2) · `ReviewSessionsController` (2) · `SlotTemplatesController` (2) · `MeController` (1) | ✅ Xong |
@@ -51,7 +65,7 @@
 | **ANL** — Analytics | 4/4 | **5** | `AnalyticsController` | ✅ Xong |
 | **AI** — Đánh giá bằng AI | 5/5 | **9** | `AiRunsController` | ✅ Xong — phần thực thi của `FR-AI-02`, `03` chạy trong hàng đợi nền |
 | **TRI** — Đối chiếu & quyết định | 14/14 | **25** | `DecisionsController` (10) · `TriangulationController` (7) · `ActionItemsController` (5) · `CarryOversController` (3) | ✅ Xong — `FR-TRI-01`, `02` (tính lại) và `FR-TRI-10` là job nền |
-| **RPT** — Báo cáo & thông báo | 0/5 | 0 | — | ❌ Chưa làm |
+| **RPT** — Báo cáo & thông báo | 5/5 | **14** | `RoundSummaryReportsController` (4) · `ResearchDatasetReportsController` (4) · `MeController` (5) · `RoundsController` (1 — `/progress`) | ✅ Xong — **không thêm mã lỗi nào mới**, dùng lại `REPORT_NOT_READY` / `REPORT_FAILED` của `FR-USR-06` |
 
 ### A.3 Những chỗ "xong" nhưng còn khuyết — cần biết trước khi test
 
@@ -69,6 +83,8 @@
 | Khung `SE-DEFENSE-1.2` không tồn tại | Chưa seed — chờ GVHD chốt bộ thành phần điểm | SRS §5.4 #3. **Hệ quả:** không test được `defense-scores` của TRI cho tới khi có khung `DefenseCommittee` đã publish |
 | `line_coverage` và metric SonarQube rỗng | Chưa nối SonarQube, chưa có đường nhận Cobertura XML | Khi nối hai nguồn đó |
 | Email không tới hộp thư | `Email:SmtpHost` để trống → `LoggingEmailSender` ghi nội dung thư ra **log console** | Khai SmtpHost, hoặc đọc link reset ở log |
+| ⭐ **Bộ dữ liệu nghiên cứu bỏ hẳn một số nhóm** | `FR-RPT-05` loại **cả nhóm** khi có bất kỳ người liên quan chưa đồng ý nghiên cứu. Demo có sẵn một sinh viên của `FA26SE108` chưa xác nhận → nhóm đó không xuất hiện | Đúng thiết kế — xem RPT-09 |
+| Thông báo chỉ có **12 loại**, không thêm được qua API | `NotificationTypes` là danh mục **đóng** có CHECK constraint ở DB. Gỡ GitHub username và đăng phiên bản thông báo mới **chưa** vào chuông | Thêm loại cần một migration đổi CHECK — xem RPT-20 |
 | Thay thành viên hội đồng khi lượt `InProgress` bị chặn `COUNCIL_NOT_REPLACEABLE` | Lựa chọn hiện tại, GVHD chưa chốt | SRS §5.4 (mục cũ #10) |
 | `.docx`/`.pptx`/`.xlsx`/`.zip` không phân biệt được với nhau | Bốn định dạng dùng chung chữ ký `PK`. Mục tiêu `NFR-07` là chặn file thực thi đổi tên, không phải phân loại ba biến thể của một container | Khi cần chặt hơn |
 
@@ -210,7 +226,7 @@ Rồi đặt Authorization của **collection** là `Bearer {{accessToken}}`.
 
 ---
 
-### B.1 Quy ước chung — đọc một lần, dùng cho cả 202 endpoint
+### B.1 Quy ước chung — đọc một lần, dùng cho cả 217 endpoint
 
 #### Envelope thành công
 
@@ -346,7 +362,7 @@ POST /api/v1/claim-results/{id}/resolve
 ```
 AUTH ──► USR ──► ACD ──┬──► REG ──┐
                        │          ├──► EVD ──┬──► OBS ──► AI ──┐
-                FWK ───┴──► SCH ──┘          └──► ANL          ├──► TRI
+                FWK ───┴──► SCH ──┘          └──► ANL          ├──► TRI ──► RPT
                                                                ┘
 ```
 
@@ -363,10 +379,15 @@ AUTH ──► USR ──► ACD ──┬──► REG ──┐
 | 9 | **ANL** | EVD (repository) | ✅ Test ngay được |
 | 10 | **AI** | EVD (niêm phong) + FWK (nhận định có nguồn AI) | ⚠️ Cần `Ai:ApiKey`; demo **không** có run nào |
 | 11 | **TRI** | **tất cả** — OBS (2 trụ ghi tay) + AI (trụ Industry) + FWK (khung) | ❌ Phải tự tạo quyết định; demo **không** có |
+| 12 | **RPT** | TRI (quyết định đã công bố) + USR (đồng ý nghiên cứu) | ❌ `/me/results` rỗng tới khi có quyết định `Published`; thông báo chỉ sinh khi các module kia phát sự kiện |
 
 > **Nếu bật DemoData** thì không phải chạy tuần tự từ đầu cho đợt 3–9: dữ liệu đã có sẵn ở mọi tầng.
-> Vẫn nên đi theo thứ tự ở **đợt 1–2** vì chúng quyết định token và quyền, và **đợt 10–11 vẫn phải tự
-> dựng dữ liệu** vì seeder chưa phủ AI/TRI.
+> Vẫn nên đi theo thứ tự ở **đợt 1–2** vì chúng quyết định token và quyền, và **đợt 10–12 vẫn phải tự
+> dựng dữ liệu** vì seeder chưa phủ AI/TRI/RPT.
+>
+> **Đợt 12 là đợt duy nhất bắt buộc chạy sau một đợt khác.** RPT **chỉ đọc** thứ 11 module kia sinh ra:
+> không công bố một quyết định ở T-30 thì `/me/results` trả mảng rỗng và chuông không có thông báo
+> `DecisionPublished` — và cả hai đều **đúng**, không phải lỗi. Làm T-30 trước rồi mới vào đợt 12.
 
 ---
 
@@ -481,9 +502,14 @@ Mục tiêu: dựng kỳ, nhóm, mốc; và **endpoint mẫu của lớp 2 `NFR-
 | **C-21** | Khung đúng loại mốc | Cùng endpoint | Khung `ScopeReview` gắn vào mốc `DesignReview` | `400` · `FRAMEWORK_MILESTONE_TYPE_MISMATCH` |
 | **C-22** | Tag tài liệu bắt buộc (SRS §5.4 #6) | `PUT /rounds/{id}/required-artifact-types` (PM) | `{"artifactTypeCodes":["REPORT_3","SLIDE"]}` | `200`. ⚠️ Mốc mới **không tự có tag nào** — đúng thiết kế |
 | **C-23** | Thành phần hội đồng (SRS §5.4 #1) | `PUT /rounds/{id}/council-roles` (PM) | `{"roles":[{"councilRole":"Chair","memberCount":1},{"councilRole":"Member","memberCount":1}]}` | `200`. ⚠️ Đợt 11 cần có `Chair` mới test được `defense-scores/aggregate` |
-| **C-24** | ⭐ **Preflight chuyển trạng thái — ba kết quả** | `GET /rounds/{id}/transitions/preflight?to=Scheduling` (PM) | — | `200` · mỗi điều kiện có `status`: `Passed` · `Failed` · **`Deferred`**. `Deferred` = dữ liệu thuộc module chưa làm, **không chặn** |
+| **C-24** | ⭐ **Preflight chuyển trạng thái — BỐN kết quả, chỉ `Failed` chặn** | `GET /rounds/{id}/transitions/preflight?to=Scheduling` (PM) | — | `200` · `status` của mỗi điều kiện là `Passed` · **`Failed`** (chặn) · **`Warning`** (chưa đạt, **không** chặn) · `Deferred`. Kết quả nằm ở `warningChecks[]` / `deferredChecks[]` của response |
+| **C-24b** | ⭐⭐ **Không mục nào còn `Deferred`** — đổi ngày 2026-11-23 | Cùng endpoint, mọi bước chuyển | — | `deferredChecks` **rỗng**. Bảy mục từng `Deferred` (chờ SCH/TRI) nay đọc dữ liệu thật; giá trị `Deferred` giữ trong enum cho điều kiện tương lai. **Thấy `Deferred` ở đâu là tài liệu cũ, không phải hành vi hiện tại** |
+| **C-24c** | ⭐ Hai mục của `SlotRegistration → Scheduling` là `Warning` **chứ không** `Failed` | `GET /rounds/{id}/transitions/preflight?to=Scheduling` khi còn nhóm thiếu slot | — | `teams.slotQuotaMet` và `lecturers.availabilityDeclared` ở `warningChecks`, `canTransition = true`. `FR-ACD-08` nói bước đó đi khi **PM đóng đợt đăng ký**; hai danh sách chỉ được *liệt kê* và ghi vào `AuditLogs` |
+| **C-24d** | Preflight của ACD và lệnh công bố lịch **không bao giờ lệch** | So `GET /rounds/{id}/transitions/preflight?to=Reviewing` với `POST /rounds/{id}/schedule/publish` (S-18) | — | Mục `schedule.published` gọi `SchedulePublishReadiness` — **cùng bộ luật** mà `FR-SCH-10` dùng |
 | **C-25** | Chuyển trạng thái | `POST /rounds/{id}/transitions` | `{"to":"Scheduling","reason":"Đã chốt khung"}` | `200`. Có điều kiện `Failed` → `400 TRANSITION_PRECONDITIONS_NOT_MET` + danh sách. Bước không hợp lệ → `400 TRANSITION_NOT_ALLOWED` |
 | **C-26** | Nhân bản chuỗi mốc sang kỳ mới (`FR-ACD-09`) | `GET /terms/{spId}/rounds/clone-preview?sourceTermId={faId}` → `POST /terms/{spId}/rounds/clone` | `{"sourceTermId":2,"frameworkStrategy":"LatestPublished"}` | `200`. Kỳ đích đã có mốc → `409 TARGET_TERM_HAS_ROUNDS` |
+| **C-27** | 🆕 **Tra cứu người để phân công** (thêm 2026-11-24) | `GET /people-lookup?q=nguyen&kind=Student` (PM) | `kind` = `Student` \| `Lecturer` | `200` · `PersonOption[]`. Đây là nguồn của picker chọn thành viên, GVHD và người thay thế trong hội đồng — **tách khỏi** `GET /users` của Admin |
+| **C-28** | Deny: không phải PM | `GET /people-lookup?q=a&kind=Student` bằng token Lecturer | — | `403` · `FORBIDDEN_ROLE` |
 
 **Lỗi hay gặp ở đợt 3:**
 
@@ -561,6 +587,8 @@ Mục tiêu: vòng đời phiếu đăng ký và **ba khoá** của module.
 | **R-15** | Workflow demo | `POST /teams/{id}/demo-workflows` (Student) | `{"code":"WF-01","title":"Đặt và thanh toán","actors":"Tài xế","preconditions":"Đã đăng nhập","expectedResult":"Có vé","hasExceptionBranch":true,"durationMinutes":5,"useCaseIds":[1,2]}` | `201`. Vượt trần → `400 DEMO_WORKFLOW_LIMIT_REACHED`; use case không thuộc nhóm → `400 DEMO_WORKFLOW_USE_CASE_NOT_IN_TEAM` |
 | **R-16** | ⭐ **Khoá 3 — đóng băng workflow** | `POST /teams/{id}/demo-workflows/freeze` (Lecturer) | — | `200`. Chưa đủ điều kiện → `400 DEMO_WORKFLOWS_NOT_READY_TO_FREEZE`; đã đóng → `409 DEMO_WORKFLOWS_ALREADY_FROZEN`. ⚠️ Nay `FR-TRI-06` **cũng** gọi chính command này sau khi công bố quyết định Review 2 (T-30) |
 | **R-17** | Khoá 3 có hiệu lực | `PATCH /demo-workflows/{id}` sau freeze | — | `400` · `DEMO_WORKFLOWS_FROZEN` |
+| **R-17b** | 🆕 ⭐ **Nhánh phản biện sửa được workflow đã chốt** (`FR-REG-09`, 2026-11-23) | `PATCH /demo-workflows/{id}` sau freeze, bằng token **phản biện của nhóm** | `{"title":"...","changeNote":"Phản biện yêu cầu đổi luồng demo"}` | `200` — không bị `DEMO_WORKFLOWS_FROZEN`. Guard là `IAssignmentGuard.IsTeamReviewerAsync`, hỏi theo **NHÓM** chứ không theo lượt: `FR-REG-09` nói về *"GVHD hoặc phản biện"* của nhóm, không về một buổi cụ thể |
+| **R-17c** | Người ngoài vẫn bị chặn | Cùng endpoint, token Lecturer không phải GVHD và không phải phản biện của nhóm | — | `403` · `FORBIDDEN_ASSIGNMENT` |
 | **R-18** | **Ma trận truy vết** — đầu ra chính của module | `GET /teams/{id}/traceability-matrix` | — | `200` · Feature → UseCase → Workflow |
 | **R-19** | Xuất ma trận | `GET /teams/{id}/traceability-matrix/export` | — | `200` · file |
 | **R-20** | Deny: Student xem nhóm khác | `GET /teams/{otherId}/registration-versions` | — | `404` (giấu sự tồn tại) hoặc `403 FORBIDDEN_ASSIGNMENT` tuỳ endpoint |
@@ -693,7 +721,9 @@ Mục tiêu: ba cửa phân quyền của module, ba khoá, và biên bản có 
 | **O-28** | ⭐ **Xung đột đồng thời** | `PATCH /minutes/{entryId}` với `If-Match: 1` khi dòng đã `rowVersion: 2` | — | `409` · `MINUTE_ENTRY_CONFLICT` → đọc lại `GET /minutes` |
 | **O-29** | Sửa đúng | `PATCH /minutes/{entryId}` · `If-Match: 2` | `{"content":"Sửa lại"}` | `200` · `rowVersion` thành 3 |
 | **O-30** | Biên bản chỉ đọc sau khi đóng lượt | `POST /review-sessions/{id}/minutes` sau O-25 | — | `400` · `MINUTES_READ_ONLY` |
-| **O-31** | Hồ sơ minh chứng | `GET /submissions/{id}/dossier` | — | `200` · dựng lúc đọc. Phần Industry là `null` (không phải mảng rỗng) với hội đồng chưa khoá, nhưng **vẫn trả hồ sơ** — khác ba endpoint của ANL nơi họ nhận 403, vì hồ sơ là thứ họ phải đọc để chuẩn bị buổi. Chưa đủ điều kiện → `404 DOSSIER_NOT_AVAILABLE` |
+| **O-31** | Hồ sơ minh chứng | `GET /submissions/{id}/dossier` | — | `200` · dựng lúc đọc. Phần Industry bị che với hội đồng chưa khoá, nhưng **vẫn trả hồ sơ** — khác ba endpoint của ANL nơi họ nhận 403, vì hồ sơ là thứ họ phải đọc để chuẩn bị buổi. Chưa đủ điều kiện → `404 DOSSIER_NOT_AVAILABLE` |
+| **O-31b** | 🆕 ⭐⭐ **`aiFindings`: mảng rỗng ≠ `null`** (đổi 2026-11-23) | `GET /submissions/{id}/dossier` sau một lần chạy AI `Succeeded` (AI-06) | — | `aiFindings` = **mảng** phát hiện của lần chạy `Succeeded` gần nhất, đã bỏ các phát hiện `Dismissed`. **`[]`** = AI chạy xong và không nêu gì · **`null`** = chưa có lần chạy nào thành công, lý do ở `unavailableReason`. Gộp hai thứ đó là **nói sai với hội đồng** |
+| **O-31c** | `unavailableReason` tách hai phần | Cùng endpoint, nhóm **chưa khai repository** (`FA26SE108`) nhưng AI đã chạy | — | Số liệu commit và kết quả AI có **lý do riêng** — AI chạy được cả khi chưa có repository (`BR-34`) |
 | **O-32** | ⚠️ **Realtime chưa có** | Mở 2 tab, tab A thêm dòng biên bản | — | Tab B **không** tự thấy. **Biết trước, không báo lỗi** |
 
 **Lỗi hay gặp ở đợt 8:**
@@ -918,7 +948,92 @@ Mục tiêu: lõi của hệ thống. Mười một module kia tồn tại để
 
 ---
 
-## B.14 — Checklist `NFR-05`: ma trận allow/deny
+## B.14 — ĐỢT 12: RPT (14 endpoint) 🆕
+
+Mục tiêu: module cuối. Nó **chỉ đọc** thứ 11 module kia đã sinh ra, trừ một bảng của riêng nó
+(thông báo trong ứng dụng). Ba nhóm người dùng, ba mức quyền khác nhau.
+
+> ### ⚠️ Đọc trước khi bắt đầu
+>
+> **1. Phải làm T-30 (công bố một quyết định) trước.** Không có quyết định `Published` thì `/me/results`
+> trả **mảng rỗng** và chuông không có thông báo `DecisionPublished`. Cả hai đều đúng, không phải lỗi.
+>
+> **2. RPT không thêm mã lỗi nào mới.** Nó dùng lại `REPORT_NOT_READY` · `REPORT_FAILED` của `FR-USR-06`,
+> cộng `VALIDATION_FAILED` · `NOT_FOUND` · `FORBIDDEN_ROLE`. Thấy một mã lạ ở đây là đáng nghi.
+>
+> **3. Hai lần xuất file đều bất đồng bộ**, luôn ba bước: `POST` → `202` kèm `id` → poll `GET /{id}` tới
+> `Succeeded` → `GET /{id}/file`. Gọi `/file` ngay sau `POST` → `409 REPORT_NOT_READY`. Giống hệt
+> `FR-USR-06` (U-18…U-20) vì **dùng chung** `ReportJobRunner` và bảng `GeneratedReports`.
+
+#### Nhóm 1 — Bảng tiến độ và hai lần xuất (`FR-RPT-01`, `02`, `05`)
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **P-01** | ⭐ **Bảng tiến độ của một mốc** (`FR-RPT-01`) | `GET /rounds/{id}/progress` (PM) | — | `200` · `RoundProgress`. ⚠️ Endpoint này nằm ở `RoundsController.cs` nhưng là của **RPT**, không phải ACD |
+| **P-02** | Deny: không phải PM | Cùng endpoint, token Lecturer rồi token Student | — | `403` · `FORBIDDEN_ROLE` cho **cả hai** |
+| **P-03** | Yêu cầu xuất tổng hợp mốc | `POST /reports/round-summary` (PM) | `{"roundId":2,"format":"Xlsx"}` | `202` · `data.id`, `status = "Queued"`, `reportType = "RoundSummary"`. `format` bỏ trống → `Xlsx` |
+| **P-04** | Mốc không tồn tại | Cùng endpoint | `{"roundId":99999}` | `404` · `NOT_FOUND` |
+| **P-05** | Poll tới khi xong | `GET /reports/round-summary/{id}` | — | `Queued` → `Running` → `Succeeded` |
+| **P-06** | ⭐ **Gọi `/file` quá sớm** | `GET /reports/round-summary/{id}/file` ngay sau P-03 | — | `409` · `REPORT_NOT_READY` |
+| **P-07** | Job lỗi thì có mã riêng | `GET /reports/round-summary/{id}/file` khi `status = "Failed"` | — | `409` · **`REPORT_FAILED`** — mã **khác** `REPORT_NOT_READY`, và **không** phải `500` |
+| **P-08** | Tải file | `GET /reports/round-summary/{id}/file` sau `Succeeded` | — | `200` · file `.xlsx` (hoặc `.csv`). File nằm **ngoài web root**, phải qua endpoint này |
+| **P-09** | Danh sách các lần xuất | `GET /reports/round-summary` (PM) | — | `200` · `ReportJob[]` |
+| **P-10** | Xuất `Csv` thay vì `Xlsx` | `POST /reports/round-summary` | `{"roundId":2,"format":"Csv"}` | `202`, rồi `/file` trả `.csv` |
+
+#### Nhóm 2 — Bộ dữ liệu nghiên cứu (`FR-RPT-05`) — phần đáng test nhất của module
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **P-11** | Yêu cầu xuất | `POST /reports/research-dataset` (PM) | `{"termId":2,"format":"Xlsx"}` | `202`. `termId` và `roundId` **đều tuỳ chọn** — bỏ trống cả hai thì lấy mọi kỳ, mọi mốc |
+| **P-12** | ⭐⭐ **Đồng ý nghiên cứu loại CẢ NHÓM, không chỉ một người** | P-11 → `Succeeded` → `/file`, rồi đối chiếu với `GET /terms/{id}/teams` | — | Nhóm nào có **bất kỳ** người liên quan chưa đồng ý nghiên cứu thì **không xuất hiện dòng nào**. Demo gài sẵn một sinh viên của `FA26SE108` chưa xác nhận → nhóm đó bị loại. ⚠️ Đây là chỗ dễ tưởng "mất dữ liệu" nhất |
+| **P-13** | Dựng lại case cho P-12 | Cho sinh viên đó `POST /privacy-notice/acknowledge` với `researchConsent: true` (U-10) → xuất lại | — | `FA26SE108` **xuất hiện**. Rồi `PUT /me/research-consent` `{"researchConsent":false}` (U-17) → xuất lại → nhóm **biến mất** |
+| **P-14** | ⭐⭐ **Ẩn danh: không có id thật, email hay mã sinh viên** | Mở file của P-11 | — | Cột nhóm là bút danh dạng **`T001`, `T002`…**, cột sinh viên **`S001`, `S002`…**. **Không** có `teamId`, `studentId`, email, `projectCode` hay mã sinh viên nào. Đây là Report 3 §5.4 #11 |
+| **P-15** | Bút danh được **xáo**, không theo id | Đối chiếu thứ tự bút danh với thứ tự id thật | — | `T001` **không** nhất thiết là nhóm có id nhỏ nhất — `ResearchPseudonymMap` xáo một lần theo seed. Nếu bút danh chạy đúng thứ tự id thì ẩn danh **vô nghĩa**, và đó là bug |
+| **P-16** | Giới hạn theo một mốc | `POST /reports/research-dataset` | `{"roundId":2}` | `202` · file chỉ có dữ liệu của mốc đó |
+| **P-17** | Deny: không phải PM | `POST /reports/research-dataset` bằng token Admin | — | `403` · `FORBIDDEN_ROLE` — ⚠️ xuất bộ dữ liệu nghiên cứu là của **PM**, không phải Admin |
+
+#### Nhóm 3 — Kết quả của sinh viên (`FR-RPT-03`)
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **P-18** | Sinh viên xem kết quả của chính mình | `GET /me/results` (Student) | — | `200` · `MyResult[]` — kết luận, nhận định, mục cần xử lý, điểm. Mới nhất trước |
+| **P-19** | ⭐⭐⭐ **`BR-23`: `Approved` vẫn CHƯA được xem** | Dựng một quyết định tới `Approved` (T-26) nhưng **chưa** `publish` → `GET /me/results` | — | **Mảng RỖNG** — không phải 403, không phải 404, và không có dòng nào. *"Hội đồng đã ký"* vẫn chưa phải *"đã công bố"*. Nếu thấy kết quả ở đây thì đó là **rò rỉ kết quả trước công bố** |
+| **P-20** | Sau khi công bố thì thấy | `POST /decisions/{id}/publish` (T-30) → `GET /me/results` | — | `200` · có dòng của mốc đó |
+| **P-21** | Phạm vi là **chính người đó**, không mở rộng được | `GET /me/results?studentId=99` hoặc `?teamId=1` | — | Tham số bị **bỏ qua** — vẫn chỉ ra kết quả của người gọi. Không có tham số nào mở rộng phạm vi `/me/*` |
+| **P-22** | Deny: không phải Student | `GET /me/results` bằng token Lecturer | — | `403` · `FORBIDDEN_ROLE` |
+
+#### Nhóm 4 — Thông báo trong ứng dụng (`FR-RPT-04`)
+
+| # | Mục tiêu / Lý do | Request | Input | Expected output |
+| --- | --- | --- | --- | --- |
+| **P-23** | Thông báo của chính mình — **mọi vai** | `GET /me/notifications` (bất kỳ token nào) | — | `200` · `Notification[]`. Đây là endpoint duy nhất của RPT không giới hạn vai |
+| **P-24** | Số chưa đọc, cho cái chuông | `GET /me/notifications/unread-count` | — | `200` · `UnreadCount` |
+| **P-25** | Đánh dấu đã đọc | `POST /me/notifications/{id}/read` | — | `200`, rồi `unread-count` giảm 1 |
+| **P-26** | Đánh dấu đã đọc tất cả | `POST /me/notifications/read-all` | — | `200`, rồi `unread-count` = 0 |
+| **P-27** | ⭐ Thông báo của người khác | `POST /me/notifications/{idCuaNguoiKhac}/read` | — | `404` (giấu sự tồn tại), **không** phải 403 |
+| **P-28** | ⭐⭐ **Thông báo sinh ra từ sự kiện của module khác** | `POST /decisions/{id}/publish` (T-30) → đổi sang token **thành viên nhóm** → `GET /me/notifications` | — | Có dòng `type = "DecisionPublished"`. `DecisionNotifier` (TRI) gọi `NotificationWriter` — **đường GHI DUY NHẤT** của thông báo |
+| **P-29** | Thông báo từ SCH | `POST /rounds/{id}/schedule/publish` (S-18) → `GET /me/notifications` | — | Có dòng `type = "SchedulePublished"`. `ScheduleNotifier` cũng gọi `NotificationWriter` |
+| **P-30** | ⭐ **Danh mục 12 loại là ĐÓNG** | `GET /me/notifications` rồi đối chiếu `type` với danh sách ở `docs/api/rpt.md` | — | Chỉ xuất hiện 12 giá trị: `RegistrationOpened` · `SchedulePublished` · `LockAtApproaching` · `SubmissionSealed` · `DecisionPublished` · `ActionItemDue` · `RevisionFollowUp` · `SessionCancelled` · `SessionRescheduled` · `CouncilMemberReplaced` · `CarriedOverToCouncil2` · `EarlyWarning`. Có CHECK constraint ở DB nên **thêm loại cần một migration** |
+| **P-31** | ⚠️ **Hai sự kiện CHƯA vào chuông** | Gỡ GitHub username (U-16) · đăng phiên bản thông báo mới (U-13) → `GET /me/notifications` | — | **Không** có thông báo nào. `NotificationWriter` đã sẵn sàng nhưng hai command của USR chưa gọi nó, và `NotificationTypes` chưa có loại tương ứng. **Biết trước, không báo lỗi** |
+| **P-32** | ⭐ **Thông báo là đường thứ hai của email** | Để `Email:SmtpHost` **trống**, làm P-28 | — | Thư không gửi (chỉ ghi log) nhưng thông báo **vẫn có** — nó ghi bằng một lần lưu riêng, không đi qua SMTP. Đây là lý do "thư gửi đi không có hàng đợi gửi lại" nay **bớt nghiêm trọng**: 5 trong 11 sự kiện đã có đường thứ hai |
+
+**Lỗi hay gặp ở đợt 12:**
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
+| --- | --- | --- |
+| `/me/results` trả mảng rỗng dù đã có quyết định | Quyết định chưa `Published` — kể cả đang `Approved` (`BR-23`) | Làm T-30. **Đúng thiết kế**, xem P-19 |
+| Bộ dữ liệu nghiên cứu thiếu hẳn một vài nhóm | Có người liên quan chưa đồng ý nghiên cứu → loại **cả nhóm** | Đúng thiết kế (P-12). Xem `GET /privacy-notice/acknowledgements` (Admin) để biết ai còn thiếu |
+| File nghiên cứu "không đọc được là nhóm nào" | Đó là **mục tiêu** — bút danh `T001`/`S001`, xáo theo seed | Đúng thiết kế (P-14, P-15) |
+| `409 REPORT_NOT_READY` | Gọi `/file` khi job chưa `Succeeded` | Poll `GET /reports/{loại}/{id}` trước |
+| `409 REPORT_FAILED` | Job đã `Failed` | Xem log console; yêu cầu xuất lại bằng một `POST` mới |
+| Job đứng ở `Queued` mãi | Hàng đợi việc nền; app vừa khởi động lại | Chờ vài giây; xem log. Cùng hàng đợi với `FR-USR-06` và `FR-AI-02` |
+| `403 FORBIDDEN_ROLE` với token Admin ở `/reports/research-dataset` | Hai lần xuất của RPT là của **PM** | Dùng `hoangnt@fpt.edu.vn` |
+| Chuông không có thông báo nào | Chưa module nào phát sự kiện trong kỳ này | Làm T-30 hoặc S-18 rồi xem lại |
+| `GET /rounds/{id}/progress` trả `403` với Lecturer | Bảng tiến độ là của **PM** | Đúng thiết kế |
+
+---
+
+## B.15 — Checklist `NFR-05`: ma trận allow/deny
 
 `NFR-05` yêu cầu **mỗi endpoint** có test cho cả case allow và case deny, **cho từng role**.
 Dùng bảng này như checklist cuối cùng — mỗi ô là một request trong Postman.
@@ -934,6 +1049,10 @@ Dùng bảng này như checklist cuối cùng — mỗi ô là một request tro
 | `/review-sessions/{id}/*` (open, lock, close, judgments, demo, attendance, minutes), **`/decisions/*`**, **`/claim-results/{id}/resolve`** | ❌ | ❌ | ✅ **+ là thành viên hội đồng của chính lượt đó** | ❌ | `FORBIDDEN_ASSIGNMENT` |
 | **`/ai-runs/*`, `/ai-findings/*`** | ❌ | ❌ | ✅ **+ GVHD của nhóm \| hội đồng của lượt** | ❌ | `FORBIDDEN_ROLE` / `FORBIDDEN_ASSIGNMENT` |
 | **`/review-sessions/{id}/defense-scores/aggregate`** | ❌ | ✅ | ✅ **chỉ `Chair`** | ❌ | `FORBIDDEN_ASSIGNMENT` cho `Member` |
+| **`/rounds/{id}/progress`, `/reports/round-summary/*`, `/reports/research-dataset/*`** | ❌ | ✅ | ❌ | ❌ | `FORBIDDEN_ROLE` (⚠️ **không** phải Admin) |
+| **`/people-lookup`** | ❌ | ✅ | ❌ | ❌ | `FORBIDDEN_ROLE` |
+| **`/me/results`** | ❌ | ❌ | ❌ | ✅ **chính mình** | `FORBIDDEN_ROLE`; tham số mở rộng phạm vi bị **bỏ qua** |
+| **`/me/notifications/*`** | ✅ | ✅ | ✅ | ✅ | mọi vai đều được, nhưng **chỉ của chính mình**; của người khác → **`404`** |
 | Analytics / AI kết quả trước niêm phong, cột Industry | — | — | hội đồng ❌ · **GVHD ✅** | — | `FORBIDDEN_BEFORE_JUDGMENT_LOCK` (`BR-31`) |
 | Quyết định chưa `Published`, với sinh viên | — | — | — | — | **`404 NOT_FOUND`** (`BR-23`), không phải 403 |
 | Bất kỳ endpoint nào, tài khoản bị vô hiệu hoá | — | — | — | — | `ACCOUNT_INACTIVE` (chặn **trước** role) |
@@ -941,7 +1060,7 @@ Dùng bảng này như checklist cuối cùng — mỗi ô là một request tro
 
 ---
 
-## B.15 — Bảng tra lỗi nhanh (dán cạnh màn hình khi test)
+## B.16 — Bảng tra lỗi nhanh (dán cạnh màn hình khi test)
 
 | HTTP | `code` | Nghĩa | Việc cần làm |
 | --- | --- | --- | --- |
@@ -963,6 +1082,7 @@ Dùng bảng này như checklist cuối cùng — mỗi ô là một request tro
 | 404 | **`SETTING_NOT_FOUND`** | Khoá không có trong `SystemSettingCatalog` | Danh mục là **đóng**; thêm khoá phải sửa code |
 | 409 | `CONFLICT` / `*_TAKEN` / `*_EXISTS` | Trùng khoá nghiệp vụ, hoặc `rowVersion` lệch | Đổi mã; hoặc đọc lại rồi gửi `rowVersion` mới |
 | 409 | `MINUTE_ENTRY_CONFLICT` | `rowVersion` của dòng biên bản lệch | Đọc lại rồi gửi `If-Match` mới |
+| 409 | **`REPORT_FAILED`** | Job xuất báo cáo đã `Failed` — mã **riêng**, không gộp với `REPORT_NOT_READY` | Xem log; `POST` lại một lần xuất mới |
 | 409 | **`AI_PROVIDER_NOT_CONFIGURED`** | `Ai:ApiKey` trống — **mặc định ở dev** | Điền khoá LLM, hoặc bỏ qua đợt 10 |
 | 409 | **`AI_DISABLED_FOR_TERM`** | Công tắc AI của kỳ đang tắt (một **quyết định**, khác với thiếu cấu hình) | `PUT /terms/{id}/ai-settings` |
 | 409 | **`AI_RUN_IN_PROGRESS`** / **`AI_BUDGET_EXCEEDED`** | Còn run đang chạy / hết hạn mức token của mốc | `forceRerun: true`; nâng `Ai:RoundTokenBudget` |
@@ -984,7 +1104,7 @@ Dùng bảng này như checklist cuối cùng — mỗi ô là một request tro
 
 ---
 
-## B.16 — Mẹo tăng tốc khi test
+## B.17 — Mẹo tăng tốc khi test
 
 | Muốn gì | Đặt gì ở `appsettings.Development.json` |
 | --- | --- |
@@ -1017,7 +1137,7 @@ Chạy lại app → migration + seed + DemoData chạy lại từ đầu.
 
 | Cần gì | Mở file nào |
 | --- | --- |
-| Payload đầy đủ của một endpoint | `docs/api/<module>.md` — 11/12 module đã có, chỉ `rpt.md` còn trống |
+| Payload đầy đủ của một endpoint | `docs/api/<module>.md` — **cả 12 module đã có file đầy đủ** |
 | Quy ước chung (envelope, phân trang, mã lỗi) | `docs/api/README.md` |
 | Acceptance criteria của một FR | `docs/srs/1x-` hoặc `2x-fr-<module>.md` |
 | Một `BR-xx` nói gì | `docs/srs/31-business-rules.md` |
@@ -1027,5 +1147,5 @@ Chạy lại app → migration + seed + DemoData chạy lại từ đầu.
 | Danh mục nhận định, ma trận điểm | `docs/srs/36-claim-catalogue.md` |
 | 11 việc còn chờ GVHD chốt | `docs/srs/34-constraints-assumptions.md` |
 | Một cột trong DB kiểu gì | `docs/reports/Report4_Software_Design_Document.md` §2.3 |
-| Endpoint của RPT (chưa làm) | `docs/api/planned-endpoints.md` |
-| Danh sách đầy đủ mã lỗi | `backend/src/TriAssess.Application/Common/Errors/` (12 file) |
+| Endpoint chưa làm | `docs/api/planned-endpoints.md` — nay **chỉ còn** kênh realtime của `FR-OBS-11` |
+| Danh sách đầy đủ mã lỗi | `backend/src/TriAssess.Application/Common/Errors/` (14 file). **RPT không có file riêng** — nó dùng lại `UserErrors` |

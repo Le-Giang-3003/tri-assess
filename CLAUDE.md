@@ -266,7 +266,11 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 grep -rcE '^\s*\[Http(Get|Post|Put|Patch|Delete)' backend/src/TriAssess.Api/Controllers/*.cs
 ```
 
-**Test tay trên Swagger / Postman**: `docs/plans/be-manual-test-plan.md` — thứ tự test **11 đợt**, dữ liệu vào/ra của ~260 ca, ma trận allow/deny của `NFR-05`, và bảng *triệu chứng → nguyên nhân → cách sửa* cho từng module. Hai thứ đọc trước khi test AI và TRI: `DemoDataSeeder` **chưa phủ** hai module đó, và `Ai:ApiKey` để trống (mặc định ở dev) làm `POST /submissions/{id}/ai-runs` trả `409 AI_PROVIDER_NOT_CONFIGURED`.
+**Test tay trên Swagger / Postman**: `docs/plans/be-manual-test-plan.md` — thứ tự test **12 đợt** (phủ đủ 12 module), dữ liệu vào/ra của ~300 ca, ma trận allow/deny của `NFR-05`, và bảng *triệu chứng → nguyên nhân → cách sửa* cho từng module. Ba thứ đọc trước khi test ba đợt cuối: `DemoDataSeeder` **chưa phủ** AI, TRI và RPT; `Ai:ApiKey` để trống (mặc định ở dev) làm `POST /submissions/{id}/ai-runs` trả `409 AI_PROVIDER_NOT_CONFIGURED`; và RPT **chỉ đọc**, nên không có quyết định `Published` thì `/me/results` trả mảng rỗng đúng thiết kế (`BR-23`).
+
+**Phủ theo từng endpoint**: `docs/plans/postman-test-plan.md` — **222 request / 217 action**, mỗi dòng ghi quyền, dữ liệu vào, dữ liệu ra và mã lỗi phải thử, kèm collection import được ở `docs/plans/postman/`. File đó **được sinh ra** từ `docs/plans/postman/spec/*.json`; thêm endpoint thì sửa spec rồi chạy `node docs/plans/postman/build.mjs`.
+
+**Khúc mắc còn mở của BE**: `docs/plans/be-open-issues.md` — gộp 3 lỗi của Kịch bản A, 9 phần còn khuyết, 8 việc chờ GVHD chốt và 2 khoảng trống kiểm thử, mỗi mục có mã `A1`…`F` để tài liệu khác trỏ tới.
 
 **FR chưa làm của các module đã bắt đầu** — đừng coi module là "xong hẳn" khi còn các dòng này:
 
