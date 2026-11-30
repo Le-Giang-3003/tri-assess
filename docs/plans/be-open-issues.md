@@ -30,7 +30,7 @@
 | C5 | 🟡 | Ai xác nhận mục cần xử lý khi phản biện không còn | TRI | Không |
 | C6 | 🟡 | Ẩn danh bộ dữ liệu nghiên cứu, thời hạn lưu, xác minh GitHub username | RPT/USR | Không |
 | D1 | 🟠 | **10/12 module chưa chạy E2E trên SQL Server thật** | Tất cả | **Có** — rủi ro lớn nhất |
-| D2 | 🟠 | `DemoDataSeeder` chưa phủ AI, TRI, RPT | Tất cả | Có — phải tự tạo dữ liệu |
+| D2 | 🟠 | **Không còn dữ liệu seed sẵn** — `DemoDataSeeder` đã bị xoá (2026-11-30) | Tất cả | Có — mọi dữ liệu test phải tự tạo qua API |
 | E1 | 🟠 | Tài liệu lệch: base URL, trạng thái khung seed, một dòng test plan cũ | Doc | Nhẹ |
 
 ---
@@ -184,7 +184,7 @@ Thời hạn lưu audit log và bản xác nhận thông báo chưa chốt (Repo
 | # | Việc | Số liệu |
 | --- | --- | --- |
 | D1 | **10/12 module chưa chạy E2E trên SQL Server thật** | Kịch bản E2E 60 bước chỉ chạy cho AUTH + USR (2026-10-21). ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, RPT **chưa**. 1 508 test tự động chạy trên **SQLite**, và bẫy #9, #10, #11 ở `backend/CLAUDE.md` §4.2 là ba lỗi **chỉ lộ trên SQL Server thật** |
-| D2 | `DemoDataSeeder` chưa phủ AI, TRI, RPT | 0 tham chiếu `AiRun` / `Decision` / `ActionItem` / `CarryOver`. Bù lại, mọi lượt `Completed` của demo **đã có `JudgmentLockedAt`** nên các cửa `+judgment-locked` mở sẵn |
+| D2 | **Không còn dữ liệu seed sẵn** | `DemoDataSeeder`, `DemoDataCatalog`, `DemoDataFiles` và khoá `Seed:DemoData` đã bị **xoá khỏi code** ngày 2026-11-30 (cùng 7 integration test của chúng). Trước đó bộ này đã không phủ AI, TRI, RPT; nay nó không phủ gì cả. Backend chỉ còn seed bắt buộc: thông báo xử lý dữ liệu v1, khoá `ai.enabled`, Admin đầu tiên (`BR-20`) và 3 khung `Draft` của `FR-FWK-06`. Mọi kỳ, nhóm, hội đồng, lượt, minh chứng phải tạo qua API — các test plan ở `docs/plans/` **chưa được viết lại** theo cách này |
 
 **Việc nên làm trước buổi demo**, theo thứ tự:
 
@@ -200,7 +200,7 @@ Thời hạn lưu audit log và bản xác nhận thông báo chưa chốt (Repo
 | Chỗ | Đang ghi | Thực tế |
 | --- | --- | --- |
 | `docs/api/README.md` — Base URL | `https://localhost:7001/api/v1` | **7209** (https) hoặc **5086** (http) theo `Properties/launchSettings.json` |
-| `CLAUDE.md` §6 — khung seed | *3 khung seed đứng ở `Draft`, chưa khung nào `Published`* | Đúng với **`FrameworkCatalog` seeder** của `FR-FWK-06`, nhưng **`DemoDataSeeder` publish cả ba** khi `Seed:DemoData = true`. Hai câu đều đúng trong phạm vi của nó — khi test với dữ liệu demo thì khung **đã** `Published` |
+| `CLAUDE.md` §6 — khung seed | *3 khung seed đứng ở `Draft`, chưa khung nào `Published`* | **Nay đúng không điều kiện.** Chỗ lệch cũ là `DemoDataSeeder` publish cả ba khi `Seed:DemoData = true`; seeder đó đã bị xoá (2026-11-30), nên khung luôn ở `Draft` cho tới khi PM tự publish |
 | `docs/plans/manual-test-by-role.md` dòng 113 (bước A7) | *Tab Nhận định không sửa được nữa* | Sửa nhận định **sau** khi khoá đánh giá là **đúng** `FR-OBS-04` (kèm ghi chú bắt buộc). Câu trong file cần sửa |
 
 ---

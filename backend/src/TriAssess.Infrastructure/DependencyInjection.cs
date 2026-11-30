@@ -131,7 +131,6 @@ public static class DependencyInjection
 
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
         services.AddScoped<DatabaseSeeder>();
-        services.AddScoped<DemoDataSeeder>();
 
         services.AddSingleton<IPasswordHasher, AspNetPasswordHasher>();
         services.AddSingleton<ISecureTokenService, Sha256SecureTokenService>();

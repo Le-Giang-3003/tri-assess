@@ -1,5 +1,12 @@
 # Test case FE — AI · TRI · RPT
 
+> ⚠️ **Fixture demo đã bị xoá khỏi backend (2026-11-30).** `DemoDataSeeder`, `Seed:DemoData`
+> và bộ ~70 tài khoản dùng chung mật khẩu `TriAssess@2026` **không còn tồn tại trong code**.
+> Phần *Chuẩn bị* và mọi email demo (`sonpt@`, `hoangnt@`, `khoatm@`, email sinh viên sinh theo
+> công thức…) của tài liệu này **chưa được viết lại** — hãy tự tạo dữ liệu qua API, bắt đầu từ
+> tài khoản `Seed:FirstAdminEmail`. Backend chỉ còn **seed bắt buộc**: thông báo xử lý dữ liệu
+> phiên bản 1, khoá `ai.enabled`, Admin đầu tiên (`BR-20`), và 3 khung `Draft` của `FR-FWK-06`.
+
 Test tay trên giao diện (`http://localhost:5173`), backend `http://localhost:5086`. Thứ tự **từ bé tới lớn**:
 **Cấp 1** kiểm từng chức năng riêng lẻ, **Cấp 2** nối các chức năng thành một flow nghiệp vụ.
 Căn cứ: `docs/api/ai.md`, `tri.md`, `rpt.md`; luật `BR-23`, `BR-28`, `BR-31`, `BR-35`, `NFR-15`.
