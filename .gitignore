@@ -109,3 +109,10 @@ AGENT.md
 # ============================================================
 .agents/
 skills-lock.json
+
+# Bản export OpenAPI của app đang chạy — SINH RA, không phải nguồn.
+# `docs/plans/postman/check-routes.mjs` đọc nó làm đường dẫn mặc định; lấy lại bằng
+# `curl.exe -sk https://localhost:7209/swagger/v1/swagger.json -o docs/notes/swagger.json`
+# (xem `docs/plans/postman-test-plan.md` §7). Commit thì mỗi lần đổi endpoint là một diff
+# 855 KB mà không ai đọc.
+docs/notes/swagger.json
