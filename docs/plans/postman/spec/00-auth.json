@@ -126,10 +126,10 @@
       "role": "public",
       "fr": "FR-AUTH-01",
       "ok": 200,
-      "in": "query `redirectUri` (bắt buộc) — phải trùng chính xác một URL trong `Google:AllowedRedirectUris`",
+      "in": "query `redirectUri` (bắt buộc) — phải trùng **chính xác** một URL trong allow-list, mặc định là `Frontend:BaseUrl` + `Frontend:OAuthCallbackPath` = `http://localhost:5173/auth/callback`",
       "out": "GoogleStart { authorizationUrl, state, expiresAt (10 phút) }",
       "err": "400 REDIRECT_URI_NOT_ALLOWED",
-      "note": "Thử một `redirectUri` lạ để lấy `REDIRECT_URI_NOT_ALLOWED` — đó là phần test được mà không cần cấu hình Google."
+      "note": "Allow-list nay **dẫn xuất** từ `Frontend:BaseUrl` (2026-11-30); khai `Google:AllowedRedirectUris` thì nó THAY THẾ hoàn toàn giá trị dẫn xuất. Chưa khai `Frontend:BaseUrl` thì allow-list RỖNG và mọi `redirectUri` đều trả `REDIRECT_URI_NOT_ALLOWED`. Thử một `redirectUri` lạ để lấy mã đó — phần test được mà không cần cấu hình Google."
     },
     {
       "id": "AUTH-09",
@@ -189,7 +189,7 @@
       "out": "`{ message }` — **luôn `202`** dù email có tồn tại hay không",
       "err": "429 RATE_LIMITED (>20/giờ/IP)",
       "body": { "email": "{{adminEmail}}" },
-      "note": "Ở máy dev chưa khai `Email:SmtpHost` thì `LoggingEmailSender` ghi link ra **log console** — lấy token từ đó cho AUTH-13."
+      "note": "Ở máy dev chưa khai `Email:SmtpHost` thì `LoggingEmailSender` ghi link ra **log console** — lấy token từ đó cho AUTH-13. Link có dạng `{Frontend:BaseUrl}/auth/reset-password?token=…` (2026-11-30: dựng từ `Frontend:BaseUrl` + `Frontend:PasswordResetPath`; key cũ `Auth:PasswordResetLinkTemplate` đã bị XOÁ — `Development.json` nào còn khai thì key đó bị bỏ qua lặng lẽ)."
     },
     {
       "id": "AUTH-13",

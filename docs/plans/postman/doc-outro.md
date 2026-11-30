@@ -42,6 +42,10 @@ Những thứ **không phải bug** nhưng trông như bug khi test:
 | Cột Industry toàn `null` kèm `masked: true` | `BR-31` — chưa `lock-judgments` | Chạy `OBS-20` trước |
 | Biên bản của người khác không hiện | `FR-OBS-11` **chưa có SignalR hub** | Gọi lại `OBS-22` để nạp — xem mục khúc mắc §6 |
 | `defense-scores` trả `409 OUTCOME_MODE_NOT_SCORE_MATRIX` | Khung `SE-DEFENSE-1.2` **chưa được seed**, FA26 không có mốc `ScoreMatrix` | Không test được tới khi GVHD chốt bộ thành phần điểm (Report 3 §5.4 #3) |
+| `AUTH-08` trả `400 REDIRECT_URI_NOT_ALLOWED` với **mọi** URL | Chưa khai `Frontend:BaseUrl` nên allow-list callback RỖNG — có chủ ý, backend không đoán origin | Khai `Frontend:BaseUrl` (file mẫu đã có) rồi chạy lại app — xem §1.1 |
+| `AUTH-08` đòi một `redirectUri` khác biến environment | `Development.json` của bạn còn khai tay `Google:AllowedRedirectUris`, và nó **ghi đè** giá trị dẫn xuất | Sửa biến `redirectUri` cho khớp file của mình, hoặc xoá key đó để nó dẫn xuất |
+| Link đặt lại mật khẩu trong log trỏ sai host | Link nay dựng từ `Frontend:BaseUrl` + `Frontend:PasswordResetPath`; key cũ `Auth:PasswordResetLinkTemplate` **không còn tác dụng** | Sửa `Frontend:BaseUrl` |
+| Frontend bị CORS chặn nhưng Postman vẫn chạy bình thường | Postman không áp CORS. CORS **đóng** khi không khai `Frontend:BaseUrl` | Không phải lỗi của test plan — khai `Frontend:BaseUrl` |
 | Thời điểm trong `detail` của lỗi lệch 7 tiếng | BE in giờ **UTC** trong thông điệp lỗi | Lỗi đã biết — xem `be-issues-scenario-a-2026-11-27.md` mục 3 |
 
 ---
@@ -78,9 +82,26 @@ node docs/plans/postman/build.mjs
 | Thêm mã lỗi | Field `err` |
 | Thêm biến id dùng chung | Mảng `ENV_VARS` trong `build.mjs` |
 | Đổi thứ tự đợt | Field `wave` của module |
+| Đổi khoá cấu hình (`appsettings`) | `doc-intro.md` §1.1, và bảng §5 ở trên nếu khoá đó sinh ra một triệu chứng mới |
+| **Đổi tên hay tách file controller** | **Không phải sửa gì.** Mọi `[Route]` là chuỗi literal, không chỗ nào dùng token `[controller]` hay `nameof(XController)`, nên refactor file không đổi route (`backend/CLAUDE.md` §2.7) |
 
 Đếm lại số action thật từ code để biết spec còn thiếu endpoint nào:
 
 ```powershell
 Select-String -Path backend/src/TriAssess.Api/Controllers/*.cs -Pattern '^\s*\[Http(Get|Post|Put|Patch|Delete)' | Measure-Object | Select-Object -ExpandProperty Count
 ```
+
+Con số chỉ nói **thiếu bao nhiêu**, không nói **thiếu cái nào**. Muốn biết tên route thì đối chiếu spec
+với OpenAPI của chính bản đang chạy — chạy app rồi:
+
+```powershell
+curl.exe -sk https://localhost:7209/swagger/v1/swagger.json -o docs/notes/swagger.json
+```
+
+```powershell
+node docs/plans/postman/check-routes.mjs docs/notes/swagger.json
+```
+
+Script in ra hai danh sách: route **spec có mà swagger không có** (endpoint đã bị xoá hoặc đổi path) và
+route **swagger có mà spec không có** (endpoint mới chưa vào collection). `GET /health` luôn nằm ở danh
+sách thứ hai — nó là minimal API ngoài `/api/v1`, không phải action của controller.

@@ -49,7 +49,7 @@ const ENV_VARS = [
   ['tokenCouncil', '', 'Tự điền sau AUTH-04.'],
   ['tokenStudent', '', 'Tự điền sau AUTH-05.'],
   ['refreshToken', '', 'Tự điền sau mỗi lần đăng nhập.'],
-  ['redirectUri', 'https://app.triassess.local/auth/callback', 'Phải nằm trong Google:AllowedRedirectUris.'],
+  ['redirectUri', 'http://localhost:5173/auth/callback', 'Allow-list callback. Mặc định DẪN XUẤT từ Frontend:BaseUrl + Frontend:OAuthCallbackPath, nên giá trị này đúng với appsettings.Development.json copy từ file mẫu.'],
   ['termId', '', 'Kỳ FA26. Tự điền sau ACD-01.'],
   ['roundId', '', 'Mốc đang test. Tự điền sau ACD-16 (mốc đầu của FA26).'],
   ['teamId', '', 'Nhóm FA26SE101. Tự điền sau ACD-11.'],

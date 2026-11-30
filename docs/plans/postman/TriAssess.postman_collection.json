@@ -372,7 +372,7 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/auth/google/start?redirectUri={{redirectUri}}",
-            "description": "**AUTH-08 — Lấy URL đăng nhập Google**\n\n- Quyền: public · FR-AUTH-01\n- Gửi: query `redirectUri` (bắt buộc) — phải trùng chính xác một URL trong `Google:AllowedRedirectUris`\n- Nhận `200`: GoogleStart { authorizationUrl, state, expiresAt (10 phút) }\n- Lỗi cần thử: 400 REDIRECT_URI_NOT_ALLOWED\n\n> Thử một `redirectUri` lạ để lấy `REDIRECT_URI_NOT_ALLOWED` — đó là phần test được mà không cần cấu hình Google.\n\nHợp đồng đầy đủ: `docs/api/auth.md`",
+            "description": "**AUTH-08 — Lấy URL đăng nhập Google**\n\n- Quyền: public · FR-AUTH-01\n- Gửi: query `redirectUri` (bắt buộc) — phải trùng **chính xác** một URL trong allow-list, mặc định là `Frontend:BaseUrl` + `Frontend:OAuthCallbackPath` = `http://localhost:5173/auth/callback`\n- Nhận `200`: GoogleStart { authorizationUrl, state, expiresAt (10 phút) }\n- Lỗi cần thử: 400 REDIRECT_URI_NOT_ALLOWED\n\n> Allow-list nay **dẫn xuất** từ `Frontend:BaseUrl` (2026-11-30); khai `Google:AllowedRedirectUris` thì nó THAY THẾ hoàn toàn giá trị dẫn xuất. Chưa khai `Frontend:BaseUrl` thì allow-list RỖNG và mọi `redirectUri` đều trả `REDIRECT_URI_NOT_ALLOWED`. Thử một `redirectUri` lạ để lấy mã đó — phần test được mà không cần cấu hình Google.\n\nHợp đồng đầy đủ: `docs/api/auth.md`",
             "auth": {
               "type": "noauth"
             }
@@ -530,7 +530,7 @@
               }
             ],
             "url": "{{baseUrl}}/auth/password/forgot",
-            "description": "**AUTH-12 — Xin link đặt lại mật khẩu**\n\n- Quyền: public · FR-AUTH-05\n- Gửi: `email` — định dạng email\n- Nhận `202`: `{ message }` — **luôn `202`** dù email có tồn tại hay không\n- Lỗi cần thử: 429 RATE_LIMITED (>20/giờ/IP)\n\n> Ở máy dev chưa khai `Email:SmtpHost` thì `LoggingEmailSender` ghi link ra **log console** — lấy token từ đó cho AUTH-13.\n\nHợp đồng đầy đủ: `docs/api/auth.md`",
+            "description": "**AUTH-12 — Xin link đặt lại mật khẩu**\n\n- Quyền: public · FR-AUTH-05\n- Gửi: `email` — định dạng email\n- Nhận `202`: `{ message }` — **luôn `202`** dù email có tồn tại hay không\n- Lỗi cần thử: 429 RATE_LIMITED (>20/giờ/IP)\n\n> Ở máy dev chưa khai `Email:SmtpHost` thì `LoggingEmailSender` ghi link ra **log console** — lấy token từ đó cho AUTH-13. Link có dạng `{Frontend:BaseUrl}/auth/reset-password?token=…` (2026-11-30: dựng từ `Frontend:BaseUrl` + `Frontend:PasswordResetPath`; key cũ `Auth:PasswordResetLinkTemplate` đã bị XOÁ — `Development.json` nào còn khai thì key đó bị bỏ qua lặng lẽ).\n\nHợp đồng đầy đủ: `docs/api/auth.md`",
             "auth": {
               "type": "noauth"
             },
@@ -9621,7 +9621,7 @@
     },
     {
       "key": "redirectUri",
-      "value": "https://app.triassess.local/auth/callback",
+      "value": "http://localhost:5173/auth/callback",
       "type": "string"
     },
     {

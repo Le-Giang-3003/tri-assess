@@ -3,7 +3,13 @@
 > **File này được SINH RA.** Nguồn là `docs/plans/postman/spec/*.json`; sửa spec rồi chạy
 > `node docs/plans/postman/build.mjs`. Sửa trực tiếp file `.md` này sẽ bị ghi đè ở lần sinh sau.
 >
-> **Cập nhật:** 2026-11-29 · **Phạm vi:** 12/12 module · **{{TOTAL}} request** trên 217 action của BE.
+> **Cập nhật:** 2026-11-30 · **Phạm vi:** 12/12 module · **{{TOTAL}} request** trên 217 action của BE.
+>
+> **Rà lại ngày 2026-11-30** sau ba commit BE (`a5aeb6d` gộp config về `Frontend:BaseUrl`, `ab14bf9`
+> tách controller thành 37 file, `62937ca` luật đặt tên controller). Đối chiếu từng route với
+> `/swagger/v1/swagger.json` của bản build mới nhất: **218 path của swagger (217 action + `/health`)
+> khớp đủ {{TOTAL}} request, 0 thiếu 0 thừa** — tách file controller **không** đổi route nào, vì mọi
+> `[Route]` là chuỗi literal. Phần đổi thật nằm ở cấu hình: xem khung ở §1.1 và ba dòng mới ở §5.
 >
 > Ba file đi cùng nhau:
 >
@@ -23,31 +29,56 @@
 
 ### 1.1 Dựng backend kèm dữ liệu demo
 
-```powershell
-cd backend/src/TriAssess.Api
-```
+Mọi lệnh dưới đây chạy từ **gốc repo**.
 
 ```powershell
-copy appsettings.Example.json appsettings.Development.json
+copy backend/src/TriAssess.Api/appsettings.Example.json backend/src/TriAssess.Api/appsettings.Development.json
 ```
 
-Mở `appsettings.Development.json` và điền tối thiểu ba khoá:
+Mở `appsettings.Development.json` và xem bốn khoá sau — file mẫu **đã điền sẵn** ba trong bốn:
 
-| Khoá | Giá trị |
+| Khoá | Việc phải làm |
 | --- | --- |
-| `ConnectionStrings:Default` | Chuỗi kết nối SQL Server của máy bạn |
-| `Jwt:SigningKey` | Một chuỗi ≥ 32 ký tự bất kỳ |
-| `Seed:DemoData` | `true` — **bắt buộc**, nếu không thì database trống và gần như mọi request trả `404` |
+| `Seed:DemoData` | **Sửa `false` → `true`.** Bắt buộc: không bật thì database trống và gần như mọi request trả `404` |
+| `Jwt:SigningKey` | **Điền** một chuỗi ≥ 32 ký tự bất kỳ (file mẫu để placeholder `<...>`) |
+| `ConnectionStrings:Default` | Để nguyên nếu dùng LocalDB — file mẫu đã có chuỗi LocalDB chạy được. Chỉ sửa khi SQL Server của bạn ở chỗ khác |
+| `Frontend:BaseUrl` | Để nguyên `http://localhost:5173`. **Đừng xoá dòng này** — xem khung dưới |
 
 `Seed:FirstAdminEmail` nên để chính email của bạn nếu muốn có một Admin riêng; bộ demo đã có Admin
-`sonpt@fpt.edu.vn` nên không bắt buộc.
+`sonpt@fpt.edu.vn` nên không bắt buộc. `Google:ClientId` / `ClientSecret` chỉ cần khi muốn chạy luồng
+đăng nhập Google **thật** — `AUTH-08` và `AUTH-09` vẫn test được nhánh lỗi mà không cần chúng.
+
+Section nào bị **comment lại** trong file mẫu là section *không cần khai*; bỏ comment chỉ khi muốn ghi
+đè mặc định của `appsettings.json`.
+
+> **`Frontend:BaseUrl` là nguồn DUY NHẤT của URL frontend** (đổi ngày 2026-11-30). Ba thứ **dẫn xuất**
+> từ nó khi không khai tường minh, và hai trong ba ảnh hưởng trực tiếp tới request trong collection:
+>
+> | Dẫn xuất ra | Ảnh hưởng tới |
+> | --- | --- |
+> | `Google:AllowedRedirectUris` = `BaseUrl` + `Frontend:OAuthCallbackPath` | `AUTH-08`, `AUTH-09` — biến `redirectUri` của environment đã đặt đúng giá trị dẫn xuất `http://localhost:5173/auth/callback` |
+> | Link trong email đặt lại mật khẩu = `BaseUrl` + `Frontend:PasswordResetPath` | `AUTH-12` → token cho `AUTH-13` |
+> | `Cors:AllowedOrigins` = origin của `BaseUrl` | Không ảnh hưởng — Postman không áp CORS |
+>
+> **Không khai `Frontend:BaseUrl` thì allow-list callback RỖNG**, nên `AUTH-08` trả
+> `400 REDIRECT_URI_NOT_ALLOWED` với mọi URL. Đó là có chủ ý: backend không đoán origin.
+>
+> **Nếu bạn đã có `appsettings.Development.json` từ trước**: key cũ `Auth:PasswordResetLinkTemplate` đã
+> bị **xoá** khỏi code (còn khai thì bị bỏ qua lặng lẽ), còn `Cors:AllowedOrigins` và
+> `Google:AllowedRedirectUris` khai tay vẫn **ghi đè** giá trị dẫn xuất — nếu allow-list của bạn khác
+> `http://localhost:5173/auth/callback` thì sửa biến `redirectUri` của environment cho khớp, hoặc xoá
+> hai key đó đi và để chúng dẫn xuất.
+
+```powershell
+dotnet run --project backend/src/TriAssess.Api
+```
+
+**Không phải chạy `dotnet ef database update`**: ở môi trường Development migration tự chạy lúc khởi
+động (`Database:AutoMigrate`, mặc định bật — `DatabaseStartupExtensions`). Chỉ khi muốn migrate tay thì
+chạy từ thư mục `backend/`:
 
 ```powershell
 dotnet ef database update --project src/TriAssess.Infrastructure --startup-project src/TriAssess.Api
-```
-
-```powershell
-dotnet run --project src/TriAssess.Api
 ```
 
 Swagger ở `https://localhost:7209/swagger`. **Cổng của API là 7209 (https) hoặc 5086 (http)** —
