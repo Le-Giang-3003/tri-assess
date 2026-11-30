@@ -181,6 +181,70 @@ của hệ thống là hằng số chuỗi của Domain nên không cần conver
 điều kiện chuyển trạng thái mốc). Để mặc định thì frontend nhận `0`, `1`, `2` và mọi thứ lệch ngay khi ai đó
 thêm một giá trị vào giữa.
 
+### 2.7 Controller — đặt tên theo TÀI NGUYÊN, một controller một file
+
+Controller là tầng mỏng nhất của hệ thống nhưng là chỗ người mới mở ra đầu tiên. Bốn luật dưới đây có vì
+12 module hiện thực qua 12 đợt, và mỗi đợt không có luật là một đợt trôi theo gu của người viết — đã phải
+dọn một lần: ba file `SchedulingController.cs`, `RegistrationController.cs`, `ReportsController.cs` từng
+**không chứa class nào cùng tên**, mở ra tìm class trùng tên thì không có.
+
+| # | Luật | Vì sao |
+| --- | --- | --- |
+| 1 | **Tên controller = đoạn TÀI NGUYÊN của route**, không phải tên module SRS | Đây là quy ước của ASP.NET Core. `api/v1/councils` → `CouncilsController`. `Scheduling`, `Registration`, `Triangulation` là tên **module**, không phải tài nguyên HTTP — đọc tên không biết nó phục vụ đường nào |
+| 2 | **Một controller một file, tên file = tên class** | Quy ước C#. Vi phạm là người đọc không tìm được class bằng tên file, và `git log --follow` trên một controller kéo theo lịch sử của ba controller khác |
+| 3 | **`[Route]` khai tường minh tới đoạn tài nguyên**, không dừng ở `[Route("api/v1")]` | Prefix trần làm hình dạng route vô hình ở mức class; phải đọc từng `[HttpGet("...")]` mới biết controller phục vụ gì |
+| 4 | **Module SRS ghi ở `<summary>`**, không ghi vào tên class | Một tài nguyên có thể nhận endpoint của nhiều module (xem `MeController` dưới đây). Tên phản ánh **route**, doc comment phản ánh **truy vết FR** |
+
+**`MeController` là mẫu của luật 1 và 4.** Nó phục vụ `api/v1/me` và gom endpoint của **ba module**:
+`PUT /me/research-consent` + `PUT /me/github-username` (USR), `GET /me/schedule` (SCH),
+`GET /me/results` + `/me/notifications*` (RPT). Gom theo route là **đúng**, vì chính hợp đồng API chọn
+`/me/*` làm prefix cho mọi thao tác "lên chính mình" (`docs/api/usr.md`, `sch.md`, `rpt.md` đều ghi vậy).
+Tách thành `MeUsrController` / `MeSchController` / `MeRptController` thì ba class tranh một prefix, Swagger
+loãng ra mà không được gì. Module nằm ở `<summary>`: `/// USR · Các thao tác của người dùng lên CHÍNH MÌNH`.
+
+**Hai controller ĐƯỢC chia một tài nguyên** khi chúng khác nhau về vai hoặc về phân quyền — hiện có bốn cặp:
+
+| Tài nguyên | Hai controller | Ranh giới |
+| --- | --- | --- |
+| `api/v1/teams` | `TeamsController` + `TeamRegistrationController` | Nhóm (ACD) vs phiếu đăng ký của nhóm (REG) |
+| `api/v1/rounds` | `RoundsController` + `RoundSchedulingController` | Vòng đời mốc (ACD) vs xếp lịch cho mốc (SCH) |
+| `api/v1/privacy-notice` | `PrivacyNoticeController` + `PrivacyNoticeAdminController` | Người dùng xác nhận vs ADM đăng phiên bản |
+| `api/v1/review-sessions` | `ReviewSessionsController` + `CouncilSessionController` | PM dời/huỷ lượt (SCH) vs hội đồng chấm trong lượt (OBS) |
+
+Khi làm vậy thì `<summary>` của **cả hai** phải nói rõ ranh giới. `ReviewSessionsController` là mẫu:
+*"Các thao tác MỞ, KHOÁ và ĐÓNG một lượt thuộc FR-OBS-10 (module OBS), không ở đây: chúng do thành viên
+hội đồng thực hiện, còn mọi thứ ở controller này là của PM."* Thiếu câu đó thì người sau thêm endpoint vào
+sai controller, và sai controller nghĩa là sai `[Authorize]` — một lỗ phân quyền, không phải một lỗi thẩm mỹ.
+**Đổi tên file và class KHÔNG đổi route.** Mọi controller khai `[Route]` bằng **chuỗi literal**; không chỗ
+nào dùng token `[controller]`, và không có `CreatedAtAction` hay `nameof(XController)` nào. Nên tách file
+hay đổi tên class là refactor an toàn: hợp đồng API, `docs/api/*.md` và collection Postman không bị ảnh
+hưởng. Kiểm lại trước khi tin:
+
+```bash
+grep -rn '\[controller\]' src/TriAssess.Api/          # phải không có kết quả
+grep -rnE 'nameof\([A-Za-z]+Controller\)|CreatedAtAction' src/TriAssess.Api/Controllers/
+```
+
+**Nợ đã biết, đừng thêm vào:** sáu controller còn khai `[Route("api/v1")]` trần — `AiRunsController`,
+`AnalyticsController`, `DecisionsController`, `ObservationsController`, `SubmissionsController`,
+`TriangulationController`. Và bốn file còn chứa hai controller, tuy tên file khớp class chính nên nhẹ hơn:
+`CouncilSessionController.cs` (+ `MinutesController`), `TeamsController.cs` (+ `ImportBatchesController`),
+`SlotTemplatesController.cs` (+ `RoomsController`), `SubmissionsController.cs` (+ `TeamRepositoryController`).
+Sửa chúng khi có việc đi ngang qua; **controller mới thì theo đủ bốn luật ngay**.
+
+Đếm lại hiện trạng từ code — hiện **40 controller class trong 37 file, 217 action**:
+
+```bash
+ls src/TriAssess.Api/Controllers/*.cs | wc -l
+grep -hoE 'public sealed class [A-Za-z]+Controller' src/TriAssess.Api/Controllers/*.cs | wc -l
+
+# file nào có tên KHÔNG khớp class nào bên trong (phải không in ra gì)
+for f in src/TriAssess.Api/Controllers/*.cs; do
+  b=$(basename "$f" .cs); [ "$b" = ApiControllerBase ] && continue
+  grep -qE "class $b\b" "$f" || echo "LỆCH: $f"
+done
+```
+
 ---
 
 ## 3. Xử lý lỗi — mã lỗi phải chuẩn xác

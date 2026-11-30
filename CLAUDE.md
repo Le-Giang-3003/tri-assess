@@ -245,6 +245,7 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | 6 | Mỗi nguyên nhân lỗi có **mã riêng**, không gộp vào một mã chung? (`backend/CLAUDE.md` §3.2) |
 | 7 | Không trả entity ra response, không nhận entity làm input? (`backend/CLAUDE.md` §2.3) |
 | 7b | Controller kế thừa `ApiControllerBase` và trả qua `Payload` / `PagedPayload` / `CreatedPayload` / `AcceptedPayload`, KHÔNG `return Ok(dto)`? `ProducesResponseType` khai `ApiResponse<T>`? (`backend/CLAUDE.md` §2.6) |
+| 7c | Controller mới đặt tên theo **tài nguyên của route** (không theo tên module), **một controller một file** với tên file = tên class, và `[Route]` khai tường minh tới đoạn tài nguyên? Chia tài nguyên với controller khác thì `<summary>` của cả hai đã nói rõ ranh giới? (`backend/CLAUDE.md` §2.7) |
 | 8 | Không hard-code ngưỡng, giờ, trọng số? (`NFR-21`) |
 | 9 | `dotnet build` không warning, `dotnet test` xanh |
 | 10 | `git status` không có file bí mật nào; `appsettings.json` không chứa giá trị của máy mình |
