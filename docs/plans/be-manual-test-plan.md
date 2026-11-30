@@ -4,7 +4,7 @@
 >
 > Tài liệu này **đếm từ code**, không đếm từ tài liệu. Mỗi endpoint trong bảng dưới đây được trích ra
 > từ attribute `[Route]` + `[HttpGet|Post|Put|Patch|Delete]` + `[Authorize]` của **40 controller class
-> trong 29 file** ở `backend/src/TriAssess.Api/Controllers/`. `CLAUDE.md` §6 đã đồng bộ theo cách đếm này.
+> trong 37 file** ở `backend/src/TriAssess.Api/Controllers/`. `CLAUDE.md` §6 đã đồng bộ theo cách đếm này.
 >
 > **Hai cách đếm, đều đúng:** ở đây một action là một endpoint; `docs/api/<module>.md` đếm theo **mục tài liệu**
 > và gộp các action cùng chia một hợp đồng — ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues`
@@ -45,7 +45,7 @@
 | Module đã hoàn thiện | **12 / 12** — AUTH, USR, ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, **RPT** |
 | FR đã hiện thực | **98 / 98** |
 | **Endpoint HTTP thật** | **217 action** |
-| Controller class | 40 (trong 29 file) |
+| Controller class | 40 (trong 37 file) |
 | Job theo chu kỳ | **5** — niêm phong EVD 5′ · snapshot ANL 5′ · đồng bộ repo ANL 6h · tính lại TRI 5′ · theo dõi hạn sửa TRI 15′ |
 | Hàng đợi việc nền | **1**, dùng chung bởi 4 loại việc: báo cáo phân quyền (`FR-USR-06`) · tổng hợp mốc (`FR-RPT-02`) · bộ dữ liệu nghiên cứu (`FR-RPT-05`) · lần chạy AI (`FR-AI-02`) |
 | Test tự động | 1 508 xanh (1 164 unit + 344 integration) |

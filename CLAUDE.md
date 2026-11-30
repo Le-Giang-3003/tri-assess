@@ -272,7 +272,7 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | *Test* | — | **1523 test xanh** (1175 unit + 348 integration, 2026-11-30). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **10 module còn lại (ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, RPT) chưa chạy E2E trên SQL Server thật** |
 | **RPT** | 5 | ✅ **Xong** — `FR-RPT-01`…`05`: **14 action / 13 mục tài liệu** (`docs/api/rpt.md`), migration `RptNotifications` (1 bảng). Hai lần xuất dùng lại `GeneratedReports` + `IGeneratedReportStore` đúng kế hoạch, qua `ReportJobRunner` — vòng đời job dùng chung của cả hai. `NotificationWriter` là đường GHI DUY NHẤT của thông báo, và `ScheduleNotifier` (SCH) + `DecisionNotifier` (TRI) nay gọi nó |
 
-**Cột "endpoint" đếm theo ACTION của controller**, tức một `[HttpGet|Post|Put|Patch|Delete]` là một endpoint — tổng cộng **217 action** trên 40 controller class trong 29 file. `docs/api/<module>.md` đếm theo **mục tài liệu**, và nó gộp các action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues` thành một mục). Hai cách đếm đều đúng cho việc của mình; **đừng "sửa" cái này cho khớp cái kia**. Đếm lại từ code:
+**Cột "endpoint" đếm theo ACTION của controller**, tức một `[HttpGet|Post|Put|Patch|Delete]` là một endpoint — tổng cộng **217 action** trên 40 controller class trong 37 file. `docs/api/<module>.md` đếm theo **mục tài liệu**, và nó gộp các action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues` thành một mục). Hai cách đếm đều đúng cho việc của mình; **đừng "sửa" cái này cho khớp cái kia**. Đếm lại từ code:
 
 ```bash
 grep -rcE '^\s*\[Http(Get|Post|Put|Patch|Delete)' backend/src/TriAssess.Api/Controllers/*.cs
