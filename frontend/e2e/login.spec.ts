@@ -17,6 +17,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('heading', { name: 'Đăng nhập', exact: true })).toBeVisible();
       const google = page.getByRole('button', { name: 'Đăng nhập bằng Google', exact: true });
       await expect(google).toBeVisible();
+      await page.getByText('Chọn đăng nhập bằng phương thức khác').click();
       await page.locator('#email').focus();
       await expect(page.locator('#email')).toHaveCSS(
         'background-color',
@@ -65,6 +66,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('validation, password visibility, pending/error and forgot password', async ({ page }) => {
   await page.goto('/login');
   const submit = page.getByRole('button', { name: 'Đăng nhập', exact: true });
+  await page.getByText('Chọn đăng nhập bằng phương thức khác').click();
   await submit.click();
   await expect(page.getByText('Nhập đúng định dạng email trường.')).toBeVisible();
   await expect(page.getByText('Nhập mật khẩu.', { exact: true })).toBeVisible();
@@ -159,6 +161,8 @@ test('restored illustration keeps three balanced regions and its academic center
   await expect(
     page.getByText('Tiếp tục công việc của bạn trên TriAssess.', { exact: true }),
   ).toHaveCount(0);
-  await expect(page.getByText('Hoặc đăng nhập bằng tài khoản', { exact: true })).toBeVisible();
+  // Chủ ý thiết kế: mặc định chỉ hiện Google, form mật khẩu thu gọn.
+  await expect(page.getByLabel('Tài khoản', { exact: true })).toBeHidden();
+  await page.getByText('Chọn đăng nhập bằng phương thức khác').click();
   await expect(page.getByLabel('Tài khoản', { exact: true })).toBeVisible();
 });

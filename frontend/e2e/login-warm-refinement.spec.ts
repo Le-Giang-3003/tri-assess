@@ -73,6 +73,9 @@ test('Warm keyboard navigation and reduced motion', async ({ page }) => {
     page.getByRole('button', { name: 'Đăng nhập bằng Google', exact: true }),
   ).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.locator('.login-more summary')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
   await expect(page.locator('#email')).toBeFocused();
   await expect(page.locator('#email')).toHaveCSS('outline-color', 'rgb(124, 58, 237)');
   await expect(page.locator('#email')).toHaveCSS('transition-duration', '0s');
@@ -94,6 +97,7 @@ test('Warm pending and error do not clip long API feedback', async ({ page }) =>
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/login');
+  await page.getByText('Chọn đăng nhập bằng phương thức khác').click();
   await page.getByLabel('Tài khoản').fill('presentation@example.test');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('presentation-only');
   let release!: () => void;

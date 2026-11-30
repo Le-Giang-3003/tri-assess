@@ -86,7 +86,7 @@ test('chưa khoá: có nút Khoá đánh giá, Industry bị che, 403 hiện ngu
   await expect(page.getByText('Lê Giang')).toBeVisible();
 
   await page.getByRole('button', { name: 'Nhận định' }).click();
-  await expect(page.getByText('Đang được che đến khi hội đồng khoá đánh giá.')).toBeVisible();
+  await expect(page.getByText('Đang được che đến khi hội đồng khoá đánh giá')).toBeVisible();
 
   await page.getByRole('button', { name: 'Khoá đánh giá' }).click();
   await page.getByRole('button', { name: 'Khoá', exact: true }).click();
