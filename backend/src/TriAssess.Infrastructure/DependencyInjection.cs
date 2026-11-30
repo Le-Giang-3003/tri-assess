@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Application.Common.Options;
 using TriAssess.Infrastructure.Email;
 using TriAssess.Infrastructure.Identity;
 using TriAssess.Infrastructure.Imports;
@@ -35,8 +36,27 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        // Không khai `Google:AllowedRedirectUris` thì lấy đúng MỘT URL callback dẫn xuất từ
+        // `Frontend:BaseUrl` + `Frontend:OAuthCallbackPath`. Vẫn khai riêng được vì đây là DANH
+        // SÁCH allow-list và có lúc cần nhiều hơn một giá trị.
+        //
+        // Dẫn xuất KHÔNG nới lỏng gì: danh sách vẫn là so khớp chính xác, chỉ là giá trị của nó
+        // đến từ nơi đã khai frontend chạy ở đâu. Không khai BaseUrl thì danh sách vẫn RỖNG và
+        // luồng Google bị từ chối như trước.
+        var frontendSection = configuration.GetSection(FrontendOptions.SectionName);
+        var frontendBaseUrlDeclared = !string.IsNullOrWhiteSpace(frontendSection[nameof(FrontendOptions.BaseUrl)]);
+
+        var frontend = new FrontendOptions();
+        frontendSection.Bind(frontend);
+
         services.AddOptions<GoogleOptions>()
             .Bind(configuration.GetSection(GoogleOptions.SectionName))
+            .PostConfigure(options =>
+            {
+                if (options.AllowedRedirectUris.Length > 0 || !frontendBaseUrlDeclared) return;
+
+                options.AllowedRedirectUris = [frontend.OAuthCallbackUrl];
+            })
             .ValidateOnStart();
 
         services.AddOptions<SeedOptions>()

@@ -40,6 +40,12 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(AuthOptions.SectionName))
             .ValidateOnStart();
 
+        // Nơi frontend chạy — nguồn DUY NHẤT của origin, dẫn xuất ra `Cors:AllowedOrigins`
+        // (Program.cs) và `Google:AllowedRedirectUris` (Infrastructure).
+        services.AddOptions<FrontendOptions>()
+            .Bind(configuration.GetSection(FrontendOptions.SectionName))
+            .ValidateOnStart();
+
         services.AddOptions<GoogleSignInPolicy>()
             .Bind(configuration.GetSection(GoogleSignInPolicy.SectionName))
             .ValidateOnStart();

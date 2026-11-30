@@ -69,10 +69,15 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:SigningKey", TestSigningKey);
         builder.UseSetting("Google:ClientId", "test-client-id.apps.googleusercontent.com");
         builder.UseSetting("Google:ClientSecret", "test-client-secret");
-        builder.UseSetting("Google:AllowedRedirectUris:0", AllowedRedirectUri);
         builder.UseSetting("Google:AllowedHostedDomain", string.Empty);
         builder.UseSetting("Seed:FirstAdminEmail", string.Empty);
-        builder.UseSetting("Cors:AllowedOrigins:0", "http://localhost:5173");
+
+        // Khai ĐÚNG MỘT origin và để allow-list callback của Google cùng origin của CORS dẫn xuất
+        // từ nó — giống hệt cách production được cấu hình. Khai thẳng hai key dẫn xuất ở đây sẽ
+        // làm mọi test đi vòng qua đường dẫn xuất, tức phần dễ hỏng nhất lại là phần không ai thử:
+        // `AllowedRedirectUri` dưới đây phải khớp giá trị dẫn xuất, nên luồng Google của
+        // `SignInWithGoogleCommand` sẽ đỏ ngay nếu dẫn xuất sai.
+        builder.UseSetting("Frontend:BaseUrl", FrontendBaseUrl);
 
         // Mọi request của TestServer chung một "IP", và cả collection dùng chung một host — hạn mức
         // thật sẽ làm test sau bị 429 vì test trước. Test về hạn mức dựng host riêng với ngưỡng thấp.
@@ -161,7 +166,15 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>Redirect URI duy nhất được cho phép trong test — dùng để kiểm cả nhánh bị từ chối.</summary>
-    public const string AllowedRedirectUri = "http://localhost:5173/auth/callback";
+    /// <summary>Nơi frontend chạy — nguồn duy nhất của origin trong host test.</summary>
+    public const string FrontendBaseUrl = "http://localhost:5173";
+
+    /// <summary>
+    /// URL callback hợp lệ duy nhất. Phải bằng <see cref="FrontendBaseUrl"/> +
+    /// <c>Frontend:OAuthCallbackPath</c>, vì host test không khai
+    /// <c>Google:AllowedRedirectUris</c> mà để nó dẫn xuất.
+    /// </summary>
+    public const string AllowedRedirectUri = FrontendBaseUrl + "/auth/callback";
 
     /// <summary>Phiên bản thông báo xử lý dữ liệu mà test seed — hiệu lực từ trước khi test chạy.</summary>
     public const int PrivacyNoticeVersion = 1;

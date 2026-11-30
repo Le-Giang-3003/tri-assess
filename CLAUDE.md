@@ -51,7 +51,18 @@ không ai phải sửa file của người khác. **Đừng bao giờ** sửa `a
 vào — file đó được commit và chỉ chứa giá trị mặc định không bí mật.
 
 `appsettings.Example.json` ghi rõ từng field cần gì và lấy ở đâu. Field nào còn `<...>` là field bạn phải
-điền; field nào đã có giá trị là mặc định dùng được luôn.
+điền; field nào đã có giá trị là mặc định dùng được luôn. Thực tế bạn chỉ phải điền **năm** giá trị:
+`Jwt:SigningKey`, `Google:ClientId`, `Google:ClientSecret`, `Seed:FirstAdminEmail`, và
+`ConnectionStrings:Default` nếu không dùng LocalDB. Section nào bị **comment lại** trong file mẫu là
+section *không cần khai* — bỏ comment chỉ khi muốn ghi đè mặc định.
+
+**`Frontend:BaseUrl` là nguồn DUY NHẤT của URL frontend.** Ba thứ dẫn xuất từ nó, **đừng khai lại**:
+origin của CORS (`Cors:AllowedOrigins`), allow-list callback của Google (`Google:AllowedRedirectUris`),
+và link trong email đặt lại mật khẩu. Trước đây ba thứ này khai riêng ở ba section nên deploy phải sửa
+ba chỗ — quên một chỗ là một lỗi **im lặng**: CORS đúng, OAuth đúng, nhưng email gửi link `localhost`
+cho sinh viên. Hai section kia vẫn ghi đè được vì chúng là **danh sách** (frontend chạy cả http và
+https, hoặc thêm một origin cho staging); khai thì nó thay thế hoàn toàn giá trị dẫn xuất. Không khai
+`Frontend:BaseUrl` thì CORS **đóng** và luồng Google bị từ chối — có chủ ý, để không đoán sai origin.
 
 **Nếu bạn làm frontend thì thêm hai bước nữa:**
 
@@ -258,7 +269,7 @@ test và 14 bẫy đã gặp. **Làm backend thì đọc file đó trước khi 
 | **ANL** | 4 | ✅ **Xong** — `FR-ANL-01`…`04`: 5 endpoint (`docs/api/anl.md`), migration `AnlAnalyticsSchema` (6 bảng, seed 6 `MetricDefinitions`). Hai job nền: đồng bộ repository mỗi 6 giờ và chụp snapshot sau niêm phong. `AnalyticsAccess` là chỗ **duy nhất** hiện thực lớp thứ ba của `NFR-05` (`BR-31`) |
 | **AI** | 5 | ✅ **Xong** — `FR-AI-01`…`05`: 9 endpoint (`docs/api/ai.md`), migration `AiTriDecisionSchema` (3 bảng của AI trong 11 bảng chung với TRI). `AiAccess` mang một bất đối xứng mà không handler nào được hiện thực lại: GVHD đọc kết quả ngay (`BR-40` đã đóng trụ của họ), hội đồng chỉ thấy `status` tới khi khoá đánh giá (`BR-31`). `AiPromptBuilder.Scrub` là chỗ DUY NHẤT lọc email và mã sinh viên (`NFR-26`) |
 | **TRI** | 14 | ✅ **Xong** — `FR-TRI-01`…`14`: 25 action / 22 mục tài liệu (`docs/api/tri.md`), cùng migration `AiTriDecisionSchema` (8 bảng của TRI). Lõi là `TriangulationAlgorithm` (TRI-2) ở Domain — thuần, có test riêng. Hai job nền: tính lại mỗi 5 phút, theo dõi hạn sửa mỗi 15 phút. `DecisionWriteGuard` là cửa DUY NHẤT ép `BR-28`, `BR-32`, `BR-35` |
-| *Test* | — | **1508 test xanh** (1164 unit + 344 integration, 2026-11-23). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **10 module còn lại (ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, RPT) chưa chạy E2E trên SQL Server thật** |
+| *Test* | — | **1523 test xanh** (1175 unit + 348 integration, 2026-11-30). Kịch bản E2E 60 bước trên SQL Server thật đã chạy cho AUTH + USR (2026-10-21); **10 module còn lại (ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, RPT) chưa chạy E2E trên SQL Server thật** |
 | **RPT** | 5 | ✅ **Xong** — `FR-RPT-01`…`05`: **14 action / 13 mục tài liệu** (`docs/api/rpt.md`), migration `RptNotifications` (1 bảng). Hai lần xuất dùng lại `GeneratedReports` + `IGeneratedReportStore` đúng kế hoạch, qua `ReportJobRunner` — vòng đời job dùng chung của cả hai. `NotificationWriter` là đường GHI DUY NHẤT của thông báo, và `ScheduleNotifier` (SCH) + `DecisionNotifier` (TRI) nay gọi nó |
 
 **Cột "endpoint" đếm theo ACTION của controller**, tức một `[HttpGet|Post|Put|Patch|Delete]` là một endpoint — tổng cộng **217 action** trên 40 controller class trong 29 file. `docs/api/<module>.md` đếm theo **mục tài liệu**, và nó gộp các action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues` thành một mục). Hai cách đếm đều đúng cho việc của mình; **đừng "sửa" cái này cho khớp cái kia**. Đếm lại từ code:

@@ -7,6 +7,7 @@ using TriAssess.Api.Identity;
 using TriAssess.Api.Startup;
 using TriAssess.Application;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Application.Common.Options;
 using TriAssess.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -68,6 +69,23 @@ builder.Services.AddProblemDetails();
 // ── CORS cho frontend ─────────────────────────────────────────────────────────
 const string frontendCorsPolicy = "Frontend";
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
+// Không khai `Cors:AllowedOrigins` thì lấy origin của `Frontend:BaseUrl` — một nguồn duy nhất cho
+// nơi frontend chạy. `Cors:AllowedOrigins` vẫn ghi đè được vì nó là DANH SÁCH: có lúc cần cả http
+// và https, hoặc thêm một origin cho bản staging.
+//
+// Đọc thẳng `configuration[...]` chứ không qua FrontendOptions: phải phân biệt được "người vận
+// hành ĐÃ khai BaseUrl" với "đang dùng default của class". Không khai gì cả thì CORS vẫn đóng —
+// thà frontend báo lỗi rõ ràng còn hơn đoán một origin rồi mở sai chỗ.
+if (allowedOrigins.Length == 0)
+{
+    var frontendBaseUrl = builder.Configuration[$"{FrontendOptions.SectionName}:{nameof(FrontendOptions.BaseUrl)}"];
+
+    if (!string.IsNullOrWhiteSpace(frontendBaseUrl))
+    {
+        allowedOrigins = [FrontendOptions.OriginOf(frontendBaseUrl)];
+    }
+}
 
 builder.Services.AddCors(options => options.AddPolicy(frontendCorsPolicy, policy =>
 {

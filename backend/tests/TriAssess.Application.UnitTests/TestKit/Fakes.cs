@@ -331,4 +331,11 @@ public static class TestOptions
         configure?.Invoke(options);
         return Microsoft.Extensions.Options.Options.Create(options);
     }
+
+    public static IOptions<FrontendOptions> Frontend(Action<FrontendOptions>? configure = null)
+    {
+        var options = new FrontendOptions();
+        configure?.Invoke(options);
+        return Microsoft.Extensions.Options.Options.Create(options);
+    }
 }

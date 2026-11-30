@@ -25,10 +25,14 @@ Backend phải chạy song song (`dotnet run --project src/TriAssess.Api` ở th
 mọi request sẽ lỗi mạng.
 
 **Cổng 5173 là cố định, đừng đổi.** `vite.config.ts` đặt `strictPort: true` có chủ ý: backend ghim
-cứng origin `http://localhost:5173` ở `Cors:AllowedOrigins` và `Google:AllowedRedirectUris`. Nếu để
-Vite tự nhảy sang 5174 khi 5173 bị chiếm, Google trả `redirect_uri_mismatch` và CORS chặn mọi
-request — mà thông điệp lỗi hiện ra **không hề nhắc tới cổng**, nên sẽ mất rất nhiều thời gian để lần
-ra. Thà để Vite báo "port in use" ngay.
+origin `http://localhost:5173` ở **một** chỗ — `Frontend:BaseUrl` trong
+`appsettings.Development.json` — và cả origin của CORS lẫn allow-list callback của Google đều dẫn
+xuất từ đó. Nếu để Vite tự nhảy sang 5174 khi 5173 bị chiếm, Google trả `redirect_uri_mismatch` và
+CORS chặn mọi request — mà thông điệp lỗi hiện ra **không hề nhắc tới cổng**, nên sẽ mất rất nhiều
+thời gian để lần ra. Thà để Vite báo "port in use" ngay.
+
+Thật sự phải chạy cổng khác thì sửa `Frontend:BaseUrl` cho khớp, rồi thêm URL callback mới vào
+*Authorized redirect URIs* của OAuth client ở Google Cloud Console.
 
 ---
 

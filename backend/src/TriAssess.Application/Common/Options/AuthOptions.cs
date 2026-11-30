@@ -50,10 +50,4 @@ public sealed class AuthOptions
     /// tạm (NFR-06); hạn mức này chỉ chặn việc rải thử trên nhiều tài khoản từ một máy.
     /// </remarks>
     public int LoginRequestsPerMinutePerIp { get; set; } = 30;
-
-    /// <summary>
-    /// Khuôn link đặt lại mật khẩu gửi trong email. <c>{token}</c> được thay bằng token thật.
-    /// Trỏ tới route của frontend, không phải endpoint của API.
-    /// </summary>
-    public string PasswordResetLinkTemplate { get; set; } = "https://localhost:5173/auth/reset-password?token={token}";
 }
