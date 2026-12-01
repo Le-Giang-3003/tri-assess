@@ -1,13 +1,15 @@
 # TriAssess Backend — Thống kê chức năng & Test plan thủ công (Swagger / Postman)
 
-> ⚠️ **Fixture demo đã bị xoá khỏi backend (2026-11-30).** `DemoDataSeeder`, `Seed:DemoData`
-> và bộ ~70 tài khoản dùng chung mật khẩu `TriAssess@2026` **không còn tồn tại trong code**.
-> Phần *Chuẩn bị* và mọi email demo (`sonpt@`, `hoangnt@`, `khoatm@`, email sinh viên sinh theo
-> công thức…) của tài liệu này **chưa được viết lại** — hãy tự tạo dữ liệu qua API, bắt đầu từ
-> tài khoản `Seed:FirstAdminEmail`. Backend chỉ còn **seed bắt buộc**: thông báo xử lý dữ liệu
-> phiên bản 1, khoá `ai.enabled`, Admin đầu tiên (`BR-20`), và 3 khung `Draft` của `FR-FWK-06`.
+> ⚠️ **Tài liệu này viết cho DATABASE TRỐNG.** `DemoDataSeeder`, khoá `Seed:DemoData` và bộ ~70
+> tài khoản dùng chung mật khẩu `TriAssess@2026` đã bị xoá khỏi backend (2026-11-30) và **không còn
+> tồn tại trong code**. Phần *Chuẩn bị* (B.0) đã được viết lại ngày 2026-12-01 để dựng dữ liệu từ
+> đầu qua API; không còn email demo nào trong tài liệu.
+>
+> **Backend chỉ còn seed bắt buộc**, bốn thứ: Admin đầu tiên từ `Seed:FirstAdminEmail` (`BR-20`) ·
+> thông báo xử lý dữ liệu phiên bản 1 · khoá cấu hình `ai.enabled` · 3 khung đánh giá của
+> `FR-FWK-06` ở trạng thái **`Draft`**. Chi tiết và hai câu SQL phải chạy ở máy dev: **bước 2**.
 
-> **Cập nhật:** 2026-11-24 · **Commit:** `18a0f06`
+> **Cập nhật:** 2026-12-01 · **Commit:** `bd66b10`
 >
 > Tài liệu này **đếm từ code**, không đếm từ tài liệu. Mỗi endpoint trong bảng dưới đây được trích ra
 > từ attribute `[Route]` + `[HttpGet|Post|Put|Patch|Delete]` + `[Authorize]` của **40 controller class
@@ -32,6 +34,11 @@
 >
 > <details><summary>Lịch sử</summary>
 >
+> - **2026-12-01** — viết lại **toàn bộ phần Chuẩn bị (B.0)** và mọi tham chiếu dữ liệu cho
+>   **database trống**: bốn thứ còn được seed, hai vòng lặp chết kèm SQL, token Postman tự gán, bộ
+>   tài khoản sinh ra từ `fixtures/*.csv`. Sửa hai con số sai: `requiredTeamSlots` mặc định là
+>   **10** (`AcademicDefaults`) chứ không phải 6, và `PRIVACY_NOTICE_NOT_CONFIGURED` **không** phụ
+>   thuộc `Seed:FirstAdminEmail`. Cập nhật số test 1 508 → **1 516**.
 > - **2026-11-24** — thêm đợt 12 (RPT) — **module cuối, backend xong 12/12**; ACD 27 → 28 endpoint
 >   (`GET /people-lookup`); tổng 202 → **217 endpoint**. Sửa C-24: điều kiện chuyển mốc nay có **bốn**
 >   kết quả và **không mục nào còn `Deferred`**. Thêm nhánh phản biện của `FR-REG-09` (R-17b) và
@@ -55,7 +62,7 @@
 | Controller class | 40 (trong 37 file) |
 | Job theo chu kỳ | **5** — niêm phong EVD 5′ · snapshot ANL 5′ · đồng bộ repo ANL 6h · tính lại TRI 5′ · theo dõi hạn sửa TRI 15′ |
 | Hàng đợi việc nền | **1**, dùng chung bởi 4 loại việc: báo cáo phân quyền (`FR-USR-06`) · tổng hợp mốc (`FR-RPT-02`) · bộ dữ liệu nghiên cứu (`FR-RPT-05`) · lần chạy AI (`FR-AI-02`) |
-| Test tự động | 1 508 xanh (1 164 unit + 344 integration) |
+| Test tự động | **1 516 xanh** (1 175 unit + 341 integration — 2026-12-01, sau khi gộp migration) |
 
 ### A.2 Chi tiết từng module
 
@@ -81,7 +88,7 @@
 | Hiện tượng khi test | Vì sao | Khi nào |
 | --- | --- | --- |
 | ⭐ **Không chạy được AI** — `POST /submissions/{id}/ai-runs` trả `409 AI_PROVIDER_NOT_CONFIGURED` | `Ai:ApiKey` để trống. Đây là **mặc định ở máy dev** và nó hợp lệ | Điền `Ai:ApiKey` mới test được luồng AI thật — xem đợt 10 |
-| ⭐ **Dữ liệu demo KHÔNG có gì của AI và TRI** | `DemoDataSeeder` chưa phủ hai module này (0 tham chiếu `AiRun` / `Decision` / `ActionItem` / `CarryOver`) | Phải tự tạo qua API. Bù lại, mọi lượt `Completed` của demo **đã có `JudgmentLockedAt`**, nên các cửa `+judgment-locked` mở sẵn |
+| ⭐ **Database mới không có dữ liệu nghiệp vụ nào** | Backend chỉ seed 4 thứ ở bước 2 — không kỳ, không nhóm, không lượt review, không `AiRun` / `Decision` / `ActionItem` / `CarryOver` | Tự tạo qua API. **Hệ quả cho đợt 10–11:** cửa `+judgment-locked` **không** mở sẵn — phải tự `POST /review-sessions/{id}/lock-judgments` trước khi test AI và TRI |
 | Lần chạy AI về `Failed` nhưng HTTP vẫn `200`/`202` | Đúng thiết kế (`BR-34`, `MSG-AI-01`): run lỗi → quan sát Industry thành *"thiếu bằng chứng"*, nhận định vẫn đối chiếu bằng các nguồn còn lại. **Không endpoint nào của AI trả `503`** | Giữ nguyên |
 | Cột Industry trong ma trận đối chiếu trả ô có `masked: true` và mọi giá trị `null` | `BR-31` — hội đồng chưa khoá đánh giá. Ô **vẫn được trả ra** để hội đồng không tưởng nhận định chỉ có hai nguồn | Sau `lock-judgments` |
 | `GET /submissions/{id}/analytics-snapshot` trả `ANALYTICS_SNAPSHOT_NOT_AVAILABLE` ngay sau khi niêm phong | Snapshot chạy bằng job 5 phút, không đẩy ngay | Chờ ≤ 5 phút rồi gọi lại |
@@ -90,7 +97,7 @@
 | Khung `SE-DEFENSE-1.2` không tồn tại | Chưa seed — chờ GVHD chốt bộ thành phần điểm | SRS §5.4 #3. **Hệ quả:** không test được `defense-scores` của TRI cho tới khi có khung `DefenseCommittee` đã publish |
 | `line_coverage` và metric SonarQube rỗng | Chưa nối SonarQube, chưa có đường nhận Cobertura XML | Khi nối hai nguồn đó |
 | Email không tới hộp thư | `Email:SmtpHost` để trống → `LoggingEmailSender` ghi nội dung thư ra **log console** | Khai SmtpHost, hoặc đọc link reset ở log |
-| ⭐ **Bộ dữ liệu nghiên cứu bỏ hẳn một số nhóm** | `FR-RPT-05` loại **cả nhóm** khi có bất kỳ người liên quan chưa đồng ý nghiên cứu. Demo có sẵn một sinh viên của `FA26SE108` chưa xác nhận → nhóm đó không xuất hiện | Đúng thiết kế — xem RPT-09 |
+| ⭐ **Bộ dữ liệu nghiên cứu bỏ hẳn một số nhóm** | `FR-RPT-05` loại **cả nhóm** khi có bất kỳ người liên quan chưa đồng ý nghiên cứu. Tài khoản vừa import **chưa ai** xác nhận, nên lần xuất đầu tiên rất dễ rỗng | Đúng thiết kế — xem P-12 |
 | Thông báo chỉ có **12 loại**, không thêm được qua API | `NotificationTypes` là danh mục **đóng** có CHECK constraint ở DB. Gỡ GitHub username và đăng phiên bản thông báo mới **chưa** vào chuông | Thêm loại cần một migration đổi CHECK — xem RPT-20 |
 | Thay thành viên hội đồng khi lượt `InProgress` bị chặn `COUNCIL_NOT_REPLACEABLE` | Lựa chọn hiện tại, GVHD chưa chốt | SRS §5.4 (mục cũ #10) |
 | `.docx`/`.pptx`/`.xlsx`/`.zip` không phân biệt được với nhau | Bốn định dạng dùng chung chữ ký `PK`. Mục tiêu `NFR-07` là chặn file thực thi đổi tên, không phải phân loại ba biến thể của một container | Khi cần chặt hơn |
@@ -120,8 +127,7 @@ Mở `appsettings.Development.json`, điền tối thiểu **ba** field:
 | `ConnectionStrings:Default` | Giữ nguyên LocalDB, hoặc đổi sang Docker SQL Server | DB riêng của máy bạn |
 | `Jwt:SigningKey` | Chuỗi ngẫu nhiên **≥ 32 ký tự** | Ngắn hơn → app **không khởi động** |
 | `Seed:FirstAdminEmail` | Email của bạn, ví dụ `legiang@fpt.edu.vn` | Tài khoản đăng nhập đầu tiên — hệ thống **không có tự đăng ký** (`BR-06`) |
-| `Seed:FirstAdminPassword` | `TriAssess@2026` | Để đăng nhập bằng `/auth/login` mà không cần cấu hình Google OAuth |
-| `Seed:DemoData` | **`true`** | ⭐ Quan trọng nhất — xem bước 2 |
+| `Seed:FirstAdminPassword` | Một mật khẩu ≥ 10 ký tự, có cả chữ và số | Để đăng nhập bằng `/auth/login` mà không cần cấu hình Google OAuth. Để trống thì Admin **chỉ** vào được bằng Google, và `Seed:FirstAdminEmail` phải là email Google thật của bạn |
 | `Ai:ApiKey` | Khoá LLM thật, **hoặc để trống** | Trống thì đợt 10 chỉ test được 4 endpoint + mã `409`. Xem đợt 10 |
 
 Sinh signing key:
@@ -130,40 +136,86 @@ Sinh signing key:
 openssl rand -base64 48
 ```
 
-#### Bước 2 — Bật dữ liệu UAT (`Seed:DemoData = true`)
+#### Bước 2 — Dựng dữ liệu từ database trống
 
-**Đây là thứ quyết định test plan này có chạy được hay không.** `DemoDataSeeder` nạp sẵn một hệ
-thống đã đi qua gần hết vòng đời, nên bạn test được OBS/ANL ngay mà không phải tự dựng 6 module
-phía trước bằng tay:
+**Backend không còn bộ dữ liệu demo nào.** `DemoDataSeeder` và khoá `Seed:DemoData` đã bị xoá
+(2026-11-30). Sau khi app khởi động lần đầu trên một database trống, bạn có **đúng bốn** thứ:
 
-- **3 kỳ**: `SU26` (đã đóng) · `FA26` (đang chạy) · `SP27` (sắp tới)
-- **8 nhóm** Fall 2026: `FA26SE101`…`FA26SE108`, đã đi đủ REG → SCH → EVD
-- **3 mốc** của FA26: Review 1 (`Closed`) · Review 2 (`Reviewing`, **đang diễn ra hôm nay**) · Council 1.1 (`SlotRegistration`)
-- **~70 tài khoản**, tất cả cùng mật khẩu `TriAssess@2026`
-- File thật để tải về (phiếu đăng ký PDF, minh chứng)
+| Đã seed | Chi tiết | Ai seed |
+| --- | --- | --- |
+| **1 tài khoản Admin** | Email lấy từ `Seed:FirstAdminEmail`, role `Admin` | `DatabaseSeeder.SeedFirstAdminAsync` — `BR-20` |
+| **Thông báo xử lý dữ liệu phiên bản 1** | Nội dung là **bản nháp có đánh dấu rõ**, `EffectiveAt` = lúc seed | `SeedPrivacyNoticeAsync`, chạy khi bảng còn trống |
+| **Khoá cấu hình `ai.enabled`** | Đúng **một** khoá trong `SystemSettingCatalog` | cùng method trên |
+| **3 khung đánh giá** | `SE-REVIEW-1 v1` (12 nhận định) · `SE-REVIEW-2 v1` (13) · `SE-COMMITTEE-1.1 v1` (25) — tất cả **`Draft`** | `FR-FWK-06` · `SeedAssessmentFrameworksAsync` |
 
-Mọi mốc thời gian tính theo **ngày bạn chạy seed**, nên Review 2 luôn "đang diễn ra hôm nay".
+Không có kỳ, không có mốc, không có nhóm, không có giảng viên, không có sinh viên, không có lịch,
+không có minh chứng, không có quyết định. **Mọi thứ còn lại bạn tự tạo qua API** theo thứ tự phụ
+thuộc ở B.2.
 
-> ⚠️ Seed chỉ chạy khi DB **chưa có** kỳ `FA26`. Muốn seed lại: drop database rồi chạy lại app.
+> ⚠️ **Lịch sử migration đã được gộp ngày 2026-12-01.** 15 migration cũ bị xoá, thay bằng **một**
+> `InitMigration` dựng cả 71 bảng. Database nào đang chạy bản cũ **phải drop rồi dựng lại**:
+> `__EFMigrationsHistory` cũ không khớp `InitMigration` nên EF coi là migration chưa áp và sẽ
+> `CREATE TABLE` lên bảng đã có.
 
-> ⭐ **Giới hạn phải biết:** seeder **không** nạp dữ liệu của AI và TRI — không có lần chạy AI, không có
-> quyết định, không có mục cần xử lý, không có hạng mục chuyển sang Council 2. Đợt 10 và 11 phải tự tạo
-> qua API. Thứ seeder *có* cho bạn và rất đáng dùng: mọi lượt review `Completed` của Review 1/2 **đã có
-> `JudgmentLockedAt`** (CHECK constraint `CK_ReviewSessions_CompletedRequiresJudgmentLock` ép điều đó), nên
-> mọi cửa `+judgment-locked` của AI và TRI **mở sẵn** trên các lượt đó.
+##### Bốn thứ sẽ cản bạn ngay ở bước đầu
 
-**Các tình huống cố ý gài sẵn để test** (đừng tưởng là bug):
+**1. Vòng lặp chết: kỳ ⇄ Program Manager ⇄ hồ sơ giảng viên.** `POST /terms` chỉ cho role
+`ProgramManager` (Admin cũng `403`); `PUT /users/{id}/roles/ProgramManager` trả
+`400 PROGRAM_MANAGER_REQUIRES_LECTURER` khi user chưa có **hồ sơ giảng viên** (bảng `Lecturers`);
+hồ sơ giảng viên **chỉ** do `POST /terms/{id}/imports/lecturers` tạo; mà import cần một kỳ đã tồn
+tại. Cắt vòng lặp bằng một câu SQL ở máy dev — cấp hồ sơ giảng viên cho chính Admin (`Users.Id = 1`):
 
-| Tình huống | Dùng để test |
+```sql
+INSERT INTO Lecturers (UserId, LecturerCode, Department, CreatedAt, UpdatedAt)
+VALUES (1, 'ADMIN01', N'SE', SYSUTCDATETIME(), SYSUTCDATETIME());
+```
+
+Câu này **không** đi qua `AuditLogInterceptor` nên không sinh dòng `AuditLogs` — chấp nhận được vì
+nó dựng môi trường test, không phải thao tác nghiệp vụ (`NFR-13`). Import lại chính email Admin về
+sau sẽ **cập nhật** hồ sơ này chứ không tạo tài khoản thứ hai.
+
+**2. Tài khoản vừa import KHÔNG có mật khẩu.** Import chỉ tạo `Users` + hồ sơ, không đặt mật khẩu,
+và `POST /auth/password/forgot` **thoát im lặng** khi `!user.HasPassword` — nó vẫn trả `200` nhưng
+không có thư và không có link trong log. Nên mặc định chúng chỉ đăng nhập được **bằng Google**. Muốn
+dùng `/auth/login` để test, copy hash của Admin sang mọi tài khoản chưa có mật khẩu:
+
+```sql
+UPDATE u
+SET u.PasswordHash = (SELECT PasswordHash FROM Users WHERE Id = 1),
+    u.PasswordSetAt = SYSUTCDATETIME()
+FROM Users u
+WHERE u.PasswordHash IS NULL;
+```
+
+Hash là PBKDF2-HMAC-SHA512 100 000 vòng với **salt nằm trong chính chuỗi hash**
+(`AspNetPasswordHasher`), nên copy cả chuỗi là đủ để `Verify` đúng. Sau câu này mọi tài khoản dùng
+chung mật khẩu `Seed:FirstAdminPassword`. ⚠️ **Chỉ làm ở máy dev** — mọi tài khoản dùng chung một
+mật khẩu là điều không được phép ở môi trường thật.
+
+**3. Cấp role xong phải ĐĂNG NHẬP LẠI.** Role nằm trong claim của access token, nên token cấp
+trước lúc `PUT /users/{id}/roles/ProgramManager` vẫn mang bộ role cũ và tiếp tục ăn
+`403 FORBIDDEN_ROLE` cho tới khi hết 15 phút. Mỗi lần đổi role của ai → `POST /auth/login` lại
+bằng tài khoản đó.
+
+**4. Mọi tài khoản phải xác nhận thông báo xử lý dữ liệu.** `AccountGateMiddleware` chặn **trước**
+cả kiểm role, nên tài khoản vừa import gọi bất kỳ endpoint nào cũng nhận
+`403 PRIVACY_NOTICE_REQUIRED`. Với từng tài khoản: `GET /privacy-notice/current` →
+`POST /privacy-notice/acknowledge` `{"version":1,"researchConsent":true}`. Miễn trừ đúng hai chỗ:
+chính `/privacy-notice/*` và `/auth/logout`.
+
+##### Có sẵn một bộ dựng dữ liệu — đừng gõ lại bằng tay
+
+`docs/plans/postman-test-plan.md` có folder **`_SETUP` (14 request)** đi đúng chuỗi trên: đăng nhập
+Admin → `/auth/me` → xác nhận thông báo → cấp PM (kèm cả case `400` để thấy vòng lặp) → đăng nhập
+lại → tạo kỳ → import giảng viên → import nhóm → kiểm lại danh sách. Collection import được ở
+`docs/plans/postman/`, và hai file CSV mẫu ở `docs/plans/postman/fixtures/`:
+
+| File | Nội dung |
 | --- | --- |
-| Giảng viên `tuanma@fpt.edu.vn` bị vô hiệu hoá nhưng vẫn là GVHD của `FA26SE108` | `FR-USR-06` — báo cáo xung đột phân quyền |
-| `FA26SE108` chưa có leader | `FR-USR-06` — cảnh báo "nhóm không đúng một leader" |
-| `FA26SE108` chưa đăng ký repository | `FR-EVD-05` — niêm phong không có `CommitSha`; và `AiRun.commitSha = null` |
-| Một lượt review của `R2-C02` bị huỷ | `FR-SCH-12` |
-| Bộ minh chứng Review 1 của `FA26SE108` thiếu slide, vẫn bị niêm phong tự động | `FR-EVD-05` |
-| Giảng viên `linhcm@fpt.edu.vn` và một sinh viên chưa xác nhận thông báo xử lý dữ liệu | `FR-USR-05` — màn chặn `PRIVACY_NOTICE_REQUIRED` |
-| Một phiếu đăng ký bị trả lại | `FR-REG-04` |
-| Vài sinh viên chưa khai GitHub username | `FR-USR-04` |
+| `fixtures/lecturers.csv` | 6 giảng viên `lecturer01@fpt.edu.vn`…`lecturer06@`, mã `GV001`…`GV006` (4 `SE` + 2 `IS`) |
+| `fixtures/teams.csv` | 2 nhóm `FA26SE101` · `FA26SE102`, mỗi nhóm 5 sinh viên (`student01@`…`student10@`, mã `SE180001`…`SE180010`) và đúng **một** leader (`BR-05` — nhóm 0 hoặc 2 leader bị `TeamListImporter` loại **cả nhóm**) |
+
+Chạy xong `_SETUP` thì quay về tài liệu này từ **đợt 3 (ACD)** để test chi tiết từng endpoint.
 
 #### Bước 3 — Chạy
 
@@ -175,33 +227,39 @@ Swagger mở ở **http://localhost:5086/swagger** (hoặc `https://localhost:72
 
 #### Bước 4 — Tài khoản test
 
-| Vai | Email | Mật khẩu |
+**Database mới có đúng MỘT tài khoản**: Admin từ `Seed:FirstAdminEmail`. Mọi tài khoản khác đến từ
+import (`BR-20`), nên bảng dưới đây là bộ tài khoản bạn **sẽ có** sau khi chạy `_SETUP` với hai file
+CSV mẫu.
+
+| Vai | Email | Mật khẩu | Có từ đâu |
+| --- | --- | --- | --- |
+| **Admin** | `Seed:FirstAdminEmail` của bạn | `Seed:FirstAdminPassword` | Seed lúc khởi động |
+| **Program Manager** | cùng email Admin (nhanh nhất), hoặc `lecturer01@fpt.edu.vn` | như trên | SQL hồ sơ giảng viên ở bước 2 → `PUT /users/{id}/roles/ProgramManager` → **đăng nhập lại** |
+| **Lecturer** | `lecturer01@fpt.edu.vn`…`lecturer06@` | **không có**, tới khi chạy câu `UPDATE` ở bước 2 | `POST /terms/{id}/imports/lecturers` + `fixtures/lecturers.csv` |
+| **Student** | `student01@fpt.edu.vn`…`student10@` | như trên | `POST /terms/{id}/imports/teams` + `fixtures/teams.csv` |
+
+Bốn vai đặc biệt mà test plan này cần — **tự dựng**, không còn ai gài sẵn:
+
+| Cần gì | Dựng thế nào | Dùng ở |
 | --- | --- | --- |
-| **Admin** | `sonpt@fpt.edu.vn` | `TriAssess@2026` |
-| **Program Manager** (kiêm Lecturer) | `hoangnt@fpt.edu.vn` | `TriAssess@2026` |
-| **Lecturer** | `khoatm@fpt.edu.vn`, `halt@`, `baopq@`, `landn@`, `tungvt@`, `hanhg@`, `thangbd@`, `thaonp@`, `longdv@` | `TriAssess@2026` |
-| Lecturer **đã vô hiệu hoá** | `tuanma@fpt.edu.vn` | → test `ACCOUNT_INACTIVE` |
-| Lecturer **chưa xác nhận privacy notice** | `linhcm@fpt.edu.vn` | → test `PRIVACY_NOTICE_REQUIRED` |
-| **Student** | Email sinh theo công thức, xem dưới | `TriAssess@2026` |
+| Tài khoản **đã vô hiệu hoá** | `POST /users/{id}/deactivate` (Admin) trên một lecturer không phải GVHD của nhóm bạn đang test | A-05, U-08 — `ACCOUNT_INACTIVE` |
+| Tài khoản **chưa xác nhận privacy notice** | Bất kỳ tài khoản vừa import — mặc định **chưa ai** xác nhận, nên đây là trạng thái sẵn có | U-09, U-12 — `PRIVACY_NOTICE_REQUIRED` |
+| **GVHD của một nhóm** | Cột `supervisorEmail` của `fixtures/teams.csv`: `lecturer01@` là GVHD của `FA26SE101` (phụ: `lecturer02@`), `lecturer03@` của `FA26SE102` | mọi case `FORBIDDEN_ASSIGNMENT` của REG, EVD, OBS, TRI |
+| **Thành viên hội đồng** của một lượt | Đợt 6: `POST /rounds/{id}/councils` (S-12), hoặc để thuật toán xếp rồi đọc `GET /rounds/{id}/councils` | OBS, AI, TRI — mọi endpoint `+council(session)` |
 
-**Email sinh viên** = `{tên}{chữ cái đầu của họ và đệm}{mã SV viết thường}@fpt.edu.vn`.
-Ví dụ: *Nguyễn Hoàng An*, mã `SE182101` → `annhse182101@fpt.edu.vn`.
-
-Mã sinh viên Fall 2026: `SE182101`…`SE182139`. Không cần tự tính — **đăng nhập Admin rồi gọi**:
-
-```
-GET /api/v1/users?role=Student&page=1&pageSize=50
-```
+**Lấy danh sách thật, đừng tự suy ra email:** `GET /users?role=Student&page=1&pageSize=50` (Admin)
+cho email và id của mọi sinh viên; `GET /auth/me` → `assignments` cho **đúng** bộ phân công mà lớp 2
+của `NFR-05` dùng để chặn — thứ frontend thấy và thứ backend chặn bằng là cùng một nguồn.
 
 > **Đợt 10 và 11 cần biết ai ngồi hội đồng nào.** Lấy từ `GET /auth/me` → `assignments.councilMemberships`
-> bằng chính token của giảng viên đó, hoặc `GET /rounds/{id}/councils` bằng token PM. Theo seeder, hội đồng
-> Review 2 là `R2-C01` (`thaonp@`, `tungvt@`) · `R2-C02` (`thangbd@`, `longdv@`) · `R2-C03` (`baopq@`, `hoangnt@`).
+> bằng chính token của giảng viên đó, hoặc `GET /rounds/{id}/councils` bằng token PM. Trên database
+> mới **chưa có hội đồng nào** — phải tự tạo ở đợt 6.
 
 #### Bước 5 — Lấy token và gắn vào Swagger
 
 ```
 POST /api/v1/auth/login
-{ "email": "sonpt@fpt.edu.vn", "password": "TriAssess@2026" }
+{ "email": "<Seed:FirstAdminEmail>", "password": "<Seed:FirstAdminPassword>" }
 ```
 
 Copy `data.accessToken` → bấm nút **Authorize** ở góc trên Swagger → dán `{token}` (Swagger tự thêm
@@ -210,26 +268,44 @@ Copy `data.accessToken` → bấm nút **Authorize** ở góc trên Swagger → 
 Access token sống **15 phút**. Hết hạn → `401 TOKEN_EXPIRED` → gọi `POST /auth/refresh` với
 `refreshToken` (sống 7 ngày).
 
-#### Bước 6 — Postman: dựng sẵn 5 môi trường
+#### Bước 6 — Postman: token tự gán
 
-Tạo environment `admin` / `pm` / `lecturer-a` / `lecturer-b` / `student`, mỗi cái có biến `accessToken`,
-`refreshToken`. Đặt script này vào tab **Tests** của request login để token tự lưu:
+Collection ở `docs/plans/postman/` **tự gán JWT** — không phải copy token vào từng request nữa:
 
-```javascript
-const r = pm.response.json();
-pm.environment.set("accessToken",  r.data.accessToken);
-pm.environment.set("refreshToken", r.data.refreshToken);
-```
+1. Import `TriAssess.postman_collection.json` và `TriAssess.postman_environment.json`.
+2. Điền environment: `baseUrl`, `email`, `password` (và `adminEmail` / `pmEmail` /
+   `lecturerEmail` / `councilEmail` / `studentEmail` nếu muốn ghim token theo vai).
+3. Send `SET-01` (hoặc `AUTH-01`). Script ở cấp collection đọc `data.accessToken` của **mọi**
+   response đăng nhập và ghi vào `{{token}}`; collection auth là `Bearer {{token}}` nên mọi request
+   thừa hưởng ngay.
 
-Rồi đặt Authorization của **collection** là `Bearer {{accessToken}}`.
+**Đổi tài khoản = đúng hai thao tác**: sửa `email`/`password` của environment → Send `SET-01`.
+Token cũ bị ghi đè, các request sau đi bằng tài khoản mới. Script còn tự gọi `/auth/refresh` khi
+access token còn < 60 giây, nên không gặp `401 TOKEN_EXPIRED` giữa buổi test.
 
-> **Vì sao phải nhiều môi trường:** `NFR-05` bắt mọi endpoint kiểm **hai lớp** — role và phân công.
-> Test một role là test được một nửa. Mỗi test case ở dưới đều có **case allow** và **case deny**.
+| Biến | Được ghim khi đăng nhập bằng | Dùng để |
+| --- | --- | --- |
+| `{{token}}` | **mọi** lần đăng nhập | mặc định của cả collection |
+| `{{tokenAdmin}}` · `{{tokenPm}}` · `{{tokenLecturer}}` · `{{tokenStudent}}` | tài khoản có role tương ứng | case deny — gửi một request bằng vai sai mà không phải đăng nhập lại |
+| `{{tokenCouncil}}` | email trùng `{{councilEmail}}` | so GVHD của nhóm với thành viên hội đồng (AI-12/13, T-44, T-49) |
+
+> ⚠️ **Đừng khai trong environment những biến mà script ghi vào.** Postman giải biến theo thứ tự
+> local → data → **environment** → collection → global, nên một `token` rỗng ở environment sẽ **che**
+> giá trị script vừa ghi vào collection, và mọi request gửi đi với `Authorization: Bearer ` rồi nhận
+> `401` — triệu chứng giống hệt token hết hạn. Nếu bạn còn environment **TriAssess — Local (demo
+> data)** cũ thì xoá nó trước khi import bản mới.
+
+**Ở Swagger thì vẫn phải dán tay** (bước 5). Swagger không có script, nên dùng nó cho một vài
+endpoint lẻ, còn chạy cả đợt thì dùng Postman.
+
+> **Vì sao phải nhiều vai:** `NFR-05` bắt mọi endpoint kiểm **hai lớp** — role và phân công. Test
+> một role là test được một nửa. Mỗi test case ở dưới đều có **case allow** và **case deny**.
 >
-> **Vì sao cần HAI môi trường Lecturer:** nhiều quy tắc của AI và TRI chỉ lộ ra khi so hai giảng viên —
+> **Vì sao cần HAI giảng viên khác nhau:** nhiều quy tắc của AI và TRI chỉ lộ ra khi so hai người —
 > GVHD của nhóm đọc được kết quả AI trước khi khoá còn thành viên hội đồng thì không (AI-12/13), mỗi
-> thành viên chỉ nhập được điểm của **chính mình** (T-44), và chỉ Chủ tịch đọc được điểm tổng hợp (T-49).
-> Đặt `lecturer-a` = GVHD của nhóm bạn chọn, `lecturer-b` = thành viên hội đồng chấm nhóm đó.
+> thành viên chỉ nhập được điểm của **chính mình** (T-44), và chỉ Chủ tịch đọc được điểm tổng hợp
+> (T-49). Đặt `lecturerEmail` = GVHD của nhóm bạn chọn, `councilEmail` = thành viên hội đồng chấm
+> nhóm đó.
 
 ---
 
@@ -281,8 +357,8 @@ Thêm hai mã chặn ở middleware, **trước cả role**:
 
 | Mã | HTTP | Khi nào |
 | --- | --- | --- |
-| `ACCOUNT_INACTIVE` | 403 | Tài khoản bị vô hiệu hoá (thử `tuanma@fpt.edu.vn`) |
-| `PRIVACY_NOTICE_REQUIRED` | 403 | Chưa xác nhận thông báo xử lý dữ liệu (thử `linhcm@fpt.edu.vn`) |
+| `ACCOUNT_INACTIVE` | 403 | Tài khoản bị vô hiệu hoá — dựng bằng `POST /users/{id}/deactivate` (U-07) |
+| `PRIVACY_NOTICE_REQUIRED` | 403 | Chưa xác nhận thông báo xử lý dữ liệu — **mặc định** của mọi tài khoản vừa import |
 
 **Thứ tự pipeline** (`Program.cs`): `UseAuthentication` → `AccountGateMiddleware` → `UseAuthorization`.
 Nên tài khoản bị khoá gọi endpoint sai role vẫn nhận `ACCOUNT_INACTIVE`, **không phải** `FORBIDDEN_ROLE`.
@@ -373,24 +449,30 @@ AUTH ──► USR ──► ACD ──┬──► REG ──┐
                                                                ┘
 ```
 
-| Đợt | Module | Phụ thuộc gì | Có thể bỏ qua nếu bật DemoData? |
+| Đợt | Module | Phụ thuộc gì | Trên database trống, phải có gì trước |
 | --- | --- | --- | --- |
-| 1 | **AUTH** | — | ❌ Không — mọi thứ cần token |
-| 2 | **USR** | AUTH | ❌ Không |
-| 3 | **ACD** | USR (import tài khoản) | ⚠️ Có thể đọc, không cần tạo mới |
-| 4 | **FWK** | ACD (kỳ) | ⚠️ 3 khung đã seed sẵn |
-| 5 | **REG** | ACD (nhóm) | ⚠️ 8 nhóm đã có phiếu |
-| 6 | **SCH** | ACD + FWK | ⚠️ Lịch R1/R2 đã xếp |
-| 7 | **EVD** | SCH (`LockAt` từ slot) | ⚠️ Minh chứng R1/R2 đã niêm phong |
-| 8 | **OBS** | EVD + FWK + SCH | ✅ Test ngay được |
-| 9 | **ANL** | EVD (repository) | ✅ Test ngay được |
-| 10 | **AI** | EVD (niêm phong) + FWK (nhận định có nguồn AI) | ⚠️ Cần `Ai:ApiKey`; demo **không** có run nào |
-| 11 | **TRI** | **tất cả** — OBS (2 trụ ghi tay) + AI (trụ Industry) + FWK (khung) | ❌ Phải tự tạo quyết định; demo **không** có |
-| 12 | **RPT** | TRI (quyết định đã công bố) + USR (đồng ý nghiên cứu) | ❌ `/me/results` rỗng tới khi có quyết định `Published`; thông báo chỉ sinh khi các module kia phát sự kiện |
+| 1 | **AUTH** | — | Chỉ cần Admin đã seed. **Mọi thứ sau đều cần token** |
+| 2 | **USR** | AUTH | Hai câu SQL ở bước 2 (để có hồ sơ giảng viên và mật khẩu), rồi cấp PM + **đăng nhập lại** |
+| 3 | **ACD** | USR (import tài khoản) | Một kỳ (`POST /terms`) → import giảng viên → import nhóm. Đây là nơi `_SETUP` dừng |
+| 4 | **FWK** | ACD (kỳ) | 3 khung đã seed nhưng ở **`Draft`** — **phải publish một khung** trước khi tạo được mốc, nếu không `POST /terms/{id}/rounds` trả `400 FRAMEWORK_NOT_PUBLISHED` |
+| 5 | **REG** | ACD (nhóm) | Kỳ phải có `baselineDeadline` **chưa qua**; nhóm phải có leader |
+| 6 | **SCH** | ACD + FWK | Mốc đã tạo (sau khi đợt 4 publish khung) · mẫu khung giờ (S-01) · phòng (S-02) · lịch rảnh của GV và nhóm |
+| 7 | **EVD** | SCH (`LockAt` từ slot) | Lượt review đã có slot — `LockAt` sinh ra từ đó |
+| 8 | **OBS** | EVD + FWK + SCH | Một bộ minh chứng đã **`Sealed`** (đợt 7) và một lượt review bạn ngồi hội đồng |
+| 9 | **ANL** | EVD (repository) | Nhóm đã khai repository (`E-02`); `BR-31` còn chặn hội đồng tới khi khoá đánh giá |
+| 10 | **AI** | EVD (niêm phong) + FWK (nhận định có nguồn AI) | Cần `Ai:ApiKey`; bộ minh chứng đã `Sealed`; khung có ít nhất một nhận định `source = "Ai"` |
+| 11 | **TRI** | **tất cả** — OBS (2 trụ ghi tay) + AI (trụ Industry) + FWK (khung) | Hai trụ ghi tay đã có dữ liệu và đánh giá đã khoá. Khung `SE-DEFENSE-1.2` phải tự dựng (F-16) cho nhóm 4 |
+| 12 | **RPT** | TRI (quyết định đã công bố) + USR (đồng ý nghiên cứu) | Một quyết định `Published` (T-30). Không có thì `/me/results` rỗng và chuông trống — **đúng thiết kế** |
 
-> **Nếu bật DemoData** thì không phải chạy tuần tự từ đầu cho đợt 3–9: dữ liệu đã có sẵn ở mọi tầng.
-> Vẫn nên đi theo thứ tự ở **đợt 1–2** vì chúng quyết định token và quyền, và **đợt 10–12 vẫn phải tự
-> dựng dữ liệu** vì seeder chưa phủ AI/TRI/RPT.
+> **Trên database trống thì KHÔNG bỏ qua đợt nào được.** Mỗi đợt dựng đầu vào cho đợt sau, nên thứ
+> tự ở đây là thứ tự bắt buộc. Hai chỗ dễ kẹt nhất, và cả hai không nằm ở đầu chuỗi:
+>
+> - **Đợt 4 phải publish một khung** trước khi đợt 3 tạo được mốc. Nghe như vòng lặp nhưng không
+>   phải: ACD tạo **kỳ** trước, FWK publish khung, rồi ACD mới tạo **mốc**. Thấy
+>   `400 FRAMEWORK_NOT_PUBLISHED` ở `POST /terms/{id}/rounds` là bạn đang ở đúng chỗ này.
+> - **Đợt 8 cần một bộ minh chứng `Sealed`**, mà niêm phong do job 5 phút làm theo `LockAt`. Cách
+>   thực dụng ở máy dev: nộp đủ tài liệu rồi `UPDATE Submissions SET LockAt = SYSUTCDATETIME()`
+>   `WHERE Id = <id>` và chờ ≤ 5 phút (hoặc hạ `Sealing:IntervalMinutes` = 1).
 >
 > **Đợt 12 là đợt duy nhất bắt buộc chạy sau một đợt khác.** RPT **chỉ đọc** thứ 11 module kia sinh ra:
 > không công bố một quyết định ở T-30 thì `/me/results` trả mảng rỗng và chuông không có thông báo
@@ -404,15 +486,15 @@ Mục tiêu: lấy được token, hiểu vòng đời token, và xác minh 4 qu
 
 | # | Mục tiêu / Lý do | Request | Input | Expected output |
 | --- | --- | --- | --- | --- |
-| **A-01** | Đăng nhập được — **điều kiện của mọi test sau** | `POST /auth/login` | `{"email":"sonpt@fpt.edu.vn","password":"TriAssess@2026"}` | `200` · `data.accessToken` (JWT 3 phần), `data.refreshToken`, `data.user.roles = ["Admin"]` |
+| **A-01** | Đăng nhập được — **điều kiện của mọi test sau** | `POST /auth/login` | `{"email":"<Seed:FirstAdminEmail>","password":"<Seed:FirstAdminPassword>"}` | `200` · `data.accessToken` (JWT 3 phần), `data.refreshToken`, `data.user.roles = ["Admin"]` |
 | **A-02** | Token dùng được | `GET /auth/me` + Bearer | — | `200` · `data.email`, `data.roles`, `data.assignments` (mảng phân công thật — nguồn chính của lớp 2 `NFR-05`) |
 | **A-03** | **Lỗi không tiết lộ email tồn tại** (`FR-AUTH-04`) | `POST /auth/login` | `{"email":"khongtonTai@fpt.edu.vn","password":"Sai12345678"}` | `401` · `code = INVALID_CREDENTIALS` |
-| **A-04** | Sai mật khẩu phải trả **y hệt** A-03 | `POST /auth/login` | `{"email":"sonpt@fpt.edu.vn","password":"Sai12345678"}` | `401` · `INVALID_CREDENTIALS`, `title` **giống hệt** A-03 |
-| **A-05** | Tài khoản vô hiệu hoá cũng **không** lộ | `POST /auth/login` | `{"email":"tuanma@fpt.edu.vn","password":"TriAssess@2026"}` | `401` · `INVALID_CREDENTIALS` (⚠️ **không phải** `ACCOUNT_INACTIVE` — mã đó chỉ xuất hiện khi đã có token) |
+| **A-04** | Sai mật khẩu phải trả **y hệt** A-03 | `POST /auth/login` | `{"email":"<Seed:FirstAdminEmail>","password":"Sai12345678"}` | `401` · `INVALID_CREDENTIALS`, `title` **giống hệt** A-03 |
+| **A-05** | Tài khoản vô hiệu hoá cũng **không** lộ | `POST /auth/login` | Một tài khoản bạn vừa `deactivate` ở U-07, với mật khẩu **đúng** | `401` · `INVALID_CREDENTIALS` (⚠️ **không phải** `ACCOUNT_INACTIVE` — mã đó chỉ xuất hiện khi đã có token) |
 | **A-06** | Khoá tạm sau 5 lần sai (`NFR-06`) | `POST /auth/login` sai 5 lần rồi lần 6 **đúng** mật khẩu | — | Lần 6: `423` · `ACCOUNT_LOCKED` · `detail` nêu thời gian mở khoá. ⚠️ Khoá 15 phút — dùng tài khoản phụ, đừng khoá Admin của bạn |
 | **A-07** | Xoay vòng refresh token | `POST /auth/refresh` | `{"refreshToken":"<token từ A-01>"}` | `200` · cặp token **mới**; token cũ chết |
 | **A-08** | **Phát hiện dùng lại token** — yêu cầu bảo mật thật | `POST /auth/refresh` lần nữa với **token cũ** của A-07 | — | `401` · `REFRESH_TOKEN_REUSED`. Sau đó token **mới** của A-07 cũng chết (thu hồi cả chuỗi) → phải login lại |
-| **A-09** | Đổi mật khẩu | `POST /auth/password` + Bearer | `{"currentPassword":"TriAssess@2026","newPassword":"MatKhauMoi123"}` | `200`. Thiếu `currentPassword` khi đã có mật khẩu → `400 CURRENT_PASSWORD_REQUIRED` |
+| **A-09** | Đổi mật khẩu | `POST /auth/password` + Bearer | `{"currentPassword":"<Seed:FirstAdminPassword>","newPassword":"MatKhauMoi123"}` | `200`. Thiếu `currentPassword` khi đã có mật khẩu → `400 CURRENT_PASSWORD_REQUIRED` |
 | **A-10** | Mật khẩu yếu bị chặn (`NFR-06`) | `POST /auth/password` | `{"currentPassword":"...","newPassword":"abc"}` | `400` · `VALIDATION_FAILED` · `errors.newPassword` liệt kê **từng** lỗi (độ dài, phải có cả chữ và số) |
 | **A-11** | Quên mật khẩu — **không** lộ email tồn tại | `POST /auth/password/forgot` | `{"email":"khongtontai@fpt.edu.vn"}` | `200` message trung tính. Link reset nằm ở **log console** của app |
 | **A-12** | Reset bằng token sai | `POST /auth/password/reset` | `{"token":"rac","newPassword":"MatKhauMoi123"}` | `400` · `RESET_TOKEN_INVALID` |
@@ -424,7 +506,8 @@ Mục tiêu: lấy được token, hiểu vòng đời token, và xác minh 4 qu
 | Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
 | App không khởi động, log `Thiếu Jwt:SigningKey` | Chưa điền, hoặc < 32 ký tự | `openssl rand -base64 48` vào `Jwt:SigningKey` |
-| `401 INVALID_CREDENTIALS` với Admin của chính mình | Chưa khai `Seed:FirstAdminPassword`, hoặc DB seed trước khi bạn khai | Khai rồi **drop DB** chạy lại, hoặc dùng tài khoản demo `sonpt@fpt.edu.vn` |
+| `401 INVALID_CREDENTIALS` với Admin của chính mình | Chưa khai `Seed:FirstAdminPassword`, hoặc DB đã seed **trước** khi bạn khai. ⚠️ `Seed:FirstAdminEmail` chỉ được đọc **một lần** — sửa field rồi khởi động lại **không** tạo Admin thứ hai | `UPDATE Users SET Email = '<email thật>' WHERE Id = 1`, hoặc **drop DB** rồi để app dựng lại |
+| `401 INVALID_CREDENTIALS` với tài khoản vừa import | Import **không** đặt mật khẩu, và `/auth/password/forgot` thoát im lặng khi tài khoản chưa có mật khẩu | Chạy câu `UPDATE Users` ở bước 2, hoặc đăng nhập bằng Google |
 | `429 RATE_LIMITED` | > 30 request login/phút/IP | Chờ 1 phút; hoặc đặt `Auth:LoginRequestsPerMinutePerIp` cao hơn ở Development |
 | `423 ACCOUNT_LOCKED` sau khi test A-06 | Đúng như thiết kế | Chờ 15 phút, hoặc hạ `Auth:LockoutMinutes` = 1 |
 | Swagger trả `401` cho mọi endpoint dù đã Authorize | Dán nhầm `refreshToken`, hoặc token đã hết 15 phút | Dán `accessToken`; refresh lại |
@@ -446,10 +529,10 @@ Mục tiêu: xác minh hai cổng chặn ở middleware, quy tắc quyền của
 | **U-06** | **Không được gỡ Admin cuối cùng** — check-then-act, có ràng buộc DB | `DELETE /users/{adminId}/roles/Admin` khi chỉ còn 1 Admin active | — | `400` · `LAST_ACTIVE_ADMIN` |
 | **U-07** | Vô hiệu hoá tài khoản | `POST /users/{id}/deactivate` (Admin) | — | `200` · response nêu phân công đang giữ (xung đột `FR-USR-06`) |
 | **U-08** | **Cổng chặn `ACCOUNT_INACTIVE`** | Lấy token của một user → Admin `deactivate` user đó → gọi bất kỳ endpoint nào bằng token cũ | — | `403` · `ACCOUNT_INACTIVE` — **kể cả** endpoint mà user đó có role |
-| **U-09** | **Cổng chặn `PRIVACY_NOTICE_REQUIRED`** | Login `linhcm@fpt.edu.vn` → gọi `GET /terms` | — | `403` · `PRIVACY_NOTICE_REQUIRED`. Đây là `FR-USR-05` + `BR-38` |
+| **U-09** | **Cổng chặn `PRIVACY_NOTICE_REQUIRED`** | Login một tài khoản **vừa import** (chưa ai xác nhận) → gọi `GET /terms` | — | `403` · `PRIVACY_NOTICE_REQUIRED`. Đây là `FR-USR-05` + `BR-38` |
 | **U-10** | Qua cổng bằng cách xác nhận | `GET /privacy-notice/current` → `POST /privacy-notice/acknowledge` | `{"version":1,"researchConsent":true}` | `200`. Sau đó U-09 lặp lại → `200` |
 | **U-11** | Sai phiên bản | `POST /privacy-notice/acknowledge` | `{"version":99}` | `400` · `NOTICE_VERSION_MISMATCH` |
-| **U-12** | Miễn trừ cổng | `POST /auth/logout` bằng token của `linhcm@` (chưa xác nhận) | — | `204` — `/auth/logout` có `[SkipPrivacyNoticeGate]`, **đúng thiết kế** |
+| **U-12** | Miễn trừ cổng | `POST /auth/logout` bằng token của tài khoản ở U-09 (chưa xác nhận) | — | `204` — `/auth/logout` có `[SkipPrivacyNoticeGate]`, **đúng thiết kế** |
 | **U-13** | Đăng phiên bản thông báo mới | `POST /privacy-notice/versions` (Admin) | `{"dataCollected":"...","purposes":"...","retention":"...","llmDisclosure":"...","contact":"...","effectiveAt":"2026-12-01T00:00:00Z"}` | `201`. Đang có bản chờ → `409 PRIVACY_NOTICE_PENDING_EXISTS` |
 | **U-14** | Rút bản chưa hiệu lực | `POST /privacy-notice/versions/{v}/withdraw` | — | `200`. Bản **đã hiệu lực** → `400 PRIVACY_NOTICE_ALREADY_EFFECTIVE` |
 | **U-15** | Student khai GitHub username | `PUT /me/github-username` (Student) | `{"gitHubUsername":"an-nguyen-101"}` | `200`. Username đã có người dùng → `409 GITHUB_USERNAME_TAKEN` |
@@ -458,7 +541,7 @@ Mục tiêu: xác minh hai cổng chặn ở middleware, quy tắc quyền của
 | **U-18** | **Báo cáo phân quyền — job nền** | `POST /reports/permission` (Admin) | `{"termId":2,"format":"Csv"}` | `202` · `data.id`, `data.status = "Queued"` |
 | **U-19** | Poll trạng thái job | `GET /reports/permission/{id}` | — | `Queued` → `Running` → `Succeeded`. Gọi `/file` khi chưa xong → `409 REPORT_NOT_READY` |
 | **U-20** | Tải file báo cáo | `GET /reports/permission/{id}/file` | — | `200` · CSV. File nằm ngoài web root, phải qua endpoint này |
-| **U-21** | **Xung đột phân quyền** — nơi DemoData đã gài sẵn | `GET /reports/permission/conflicts` (Admin hoặc PM) | — | `200` · thấy `tuanma@` (GVHD đã vô hiệu hoá) và `FA26SE108` (không có leader) |
+| **U-21** | **Xung đột phân quyền** — phải tự dựng xung đột | `GET /reports/permission/conflicts` (Admin hoặc PM) | — | `200` · **rỗng** trên dữ liệu tạo qua API, và đó là kết quả đúng: cả import lẫn `POST /terms/{id}/teams` đều ép `BR-05`. Dựng một xung đột thật: `deactivate` một GVHD đang phân công (U-07) → gọi lại → phải thấy `InactiveUserWithAssignment` |
 | **U-22** | Nhật ký audit (`NFR-13`) | `GET /audit-logs?page=1&pageSize=50` (Admin) | — | `200` · thấy dòng của U-03, U-07 |
 | **U-23** | ⭐ **`FR-USR-02` — danh mục cấu hình** | `GET /settings` (Admin) | — | `200` · hiện đúng **một** khoá: `ai.enabled`, kiểu `Boolean`, `isRequired: true` |
 | **U-24** | Đọc một khoá | `GET /settings/ai.enabled` (Admin) | — | `200`. Khoá không có trong danh mục → `404 SETTING_NOT_FOUND` |
@@ -472,7 +555,7 @@ Mục tiêu: xác minh hai cổng chặn ở middleware, quy tắc quyền của
 | Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
 | Mọi endpoint trả `403 PRIVACY_NOTICE_REQUIRED` | Tài khoản chưa xác nhận thông báo | `POST /privacy-notice/acknowledge` với `version` lấy từ `/privacy-notice/current` |
-| `GET /privacy-notice/current` trả `PRIVACY_NOTICE_NOT_CONFIGURED` | DB chưa seed phiên bản 1 | Kiểm `Seed:FirstAdminEmail` đã khai chưa — `DatabaseSeeder` bỏ qua khi DB không có user nào |
+| `GET /privacy-notice/current` trả `PRIVACY_NOTICE_NOT_CONFIGURED` | Seed chưa chạy. `SeedPrivacyNoticeAsync` thêm phiên bản 1 **vô điều kiện** khi bảng còn trống — nó **không** phụ thuộc `Seed:FirstAdminEmail` | Xem log khởi động: phải có dòng warning *"Đã seed thông báo xử lý dữ liệu phiên bản 1 (BẢN NHÁP)"*. Không có → seed lỗi, đọc exception ở log |
 | `POST /reports/permission` `202` nhưng job đứng ở `Queued` mãi | Job chạy trên hàng đợi nền; app vừa khởi động lại | Chờ vài giây rồi poll lại; xem log console |
 | `409 REPORT_NOT_READY` | Gọi `/file` quá sớm | Poll `GET /reports/permission/{id}` tới khi `Succeeded` |
 | Gỡ role Admin trả `LAST_ACTIVE_ADMIN` dù thấy 2 Admin | Admin kia đang `IsActive = false` | Kích hoạt lại rồi gỡ |
@@ -525,7 +608,8 @@ Mục tiêu: dựng kỳ, nhóm, mốc; và **endpoint mẫu của lớp 2 `NFR-
 | `400 FRAMEWORK_NOT_PUBLISHED` khi tạo mốc | 3 khung seed đứng ở `Draft` (có chủ ý) | `GET /frameworks/{id}/publish/preflight` → điền ô còn thiếu → `POST /frameworks/{id}/publish`. Xem đợt 4 |
 | Upload CSV ở Swagger không nhận | Chọn nhầm `application/json` | Request body phải là `multipart/form-data`, field `file` |
 | Import `200` nhưng 0 dòng được thêm | Email trong CSV đã tồn tại → bỏ qua (idempotent) | Xem cột "bỏ qua" trong response; đúng thiết kế |
-| `403 FORBIDDEN_ROLE` khi gọi `/terms` bằng tài khoản `hoangnt@` | Nhầm — `hoangnt@` **có** role PM | Kiểm `GET /auth/me` → `roles` |
+| `403 FORBIDDEN_ROLE` khi gọi `/terms` dù vừa được cấp PM | Role nằm trong claim của access token — token cũ vẫn mang bộ role cũ | **Đăng nhập lại**, rồi kiểm `GET /auth/me` → `roles` |
+| `400 PROGRAM_MANAGER_REQUIRES_LECTURER` khi cấp PM | User chưa có hồ sơ `Lecturers`, mà hồ sơ chỉ do import tạo, mà import cần một kỳ | Vòng lặp chết #1 — chạy câu `INSERT INTO Lecturers` ở bước 2 |
 | `TRANSITION_PRECONDITIONS_NOT_MET` không rõ thiếu gì | Chưa đọc preflight | Luôn gọi `/transitions/preflight` trước |
 
 ---
@@ -564,7 +648,7 @@ Mục tiêu: publish được khung (mở khoá cho ACD/SCH), và xác minh `BR-
 | --- | --- | --- |
 | `FRAMEWORK_NOT_READY_TO_PUBLISH` mà không biết thiếu gì | Chưa đọc preflight | `GET /frameworks/{id}/publish/preflight` liệt kê **đúng** ô còn trống |
 | Lỡ publish khung chưa chốt số, muốn sửa | `BR-21` không cho sửa — đúng thiết kế, để kết quả một kỳ đã đóng vẫn giải thích được | `POST /frameworks/{id}/versions` tạo v2 rồi sửa trên đó |
-| `403 FORBIDDEN_ROLE` với token Admin | FWK là của `ProgramManager` kể từ bản SRS 1.1 | Dùng `hoangnt@fpt.edu.vn` |
+| `403 FORBIDDEN_ROLE` với token Admin | FWK là của `ProgramManager` kể từ bản SRS 1.1 | Dùng token PM (`{{tokenPm}}`) |
 | `CLAIM_SOURCE_CHECK_KEY_UNKNOWN` với key trông hợp lệ | Danh mục tra bằng hằng số: 15 rule key + 6 metric key + 6 AI check key | Xem `FrameworkCheckKeys`; key mới phải nới hằng số đó rồi deploy |
 | Không tìm thấy khung `SE-DEFENSE-1.2` | Chưa seed (chờ GVHD chốt thành phần điểm) | Làm F-16 |
 
@@ -605,7 +689,7 @@ Mục tiêu: vòng đời phiếu đăng ký và **ba khoá** của module.
 | Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
 | `BASELINE_DEADLINE_NOT_SET` | Kỳ chưa có `baselineDeadline` | `PATCH /terms/{id}` đặt `baselineDeadline` (PM gia hạn được) |
-| `BASELINE_DEADLINE_PASSED` trên dữ liệu demo | Hạn seed theo ngày chạy seed, đã qua | PM `PATCH /terms/{id}` dời hạn |
+| `BASELINE_DEADLINE_PASSED` | `baselineDeadline` của kỳ đã qua — dễ gặp nếu bạn đặt hạn theo một ngày cố định lúc tạo kỳ | PM `PATCH /terms/{id}` dời hạn (SRS §5.4: việc gia hạn là của Program Manager) |
 | `USE_CASES_LOCKED` mà muốn sửa tiếp | Đúng thiết kế — khoá 2 mở qua EVD | Test tiếp ở đợt 7 |
 | `REGISTRATION_VERSION_PENDING` | Còn một bản đang chờ duyệt | Duyệt hoặc trả lại bản đó trước |
 
@@ -621,7 +705,7 @@ Mục tiêu: chạy trọn một lần xếp lịch, và xác minh phân quyền
 | **S-02** | Phòng | `POST /rooms` (PM) | `{"code":"BE-301","building":"Beta"}` | `201`. Trùng → `409 ROOM_CODE_TAKEN` |
 | **S-03** | Sinh khung giờ cho mốc | `POST /rounds/{id}/time-slots` (PM) | `{"reviewDates":["2026-12-10","2026-12-11"]}` | `201`. Chưa có mẫu active → `400 NO_ACTIVE_SLOT_TEMPLATE`; đã sinh → `409 TIME_SLOT_ALREADY_EXISTS` |
 | **S-04** | GV đăng ký lịch rảnh | `PUT /rounds/{id}/my-availability` (Lecturer) | `{"timeSlotIds":[11,12,13,14,15,16]}` | `200`. Slot không thuộc mốc → `400 TIME_SLOT_NOT_IN_ROUND` |
-| **S-05** | Nhóm đăng ký lịch rảnh | `PUT /rounds/{id}/teams/{teamId}/availability` (Student leader) | `{"timeSlotIds":[11,12,13,14,15,16]}` | `200`. **Thiếu số slot tối thiểu** (`requiredTeamSlots`, demo = 6) → `400 TEAM_SLOT_COUNT_INVALID` |
+| **S-05** | Nhóm đăng ký lịch rảnh | `PUT /rounds/{id}/teams/{teamId}/availability` (Student leader) | `{"timeSlotIds":[11,12,13,14,15,16]}` | `200`. **Thiếu số slot tối thiểu** (`requiredTeamSlots` của chính mốc đó — C-19 tạo mốc với `6`; bỏ trống lúc tạo thì mặc định `AcademicDefaults.RequiredTeamSlots` = **10**) → `400 TEAM_SLOT_COUNT_INVALID` |
 | **S-06** | Hết hạn đăng ký | Cùng endpoint sau `slotRegistrationDeadline` | — | `400` · `SLOT_REGISTRATION_DEADLINE_PASSED` |
 | **S-07** | Mốc không ở trạng thái đăng ký | Cùng endpoint trên mốc `Closed` | — | `400` · `SLOT_REGISTRATION_CLOSED` |
 | **S-08** | ⭐ **Chạy thuật toán xếp lịch (pha 1)** | `POST /rounds/{id}/schedule-runs` (PM) | `{"workloadBalanceWeight":1.0,"slotFillWeight":1.0,"consecutiveSlotWeight":0.5,"reviewDaySpreadWeight":0.5}` | `202` · `data.id`, `status = "Running"`. ⚠️ Trọng số là **tham số**, không hard-code (`NFR-21`) |
@@ -646,7 +730,7 @@ Mục tiêu: chạy trọn một lần xếp lịch, và xác minh phân quyền
 | Schedule run `Failed` liên tục | Lịch rảnh của GV/nhóm không giao nhau đủ | Thêm `timeSlotIds` cho GV; hoặc giảm `requiredTeamSlots` |
 | `SCHEDULE_CONSTRAINT_VIOLATED` khi tạo hội đồng tay | GVHD của nhóm không được chấm chính nhóm đó | Đổi thành viên hội đồng |
 | `ROUND_NOT_SCHEDULING` | Mốc chưa chuyển sang trạng thái xếp lịch | `POST /rounds/{id}/transitions` → `Scheduling` |
-| `TEAM_SLOT_COUNT_INVALID` | Gửi < `requiredTeamSlots` (demo = 6) | Gửi đủ số slot |
+| `TEAM_SLOT_COUNT_INVALID` | Gửi < `requiredTeamSlots` của mốc (mặc định **10**) | Gửi đủ số slot, hoặc khai `requiredTeamSlots` nhỏ hơn lúc tạo mốc / `PATCH /rounds/{id}` |
 
 ---
 
@@ -682,7 +766,8 @@ và **điều kiện bắt buộc** của cả OBS, AI và TRI.
 | Chờ mãi không thấy `Sealed` | Job chạy mỗi 5 phút, hoặc `Sealing:Enabled = false` | Kiểm `Sealing:Enabled = true`; hạ `IntervalMinutes` = 1; xem log |
 | `REPOSITORY_NOT_ACCESSIBLE` với repo riêng tư | `GitHub:AccessToken` trống → chỉ đọc được repo công khai | Điền PAT scope `repo`. ⚠️ GitHub App (`FR-EVD-07`) chưa làm |
 | `.docx` bị báo `ARTIFACT_SIGNATURE_MISMATCH`? | **Không xảy ra** — `.docx/.pptx/.xlsx/.zip` dùng chung chữ ký `PK` | Giới hạn đã biết; mục tiêu `NFR-07` là chặn file thực thi |
-| `commitSha = null` sau niêm phong | Nhóm chưa đăng ký repository (`FA26SE108`), hoặc GitHub lỗi | Đúng thiết kế |
+| `commitSha = null` sau niêm phong | Nhóm chưa đăng ký repository (nhóm nào chưa chạy `E-02`), hoặc GitHub lỗi | Đúng thiết kế — lỗi GitHub **không** chặn niêm phong |
+| Chưa có bộ nào `Sealed` để test đợt 8–11 | Niêm phong theo `LockAt`, mà `LockAt` sinh từ slot của lượt review | Nộp đủ tài liệu rồi `UPDATE Submissions SET LockAt = SYSUTCDATETIME() WHERE Id = <id>`, chờ ≤ 5 phút (hoặc `Sealing:IntervalMinutes` = 1) |
 | Upload ở Swagger không thấy field file | Content type sai | Chọn `multipart/form-data` |
 
 ---
@@ -730,14 +815,14 @@ Mục tiêu: ba cửa phân quyền của module, ba khoá, và biên bản có 
 | **O-30** | Biên bản chỉ đọc sau khi đóng lượt | `POST /review-sessions/{id}/minutes` sau O-25 | — | `400` · `MINUTES_READ_ONLY` |
 | **O-31** | Hồ sơ minh chứng | `GET /submissions/{id}/dossier` | — | `200` · dựng lúc đọc. Phần Industry bị che với hội đồng chưa khoá, nhưng **vẫn trả hồ sơ** — khác ba endpoint của ANL nơi họ nhận 403, vì hồ sơ là thứ họ phải đọc để chuẩn bị buổi. Chưa đủ điều kiện → `404 DOSSIER_NOT_AVAILABLE` |
 | **O-31b** | 🆕 ⭐⭐ **`aiFindings`: mảng rỗng ≠ `null`** (đổi 2026-11-23) | `GET /submissions/{id}/dossier` sau một lần chạy AI `Succeeded` (AI-06) | — | `aiFindings` = **mảng** phát hiện của lần chạy `Succeeded` gần nhất, đã bỏ các phát hiện `Dismissed`. **`[]`** = AI chạy xong và không nêu gì · **`null`** = chưa có lần chạy nào thành công, lý do ở `unavailableReason`. Gộp hai thứ đó là **nói sai với hội đồng** |
-| **O-31c** | `unavailableReason` tách hai phần | Cùng endpoint, nhóm **chưa khai repository** (`FA26SE108`) nhưng AI đã chạy | — | Số liệu commit và kết quả AI có **lý do riêng** — AI chạy được cả khi chưa có repository (`BR-34`) |
+| **O-31c** | `unavailableReason` tách hai phần | Cùng endpoint, một nhóm **chưa chạy `E-02`** (chưa khai repository) nhưng AI đã chạy | — | Số liệu commit và kết quả AI có **lý do riêng** — AI chạy được cả khi chưa có repository (`BR-34`) |
 | **O-32** | ⚠️ **Realtime chưa có** | Mở 2 tab, tab A thêm dòng biên bản | — | Tab B **không** tự thấy. **Biết trước, không báo lỗi** |
 
 **Lỗi hay gặp ở đợt 8:**
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| `400 SUBMISSION_NOT_SEALED` khi mở lượt | Minh chứng chưa qua job niêm phong | Hoàn tất đợt 7; hoặc dùng lượt Review 1/2 trong demo (đã `Sealed`) |
+| `400 SUBMISSION_NOT_SEALED` khi mở lượt | Minh chứng chưa qua job niêm phong | Hoàn tất đợt 7. Trên database trống không có bộ nào `Sealed` sẵn — xem cách dựng ở bảng lỗi đợt 7 |
 | `403 FORBIDDEN_ASSIGNMENT` dù đúng là Lecturer | Không phải thành viên hội đồng của **chính lượt đó** | `GET /auth/me` → `assignments.councilMemberships` |
 | `428 PRECONDITION_REQUIRED` | Quên header `If-Match` | Thêm `If-Match: {rowVersion}` |
 | `409 MINUTE_ENTRY_CONFLICT` | Người khác vừa sửa dòng đó | Đọc lại rồi gửi `rowVersion` mới — **đúng thiết kế** |
@@ -783,7 +868,8 @@ Mục tiêu: luồng chạy AI theo yêu cầu, và **bất đối xứng GVHD /
 > thì không có `claim-results`, không có `findings`, không có gì để confirm/dismiss. Hai endpoint
 > `ai-settings` và hai endpoint đọc danh sách run (trả mảng rỗng) vẫn test được.
 >
-> **2. `DemoDataSeeder` không nạp lần chạy AI nào.** Phải tự kích hoạt.
+> **2. Không có lần chạy AI nào sẵn.** Backend không còn seeder nghiệp vụ, nên mọi `AiRun` phải tự
+> kích hoạt bằng `AI-06` trên một bộ minh chứng **đã `Sealed`** (xem đợt 7).
 >
 > **3. AI là *tư vấn*, không phải người chấm.** Mọi nhận xét phải do một người `confirm` hoặc `dismiss`
 > (`FR-AI-04`). Kết quả của nó là **một trong ba trụ** của nhận định — trụ Industry — không bao giờ là kết luận.
@@ -794,9 +880,9 @@ Mục tiêu: luồng chạy AI theo yêu cầu, và **bất đối xứng GVHD /
 | **AI-01** | Công tắc AI của kỳ (`FR-AI-05`) | `GET /terms/{id}/ai-settings` (Admin) | — | `200` · `aiEnabled`. Giá trị khởi tạo lấy từ khoá `ai.enabled` (U-23) |
 | **AI-02** | ⭐ **Tắt AI cho kỳ** | `PUT /terms/{id}/ai-settings` (Admin) | `{"aiEnabled":false}` | `200`. Rồi `POST .../ai-runs` → `409` **`AI_DISABLED_FOR_TERM`** — mã **riêng**, không gộp với `AI_PROVIDER_NOT_CONFIGURED`: tắt là một **quyết định** của người dùng, chưa nối là một **thiếu cấu hình** |
 | **AI-03** | Deny sai vai | `PUT /terms/{id}/ai-settings` bằng token PM | — | `403` · `FORBIDDEN_ROLE` — cấu hình AI của kỳ là của **Admin** |
-| **AI-04** | ⭐ **Chỉ chạy trên bộ minh chứng đã niêm phong** | `POST /submissions/{id}/ai-runs` trên submission `Draft`/`Finalized` | — | `409` · `AI_SUBMISSION_NOT_SEALED`. Dùng submission của Review 1/2 trong demo (đã `Sealed`) |
+| **AI-04** | ⭐ **Chỉ chạy trên bộ minh chứng đã niêm phong** | `POST /submissions/{id}/ai-runs` trên submission `Draft`/`Finalized` | — | `409` · `AI_SUBMISSION_NOT_SEALED`. Muốn case allow thì phải có một bộ `Sealed` — dựng theo ghi chú ở bảng lỗi đợt 7 |
 | **AI-05** | Khung không có nhận định nguồn AI | Cùng endpoint, mốc dùng khung không khai `source = "Ai"` | — | `400` · `AI_NO_CHECKS_IN_FRAMEWORK` |
-| **AI-06** | ⭐ **Kích hoạt một lần chạy** | `POST /submissions/{id}/ai-runs` (Lecturer, GVHD **hoặc** hội đồng) | `{"forceRerun":false}` | `202` · `data.id`, `status = "Queued"`, `commitSha` (hoặc `null` với `FA26SE108`). ⚠️ **`202`, không `200`** — thực thi ở hàng đợi nền |
+| **AI-06** | ⭐ **Kích hoạt một lần chạy** | `POST /submissions/{id}/ai-runs` (Lecturer, GVHD **hoặc** hội đồng) | `{"forceRerun":false}` | `202` · `data.id`, `status = "Queued"`, `commitSha` (hoặc `null` nếu nhóm chưa khai repository). ⚠️ **`202`, không `200`** — thực thi ở hàng đợi nền |
 | **AI-07** | Không chạy hai lần song song | `POST .../ai-runs` lần nữa khi run trước còn `Queued`/`Running` | — | `409` · `AI_RUN_IN_PROGRESS`. Muốn chạy lại thật → `{"forceRerun":true}` |
 | **AI-08** | Hạn mức token của mốc (`NFR-27`) | Chạy nhiều lần tới khi vượt 2 000 000 token | — | `409` · `AI_BUDGET_EXCEEDED`. ⚠️ Cộng dồn **cả run `Failed`** — một lần gọi lỗi vẫn tiêu token thật ở phía nhà cung cấp |
 | **AI-09** | Poll trạng thái | `GET /ai-runs/{id}` | — | `Queued` → `Running` → `Succeeded` / `Failed`. `Failed` kèm `error` |
@@ -818,7 +904,7 @@ Mục tiêu: luồng chạy AI theo yêu cầu, và **bất đối xứng GVHD /
 | --- | --- | --- |
 | `409 AI_PROVIDER_NOT_CONFIGURED` | `Ai:ApiKey` trống — **mặc định ở dev** | Điền khoá LLM vào `appsettings.Development.json`. ⚠️ Là SECRET (`NFR-08`), đừng commit |
 | `409 AI_DISABLED_FOR_TERM` | Công tắc AI của **kỳ** đang tắt | `PUT /terms/{id}/ai-settings` `{"aiEnabled":true}` (Admin). Lưu ý: khoá `ai.enabled` ở `/settings` **không** đổi kỳ đã tạo |
-| `409 AI_SUBMISSION_NOT_SEALED` | Minh chứng chưa niêm phong | Dùng submission của Review 1/2 trong demo, hoặc chờ job niêm phong |
+| `409 AI_SUBMISSION_NOT_SEALED` | Minh chứng chưa niêm phong | Dựng một bộ `Sealed` theo bảng lỗi đợt 7, rồi chờ job niêm phong (≤ 5 phút) |
 | `400 AI_NO_CHECKS_IN_FRAMEWORK` | Khung của mốc không có nhận định nào khai `source = "Ai"` | Thêm nguồn AI vào một claim trên bản `Draft` của khung (F-05) rồi publish |
 | `409 AI_RUN_IN_PROGRESS` | Còn run `Queued`/`Running` | Chờ, hoặc gửi `{"forceRerun":true}` |
 | `409 AI_BUDGET_EXCEEDED` khi mới chạy vài lần | Hạn mức tính theo **mốc**, cộng dồn cả run lỗi | Nâng `Ai:RoundTokenBudget` ở Development |
@@ -845,8 +931,11 @@ Mục tiêu: lõi của hệ thống. Mười một module kia tồn tại để
 >
 > **Thứ tự kết luận, từ TỐT xuống XẤU:** `Pass` → `PassWithRevisions` → `RetakeDefense2` → `Redo`.
 >
-> **Điều kiện dữ liệu:** cần một lượt review đã `lock-judgments` (O-22), hoặc một lượt `Completed` của
-> Review 1/2 trong demo (đã có `JudgmentLockedAt`). Cần **hai** token Lecturer: một trong hội đồng, một ngoài.
+> **Điều kiện dữ liệu:** cần một lượt review đã `lock-judgments` (O-22) — trên database trống thì
+> **không có lượt nào** đã khoá sẵn, nên O-22 là việc bắt buộc trước đợt này. CHECK constraint
+> `CK_ReviewSessions_CompletedRequiresJudgmentLock` bảo đảm mọi lượt `Completed` đều đã có
+> `JudgmentLockedAt`, nên đóng lượt xong là cửa `+judgment-locked` mở. Cần **hai** token Lecturer:
+> một trong hội đồng, một ngoài.
 >
 > **Kết quả nhận định do job 5 phút tính.** Ghi đánh giá ở đợt 8 rồi gọi ngay `claim-results` có thể thấy
 > `status = "Pending"` — chờ một vòng job, đừng báo lỗi.
@@ -944,7 +1033,7 @@ Mục tiêu: lõi của hệ thống. Mười một module kia tồn tại để
 | --- | --- | --- |
 | `claim-results` toàn `Pending` | Job tính lại chạy mỗi 5 phút | Chờ một vòng; hoặc hạ `Triangulation:RecomputeIntervalMinutes` = 1 |
 | Ma trận không có cột Industry | Nhầm — ô **có**, nhưng `masked: true` và giá trị `null` | Đúng thiết kế (T-02). Khoá đánh giá rồi đọc lại |
-| `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` ở `resolve` / `defense-scores` | Lượt chưa `lock-judgments` | Làm O-22; hoặc dùng lượt `Completed` của demo (đã có `JudgmentLockedAt`) |
+| `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` ở `resolve` / `defense-scores` | Lượt chưa `lock-judgments` | Làm O-22 (`POST /review-sessions/{id}/lock-judgments`) — không có lượt nào khoá sẵn trên database trống |
 | `400 OUTCOME_BETTER_THAN_SUGGESTED` mà tưởng là bug | **Đó là `BR-28` đang làm việc** | Đọc `GET .../suggested-outcome` rồi chọn bằng hoặc xấu hơn |
 | `400 MANDATORY_CLAIMS_UNSETTLED` | Còn nhận định bắt buộc ở `Conflict` | `POST /claim-results/{id}/resolve` cho từng cái |
 | `400 PASS_THRESHOLD_NOT_CONFIGURED` | Khung `SE-DEFENSE-1.2` chưa có / chưa khai ngưỡng | Làm F-16 |
@@ -992,8 +1081,8 @@ Mục tiêu: module cuối. Nó **chỉ đọc** thứ 11 module kia đã sinh r
 | # | Mục tiêu / Lý do | Request | Input | Expected output |
 | --- | --- | --- | --- | --- |
 | **P-11** | Yêu cầu xuất | `POST /reports/research-dataset` (PM) | `{"termId":2,"format":"Xlsx"}` | `202`. `termId` và `roundId` **đều tuỳ chọn** — bỏ trống cả hai thì lấy mọi kỳ, mọi mốc |
-| **P-12** | ⭐⭐ **Đồng ý nghiên cứu loại CẢ NHÓM, không chỉ một người** | P-11 → `Succeeded` → `/file`, rồi đối chiếu với `GET /terms/{id}/teams` | — | Nhóm nào có **bất kỳ** người liên quan chưa đồng ý nghiên cứu thì **không xuất hiện dòng nào**. Demo gài sẵn một sinh viên của `FA26SE108` chưa xác nhận → nhóm đó bị loại. ⚠️ Đây là chỗ dễ tưởng "mất dữ liệu" nhất |
-| **P-13** | Dựng lại case cho P-12 | Cho sinh viên đó `POST /privacy-notice/acknowledge` với `researchConsent: true` (U-10) → xuất lại | — | `FA26SE108` **xuất hiện**. Rồi `PUT /me/research-consent` `{"researchConsent":false}` (U-17) → xuất lại → nhóm **biến mất** |
+| **P-12** | ⭐⭐ **Đồng ý nghiên cứu loại CẢ NHÓM, không chỉ một người** | P-11 → `Succeeded` → `/file`, rồi đối chiếu với `GET /terms/{id}/teams` | — | Nhóm nào có **bất kỳ** người liên quan chưa đồng ý nghiên cứu thì **không xuất hiện dòng nào**. Trên database mới, tài khoản vừa import **chưa ai** xác nhận, nên lần xuất đầu tiên rất dễ rỗng hoàn toàn. ⚠️ Đây là chỗ dễ tưởng "mất dữ liệu" nhất |
+| **P-13** | Dựng lại case cho P-12 | Cho **mọi** người liên quan của một nhóm `POST /privacy-notice/acknowledge` với `researchConsent: true` (U-10) → xuất lại | — | Nhóm đó **xuất hiện**. Rồi cho **một** người trong nhóm `PUT /me/research-consent` `{"researchConsent":false}` (U-17) → xuất lại → cả nhóm **biến mất**. Ai còn thiếu: `GET /privacy-notice/acknowledgements` (Admin) |
 | **P-14** | ⭐⭐ **Ẩn danh: không có id thật, email hay mã sinh viên** | Mở file của P-11 | — | Cột nhóm là bút danh dạng **`T001`, `T002`…**, cột sinh viên **`S001`, `S002`…**. **Không** có `teamId`, `studentId`, email, `projectCode` hay mã sinh viên nào. Đây là Report 3 §5.4 #11 |
 | **P-15** | Bút danh được **xáo**, không theo id | Đối chiếu thứ tự bút danh với thứ tự id thật | — | `T001` **không** nhất thiết là nhóm có id nhỏ nhất — `ResearchPseudonymMap` xáo một lần theo seed. Nếu bút danh chạy đúng thứ tự id thì ẩn danh **vô nghĩa**, và đó là bug |
 | **P-16** | Giới hạn theo một mốc | `POST /reports/research-dataset` | `{"roundId":2}` | `202` · file chỉ có dữ liệu của mốc đó |
@@ -1034,7 +1123,7 @@ Mục tiêu: module cuối. Nó **chỉ đọc** thứ 11 module kia đã sinh r
 | `409 REPORT_NOT_READY` | Gọi `/file` khi job chưa `Succeeded` | Poll `GET /reports/{loại}/{id}` trước |
 | `409 REPORT_FAILED` | Job đã `Failed` | Xem log console; yêu cầu xuất lại bằng một `POST` mới |
 | Job đứng ở `Queued` mãi | Hàng đợi việc nền; app vừa khởi động lại | Chờ vài giây; xem log. Cùng hàng đợi với `FR-USR-06` và `FR-AI-02` |
-| `403 FORBIDDEN_ROLE` với token Admin ở `/reports/research-dataset` | Hai lần xuất của RPT là của **PM** | Dùng `hoangnt@fpt.edu.vn` |
+| `403 FORBIDDEN_ROLE` với token Admin ở `/reports/research-dataset` | Hai lần xuất của RPT là của **PM** | Dùng token PM (`{{tokenPm}}`) |
 | Chuông không có thông báo nào | Chưa module nào phát sự kiện trong kỳ này | Làm T-30 hoặc S-18 rồi xem lại |
 | `GET /rounds/{id}/progress` trả `403` với Lecturer | Bảng tiến độ là của **PM** | Đúng thiết kế |
 
@@ -1136,7 +1225,12 @@ Dùng bảng này như checklist cuối cùng — mỗi ô là một request tro
 cd backend && dotnet ef database drop --force --project src/TriAssess.Infrastructure --startup-project src/TriAssess.Api
 ```
 
-Chạy lại app → migration + seed + DemoData chạy lại từ đầu.
+Chạy lại app → `InitMigration` dựng lại 71 bảng và **seed bắt buộc** chạy lại (4 thứ ở bước 2).
+Dữ liệu nghiệp vụ **không** quay lại — dựng lại bằng folder `_SETUP` của `postman-test-plan.md`.
+
+> ⚠️ Lệnh này cũng là cách duy nhất để đưa một database dựng từ **15 migration cũ** sang
+> `InitMigration` (gộp ngày 2026-12-01). Chạy app lên mà không drop trước thì EF coi
+> `InitMigration` là chưa áp và sẽ `CREATE TABLE` lên bảng đã có.
 
 ---
 
