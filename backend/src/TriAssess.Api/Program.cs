@@ -123,14 +123,22 @@ app.UseExceptionHandler();
 // Trước HTTPS redirection và rate limiter: cả hai cần IP và scheme THẬT của người dùng.
 if (knownProxies.Length > 0) app.UseForwardedHeaders();
 
-if (app.Environment.IsDevelopment())
+// Swagger bật ở Development VÀ Staging, tắt ở Production.
+//
+// Staging là môi trường cả nhóm dùng chung để test (docs/guides/deployment.md), nên nó cần
+// đúng bộ công cụ của máy dev: không có Swagger thì mỗi lần hợp đồng API đổi lại phải dựng
+// lại collection Postman. Production thì KHÔNG: Swagger ở đó công bố toàn bộ bề mặt API cho
+// người lạ, kể cả những endpoint mà `NFR-05` đang chặn ở tầng dưới.
+if (!app.Environment.IsProduction())
 {
     app.UseSwagger();
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "TriAssess API v1"));
 }
-else
+
+// NFR-04: chỉ phục vụ qua HTTPS, bật HSTS. Áp cho cả Staging lẫn Production — chỉ máy dev
+// được miễn, vì HSTS trên localhost khoá luôn mọi project khác chạy cùng cổng.
+if (!app.Environment.IsDevelopment())
 {
-    // NFR-04: chỉ phục vụ qua HTTPS, bật HSTS.
     app.UseHsts();
 }
 

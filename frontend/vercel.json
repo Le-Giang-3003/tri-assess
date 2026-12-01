@@ -1,0 +1,50 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+
+  "//": [
+    "File này CHỈ có tác dụng khi Root Directory của project Vercel được đặt là `frontend`.",
+    "Để Root Directory ở gốc repo thì Vercel đọc `/vercel.json` (bản phục vụ prototype) và",
+    "bỏ qua file này hoàn toàn. Xem docs/guides/deployment.md §5.1.",
+    "",
+    "`package-lock.json` nằm trong .gitignore nên installCommand phải là `npm install`,",
+    "không dùng được `npm ci`."
+  ],
+
+  "framework": "vite",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+
+  "rewrites": [
+    {
+      "//": "SPA của react-router: /schedule/123 không có file thật trên đĩa nên phải trả index.html để router phía client xử lý. Vercel kiểm hệ thống file TRƯỚC khi áp rewrite, nên /assets/*.js vẫn được phục vụ bình thường.",
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+
+  "headers": [
+    {
+      "//": "Vite gắn hash nội dung vào tên file trong /assets nên nội dung không bao giờ đổi dưới cùng một tên — cache vĩnh viễn được.",
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "//": "Chặn trang bị nhúng trong iframe của site khác (clickjacking).",
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "//": "Không tính năng nào của app cần camera/mic/định vị.",
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ]
+}

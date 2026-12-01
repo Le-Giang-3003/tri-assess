@@ -134,7 +134,8 @@ của LLM, token của GitHub App, file `.pfx` / `.key`, hay dữ liệu thật 
 
 | File | Nội dung | Khi nào đọc |
 | --- | --- | --- |
-| `docs/README.md` | **Bản đồ của `docs/`** — 12 thư mục, mỗi thư mục làm gì, thứ tự ưu tiên khi tài liệu nói khác nhau | Khi không biết một tài liệu nằm ở đâu |
+| `docs/README.md` | **Bản đồ của `docs/`** — 13 thư mục, mỗi thư mục làm gì, thứ tự ưu tiên khi tài liệu nói khác nhau | Khi không biết một tài liệu nằm ở đâu |
+| `docs/ops/deployment.md` | **Runbook deploy** — production (`main` → `api.triassess.id.vn`, db `triassess-prod`) và staging (`develop` → `api-staging.triassess.id.vn`, db `triassess-staging`). Bảng biến môi trường của MonsterASP, 3 workflow ở `.github/workflows/`, Vercel một project hai nhánh, checklist lần đầu, bảng triệu chứng → cách sửa. **Cấu hình môi trường KHÔNG nằm trong git** — `appsettings.Staging/Production.json` bị `.gitignore` chặn có chủ ý | Khi deploy, hoặc khi staging / production hỏng |
 | `docs/register/FA26SE121_TRIASSESS_Capstone-Project-Register_v1.2_EN.docx` | Phiếu đăng ký v1.2 — **căn cứ cao nhất về phạm vi**. §3.2 b chốt baseline là **98 FR trong 12 module đặc tả ở Report 3**, và đưa Committee 1.2 + Committee 2 **vào** scope | Khi tranh luận cái gì in/out of scope |
 | `docs/reports/Report3_Software_Requirement_Specification.md` | **SRS — nguồn duy nhất** của 98 function, 28 NFR, 44 màn hình, Screen Authorization, 29 use case, Conceptual ERD, mô hình 5 mốc. 222 KB: **đọc qua `docs/srs/`** thay vì mở cả file | Trước mọi việc |
 | `docs/srs/` — `00-index.md` + 26 file trích | SRS tách theo mục để nạp đúng phần cần (file lớn nhất 13 KB). `00-index.md` có bảng *việc đang làm → nạp file nào*. **Trích nguyên văn**: lệch thì Report 3 đúng | Mỗi lần bắt đầu một việc |

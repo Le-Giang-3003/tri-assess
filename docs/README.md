@@ -30,6 +30,7 @@ cập nhật *từ code* trong cùng PR, nhưng hai nguồn gần như không ch
 | `reviews/` | Một thư mục **mỗi mốc**: biên bản, action item, bản đã nộp. `review-1/` ghi chú Review 1; `review-2/` bản nộp (`SEP490_*.pdf`), BM03, trail và ghi chú | Khi cần biết *vì sao* một yêu cầu tồn tại |
 | `notes/` | Ghi chú làm việc **không thuộc mốc nào**: kết quả rà soát, bản nháp prompt. Nội dung ở đây **không phải căn cứ** | Khi cần lần lại một quyết định kỹ thuật |
 | `plans/` | Kế hoạch hiện thực theo đợt (`fe-sch-evd-implementation.md`) và **test plan thủ công của backend** (`be-manual-test-plan.md` — 217 endpoint, thứ tự test 12 đợt, bảng lỗi → cách sửa) | Khi bắt đầu một đợt, hoặc khi test tay trên Swagger/Postman |
+| `ops/` | **Vận hành.** `deployment.md` — runbook deploy hai môi trường production (`main` → api.triassess.id.vn) và staging (`develop` → api-staging.triassess.id.vn): DNS tại Mắt Bão, biến môi trường của MonsterASP, GitHub Actions, Vercel một project hai nhánh, checklist lần đầu 30 bước, bảng triệu chứng → cách sửa | Khi deploy, hoặc khi staging / production hỏng |
 | `samples/` | CSV mẫu cho chức năng import | Khi làm hoặc test import |
 | `archive/` | **Không dùng làm căn cứ.** Tài liệu dựng trên phiếu đăng ký cũ và các bản đã bị thay thế. Xem bảng ngoại lệ ở `/CLAUDE.md` §1 — vài file ở đây vẫn là nơi duy nhất có một số chi tiết | Chỉ khi `/CLAUDE.md` chỉ đích danh |
 

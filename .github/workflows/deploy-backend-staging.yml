@@ -1,0 +1,108 @@
+#  Deploy backend → STAGING (api-staging.triassess.id.vn, site104571)
+#
+#  TỰ ĐỘNG: mọi push vào `develop` có đụng tới `backend/` đều deploy lại staging.
+#  Đây là môi trường cả nhóm dùng chung để test, nên nó phải luôn khớp `develop`.
+#
+#  Production KHÔNG tự động — xem `deploy-backend-production.yml`.
+#
+#  Secrets cần khai ở Settings → Secrets and variables → Actions:
+#    STAGING_WEBSITE_NAME            site104571
+#    STAGING_SERVER_COMPUTER_NAME    https://site104571.siteasp.net:8172
+#    STAGING_SERVER_USERNAME         site104571
+#    STAGING_SERVER_PASSWORD         (mật khẩu Web Deploy, lấy ở Control Panel)
+#
+#  Cấu hình chạy (connection string, Jwt:SigningKey, Google secret…) KHÔNG nằm ở đây:
+#  nó sống trong Environment variables của MonsterASP Control Panel. Workflow này chỉ
+#  đẩy code. Xem `docs/guides/deployment.md` §2.2.
+
+name: Deploy backend — staging
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-backend-staging.yml'
+  workflow_dispatch:
+
+# Hai lần deploy chồng nhau sẽ tranh nhau app pool. KHÔNG cancel-in-progress:
+# huỷ giữa chừng một lần Web Deploy có thể để lại site ở trạng thái nửa vời.
+concurrency:
+  group: deploy-backend-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publish và đẩy lên MonsterASP
+    # windows-latest là BẮT BUỘC: action deploy gọi msdeploy.exe của Windows.
+    runs-on: windows-latest
+
+    environment:
+      name: staging
+      url: https://api-staging.triassess.id.vn/health
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      # Chạy lại test ở đây dù CI đã chạy: `workflow_dispatch` có thể được bấm trên
+      # một commit mà CI chưa từng chạy qua.
+      - name: Test
+        run: |
+          dotnet test backend/tests/TriAssess.Application.UnitTests/TriAssess.Application.UnitTests.csproj -c Release
+          dotnet test backend/tests/TriAssess.Api.IntegrationTests/TriAssess.Api.IntegrationTests.csproj -c Release
+
+      # -r win-x86 vì site MonsterASP mặc định chạy app pool 32-bit (Scripting → Bitness).
+      # --self-contained false: runtime .NET 8 đã có sẵn trên server, gói kèm chỉ làm
+      # bản publish phình ra vài chục MB mà không được gì.
+      - name: Publish
+        run: >
+          dotnet publish backend/src/TriAssess.Api/TriAssess.Api.csproj
+          -c Release
+          -r win-x86
+          --self-contained false
+          -o ${{ github.workspace }}\publish
+
+      # Action này tự Stop app pool → msdeploy sync → Start app pool.
+      #
+      # target-delete để mặc định FALSE: msdeploy chạy kèm -enableRule:DoNotDeleteRule,
+      # nghĩa là KHÔNG xoá file nào trên server. Điều đó bảo vệ `wwwroot\App_Data`
+      # (file minh chứng, phiếu đăng ký, file import — NFR-12 nói mất file là mất minh
+      # chứng mà SHA-256 trong database đang trỏ tới).
+      #
+      # Cái giá: DLL của phiên bản cũ nằm lại. Vô hại — .NET nạp assembly theo
+      # `TriAssess.Api.deps.json`, file thừa không được nạp. Muốn dọn thì xoá tay qua
+      # FTP rồi deploy lại, ĐỪNG bật target-delete nếu chưa thử lại App_Data còn nguyên.
+      - name: Web Deploy
+        uses: rasmusbuchholdt/simply-web-deploy@2.2.0
+        with:
+          website-name: ${{ secrets.STAGING_WEBSITE_NAME }}
+          server-computer-name: ${{ secrets.STAGING_SERVER_COMPUTER_NAME }}
+          server-username: ${{ secrets.STAGING_SERVER_USERNAME }}
+          server-password: ${{ secrets.STAGING_SERVER_PASSWORD }}
+          source-path: '\publish\'
+          skip-directory-paths: '\App_Data,\logs'
+
+      # App pool vừa khởi động lại còn phải chạy migration (Database__AutoMigrate=true)
+      # nên request đầu tiên chậm. Thử lại tối đa 10 lần, cách nhau 15 giây.
+      - name: Smoke test /health
+        shell: pwsh
+        run: |
+          $url = 'https://api-staging.triassess.id.vn/health'
+          for ($i = 1; $i -le 10; $i++) {
+            try {
+              $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30
+              if ($r.StatusCode -eq 200) {
+                Write-Host "OK ($i): $($r.Content)"
+                exit 0
+              }
+            } catch {
+              Write-Host "Lan $i chua duoc: $($_.Exception.Message)"
+            }
+            Start-Sleep -Seconds 15
+          }
+          Write-Error "/health khong tra 200 sau 10 lan thu. Xem Control Panel > Logs > ASP.NET Core debug."
+          exit 1
