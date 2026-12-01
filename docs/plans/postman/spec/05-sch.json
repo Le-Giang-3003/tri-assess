@@ -4,9 +4,9 @@
   "doc": "sch.md",
   "frs": "FR-SCH-01…13",
   "wave": 5,
-  "pre": "`roundId` của một mốc đang `SlotRegistration` (demo: `Council 1.1`) cho SCH-03…08; mốc `Scheduling` cho SCH-09…23. Cần `tokenAdmin`, `tokenPm`, `tokenLecturer`, `tokenStudent`.",
+  "pre": "`roundId` của một mốc đang `SlotRegistration` cho SCH-03…08, và mốc đó chuyển sang `Scheduling` (`ACD-24`) trước SCH-09…23. Mốc phải được tạo ở `ACD-19` và trỏ tới một khung đã `Published` (đợt 4). Cần token của cả bốn vai: Admin, PM, GVHD, sinh viên.",
   "note": "**Ba chủ sở hữu, đừng lẫn**: khuôn giờ trong ngày = `Admin`; mọi thứ còn lại về xếp lịch = `ProgramManager`; lịch rảnh = chính giảng viên / leader của chính nhóm.\n\n**Hai pha tách nhau có chủ ý**: pha 1 xếp *người* và phải thoả 9 ràng buộc cứng `H1`…`H9`; pha 2 gán *phòng*. **Lịch công bố được khi chưa có phòng nào** — đừng coi `councilSlotsWithoutRoom > 0` là lỗi.\n\n**Mọi danh sách ở module này KHÔNG phân trang.**",
-  "after": "**Thứ tự công việc của PM**: `SCH-04` (sinh slot) → giảng viên + nhóm khai lịch rảnh (`SCH-06`, `SCH-08`) → mốc sang `Scheduling` (`ACD-24`) → `SCH-10` (chạy pha 1, poll `SCH-12`) → `SCH-13` (áp dụng) → `SCH-11` (pha 2, tuỳ chọn) → `SCH-23` (công bố).\n\n⚠ **`SCH-23` mở cửa sổ nộp minh chứng và gửi thư cho mọi người** — chạy nó rồi mới test được EVD. Trên dữ liệu demo, lịch của `Review 2` và `Council 1.1` **đã có**, nên bỏ qua pha 1 được nếu chỉ muốn test OBS/TRI.",
+  "after": "**Thứ tự công việc của PM**: `SCH-04` (sinh slot) → giảng viên + nhóm khai lịch rảnh (`SCH-06`, `SCH-08`) → mốc sang `Scheduling` (`ACD-24`) → `SCH-10` (chạy pha 1, poll `SCH-12`) → `SCH-13` (áp dụng) → `SCH-11` (pha 2, tuỳ chọn) → `SCH-23` (công bố).\n\n⚠ **`SCH-23` mở cửa sổ nộp minh chứng và gửi thư cho mọi người** — chạy nó rồi mới test được EVD. Trên database mới KHÔNG có lịch nào sẵn, nên không bỏ qua pha 1 được: OBS và TRI chỉ có lượt để test sau khi `SCH-13` áp dụng và `SCH-23` công bố.",
   "endpoints": [
     {
       "id": "SCH-01",

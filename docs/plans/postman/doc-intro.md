@@ -1,40 +1,36 @@
 # TriAssess Backend — Test plan Postman theo từng endpoint
 
-> ⚠️ **Fixture demo đã bị xoá khỏi backend (2026-11-30).** `DemoDataSeeder`, `Seed:DemoData`
-> và bộ ~70 tài khoản dùng chung mật khẩu `TriAssess@2026` **không còn tồn tại trong code**.
-> Phần *Chuẩn bị* và mọi email demo (`sonpt@`, `hoangnt@`, `khoatm@`, email sinh viên sinh theo
-> công thức…) của tài liệu này **chưa được viết lại** — hãy tự tạo dữ liệu qua API, bắt đầu từ
-> tài khoản `Seed:FirstAdminEmail`. Backend chỉ còn **seed bắt buộc**: thông báo xử lý dữ liệu
-> phiên bản 1, khoá `ai.enabled`, Admin đầu tiên (`BR-20`), và 3 khung `Draft` của `FR-FWK-06`.
-
 > **File này được SINH RA.** Nguồn là `docs/plans/postman/spec/*.json`; sửa spec rồi chạy
 > `node docs/plans/postman/build.mjs`. Sửa trực tiếp file `.md` này sẽ bị ghi đè ở lần sinh sau.
 >
-> **Cập nhật:** 2026-11-30 · **Phạm vi:** 12/12 module · **{{TOTAL}} request** trên 217 action của BE.
->
-> **Rà lại ngày 2026-11-30** sau ba commit BE (`a5aeb6d` gộp config về `Frontend:BaseUrl`, `ab14bf9`
-> tách controller thành 37 file, `62937ca` luật đặt tên controller). Đối chiếu từng route với
-> `/swagger/v1/swagger.json` của bản build mới nhất: **218 path của swagger (217 action + `/health`)
-> khớp đủ {{TOTAL}} request, 0 thiếu 0 thừa** — tách file controller **không** đổi route nào, vì mọi
-> `[Route]` là chuỗi literal. Phần đổi thật nằm ở cấu hình: xem khung ở §1.1 và ba dòng mới ở §5.
+> **Cập nhật:** 2026-12-01 · **Phạm vi:** 12/12 module · **{{TOTAL}} request** trên 217 action của
+> BE, cộng **{{SETUP_TOTAL}} request** của folder `_SETUP` dựng dữ liệu.
 >
 > Ba file đi cùng nhau:
 >
 > | File | Dùng để |
 > | --- | --- |
-> | `docs/plans/postman/TriAssess.postman_collection.json` | Import vào Postman — mỗi request đã có sẵn URL, token đúng vai, body mẫu và test script |
-> | `docs/plans/postman/TriAssess.postman_environment.json` | Import làm environment — base URL, tài khoản demo, và mọi biến id |
+> | `docs/plans/postman/TriAssess.postman_collection.json` | Import vào Postman — token tự gán, mỗi request đã có URL, body mẫu và test script |
+> | `docs/plans/postman/TriAssess.postman_environment.json` | Import làm environment — **chỉ** những giá trị bạn tự điền (base URL, email, mật khẩu) |
 > | File này | Bảng kiểm từng endpoint: gửi gì, nhận gì, lỗi nào phải thử, ô ✔ để tick |
+>
+> Kèm theo: `docs/plans/postman/fixtures/*.csv` — hai file import dùng được ngay.
 >
 > **Khác gì `be-manual-test-plan.md`?** File đó cho *kịch bản nghiệp vụ* theo 12 đợt (test một luồng
 > hoàn chỉnh, ~300 ca). File này cho *độ phủ endpoint*: mỗi action của controller một dòng, để trước
 > buổi demo bạn biết chắc không endpoint nào chưa từng được gọi.
 
+> ⚠️ **Backend không còn bộ dữ liệu demo (2026-11-30).** `DemoDataSeeder`, khoá `Seed:DemoData` và
+> ~70 tài khoản dùng chung mật khẩu `TriAssess@2026` **đã bị xoá khỏi code**. Database mới dựng chỉ
+> có **một** tài khoản Admin theo `Seed:FirstAdminEmail`. Mọi dữ liệu khác phải tự tạo qua API —
+> §1.4 và folder `_SETUP` là đường đi đầy đủ, kể cả **hai chỗ bắt buộc chạy SQL tay** vì API không
+> có đường.
+
 ---
 
 ## 1. Chạy được trước khi test
 
-### 1.1 Dựng backend kèm dữ liệu demo
+### 1.1 Dựng backend
 
 Mọi lệnh dưới đây chạy từ **gốc repo**.
 
@@ -42,24 +38,27 @@ Mọi lệnh dưới đây chạy từ **gốc repo**.
 copy backend/src/TriAssess.Api/appsettings.Example.json backend/src/TriAssess.Api/appsettings.Development.json
 ```
 
-Mở `appsettings.Development.json` và xem bốn khoá sau — file mẫu **đã điền sẵn** ba trong bốn:
+Mở `appsettings.Development.json` và điền các khoá sau. File mẫu đã điền sẵn một số:
 
 | Khoá | Việc phải làm |
 | --- | --- |
-| `Seed:DemoData` | **Sửa `false` → `true`.** Bắt buộc: không bật thì database trống và gần như mọi request trả `404` |
+| `Seed:FirstAdminEmail` | **Điền email của bạn.** Đây là tài khoản DUY NHẤT của database mới — xem khung dưới |
+| `Seed:FirstAdminPassword` | **Điền một mật khẩu ≥ 10 ký tự có cả chữ và số.** Để trống thì Admin chỉ đăng nhập được bằng Google, và cả collection này không chạy được |
 | `Jwt:SigningKey` | **Điền** một chuỗi ≥ 32 ký tự bất kỳ (file mẫu để placeholder `<...>`) |
-| `ConnectionStrings:Default` | Để nguyên nếu dùng LocalDB — file mẫu đã có chuỗi LocalDB chạy được. Chỉ sửa khi SQL Server của bạn ở chỗ khác |
-| `Frontend:BaseUrl` | Để nguyên `http://localhost:5173`. **Đừng xoá dòng này** — xem khung dưới |
+| `ConnectionStrings:Default` | Để nguyên nếu dùng LocalDB — file mẫu đã có chuỗi chạy được. Chỉ sửa khi SQL Server của bạn ở chỗ khác |
+| `Frontend:BaseUrl` | Để nguyên `http://localhost:5173`. **Đừng xoá dòng này** — xem khung thứ hai |
 
-`Seed:FirstAdminEmail` nên để chính email của bạn nếu muốn có một Admin riêng; bộ demo đã có Admin
-`sonpt@fpt.edu.vn` nên không bắt buộc. `Google:ClientId` / `ClientSecret` chỉ cần khi muốn chạy luồng
-đăng nhập Google **thật** — `AUTH-08` và `AUTH-09` vẫn test được nhánh lỗi mà không cần chúng.
+> **`Seed:FirstAdminEmail` chỉ được đọc MỘT LẦN — lúc database chưa có Admin nào.** Seeder thoát
+> ngay khi đã tồn tại một dòng `UserRoles` mang role Admin. Khởi động app lúc field còn là
+> placeholder `<email-google-cua-ban>@fpt.edu.vn` để lại một Admin **không ai đăng nhập được**, và
+> sửa field rồi khởi động lại **không** tạo Admin thứ hai. Chữa bằng một trong hai cách:
+> `UPDATE Users SET Email = '<email thật>' WHERE Id = 1`, hoặc xoá database rồi để app dựng lại.
+>
+> `Seed:FirstAdminPassword` cũng chỉ áp lúc **tạo** tài khoản. Đã lỡ tạo Admin không mật khẩu thì
+> đổi bằng `POST /auth/password` sau khi đăng nhập Google, hoặc xoá database dựng lại.
 
-Section nào bị **comment lại** trong file mẫu là section *không cần khai*; bỏ comment chỉ khi muốn ghi
-đè mặc định của `appsettings.json`.
-
-> **`Frontend:BaseUrl` là nguồn DUY NHẤT của URL frontend** (đổi ngày 2026-11-30). Ba thứ **dẫn xuất**
-> từ nó khi không khai tường minh, và hai trong ba ảnh hưởng trực tiếp tới request trong collection:
+> **`Frontend:BaseUrl` là nguồn DUY NHẤT của URL frontend** (đổi ngày 2026-11-30). Ba thứ **dẫn
+> xuất** từ nó khi không khai tường minh, và hai trong ba ảnh hưởng trực tiếp tới collection:
 >
 > | Dẫn xuất ra | Ảnh hưởng tới |
 > | --- | --- |
@@ -70,23 +69,20 @@ Section nào bị **comment lại** trong file mẫu là section *không cần k
 > **Không khai `Frontend:BaseUrl` thì allow-list callback RỖNG**, nên `AUTH-08` trả
 > `400 REDIRECT_URI_NOT_ALLOWED` với mọi URL. Đó là có chủ ý: backend không đoán origin.
 >
-> **Nếu bạn đã có `appsettings.Development.json` từ trước**: key cũ `Auth:PasswordResetLinkTemplate` đã
-> bị **xoá** khỏi code (còn khai thì bị bỏ qua lặng lẽ), còn `Cors:AllowedOrigins` và
-> `Google:AllowedRedirectUris` khai tay vẫn **ghi đè** giá trị dẫn xuất — nếu allow-list của bạn khác
-> `http://localhost:5173/auth/callback` thì sửa biến `redirectUri` của environment cho khớp, hoặc xoá
-> hai key đó đi và để chúng dẫn xuất.
+> **Nếu bạn đã có `appsettings.Development.json` từ trước**: key cũ `Auth:PasswordResetLinkTemplate`
+> đã bị **xoá** khỏi code (còn khai thì bị bỏ qua lặng lẽ), còn `Cors:AllowedOrigins` và
+> `Google:AllowedRedirectUris` khai tay vẫn **ghi đè** giá trị dẫn xuất.
 
 ```powershell
 dotnet run --project backend/src/TriAssess.Api
 ```
 
 **Không phải chạy `dotnet ef database update`**: ở môi trường Development migration tự chạy lúc khởi
-động (`Database:AutoMigrate`, mặc định bật — `DatabaseStartupExtensions`). Chỉ khi muốn migrate tay thì
-chạy từ thư mục `backend/`:
+động (`Database:AutoMigrate`, mặc định bật — `DatabaseStartupExtensions`).
 
-```powershell
-dotnet ef database update --project src/TriAssess.Infrastructure --startup-project src/TriAssess.Api
-```
+> ⚠️ **Lịch sử migration đã được gộp ngày 2026-12-01.** 15 migration cũ bị thay bằng một
+> `InitMigration` dựng cả 71 bảng. Database nào đã chạy bản cũ thì `__EFMigrationsHistory` không
+> khớp, EF coi là chưa áp và sẽ `CREATE TABLE` lên bảng đã có. **Xoá database rồi để app dựng lại.**
 
 Swagger ở `https://localhost:7209/swagger`. **Cổng của API là 7209 (https) hoặc 5086 (http)** —
 `docs/api/README.md` còn ghi `7001`, đó là số cũ; lấy theo `Properties/launchSettings.json`.
@@ -94,41 +90,107 @@ Swagger ở `https://localhost:7209/swagger`. **Cổng của API là 7209 (https
 ### 1.2 Import vào Postman
 
 1. **Import** → chọn cả hai file `.json` trong `docs/plans/postman/`.
-2. Góc trên phải chọn environment **TriAssess — Local (demo data)**.
+2. Góc trên phải chọn environment **TriAssess — Local**.
 3. Settings → **SSL certificate verification: OFF** (certificate dev tự ký).
+4. Điền ba biến của environment: `baseUrl` (đã có sẵn), `email`, `password` — lấy đúng
+   `Seed:FirstAdminEmail` và `Seed:FirstAdminPassword` của bạn.
 
-### 1.3 Đăng nhập năm vai trước khi làm gì khác
+> **Đã import bản cũ thì XOÁ environment cũ đi.** Bản trước khai `token` ở **cả** environment lẫn
+> collection, trong khi script ghi vào collection. Postman giải `{{x}}` theo thứ tự
+> local → data → **environment** → collection, nên một biến `token` rỗng ở environment **che** mất
+> giá trị script vừa ghi, và mọi request gửi `Authorization: Bearer ` rỗng → `401`, trông y hệt
+> token hết hạn. Environment mới **không còn chứa biến nào mà script ghi vào** (`build.mjs` ném lỗi
+> ngay lúc build nếu hai danh sách lại trùng tên).
 
-Chạy folder `00 — AUTH` từ trên xuống. Năm request `AUTH-01`…`AUTH-05` đăng nhập năm vai và **tự lưu
-token** vào `tokenAdmin`, `tokenPm`, `tokenLecturer`, `tokenCouncil`, `tokenStudent`. Từ đó mỗi request
-trong collection tự dùng đúng token của vai nó cần — không phải dán token bằng tay.
+### 1.3 Token tự gán — không phải dán tay vào đâu cả
 
-Access token sống **15 phút**. Hết thì chạy lại năm request đó, hoặc chạy `AUTH-07` (refresh).
+Đây là phần thay cho việc "lấy token rồi gán vào từng endpoint". Ba mảnh ghép:
 
-| Biến | Tài khoản demo | Vai |
+| Mảnh | Nằm ở đâu | Làm gì |
 | --- | --- | --- |
-| `tokenAdmin` | `sonpt@fpt.edu.vn` | Admin |
-| `tokenPm` | `hoangnt@fpt.edu.vn` | ProgramManager + Lecturer |
-| `tokenLecturer` | `khoatm@fpt.edu.vn` | GVHD chính của `FA26SE101` |
-| `tokenCouncil` | `halt@fpt.edu.vn` | Giảng viên — **đổi theo thành viên thật** của lượt đang test |
-| `tokenStudent` | `longhqse182101@fpt.edu.vn` | Leader của `FA26SE101` |
+| **Collection auth** | Collection → tab *Authorization* → `Bearer {{token}}` | Mọi request **thừa hưởng** nó. Request không khai auth riêng thì tự gửi `Authorization: Bearer <token hiện tại>` |
+| **Script `Tests` cấp collection** | Collection → tab *Scripts* → *Post-response* | Chạy sau **mọi** response. Thấy `data.accessToken` thì ghi `token`, `refreshToken`, `activeEmail`, `activeRoles`, `userId` và token theo vai |
+| **Script `Pre-request` cấp collection** | Collection → tab *Scripts* → *Pre-request* | Chạy trước **mọi** request. Giải JWT đang giữ; còn dưới 60 giây thì tự gọi `/auth/refresh` và ghi lại cặp token mới |
 
-Mật khẩu chung: `TriAssess@2026`.
+**Đổi tài khoản = đúng hai thao tác:**
 
-> **`tokenCouncil` là chỗ dễ sai nhất.** Hội đồng được xếp bằng thuật toán nên thành viên của một lượt
-> **khác nhau giữa các lần seed**. Trước khi test OBS và TRI: đăng nhập `tokenPm`, gọi `SCH-14`
-> (`GET /rounds/{id}/councils`), đọc `members[].fullName` của hội đồng chứa lượt bạn muốn test, rồi
-> đặt `councilEmail` theo đúng người đó và chạy lại `AUTH-04`. Sai người → `403 FORBIDDEN_ASSIGNMENT`.
+1. Sửa `email` và `password` trong environment.
+2. Send request **`SET-01`** (`POST /auth/login`).
 
-### 1.4 Dữ liệu demo có sẵn những gì
+Từ giây đó mọi request trong cả 13 folder đi bằng tài khoản mới. Console của Postman in một dòng
+xác nhận:
 
-| Thứ | Giá trị |
+```
+🔑 Token đã gán cho lecturer01@fpt.edu.vn [Lecturer]
+```
+
+**Không cần đăng nhập lại khi token hết hạn.** Access token sống 15 phút (`FR-AUTH-02`); script
+pre-request tự xoay vòng bằng `{{refreshToken}}` và in `↻ Access token hết hạn — đang tự refresh…`.
+Chỉ khi refresh token cũng hỏng (đã dùng lại, đã bị thu hồi, hoặc đổi mật khẩu) mới phải chạy lại
+`SET-01`.
+
+**Token theo vai vẫn được điền tự động.** Script đọc `data.user.roles` của response đăng nhập và ghi
+thêm:
+
+| Biến | Điền khi tài khoản vừa đăng nhập có | Dùng để |
+| --- | --- | --- |
+| `tokenAdmin` | role `Admin` | Test case **deny** của `NFR-05` — gọi một endpoint bằng vai sai mà không phải đăng nhập lại |
+| `tokenPm` | role `ProgramManager` | |
+| `tokenLecturer` | role `Lecturer` | |
+| `tokenStudent` | role `Student` | |
+| `tokenCouncil` | email trùng `{{councilEmail}}` | Hội đồng là **phân công**, không phải role — khớp theo email |
+
+Muốn một request cố ý đi bằng vai khác: mở request → tab *Authorization* → đổi từ *Inherit* sang
+*Bearer* rồi điền `{{tokenStudent}}`. Đừng sửa `{{token}}` bằng tay — lần đăng nhập sau sẽ ghi đè.
+
+> **Ba biến để biết mình đang là ai**: `activeEmail`, `activeRoles`, `userId`. Khi một endpoint trả
+> `403` mà bạn không hiểu vì sao, nhìn `activeRoles` trước — gần như lúc nào cũng là token của vai
+> khác còn sót lại, hoặc role vừa cấp mà **chưa đăng nhập lại** (role nằm trong claim của JWT, không
+> tra lại database mỗi request).
+
+### 1.4 Dựng dữ liệu từ database TRỐNG
+
+Backend chỉ còn seed năm thứ, và không thứ nào là dữ liệu nghiệp vụ:
+
+| Seed còn lại | Nội dung |
 | --- | --- |
-| Kỳ | `SU26` (Closed) · **`FA26` (Active)** · `SP27` (Upcoming) |
-| Mốc của FA26 | `Review 1` **Closed** · `Review 2` **Reviewing** · `Council 1.1` **SlotRegistration** |
-| Nhóm | `FA26SE101`…`FA26SE108` (8 nhóm, 5 thành viên; `FA26SE108` chỉ 4 người) |
-| Khung | 3 khung đã **Published** bởi seeder demo (`SE-REVIEW-1`, `SE-REVIEW-2`, `SE-COMMITTEE-1.1`) |
-| Nhóm "lỗi" có chủ ý | `FA26SE108` — **không có leader**, không khai repository, GVHD đã bị vô hiệu hoá. Dùng nó để test nhánh lỗi, **đừng** dùng nó làm nhóm chuẩn |
+| 4 `Roles` | `Admin` · `ProgramManager` · `Lecturer` · `Student` (`HasData` trong migration) |
+| Thông báo xử lý dữ liệu **v1** | **Bản nháp** — năm mục đều mở đầu `[BẢN NHÁP do hệ thống seed — Admin phải thay trước pilot]` |
+| Khoá cấu hình `ai.enabled` | `SystemSettingCatalog` |
+| **Một** Admin | Theo `Seed:FirstAdminEmail` (`BR-20`) |
+| 3 khung đánh giá | `SE-REVIEW-1 v1` (12 nhận định) · `SE-REVIEW-2 v1` (13) · `SE-COMMITTEE-1.1 v1` (25) — **ở trạng thái `Draft`, chưa publish** |
+
+Không có kỳ, mốc, nhóm, giảng viên, sinh viên nào. Chạy folder **`_SETUP`** từ trên xuống để dựng;
+bảng đầy đủ ở ngay dưới phần này.
+
+**Hai chỗ API không có đường, bắt buộc chạy SQL tay.** Cả hai là hệ quả của `BR-06` (không tự đăng
+ký) + `BR-20` (tài khoản chỉ đến từ import), không phải thiếu sót:
+
+| # | Vòng lặp | Câu SQL mở khoá |
+| --- | --- | --- |
+| 1 | Tạo kỳ cần `ProgramManager` → cấp `ProgramManager` cần **hồ sơ giảng viên** → hồ sơ giảng viên chỉ do **import** tạo → import cần một **kỳ** | `INSERT INTO Lecturers (UserId, LecturerCode, Department, CreatedAt, UpdatedAt) VALUES (1, 'ADMIN01', N'SE', SYSUTCDATETIME(), SYSUTCDATETIME());` |
+| 2 | Tài khoản import **không có mật khẩu**, và `/auth/password/forgot` thoát im lặng khi `!user.HasPassword` → không có link nào trong log → chỉ đăng nhập được bằng Google | `UPDATE u SET u.PasswordHash = (SELECT PasswordHash FROM Users WHERE Id = 1), u.PasswordSetAt = SYSUTCDATETIME() FROM Users u WHERE u.PasswordHash IS NULL;` |
+
+Câu thứ hai cho **mọi** tài khoản dùng chung đúng mật khẩu `Seed:FirstAdminPassword` của bạn — hash
+là PBKDF2-HMAC-SHA512 với salt nằm trong chính chuỗi hash, nên copy cả chuỗi là `Verify` đúng. Chạy
+lại nó sau **mỗi lần import** để các tài khoản mới cũng đăng nhập được. **Chỉ làm ở máy dev.**
+
+Sau khi có mật khẩu, mỗi tài khoản vẫn phải **tự xác nhận thông báo** (`SET-04`) trước khi gọi được
+bất cứ endpoint nào ngoài `/auth/*` và `/privacy-notice/*` — nếu không thì
+`403 PRIVACY_NOTICE_REQUIRED`.
+
+**Thứ tự dựng đủ dữ liệu cho cả 12 đợt:**
+
+```
+_SETUP  → Admin kiêm PM, kỳ, giảng viên, nhóm, sinh viên
+đợt 4   → FWK: sửa ngưỡng rồi PUBLISH một khung (mốc bắt buộc trỏ tới khung đã Published)
+đợt 2   → ACD-16…24: tạo chuỗi mốc của kỳ
+đợt 5   → SCH: slot, xếp lịch, hội đồng, công bố lịch
+đợt 6   → EVD: nộp minh chứng, niêm phong
+đợt 7–11→ OBS → ANL → AI → TRI → RPT
+```
+
+Đợt 0 (AUTH), 1 (USR) và 3 (REG) chạy xen vào lúc nào cũng được sau `_SETUP`.
 
 ---
 
@@ -146,7 +208,8 @@ Mật khẩu chung: `TriAssess@2026`.
 
 **Mọi response 2xx có body đều bọc trong envelope** `{ success, data, meta }`; mọi response lỗi dùng
 RFC 9457 với field `code` — **bắt lỗi theo `code`, không theo `title`**. Endpoint trả file
-(`/file`, `/export`) **không** có envelope.
+(`/file`, `/export`) **không** có envelope. Mỗi request trong collection đã có sẵn test kiểm status
+code; request 2xx kiểm thêm envelope, request cố ý mong lỗi kiểm thêm đúng `code`.
 
 ### 2.1 Ba mã 403 — ba lớp phân quyền của `NFR-05`
 
@@ -154,9 +217,12 @@ Mỗi endpoint có phân công phải trả đúng mã, **đừng gộp**:
 
 | `code` | Nghĩa | Cách tạo ra để test |
 | --- | --- | --- |
-| `FORBIDDEN_ROLE` | Thiếu role tài khoản | Gọi endpoint của PM bằng `tokenStudent` |
-| `FORBIDDEN_ASSIGNMENT` | Đúng role nhưng không được phân công nhóm/lượt này | Gọi endpoint của `FA26SE101` bằng token GVHD của nhóm khác |
-| `FORBIDDEN_BEFORE_JUDGMENT_LOCK` | Đúng cả hai, nhưng hội đồng chưa `lock-judgments` (`BR-31`) | Gọi `ANL-03`, `AI-04` bằng `tokenCouncil` trước khi khoá |
+| `FORBIDDEN_ROLE` | Thiếu role tài khoản | Gọi endpoint của PM bằng `{{tokenStudent}}` |
+| `FORBIDDEN_ASSIGNMENT` | Đúng role nhưng không được phân công nhóm/lượt này | Gọi endpoint của nhóm A bằng token GVHD của nhóm B |
+| `FORBIDDEN_BEFORE_JUDGMENT_LOCK` | Đúng cả hai, nhưng hội đồng chưa `lock-judgments` (`BR-31`) | Gọi `ANL-03`, `AI-04` bằng `{{tokenCouncil}}` trước khi khoá |
+
+Hai mã 403 nữa không thuộc `NFR-05` nhưng hay gặp hơn cả ba mã trên khi test trên DB mới:
+`PRIVACY_NOTICE_REQUIRED` (chưa chạy `SET-04` cho tài khoản đó) và `ACCOUNT_INACTIVE`.
 
 `NFR-05` yêu cầu **mỗi endpoint phải test cả case allow và case deny**. Bảng của từng đợt chỉ ghi case
 allow; case deny làm theo §4 ở cuối file.
@@ -170,7 +236,8 @@ allow; case deny làm theo §4 ở cuối file.
 {{WAVES}}
 
 Thứ tự này **không đổi được tuỳ ý**: ACD tạo kỳ/nhóm/mốc mà mọi module sau dùng; SCH sinh lượt review
-mà OBS và TRI cần; EVD phải niêm phong trước khi AI và hồ sơ minh chứng chạy được.
+mà OBS và TRI cần; EVD phải niêm phong trước khi AI và hồ sơ minh chứng chạy được. Trên database
+trống còn một ràng buộc nữa — mốc của ACD cần một khung đã `Published` của FWK, nên đợt 4 phải chen
+vào giữa đợt 2 (xem §1.4).
 
 ---
-

@@ -34,7 +34,7 @@
       "in": "Không có body",
       "out": "RepositorySyncResult { repositoryId, fullName, newCommitCount, newCommitFileCount, pullRequestCount, syncedAt, unavailableReason: **luôn `null` ở endpoint này** }",
       "err": "409 REPOSITORY_NOT_REGISTERED · 429 REPOSITORY_SYNC_TOO_SOON kèm `extensions.retryAfterSeconds` · 503 ANALYTICS_PROVIDER_UNAVAILABLE",
-      "note": "**Hẹp hơn đường đọc có chủ ý**: mỗi lần bấm tiêu hạn mức API GitHub dùng chung cho cả hệ thống — **sinh viên không gọi được**. `newCommitCount: 0` là kết quả bình thường, không phải lỗi. Chạy hai lần liên tiếp để lấy `429`; gọi trên `FA26SE108` (chưa khai repo) để lấy `REPOSITORY_NOT_REGISTERED`."
+      "note": "**Hẹp hơn đường đọc có chủ ý**: mỗi lần bấm tiêu hạn mức API GitHub dùng chung cho cả hệ thống — **sinh viên không gọi được**. `newCommitCount: 0` là kết quả bình thường, không phải lỗi. Chạy hai lần liên tiếp để lấy `429`; gọi trên một nhóm chưa chạy `EVD-11` để lấy `REPOSITORY_NOT_REGISTERED`."
     },
     {
       "id": "ANL-03",

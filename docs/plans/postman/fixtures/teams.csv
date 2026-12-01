@@ -1,0 +1,11 @@
+projectCode,nameEn,nameVi,studentEmail,studentCode,studentFullName,isLeader,major,cohort,supervisorEmail,secondSupervisorEmail
+FA26SE101,TriAssess - Triangulated Capstone Assessment,Hệ thống đánh giá đồ án theo ba nguồn,student01@fpt.edu.vn,SE180001,Hoàng Quang Long,true,SE,K18,lecturer01@fpt.edu.vn,lecturer02@fpt.edu.vn
+FA26SE101,TriAssess - Triangulated Capstone Assessment,Hệ thống đánh giá đồ án theo ba nguồn,student02@fpt.edu.vn,SE180002,Bùi Anh Tuấn,false,SE,K18,lecturer01@fpt.edu.vn,lecturer02@fpt.edu.vn
+FA26SE101,TriAssess - Triangulated Capstone Assessment,Hệ thống đánh giá đồ án theo ba nguồn,student03@fpt.edu.vn,SE180003,Ngô Phương Thảo,false,SE,K18,lecturer01@fpt.edu.vn,lecturer02@fpt.edu.vn
+FA26SE101,TriAssess - Triangulated Capstone Assessment,Hệ thống đánh giá đồ án theo ba nguồn,student04@fpt.edu.vn,SE180004,Đặng Hữu Phúc,false,SE,K18,lecturer01@fpt.edu.vn,lecturer02@fpt.edu.vn
+FA26SE101,TriAssess - Triangulated Capstone Assessment,Hệ thống đánh giá đồ án theo ba nguồn,student05@fpt.edu.vn,SE180005,Lý Gia Hân,false,SE,K18,lecturer01@fpt.edu.vn,lecturer02@fpt.edu.vn
+FA26SE102,SmartFarm IoT Monitoring Platform,Nền tảng giám sát nông trại thông minh,student06@fpt.edu.vn,SE180006,Trịnh Văn Dũng,true,SE,K18,lecturer03@fpt.edu.vn,
+FA26SE102,SmartFarm IoT Monitoring Platform,Nền tảng giám sát nông trại thông minh,student07@fpt.edu.vn,SE180007,Mai Thị Ngọc,false,SE,K18,lecturer03@fpt.edu.vn,
+FA26SE102,SmartFarm IoT Monitoring Platform,Nền tảng giám sát nông trại thông minh,student08@fpt.edu.vn,SE180008,Chu Bảo Khánh,false,SE,K18,lecturer03@fpt.edu.vn,
+FA26SE102,SmartFarm IoT Monitoring Platform,Nền tảng giám sát nông trại thông minh,student09@fpt.edu.vn,SE180009,Hồ Tuấn Kiệt,false,SE,K18,lecturer03@fpt.edu.vn,
+FA26SE102,SmartFarm IoT Monitoring Platform,Nền tảng giám sát nông trại thông minh,student10@fpt.edu.vn,SE180010,Tạ Minh Châu,false,SE,K18,lecturer03@fpt.edu.vn,

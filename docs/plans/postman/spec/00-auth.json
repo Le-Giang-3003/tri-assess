@@ -4,7 +4,7 @@
   "doc": "auth.md",
   "frs": "FR-AUTH-01…06",
   "wave": 0,
-  "pre": "Backend đang chạy, `Seed:DemoData = true`. Không cần gì khác — đây là đợt đầu.",
+  "pre": "Backend đang chạy. `AUTH-01` chạy được ngay với Admin đầu tiên; `AUTH-02`…`05` cần folder `_SETUP` đã chạy xong (DB trống chỉ có MỘT tài khoản) và hai câu SQL ở `SET-05`, `SET-14`.",
   "note": "**Năm request đầu phải chạy trước mọi thứ khác**: chúng đăng nhập năm vai và tự lưu token vào biến environment. Mọi endpoint của 11 module sau đều lấy token từ đó.\n\nModule này **không bị** màn chặn `PRIVACY_NOTICE_REQUIRED`, nên đăng nhập được cả với tài khoản chưa xác nhận thông báo.",
   "after": "**Đăng nhập Google (`AUTH-08`, `AUTH-09`) không test trọn vẹn được bằng Postman** nếu chưa khai `Google:ClientId` / `ClientSecret`, và `callback` cần `code` thật từ trình duyệt. Đường mật khẩu dự phòng (`AUTH-01`…`05`) là đường test của cả bộ.\n\n**Chạy `AUTH-14` (logout) cuối cùng** — nó thu hồi refresh token của phiên đang dùng.",
   "endpoints": [
@@ -22,7 +22,7 @@
       "err": "401 INVALID_CREDENTIALS · 423 ACCOUNT_LOCKED (sai 5 lần) · 429 RATE_LIMITED (>30/phút/IP)",
       "body": { "email": "{{adminEmail}}", "password": "{{password}}" },
       "capture": { "tokenAdmin": "data.accessToken", "token": "data.accessToken", "refreshToken": "data.refreshToken" },
-      "note": "Kiểm `user.roles` có đúng `Admin`; nếu không thì bộ seed demo chưa chạy."
+      "note": "Kiểm `user.roles` có `Admin`. Đây là tài khoản `Seed:FirstAdminEmail` — tài khoản DUY NHẤT của database mới dựng."
     },
     {
       "id": "AUTH-02",
@@ -69,7 +69,7 @@
       "err": "401 INVALID_CREDENTIALS",
       "body": { "email": "{{councilEmail}}", "password": "{{password}}" },
       "capture": { "tokenCouncil": "data.accessToken" },
-      "note": "Phải là thành viên THẬT của hội đồng chấm lượt bạn sẽ test ở OBS/TRI — xem `SCH-14` rồi đổi `councilEmail` và chạy lại request này."
+      "note": "Phải là thành viên THẬT của hội đồng chấm lượt bạn sẽ test ở OBS/TRI — xem `SCH-14` rồi đổi `councilEmail` và chạy lại request này. Script chỉ điền `{{tokenCouncil}}` khi email đăng nhập **trùng** `{{councilEmail}}`."
     },
     {
       "id": "AUTH-05",
@@ -85,7 +85,7 @@
       "err": "401 INVALID_CREDENTIALS",
       "body": { "email": "{{studentEmail}}", "password": "{{password}}" },
       "capture": { "tokenStudent": "data.accessToken" },
-      "note": "Nếu `401` thì email suy ra từ seeder đã lệch: đăng nhập Admin, gọi `GET /users?q=SE182101`, lấy email thật rồi đặt lại `studentEmail`."
+      "note": "Nếu `401`: sinh viên chỉ có sau `SET-11` (import nhóm), và tài khoản import **không có mật khẩu** cho tới khi chạy câu `UPDATE Users` ở `SET-14`. Email lấy từ `fixtures/teams.csv` hoặc `GET /users?q=SE1800`."
     },
     {
       "id": "AUTH-06",
@@ -148,6 +148,7 @@
     },
     {
       "id": "AUTH-10",
+      "code": "INVALID_CREDENTIALS",
       "name": "Đăng nhập sai — không tiết lộ email có tồn tại",
       "method": "POST",
       "path": "/auth/login",

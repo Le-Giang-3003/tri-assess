@@ -4,7 +4,7 @@
   "doc": "fwk.md",
   "frs": "FR-FWK-01…05, 07 (FR-FWK-06 là seeder, không có endpoint)",
   "wave": 4,
-  "pre": "`tokenPm`. Chạy `FWK-01` để thấy 3 khung demo đã `Published`, `FWK-02` để tạo khung nháp làm vật thử.",
+  "pre": "Đang đăng nhập bằng tài khoản có role `ProgramManager`. Chạy `FWK-01` để thấy 3 khung do seeder nạp — chúng ở trạng thái **`Draft`**, KHÔNG phải `Published`. `FWK-02` tạo thêm một khung nháp làm vật thử.",
   "note": "**Khung `Published` là CHỈ ĐỌC** (`BR-21`) — mọi thao tác ghi trả `423 FRAMEWORK_NOT_EDITABLE`; muốn đổi tiêu chí thì tạo phiên bản mới (`FWK-15`). **Publish là cửa một chiều.** Mỗi loại mốc một bộ luật: `allowsClaimCeilings` (chỉ `EligibilityCommittee`) và `allowsScoreComponents` (chỉ `DefenseCommittee`) **loại trừ nhau**.\n\n`Lecturer` đọc được **một** khung, nhận định, ma trận điểm và 3 endpoint lịch sử; **không** đọc được *danh sách* khung. `Student` và `Admin` không đọc được gì ở module này.",
   "after": "**FWK không có lớp 2 của `NFR-05`** — và đó là đúng: khung là cấu hình toàn hệ thống, không thuộc nhóm hay mốc nào. Case deny của module này chỉ có `FORBIDDEN_ROLE`.\n\n⚠ Bốn **việc chờ GVHD** ăn thẳng vào số liệu khung: mức trần `A1`/`A2` (#2), bộ thành phần điểm của `SE-DEFENSE-1.2` (#3), ngưỡng `TC2`/`C4` (#4), ngưỡng `R2-05` (#5). Vì vậy `FWK-13` (preflight) trên khung seed sẽ trả `CLAIM_MISSING_THRESHOLD` cho đúng những nhận định đó.",
   "endpoints": [
@@ -319,7 +319,7 @@
       "in": "path `id`",
       "out": "FrameworkUsage { rounds[], decisions[] (**chỉ** quyết định đã `Published`, mới nhất trước), decisionsNotAvailableYet: **luôn `false`** }",
       "err": "404 NOT_FOUND",
-      "note": "`decisions` rỗng nay nghĩa là *thật sự chưa có quyết định nào* — trên dữ liệu demo thì đúng là rỗng tới khi bạn chạy `TRI-11` (publish)."
+      "note": "`decisions` rỗng nay nghĩa là *thật sự chưa có quyết định nào* — trên database mới thì đúng là rỗng tới khi bạn chạy `TRI-11` (publish)."
     }
   ]
 }

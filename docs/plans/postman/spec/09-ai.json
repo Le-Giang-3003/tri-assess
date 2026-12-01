@@ -6,7 +6,7 @@
   "wave": 9,
   "pre": "`submissionId` của một bộ **đã niêm phong**; `tokenLecturer` là GVHD của nhóm đó, `tokenCouncil` ở hội đồng của lượt; `tokenAdmin` cho hai endpoint cấu hình kỳ.",
   "note": "**AI là tư vấn, không phải người chấm.** Nó chạy theo yêu cầu, chỉ trên bộ minh chứng **đã niêm phong**, và mọi nhận xét **đều do một người xác nhận hoặc bỏ qua** (`FR-AI-04`).\n\n1. **GVHD và hội đồng chịu hai luật khác nhau** — cả hai bấm chạy được, nhưng **hội đồng chỉ thấy `status`** tới khi lượt khoá đánh giá (`BR-31`); GVHD đọc kết quả ngay (`BR-40`).\n2. **Một lần chạy lỗi KHÔNG phải lỗi HTTP** — run về `Failed` kèm `error`, quan sát Industry thành *thiếu bằng chứng*, nhận định vẫn đối chiếu bằng các nguồn còn lại (`BR-34`). **Không endpoint nào ở đây trả `503`.**\n3. **AI đánh giá SẢN PHẨM, không đánh giá người** (`BR-22`) — email và mã sinh viên bị bỏ khỏi prompt (`NFR-26`).",
-  "after": "⚠ **Ở máy dev `Ai:ApiKey` để trống là MẶC ĐỊNH và hợp lệ** → `AI-01` trả `409 AI_PROVIDER_NOT_CONFIGURED`. Đó không phải bug; muốn test luồng thật thì điền `Ai:ApiKey` trong `appsettings.Development.json`.\n\n⚠ **`DemoDataSeeder` chưa phủ module AI** (0 tham chiếu `AiRun`) — mọi dữ liệu ở đợt này phải tự tạo qua `AI-01`.",
+  "after": "⚠ **Ở máy dev `Ai:ApiKey` để trống là MẶC ĐỊNH và hợp lệ** → `AI-01` trả `409 AI_PROVIDER_NOT_CONFIGURED`. Đó không phải bug; muốn test luồng thật thì điền `Ai:ApiKey` trong `appsettings.Development.json`.\n\n⚠ **Không có dữ liệu AI nào sẵn** — backend không còn seeder nghiệp vụ, nên mọi `AiRun` ở đợt này phải tự tạo qua `AI-01` trên một bộ minh chứng **đã niêm phong**.",
   "endpoints": [
     {
       "id": "AI-01",

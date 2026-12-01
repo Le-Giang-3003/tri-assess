@@ -6,7 +6,7 @@
   "wave": 2,
   "pre": "Đã có `tokenPm`, `tokenAdmin`, `tokenStudent`. Chạy `ACD-01` trước để điền `termId`, rồi `ACD-11`/`ACD-16` để điền `teamId`/`roundId`.",
   "note": "Kỳ · phần OGA · import · nhóm · chuỗi mốc là **cấu hình nghiệp vụ** → `ProgramManager`. Ngoại lệ: import giảng viên và xem lịch sử import thì `Admin` cũng làm được. Các endpoint **đọc** kỳ, mốc, phần OGA và một nhóm mở cho mọi người đã đăng nhập.",
-  "after": "**Đừng chạy `ACD-05` (xoá kỳ) trên `FA26`** — nó có nhóm nên trả `409 TERM_HAS_TEAMS`; đó đúng là case cần test, còn case `204` thì xoá chính kỳ vừa tạo ở `ACD-03`.\n\n**`ACD-24` (chuyển trạng thái mốc) gần như một chiều** — chỉ bước `SlotRegistration → Draft` quay lui được. Trên dữ liệu demo, test nó ở mốc `Council 1.1` (đang `SlotRegistration`) và đọc `ACD-23` trước.",
+  "after": "**Đừng chạy `ACD-05` (xoá kỳ) trên `FA26`** — nó có nhóm nên trả `409 TERM_HAS_TEAMS`; đó đúng là case cần test, còn case `204` thì xoá chính kỳ vừa tạo ở `ACD-03`.\n\n**`ACD-24` (chuyển trạng thái mốc) gần như một chiều** — chỉ bước `SlotRegistration → Draft` quay lui được. Đọc `ACD-23` (điều kiện chuyển) trước mỗi lần chuyển, và test bước quay lui ở một mốc đang `SlotRegistration`.",
   "endpoints": [
     {
       "id": "ACD-01",
@@ -21,7 +21,7 @@
       "out": "Term[] { id, code, name, startDate, endDate, baselineDeadline, aiEnabled, status, teamCount, roundCount } + `meta.pagination`",
       "err": "— (chỉ mã dùng chung)",
       "capture": { "termId": "data[0].id" },
-      "note": "Dữ liệu demo có `SU26` (Closed) · `FA26` (Active) · `SP27` (Upcoming). Request này lọc `Active` nên `termId` nhận đúng FA26."
+      "note": "Request này lọc `status=Active` nên `termId` nhận đúng kỳ đang hoạt động — chính kỳ `SET-08` vừa tạo. Mảng rỗng nghĩa là chưa tạo kỳ nào, hoặc kỳ đang ở `Upcoming`."
     },
     {
       "id": "ACD-02",
@@ -50,7 +50,7 @@
       "err": "409 TERM_CODE_TAKEN · 400 BASELINE_DEADLINE_OUTSIDE_TERM",
       "body": { "code": "SU27", "name": "Summer 2027", "startDate": "2027-05-10", "endDate": "2027-08-29" },
       "capture": { "targetTermId": "data.id" },
-      "note": "Kỳ này dùng làm **kỳ đích** cho ACD-25/26 (clone) và làm vật thử cho ACD-05 (xoá). Gửi `code: \"FA26\"` để lấy `TERM_CODE_TAKEN`."
+      "note": "Kỳ này dùng làm **kỳ đích** cho ACD-25/26 (clone) và làm vật thử cho ACD-05 (xoá). Gửi lại `code` của kỳ đã tạo ở `SET-08` để lấy `TERM_CODE_TAKEN`."
     },
     {
       "id": "ACD-04",
@@ -118,7 +118,7 @@
           { "reportNo": 7, "name": "Capstone Defense (Report 7)", "weightPercent": 8, "minPartScore": 2 }
         ]
       },
-      "note": "Sửa một `weightPercent` thành 5 để tổng ≠ 100 → `OGA_WEIGHT_SUM_INVALID`. Dữ liệu demo đã có điểm OGA nên request này **sẽ** trả `423` ở FA26 — đó là case đúng; muốn `200` thì thử trên kỳ mới tạo."
+      "note": "Sửa một `weightPercent` thành 5 để tổng ≠ 100 → `OGA_WEIGHT_SUM_INVALID`. Trên kỳ vừa tạo (chưa ai nhập điểm OGA) request này trả `200`; sau khi GVHD đã nhập điểm thì nó trả `423` — trọng số đã dùng để tính thì không sửa được nữa."
     },
     {
       "id": "ACD-08",
@@ -179,7 +179,7 @@
       "out": "TeamListItem[] { id, projectCode, nameEn, status, memberCount, supervisorCount, leaderStudentCode } + `meta.pagination`",
       "err": "— (chỉ mã dùng chung)",
       "capture": { "teamId": "data[0].id" },
-      "note": "Gọi với `missingLeader=true` → phải thấy đúng `FA26SE108` (`leaderStudentCode = null`)."
+      "note": "Gọi với `missingLeader=true` → **rỗng**, và đó là kết quả đúng: nhóm 0 leader hay 2 leader bị `TeamListImporter.ValidateGroup` loại **cả nhóm** (`BR-05`), còn `POST /terms/{id}/teams` trả `TEAM_LEADER_REQUIRED`. Bộ lọc này chỉ bắt được dữ liệu cũ sinh ra trước khi luật đó có."
     },
     {
       "id": "ACD-12",
@@ -200,7 +200,7 @@
         "members": [{ "studentId": "{{studentId}}", "isLeader": true }],
         "supervisors": [{ "lecturerId": "{{lecturerId}}", "isPrimary": true }]
       },
-      "note": "Lấy `studentId` từ `ACD-28` (`people-lookup?kind=Student`) — phải là sinh viên **chưa thuộc nhóm nào** của FA26 (demo seed để sẵn 3 người, mã `SE182201`…`2203`). Đặt hai `isLeader: true` để lấy `TEAM_LEADER_REQUIRED`."
+      "note": "Lấy `studentId` từ `ACD-28` (`people-lookup?kind=Student`) — phải là sinh viên **chưa thuộc nhóm nào** của kỳ — thêm vài dòng có `projectCode` riêng vào `fixtures/teams.csv` rồi import lại để có người dự phòng. Đặt hai `isLeader: true` để lấy `TEAM_LEADER_REQUIRED`."
     },
     {
       "id": "ACD-13",

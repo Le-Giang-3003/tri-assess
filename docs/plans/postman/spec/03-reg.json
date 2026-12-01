@@ -6,7 +6,7 @@
   "wave": 3,
   "pre": "`teamId` (ACD-11/13) và `tokenStudent` là leader của **chính nhóm đó**; `tokenLecturer` là GVHD của nhóm đó. `ACD-04` đã đặt `baselineDeadline` cho kỳ.",
   "note": "**Ba luật phân quyền, đừng trộn.** Đọc: thành viên nhóm · GVHD · PM · Admin. Ghi của nhóm (tạo/sửa/gửi phiếu, use case, workflow): `Student` **và là leader**. Ghi của GVHD (duyệt, trả lại, baseline, xác nhận use case, chốt workflow): `Lecturer` **và là GVHD của nhóm**.\n\n**Danh sách của module này KHÔNG phân trang** — `meta.pagination` luôn `null`.",
-  "after": "**Ba luật ảnh hưởng thứ tự test:** bản `1.0` không bao giờ sửa được · chỉ MỘT bản chưa chốt tại một thời điểm · sau khi có baseline thì không tạo được phiên bản nào nữa.\n\nDữ liệu demo đã có phiếu `1.0` + `1.1` và `FA26SE101` **đã chốt baseline**, nên `REG-04` sẽ trả `409 REGISTRATION_BASELINE_EXISTS` — đó là case đúng. Muốn test luồng tạo→gửi→duyệt→baseline từ đầu thì dùng `FA26SE108` (lỡ hạn, chỉ `Approved`) hoặc nhóm mới tạo ở `ACD-12`.",
+  "after": "**Ba luật ảnh hưởng thứ tự test:** bản `1.0` không bao giờ sửa được · chỉ MỘT bản chưa chốt tại một thời điểm · sau khi có baseline thì không tạo được phiên bản nào nữa.\n\nTrên database mới **chưa nhóm nào có phiếu**, nên chạy được trọn luồng tạo → gửi → duyệt → baseline đúng một lần cho mỗi nhóm. Hai nhóm của `fixtures/teams.csv` vừa đủ: dùng nhóm thứ nhất cho luồng thuận, giữ nhóm thứ hai để test lại các nhánh lỗi (`REGISTRATION_BASELINE_EXISTS` chỉ xuất hiện **sau** khi nhóm đầu đã chốt).",
   "endpoints": [
     {
       "id": "REG-01",

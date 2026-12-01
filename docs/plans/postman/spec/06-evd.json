@@ -6,7 +6,7 @@
   "wave": 6,
   "pre": "Lịch của mốc **đã công bố** (`SCH-23`) nên nhóm mới có bộ minh chứng và `lockAt`. Cần `tokenAdmin` (tag), `tokenStudent` (leader), `tokenLecturer`, `tokenCouncil`.",
   "note": "**Ba khoá, đừng lẫn**: `LockAt` (`BR-18`, 00:00 ngày review − `finalizeCutoffHours`) chặn mọi đường ghi của nhóm · **niêm phong** (`BR-19`, job nền chạy tại `LockAt`) chặn **vĩnh viễn** · `BR-24` chặn **thành viên hội đồng** đọc bộ minh chứng tới khi niêm phong.\n\n**Không có `DELETE` nào trong cả module**: tag chỉ vô hiệu hoá, tài liệu là bảng **chỉ thêm** (tải lên lại cùng tag = phiên bản mới), repository cũ chỉ bị `isActive = false`.\n\n**Loại file xác định bằng CHỮ KÝ FILE, không bằng phần mở rộng** (`NFR-07`) → hai mã 415 khác nhau.",
-  "after": "**Không test được niêm phong bằng API** — nó là job nền. Hai cách: chờ tới `lockAt` thật, hoặc sửa `lockAt` về quá khứ bằng SQL trên database dev rồi chờ ≤ 5 phút. Dữ liệu demo **đã có bộ đã niêm phong** ở `Review 1` và `Review 2` — dùng chúng để test `SUBMISSION_SEALED`, hồ sơ minh chứng (`OBS-26`) và AI.\n\n⚠ **Phân biệt sâu `.docx` / `.pptx` / `.xlsx` / `.zip` chưa làm** — bốn định dạng dùng cùng chữ ký `PK`, nên đổi tên `.xlsx` thành `.docx` sẽ **lọt**. Mục tiêu của `NFR-07` là chặn file thực thi đổi tên, không phải phân loại ba biến thể của một container.",
+  "after": "**Không test được niêm phong bằng API** — nó là job nền. Hai cách: chờ tới `lockAt` thật, hoặc sửa `lockAt` về quá khứ bằng SQL trên database dev rồi chờ ≤ 5 phút. Trên database mới **không có bộ nào đã niêm phong**, nên cách thực dụng là: nộp đủ tài liệu, rồi `UPDATE Submissions SET LockAt = SYSUTCDATETIME() WHERE Id = <id>` và chờ ≤ 5 phút để job niêm phong chạy. Có một bộ `Sealed` rồi mới test được `SUBMISSION_SEALED`, hồ sơ minh chứng (`OBS-26`), ANL snapshot và AI.\n\n⚠ **Phân biệt sâu `.docx` / `.pptx` / `.xlsx` / `.zip` chưa làm** — bốn định dạng dùng cùng chữ ký `PK`, nên đổi tên `.xlsx` thành `.docx` sẽ **lọt**. Mục tiêu của `NFR-07` là chặn file thực thi đổi tên, không phải phân loại ba biến thể của một container.",
   "endpoints": [
     {
       "id": "EVD-01",
@@ -157,7 +157,7 @@
       "in": "path `teamId`",
       "out": "TeamRepository { provider: GitHub, owner, name, fullName, defaultBranch, isActive, lastSyncedAt, registeredByStudentId } — **`data` là `null` khi nhóm chưa khai**",
       "err": "403 FORBIDDEN_ASSIGNMENT",
-      "note": "⚠ **`data: null` KHÔNG phải `404`** — chưa khai là một trạng thái bình thường. Gọi trên `FA26SE108` (demo: chưa khai repository) để thấy `null`."
+      "note": "⚠ **`data: null` KHÔNG phải `404`** — chưa khai là một trạng thái bình thường. Gọi trên một nhóm chưa chạy `EVD-11` (nhóm thứ hai của `fixtures/teams.csv` chẳng hạn) để thấy `null`."
     },
     {
       "id": "EVD-11",

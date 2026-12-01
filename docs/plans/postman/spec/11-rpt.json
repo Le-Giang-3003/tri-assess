@@ -149,7 +149,7 @@
       "in": "query `roundId` (bỏ trống = mọi mốc đã công bố)",
       "out": "MyResult[] (mốc mới công bố trước) { frameworkCode, frameworkVersion, teamOutcome, **myOutcome** { outcome, **effectiveOutcome**, outcomeNote, reasonClaimCodes[] }, revisionDueAt, followUpResult, claimResults[] { verdict, ceiling, insufficientEvidence, isPersonal }, actionItems[] { code, priority, **dueAt** (đã điền từ `revisionDueAt`), status, verificationNote }, scoreComponents[] { **chỉ `averageScore`** }, myTotalScore }",
       "err": "— không có mã riêng. **Mảng rỗng là câu trả lời hợp lệ** (`BR-23`)",
-      "note": "⭐ **Hiện `effectiveOutcome`, không hiện `outcome`** — nó khác nhau sau khi theo dõi hạn sửa thất bại (`BR-30`). `scoreComponents` **chỉ có `averageScore`**: `FR-RPT-03` cấm lộ điểm do từng thành viên hội đồng cho, và với hội đồng hai người thì `min` + `max` chính là hai điểm đó. **Đừng xin thêm field.** Mảng rỗng trên dữ liệu demo là **đúng** tới khi bạn chạy `TRI-11`."
+      "note": "⭐ **Hiện `effectiveOutcome`, không hiện `outcome`** — nó khác nhau sau khi theo dõi hạn sửa thất bại (`BR-30`). `scoreComponents` **chỉ có `averageScore`**: `FR-RPT-03` cấm lộ điểm do từng thành viên hội đồng cho, và với hội đồng hai người thì `min` + `max` chính là hai điểm đó. **Đừng xin thêm field.** Mảng rỗng là **đúng** tới khi bạn chạy `TRI-11` (publish quyết định) — `BR-23`."
     },
     {
       "id": "RPT-11",

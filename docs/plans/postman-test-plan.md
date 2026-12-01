@@ -1,40 +1,36 @@
 # TriAssess Backend — Test plan Postman theo từng endpoint
 
-> ⚠️ **Fixture demo đã bị xoá khỏi backend (2026-11-30).** `DemoDataSeeder`, `Seed:DemoData`
-> và bộ ~70 tài khoản dùng chung mật khẩu `TriAssess@2026` **không còn tồn tại trong code**.
-> Phần *Chuẩn bị* và mọi email demo (`sonpt@`, `hoangnt@`, `khoatm@`, email sinh viên sinh theo
-> công thức…) của tài liệu này **chưa được viết lại** — hãy tự tạo dữ liệu qua API, bắt đầu từ
-> tài khoản `Seed:FirstAdminEmail`. Backend chỉ còn **seed bắt buộc**: thông báo xử lý dữ liệu
-> phiên bản 1, khoá `ai.enabled`, Admin đầu tiên (`BR-20`), và 3 khung `Draft` của `FR-FWK-06`.
-
 > **File này được SINH RA.** Nguồn là `docs/plans/postman/spec/*.json`; sửa spec rồi chạy
 > `node docs/plans/postman/build.mjs`. Sửa trực tiếp file `.md` này sẽ bị ghi đè ở lần sinh sau.
 >
-> **Cập nhật:** 2026-11-30 · **Phạm vi:** 12/12 module · **222 request** trên 217 action của BE.
->
-> **Rà lại ngày 2026-11-30** sau ba commit BE (`a5aeb6d` gộp config về `Frontend:BaseUrl`, `ab14bf9`
-> tách controller thành 37 file, `62937ca` luật đặt tên controller). Đối chiếu từng route với
-> `/swagger/v1/swagger.json` của bản build mới nhất: **218 path của swagger (217 action + `/health`)
-> khớp đủ {{TOTAL}} request, 0 thiếu 0 thừa** — tách file controller **không** đổi route nào, vì mọi
-> `[Route]` là chuỗi literal. Phần đổi thật nằm ở cấu hình: xem khung ở §1.1 và ba dòng mới ở §5.
+> **Cập nhật:** 2026-12-01 · **Phạm vi:** 12/12 module · **222 request** trên 217 action của
+> BE, cộng **14 request** của folder `_SETUP` dựng dữ liệu.
 >
 > Ba file đi cùng nhau:
 >
 > | File | Dùng để |
 > | --- | --- |
-> | `docs/plans/postman/TriAssess.postman_collection.json` | Import vào Postman — mỗi request đã có sẵn URL, token đúng vai, body mẫu và test script |
-> | `docs/plans/postman/TriAssess.postman_environment.json` | Import làm environment — base URL, tài khoản demo, và mọi biến id |
+> | `docs/plans/postman/TriAssess.postman_collection.json` | Import vào Postman — token tự gán, mỗi request đã có URL, body mẫu và test script |
+> | `docs/plans/postman/TriAssess.postman_environment.json` | Import làm environment — **chỉ** những giá trị bạn tự điền (base URL, email, mật khẩu) |
 > | File này | Bảng kiểm từng endpoint: gửi gì, nhận gì, lỗi nào phải thử, ô ✔ để tick |
+>
+> Kèm theo: `docs/plans/postman/fixtures/*.csv` — hai file import dùng được ngay.
 >
 > **Khác gì `be-manual-test-plan.md`?** File đó cho *kịch bản nghiệp vụ* theo 12 đợt (test một luồng
 > hoàn chỉnh, ~300 ca). File này cho *độ phủ endpoint*: mỗi action của controller một dòng, để trước
 > buổi demo bạn biết chắc không endpoint nào chưa từng được gọi.
 
+> ⚠️ **Backend không còn bộ dữ liệu demo (2026-11-30).** `DemoDataSeeder`, khoá `Seed:DemoData` và
+> ~70 tài khoản dùng chung mật khẩu `TriAssess@2026` **đã bị xoá khỏi code**. Database mới dựng chỉ
+> có **một** tài khoản Admin theo `Seed:FirstAdminEmail`. Mọi dữ liệu khác phải tự tạo qua API —
+> §1.4 và folder `_SETUP` là đường đi đầy đủ, kể cả **hai chỗ bắt buộc chạy SQL tay** vì API không
+> có đường.
+
 ---
 
 ## 1. Chạy được trước khi test
 
-### 1.1 Dựng backend kèm dữ liệu demo
+### 1.1 Dựng backend
 
 Mọi lệnh dưới đây chạy từ **gốc repo**.
 
@@ -42,24 +38,27 @@ Mọi lệnh dưới đây chạy từ **gốc repo**.
 copy backend/src/TriAssess.Api/appsettings.Example.json backend/src/TriAssess.Api/appsettings.Development.json
 ```
 
-Mở `appsettings.Development.json` và xem bốn khoá sau — file mẫu **đã điền sẵn** ba trong bốn:
+Mở `appsettings.Development.json` và điền các khoá sau. File mẫu đã điền sẵn một số:
 
 | Khoá | Việc phải làm |
 | --- | --- |
-| `Seed:DemoData` | **Sửa `false` → `true`.** Bắt buộc: không bật thì database trống và gần như mọi request trả `404` |
+| `Seed:FirstAdminEmail` | **Điền email của bạn.** Đây là tài khoản DUY NHẤT của database mới — xem khung dưới |
+| `Seed:FirstAdminPassword` | **Điền một mật khẩu ≥ 10 ký tự có cả chữ và số.** Để trống thì Admin chỉ đăng nhập được bằng Google, và cả collection này không chạy được |
 | `Jwt:SigningKey` | **Điền** một chuỗi ≥ 32 ký tự bất kỳ (file mẫu để placeholder `<...>`) |
-| `ConnectionStrings:Default` | Để nguyên nếu dùng LocalDB — file mẫu đã có chuỗi LocalDB chạy được. Chỉ sửa khi SQL Server của bạn ở chỗ khác |
-| `Frontend:BaseUrl` | Để nguyên `http://localhost:5173`. **Đừng xoá dòng này** — xem khung dưới |
+| `ConnectionStrings:Default` | Để nguyên nếu dùng LocalDB — file mẫu đã có chuỗi chạy được. Chỉ sửa khi SQL Server của bạn ở chỗ khác |
+| `Frontend:BaseUrl` | Để nguyên `http://localhost:5173`. **Đừng xoá dòng này** — xem khung thứ hai |
 
-`Seed:FirstAdminEmail` nên để chính email của bạn nếu muốn có một Admin riêng; bộ demo đã có Admin
-`sonpt@fpt.edu.vn` nên không bắt buộc. `Google:ClientId` / `ClientSecret` chỉ cần khi muốn chạy luồng
-đăng nhập Google **thật** — `AUTH-08` và `AUTH-09` vẫn test được nhánh lỗi mà không cần chúng.
+> **`Seed:FirstAdminEmail` chỉ được đọc MỘT LẦN — lúc database chưa có Admin nào.** Seeder thoát
+> ngay khi đã tồn tại một dòng `UserRoles` mang role Admin. Khởi động app lúc field còn là
+> placeholder `<email-google-cua-ban>@fpt.edu.vn` để lại một Admin **không ai đăng nhập được**, và
+> sửa field rồi khởi động lại **không** tạo Admin thứ hai. Chữa bằng một trong hai cách:
+> `UPDATE Users SET Email = '<email thật>' WHERE Id = 1`, hoặc xoá database rồi để app dựng lại.
+>
+> `Seed:FirstAdminPassword` cũng chỉ áp lúc **tạo** tài khoản. Đã lỡ tạo Admin không mật khẩu thì
+> đổi bằng `POST /auth/password` sau khi đăng nhập Google, hoặc xoá database dựng lại.
 
-Section nào bị **comment lại** trong file mẫu là section *không cần khai*; bỏ comment chỉ khi muốn ghi
-đè mặc định của `appsettings.json`.
-
-> **`Frontend:BaseUrl` là nguồn DUY NHẤT của URL frontend** (đổi ngày 2026-11-30). Ba thứ **dẫn xuất**
-> từ nó khi không khai tường minh, và hai trong ba ảnh hưởng trực tiếp tới request trong collection:
+> **`Frontend:BaseUrl` là nguồn DUY NHẤT của URL frontend** (đổi ngày 2026-11-30). Ba thứ **dẫn
+> xuất** từ nó khi không khai tường minh, và hai trong ba ảnh hưởng trực tiếp tới collection:
 >
 > | Dẫn xuất ra | Ảnh hưởng tới |
 > | --- | --- |
@@ -70,23 +69,20 @@ Section nào bị **comment lại** trong file mẫu là section *không cần k
 > **Không khai `Frontend:BaseUrl` thì allow-list callback RỖNG**, nên `AUTH-08` trả
 > `400 REDIRECT_URI_NOT_ALLOWED` với mọi URL. Đó là có chủ ý: backend không đoán origin.
 >
-> **Nếu bạn đã có `appsettings.Development.json` từ trước**: key cũ `Auth:PasswordResetLinkTemplate` đã
-> bị **xoá** khỏi code (còn khai thì bị bỏ qua lặng lẽ), còn `Cors:AllowedOrigins` và
-> `Google:AllowedRedirectUris` khai tay vẫn **ghi đè** giá trị dẫn xuất — nếu allow-list của bạn khác
-> `http://localhost:5173/auth/callback` thì sửa biến `redirectUri` của environment cho khớp, hoặc xoá
-> hai key đó đi và để chúng dẫn xuất.
+> **Nếu bạn đã có `appsettings.Development.json` từ trước**: key cũ `Auth:PasswordResetLinkTemplate`
+> đã bị **xoá** khỏi code (còn khai thì bị bỏ qua lặng lẽ), còn `Cors:AllowedOrigins` và
+> `Google:AllowedRedirectUris` khai tay vẫn **ghi đè** giá trị dẫn xuất.
 
 ```powershell
 dotnet run --project backend/src/TriAssess.Api
 ```
 
 **Không phải chạy `dotnet ef database update`**: ở môi trường Development migration tự chạy lúc khởi
-động (`Database:AutoMigrate`, mặc định bật — `DatabaseStartupExtensions`). Chỉ khi muốn migrate tay thì
-chạy từ thư mục `backend/`:
+động (`Database:AutoMigrate`, mặc định bật — `DatabaseStartupExtensions`).
 
-```powershell
-dotnet ef database update --project src/TriAssess.Infrastructure --startup-project src/TriAssess.Api
-```
+> ⚠️ **Lịch sử migration đã được gộp ngày 2026-12-01.** 15 migration cũ bị thay bằng một
+> `InitMigration` dựng cả 71 bảng. Database nào đã chạy bản cũ thì `__EFMigrationsHistory` không
+> khớp, EF coi là chưa áp và sẽ `CREATE TABLE` lên bảng đã có. **Xoá database rồi để app dựng lại.**
 
 Swagger ở `https://localhost:7209/swagger`. **Cổng của API là 7209 (https) hoặc 5086 (http)** —
 `docs/api/README.md` còn ghi `7001`, đó là số cũ; lấy theo `Properties/launchSettings.json`.
@@ -94,41 +90,107 @@ Swagger ở `https://localhost:7209/swagger`. **Cổng của API là 7209 (https
 ### 1.2 Import vào Postman
 
 1. **Import** → chọn cả hai file `.json` trong `docs/plans/postman/`.
-2. Góc trên phải chọn environment **TriAssess — Local (demo data)**.
+2. Góc trên phải chọn environment **TriAssess — Local**.
 3. Settings → **SSL certificate verification: OFF** (certificate dev tự ký).
+4. Điền ba biến của environment: `baseUrl` (đã có sẵn), `email`, `password` — lấy đúng
+   `Seed:FirstAdminEmail` và `Seed:FirstAdminPassword` của bạn.
 
-### 1.3 Đăng nhập năm vai trước khi làm gì khác
+> **Đã import bản cũ thì XOÁ environment cũ đi.** Bản trước khai `token` ở **cả** environment lẫn
+> collection, trong khi script ghi vào collection. Postman giải `{{x}}` theo thứ tự
+> local → data → **environment** → collection, nên một biến `token` rỗng ở environment **che** mất
+> giá trị script vừa ghi, và mọi request gửi `Authorization: Bearer ` rỗng → `401`, trông y hệt
+> token hết hạn. Environment mới **không còn chứa biến nào mà script ghi vào** (`build.mjs` ném lỗi
+> ngay lúc build nếu hai danh sách lại trùng tên).
 
-Chạy folder `00 — AUTH` từ trên xuống. Năm request `AUTH-01`…`AUTH-05` đăng nhập năm vai và **tự lưu
-token** vào `tokenAdmin`, `tokenPm`, `tokenLecturer`, `tokenCouncil`, `tokenStudent`. Từ đó mỗi request
-trong collection tự dùng đúng token của vai nó cần — không phải dán token bằng tay.
+### 1.3 Token tự gán — không phải dán tay vào đâu cả
 
-Access token sống **15 phút**. Hết thì chạy lại năm request đó, hoặc chạy `AUTH-07` (refresh).
+Đây là phần thay cho việc "lấy token rồi gán vào từng endpoint". Ba mảnh ghép:
 
-| Biến | Tài khoản demo | Vai |
+| Mảnh | Nằm ở đâu | Làm gì |
 | --- | --- | --- |
-| `tokenAdmin` | `sonpt@fpt.edu.vn` | Admin |
-| `tokenPm` | `hoangnt@fpt.edu.vn` | ProgramManager + Lecturer |
-| `tokenLecturer` | `khoatm@fpt.edu.vn` | GVHD chính của `FA26SE101` |
-| `tokenCouncil` | `halt@fpt.edu.vn` | Giảng viên — **đổi theo thành viên thật** của lượt đang test |
-| `tokenStudent` | `longhqse182101@fpt.edu.vn` | Leader của `FA26SE101` |
+| **Collection auth** | Collection → tab *Authorization* → `Bearer {{token}}` | Mọi request **thừa hưởng** nó. Request không khai auth riêng thì tự gửi `Authorization: Bearer <token hiện tại>` |
+| **Script `Tests` cấp collection** | Collection → tab *Scripts* → *Post-response* | Chạy sau **mọi** response. Thấy `data.accessToken` thì ghi `token`, `refreshToken`, `activeEmail`, `activeRoles`, `userId` và token theo vai |
+| **Script `Pre-request` cấp collection** | Collection → tab *Scripts* → *Pre-request* | Chạy trước **mọi** request. Giải JWT đang giữ; còn dưới 60 giây thì tự gọi `/auth/refresh` và ghi lại cặp token mới |
 
-Mật khẩu chung: `TriAssess@2026`.
+**Đổi tài khoản = đúng hai thao tác:**
 
-> **`tokenCouncil` là chỗ dễ sai nhất.** Hội đồng được xếp bằng thuật toán nên thành viên của một lượt
-> **khác nhau giữa các lần seed**. Trước khi test OBS và TRI: đăng nhập `tokenPm`, gọi `SCH-14`
-> (`GET /rounds/{id}/councils`), đọc `members[].fullName` của hội đồng chứa lượt bạn muốn test, rồi
-> đặt `councilEmail` theo đúng người đó và chạy lại `AUTH-04`. Sai người → `403 FORBIDDEN_ASSIGNMENT`.
+1. Sửa `email` và `password` trong environment.
+2. Send request **`SET-01`** (`POST /auth/login`).
 
-### 1.4 Dữ liệu demo có sẵn những gì
+Từ giây đó mọi request trong cả 13 folder đi bằng tài khoản mới. Console của Postman in một dòng
+xác nhận:
 
-| Thứ | Giá trị |
+```
+🔑 Token đã gán cho lecturer01@fpt.edu.vn [Lecturer]
+```
+
+**Không cần đăng nhập lại khi token hết hạn.** Access token sống 15 phút (`FR-AUTH-02`); script
+pre-request tự xoay vòng bằng `{{refreshToken}}` và in `↻ Access token hết hạn — đang tự refresh…`.
+Chỉ khi refresh token cũng hỏng (đã dùng lại, đã bị thu hồi, hoặc đổi mật khẩu) mới phải chạy lại
+`SET-01`.
+
+**Token theo vai vẫn được điền tự động.** Script đọc `data.user.roles` của response đăng nhập và ghi
+thêm:
+
+| Biến | Điền khi tài khoản vừa đăng nhập có | Dùng để |
+| --- | --- | --- |
+| `tokenAdmin` | role `Admin` | Test case **deny** của `NFR-05` — gọi một endpoint bằng vai sai mà không phải đăng nhập lại |
+| `tokenPm` | role `ProgramManager` | |
+| `tokenLecturer` | role `Lecturer` | |
+| `tokenStudent` | role `Student` | |
+| `tokenCouncil` | email trùng `{{councilEmail}}` | Hội đồng là **phân công**, không phải role — khớp theo email |
+
+Muốn một request cố ý đi bằng vai khác: mở request → tab *Authorization* → đổi từ *Inherit* sang
+*Bearer* rồi điền `{{tokenStudent}}`. Đừng sửa `{{token}}` bằng tay — lần đăng nhập sau sẽ ghi đè.
+
+> **Ba biến để biết mình đang là ai**: `activeEmail`, `activeRoles`, `userId`. Khi một endpoint trả
+> `403` mà bạn không hiểu vì sao, nhìn `activeRoles` trước — gần như lúc nào cũng là token của vai
+> khác còn sót lại, hoặc role vừa cấp mà **chưa đăng nhập lại** (role nằm trong claim của JWT, không
+> tra lại database mỗi request).
+
+### 1.4 Dựng dữ liệu từ database TRỐNG
+
+Backend chỉ còn seed năm thứ, và không thứ nào là dữ liệu nghiệp vụ:
+
+| Seed còn lại | Nội dung |
 | --- | --- |
-| Kỳ | `SU26` (Closed) · **`FA26` (Active)** · `SP27` (Upcoming) |
-| Mốc của FA26 | `Review 1` **Closed** · `Review 2` **Reviewing** · `Council 1.1` **SlotRegistration** |
-| Nhóm | `FA26SE101`…`FA26SE108` (8 nhóm, 5 thành viên; `FA26SE108` chỉ 4 người) |
-| Khung | 3 khung đã **Published** bởi seeder demo (`SE-REVIEW-1`, `SE-REVIEW-2`, `SE-COMMITTEE-1.1`) |
-| Nhóm "lỗi" có chủ ý | `FA26SE108` — **không có leader**, không khai repository, GVHD đã bị vô hiệu hoá. Dùng nó để test nhánh lỗi, **đừng** dùng nó làm nhóm chuẩn |
+| 4 `Roles` | `Admin` · `ProgramManager` · `Lecturer` · `Student` (`HasData` trong migration) |
+| Thông báo xử lý dữ liệu **v1** | **Bản nháp** — năm mục đều mở đầu `[BẢN NHÁP do hệ thống seed — Admin phải thay trước pilot]` |
+| Khoá cấu hình `ai.enabled` | `SystemSettingCatalog` |
+| **Một** Admin | Theo `Seed:FirstAdminEmail` (`BR-20`) |
+| 3 khung đánh giá | `SE-REVIEW-1 v1` (12 nhận định) · `SE-REVIEW-2 v1` (13) · `SE-COMMITTEE-1.1 v1` (25) — **ở trạng thái `Draft`, chưa publish** |
+
+Không có kỳ, mốc, nhóm, giảng viên, sinh viên nào. Chạy folder **`_SETUP`** từ trên xuống để dựng;
+bảng đầy đủ ở ngay dưới phần này.
+
+**Hai chỗ API không có đường, bắt buộc chạy SQL tay.** Cả hai là hệ quả của `BR-06` (không tự đăng
+ký) + `BR-20` (tài khoản chỉ đến từ import), không phải thiếu sót:
+
+| # | Vòng lặp | Câu SQL mở khoá |
+| --- | --- | --- |
+| 1 | Tạo kỳ cần `ProgramManager` → cấp `ProgramManager` cần **hồ sơ giảng viên** → hồ sơ giảng viên chỉ do **import** tạo → import cần một **kỳ** | `INSERT INTO Lecturers (UserId, LecturerCode, Department, CreatedAt, UpdatedAt) VALUES (1, 'ADMIN01', N'SE', SYSUTCDATETIME(), SYSUTCDATETIME());` |
+| 2 | Tài khoản import **không có mật khẩu**, và `/auth/password/forgot` thoát im lặng khi `!user.HasPassword` → không có link nào trong log → chỉ đăng nhập được bằng Google | `UPDATE u SET u.PasswordHash = (SELECT PasswordHash FROM Users WHERE Id = 1), u.PasswordSetAt = SYSUTCDATETIME() FROM Users u WHERE u.PasswordHash IS NULL;` |
+
+Câu thứ hai cho **mọi** tài khoản dùng chung đúng mật khẩu `Seed:FirstAdminPassword` của bạn — hash
+là PBKDF2-HMAC-SHA512 với salt nằm trong chính chuỗi hash, nên copy cả chuỗi là `Verify` đúng. Chạy
+lại nó sau **mỗi lần import** để các tài khoản mới cũng đăng nhập được. **Chỉ làm ở máy dev.**
+
+Sau khi có mật khẩu, mỗi tài khoản vẫn phải **tự xác nhận thông báo** (`SET-04`) trước khi gọi được
+bất cứ endpoint nào ngoài `/auth/*` và `/privacy-notice/*` — nếu không thì
+`403 PRIVACY_NOTICE_REQUIRED`.
+
+**Thứ tự dựng đủ dữ liệu cho cả 12 đợt:**
+
+```
+_SETUP  → Admin kiêm PM, kỳ, giảng viên, nhóm, sinh viên
+đợt 4   → FWK: sửa ngưỡng rồi PUBLISH một khung (mốc bắt buộc trỏ tới khung đã Published)
+đợt 2   → ACD-16…24: tạo chuỗi mốc của kỳ
+đợt 5   → SCH: slot, xếp lịch, hội đồng, công bố lịch
+đợt 6   → EVD: nộp minh chứng, niêm phong
+đợt 7–11→ OBS → ANL → AI → TRI → RPT
+```
+
+Đợt 0 (AUTH), 1 (USR) và 3 (REG) chạy xen vào lúc nào cũng được sau `_SETUP`.
 
 ---
 
@@ -146,7 +208,8 @@ Mật khẩu chung: `TriAssess@2026`.
 
 **Mọi response 2xx có body đều bọc trong envelope** `{ success, data, meta }`; mọi response lỗi dùng
 RFC 9457 với field `code` — **bắt lỗi theo `code`, không theo `title`**. Endpoint trả file
-(`/file`, `/export`) **không** có envelope.
+(`/file`, `/export`) **không** có envelope. Mỗi request trong collection đã có sẵn test kiểm status
+code; request 2xx kiểm thêm envelope, request cố ý mong lỗi kiểm thêm đúng `code`.
 
 ### 2.1 Ba mã 403 — ba lớp phân quyền của `NFR-05`
 
@@ -154,9 +217,12 @@ Mỗi endpoint có phân công phải trả đúng mã, **đừng gộp**:
 
 | `code` | Nghĩa | Cách tạo ra để test |
 | --- | --- | --- |
-| `FORBIDDEN_ROLE` | Thiếu role tài khoản | Gọi endpoint của PM bằng `tokenStudent` |
-| `FORBIDDEN_ASSIGNMENT` | Đúng role nhưng không được phân công nhóm/lượt này | Gọi endpoint của `FA26SE101` bằng token GVHD của nhóm khác |
-| `FORBIDDEN_BEFORE_JUDGMENT_LOCK` | Đúng cả hai, nhưng hội đồng chưa `lock-judgments` (`BR-31`) | Gọi `ANL-03`, `AI-04` bằng `tokenCouncil` trước khi khoá |
+| `FORBIDDEN_ROLE` | Thiếu role tài khoản | Gọi endpoint của PM bằng `{{tokenStudent}}` |
+| `FORBIDDEN_ASSIGNMENT` | Đúng role nhưng không được phân công nhóm/lượt này | Gọi endpoint của nhóm A bằng token GVHD của nhóm B |
+| `FORBIDDEN_BEFORE_JUDGMENT_LOCK` | Đúng cả hai, nhưng hội đồng chưa `lock-judgments` (`BR-31`) | Gọi `ANL-03`, `AI-04` bằng `{{tokenCouncil}}` trước khi khoá |
+
+Hai mã 403 nữa không thuộc `NFR-05` nhưng hay gặp hơn cả ba mã trên khi test trên DB mới:
+`PRIVACY_NOTICE_REQUIRED` (chưa chạy `SET-04` cho tài khoản đó) và `ACCOUNT_INACTIVE`.
 
 `NFR-05` yêu cầu **mỗi endpoint phải test cả case allow và case deny**. Bảng của từng đợt chỉ ghi case
 allow; case deny làm theo §4 ở cuối file.
@@ -181,10 +247,47 @@ allow; case deny làm theo §4 ở cuối file.
 | Đợt 11 | **RPT** — Báo cáo và thông báo | 14 | FR-RPT-01…05 |
 
 Thứ tự này **không đổi được tuỳ ý**: ACD tạo kỳ/nhóm/mốc mà mọi module sau dùng; SCH sinh lượt review
-mà OBS và TRI cần; EVD phải niêm phong trước khi AI và hồ sơ minh chứng chạy được.
+mà OBS và TRI cần; EVD phải niêm phong trước khi AI và hồ sơ minh chứng chạy được. Trên database
+trống còn một ràng buộc nữa — mốc của ACD cần một khung đã `Published` của FWK, nên đợt 4 phải chen
+vào giữa đợt 2 (xem §1.4).
 
 ---
 
+## Folder `_SETUP` — Dựng dữ liệu từ database TRỐNG
+
+| | |
+| --- | --- |
+| Function | FR-AUTH-04 · FR-USR-01, 05 · FR-ACD-01, 02, 03, 06 |
+| Số request | **14** |
+| Hợp đồng đầy đủ | [`docs/api/acd.md`](../api/acd.md) |
+| Điều kiện trước | Backend đang chạy, database vừa được dựng từ `InitMigration`, `Seed:FirstAdminEmail` và `Seed:FirstAdminPassword` đã khai trong `appsettings.Development.json`. Điền `email` = `adminEmail` = email Admin của bạn, `password` = `Seed:FirstAdminPassword`, rồi chạy folder này từ trên xuống. |
+
+**Backend KHÔNG còn `DemoDataSeeder` (2026-11-30).** Database mới chỉ có: 4 `Roles`, thông báo xử lý dữ liệu **v1 bản nháp**, khoá `ai.enabled`, **một** Admin theo `Seed:FirstAdminEmail`, và 3 khung đánh giá ở trạng thái `Draft`. Không có kỳ, không có nhóm, không có giảng viên, không có sinh viên — 11 module sau **không có gì để test** cho tới khi folder này chạy xong.
+
+**Hai chỗ bắt buộc phải chạy SQL tay**, vì API không có đường đi (xem `SET-05` và `SET-14`). Đó là hệ quả của `BR-06` (không tự đăng ký) + `BR-20` (tài khoản chỉ đến từ import), không phải lỗi.
+
+| Mã | Endpoint | Quyền | Gửi gì | Nhận gì | Lỗi cần thử | ✔ |
+| --- | --- | --- | --- | --- | --- | --- |
+| SET-01 | `POST /auth/login` | public | `email` = {{email}}, `password` = {{password}} | `200` AuthSession { accessToken, expiresIn 900, refreshToken, user { id, email, roles[], isFirstSignIn }, privacyNotice } | 401 INVALID_CREDENTIALS · 423 ACCOUNT_LOCKED (sai 5 lần) · 429 RATE_LIMITED (>30/phút/IP) | ☐ |
+| SET-02 | `GET /auth/me` | any | Không có tham số | `200` Me { user, roles[], student, lecturer, assignments { teams[], supervisedTeams[], councilMemberships[] }, privacyNotice } | 403 ACCOUNT_INACTIVE · 403 PRIVACY_NOTICE_REQUIRED | ☐ |
+| SET-03 | `GET /privacy-notice/current` | any — **không** bị màn chặn | Không có tham số | `200` CurrentPrivacyNotice { version, effectiveAt, contentMarkdown, acknowledgedVersion, acknowledgementRequired, researchConsent, upcoming } | — (chỉ mã dùng chung) | ☐ |
+| SET-04 | `POST /privacy-notice/acknowledge` | any +self — **không** bị màn chặn | `version` (bắt buộc — bản hiện hành hoặc bản sắp hiệu lực), `researchConsent` (mặc định `false`) | `201` `{ version, acknowledgedAt, researchConsent }` | 400 NOTICE_VERSION_MISMATCH kèm `currentVersion` | ☐ |
+| SET-05 | `PUT /users/{{userId}}/roles/ProgramManager` | Admin | path `id` = {{userId}} (chính Admin), path `role` = `ProgramManager`. Không có body | `400` ProblemDetails `code: PROGRAM_MANAGER_REQUIRES_LECTURER` | 400 ROLE_NOT_GRANTABLE (thử `role = Lecturer` hoặc `Student`) · 400 ADMIN_NOT_ALLOWED_FOR_STUDENT · 404 NOT_FOUND | ☐ |
+| SET-06 | `PUT /users/{{userId}}/roles/ProgramManager` | Admin | Như trên, sau khi đã có dòng `Lecturers` cho {{userId}} | `200` `{ userId, roles: ["Admin", "ProgramManager"] }` | 400 PROGRAM_MANAGER_REQUIRES_LECTURER (chưa chạy SQL ở SET-05) | ☐ |
+| SET-07 | `POST /auth/login` | public | `email` = {{email}}, `password` = {{password}} | `200` AuthSession với `user.roles` = ["Admin", "ProgramManager"] | 401 INVALID_CREDENTIALS | ☐ |
+| SET-08 | `POST /terms` | ProgramManager | `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100, `startDate`, `endDate` (sau `startDate`) — bắt buộc; `baselineDeadline` (phải nằm trong khoảng kỳ), `status` (mặc định `Upcoming`) | `201` Term mới, **đã tự tạo 7 phần OGA** theo syllabus (FR-ACD-07) | 409 TERM_CODE_TAKEN · 400 BASELINE_DEADLINE_OUTSIDE_TERM · 403 FORBIDDEN_ROLE (token chưa có PM — chạy SET-07) | ☐ |
+| SET-09 | `POST /terms/{{termId}}/imports/lecturers` | Admin \| ProgramManager | `multipart/form-data`, **một file ở field `file`**, `.xlsx` hoặc `.csv`, ≤ 50 MB. Cột bắt buộc: `email`, `lecturerCode`, `fullName`; tuỳ chọn `department` | `202` ImportBatch ở `Processing` { id, importType: LecturerList, totalRows: 0, errors: [] } | 400 IMPORT_FILE_REQUIRED · 415 UNSUPPORTED_MEDIA_TYPE (gửi `.txt`) · 413 PAYLOAD_TOO_LARGE | ☐ |
+| SET-10 | `GET /terms/{{termId}}/imports` | Admin \| ProgramManager | path `id` = {{termId}} | `200` ImportBatch[] mới nhất trước: { id, importType, status, totalRows, succeededRows, failedRows, errors[] { rowNumber, column, code, message } } | 404 NOT_FOUND | ☐ |
+| SET-11 | `POST /terms/{{termId}}/imports/teams` | ProgramManager | `multipart/form-data` field `file`. **Một dòng = một sinh viên**; cột bắt buộc `projectCode`, `nameEn`, `studentEmail`, `studentCode`, `studentFullName`, `isLeader`; tuỳ chọn `nameVi`, `description`, `major`, `cohort`, `supervisorEmail`, `secondSupervisorEmail` | `202` ImportBatch ở `Processing`, `importType: TeamList` | 400 IMPORT_FILE_REQUIRED · 415 UNSUPPORTED_MEDIA_TYPE · 413 PAYLOAD_TOO_LARGE | ☐ |
+| SET-12 | `GET /terms/{{termId}}/teams` | ProgramManager | query `q`, `status`, `missingLeader`, `missingSupervisor`, `sort`, `page`, `pageSize` | `200` TeamListItem[] { id, projectCode, nameEn, status, memberCount, supervisorCount, leaderStudentCode } + `meta.pagination` | — (chỉ mã dùng chung) | ☐ |
+| SET-13 | `GET /people-lookup` | ProgramManager | query `q` **bắt buộc** ≤ 100 (họ tên, email hoặc mã hồ sơ), `kind` (`Student`\|`Lecturer`) | `200` `{ id, fullName, email, code }[]` — tối đa **10** tài khoản đang hoạt động | 400 VALIDATION_FAILED (thiếu `q`) | ☐ |
+| SET-14 | `POST /auth/password/forgot` | public | `email` — định dạng email | `202` `{ message }` — **luôn `202`** dù email có tồn tại hay không, dù có gửi thư hay không | 429 RATE_LIMITED (>20/giờ/IP) | ☐ |
+
+**Sau folder này bạn có:** một Admin kiêm ProgramManager, một kỳ, danh sách giảng viên, danh sách nhóm + sinh viên, và `termId` / `teamId` / `studentId` / `lecturerId` đã nằm trong biến collection. Đợt 0 (AUTH) trở đi chạy được.
+
+**Mốc đánh giá thì chưa có** — tạo ở `ACD-16`…`ACD-24` (đợt 2), và chúng cần một khung `Published`, tức phải qua đợt 4 (FWK) trước. Thứ tự thật khi dựng từ trống: `_SETUP` → ACD (kỳ, nhóm) → FWK (publish khung) → ACD (mốc) → SCH → EVD → OBS → ANL → AI → TRI → RPT.
+
+---
 
 ## Đợt 0 — AUTH · Xác thực
 
@@ -193,7 +296,7 @@ mà OBS và TRI cần; EVD phải niêm phong trước khi AI và hồ sơ minh 
 | Function | FR-AUTH-01…06 |
 | Số request | **14** |
 | Hợp đồng đầy đủ | [`docs/api/auth.md`](../api/auth.md) |
-| Điều kiện trước | Backend đang chạy, `Seed:DemoData = true`. Không cần gì khác — đây là đợt đầu. |
+| Điều kiện trước | Backend đang chạy. `AUTH-01` chạy được ngay với Admin đầu tiên; `AUTH-02`…`05` cần folder `_SETUP` đã chạy xong (DB trống chỉ có MỘT tài khoản) và hai câu SQL ở `SET-05`, `SET-14`. |
 
 **Năm request đầu phải chạy trước mọi thứ khác**: chúng đăng nhập năm vai và tự lưu token vào biến environment. Mọi endpoint của 11 module sau đều lấy token từ đó.
 
@@ -311,7 +414,7 @@ Kỳ · phần OGA · import · nhóm · chuỗi mốc là **cấu hình nghiệ
 
 **Đừng chạy `ACD-05` (xoá kỳ) trên `FA26`** — nó có nhóm nên trả `409 TERM_HAS_TEAMS`; đó đúng là case cần test, còn case `204` thì xoá chính kỳ vừa tạo ở `ACD-03`.
 
-**`ACD-24` (chuyển trạng thái mốc) gần như một chiều** — chỉ bước `SlotRegistration → Draft` quay lui được. Trên dữ liệu demo, test nó ở mốc `Council 1.1` (đang `SlotRegistration`) và đọc `ACD-23` trước.
+**`ACD-24` (chuyển trạng thái mốc) gần như một chiều** — chỉ bước `SlotRegistration → Draft` quay lui được. Đọc `ACD-23` (điều kiện chuyển) trước mỗi lần chuyển, và test bước quay lui ở một mốc đang `SlotRegistration`.
 
 ---
 
@@ -353,7 +456,7 @@ Kỳ · phần OGA · import · nhóm · chuỗi mốc là **cấu hình nghiệ
 
 **Ba luật ảnh hưởng thứ tự test:** bản `1.0` không bao giờ sửa được · chỉ MỘT bản chưa chốt tại một thời điểm · sau khi có baseline thì không tạo được phiên bản nào nữa.
 
-Dữ liệu demo đã có phiếu `1.0` + `1.1` và `FA26SE101` **đã chốt baseline**, nên `REG-04` sẽ trả `409 REGISTRATION_BASELINE_EXISTS` — đó là case đúng. Muốn test luồng tạo→gửi→duyệt→baseline từ đầu thì dùng `FA26SE108` (lỡ hạn, chỉ `Approved`) hoặc nhóm mới tạo ở `ACD-12`.
+Trên database mới **chưa nhóm nào có phiếu**, nên chạy được trọn luồng tạo → gửi → duyệt → baseline đúng một lần cho mỗi nhóm. Hai nhóm của `fixtures/teams.csv` vừa đủ: dùng nhóm thứ nhất cho luồng thuận, giữ nhóm thứ hai để test lại các nhánh lỗi (`REGISTRATION_BASELINE_EXISTS` chỉ xuất hiện **sau** khi nhóm đầu đã chốt).
 
 ---
 
@@ -364,7 +467,7 @@ Dữ liệu demo đã có phiếu `1.0` + `1.1` và `FA26SE101` **đã chốt ba
 | Function | FR-FWK-01…05, 07 (FR-FWK-06 là seeder, không có endpoint) |
 | Số request | **18** |
 | Hợp đồng đầy đủ | [`docs/api/fwk.md`](../api/fwk.md) |
-| Điều kiện trước | `tokenPm`. Chạy `FWK-01` để thấy 3 khung demo đã `Published`, `FWK-02` để tạo khung nháp làm vật thử. |
+| Điều kiện trước | Đang đăng nhập bằng tài khoản có role `ProgramManager`. Chạy `FWK-01` để thấy 3 khung do seeder nạp — chúng ở trạng thái **`Draft`**, KHÔNG phải `Published`. `FWK-02` tạo thêm một khung nháp làm vật thử. |
 
 **Khung `Published` là CHỈ ĐỌC** (`BR-21`) — mọi thao tác ghi trả `423 FRAMEWORK_NOT_EDITABLE`; muốn đổi tiêu chí thì tạo phiên bản mới (`FWK-15`). **Publish là cửa một chiều.** Mỗi loại mốc một bộ luật: `allowsClaimCeilings` (chỉ `EligibilityCommittee`) và `allowsScoreComponents` (chỉ `DefenseCommittee`) **loại trừ nhau**.
 
@@ -404,7 +507,7 @@ Dữ liệu demo đã có phiếu `1.0` + `1.1` và `FA26SE101` **đã chốt ba
 | Function | FR-SCH-01…13 |
 | Số request | **27** |
 | Hợp đồng đầy đủ | [`docs/api/sch.md`](../api/sch.md) |
-| Điều kiện trước | `roundId` của một mốc đang `SlotRegistration` (demo: `Council 1.1`) cho SCH-03…08; mốc `Scheduling` cho SCH-09…23. Cần `tokenAdmin`, `tokenPm`, `tokenLecturer`, `tokenStudent`. |
+| Điều kiện trước | `roundId` của một mốc đang `SlotRegistration` cho SCH-03…08, và mốc đó chuyển sang `Scheduling` (`ACD-24`) trước SCH-09…23. Mốc phải được tạo ở `ACD-19` và trỏ tới một khung đã `Published` (đợt 4). Cần token của cả bốn vai: Admin, PM, GVHD, sinh viên. |
 
 **Ba chủ sở hữu, đừng lẫn**: khuôn giờ trong ngày = `Admin`; mọi thứ còn lại về xếp lịch = `ProgramManager`; lịch rảnh = chính giảng viên / leader của chính nhóm.
 
@@ -444,7 +547,7 @@ Dữ liệu demo đã có phiếu `1.0` + `1.1` và `FA26SE101` **đã chốt ba
 
 **Thứ tự công việc của PM**: `SCH-04` (sinh slot) → giảng viên + nhóm khai lịch rảnh (`SCH-06`, `SCH-08`) → mốc sang `Scheduling` (`ACD-24`) → `SCH-10` (chạy pha 1, poll `SCH-12`) → `SCH-13` (áp dụng) → `SCH-11` (pha 2, tuỳ chọn) → `SCH-23` (công bố).
 
-⚠ **`SCH-23` mở cửa sổ nộp minh chứng và gửi thư cho mọi người** — chạy nó rồi mới test được EVD. Trên dữ liệu demo, lịch của `Review 2` và `Council 1.1` **đã có**, nên bỏ qua pha 1 được nếu chỉ muốn test OBS/TRI.
+⚠ **`SCH-23` mở cửa sổ nộp minh chứng và gửi thư cho mọi người** — chạy nó rồi mới test được EVD. Trên database mới KHÔNG có lịch nào sẵn, nên không bỏ qua pha 1 được: OBS và TRI chỉ có lượt để test sau khi `SCH-13` áp dụng và `SCH-23` công bố.
 
 ---
 
@@ -477,7 +580,7 @@ Dữ liệu demo đã có phiếu `1.0` + `1.1` và `FA26SE101` **đã chốt ba
 | EVD-10 | `GET /teams/{{teamId}}/repository` | +member(team) \| +supervisor(team) \| ProgramManager \| Admin | path `teamId` | `200` TeamRepository { provider: GitHub, owner, name, fullName, defaultBranch, isActive, lastSyncedAt, registeredByStudentId } — **`data` là `null` khi nhóm chưa khai** | 403 FORBIDDEN_ASSIGNMENT | ☐ |
 | EVD-11 | `POST /teams/{{teamId}}/repository` | Student +leader(team) | `repository` ≤ 300 **bắt buộc** — nhận `owner/name`, URL đầy đủ, dạng có `.git`, và dạng có đường dẫn con (`/tree/main`); `defaultBranch` ≤ 100 (bỏ trống = nhánh mặc định GitHub báo) | `200` TeamRepository. **Mỗi nhóm MỘT repository đang hoạt động** — đăng ký lần nữa thì bản cũ `isActive = false`, **không** bị xoá | 400 REPOSITORY_URL_INVALID · 400 REPOSITORY_NOT_ACCESSIBLE kèm `repository` · 409 REPOSITORY_TAKEN_BY_ANOTHER_TEAM kèm `repository` · 503 DEPENDENCY_UNAVAILABLE | ☐ |
 
-**Không test được niêm phong bằng API** — nó là job nền. Hai cách: chờ tới `lockAt` thật, hoặc sửa `lockAt` về quá khứ bằng SQL trên database dev rồi chờ ≤ 5 phút. Dữ liệu demo **đã có bộ đã niêm phong** ở `Review 1` và `Review 2` — dùng chúng để test `SUBMISSION_SEALED`, hồ sơ minh chứng (`OBS-26`) và AI.
+**Không test được niêm phong bằng API** — nó là job nền. Hai cách: chờ tới `lockAt` thật, hoặc sửa `lockAt` về quá khứ bằng SQL trên database dev rồi chờ ≤ 5 phút. Trên database mới **không có bộ nào đã niêm phong**, nên cách thực dụng là: nộp đủ tài liệu, rồi `UPDATE Submissions SET LockAt = SYSUTCDATETIME() WHERE Id = <id>` và chờ ≤ 5 phút để job niêm phong chạy. Có một bộ `Sealed` rồi mới test được `SUBMISSION_SEALED`, hồ sơ minh chứng (`OBS-26`), ANL snapshot và AI.
 
 ⚠ **Phân biệt sâu `.docx` / `.pptx` / `.xlsx` / `.zip` chưa làm** — bốn định dạng dùng cùng chữ ký `PK`, nên đổi tên `.xlsx` thành `.docx` sẽ **lọt**. Mục tiêu của `NFR-07` là chặn file thực thi đổi tên, không phải phân loại ba biến thể của một container.
 
@@ -591,7 +694,7 @@ Hai khoá đầu **đóng** dữ liệu, khoá thứ ba **mở** — chúng bả
 
 ⚠ **Ở máy dev `Ai:ApiKey` để trống là MẶC ĐỊNH và hợp lệ** → `AI-01` trả `409 AI_PROVIDER_NOT_CONFIGURED`. Đó không phải bug; muốn test luồng thật thì điền `Ai:ApiKey` trong `appsettings.Development.json`.
 
-⚠ **`DemoDataSeeder` chưa phủ module AI** (0 tham chiếu `AiRun`) — mọi dữ liệu ở đợt này phải tự tạo qua `AI-01`.
+⚠ **Không có dữ liệu AI nào sẵn** — backend không còn seeder nghiệp vụ, nên mọi `AiRun` ở đợt này phải tự tạo qua `AI-01` trên một bộ minh chứng **đã niêm phong**.
 
 ---
 
@@ -642,9 +745,9 @@ Hai khoá đầu **đóng** dữ liệu, khoá thứ ba **mở** — chúng bả
 
 ⚠ **`FR-TRI-01`, `02` (tính lại) và `FR-TRI-10` là job nền**: tính lại mỗi **5 phút**, theo dõi hạn sửa mỗi **15 phút**. Chốt nhận định xong, gợi ý kết luận và `TRI-08` có thể còn đọc dữ liệu cũ **tới 5 phút** — khi demo, chờ một chu kỳ job.
 
-⚠ **`DemoDataSeeder` chưa phủ TRI** — không có `Decision`, `ActionItem`, `CarryOver` nào; phải tự tạo theo đúng thứ tự `TRI-06` → `07` → `08` → `09` → `11`.
+⚠ **Không có `Decision`, `ActionItem`, `CarryOver` nào sẵn** — backend không còn seeder nghiệp vụ; phải tự tạo theo đúng thứ tự `TRI-06` → `07` → `08` → `09` → `11`.
 
-⚠ **Ma trận điểm (`TRI-20`…`22`) chưa test được** trên dữ liệu demo: khung `SE-DEFENSE-1.2` chưa seed nên FA26 không có mốc `outcomeMode = ScoreMatrix` → trả `409 OUTCOME_MODE_NOT_SCORE_MATRIX`.
+⚠ **Ma trận điểm (`TRI-20`…`22`) chưa test được**: khung `SE-DEFENSE-1.2` chưa được seed và bộ thành phần điểm còn chờ GVHD chốt (Report 3 §5.4 #3), nên không có mốc nào `outcomeMode = ScoreMatrix` → trả `409 OUTCOME_MODE_NOT_SCORE_MATRIX`. Tự tạo khung đó qua `FWK-02` + `FWK-12` thì test được.
 
 ⚠ **Lỗi đã biết (mức Cao)**: nhận xét của người **từ chối** bị xoá khi gửi duyệt lại — sau một vòng `TRI-10` → sửa → `TRI-08`, biên bản không còn dấu vết ai đã bác và vì sao. Xem `be-open-issues.md` mục 1.
 
@@ -699,16 +802,21 @@ Bảng của mỗi đợt chỉ ghi case **allow**. `NFR-05` đòi mỗi endpoin
 khi chạy hết một đợt, lấy mẫu theo bảng dưới — không cần làm cho cả 217 endpoint, nhưng **phải phủ đủ
 ba mã 403** ở mỗi module có phân công.
 
+**Cách ghim token của vai khác** mà không phải đăng nhập lại: mở request → tab *Authorization* →
+đổi *Inherit* thành *Bearer* → điền `{{tokenStudent}}` (hoặc `tokenPm`, `tokenLecturer`,
+`tokenCouncil`). Các biến này được script điền sẵn mỗi lần một vai đăng nhập — xem §1.3. Test xong
+thì trả về *Inherit*.
+
 | Thử gì | Cách làm | Phải nhận |
 | --- | --- | --- |
-| Thiếu token | Xoá header `Authorization` của một request bất kỳ | `401 UNAUTHENTICATED` |
-| Token hết hạn | Chờ > 15 phút rồi gọi lại | `401 TOKEN_EXPIRED` |
-| Sai role | Gọi `ACD-03` (`POST /terms`) bằng `tokenStudent` | `403 FORBIDDEN_ROLE` |
-| Sai phân công — nhóm | Gọi `REG-02` của `FA26SE101` bằng token sinh viên nhóm khác | `403 FORBIDDEN_ASSIGNMENT` |
-| Sai phân công — lượt | Gọi `OBS-10` bằng `tokenLecturer` khi người đó không ở hội đồng của lượt | `403 FORBIDDEN_ASSIGNMENT` |
-| Chưa khoá đánh giá | Gọi `ANL-03` / `AI-04` / `TRI-03` bằng `tokenCouncil` trước `OBS-20` | `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` |
-| Tài khoản bị vô hiệu hoá | Đăng nhập `tuanma@fpt.edu.vn` (demo seed đã tắt tài khoản này) | `401 INVALID_CREDENTIALS` ở `/auth/login`; nếu còn token cũ thì `403 ACCOUNT_INACTIVE` |
-| Chưa xác nhận thông báo | Đăng nhập `linhcm@fpt.edu.vn` rồi gọi bất kỳ endpoint nào khác `/privacy-notice/*` | `403 PRIVACY_NOTICE_REQUIRED` |
+| Thiếu token | Tab *Authorization* của request → chọn *No Auth* | `401 UNAUTHENTICATED` |
+| Token hết hạn | Xoá `{{refreshToken}}` (để script không tự refresh) rồi chờ > 15 phút | `401 TOKEN_EXPIRED` |
+| Sai role | Gọi `ACD-03` (`POST /terms`) bằng `{{tokenStudent}}` | `403 FORBIDDEN_ROLE` |
+| Sai phân công — nhóm | Gọi `REG-02` của nhóm A bằng token sinh viên nhóm B | `403 FORBIDDEN_ASSIGNMENT` |
+| Sai phân công — lượt | Gọi `OBS-10` bằng `{{tokenLecturer}}` khi người đó không ở hội đồng của lượt | `403 FORBIDDEN_ASSIGNMENT` |
+| Chưa khoá đánh giá | Gọi `ANL-03` / `AI-04` / `TRI-03` bằng `{{tokenCouncil}}` trước `OBS-20` | `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` |
+| Tài khoản bị vô hiệu hoá | `USR-05` (`POST /users/{id}/deactivate`) lên một tài khoản phụ, rồi đăng nhập bằng nó | `401 INVALID_CREDENTIALS` ở `/auth/login`; nếu còn token cũ thì `403 ACCOUNT_INACTIVE` |
+| Chưa xác nhận thông báo | Đăng nhập một tài khoản **chưa** chạy `SET-04` rồi gọi bất kỳ endpoint nào khác `/auth/*` và `/privacy-notice/*` | `403 PRIVACY_NOTICE_REQUIRED` |
 | Id không tồn tại | Đổi một id trong path thành `999999` | `404 NOT_FOUND` |
 | Body sai hình dạng | Bỏ một field bắt buộc | `400 VALIDATION_FAILED` kèm `errors.<field>` |
 
@@ -724,11 +832,17 @@ Những thứ **không phải bug** nhưng trông như bug khi test:
 
 | Triệu chứng | Nguyên nhân | Làm gì |
 | --- | --- | --- |
-| Gần như mọi request trả `404` | `Seed:DemoData` không bật, database trống | Bật rồi chạy lại app |
-| `401 UNAUTHENTICATED` ở mọi request dù vừa đăng nhập | Environment chưa được chọn, hoặc token đã quá 15 phút | Chọn environment; chạy lại `AUTH-01`…`AUTH-05` |
-| `403 FORBIDDEN_ASSIGNMENT` ở mọi endpoint của OBS/TRI | `councilEmail` không phải thành viên hội đồng của lượt đó | Xem §1.3 |
+| Gần như mọi request trả `404` hoặc mảng rỗng | **Database trống** — backend không còn `DemoDataSeeder` (2026-11-30) | Chạy folder `_SETUP` từ trên xuống — xem §1.4 |
+| **Mọi** endpoint ngoài `/auth/*` trả `403 PRIVACY_NOTICE_REQUIRED` | Tài khoản đang đăng nhập chưa xác nhận thông báo xử lý dữ liệu (`BR-38`) | Chạy `SET-03` → `SET-04`. Phải làm **một lần cho mỗi tài khoản** |
+| `401 UNAUTHENTICATED` ở mọi request dù vừa đăng nhập | Environment cũ còn khai biến `token` rỗng, và nó **che** biến collection mà script ghi vào | Xoá environment cũ, import lại bản mới — xem §1.2 |
+| `403 FORBIDDEN_ROLE` ngay sau khi vừa được cấp role | Role nằm trong **claim của JWT**, token cũ chưa có nó | Đăng nhập lại (`SET-01` / `SET-07`) |
+| `400 PROGRAM_MANAGER_REQUIRES_LECTURER` khi tự cấp PM cho Admin | Vòng lặp chết của DB trống: PM cần hồ sơ giảng viên ← import ← kỳ ← PM | Một câu `INSERT INTO Lecturers` — xem `SET-05` |
+| `POST /auth/password/forgot` trả `202` nhưng **không có link nào trong log** | Tài khoản import không có mật khẩu, và `RequestPasswordResetCommand` thoát im lặng khi `!user.HasPassword` | Một câu `UPDATE Users` copy hash — xem `SET-14` |
+| `403 FORBIDDEN_ASSIGNMENT` ở mọi endpoint của OBS/TRI | `councilEmail` không phải thành viên hội đồng của lượt đó | Xem `SCH-14` rồi đăng nhập đúng người đó |
+| Không rõ `{{token}}` đang là của ai | — | Xem biến `activeEmail` và `activeRoles` của collection |
 | `409 AI_PROVIDER_NOT_CONFIGURED` ở `AI-01` | `Ai:ApiKey` để trống — **mặc định ở máy dev**, hợp lệ | Điền `Ai:ApiKey` nếu muốn test luồng AI thật |
-| `AI-*`, `TRI-*`, `RPT-02`/`06` không có dữ liệu | `DemoDataSeeder` **chưa phủ** AI, TRI, RPT | Tự tạo qua API theo đúng thứ tự của đợt 10–12 |
+| `AI-*`, `TRI-*`, `RPT-02`/`06` không có dữ liệu | Chưa chạy hết chuỗi phụ thuộc — chúng là module **cuối** chuỗi | Tự tạo qua API theo đúng thứ tự ở §1.4 |
+| Mốc không tạo được: `FRAMEWORK_NOT_PUBLISHED` | 3 khung do seeder nạp đứng ở `Draft`, và mốc bắt buộc trỏ tới khung đã `Published` | Chạy đợt 4 (FWK) trước: sửa ngưỡng rồi `FWK-14` publish |
 | `GET /me/results` trả mảng rỗng | Chưa quyết định nào `Published` (`BR-23`) — đúng thiết kế | Chạy hết đợt 11 (`TRI-11` publish) trước |
 | `ANALYTICS_SNAPSHOT_NOT_AVAILABLE` ngay sau khi niêm phong | Snapshot do job 5 phút chụp, không đẩy ngay | Chờ ≤ 5 phút rồi gọi lại |
 | Ma trận đối chiếu chưa đổi sau khi ghi đánh giá | Job tính lại chạy mỗi **5 phút** | Chờ một chu kỳ job rồi gọi lại `TRI-01` |
@@ -773,7 +887,10 @@ node docs/plans/postman/build.mjs
 | Thêm / đổi endpoint | `docs/plans/postman/spec/<module>.json` — thêm một phần tử vào `endpoints` |
 | Đổi body hoặc query | Field `body` / `path` của endpoint đó |
 | Thêm mã lỗi | Field `err` |
-| Thêm biến id dùng chung | Mảng `ENV_VARS` trong `build.mjs` |
+| Thêm biến id do script tự điền | Mảng `RUNTIME_VARS` trong `build.mjs` — **không** thêm vào `ENV_INPUTS`, environment sẽ che mất giá trị script ghi (build sẽ ném lỗi nếu trùng tên) |
+| Thêm biến người test tự điền | Mảng `ENV_INPUTS` trong `build.mjs` |
+| Đổi cách gán token | `COLLECTION_PRE_REQUEST` / `COLLECTION_TEST` trong `build.mjs` — **hai chỗ duy nhất**, không sửa từng request |
+| Đổi bước dựng dữ liệu, hay file import mẫu | `spec/_setup.json` · `fixtures/lecturers.csv` · `fixtures/teams.csv` |
 | Đổi thứ tự đợt | Field `wave` của module |
 | Đổi khoá cấu hình (`appsettings`) | `doc-intro.md` §1.1, và bảng §5 ở trên nếu khoá đó sinh ra một triệu chứng mới |
 | **Đổi tên hay tách file controller** | **Không phải sửa gì.** Mọi `[Route]` là chuỗi literal, không chỗ nào dùng token `[controller]` hay `nameof(XController)`, nên refactor file không đổi route (`backend/CLAUDE.md` §2.7) |

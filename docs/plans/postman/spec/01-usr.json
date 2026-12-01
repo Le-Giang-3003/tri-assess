@@ -12,7 +12,7 @@
       "id": "USR-01",
       "name": "Tra cứu người dùng",
       "method": "GET",
-      "path": "/users?q=SE182101&role=Student&isActive=true&page=1&pageSize=20",
+      "path": "/users?q=SE1800&role=Student&isActive=true&page=1&pageSize=20",
       "auth": "admin",
       "role": "Admin",
       "fr": "FR-USR-01, 04",
@@ -91,7 +91,7 @@
       "in": "Không có body. Idempotent",
       "out": "UserActivation { isActive: true, revokedSessionCount: 0, activeAssignments: rỗng }",
       "err": "— (chỉ mã dùng chung)",
-      "note": "**Phải chạy ngay sau USR-05** để trả dữ liệu demo về trạng thái cũ."
+      "note": "**Phải chạy ngay sau USR-05** để trả tài khoản về trạng thái hoạt động — nếu không thì mọi request của người đó ăn `403 ACCOUNT_INACTIVE` suốt các đợt sau."
     },
     {
       "id": "USR-07",
@@ -164,7 +164,7 @@
       "in": "Không có tham số",
       "out": "CurrentPrivacyNotice { version, effectiveAt, contentMarkdown, acknowledgedVersion, acknowledgementRequired, researchConsent, upcoming }",
       "err": "— (chỉ mã dùng chung)",
-      "note": "Đăng nhập `linhcm@fpt.edu.vn` (demo: chưa xác nhận) rồi gọi endpoint này — phải `200`, trong khi mọi endpoint khác trả `403 PRIVACY_NOTICE_REQUIRED`."
+      "note": "Đăng nhập một tài khoản vừa import — **chưa ai xác nhận gì** — rồi gọi endpoint này: phải `200`, trong khi mọi endpoint khác trả `403 PRIVACY_NOTICE_REQUIRED`. Đó là cặp hành vi của `BR-38`."
     },
     {
       "id": "USR-12",
@@ -257,7 +257,7 @@
       "in": "query `version` (mặc định bản hiện hành), `acknowledged` (mặc định `false` = **những người đang bị chặn**), `role`, `q`",
       "out": "`data` là **object** (không phải mảng): `{ version, acknowledgedCount, notAcknowledgedCount, items[] }`; phần đếm trang vẫn ở `meta.pagination`",
       "err": "— (chỉ mã dùng chung)",
-      "note": "Hai con số đếm **không** phụ thuộc bộ lọc. Demo seed cố ý để 2 người chưa xác nhận (`linhcm` và sinh viên cuối của FA26SE108)."
+      "note": "Hai con số đếm **không** phụ thuộc bộ lọc. Sau khi import mà chưa ai đăng nhập thì `notAcknowledgedCount` = số tài khoản vừa import, và `acknowledgedCount` = 1 (chính Admin đã chạy `SET-04`)."
     },
     {
       "id": "USR-18",
@@ -329,7 +329,7 @@
       "in": "query `termId`, `roundId`, `teamId` — **phải có ít nhất một**",
       "out": "PermissionConflict[]; rỗng = không phát hiện xung đột nào. Bốn `type`: `SupervisorOnOwnCouncil` · `CouncilRoleCountMismatch` · `TeamLeaderCountInvalid` · `InactiveUserWithAssignment`",
       "err": "400 VALIDATION_FAILED (không gửi bộ lọc nào — `errors.roundId`) · 404 NOT_FOUND",
-      "note": "Dữ liệu demo **cố ý** tạo hai xung đột: `FA26SE108` không có leader (`TeamLeaderCountInvalid`) và GVHD `tuanma` đã bị vô hiệu hoá mà còn phân công (`InactiveUserWithAssignment`). Chạy lại bằng `tokenPm` — cũng phải `200`."
+      "note": "Trên dữ liệu tạo qua API thì báo cáo này **rỗng xung đột** — và đó là kết quả đúng, vì cả import lẫn `POST /terms/{id}/teams` đều ép `BR-05`. Muốn dựng một xung đột để xem báo cáo bắt được: `USR-05` vô hiệu hoá một GVHD đang phân công → lần xuất sau phải có `InactiveUserWithAssignment`. Chạy lại bằng token PM — cũng phải `200`."
     },
     {
       "id": "USR-23",
