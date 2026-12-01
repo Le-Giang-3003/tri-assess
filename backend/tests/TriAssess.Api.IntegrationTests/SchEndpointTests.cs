@@ -82,7 +82,12 @@ public sealed class SchEndpointTests(ApiTestFixture fixture)
             MilestoneTypes.EligibilityCommittee,
             frameworkId: framework.Id,
             status: status,
-            slotRegistrationDeadline: deadline ?? new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc));
+
+            // Hạn đăng ký slot phải tính TỪ HIỆN TẠI. Integration test chạy trên đồng hồ THẬT
+            // (không có fake clock như unit test), nên một mốc tuyệt đối là một quả bom hẹn giờ:
+            // hạn `2026-12-01` giữ ba test của FR-SCH-03/04 xanh tới hết 2026-11-30 rồi đỏ VĨNH VIỄN
+            // từ 2026-12-01, với `SLOT_REGISTRATION_DEADLINE_PASSED` thay cho mã lỗi đang kiểm.
+            slotRegistrationDeadline: deadline ?? DateTime.UtcNow.AddDays(30));
     }
 
     // ── FR-SCH-01 · khuôn slot (Admin) ───────────────────────────────────────────

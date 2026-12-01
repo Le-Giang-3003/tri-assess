@@ -16,8 +16,8 @@ namespace TriAssess.Domain.Analytics;
 /// (<c>ContributionDeclarations.OwnedPaths</c>, FR-OBS-02) với các đường dẫn mà commit của chính
 /// người đó chạm tới. <c>RepoCommits</c> theo đặc tả chỉ có <c>Additions</c> và
 /// <c>Deletions</c> — hai con số đó không nói commit sửa file nào, nên không có cách nào trả lời
-/// câu hỏi của A1 từ dữ liệu đã lưu. Report 4 §2.3 đã được cập nhật kèm migration
-/// <c>AnlAnalyticsSchema</c> (checklist §5 #11).
+/// câu hỏi của A1 từ dữ liệu đã lưu. Report 4 §2.3 đã được cập nhật cùng migration của đợt ANL
+/// (checklist §5 #11).
 /// </para>
 /// <para>
 /// <b>Vì sao lưu thay vì gọi GitHub lúc tính.</b> Danh sách file của một commit chỉ lấy được bằng

@@ -9,7 +9,7 @@ namespace TriAssess.Infrastructure.Persistence.Configurations;
 /// Bảng <c>AssessmentFrameworks</c> — Database Design §5.1.
 /// </summary>
 /// <remarks>
-/// Bảng được tạo sớm, trong migration <c>AcdAcademicSetup</c>, vì
+/// Bảng được tạo sớm, cùng đợt hiện thực ACD, vì
 /// <c>AssessmentRounds.FrameworkId</c> trỏ tới nó. Cấu hình ở đây KHÔNG đổi so với lúc đó —
 /// nó chỉ được chuyển sang file của module sở hữu khi module FWK được hiện thực.
 /// </remarks>

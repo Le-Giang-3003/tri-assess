@@ -12,8 +12,8 @@ using TriAssess.Infrastructure.Persistence;
 namespace TriAssess.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261122072527_RptNotifications")]
-    partial class RptNotifications
+    [Migration("20261130064731_InitMigration")]
+    partial class InitMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
