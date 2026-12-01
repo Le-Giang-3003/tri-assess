@@ -55,7 +55,7 @@ Mắt Bão → Quản trị tên miền → **Bản ghi DNS** → *Tạo bản g
 | --- | --- | --- | --- |
 | `api` | CNAME | `site103210.siteasp.net.` | Backend production |
 | `api-staging` | CNAME | `site104571.siteasp.net.` | Backend staging |
-| `staging` | CNAME | *giá trị Vercel đưa* | Frontend staging |
+| `staging` | CNAME | `4eb4e0bb9b66e520.vercel-dns-017.com.` | Frontend staging |
 | `@` | A | `216.198.79.1` | Frontend production |
 
 **Dấu chấm cuối là có chủ ý.** Bản ghi sẵn có của Mắt Bão đều viết `s129d209.emailserver.vn.` có
@@ -64,8 +64,9 @@ chấm cuối. Thiếu chấm, một số giao diện DNS tự nối thêm tên 
 
 **Giá trị của Vercel phải lấy từ dashboard, đừng chép ở đâu khác.** IP apex ghi trong bảng là giá
 trị Vercel đưa ngày 2026-12-01; vẫn đối chiếu lại trước khi tạo bản ghi, vì IPv4 của họ **có đổi
-theo thời gian** (bản trước là `76.76.21.21`). CNAME target của `staging` thì cấp RIÊNG cho từng
-project (dạng `xxxxxxxx.vercel-dns-0NN.com`) nên không có cách nào biết trước.
+theo thời gian** (bản trước là `76.76.21.21`). CNAME target của `staging` là giá trị cấp RIÊNG cho
+project `tri-assess` trên tài khoản hiện tại — dựng lại project Vercel khác là nó đổi, nên đừng chép
+sang dự án nào khác.
 
 Lấy ở project → **Domains** → **Add Existing** (UI mới không còn nút "Add Domain"; nút **Buy** là
 mua tên miền mới từ Vercel, đừng bấm). Thêm xong, Vercel in ra ngay bảng bản ghi cần tạo và hiện
