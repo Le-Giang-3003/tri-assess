@@ -459,6 +459,11 @@ cho project mới, và chế độ đó bảo vệ *mọi* domain trừ domain p
 
 Sửa: Settings → **Deployment Protection** → *Vercel Authentication* → **Disabled**.
 
+**Đã xác nhận xảy ra thật** (2026-12-01, gói Hobby): ngay sau khi DNS lan ra,
+`https://staging.triassess.id.vn` trả `302` về `vercel.com/sso-api?url=…` kèm cookie
+`_vercel_sso_nonce`, tức chưa ai vào được app. Chứng chỉ HTTPS thì đã cấp xong và đúng —
+đây **không** phải lỗi tên miền, chỉ là lớp bảo vệ của Vercel đứng trước.
+
 > **Nếu gói Hobby không cho tắt** (tài liệu của Vercel không nói rõ mục này cho Hobby, phải nhìn
 > dashboard mới biết), thì cách thay thế là tạo **project Vercel thứ hai** trỏ cùng repo, Root
 > Directory `frontend`, và đặt *Production Branch* = `develop`. Khi đó staging là một *production*
