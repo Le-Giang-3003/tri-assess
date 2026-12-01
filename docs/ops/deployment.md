@@ -56,15 +56,25 @@ Mắt Bão → Quản trị tên miền → **Bản ghi DNS** → *Tạo bản g
 | `api` | CNAME | `site103210.siteasp.net.` | Backend production |
 | `api-staging` | CNAME | `site104571.siteasp.net.` | Backend staging |
 | `staging` | CNAME | *giá trị Vercel đưa* | Frontend staging |
-| `@` | A | *IP Vercel đưa* | Frontend production |
+| `@` | A | `216.198.79.1` | Frontend production |
 
 **Dấu chấm cuối là có chủ ý.** Bản ghi sẵn có của Mắt Bão đều viết `s129d209.emailserver.vn.` có
 chấm cuối. Thiếu chấm, một số giao diện DNS tự nối thêm tên miền gốc và giá trị thành
 `site103210.siteasp.net.triassess.id.vn` — sai, nhưng trông rất giống đúng.
 
-**Hai giá trị của Vercel phải lấy từ dashboard, đừng chép ở đâu khác.** Vercel cấp CNAME target
-riêng cho từng project (dạng `xxxxxxxx.vercel-dns-0NN.com`) và IPv4 của họ có đổi theo thời gian.
-Lấy ở Project → Settings → Domains, ngay sau khi thêm tên miền — Vercel in ra đúng bản ghi cần tạo.
+**Giá trị của Vercel phải lấy từ dashboard, đừng chép ở đâu khác.** IP apex ghi trong bảng là giá
+trị Vercel đưa ngày 2026-12-01; vẫn đối chiếu lại trước khi tạo bản ghi, vì IPv4 của họ **có đổi
+theo thời gian** (bản trước là `76.76.21.21`). CNAME target của `staging` thì cấp RIÊNG cho từng
+project (dạng `xxxxxxxx.vercel-dns-0NN.com`) nên không có cách nào biết trước.
+
+Lấy ở project → **Domains** → **Add Existing** (UI mới không còn nút "Add Domain"; nút **Buy** là
+mua tên miền mới từ Vercel, đừng bấm). Thêm xong, Vercel in ra ngay bảng bản ghi cần tạo và hiện
+**Invalid Configuration** màu đỏ cho tới khi DNS lan ra — đó là trạng thái bình thường, không phải lỗi.
+
+Hộp thoại Add có sẵn tick **"Redirect apex domains to www"** — **bỏ tick**. Để nguyên thì
+`www.triassess.id.vn` thành địa chỉ chính còn apex chỉ là redirect 307, kéo theo `Frontend:BaseUrl`,
+allow-list redirect của Google và link trong email đặt lại mật khẩu đều phải mang `www`, và frontend
+cần hai bản ghi DNS thay vì một.
 
 **Không tạo bản ghi A thứ hai cho `@`.** MonsterASP và Vercel đều từ chối cấp chứng chỉ khi tên
 miền có nhiều hơn một bản ghi A. Hiện `@` chưa có bản ghi A nào, nên chỉ cần thêm một.
