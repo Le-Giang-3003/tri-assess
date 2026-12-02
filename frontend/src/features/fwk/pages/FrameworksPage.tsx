@@ -311,7 +311,7 @@ export default function FrameworksPage() {
           </Field>
         </div>
         <div className="usr-filter-actions">
-          <Button type="submit">
+          <Button type="submit" variant="outline">
             <Search aria-hidden="true" />
             Lọc
           </Button>
@@ -346,7 +346,11 @@ export default function FrameworksPage() {
             ) : (
               <>
                 {/* Dưới sm: danh sách hai tầng — bảng tám cột không vừa 360px (NFR-16). */}
-                <ul className="divide-border border-border divide-y border-y sm:hidden">
+                <ul
+                  className="record-scroll divide-border border-border divide-y border-y sm:hidden"
+                  aria-label="Khung đánh giá khớp bộ lọc"
+                  tabIndex={0}
+                >
                   {items.map((f) => (
                     <li key={f.id} className="space-y-1 py-2.5 text-sm">
                       <p className="flex flex-wrap items-center gap-2">
@@ -369,7 +373,7 @@ export default function FrameworksPage() {
                   ))}
                 </ul>
                 <div
-                  className="usr-table-scroll hidden sm:block"
+                  className="usr-table-scroll record-scroll hidden sm:block"
                   role="region"
                   aria-label="Bảng khung đánh giá, cuộn ngang để xem đầy đủ"
                   tabIndex={0}

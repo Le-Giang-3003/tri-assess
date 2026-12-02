@@ -218,7 +218,7 @@ export default function TeamsPage() {
             label="Chỉ nhóm thiếu GVHD"
             className="min-h-10 items-center"
           />
-          <Button type="submit" className="h-10 px-4">
+          <Button type="submit" variant="outline" className="h-10 px-4">
             <Search aria-hidden="true" />
             Lọc
           </Button>
@@ -261,7 +261,11 @@ export default function TeamsPage() {
                       {formatCount(pagination.totalItems)} nhóm khớp bộ lọc
                     </span>
                   </div>
-                  <ul className="divide-border border-border divide-y border-y">
+                  <ul
+                    className="record-scroll divide-border border-border divide-y border-y"
+                    aria-label="Danh sách nhóm khớp bộ lọc"
+                    tabIndex={0}
+                  >
                     {items.map((t) => (
                       <li
                         key={t.id}

@@ -75,7 +75,11 @@ function Lifecycle({ round }: { round: Round }) {
 
 function CheckList({ checks, roundId }: { checks: TransitionCheck[]; roundId: number }) {
   return (
-    <ul className="divide-border border-border divide-y border-y">
+    <ul
+      className="record-scroll divide-border border-border divide-y border-y"
+      aria-label="Điều kiện chuyển trạng thái"
+      tabIndex={0}
+    >
       {checks.map((c) => (
         <li
           key={c.key}

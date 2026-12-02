@@ -14,7 +14,10 @@
 //  2. Ở file này, tìm dòng `planned` của role cần nó, chuyển sang `panels`: giữ `id`, `title`,
 //     `module`, `functions`; thêm `span` (cột trên lưới 12 từ xl) và `Component`. Bỏ `description`.
 //     Chưa có dòng `planned` nào hợp thì thêm thẳng vào `panels`.
-//  3. Chạy `npm test` — `registry.test.ts` kiểm id trùng và mỗi hàng của lưới đủ 12 cột.
+//  3. Xếp panel vào một khu ở `panel-grid.ts` (`ZONES`) — ngữ cảnh / việc cần xử lý / theo dõi /
+//     phụ. Không xếp thì nó rơi vào khu phụ, vẫn hiện nhưng không ai thấy nó đáng làm.
+//  4. Chạy `npm test` — `registry.test.ts` kiểm id trùng, `panel-grid.test.ts` kiểm mỗi KHU
+//     tròn 12 cột và không panel nào lọt ra ngoài.
 //
 // Một panel dùng cho nhiều role thì khai ở từng role — mỗi role một câu hỏi khác nhau, thứ tự
 // và độ rộng cũng khác nhau. Phân quyền vẫn do server kiểm (NFR-05): panel chỉ nằm ở dashboard
@@ -63,7 +66,7 @@ import type { AccountRole } from '@/types/auth';
 import type { DashboardDef } from '@/types/dashboard';
 
 /** Thứ tự bảng trong ô chọn khi một tài khoản giữ nhiều role. */
-export const DASHBOARD_ORDER: AccountRole[] = ['Admin', 'ProgramManager', 'Lecturer', 'Student'];
+export { DASHBOARD_ORDER } from './role-view';
 
 export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
   Admin: {
@@ -155,7 +158,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         title: 'Chuỗi mốc',
         module: 'ACD',
         functions: ['FR-ACD-04', 'FR-ACD-08'],
-        span: 7,
+        span: 12,
         Component: MilestoneChainPanel,
       },
       {
@@ -171,7 +174,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         title: 'Xếp lịch hội đồng',
         module: 'SCH',
         functions: ['FR-SCH-05', 'FR-SCH-06', 'FR-SCH-10'],
-        span: 12,
+        span: 7,
         Component: PmSchedulePanel,
       },
       {
@@ -179,7 +182,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         title: 'Tiến độ mốc',
         module: 'RPT',
         functions: ['FR-RPT-01'],
-        span: 12,
+        span: 7,
         Component: RoundProgressPanel,
       },
       {
@@ -188,7 +191,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         aside: 'theo mốc đang làm việc',
         module: 'ANL',
         functions: ['FR-ANL-04'],
-        span: 7,
+        span: 5,
         Component: PmEarlyWarningsPanel,
       },
       {
@@ -198,7 +201,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         title: 'Chuyển sang Council 2',
         module: 'TRI',
         functions: ['FR-TRI-14'],
-        span: 5,
+        span: 12,
         Component: CarryOverPanel,
       },
     ],
@@ -237,7 +240,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         aside: 'cảnh báo sớm',
         module: 'ANL',
         functions: ['FR-ANL-04'],
-        span: 5,
+        span: 12,
         Component: LecturerAnalyticsPanel,
       },
       {
@@ -245,7 +248,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         title: 'Lượt chấm được phân công',
         module: 'OBS',
         functions: ['FR-OBS-04', 'FR-OBS-10'],
-        span: 12,
+        span: 7,
         Component: CouncilSessionsPanel,
       },
       {
@@ -261,7 +264,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         title: 'Lịch của tôi',
         module: 'SCH',
         functions: ['FR-SCH-11'],
-        span: 7,
+        span: 5,
         Component: LecturerSchedulePanel,
       },
     ],

@@ -153,7 +153,7 @@ export default function AuditPage() {
           </Field>
         </div>
         <div className="usr-filter-actions">
-          <Button type="submit" className="h-10 px-4">
+          <Button type="submit" variant="outline" className="h-10 px-4">
             <Search aria-hidden="true" />
             Lọc
           </Button>

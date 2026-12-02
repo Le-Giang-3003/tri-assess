@@ -347,22 +347,21 @@ export function JudgmentTable({
       {visibleSlots.length === 0 ? (
         <p className="text-muted-foreground text-sm">Mọi nhận định đã được ghi.</p>
       ) : (
-        <div className="usr-table-scroll">
-          <table className="w-full min-w-[34rem] text-left text-sm">
+        <div
+          className="usr-table-scroll record-scroll"
+          role="region"
+          aria-label="Bảng nhận định đánh giá"
+          tabIndex={0}
+        >
+          <table className="ledger min-w-[34rem]">
             <caption className="sr-only">Danh sách nhận định đánh giá</caption>
-            <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
+            <thead>
               <tr>
-                <th scope="col" className="px-4 py-2.5 font-medium">
-                  Nhận định
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">
-                  Ngưỡng
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">
-                  Kết quả
-                </th>
+                <th scope="col">Nhận định</th>
+                <th scope="col">Ngưỡng</th>
+                <th scope="col">Kết quả</th>
                 {!readOnly && (
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
+                  <th scope="col" className="num">
                     Thao tác
                   </th>
                 )}
@@ -372,11 +371,8 @@ export function JudgmentTable({
               {visibleSlots.map((s) => {
                 const display = formatSlotDisplay(s);
                 return (
-                  <tr
-                    key={`${slotKey(s)}-${s.rowVersion}`}
-                    className="border-border border-t align-top"
-                  >
-                    <td className="px-4 py-3">
+                  <tr key={`${slotKey(s)}-${s.rowVersion}`} className="align-top">
+                    <td>
                       <p className="font-medium">
                         <span className="figures text-muted-foreground">{s.claimCode}</span> ·{' '}
                         {s.title}
@@ -396,12 +392,12 @@ export function JudgmentTable({
                         </div>
                       )}
                     </td>
-                    <td className="figures text-muted-foreground px-4 py-3 text-xs whitespace-nowrap">
+                    <td className="figures text-muted-foreground text-xs whitespace-nowrap">
                       {s.threshold !== null
                         ? `${s.comparator ? (COMPARATOR_LABEL[s.comparator] ?? s.comparator) : ''} ${s.threshold}`.trim()
                         : '—'}
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <StatusTag tone={display.hasValue ? 'strong' : 'neutral'}>
                         {display.hasValue && <Check className="size-3" aria-hidden="true" />}
                         {display.label}
@@ -413,7 +409,7 @@ export function JudgmentTable({
                       )}
                     </td>
                     {!readOnly && (
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <td className="text-right whitespace-nowrap">
                         <Button
                           type="button"
                           variant="outline"

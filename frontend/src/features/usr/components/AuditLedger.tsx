@@ -96,7 +96,11 @@ export function AuditLedger({
   return (
     <>
       {/* Dưới sm: mỗi thay đổi một dòng sổ hai tầng — bảng năm cột không vừa 360px (NFR-16). */}
-      <ol aria-label={caption} className="divide-border border-border divide-y border-t sm:hidden">
+      <ol
+        aria-label={caption}
+        tabIndex={0}
+        className="record-scroll divide-border border-border divide-y border-t sm:hidden"
+      >
         {!loaded &&
           Array.from({ length: 4 }, (_, i) => (
             <li key={i} className="py-3">
@@ -120,7 +124,12 @@ export function AuditLedger({
           </li>
         ))}
       </ol>
-      <div className="relative -mx-4 hidden overflow-x-auto px-4 sm:block">
+      <div
+        className="record-scroll relative -mx-4 hidden px-4 sm:block"
+        role="region"
+        aria-label={`${caption}, cuộn để xem đầy đủ`}
+        tabIndex={0}
+      >
         <table className="ledger min-w-[640px]">
           <caption className="sr-only">{caption}, mới nhất trước</caption>
           <thead>

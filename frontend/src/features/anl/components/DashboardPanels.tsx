@@ -95,7 +95,7 @@ export function PmEarlyWarningsPanel() {
           {page.items.length === 0 ? (
             <Note>Kỳ chưa có nhóm nào.</Note>
           ) : (
-            <ul className="space-y-2">
+            <ul className="record-scroll space-y-2" aria-label="Cảnh báo theo nhóm" tabIndex={0}>
               {page.items.map((t) => (
                 <li key={t.id}>
                   <WarningLine
@@ -148,7 +148,7 @@ export function LecturerAnalyticsPanel() {
 
   return (
     <div className="space-y-3">
-      <ul className="space-y-2">
+      <ul className="record-scroll space-y-2" aria-label="Nhóm cần theo dõi" tabIndex={0}>
         {teams.map((t) => (
           <li key={t.teamId}>
             <WarningLine
@@ -218,7 +218,11 @@ export function StudentAnalyticsPanel() {
             </div>
           </dl>
           {a.students.length > 0 && (
-            <ul className="divide-border border-border divide-y border-y text-sm">
+            <ul
+              className="record-scroll divide-border border-border divide-y border-y text-sm"
+              aria-label="Đóng góp theo sinh viên"
+              tabIndex={0}
+            >
               {a.students.map((s) => (
                 <li key={s.studentId} className="flex flex-wrap items-baseline gap-x-2 py-2">
                   <span className="font-medium">{s.studentName}</span>

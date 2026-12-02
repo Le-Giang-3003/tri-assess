@@ -55,7 +55,11 @@ function Lists({ roundId }: { roundId: number }) {
       {waiting.length === 0 ? (
         <Note>Không có hạng mục nào chờ chuyển sang Council 2.</Note>
       ) : (
-        <ul className="divide-border border-border divide-y border-y text-sm">
+        <ul
+          className="record-scroll divide-border border-border divide-y border-y text-sm"
+          aria-label="Các phiên hội đồng"
+          tabIndex={0}
+        >
           {waiting.slice(0, 5).map((c) => (
             <li
               key={`${c.sourceDecisionId}|${c.studentId ?? ''}|${c.itemCode}`}

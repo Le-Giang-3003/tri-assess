@@ -52,7 +52,11 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
         </p>
       )}
       <fieldset disabled={!editable} className="min-w-0">
-        <ol className="divide-border border-border divide-y border-y empty:hidden">
+        <ol
+          className="record-scroll divide-border border-border divide-y border-y empty:hidden"
+          aria-label="Thành phần điểm"
+          tabIndex={0}
+        >
           {rows.map((r, i) => {
             const problems = rowProblems(r);
             return (

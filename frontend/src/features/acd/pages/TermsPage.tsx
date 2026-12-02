@@ -76,7 +76,7 @@ export default function TermsPage() {
               <ClientPaged items={list}>
                 {(rows) => (
                   <div
-                    className="usr-table-scroll"
+                    className="usr-table-scroll record-scroll"
                     role="region"
                     aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"
                     tabIndex={0}

@@ -135,7 +135,11 @@ export function CouncilSessionsPanel() {
                     <span className="font-medium">{c.roundName}</span>
                     <StatusTag>{COUNCIL_ROLE_LABEL[c.councilRole]}</StatusTag>
                   </p>
-                  <ul className="divide-border border-border divide-y border-y text-sm">
+                  <ul
+                    className="record-scroll divide-border border-border divide-y border-y text-sm"
+                    aria-label="Phiên hội đồng sắp tới"
+                    tabIndex={0}
+                  >
                     {c.sessions.map((s) => renderSessionRow(s, true))}
                   </ul>
                 </section>
@@ -154,7 +158,11 @@ export function CouncilSessionsPanel() {
                         <span className="font-medium">{c.roundName}</span>
                         <StatusTag>{COUNCIL_ROLE_LABEL[c.councilRole]}</StatusTag>
                       </p>
-                      <ul className="divide-border border-border divide-y border-y text-sm">
+                      <ul
+                        className="record-scroll divide-border border-border divide-y border-y text-sm"
+                        aria-label="Phiên hội đồng đã qua"
+                        tabIndex={0}
+                      >
                         {c.sessions.map((s) => renderSessionRow(s, false))}
                       </ul>
                     </section>
@@ -275,7 +283,11 @@ export function InternalAssessmentPanel() {
   return (
     <div className="space-y-3">
       <p className="text-muted-foreground text-sm">{roundName}</p>
-      <ul className="divide-border border-border divide-y border-y">
+      <ul
+        className="record-scroll divide-border border-border divide-y border-y"
+        aria-label="Nhóm cần đánh giá"
+        tabIndex={0}
+      >
         {teams.map((t) => (
           <li key={t.teamId} className="py-1.5">
             <InternalLine teamId={t.teamId} projectCode={t.projectCode} roundId={roundId} />
@@ -337,7 +349,11 @@ export function ContributionsPanel() {
             <Note>Nhóm chưa khai đóng góp. Khai trước khi mốc niêm phong minh chứng.</Note>
           ) : (
             <>
-              <ul className="divide-border border-border divide-y border-y text-sm">
+              <ul
+                className="record-scroll divide-border border-border divide-y border-y text-sm"
+                aria-label="Danh sách đóng góp"
+                tabIndex={0}
+              >
                 {set.rows.map((r) => (
                   <li key={r.studentId} className="flex flex-wrap items-baseline gap-x-2 py-2">
                     <span className="font-medium">{r.studentName}</span>

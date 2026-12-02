@@ -47,7 +47,7 @@ export function CompositionEditor({
         Tìm tài khoản đã import theo tên, email hoặc mã. Chọn đúng một {flagLabel.toLowerCase()}.
       </p>
       {rows.length === 0 && <p className="text-muted-foreground text-sm">Chưa có ai.</p>}
-      <ul className="space-y-2">
+      <ul className="record-scroll space-y-2" aria-label={legend} tabIndex={0}>
         {rows.map((r, i) => (
           <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {r.label ? (

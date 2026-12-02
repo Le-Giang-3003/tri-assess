@@ -321,7 +321,11 @@ export default function MilestonesPage() {
                       Kỳ này chưa có mốc nào. Clone chuỗi mốc của một kỳ trước, hoặc thêm từng mốc.
                     </Note>
                   ) : (
-                    <ol className="divide-border border-border divide-y border-y">
+                    <ol
+                      className="record-scroll divide-border border-border divide-y border-y"
+                      aria-label="Chuỗi mốc của kỳ"
+                      tabIndex={0}
+                    >
                       {list.map((r) => (
                         <li
                           key={r.id}

@@ -1,6 +1,6 @@
 // Nhãn hiển thị và mã lỗi TRI — docs/api/tri.md.
 
-import type { ClaimResultStatus, DecisionStatus, MilestoneOutcome } from './types';
+import type { ClaimResultStatus, ClaimVerdict, DecisionStatus, MilestoneOutcome } from './types';
 
 /** Thứ tự TỐT → XẤU: phép so sánh của BR-28 và BR-35 dựa vào chỉ số trong mảng này. */
 export const OUTCOME_ORDER: MilestoneOutcome[] = [
@@ -23,6 +23,13 @@ export const CLAIM_STATUS_LABEL: Record<ClaimResultStatus, string> = {
   Consistent: 'Đồng thuận',
   Conflict: 'Xung đột',
   Resolved: 'Đã chốt',
+};
+
+/** Phán định của MỘT nhận định sau tam giác hoá — khác với kết luận của cả mốc (`OUTCOME_LABEL`). */
+export const CLAIM_VERDICT_LABEL: Record<ClaimVerdict, string> = {
+  Met: 'Đạt',
+  NeedsRevision: 'Cần sửa',
+  NotMet: 'Không đạt',
 };
 
 export const DECISION_STATUS_LABEL: Record<DecisionStatus, string> = {

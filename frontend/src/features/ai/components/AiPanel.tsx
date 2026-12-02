@@ -97,7 +97,11 @@ function RunResults({ run, visible }: { run: AiRun; visible: boolean }) {
     <div className="space-y-6">
       <Loaded query={claims} messages={AI_MESSAGES}>
         {(rows) => (
-          <ul className="divide-border divide-y text-sm">
+          <ul
+            className="record-scroll divide-border divide-y text-sm"
+            aria-label="Kết quả AI theo nhận định"
+            tabIndex={0}
+          >
             {rows.map((c) => (
               <li key={c.id} className="space-y-1 py-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -129,7 +133,11 @@ function RunResults({ run, visible }: { run: AiRun; visible: boolean }) {
                 Lần chạy này không có nhận xét nào.
               </p>
             ) : (
-              <ul className="divide-border divide-y">
+              <ul
+                className="record-scroll divide-border divide-y"
+                aria-label="Nhận xét của AI"
+                tabIndex={0}
+              >
                 {rows.map((f) => (
                   <FindingRow key={f.id} f={f} />
                 ))}

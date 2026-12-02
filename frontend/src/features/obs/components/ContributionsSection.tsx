@@ -322,27 +322,26 @@ function Editor({
 
       <ShareAllocationBar total={total} />
 
-      <div className="usr-table-scroll">
-        <table className="w-full min-w-[34rem] text-left text-sm">
+      <div
+        className="usr-table-scroll record-scroll"
+        role="region"
+        aria-label="Bảng khai báo đóng góp"
+        tabIndex={0}
+      >
+        <table className="ledger min-w-[34rem]">
           <caption className="sr-only">Danh sách thành viên để khai báo bảng đóng góp</caption>
-          <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
+          <thead>
             <tr>
-              <th scope="col" className="px-4 py-2.5 font-medium">
-                Thành viên
-              </th>
-              <th scope="col" className="px-4 py-2.5 font-medium">
-                Vai trò
-              </th>
-              <th scope="col" className="px-4 py-2.5 font-medium">
-                Đường dẫn & công việc
-              </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
+              <th scope="col">Thành viên</th>
+              <th scope="col">Vai trò</th>
+              <th scope="col">Đường dẫn & công việc</th>
+              <th scope="col" className="num">
                 Giờ công
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
+              <th scope="col" className="num">
                 Tỉ lệ
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
+              <th scope="col" className="num">
                 Thao tác
               </th>
             </tr>
@@ -357,8 +356,8 @@ function Editor({
               const summary = r.developmentWork || r.documentationWork || r.note;
 
               return (
-                <tr key={r.studentId} className="border-border border-t align-middle">
-                  <td className="px-4 py-3">
+                <tr key={r.studentId} className="align-middle">
+                  <td>
                     <div className="font-medium">{meta?.studentName}</div>
                     {meta?.studentCode && (
                       <div className="figures text-muted-foreground text-xs">
@@ -366,14 +365,14 @@ function Editor({
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     {r.roleTitle.trim() ? (
                       <span>{r.roleTitle}</span>
                     ) : (
                       <span className="text-status-warning text-xs">Chưa nhập vai trò</span>
                     )}
                   </td>
-                  <td className="max-w-xs px-4 py-3 text-xs">
+                  <td className="max-w-xs text-xs">
                     {pathsCount > 0 ? (
                       <span className="figures text-foreground font-medium">
                         {pathsCount} mẫu đường dẫn
@@ -383,11 +382,9 @@ function Editor({
                     )}
                     {summary && <p className="text-muted-foreground truncate">{summary}</p>}
                   </td>
-                  <td className="figures px-4 py-3 text-right">{Number(r.manHours) || 0}</td>
-                  <td className="figures px-4 py-3 text-right font-medium">
-                    {Number(r.sharePercent) || 0}%
-                  </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="num">{Number(r.manHours) || 0}</td>
+                  <td className="num font-medium">{Number(r.sharePercent) || 0}%</td>
+                  <td className="text-right">
                     <Button
                       type="button"
                       variant="outline"
@@ -541,44 +538,35 @@ export function ContributionsSection({
             ) : data.rows.length === 0 ? (
               <Note>Nhóm chưa khai bảng đóng góp cho mốc này.</Note>
             ) : (
-              <div className="usr-table-scroll">
-                <table className="w-full min-w-[34rem] text-left text-sm">
+              <div
+                className="usr-table-scroll record-scroll"
+                role="region"
+                aria-label="Bảng đóng góp của nhóm"
+                tabIndex={0}
+              >
+                <table className="ledger min-w-[34rem]">
                   <caption className="sr-only">
                     Bảng đóng góp của nhóm: vai trò, công việc, đường dẫn phụ trách, giờ công và tỉ
                     lệ
                   </caption>
-                  <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
+                  <thead>
                     <tr>
-                      <th scope="col" className="px-4 py-2.5 font-medium">
-                        Sinh viên
-                      </th>
-                      <th scope="col" className="px-4 py-2.5 font-medium">
-                        Vai trò
-                      </th>
-                      <th scope="col" className="px-4 py-2.5 font-medium">
-                        Công việc & ghi chú
-                      </th>
-                      <th scope="col" className="px-4 py-2.5 font-medium">
-                        Đường dẫn phụ trách
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-4 py-2.5 text-right font-medium whitespace-nowrap"
-                      >
+                      <th scope="col">Sinh viên</th>
+                      <th scope="col">Vai trò</th>
+                      <th scope="col">Công việc & ghi chú</th>
+                      <th scope="col">Đường dẫn phụ trách</th>
+                      <th scope="col" className="num">
                         Giờ công
                       </th>
-                      <th
-                        scope="col"
-                        className="px-4 py-2.5 text-right font-medium whitespace-nowrap"
-                      >
+                      <th scope="col" className="num">
                         Tỉ lệ
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {data.rows.map((r) => (
-                      <tr key={r.studentId} className="border-border border-t align-top">
-                        <td className="px-4 py-3">
+                      <tr key={r.studentId} className="align-top">
+                        <td>
                           <div className="font-medium">{r.studentName}</div>
                           {r.studentCode && (
                             <div className="figures text-muted-foreground text-xs">
@@ -586,8 +574,8 @@ export function ContributionsSection({
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3">{r.roleTitle}</td>
-                        <td className="max-w-xs space-y-1 px-4 py-3 text-xs break-words">
+                        <td>{r.roleTitle}</td>
+                        <td className="max-w-xs space-y-1 text-xs break-words">
                           {r.developmentWork && (
                             <p>
                               <span className="text-muted-foreground">Lập trình:</span>{' '}
@@ -607,15 +595,11 @@ export function ContributionsSection({
                             <span className="text-muted-foreground">—</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs break-all whitespace-pre-line">
+                        <td className="font-mono text-xs break-all whitespace-pre-line">
                           {r.ownedPaths.join('\n') || '—'}
                         </td>
-                        <td className="figures px-4 py-3 text-right whitespace-nowrap">
-                          {r.manHours}
-                        </td>
-                        <td className="figures px-4 py-3 text-right font-medium whitespace-nowrap">
-                          {r.sharePercent}%
-                        </td>
+                        <td className="num whitespace-nowrap">{r.manHours}</td>
+                        <td className="num font-medium whitespace-nowrap">{r.sharePercent}%</td>
                       </tr>
                     ))}
                   </tbody>

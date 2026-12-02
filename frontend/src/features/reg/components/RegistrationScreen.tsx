@@ -45,7 +45,7 @@ function Timeline({
   return (
     <ol
       aria-label="Chuỗi phiên bản, mới nhất trước"
-      className="divide-border border-border divide-y border-y"
+      className="record-scroll divide-border border-border divide-y border-y"
     >
       {versions.map((v) => (
         <li key={v.id}>
@@ -83,7 +83,11 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
     <div className="space-y-8">
       <div>
         <h3 className="text-sm font-semibold">Tính năng</h3>
-        <ul className="divide-border border-border mt-2 divide-y border-y">
+        <ul
+          className="record-scroll divide-border border-border mt-2 divide-y border-y"
+          aria-label="Tính năng của phiên bản"
+          tabIndex={0}
+        >
           {detail.features.map((f) => (
             <li
               key={f.id}
@@ -111,7 +115,11 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
               : 'Chưa có dòng nào.'}
           </p>
         ) : (
-          <ol className="divide-border border-border mt-2 divide-y border-y">
+          <ol
+            className="record-scroll divide-border border-border mt-2 divide-y border-y"
+            aria-label="Thay đổi của phiên bản"
+            tabIndex={0}
+          >
             {detail.changes.map((c) => (
               <li
                 key={c.id}

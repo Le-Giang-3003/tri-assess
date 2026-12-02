@@ -33,25 +33,34 @@ export function PermissionConflictList({ params }: { params: PermissionConflictQ
         ) : (
           <ClientPaged items={list}>
             {(rows) => (
-              <table className="ledger">
-                <caption className="sr-only">Xung đột phân quyền phát hiện được</caption>
-                <thead>
-                  <tr className="border-border text-muted-foreground border-b text-left text-xs">
-                    <th scope="col">Loại</th>
-                    <th scope="col">Chi tiết</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((c, i) => (
-                    <tr key={`${c.type}-${i}`} className="border-border border-b align-top">
-                      <td className="whitespace-nowrap">
-                        <StatusTag tone="alert">{CONFLICT_TYPE_LABEL[c.type] ?? c.type}</StatusTag>
-                      </td>
-                      <td>{c.detail}</td>
+              <div
+                className="record-scroll"
+                role="region"
+                aria-label="Bảng xung đột phân quyền"
+                tabIndex={0}
+              >
+                <table className="ledger">
+                  <caption className="sr-only">Xung đột phân quyền phát hiện được</caption>
+                  <thead>
+                    <tr className="border-border text-muted-foreground border-b text-left text-xs">
+                      <th scope="col">Loại</th>
+                      <th scope="col">Chi tiết</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {rows.map((c, i) => (
+                      <tr key={`${c.type}-${i}`} className="border-border border-b align-top">
+                        <td className="whitespace-nowrap">
+                          <StatusTag tone="alert">
+                            {CONFLICT_TYPE_LABEL[c.type] ?? c.type}
+                          </StatusTag>
+                        </td>
+                        <td>{c.detail}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </ClientPaged>
         )

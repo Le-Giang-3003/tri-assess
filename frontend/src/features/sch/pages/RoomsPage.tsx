@@ -148,7 +148,7 @@ export default function RoomsPage() {
               list.length === 0 ? (
                 <Note>Chưa có phòng nào. Thêm phòng ở trên để gán cho hội đồng.</Note>
               ) : (
-                <ul>
+                <ul className="record-scroll" aria-label="Danh sách phòng" tabIndex={0}>
                   {list.map((r) => (
                     <RoomRow key={r.id} room={r} />
                   ))}

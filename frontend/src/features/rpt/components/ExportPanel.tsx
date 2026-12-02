@@ -62,7 +62,11 @@ export function ExportPanel({
           Không tải được file — thử lại.
         </p>
       )}
-      <ul className="divide-border divide-y text-sm">
+      <ul
+        className="record-scroll divide-border divide-y text-sm"
+        aria-label="Lịch sử xuất file"
+        tabIndex={0}
+      >
         {(jobs.data?.items ?? []).map((j) => (
           <li key={j.id} className="flex flex-wrap items-center gap-3 py-2.5">
             <span className="figures">#{j.id}</span>

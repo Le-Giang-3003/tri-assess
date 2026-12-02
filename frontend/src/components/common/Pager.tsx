@@ -24,7 +24,10 @@ export function Pager({
 }) {
   const sizeId = useId();
   const { page, pageSize, totalItems, totalPages } = pagination;
-  const first = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
+  // Danh sách rỗng đã có câu "không có ai khớp bộ lọc"; thêm "0–0 / 0" với hai nút chết chỉ là
+  // nhiễu, và ô chọn số dòng không có gì để phân trang.
+  if (totalItems === 0) return null;
+  const first = (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, totalItems);
   return (
     <nav

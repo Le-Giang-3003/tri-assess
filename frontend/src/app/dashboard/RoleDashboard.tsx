@@ -3,7 +3,7 @@ import { Bell, RefreshCw } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 
-import { COL_SPAN, packRows, PANEL, PANEL_GRID, PRIORITY } from '@/app/dashboard/panel-grid';
+import { COL_SPAN, packRows, PANEL, PANEL_GRID, zonesOf } from '@/app/dashboard/panel-grid';
 import { Section } from '@/components/common/Section';
 import { ROUTES } from '@/constants/routes';
 import { useUnreadCount } from '@/features/rpt/api/rpt-api';
@@ -40,9 +40,7 @@ function PlannedNote({ items }: { items: PlannedPanel[] }) {
 export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?: ReactNode }) {
   const queryClient = useQueryClient();
   const unread = useUnreadCount();
-  const ordered = PRIORITY[def.role];
-  const priority = ordered.flatMap((id) => def.panels.filter((panel) => panel.id === id));
-  const remaining = def.panels.filter((panel) => !ordered.includes(panel.id));
+  const zones = zonesOf(def);
   const [clock, setClock] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
   const [announced, setAnnounced] = useState('');
@@ -112,48 +110,46 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
       </div>
 
       <DashboardClock.Provider value={clock}>
-        <div className="mt-7 space-y-7">
-          <section aria-labelledby="dashboard-priority">
-            <h2 id="dashboard-priority" className="mb-3 text-lg font-semibold">
-              Ưu tiên hôm nay
-            </h2>
-            <div className={PANEL_GRID}>
-              {packRows(priority).map(({ panel, span }) => (
-                <Section
-                  key={panel.id}
-                  id={panel.id}
-                  title={panel.title}
-                  aside={panel.aside}
-                  className={cn(PANEL, COL_SPAN[span])}
+        <div className="mt-7 space-y-8">
+          {zones.map(({ zone, panels }, i) => (
+            <section key={zone.id} aria-labelledby={`dashboard-${zone.id}`}>
+              <div className="mb-3">
+                <h2
+                  id={`dashboard-${zone.id}`}
+                  className={cn(
+                    'text-lg font-semibold',
+                    // Khu phụ nói nhỏ hơn hẳn: cùng cỡ chữ với hai khu trên thì nó lại đòi
+                    // được đọc trước tiến độ, đúng thứ nó không nên làm.
+                    zone.tone === 'quiet' && 'text-muted-foreground text-base',
+                  )}
                 >
-                  <panel.Component />
-                </Section>
-              ))}
-            </div>
-          </section>
-          <section aria-labelledby="dashboard-overview">
-            <h2 id="dashboard-overview" className="mb-3 text-lg font-semibold">
-              Theo dõi công việc
-            </h2>
-            <div className={PANEL_GRID}>
-              {packRows(remaining).map(({ panel, span }) => (
-                <Section
-                  key={panel.id}
-                  id={panel.id}
-                  title={panel.title}
-                  aside={panel.aside}
-                  className={cn(PANEL, COL_SPAN[span])}
-                >
-                  <panel.Component />
-                </Section>
-              ))}
-              {def.planned.length > 0 && (
-                <div className="col-span-full">
-                  <PlannedNote items={def.planned} />
-                </div>
-              )}
-            </div>
-          </section>
+                  {zone.title}
+                </h2>
+                {zone.hint && (
+                  <p className="text-muted-foreground mt-0.5 max-w-[70ch] text-sm">{zone.hint}</p>
+                )}
+              </div>
+              <div className={PANEL_GRID}>
+                {packRows(panels).map(({ panel, span }) => (
+                  <Section
+                    key={panel.id}
+                    id={panel.id}
+                    title={panel.title}
+                    aside={panel.aside}
+                    tone={zone.tone}
+                    className={cn(PANEL, COL_SPAN[span])}
+                  >
+                    <panel.Component />
+                  </Section>
+                ))}
+                {def.planned.length > 0 && i === zones.length - 1 && (
+                  <div className="col-span-full">
+                    <PlannedNote items={def.planned} />
+                  </div>
+                )}
+              </div>
+            </section>
+          ))}
         </div>
       </DashboardClock.Provider>
     </div>

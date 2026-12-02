@@ -107,7 +107,11 @@ function AttendanceForm({
         )}
       </div>
 
-      <ul className="border-border divide-border divide-y overflow-hidden rounded-lg border">
+      <ul
+        className="record-scroll border-border divide-border divide-y rounded-lg border"
+        aria-label="Danh sách sinh viên"
+        tabIndex={0}
+      >
         {rows.map((r, i) => (
           <li
             key={r.studentId}
@@ -383,7 +387,7 @@ function DemoForm({
             Chưa có workflow nào được chốt cho mốc này.
           </p>
         ) : (
-          <ul>
+          <ul className="record-scroll" aria-label="Workflow đã chốt" tabIndex={0}>
             {data.workflows.map((w) => (
               <li key={w.workflowId} className="border-border space-y-2 border-t py-2.5 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -449,7 +453,7 @@ function DemoForm({
             Không có use case nào khớp bộ lọc đang chọn.
           </p>
         ) : (
-          <ul>
+          <ul className="record-scroll" aria-label="Use case đánh giá" tabIndex={0}>
             {visibleUseCases.map((u) => (
               <li
                 key={u.useCaseId}
@@ -768,7 +772,7 @@ function IssuesBlock({
             {set.items.length === 0 ? (
               <p className="text-muted-foreground text-sm">Chưa ghi nhận lỗi demo nào.</p>
             ) : (
-              <ul>
+              <ul className="record-scroll" aria-label="Lỗi demo" tabIndex={0}>
                 {set.items.map((i) => (
                   <IssueRow
                     key={`${i.id}-${i.updatedAt}`}
@@ -998,7 +1002,11 @@ export function JudgmentsTab({ sessionId }: { sessionId: number }) {
               ) : data.industryEvidence.length === 0 ? (
                 <p className="text-muted-foreground text-sm">Công cụ chưa tìm thấy gì.</p>
               ) : (
-                <ul className="divide-border divide-y text-sm">
+                <ul
+                  className="record-scroll divide-border divide-y text-sm"
+                  aria-label="Minh chứng từ công cụ"
+                  tabIndex={0}
+                >
                   {data.industryEvidence.map((o, i) => {
                     const matched = slotMap.get(`${o.claimDefinitionId}-${o.studentId ?? 'team'}`);
                     const displayValue =
@@ -1243,7 +1251,7 @@ export function MinutesTab({ sessionId }: { sessionId: number }) {
                 : 'Chưa có dòng biên bản nào — thêm dòng đầu tiên ở ô bên dưới.'}
             </p>
           ) : (
-            <ul>
+            <ul className="record-scroll" aria-label="Dòng biên bản" tabIndex={0}>
               {data.entries.map((e) => (
                 <MinuteRow key={`${e.id}-${e.rowVersion}`} entry={e} readOnly={data.isReadOnly} />
               ))}
@@ -1313,7 +1321,11 @@ export function MetricsTab({ submissionId }: { submissionId: number | undefined 
               phong.
             </Note>
           )}
-          <ul className="divide-border divide-y text-sm">
+          <ul
+            className="record-scroll divide-border divide-y text-sm"
+            aria-label="Kết quả chụp trạng thái"
+            tabIndex={0}
+          >
             {snap.values.map((v, i) => (
               <li key={i} className="flex justify-between gap-4 py-2">
                 <span>

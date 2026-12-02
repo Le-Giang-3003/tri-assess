@@ -75,28 +75,29 @@ export function OgaTable({
         </Note>
       )}
 
-      <div className="usr-table-scroll">
-        <table className="w-full text-left text-sm">
+      <div
+        className="usr-table-scroll record-scroll"
+        role="region"
+        aria-label="Bảng điểm OGA"
+        tabIndex={0}
+      >
+        <table className="ledger">
           <caption className="sr-only">
             Điểm OGA từng sinh viên theo phần báo cáo.{' '}
             {data.components
               .map((c) => `${c.name}: trọng số ${c.weightPercent}%, sàn ${c.minPartScore}`)
               .join('; ')}
           </caption>
-          <thead className="bg-surface-subtle text-muted-foreground border-border border-b">
+          <thead>
             <tr>
               <th
                 scope="col"
-                className="bg-surface-subtle border-border sticky left-0 z-10 min-w-44 border-r px-4 py-2.5 font-medium whitespace-nowrap"
+                className="bg-surface-subtle border-border sticky left-0 z-10 min-w-44 border-r"
               >
                 Sinh viên
               </th>
               {data.components.map((c) => (
-                <th
-                  key={c.reportNo}
-                  scope="col"
-                  className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap"
-                >
+                <th key={c.reportNo} scope="col" className="num">
                   <div className="text-foreground">
                     <span className="sr-only">{c.name} — </span>R{c.reportNo}
                   </div>
@@ -105,15 +106,15 @@ export function OgaTable({
                   </div>
                 </th>
               ))}
-              <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
+              <th scope="col" className="num">
                 OGA hiện tại
               </th>
             </tr>
           </thead>
           <tbody>
             {data.students.map((s) => (
-              <tr key={s.studentId} className="border-border border-t align-middle">
-                <td className="bg-surface border-border sticky left-0 z-10 min-w-44 border-r px-4 py-3 whitespace-nowrap">
+              <tr key={s.studentId} className="align-middle">
+                <td className="bg-surface border-border sticky left-0 z-10 min-w-44 border-r whitespace-nowrap">
                   <div className="font-medium whitespace-nowrap">{s.studentName}</div>
                   {s.studentCode && (
                     <div className="figures text-muted-foreground text-xs whitespace-nowrap">
@@ -133,7 +134,7 @@ export function OgaTable({
                     effectiveScore < minScore;
 
                   return (
-                    <td key={p.reportNo} className="px-2.5 py-2.5 text-right whitespace-nowrap">
+                    <td key={p.reportNo} className="num whitespace-nowrap">
                       {canEdit && !p.isLocked ? (
                         <div className="flex flex-col items-end gap-1">
                           <Input
@@ -187,9 +188,7 @@ export function OgaTable({
                     </td>
                   );
                 })}
-                <td className="figures px-4 py-3 text-right font-semibold whitespace-nowrap">
-                  {s.currentOga ?? '—'}
-                </td>
+                <td className="num font-semibold whitespace-nowrap">{s.currentOga ?? '—'}</td>
               </tr>
             ))}
           </tbody>
