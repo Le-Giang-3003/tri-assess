@@ -44,7 +44,10 @@ export function Pager({
             </label>
             <Select
               id={sizeId}
-              className="h-8 w-20"
+              // w-auto: trình duyệt co ô theo option rộng nhất ("100"), nên không đổi bề ngang khi
+              // chọn số khác. pr-8 của Select là để chữ dài không chui xuống mũi tên ở ô rộng hết
+              // dòng; ô hai chữ số thì nó thành khoảng trống giữa số và mũi tên.
+              className="h-8 w-auto pr-7"
               value={pageSize}
               onChange={(e) => onPageSize(Number(e.target.value))}
             >
