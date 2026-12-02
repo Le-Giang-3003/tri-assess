@@ -425,6 +425,22 @@ Settings → **Build and Deployment** → *Root Directory* → đổi thành `fr
 Từ lúc đó Vercel đọc `frontend/vercel.json` (đã tạo sẵn: SPA rewrite + security header) và bỏ qua
 `/vercel.json` ở gốc.
 
+**`vercel.json` KHÔNG hỗ trợ comment, kể cả khoá `"//"`.** Schema ở
+`https://openapi.vercel.sh/vercel.json` khai `"additionalProperties": false` ở cấp gốc, trong từng
+phần tử của `rewrites[]` và trong từng phần tử của `headers[]` — thuộc tính lạ làm Vercel **từ chối
+cả file**. Hỏng kiểu này rất khó thấy: build đỏ nhưng domain vẫn phục vụ bản deploy **thành công
+gần nhất**, nên trang vẫn mở được bình thường và chỉ deep link trả `404`. Đã mắc một lần ngày
+2026-12-02. Muốn giải thích thì viết vào đây, đừng viết vào file.
+
+Kiểm trước khi commit:
+
+```powershell
+node -e "JSON.parse(require('fs').readFileSync('frontend/vercel.json','utf8')); console.log('ok')"
+```
+
+(JSON hợp lệ **chưa đủ** — `"//"` là JSON hợp lệ. Cách chắc chắn là nhìn tab Deployments của Vercel:
+build hỏng vì schema hiện lỗi `should NOT have additional property`.)
+
 > ⚠ **Prototype ở `tri-assess.vercel.app` sẽ ngừng chạy.** Nó vẫn còn nguyên trong git
 > (`/prototype/`), chỉ là không còn được phục vụ. Nếu nhóm vẫn cần nó để demo, tạo thêm một project
 > Vercel thứ hai trỏ vào cùng repo nhưng để Root Directory ở gốc — mất 2 phút và không ảnh hưởng gì
@@ -653,7 +669,7 @@ và ăn đĩa.
 | Google trả `redirect_uri_mismatch` | Thiếu URI trong Google Console, hoặc lệch dấu `/` cuối | §6 |
 | Backend trả `REDIRECT_URI_NOT_ALLOWED` | `Frontend__BaseUrl` của site không khớp nơi frontend đang chạy | §2.2 |
 | Vào `staging.triassess.id.vn` bị hỏi đăng nhập Vercel | Deployment Protection | §5.4 |
-| Deep link như `/schedule/12` trả 404 trên Vercel | Root Directory chưa trỏ `frontend` nên `frontend/vercel.json` không được đọc | §5.1 |
+| Deep link như `/schedule/12` trả 404 trên Vercel | Ba nguyên nhân, kiểm theo thứ tự: (1) Root Directory chưa trỏ `frontend`; (2) `frontend/vercel.json` chưa có trong commit ĐÃ PUSH — Vercel build từ remote, không từ máy bạn; (3) `vercel.json` sai schema nên build hỏng và domain giữ bản deploy cũ | §5.1 |
 | Job nền không chạy, báo cáo kẹt ở `Queued` | App pool đã ngủ sau 3 tiếng | §2.4 |
 | App tự restart, log nói *"private bytes memory limit"* | Vượt 512 MB | §2.5 |
 | Đăng nhập Admin không được ở lần đầu | `Seed__FirstAdminEmail` lúc khởi động đầu còn là placeholder | §3.3 |
