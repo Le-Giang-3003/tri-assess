@@ -903,3 +903,10 @@
 .section.dashboard-panel > header::before {
   content: none;
 }
+
+/* `.section.dashboard-panel` ở trên đặt nền surface và thắng `.section.tone-quiet` của
+   prototype.css (cùng độ ưu tiên, khai sau). Khu phụ phải bỏ được card thì mới nhẹ hơn hai khu
+   trên — không thì nó chỉ khác mỗi cỡ tiêu đề. */
+.section.dashboard-panel.tone-quiet {
+  background: transparent;
+}
