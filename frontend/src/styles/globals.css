@@ -402,6 +402,13 @@
   min-width: 11rem;
   background: inherit;
 }
+/* Vùng cuộn của RIÊNG bảng, cao có trần. `overflow-x` một mình đã biến trục dọc thành `auto`, nên
+   tiêu đề dính của `.ledger` dính vào vùng bọc chứ không vào trang: không có trần thì vùng bọc cao
+   bằng bảng và tiêu đề trôi mất từ dòng thứ năm. Đặt trần là cách duy nhất giữ được cả tên cột lẫn
+   cột nhận định khi đối chiếu 16 dòng, mà không phải đoán chiều cao thanh tab dính ở trên. */
+.tri-matrix {
+  max-height: 65vh;
+}
 .tri-conflict-card {
   background: var(--status-error-bg);
   border-color: var(--status-error);

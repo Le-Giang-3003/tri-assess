@@ -48,6 +48,10 @@ function SourceValue({ row, source }: { row: TriangulationRow; source: ClaimSour
   const cell = row.cells.find((c) => c.source === source);
   const needed = row.requiredSources.includes(source);
   const v = cellValue(cell, row);
+  // Trụ không bắt buộc và cũng chưa có gì thì chỉ còn MỘT dòng chữ nhạt: "chưa có" chồng lên
+  // "không bắt buộc" lặp qua mọi dòng làm cột Industry ồn hơn cả hai cột có dữ liệu thật.
+  if (!needed && v.missing)
+    return <span className="text-muted-foreground text-xs">không bắt buộc</span>;
   return (
     <>
       {v.masked ? (
@@ -173,11 +177,14 @@ function ClaimName({ row }: { row: TriangulationRow }) {
   );
 }
 
-type Filter = 'all' | 'conflict' | 'pending' | 'settled';
+type Filter = 'all' | 'conflict' | 'single' | 'pending' | 'settled';
 
 const FILTERS: { key: Filter; label: string; match: (row: TriangulationRow) => boolean }[] = [
   { key: 'all', label: 'Tất cả', match: () => true },
   { key: 'conflict', label: 'Xung đột', match: (r) => r.result?.status === 'Conflict' },
+  // `SingleSource` không phải xung đột mà cũng chưa xong: chỉ một trụ lên tiếng. Thiếu ô lọc này
+  // thì những dòng đó chỉ thấy được ở "Tất cả", và tổng bốn ô lọc không bằng tổng số dòng.
+  { key: 'single', label: 'Một nguồn', match: (r) => r.result?.status === 'SingleSource' },
   {
     key: 'pending',
     label: 'Chờ nguồn',
@@ -263,7 +270,7 @@ export function MatrixTab({ sessionId }: { sessionId: number }) {
             ) : (
               <>
                 {/* Màn rộng: bảng, cột nhận định dính mép trái khi cuộn ngang ba cột nguồn. */}
-                <div className="tri-matrix hidden overflow-x-auto md:block">
+                <div className="tri-matrix hidden overflow-auto md:block">
                   {/* `ledger` là kiểu bảng dùng chung của hệ: tiêu đề dính trên, cùng padding và
                       cùng kẻ ngang với mọi bảng khác trong app. */}
                   <table className="ledger min-w-[46rem]">
