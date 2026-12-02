@@ -123,39 +123,35 @@ function CommitSharesTable({
     <div className="space-y-2">
       <h3 className="text-sm font-medium">Đối chiếu tỉ lệ khai báo và tỉ lệ commit</h3>
       <div className="usr-table-scroll">
-        <table className="w-full min-w-[32rem] text-left text-sm">
+        <table className="ledger min-w-[32rem]">
           <caption className="sr-only">
             So sánh tỉ lệ đóng góp nhóm khai báo với tỉ lệ commit thực tế
           </caption>
-          <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
+          <thead>
             <tr>
-              <th scope="col" className="px-4 py-2.5 font-medium">
-                Sinh viên
-              </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+              <th scope="col">Sinh viên</th>
+              <th scope="col" className="num">
                 Khai báo
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+              <th scope="col" className="num">
                 Commit thực tế
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+              <th scope="col" className="num">
                 Chênh lệch
               </th>
             </tr>
           </thead>
           <tbody>
             {shares.map((s) => (
-              <tr key={s.studentId} className="border-border border-t">
-                <td className="px-4 py-3 font-medium">{nameOf(s.studentId)}</td>
-                <td className="figures px-4 py-3 text-right">
-                  {s.declaredSharePercent.toFixed(1)}%
-                </td>
-                <td className="figures px-4 py-3 text-right">
+              <tr key={s.studentId}>
+                <td className="font-medium">{nameOf(s.studentId)}</td>
+                <td className="num">{s.declaredSharePercent.toFixed(1)}%</td>
+                <td className="num">
                   {s.commitSharePercent !== null
                     ? `${s.commitSharePercent.toFixed(1)}%`
                     : 'Chưa có dữ liệu'}
                 </td>
-                <td className="figures px-4 py-3 text-right">
+                <td className="num">
                   {s.deltaPercent !== null
                     ? `${s.deltaPercent > 0 ? '+' : ''}${s.deltaPercent.toFixed(1)}%`
                     : '—'}
@@ -276,46 +272,38 @@ export function DossierPage() {
                   <p className="text-muted-foreground text-sm">Nhóm chưa khai bảng đóng góp.</p>
                 ) : (
                   <div className="usr-table-scroll">
-                    <table className="w-full min-w-[34rem] text-left text-sm">
+                    <table className="ledger min-w-[34rem]">
                       <caption className="sr-only">
                         Bảng đóng góp của nhóm trong hồ sơ minh chứng
                       </caption>
-                      <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
+                      <thead>
                         <tr>
-                          <th scope="col" className="px-4 py-2.5 font-medium">
-                            Sinh viên
-                          </th>
-                          <th scope="col" className="px-4 py-2.5 font-medium">
-                            Vai trò
-                          </th>
-                          <th scope="col" className="px-4 py-2.5 font-medium">
-                            Đường dẫn phụ trách
-                          </th>
-                          <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                          <th scope="col">Sinh viên</th>
+                          <th scope="col">Vai trò</th>
+                          <th scope="col">Đường dẫn phụ trách</th>
+                          <th scope="col" className="num">
                             Giờ công
                           </th>
-                          <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                          <th scope="col" className="num">
                             Tỉ lệ
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         {d.contributions.map((r) => (
-                          <tr key={r.studentId} className="border-border border-t align-top">
-                            <td className="px-4 py-3">
+                          <tr key={r.studentId}>
+                            <td>
                               <div className="font-medium">{r.studentName}</div>
                               {r.note && (
                                 <div className="text-muted-foreground text-xs">{r.note}</div>
                               )}
                             </td>
-                            <td className="px-4 py-3">{r.roleTitle}</td>
-                            <td className="px-4 py-3 font-mono text-xs whitespace-pre-line">
+                            <td>{r.roleTitle}</td>
+                            <td className="font-mono text-xs whitespace-pre-line">
                               {r.ownedPaths.join('\n') || '—'}
                             </td>
-                            <td className="figures px-4 py-3 text-right">{r.manHours}</td>
-                            <td className="figures px-4 py-3 text-right font-medium">
-                              {r.sharePercent}%
-                            </td>
+                            <td className="num">{r.manHours}</td>
+                            <td className="num font-medium">{r.sharePercent}%</td>
                           </tr>
                         ))}
                       </tbody>

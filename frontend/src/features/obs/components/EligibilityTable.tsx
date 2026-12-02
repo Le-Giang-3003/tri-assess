@@ -53,54 +53,44 @@ export function EligibilityTable({ list }: { list: IndividualEligibility[] }) {
 
   return (
     <div className="usr-table-scroll">
-      <table className="w-full min-w-[34rem] text-left text-sm">
+      <table className="ledger min-w-[34rem]">
         <caption className="sr-only">
           Điều kiện cá nhân A3 (sàn OGA), S1 (OGA hiện tại), S2 (dự họp GVHD) từng sinh viên
         </caption>
-        <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
+        <thead>
           <tr>
-            <th scope="col" className="px-4 py-2.5 font-medium">
-              Sinh viên
-            </th>
-            <th scope="col" className="px-4 py-2.5 font-medium">
-              A3 · Sàn OGA
-            </th>
-            <th scope="col" className="px-4 py-2.5 font-medium">
-              S1 · OGA hiện tại
-            </th>
-            <th scope="col" className="px-4 py-2.5 font-medium">
-              S2 · Dự họp GVHD
-            </th>
-            <th scope="col" className="px-4 py-2.5 font-medium">
-              Tổng hợp (BR-39)
-            </th>
+            <th scope="col">Sinh viên</th>
+            <th scope="col">A3 · Sàn OGA</th>
+            <th scope="col">S1 · OGA hiện tại</th>
+            <th scope="col">S2 · Dự họp GVHD</th>
+            <th scope="col">Tổng hợp (BR-39)</th>
           </tr>
         </thead>
         <tbody>
           {list.map((s) => (
-            <tr key={s.studentId} className="border-border border-t align-top">
-              <td className="px-4 py-3">
+            <tr key={s.studentId}>
+              <td>
                 <div className="font-medium">{s.studentName}</div>
                 {s.studentCode && (
                   <div className="figures text-muted-foreground text-xs">{s.studentCode}</div>
                 )}
               </td>
-              <td className="px-4 py-3">
+              <td>
                 <ConditionCell value={s.meetsOgaPartFloor} />
               </td>
-              <td className="px-4 py-3">
+              <td>
                 <ConditionCell
                   value={s.meetsOgaAverage}
                   detail={s.currentOga !== null ? `OGA: ${s.currentOga}` : null}
                 />
               </td>
-              <td className="px-4 py-3">
+              <td>
                 <ConditionCell
                   value={s.meetsMeetingAttendance}
                   detail={s.supervisorMeetingRate !== null ? `${s.supervisorMeetingRate}%` : null}
                 />
               </td>
-              <td className="space-y-1 px-4 py-3">
+              <td className="space-y-1">
                 <StatusTag tone={s.isEligible ? 'strong' : 'alert'}>
                   {!s.isEligible && <AlertTriangle className="size-3" aria-hidden="true" />}
                   {s.isEligible ? 'Không có cảnh báo' : 'Có cảnh báo'}

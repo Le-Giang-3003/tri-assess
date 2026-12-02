@@ -106,61 +106,51 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
               </p>
             )}
             <WeeklyBars weeks={data.weeklyCommits} />
-            <div className="mt-6 overflow-x-auto">
-              <table className="w-full text-left text-sm">
+            <div className="tbl-wrap mt-6">
+              <table className="ledger min-w-[44rem]">
                 <caption className="sr-only">
                   Tỉ lệ đóng góp từng sinh viên: khai báo so với commit thực tế
                 </caption>
-                <thead className="text-muted-foreground">
+                <thead>
                   <tr>
-                    <th scope="col" className="py-2 pr-4 font-normal">
-                      Sinh viên
-                    </th>
-                    <th scope="col" className="py-2 pr-4 font-normal">
-                      GitHub
-                    </th>
-                    <th scope="col" className="py-2 pr-4 text-right font-normal">
+                    <th scope="col">Sinh viên</th>
+                    <th scope="col">GitHub</th>
+                    <th scope="col" className="num">
                       Khai báo
                     </th>
-                    <th scope="col" className="py-2 pr-4 text-right font-normal">
+                    <th scope="col" className="num">
                       Commit
                     </th>
-                    <th scope="col" className="py-2 pr-4 text-right font-normal">
+                    <th scope="col" className="num">
                       Lệch
                     </th>
-                    <th scope="col" className="py-2 pr-4 text-right font-normal">
+                    <th scope="col" className="num">
                       Đường dẫn phụ trách
                     </th>
-                    <th scope="col" className="py-2 text-right font-normal">
+                    <th scope="col" className="num">
                       Số commit
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.students.map((s) => (
-                    <tr key={s.studentId} className="border-border border-t">
-                      <td className="py-2 pr-4">
+                    <tr key={s.studentId}>
+                      <td>
                         {s.studentName}
                         {s.studentCode && (
                           <span className="text-muted-foreground"> · {s.studentCode}</span>
                         )}
                       </td>
-                      <td className="py-2 pr-4">
+                      <td>
                         {s.gitHubUsername ?? (
                           <span className="text-muted-foreground">Chưa khai</span>
                         )}
                       </td>
-                      <td className="py-2 pr-4 text-right tabular-nums">
-                        {pct(s.declaredSharePercent)}
-                      </td>
-                      <td className="py-2 pr-4 text-right tabular-nums">
-                        {pct(s.commitSharePercent)}
-                      </td>
-                      <td className="py-2 pr-4 text-right tabular-nums">{pct(s.deltaPercent)}</td>
-                      <td className="py-2 pr-4 text-right tabular-nums">
-                        {pct(s.ownedPathCommitSharePercent)}
-                      </td>
-                      <td className="py-2 text-right tabular-nums">{s.commitCount}</td>
+                      <td className="num">{pct(s.declaredSharePercent)}</td>
+                      <td className="num">{pct(s.commitSharePercent)}</td>
+                      <td className="num">{pct(s.deltaPercent)}</td>
+                      <td className="num">{pct(s.ownedPathCommitSharePercent)}</td>
+                      <td className="num">{s.commitCount}</td>
                     </tr>
                   ))}
                 </tbody>

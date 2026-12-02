@@ -185,6 +185,10 @@ export function ClaimLedger({
   // Không có lề phải trong khung cuộn: lề đó nằm ngoài vùng dính, chữ cuộn qua sẽ lộ ra. `pr-1` chừa
   // chỗ cho vòng focus của nút.
   const stickyCell = 'bg-background sticky right-0 pr-1';
+  // Cố ý KHÔNG dùng `.ledger` dù tên là "ledger": bảng này có cột rộng cố định, một cột dính mép
+  // PHẢI pha màu hover của dòng, và dòng editor mở ra giữa bảng. Nền hover của `.ledger` nằm ở
+  // `td` nên sẽ đá nhau với ba thứ đó, còn tiêu đề dính của nó thì cần một trần chiều cao — mà
+  // trần đó lại bóp đúng dòng editor đang mở.
   // `@container`: form đang mở rộng đúng bằng khung cuộn và dính mép trái, nên vẫn đọc trọn khi
   // bảng rộng hơn màn hình và đang cuộn ngang.
   return (
