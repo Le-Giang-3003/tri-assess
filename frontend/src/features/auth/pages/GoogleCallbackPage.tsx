@@ -81,7 +81,7 @@ export default function GoogleCallbackPage() {
               GOOGLE_EXCHANGE_FAILED:
                 'Google từ chối yêu cầu, hoặc email Google của bạn chưa được xác minh.',
               ACCOUNT_NOT_PROVISIONED:
-                'Tài khoản chưa được cấp quyền. Email này chưa có trong danh sách import — hãy liên hệ Program Manager.',
+                'Email này chưa có trong hệ thống. Liên hệ Program Manager để được cấp quyền.',
               ACCOUNT_INACTIVE: 'Tài khoản đã bị vô hiệu hoá. Liên hệ Admin nếu đây là nhầm lẫn.',
             }}
           />
