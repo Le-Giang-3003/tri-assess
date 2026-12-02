@@ -15,7 +15,11 @@ import type { Blocker, Framework } from '../types';
 
 function BlockerList({ blockers }: { blockers: Blocker[] }) {
   return (
-    <ul className="divide-border border-border divide-y border-y">
+    <ul
+      className="record-scroll divide-border border-border divide-y border-y"
+      aria-label="Điều kiện công bố chưa đạt"
+      tabIndex={0}
+    >
       {blockers.map((b, i) => (
         <li
           key={`${b.key}-${b.claimCode ?? ''}-${i}`}

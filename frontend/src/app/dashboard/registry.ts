@@ -66,7 +66,7 @@ import type { AccountRole } from '@/types/auth';
 import type { DashboardDef } from '@/types/dashboard';
 
 /** Thứ tự bảng trong ô chọn khi một tài khoản giữ nhiều role. */
-export const DASHBOARD_ORDER: AccountRole[] = ['Admin', 'ProgramManager', 'Lecturer', 'Student'];
+export { DASHBOARD_ORDER } from './role-view';
 
 export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
   Admin: {

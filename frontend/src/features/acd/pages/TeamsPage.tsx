@@ -261,7 +261,11 @@ export default function TeamsPage() {
                       {formatCount(pagination.totalItems)} nhóm khớp bộ lọc
                     </span>
                   </div>
-                  <ul className="divide-border border-border divide-y border-y">
+                  <ul
+                    className="record-scroll divide-border border-border divide-y border-y"
+                    aria-label="Danh sách nhóm khớp bộ lọc"
+                    tabIndex={0}
+                  >
                     {items.map((t) => (
                       <li
                         key={t.id}

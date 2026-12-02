@@ -124,7 +124,11 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
               {m.features.length === 0 ? (
                 <p className="text-muted-foreground text-sm">Phiếu chưa có tính năng nào.</p>
               ) : (
-                <ol className="space-y-6">
+                <ol
+                  className="record-scroll space-y-6"
+                  aria-label="Tính năng truy vết"
+                  tabIndex={0}
+                >
                   {m.features.map((f) => (
                     <li
                       key={f.featureId}
@@ -174,7 +178,14 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
                   Không truy được về phiếu — gắn tính năng ở màn khai báo, hoặc bỏ use case kèm lý
                   do.
                 </p>
-                <UseCaseLines list={m.unlinkedUseCases} />
+                <div
+                  className="record-scroll"
+                  role="region"
+                  aria-label="Use case chưa liên kết"
+                  tabIndex={0}
+                >
+                  <UseCaseLines list={m.unlinkedUseCases} />
+                </div>
               </Section>
             )}
           </div>

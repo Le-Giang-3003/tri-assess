@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -53,10 +53,19 @@ function fakeMatchMedia() {
   };
 }
 
-function renderShell() {
+function renderShell(initialPath = '/') {
   const router = createMemoryRouter(
-    [{ element: <AppShell />, children: [{ path: '/', element: <h1>Trang</h1> }] }],
-    { initialEntries: ['/'] },
+    [
+      {
+        element: <AppShell />,
+        children: [
+          { path: '/', element: <h1>Trang</h1> },
+          { path: '/admin/users', element: <h1>Người dùng</h1> },
+          { path: '/pm/terms', element: <h1>Kỳ học</h1> },
+        ],
+      },
+    ],
+    { initialEntries: [initialPath] },
   );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
   render(
@@ -72,6 +81,7 @@ describe('AppShell', () => {
 
   beforeEach(() => {
     setWide = fakeMatchMedia();
+    localStorage.clear();
     useSession.setState({ session: structuredClone(session), endedReason: null });
   });
   afterEach(() => useSession.setState({ session: null, endedReason: null }));
@@ -85,5 +95,34 @@ describe('AppShell', () => {
 
     setWide(true);
     expect(screen.queryByRole('dialog', { name: 'Điều hướng' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['/admin/users', 'Admin', 'Program Manager'],
+    ['/pm/terms', 'Program Manager', 'Admin'],
+    ['/?view=admin', 'Admin', 'Program Manager'],
+    ['/?view=pm', 'Program Manager', 'Admin'],
+  ])('tài khoản nhiều role ở %s chỉ thấy menu %s', (path, shown, hidden) => {
+    const multiRoleSession = structuredClone(session);
+    multiRoleSession.user.roles = ['Admin', 'ProgramManager'];
+    useSession.setState({ session: multiRoleSession });
+    renderShell(path);
+
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
+    expect(within(nav).getByText(shown)).toBeInTheDocument();
+    expect(within(nav).queryByText(hidden)).not.toBeInTheDocument();
+  });
+
+  it('từ màn Admin về trang chủ vẫn giữ menu Admin khi bảng xem trước là PM', async () => {
+    const multiRoleSession = structuredClone(session);
+    multiRoleSession.user.roles = ['Admin', 'ProgramManager'];
+    useSession.setState({ session: multiRoleSession });
+    localStorage.setItem('triassess.home.view', 'pm');
+    renderShell('/admin/users');
+
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
+    await userEvent.setup().click(within(nav).getByRole('link', { name: 'Trang chủ' }));
+    expect(within(nav).getByText('Admin')).toBeInTheDocument();
+    expect(within(nav).queryByText('Program Manager')).not.toBeInTheDocument();
   });
 });

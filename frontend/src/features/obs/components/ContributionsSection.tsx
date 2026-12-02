@@ -322,7 +322,12 @@ function Editor({
 
       <ShareAllocationBar total={total} />
 
-      <div className="usr-table-scroll">
+      <div
+        className="usr-table-scroll record-scroll"
+        role="region"
+        aria-label="Bảng khai báo đóng góp"
+        tabIndex={0}
+      >
         <table className="ledger min-w-[34rem]">
           <caption className="sr-only">Danh sách thành viên để khai báo bảng đóng góp</caption>
           <thead>
@@ -533,7 +538,12 @@ export function ContributionsSection({
             ) : data.rows.length === 0 ? (
               <Note>Nhóm chưa khai bảng đóng góp cho mốc này.</Note>
             ) : (
-              <div className="usr-table-scroll">
+              <div
+                className="usr-table-scroll record-scroll"
+                role="region"
+                aria-label="Bảng đóng góp của nhóm"
+                tabIndex={0}
+              >
                 <table className="ledger min-w-[34rem]">
                   <caption className="sr-only">
                     Bảng đóng góp của nhóm: vai trò, công việc, đường dẫn phụ trách, giờ công và tỉ

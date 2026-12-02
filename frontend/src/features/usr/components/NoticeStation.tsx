@@ -1,5 +1,6 @@
 import { NamePlate } from '@/components/common/NamePlate';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
+import { ScrollRegion } from '@/components/common/ScrollRegion';
 import { ROLE_LABEL } from '@/constants/roles';
 import { formatCount, formatDate, formatDateTime } from '@/lib/format';
 
@@ -95,16 +96,18 @@ export function NoticeStation() {
           <p className="text-muted-foreground pb-1.5 text-xs">
             {ack.items.length < blocked ? `${ack.items.length} người đầu theo email` : 'Danh sách'}
           </p>
-          <ul className="divide-border border-border divide-y border-y">
-            {ack.items.map((item) => (
-              <li key={item.user.id} className="py-2">
-                <NamePlate
-                  person={item.user}
-                  meta={item.user.roles.map((r) => ROLE_LABEL[r]).join(', ')}
-                />
-              </li>
-            ))}
-          </ul>
+          <ScrollRegion label="Người chưa xác nhận thông báo">
+            <ul className="divide-border divide-y">
+              {ack.items.map((item) => (
+                <li key={item.user.id} className="py-2">
+                  <NamePlate
+                    person={item.user}
+                    meta={item.user.roles.map((r) => ROLE_LABEL[r]).join(', ')}
+                  />
+                </li>
+              ))}
+            </ul>
+          </ScrollRegion>
         </div>
       ) : (
         <p className="text-muted-foreground text-sm">

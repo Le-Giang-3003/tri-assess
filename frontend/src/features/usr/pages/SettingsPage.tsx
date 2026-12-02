@@ -11,6 +11,7 @@ import { NamePlate } from '@/components/common/NamePlate';
 import { Loaded, Page } from '@/components/common/Page';
 import { Pager } from '@/components/common/Pager';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { ScrollRegion } from '@/components/common/ScrollRegion';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,55 +60,57 @@ function Versions({
   const withdraw = useWithdrawPrivacyNotice();
   return (
     <div className="space-y-4">
-      <ul className="divide-border border-border divide-y border-y">
-        {versions.map((v) => (
-          <li
-            key={v.version}
-            className="grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-start"
-          >
-            <p className="flex items-center gap-2">
-              <span className="figures text-base font-semibold">v{v.version}</span>
-            </p>
-            <div className="min-w-0 space-y-1 text-sm">
-              <p className="flex flex-wrap items-center gap-2">
-                <StatusTag tone={v.status === 'Current' ? 'strong' : 'neutral'}>
-                  {STATUS_LABEL[v.status]}
-                </StatusTag>
-                <span className="figures text-muted-foreground">
-                  {v.status === 'Withdrawn' && v.withdrawnAt
-                    ? `rút lúc ${formatDateTime(v.withdrawnAt)}`
-                    : `hiệu lực ${formatDateTime(v.effectiveAt)}`}
-                </span>
+      <ScrollRegion label="Danh sách phiên bản">
+        <ul className="divide-border divide-y">
+          {versions.map((v) => (
+            <li
+              key={v.version}
+              className="grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-start"
+            >
+              <p className="flex items-center gap-2">
+                <span className="figures text-base font-semibold">v{v.version}</span>
               </p>
-              <p className="text-muted-foreground text-xs">
-                Đăng {formatDateTime(v.publishedAt)} bởi{' '}
-                {v.publishedBy?.fullName ?? 'hệ thống (bản cài đặt ban đầu)'} ·{' '}
-                <span className="figures">{formatCount(v.acknowledgedCount)}</span> người đã xác
-                nhận
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                aria-expanded={selected === v.version}
-                onClick={() => onSelect(selected === v.version ? null : v.version)}
-              >
-                {selected === v.version ? 'Ẩn nội dung' : 'Xem nội dung'}
-              </Button>
-              {v.status === 'Pending' && (
-                <InlineConfirm
-                  label="Rút bản chờ"
-                  confirmLabel={`Rút v${v.version}`}
-                  consequence="Bản này sẽ không bao giờ hiệu lực. Người đã xác nhận trước bản này không bị ảnh hưởng."
-                  pending={withdraw.isPending}
-                  onConfirm={() => withdraw.mutateAsync(v.version)}
-                />
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+              <div className="min-w-0 space-y-1 text-sm">
+                <p className="flex flex-wrap items-center gap-2">
+                  <StatusTag tone={v.status === 'Current' ? 'strong' : 'neutral'}>
+                    {STATUS_LABEL[v.status]}
+                  </StatusTag>
+                  <span className="figures text-muted-foreground">
+                    {v.status === 'Withdrawn' && v.withdrawnAt
+                      ? `rút lúc ${formatDateTime(v.withdrawnAt)}`
+                      : `hiệu lực ${formatDateTime(v.effectiveAt)}`}
+                  </span>
+                </p>
+                <p className="text-muted-foreground text-xs">
+                  Đăng {formatDateTime(v.publishedAt)} bởi{' '}
+                  {v.publishedBy?.fullName ?? 'hệ thống (bản cài đặt ban đầu)'} ·{' '}
+                  <span className="figures">{formatCount(v.acknowledgedCount)}</span> người đã xác
+                  nhận
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-expanded={selected === v.version}
+                  onClick={() => onSelect(selected === v.version ? null : v.version)}
+                >
+                  {selected === v.version ? 'Ẩn nội dung' : 'Xem nội dung'}
+                </Button>
+                {v.status === 'Pending' && (
+                  <InlineConfirm
+                    label="Rút bản chờ"
+                    confirmLabel={`Rút v${v.version}`}
+                    consequence="Bản này sẽ không bao giờ hiệu lực. Người đã xác nhận trước bản này không bị ảnh hưởng."
+                    pending={withdraw.isPending}
+                    onConfirm={() => withdraw.mutateAsync(v.version)}
+                  />
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </ScrollRegion>
       {withdraw.error && <ProblemNotice error={withdraw.error} messages={NOTICE_MESSAGES} />}
     </div>
   );
@@ -382,26 +385,28 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
                 Không có ai khớp bộ lọc.
               </p>
             ) : (
-              <ul className="divide-border border-border mt-4 divide-y border-y">
-                {data.items.map((item) => (
-                  <li
-                    key={item.user.id}
-                    className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 py-2.5"
-                  >
-                    <NamePlate
-                      person={item.user}
-                      meta={item.user.roles.map((r) => ROLE_LABEL[r]).join(', ')}
-                    />
-                    <span className="figures text-sm">
-                      {item.acknowledgedAt ? (
-                        formatDateTime(item.acknowledgedAt)
-                      ) : (
-                        <Missing>Chưa xác nhận</Missing>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <ScrollRegion label="Danh sách người xác nhận" className="mt-4">
+                <ul className="divide-border divide-y">
+                  {data.items.map((item) => (
+                    <li
+                      key={item.user.id}
+                      className="grid gap-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-x-6"
+                    >
+                      <NamePlate
+                        person={item.user}
+                        meta={item.user.roles.map((r) => ROLE_LABEL[r]).join(', ')}
+                      />
+                      <span className="figures text-sm">
+                        {item.acknowledgedAt ? (
+                          formatDateTime(item.acknowledgedAt)
+                        ) : (
+                          <Missing>Chưa xác nhận</Missing>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </ScrollRegion>
             )}
             <Pager
               pagination={pagination}
@@ -424,11 +429,13 @@ function SystemSettings() {
         list.length === 0 ? (
           <p className="text-muted-foreground text-sm">Danh mục chưa có khoá nào.</p>
         ) : (
-          <ul className="divide-border border-border divide-y border-y">
-            {list.map((s) => (
-              <SettingRow key={`${s.key}:${s.value}`} setting={s} />
-            ))}
-          </ul>
+          <ScrollRegion label="Danh sách cấu hình hệ thống">
+            <ul className="divide-border divide-y">
+              {list.map((s) => (
+                <SettingRow key={`${s.key}:${s.value}`} setting={s} />
+              ))}
+            </ul>
+          </ScrollRegion>
         )
       }
     </Loaded>

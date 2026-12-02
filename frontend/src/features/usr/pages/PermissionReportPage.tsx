@@ -215,7 +215,7 @@ export default function PermissionReportPage() {
                   Vuốt ngang bảng để xem đầy đủ thông tin và nút tải.
                 </p>
                 <div
-                  className="usr-table-scroll mt-6"
+                  className="usr-table-scroll record-scroll mt-6"
                   role="region"
                   aria-label="Lịch sử xuất báo cáo, cuộn ngang để xem đầy đủ"
                   tabIndex={0}

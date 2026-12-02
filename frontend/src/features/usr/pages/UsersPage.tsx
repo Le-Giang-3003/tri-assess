@@ -191,7 +191,11 @@ export default function UsersPage() {
                   <span className="figures">{pagination.totalItems} tài khoản khớp bộ lọc</span>
                 </div>
                 {/* Dưới sm: danh sách hai tầng — bảng sáu cột không vừa 360px (NFR-16). */}
-                <ul className="divide-border border-border divide-y border-y sm:hidden">
+                <ul
+                  className="record-scroll divide-border border-border divide-y border-y sm:hidden"
+                  aria-label="Danh sách tài khoản khớp bộ lọc"
+                  tabIndex={0}
+                >
                   {items.map((u) => (
                     <li key={u.id} className="space-y-1 py-2.5 text-sm">
                       <Link
@@ -214,7 +218,12 @@ export default function UsersPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="relative -mx-4 hidden overflow-x-auto px-4 sm:block">
+                <div
+                  className="record-scroll relative -mx-4 hidden px-4 sm:block"
+                  role="region"
+                  aria-label="Bảng tài khoản, cuộn để xem đầy đủ"
+                  tabIndex={0}
+                >
                   <table className="ledger min-w-[760px]">
                     <caption className="sr-only">Người dùng khớp bộ lọc</caption>
                     <thead>

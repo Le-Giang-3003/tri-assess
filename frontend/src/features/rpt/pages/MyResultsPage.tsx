@@ -77,7 +77,11 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
         )}
 
         {r.claimResults.length > 0 && (
-          <ul className="divide-border divide-y">
+          <ul
+            className="record-scroll divide-border divide-y"
+            aria-label="Kết quả theo nhận định"
+            tabIndex={0}
+          >
             {r.claimResults.map((c) => (
               <li
                 key={`${c.claimCode}-${c.isPersonal}`}
@@ -97,7 +101,11 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
         )}
 
         {r.scoreComponents.length > 0 && (
-          <ul className="divide-border divide-y">
+          <ul
+            className="record-scroll divide-border divide-y"
+            aria-label="Thành phần điểm"
+            tabIndex={0}
+          >
             {r.scoreComponents.map((s) => (
               <li key={s.code} className="flex flex-wrap items-center gap-2 py-2">
                 <span>{s.name}</span>

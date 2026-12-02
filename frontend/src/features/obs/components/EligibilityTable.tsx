@@ -52,7 +52,12 @@ export function EligibilityTable({ list }: { list: IndividualEligibility[] }) {
   }
 
   return (
-    <div className="usr-table-scroll">
+    <div
+      className="usr-table-scroll record-scroll"
+      role="region"
+      aria-label="Bảng điều kiện cá nhân"
+      tabIndex={0}
+    >
       <table className="ledger min-w-[34rem]">
         <caption className="sr-only">
           Điều kiện cá nhân A3 (sàn OGA), S1 (OGA hiện tại), S2 (dự họp GVHD) từng sinh viên

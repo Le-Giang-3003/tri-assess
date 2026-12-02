@@ -207,7 +207,11 @@ export function SupervisedTeamsPanel() {
     <WithSupervisedTeams>
       {(teams) => (
         <div className="space-y-4">
-          <ul className="divide-border border-border divide-y border-y">
+          <ul
+            className="record-scroll divide-border border-border divide-y border-y"
+            aria-label="Nhóm phụ trách"
+            tabIndex={0}
+          >
             {teams.map((t) => (
               <li key={t.teamId} className="space-y-1.5 py-3">
                 <p className="flex flex-wrap items-center gap-2 text-sm">
@@ -340,7 +344,11 @@ function StudentTodos({ team, me }: { team: MyTeam; me: Me }) {
     return <p className="text-muted-foreground text-sm">Bạn không có việc nào cần làm lúc này.</p>;
   }
   return (
-    <ul className="divide-border border-border divide-y border-y">
+    <ul
+      className="record-scroll divide-border border-border divide-y border-y"
+      aria-label="Việc chờ xử lý"
+      tabIndex={0}
+    >
       {todos.map((t) => (
         <li key={t.key} className="space-y-0.5 py-2.5 text-sm">
           <Link to={t.to} className="font-medium underline underline-offset-2 hover:no-underline">

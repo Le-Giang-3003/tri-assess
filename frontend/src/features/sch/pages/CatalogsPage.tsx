@@ -32,46 +32,49 @@ function SlotTemplates({ templates }: { templates: SlotTemplate[] }) {
     setDraft(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
     <>
-      <div className="space-y-2">
+      <div className="divide-border divide-y border-y">
         {rows.map((t, i) => (
-          <div key={t.slotNumber} className="flex flex-wrap items-end gap-3">
-            <span className="figures w-16 pb-2 text-sm font-medium">Slot {t.slotNumber}</span>
-            <Field label="Bắt đầu">
-              {(a) => (
-                <Input
-                  {...a}
-                  type="time"
-                  value={t.startTime}
-                  onChange={(e) => set(i, { startTime: e.target.value })}
-                />
-              )}
-            </Field>
-            <Field label="Kết thúc">
-              {(a) => (
-                <Input
-                  {...a}
-                  type="time"
-                  value={t.endTime}
-                  onChange={(e) => set(i, { endTime: e.target.value })}
-                />
-              )}
-            </Field>
-            <Checkbox
-              label="Đang dùng"
-              checked={t.isActive}
-              onChange={(e) => set(i, { isActive: e.target.checked })}
-              className="pb-2"
-            />
+          <div key={t.slotNumber} className="py-4 first:pt-0 last:pb-0">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="figures text-sm font-semibold">Slot {t.slotNumber}</span>
+              <Checkbox
+                label="Đang dùng"
+                checked={t.isActive}
+                onChange={(e) => set(i, { isActive: e.target.checked })}
+              />
+            </div>
+            <div className="grid gap-3 min-[420px]:grid-cols-2">
+              <Field label="Bắt đầu">
+                {(a) => (
+                  <Input
+                    {...a}
+                    type="time"
+                    value={t.startTime}
+                    onChange={(e) => set(i, { startTime: e.target.value })}
+                  />
+                )}
+              </Field>
+              <Field label="Kết thúc">
+                {(a) => (
+                  <Input
+                    {...a}
+                    type="time"
+                    value={t.endTime}
+                    onChange={(e) => set(i, { endTime: e.target.value })}
+                  />
+                )}
+              </Field>
+            </div>
           </div>
         ))}
       </div>
-      <p className="text-muted-foreground mt-3 text-xs">
+      <p className="text-muted-foreground mt-5 text-sm">
         Sửa khuôn không đổi slot đã sinh cho các mốc.
       </p>
       <Button
         type="button"
         disabled={!draft || replace.isPending}
-        className="mt-3 h-9 px-3"
+        className="mt-4"
         onClick={() => replace.mutate({ slots: rows }, { onSuccess: () => setDraft(null) })}
       >
         Lưu khuôn slot
@@ -100,17 +103,19 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
   };
 
   return (
-    <li className="border-border space-y-3 border-b py-2.5 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <span className="figures text-muted-foreground text-xs">#{type.sortOrder}</span>
-          <span className="figures font-medium">{type.code}</span>
-          <span className="min-w-0 break-words">{type.name}</span>
-          <StatusTag tone={type.isActive ? 'neutral' : 'alert'}>
-            {type.isActive ? 'Đang dùng' : 'Đã vô hiệu hoá'}
-          </StatusTag>
+    <li className="border-border border-b py-4 text-sm first:pt-0 last:border-b-0">
+      <div className="grid gap-3 @min-[34rem]:grid-cols-[minmax(0,1fr)_auto] @min-[34rem]:items-center">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="figures font-semibold">{type.code}</span>
+            <StatusTag tone={type.isActive ? 'neutral' : 'alert'}>
+              {type.isActive ? 'Đang dùng' : 'Đã vô hiệu hoá'}
+            </StatusTag>
+            <span className="figures text-muted-foreground text-xs">Thứ tự {type.sortOrder}</span>
+          </div>
+          <p className="mt-1.5 break-words">{type.name}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 @min-[34rem]:justify-end">
           {!editing && (
             <Button
               type="button"
@@ -138,7 +143,10 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
       </div>
 
       {editing && (
-        <form onSubmit={saveEdit} className="flex flex-wrap items-end gap-3 pt-1">
+        <form
+          onSubmit={saveEdit}
+          className="bg-muted/30 mt-4 flex flex-wrap items-end gap-3 rounded-lg p-4"
+        >
           <Field label="Tên hiển thị" className="min-w-[14rem] flex-1">
             {(a) => (
               <Input
@@ -179,7 +187,7 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
       )}
 
       {update.error && (
-        <ProblemNotice error={update.error} messages={EVD_MESSAGES} className="w-full" />
+        <ProblemNotice error={update.error} messages={EVD_MESSAGES} className="mt-3 w-full" />
       )}
     </li>
   );
@@ -213,13 +221,12 @@ export default function CatalogsPage() {
       description="Hai danh mục dùng chung cho mọi mốc: khuôn giờ của slot hội đồng và các tag tài liệu minh chứng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
-      {/* Khuôn slot tối đa 5 dòng hai ô giờ — hẹp vĩnh viễn, nên đứng cạnh tag chứ không chiếm cả dòng. */}
       <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
         <Section
           id="slot-templates"
           title="Khuôn slot trong ngày"
           hint="Tối đa 5 khuôn, không chồng giờ"
-          className="xl:col-span-5"
+          className="min-w-0 xl:col-span-5"
         >
           <Loaded query={templates} rows={3}>
             {(list) =>
@@ -236,27 +243,35 @@ export default function CatalogsPage() {
           id="artifact-types"
           title="Tag tài liệu"
           hint="Vô hiệu hoá, không xoá — bộ nộp cũ vẫn cần đọc được tag"
-          className="xl:col-span-7"
+          className="@container min-w-0 xl:col-span-7"
         >
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-              <Field label="Mã tag" className="w-36">
+          <form onSubmit={submit} className="border-border bg-muted/30 rounded-lg border p-4">
+            <h3 className="mb-4 text-sm font-semibold">Tạo tag mới</h3>
+            <div className="grid gap-3 @min-[30rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+              <Field label="Mã tag">
                 {(a) => <Input {...a} name="code" maxLength={20} required />}
               </Field>
-              <Field label="Tên hiển thị" className="w-56">
+              <Field label="Tên hiển thị">
                 {(a) => <Input {...a} name="name" maxLength={100} required />}
               </Field>
-              <Field label="Thứ tự" className="w-24">
+            </div>
+            <div className="mt-3 flex flex-wrap items-end gap-3">
+              <Field label="Thứ tự" className="w-32">
                 {(a) => (
                   <Input {...a} name="sortOrder" type="number" min={0} placeholder="Tự động" />
                 )}
               </Field>
               <Button type="submit" disabled={create.isPending}>
-                Thêm tag
+                {create.isPending ? 'Đang thêm…' : 'Thêm tag'}
               </Button>
-            </form>
-
-            <Field label="Tìm tag" className="w-56">
+            </div>
+          </form>
+          {create.error && (
+            <ProblemNotice error={create.error} messages={EVD_MESSAGES} className="mt-3" />
+          )}
+          <div className="mt-6 mb-4 flex flex-wrap items-end justify-between gap-3">
+            <h3 className="pb-1 text-sm font-semibold">Danh sách tag</h3>
+            <Field label="Tìm tag" className="w-full @min-[34rem]:w-64">
               {(a) => (
                 <div className="relative">
                   <Search
@@ -275,9 +290,6 @@ export default function CatalogsPage() {
               )}
             </Field>
           </div>
-          {create.error && (
-            <ProblemNotice error={create.error} messages={EVD_MESSAGES} className="mb-3" />
-          )}
           <Loaded query={types} rows={3}>
             {(list) => {
               const q = search.trim().toLowerCase();
@@ -294,7 +306,7 @@ export default function CatalogsPage() {
               ) : (
                 <ClientPaged items={filtered} initialPageSize={5} summary="total">
                   {(rows) => (
-                    <ul>
+                    <ul className="record-scroll" aria-label="Danh sách tag tài liệu" tabIndex={0}>
                       {rows.map((t) => (
                         <ArtifactTypeRow key={t.code} type={t} />
                       ))}

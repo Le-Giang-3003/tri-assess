@@ -35,7 +35,11 @@ export function FrameworkReadinessPanel() {
           <p className="text-muted-foreground max-w-[60ch] text-sm">
             Mỗi loại mốc cần một khung đã công bố trước khi thêm mốc loại đó.
           </p>
-          <ul className="divide-border border-border divide-y border-y">
+          <ul
+            className="record-scroll divide-border border-border divide-y border-y"
+            aria-label="Khung theo loại mốc"
+            tabIndex={0}
+          >
             {byMilestoneType(items).map(({ type, published, drafts }) => (
               <li
                 key={type}

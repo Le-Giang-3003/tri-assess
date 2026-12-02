@@ -280,7 +280,7 @@ export function UseCaseLedger({
             <ClientPaged items={list}>
               {(rows) => (
                 <div
-                  className="usr-table-scroll"
+                  className="usr-table-scroll record-scroll"
                   role="region"
                   aria-label="Bảng use case, cuộn ngang để xem đầy đủ"
                   tabIndex={0}

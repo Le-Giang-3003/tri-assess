@@ -340,7 +340,11 @@ export function MatrixTab({ sessionId }: { sessionId: number }) {
                 </div>
 
                 {/* Màn hẹp: mỗi nhận định một thẻ, ba trụ vẫn nằm cạnh nhau trên một hàng ba cột. */}
-                <ul className="space-y-3 md:hidden">
+                <ul
+                  className="record-scroll space-y-3 md:hidden"
+                  aria-label="Ma trận đối chiếu theo nhận định"
+                  tabIndex={0}
+                >
                   {rows.map((row) => (
                     <li
                       key={`${row.claimDefinitionId}-${row.studentId}`}

@@ -75,7 +75,12 @@ export function OgaTable({
         </Note>
       )}
 
-      <div className="usr-table-scroll">
+      <div
+        className="usr-table-scroll record-scroll"
+        role="region"
+        aria-label="Bảng điểm OGA"
+        tabIndex={0}
+      >
         <table className="ledger">
           <caption className="sr-only">
             Điểm OGA từng sinh viên theo phần báo cáo.{' '}

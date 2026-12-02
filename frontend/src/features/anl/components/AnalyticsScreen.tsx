@@ -106,7 +106,12 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
               </p>
             )}
             <WeeklyBars weeks={data.weeklyCommits} />
-            <div className="tbl-wrap mt-6">
+            <div
+              className="record-scroll tbl-wrap mt-6"
+              role="region"
+              aria-label="Bảng đóng góp, cuộn để xem đầy đủ"
+              tabIndex={0}
+            >
               <table className="ledger min-w-[44rem]">
                 <caption className="sr-only">
                   Tỉ lệ đóng góp từng sinh viên: khai báo so với commit thực tế
@@ -173,7 +178,7 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
                   Không có cảnh báo theo khung {set.evaluatedAgainstFrameworkCode}.
                 </p>
               ) : (
-                <ul className="divide-border divide-y text-sm">
+                <ul className="record-scroll divide-border divide-y text-sm" tabIndex={0}>
                   {set.warnings.map((w, i) => (
                     <li key={i} className="py-2">
                       <strong>{WARNING_LABEL[w.key]}</strong>

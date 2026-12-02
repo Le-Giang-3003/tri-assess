@@ -720,6 +720,12 @@
   border: 1px solid var(--border);
   border-radius: 0.5rem;
 }
+.record-scroll {
+  max-height: min(32rem, 65svh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
 @media (max-width: 639px) {
   :is(
       .usr-workspace,

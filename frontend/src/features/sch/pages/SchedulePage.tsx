@@ -348,7 +348,7 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
             list.length === 0 ? (
               <Note>Chưa chạy lần nào.</Note>
             ) : (
-              <ul className="space-y-3">
+              <ul className="record-scroll space-y-3" aria-label="Lịch sử sinh lịch" tabIndex={0}>
                 {list.map((r) => (
                   <RunCard key={r.id} run={r} />
                 ))}

@@ -184,7 +184,11 @@ export function ActionItems({ decision }: { decision: Decision }) {
       {decision.actionItems.length === 0 && (
         <p className="text-muted-foreground text-sm">Chưa có mục nào.</p>
       )}
-      <ul className="divide-border divide-y">
+      <ul
+        className="record-scroll divide-border divide-y"
+        aria-label="Danh sách việc cần làm"
+        tabIndex={0}
+      >
         {decision.actionItems.map((item) => (
           <li key={item.id} className="space-y-2 py-2.5 text-sm">
             <div className="flex flex-wrap items-center gap-2">

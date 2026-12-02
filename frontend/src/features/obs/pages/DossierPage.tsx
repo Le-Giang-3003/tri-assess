@@ -48,7 +48,11 @@ function TraceabilitySummaryBlock({ matrix }: { matrix: TraceabilityMatrix }) {
       </dl>
 
       {matrix.features.length > 0 && (
-        <ul className="divide-border divide-y text-sm">
+        <ul
+          className="record-scroll divide-border divide-y text-sm"
+          aria-label="Tính năng trong hồ sơ"
+          tabIndex={0}
+        >
           {matrix.features.map((f) => (
             <li
               key={f.featureId}
@@ -122,7 +126,12 @@ function CommitSharesTable({
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium">Đối chiếu tỉ lệ khai báo và tỉ lệ commit</h3>
-      <div className="usr-table-scroll">
+      <div
+        className="usr-table-scroll record-scroll"
+        role="region"
+        aria-label="Bảng đối chiếu tỉ lệ commit"
+        tabIndex={0}
+      >
         <table className="ledger min-w-[32rem]">
           <caption className="sr-only">
             So sánh tỉ lệ đóng góp nhóm khai báo với tỉ lệ commit thực tế
@@ -271,7 +280,12 @@ export function DossierPage() {
                 {d.contributions.length === 0 ? (
                   <p className="text-muted-foreground text-sm">Nhóm chưa khai bảng đóng góp.</p>
                 ) : (
-                  <div className="usr-table-scroll">
+                  <div
+                    className="usr-table-scroll record-scroll"
+                    role="region"
+                    aria-label="Bảng đóng góp trong hồ sơ"
+                    tabIndex={0}
+                  >
                     <table className="ledger min-w-[34rem]">
                       <caption className="sr-only">
                         Bảng đóng góp của nhóm trong hồ sơ minh chứng
@@ -316,7 +330,11 @@ export function DossierPage() {
                 {d.observations.length === 0 ? (
                   <p className="text-muted-foreground text-sm">Chưa có nhận định nào được ghi.</p>
                 ) : (
-                  <ul className="divide-border divide-y text-sm">
+                  <ul
+                    className="record-scroll divide-border divide-y text-sm"
+                    aria-label="Nhận định trong hồ sơ"
+                    tabIndex={0}
+                  >
                     {d.observations.map((o, i) => (
                       <li
                         key={i}
@@ -372,7 +390,11 @@ export function DossierPage() {
                     {d.industry.observations.length > 0 && (
                       <div className="space-y-2">
                         <h3 className="text-sm font-medium">Nhận định dẫn xuất từ công cụ</h3>
-                        <ul className="divide-border divide-y text-sm">
+                        <ul
+                          className="record-scroll divide-border divide-y text-sm"
+                          aria-label="Nhận định từ công cụ"
+                          tabIndex={0}
+                        >
                           {d.industry.observations.map((o, i) => (
                             <li
                               key={i}
@@ -420,7 +442,11 @@ function AiFindings({ findings }: { findings: DossierIndustry['aiFindings'] }) {
       {findings.length === 0 ? (
         <p className="text-muted-foreground text-sm">AI đã chạy và không nêu vấn đề nào.</p>
       ) : (
-        <ul className="divide-border divide-y text-sm">
+        <ul
+          className="record-scroll divide-border divide-y text-sm"
+          aria-label="Vấn đề AI phát hiện"
+          tabIndex={0}
+        >
           {findings.map((f, i) => (
             <li key={i} className="flex gap-3 py-2">
               <StatusTag tone={f.severity === 'High' ? 'alert' : 'neutral'}>

@@ -26,7 +26,11 @@ export default function SupervisedTeamsPage() {
                 Bạn chưa được phân công hướng dẫn nhóm nào. Program Manager phân công ở màn Nhóm.
               </p>
             ) : (
-              <ul className="divide-border border-border divide-y border-y">
+              <ul
+                className="record-scroll divide-border border-border divide-y border-y"
+                aria-label="Danh sách nhóm hướng dẫn"
+                tabIndex={0}
+              >
                 {[...teams]
                   .sort((a, b) => b.termId - a.termId || a.projectCode.localeCompare(b.projectCode))
                   .map((t) => (

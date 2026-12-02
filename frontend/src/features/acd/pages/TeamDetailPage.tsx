@@ -190,7 +190,11 @@ export default function TeamDetailPage() {
                   <span className="figures">{formatDateTime(t.createdAt)}</span>
                 </Row>
               </dl>
-              <ul className="divide-border border-border mt-8 divide-y border-y">
+              <ul
+                className="record-scroll divide-border border-border mt-8 divide-y border-y"
+                aria-label="Thành viên nhóm"
+                tabIndex={0}
+              >
                 {t.members.map((m) => (
                   <li key={m.studentId} className="flex justify-between gap-4 py-2 text-sm">
                     <span className="min-w-0">

@@ -75,7 +75,7 @@ export function NotificationsPage() {
             {items.length === 0 && (
               <Note>{unreadOnly ? 'Không còn thông báo chưa đọc.' : 'Chưa có thông báo nào.'}</Note>
             )}
-            <ul className="space-y-2">
+            <ul className="record-scroll space-y-2" aria-label="Danh sách thông báo" tabIndex={0}>
               {items.map((n) => {
                 const { Icon, color } = eventStyle(n.type);
                 return (

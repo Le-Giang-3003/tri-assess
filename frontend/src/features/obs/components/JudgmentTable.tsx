@@ -347,7 +347,12 @@ export function JudgmentTable({
       {visibleSlots.length === 0 ? (
         <p className="text-muted-foreground text-sm">Mọi nhận định đã được ghi.</p>
       ) : (
-        <div className="usr-table-scroll">
+        <div
+          className="usr-table-scroll record-scroll"
+          role="region"
+          aria-label="Bảng nhận định đánh giá"
+          tabIndex={0}
+        >
           <table className="ledger min-w-[34rem]">
             <caption className="sr-only">Danh sách nhận định đánh giá</caption>
             <thead>
