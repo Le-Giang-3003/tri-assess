@@ -311,7 +311,7 @@ export default function FrameworksPage() {
           </Field>
         </div>
         <div className="usr-filter-actions">
-          <Button type="submit">
+          <Button type="submit" variant="outline">
             <Search aria-hidden="true" />
             Lọc
           </Button>

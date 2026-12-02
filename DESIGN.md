@@ -27,6 +27,8 @@ Panel border 1px/radius8px; section đơn giản có thể chỉ cần heading/w
 
 Cấu trúc ưu tiên: page header/context → việc/filter → dữ liệu/bằng chứng → action đúng ngữ cảnh. Không thêm action/filter chưa có.
 
+**Cấp nhìn của nút.** Nút nền đặc (`primary`) dành cho hành động đổi dữ liệu và khó đảo ngược — đăng, lưu, chốt, công bố. Nút lọc / tìm / xem là `outline`: lọc lại một danh sách thì bấm lại là xong, nó không cùng cấp với một nút chặn cả kỳ. Một màn có hai nút nền đặc cạnh nhau cho hai việc lệch hẳn nhau về hậu quả là một lỗi, không phải một lựa chọn.
+
 ## 4. Color System & Semantic Tokens
 
 ### Nền và hành động

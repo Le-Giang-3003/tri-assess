@@ -218,7 +218,7 @@ export default function TeamsPage() {
             label="Chỉ nhóm thiếu GVHD"
             className="min-h-10 items-center"
           />
-          <Button type="submit" className="h-10 px-4">
+          <Button type="submit" variant="outline" className="h-10 px-4">
             <Search aria-hidden="true" />
             Lọc
           </Button>
