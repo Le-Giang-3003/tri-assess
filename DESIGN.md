@@ -2,7 +2,7 @@
 
 ## 1. Project & Design Vision
 
-**Modern Enterprise SaaS + Academic Analytics:** giúp người dùng tìm việc cần làm, hiểu trạng thái và đối chiếu bằng chứng trong đúng kỳ, nhóm, mốc và phiên bản. Bộ token ở §4 **đã triển khai**: `frontend/src/styles/globals.css` hiện thực đúng từng biến (`--canvas`, `--surface`, `--primary`, `--source-*`). Các mục còn lại là đặc tả đích — khi UI lệch file này thì file này đúng.
+**Modern Enterprise SaaS + Academic Analytics:** giúp người dùng tìm việc cần làm, hiểu trạng thái và đối chiếu bằng chứng trong đúng kỳ, nhóm, mốc và phiên bản. Bộ token ở §4 **đã triển khai**: `frontend/src/styles/globals.css` hiện thực đúng từng biến (`--canvas`, `--surface`, `--primary`, `--source-*`). Các mục còn lại là đặc tả đích — khi UI lệch file này thì file này đúng. **Đã sửa 2026-12-02**: bảng màu nền/hành động chuyển sang nâu ấm theo quyết định của người dùng, và ba trụ lấy đúng ba màu của dấu tam giác mà `PRODUCT.md` ghi là đã xác nhận 2026-10-26. Trước đó §3 và §4 còn mô tả nền slate + cam/xanh lá/xanh dương, lệch hẳn với CSS đang chạy.
 
 Ưu tiên: nghiệp vụ/phân quyền thực → usability/accessibility → nhất quán sản phẩm → thẩm mỹ → skill. Không tự điền giả định khi chưa rõ contract.
 
@@ -21,7 +21,7 @@
 
 ## 3. Visual Direction
 
-Canvas slate nhạt, surface rõ, action graphite độc lập với ba màu nguồn lấy cảm hứng FPT: cam Internal, xanh lá External, xanh dương Industry. Căn trái, mật độ vừa; màu nguồn dùng có giới hạn, không biến toàn dashboard thành ba mảng màu. Bản sắc đến từ tiêu chí–nguồn–phiên bản–bằng chứng, traceability và dấu tam giác hiện có. Auth illustration không lấn form trên mobile/màn thấp; không bắt buộc vẽ lại logo.
+Canvas nâu ấm nhạt, surface sáng hơn một bậc, action **nâu espresso** độc lập với ba màu nguồn: teal Internal, tím External, cam đất Industry — đúng ba màu của dấu tam giác trong `PRODUCT.md`. Action KHÔNG được cùng họ màu với một trụ: cam đất đã là Industry nên nút chính không dùng cam/terracotta. Căn trái, mật độ vừa; màu nguồn dùng có giới hạn, không biến toàn dashboard thành ba mảng màu. Bản sắc đến từ tiêu chí–nguồn–phiên bản–bằng chứng, traceability và dấu tam giác hiện có. Auth illustration không lấn form trên mobile/màn thấp; không bắt buộc vẽ lại logo.
 
 Panel border 1px/radius8px; section đơn giản có thể chỉ cần heading/whitespace. Tránh quá hai lớp surface bao cùng nội dung. Không bắt buộc vạch2px, một cột dưới1280px, một CTA toàn màn hoặc cấm mọi card/shadow/KPI.
 
@@ -35,22 +35,22 @@ Semantic token đích theo theme; HEX màu đặc. Không giảm opacity tùy ti
 
 | Token | Light | Dark | Mục đích |
 |---|---|---|---|
-| canvas | #F8FAFC | #0B1220 | Nền app |
-| surface | #FFFFFF | #111827 | Panel/sidebar/form |
-| surface-subtle | #F1F5F9 | #1E293B | Header bảng/hover/track |
-| surface-raised | #FFFFFF | #1E293B | Menu/dialog |
-| text | #0F172A | #E2E8F0 | Chữ chính |
-| text-secondary | #475569 | #94A3B8 | Hint/metadata/planned |
+| canvas | #F5E8DC | #241F1C | Nền app |
+| surface | #FFF9F3 | #302822 | Panel/sidebar/form |
+| surface-subtle | #F1E2D5 | #3E322A | Header bảng/hover/track |
+| surface-raised | #FFFCF7 | #382E27 | Menu/dialog |
+| text | #292524 | #F5E9DE | Chữ chính |
+| text-secondary | #665B53 | #CBBCAF | Hint/metadata/planned |
 | text-disabled | #64748B | #94A3B8 | Chỉ control inactive |
-| border-subtle | #E2E8F0 | #334155 | Divider trang trí |
-| control-border | #64748B | #64748B | Ranh giới input/control |
-| primary | #334155 | #E2E8F0 | Action chính graphite, độc lập với nguồn |
-| on-primary | #FFFFFF | #0F172A | Chữ/icon trên primary |
-| primary-hover | #1E293B | #F1F5F9 | Hover |
-| primary-pressed | #0F172A | #FFFFFF | Pressed |
-| selected-bg | #F1F5F9 | #1E293B | Nav/tab/row chọn |
-| selected-fg | #0F172A | #E2E8F0 | Chữ chọn + marker/weight |
-| link | #334155 | #E2E8F0 | Link có underline trong prose |
+| border-subtle | #D9C6B8 | #57483D | Divider trang trí |
+| control-border | #8A7366 | #A48C79 | Ranh giới input/control |
+| primary | #53392C | #E8D4C4 | Action chính nâu espresso, độc lập với nguồn |
+| on-primary | #FFFFFF | #2B1B17 | Chữ/icon trên primary |
+| primary-hover | #422C22 | #F2E2D5 | Hover |
+| primary-pressed | #30201A | #FBF0E7 | Pressed |
+| selected-bg | #F1E2D5 | #3E322A | Nav/tab/row chọn |
+| selected-fg | #292524 | #F5E9DE | Chữ chọn + marker/weight |
+| link | #53392C | #E8D4C4 | Link có underline trong prose |
 | focus-ring | #7C3AED | #C4B5FD | Outline 2px/offset 2px; chỉ focus, không mã nguồn/trạng thái |
 
 Focus trên nút nền màu có khoảng ngăn surface trung tính; kiểm tra màu liền kề. Border-subtle không là dấu nhận biết control/focus duy nhất.
@@ -73,11 +73,11 @@ Không tự đổi mapping enum→tone vì có thêm palette. StatusTag hiện c
 
 | Token FG / BG | Light FG / BG | Dark FG / BG | Nhãn |
 |---|---|---|---|
-| source-internal / source-internal-bg | #9A3E0A / #FFF4ED | #FDBA74 / #431407 | Internal — cam thích ứng từ FPT Orange |
-| source-external / source-external-bg | #087A35 / #EFFCF3 | #86E5A8 / #052E16 | External — xanh lá thích ứng từ FPT Green |
-| source-industry / source-industry-bg | #005A9E / #EFF7FF | #80C7FF / #082F49 | Industry — xanh dương thích ứng từ FPT Blue |
+| source-internal / source-internal-bg | #0F766E / #E9F4F2 | #4FB8AB / #113230 | Internal — teal của dấu tam giác |
+| source-external / source-external-bg | #6D3A95 / #F2ECF7 | #BD94DC / #2B1C3A | External — tím của dấu tam giác |
+| source-industry / source-industry-bg | #A34A06 / #FDEEE2 | #E5A65C / #3B2410 | Industry — cam đất của dấu tam giác |
 
-Thay token tài liệu route-internal/external/industry bằng source-internal/external/industry. Không đổi enum/payload. Ánh xạ cam→Internal, xanh lá→External, xanh dương→Industry là quy ước UI TriAssess theo yêu cầu dự án, không phải ý nghĩa nghiệp vụ do thương hiệu FPT quy định.
+Thay token tài liệu route-internal/external/industry bằng source-internal/external/industry. Không đổi enum/payload. Ánh xạ teal→Internal, tím→External, cam đất→Industry là **cam kết nhận diện đã được người dùng xác nhận 2026-10-26** (`PRODUCT.md` — Brand Commitments), lấy đúng ba màu của dấu ba mảnh tam giác; không phải ý nghĩa nghiệp vụ. Bản trước của tài liệu này ánh xạ cam/xanh lá/xanh dương theo nhận diện FPT — đã bỏ, vì cam khi đó trùng họ với màu hành động và xanh lá dễ bị đọc là "đạt".
 
 Tham chiếu nhận diện gốc: FPT Orange `#F37021`, FPT Green `#0DB14B`, FPT Blue `#0066B3`, theo mục màu sắc logo trang in 14 của [Sổ tay thương hiệu FPT, hiệu lực 04/10/2023](https://fpt.com/-/media/project/fpt-corporation/fpt/common/fpt/file/stth-fpt_20230929.pdf). Thông số đọc từ bản được công cụ tìm kiếm lập chỉ mục; mở trực tiếp PDF trả 404 tại lần kiểm tra. Không tuyên bố đây là bản quy chuẩn mới nhất. HEX source ở bảng là biến thể UI do TriAssess lựa chọn, không phải mã logo chính thức; không đổi màu logo FPT bằng token này.
 
@@ -85,9 +85,9 @@ Màu gốc cam/xanh lá trên trắng chỉ đạt khoảng 2.94/2.83:1; không 
 
 | Phương án | Ưu điểm | Hạn chế / quyết định |
 |---|---|---|
-| V2 trước: cyan/violet/slate + cobalt primary | Tách hue khỏi success/warning, dễ đọc | Nhận diện FPT yếu; Industry giống neutral |
-| FPT nguyên bản + cobalt primary | Gần màu logo | Cam/xanh lá thiếu contrast cho chữ trên trắng; External dễ bị đọc là success, Industry giống action |
-| FPT thích ứng + graphite primary (chọn) | Giữ ba họ màu nhận diện, nhãn đọc rõ hai theme, action độc lập | Cần nhãn nguồn và tách hình thức source/status; success/info dùng trung tính để tránh xung đột |
+| V2 trước: cyan/violet/slate + cobalt primary | Tách hue khỏi success/warning, dễ đọc | Nhận diện yếu; Industry giống neutral |
+| FPT thích ứng (cam/xanh lá/xanh dương) + graphite primary | Gần ba màu của FPT | Cam Internal trùng họ với nền và action nâu ấm đang chạy; xanh lá External dễ bị đọc là "đạt"; và nó mâu thuẫn với cam kết đã xác nhận ở `PRODUCT.md` |
+| **Ba màu của dấu tam giác + nền nâu ấm + action espresso (chọn)** | Đúng cam kết nhận diện đã xác nhận; ba hue tách hẳn nhau và tách khỏi success/warning/error; action không trùng họ với trụ nào | Cam đất Industry vẫn cùng họ ấm với nền, nên nhãn nguồn luôn kèm chữ và chỉ dùng trên `source-industry-bg`, không tô mảng lớn |
 
 Cho phép marker/label/badge nguồn/header/legend/tint nhẹ, không chỉ vạch6px; luôn kèm chữ. Không tô toàn vùng dữ liệu. Nguồn không là điểm số; không tự ánh xạ FWK sources một-một sang nhóm khai/GVHD/demo/code REG.
 
@@ -97,9 +97,9 @@ Ví dụ: header tiêu chí có ba nhãn “Nguồn: Internal / External / Indus
 
 Text thường ≥4.5:1, chữ lớn đủ điều kiện ≥3:1; dấu hiệu control/đồ họa có nghĩa ≥3:1 với màu liền kề. Divider trang trí không phải control boundary.
 
-Đã tính sRGB HEX đặc (light/dark): primary/on-primary 10.35/14.48; hover 14.63/16.30; pressed 17.85/17.85; text-secondary trên surface-subtle 6.92/5.71. Source Internal FG/BG 6.33/9.28, External 5.17/9.79, Industry 6.57/7.62. Status success/info/neutral 9.45/9.85, warning 6.84/10.39, error 5.91/8.51. Focus-ring trên surface-subtle 5.20/7.92; control-border trên surface-subtle 4.34/3.07 (non-text, không làm body).
+Đã đo lại trên DOM đang chạy sau khi đổi bảng màu (2026-12-02, theme sáng): primary trên on-primary **10.56**; source FG trên `--surface` — Internal **5.24**, External **7.47**, Industry **5.68**. Tất cả ≥4.5:1 cho chữ thường. Theme tối mới chỉ tính tay (Internal ~6.1, External ~5.8, Industry ~6.9 trên surface), **chưa đo trên DOM**. Các cặp status không đổi nên số cũ còn đúng: warning 6.84/10.39, error 5.91/8.51.
 
-Không dùng #FB923C + trắng cho chữ chức năng (2.26:1). Tính HEX không chứng nhận toàn UI đạt WCAG: cần test opacity/overlay/hover/forced-colors/nền composited.
+Con số token không chứng nhận toàn UI đạt WCAG: vẫn cần test opacity/overlay/hover/forced-colors/nền composited, và mọi màn có dữ liệu thật.
 
 ## 5. Typography
 

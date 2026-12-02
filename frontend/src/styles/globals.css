@@ -109,20 +109,24 @@
   --text-disabled: #64748b;
   --border-subtle: #d9c6b8;
   --control-border: #8a7366;
-  --primary: #a9472d;
+  /* Hành động là nâu espresso, KHÔNG phải cam đất: cam đất là trụ Industry, và một nút cùng họ màu
+     với một trụ làm hỏng điều kiện "ba trụ luôn nhận ra được" (PRODUCT.md — Product Principles 4). */
+  --primary: #53392c;
   --on-primary: #ffffff;
-  --primary-hover: #8e3824;
-  --primary-pressed: #742f20;
+  --primary-hover: #422c22;
+  --primary-pressed: #30201a;
   --selected-bg: #f1e2d5;
   --selected-fg: #292524;
-  --link: #8e3824;
+  --link: #53392c;
   --focus-ring: #7c3aed;
-  --source-internal: #9a3e0a;
-  --source-internal-bg: #fff4ed;
-  --source-external: #087a35;
-  --source-external-bg: #effcf3;
-  --source-industry: #005a9e;
-  --source-industry-bg: #eff7ff;
+  /* Ba trụ theo cam kết nhận diện đã được người dùng xác nhận 2026-10-26 (PRODUCT.md — Brand
+     Commitments): teal Internal, tím External, cam đất Industry. */
+  --source-internal: #0f766e;
+  --source-internal-bg: #e9f4f2;
+  --source-external: #6d3a95;
+  --source-external-bg: #f2ecf7;
+  --source-industry: #a34a06;
+  --source-industry-bg: #fdeee2;
   /* Illustration regions use the source foreground as a solid fill. */
   --on-source-solid: #ffffff;
   --status-success: #334155;
@@ -184,7 +188,7 @@
   --chart-4: var(--text-secondary);
   --chart-5: var(--primary);
   --radius: 0.375rem;
-  --menu-shadow: 0 8px 24px -12px rgba(251, 146, 60, 0.2);
+  --menu-shadow: 0 8px 24px -12px rgb(41 37 36 / 0.22);
   color-scheme: light;
 }
 
@@ -198,20 +202,21 @@
   --text-disabled: #94a3b8;
   --border-subtle: #57483d;
   --control-border: #a48c79;
-  --primary: #efb196;
+  /* Nâu ấm đã khử sắc: sáng đủ làm nút trên nền tối mà không lẫn với cam đất của trụ Industry. */
+  --primary: #e8d4c4;
   --on-primary: #2b1b17;
-  --primary-hover: #f6c8b1;
-  --primary-pressed: #ffe1d0;
+  --primary-hover: #f2e2d5;
+  --primary-pressed: #fbf0e7;
   --selected-bg: #3e322a;
   --selected-fg: #f5e9de;
-  --link: #efb196;
+  --link: #e8d4c4;
   --focus-ring: #c4b5fd;
-  --source-internal: #fdba74;
-  --source-internal-bg: #431407;
-  --source-external: #86e5a8;
-  --source-external-bg: #052e16;
-  --source-industry: #80c7ff;
-  --source-industry-bg: #082f49;
+  --source-internal: #4fb8ab;
+  --source-internal-bg: #113230;
+  --source-external: #bd94dc;
+  --source-external-bg: #2b1c3a;
+  --source-industry: #e5a65c;
+  --source-industry-bg: #3b2410;
   --on-source-solid: #0f172a;
   --status-success: #cbd5e1;
   --status-success-bg: #1e293b;
@@ -225,31 +230,6 @@
   --status-neutral-bg: #1e293b;
   --menu-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.7);
   color-scheme: dark;
-}
-
-/* Cụm đăng nhập (AuthLayout) chưa thiết kế lại: giữ bảng cam cũ, luôn sáng như trước. */
-[data-palette='legacy'] {
-  --foreground: #1e293b;
-  --primary: #fb923c;
-  --primary-foreground: #ffffff;
-  --muted: #fff7ed;
-  --muted-foreground: #64748b;
-  --accent: #fff7ed;
-  --accent-foreground: #ea580c;
-  --destructive: #dc2626;
-  --border: #fed7aa;
-  --input: #fed7aa;
-  --ring: #fb923c;
-}
-.dark [data-palette='legacy'] {
-  --foreground: #e8ebf0;
-  --muted: #1b212b;
-  --muted-foreground: #a3acb9;
-  --accent: #1d2430;
-  --accent-foreground: #fb923c;
-  --destructive: #f2786d;
-  --border: #262d38;
-  --input: #3a4352;
 }
 
 @layer base {
@@ -389,6 +369,42 @@
     min-height: 2.5rem;
     align-items: flex-end;
   }
+}
+
+/* Tiêu đề cột của `.ledger` không xuống dòng, để cột số không bị kéo rộng vô cớ trên màn rộng.
+   Dưới 640px điều đó làm chính bảng rộng hơn màn hình — một bảng bốn cột với tiêu đề "Vô hiệu
+   hoá" đã tràn 45px ở 360px. Màn hẹp cho tiêu đề xuống dòng: thà tiêu đề hai dòng còn hơn cả
+   trang trôi ngang. */
+@media (max-width: 639px) {
+  .ledger th {
+    white-space: normal;
+  }
+}
+
+/* Ma trận đối chiếu (SCR-42). Cột "Nhận định" dính mép trái: bảng rộng hơn màn hình, và cuộn
+   ngang mà mất tên nhận định thì ba cột nguồn không còn đối chiếu được với cái gì. Nền lấy từ
+   hàng (`inherit`) nên ô dính luôn cùng màu với hàng nó thuộc về, kể cả hàng xung đột. */
+.tri-matrix thead tr,
+.tri-matrix tbody tr {
+  background: var(--surface);
+}
+.tri-matrix tbody tr.is-conflict {
+  background: var(--status-error-bg);
+}
+/* Dòng xung đột và dòng form chốt của nó là một khối: bỏ kẻ ngang ở giữa hai dòng. */
+.tri-matrix tbody tr.is-conflict:not(.resolve) > * {
+  border-bottom: 0;
+}
+.tri-matrix :is(th, td).claim {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 11rem;
+  background: inherit;
+}
+.tri-conflict-card {
+  background: var(--status-error-bg);
+  border-color: var(--status-error);
 }
 
 /* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */

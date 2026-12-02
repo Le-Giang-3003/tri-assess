@@ -647,9 +647,36 @@ svg.lucide.ic-sm {
   position: absolute;
   inset: 0 0 auto 0;
   height: 2px;
-  /* Dấu ấn FPT: cam FPT nhạt dần sang cam đào — chỉ ở vạch mở khu (DESIGN.md — Section). */
-  background: linear-gradient(90deg, #f37021, #fbb47a);
+  /* Vạch mở khu lấy từ token, không phải một mã màu cứng: trước đây là cam FPT đặc nên mọi khu
+     trên mọi trang đều kêu ngang nhau, và trong chế độ tối nó vẫn là cam của chế độ sáng. Mức
+     "kêu" giờ do `tone` của khu quyết định (xem .section.tone-*). */
+  background: var(--section-rule, var(--border-subtle));
   transform-origin: left center;
+}
+
+/* Ba mức sức nặng của một khu, để một trang không còn là một lưới card giống hệt nhau:
+   - mặc định: vạch mờ, nền surface — dữ liệu để đọc;
+   - `tone-action`: vạch màu hành động + viền đậm hơn — việc đang chờ người dùng làm;
+   - `tone-quiet`: bỏ hẳn card, chỉ còn tiêu đề và nội dung — thông tin phụ, không tranh chỗ. */
+.section.tone-action {
+  --section-rule: var(--primary);
+  border-color: var(--control-border);
+}
+.section.tone-quiet {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+.section.tone-quiet > header::before {
+  content: none;
+}
+.section.tone-quiet > header {
+  padding-top: 0;
+}
+.section.tone-quiet > header h2 {
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 .section > header h2 {
   font-size: 1.25rem;

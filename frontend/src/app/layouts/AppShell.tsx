@@ -25,9 +25,13 @@ import { UserMenu } from './UserMenu';
 const COLLAPSED_KEY = 'triassess.sidebar-collapsed';
 
 const itemBase =
-  'flex min-h-10 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors';
-const itemActive = 'bg-primary text-primary-foreground font-semibold';
-const itemIdle = 'text-muted-foreground hover:bg-accent hover:text-foreground';
+  'relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors';
+// Mục đang mở: nền chọn + chữ đậm + một vạch mực ở mép trái. Trước đây là cả ô tô đặc màu hành
+// động, nên mục đang đứng kêu to hơn mọi nút thật trên trang — và "đang ở đâu" không phải một
+// hành động. Ba dấu hiệu cùng lúc (nền, đậm, vạch) nên không phụ thuộc riêng màu.
+const itemActive =
+  'bg-accent text-foreground font-semibold before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full';
+const itemIdle = 'text-muted-foreground hover:bg-accent/60 hover:text-foreground';
 
 /**
  * Tooltip của thanh bên — chỉ gắn khi có nội dung (rail thu gọn, hoặc mô tả màn chưa dựng).
@@ -125,6 +129,18 @@ function SideNav({
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
+  const { pathname } = useLocation();
+  const groups = visibleGroups(roles);
+  // Người giữ nhiều role thấy nhiều khu một lúc; khu chứa trang đang mở được nói rõ bằng chữ đậm
+  // và một câu cho trình đọc màn hình, để "tôi đang ở nhánh nào" không phải suy ra từ việc dò xem
+  // mục sáng nằm ở đâu trong một danh sách dài.
+  const currentGroup = groups.find((g) =>
+    g.sections.some((s) =>
+      s.sheets.some((sheet) =>
+        sheet.activeWhen ? sheet.activeWhen.test(pathname) : pathname.startsWith(sheet.path),
+      ),
+    ),
+  );
   return (
     <nav aria-label="Điều hướng chính" className={cn('space-y-6', collapsed ? 'px-2' : 'px-3')}>
       <NavItem
@@ -136,18 +152,30 @@ function SideNav({
         onNavigate={onNavigate}
       />
 
-      {visibleGroups(roles).map((group) => (
+      {groups.map((group) => (
         <div key={group.label}>
           {collapsed ? (
             <hr className="border-border mx-2 mb-3" />
           ) : (
-            <p className="text-muted-foreground px-3 pb-2 text-xs font-semibold">{group.label}</p>
+            <p
+              className={cn(
+                'px-3 pb-2 text-sm font-semibold',
+                group === currentGroup ? 'text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {group.label}
+              {group === currentGroup && <span className="sr-only"> — khu hiện tại</span>}
+            </p>
           )}
           <div className={collapsed ? 'space-y-2' : 'space-y-3'}>
             {group.sections.map((section) => (
-              <section key={section.label} aria-label={collapsed ? section.label : undefined}>
-                {!collapsed && (
-                  <p className="text-subtle px-3 pt-1 pb-1 text-xs">{section.label}</p>
+              <section key={section.label} aria-label={section.label}>
+                {/* Nhóm một mục thì tiêu đề nhóm chỉ lặp lại tên mục — bỏ đi, trình đọc màn hình
+                    vẫn có nó qua `aria-label`. */}
+                {!collapsed && section.sheets.length > 1 && (
+                  <p className="text-subtle px-3 pt-1 pb-1 text-xs" aria-hidden="true">
+                    {section.label}
+                  </p>
                 )}
                 <ul className="space-y-0.5">
                   {section.sheets.map(
