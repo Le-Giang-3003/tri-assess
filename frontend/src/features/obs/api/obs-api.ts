@@ -258,8 +258,7 @@ export function useSessionAction(sessionId: number) {
 export function useMinutes(sessionId: number) {
   return useQuery({
     queryKey: [...OBS, 'minutes', sessionId],
-    queryFn: () =>
-      apiRequest<MinuteSet>({ method: 'GET', url: `${session(sessionId)}/minutes` }),
+    queryFn: () => apiRequest<MinuteSet>({ method: 'GET', url: `${session(sessionId)}/minutes` }),
     refetchInterval: (q) => (q.state.data?.isReadOnly ? false : 5000),
   });
 }

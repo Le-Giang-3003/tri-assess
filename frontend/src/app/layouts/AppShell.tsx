@@ -286,12 +286,12 @@ export function AppShell() {
                 <SideNav roles={roles} collapsed={collapsed} />
               </div>
 
-            <div className={cn('border-border border-t py-3', collapsed ? 'px-2' : 'px-3')}>
-              <div className={cn('mb-2 flex', collapsed && 'justify-center')}>
-                <NotificationBell />
+              <div className={cn('border-border border-t py-3', collapsed ? 'px-2' : 'px-3')}>
+                <div className={cn('mb-2 flex', collapsed && 'justify-center')}>
+                  <NotificationBell />
+                </div>
+                <UserMenu collapsed={collapsed} />
               </div>
-              <UserMenu collapsed={collapsed} />
-            </div>
 
               {/* Tay nắm nhỏ trên mép phải, ngang hàng logo — không chiếm chỗ của điều hướng hay thanh người dùng. */}
               <Tip direct content={toggleLabel}>

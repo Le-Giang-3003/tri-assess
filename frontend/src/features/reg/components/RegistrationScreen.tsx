@@ -187,7 +187,11 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
         <ChangeEditor rows={changes} onChange={setChanges} badRow={badRow} />
       </div>
       {patch.error && <ProblemNotice error={patch.error} messages={REG_MESSAGES} />}
-      {patch.isSuccess && <Note dismissible icon={CircleCheck}>Đã lưu bản nháp.</Note>}
+      {patch.isSuccess && (
+        <Note dismissible icon={CircleCheck}>
+          Đã lưu bản nháp.
+        </Note>
+      )}
       <Button
         type="button"
         disabled={invalid || patch.isPending}
@@ -214,8 +218,8 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
       <div className="border-border space-y-3 border-t pt-6">
         <h3 className="text-sm font-semibold">Gửi GVHD duyệt</h3>
         <p className="text-muted-foreground max-w-[64ch] text-xs">
-          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa {MAX_UPLOAD_MB} MB. Mã SHA-256 giúp đối chiếu
-          đúng bản đã gửi.
+          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa {MAX_UPLOAD_MB} MB. Mã SHA-256 giúp
+          đối chiếu đúng bản đã gửi.
         </p>
         <label htmlFor="submit-file" className="sr-only">
           File phiếu đăng ký

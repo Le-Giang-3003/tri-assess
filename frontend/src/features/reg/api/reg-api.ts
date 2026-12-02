@@ -29,7 +29,6 @@ function useRegMutation<TVars, TData>(fn: (vars: TVars) => Promise<TData>) {
   });
 }
 
-
 // ---- Phiên bản phiếu — FR-REG-01…05 ----
 
 export function useRegistrationVersions(teamId: number) {

@@ -32,7 +32,10 @@ function TraceabilitySummaryBlock({ matrix }: { matrix: TraceabilityMatrix }) {
     <div className="space-y-4">
       <dl className="figures grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
         {[
-          ['Tính năng chưa có UC hoàn thành', `${s.featuresWithoutCompletedUseCase} / ${s.inScopeFeatureCount}`],
+          [
+            'Tính năng chưa có UC hoàn thành',
+            `${s.featuresWithoutCompletedUseCase} / ${s.inScopeFeatureCount}`,
+          ],
           ['Use case hoàn thành', `${s.completedUseCaseCount} / ${s.useCaseCount}`],
           ['Khai xong chưa chứng minh', formatCount(s.claimedButNotVerifiedCount)],
           ['Workflow đã chốt', `${s.frozenWorkflowCount} / ${s.workflowCount}`],
@@ -47,7 +50,10 @@ function TraceabilitySummaryBlock({ matrix }: { matrix: TraceabilityMatrix }) {
       {matrix.features.length > 0 && (
         <ul className="divide-border divide-y text-sm">
           {matrix.features.map((f) => (
-            <li key={f.featureId} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+            <li
+              key={f.featureId}
+              className="flex flex-wrap items-baseline justify-between gap-2 py-2"
+            >
               <div className="min-w-0">
                 <span className="figures font-medium">{f.code}</span> {f.title}
                 <span className="text-muted-foreground text-xs">
@@ -81,9 +87,15 @@ function CommitTimelineBars({ weeks }: { weeks: { isoWeek: number; commitCount: 
           Tổng {formatCount(total)} commit qua {weeks.length} tuần
         </span>
       </div>
-      <ul className="border-border flex h-20 items-end gap-1 border-b pb-1" aria-label="Commit theo tuần ISO">
+      <ul
+        className="border-border flex h-20 items-end gap-1 border-b pb-1"
+        aria-label="Commit theo tuần ISO"
+      >
         {weeks.map((w) => (
-          <li key={w.isoWeek} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+          <li
+            key={w.isoWeek}
+            className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+          >
             <span
               className="bg-primary block w-full rounded-t-xs"
               style={{ height: `${Math.max(4, (w.commitCount / max) * 100)}%` }}
@@ -135,9 +147,13 @@ function CommitSharesTable({
             {shares.map((s) => (
               <tr key={s.studentId} className="border-border border-t">
                 <td className="px-4 py-3 font-medium">{nameOf(s.studentId)}</td>
-                <td className="figures px-4 py-3 text-right">{s.declaredSharePercent.toFixed(1)}%</td>
                 <td className="figures px-4 py-3 text-right">
-                  {s.commitSharePercent !== null ? `${s.commitSharePercent.toFixed(1)}%` : 'Chưa có dữ liệu'}
+                  {s.declaredSharePercent.toFixed(1)}%
+                </td>
+                <td className="figures px-4 py-3 text-right">
+                  {s.commitSharePercent !== null
+                    ? `${s.commitSharePercent.toFixed(1)}%`
+                    : 'Chưa có dữ liệu'}
                 </td>
                 <td className="figures px-4 py-3 text-right">
                   {s.deltaPercent !== null
@@ -189,199 +205,210 @@ export function DossierPage() {
           messages={OBS_MESSAGES}
           waiting={['DOSSIER_NOT_AVAILABLE']}
         >
-        {(d) => (
-          <div className="space-y-10">
-            <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-              <div className="space-y-1 text-sm">
-                <p className="font-medium">
-                  Nhóm <span className="figures">{d.projectCode}</span> · {d.milestoneType}
-                </p>
-                <p className="text-muted-foreground text-xs">
-                  Niêm phong {formatDateTime(d.sealedAt)}
-                  {d.commitSha && (
-                    <>
-                      {' '}
-                      · commit <span className="font-mono">{d.commitSha.slice(0, 7)}</span>
-                    </>
-                  )}
-                  {' · '}sinh lúc {formatShortDateTime(d.generatedAt)}
-                </p>
+          {(d) => (
+            <div className="space-y-10">
+              <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+                <div className="space-y-1 text-sm">
+                  <p className="font-medium">
+                    Nhóm <span className="figures">{d.projectCode}</span> · {d.milestoneType}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    Niêm phong {formatDateTime(d.sealedAt)}
+                    {d.commitSha && (
+                      <>
+                        {' '}
+                        · commit <span className="font-mono">{d.commitSha.slice(0, 7)}</span>
+                      </>
+                    )}
+                    {' · '}sinh lúc {formatShortDateTime(d.generatedAt)}
+                  </p>
+                </div>
+                {d.isIncomplete && (
+                  <StatusTag tone="alert">
+                    <AlertTriangle className="size-3" aria-hidden="true" />
+                    Thiếu tài liệu bắt buộc khi niêm phong
+                  </StatusTag>
+                )}
               </div>
-              {d.isIncomplete && (
-                <StatusTag tone="alert">
-                  <AlertTriangle className="size-3" aria-hidden="true" />
-                  Thiếu tài liệu bắt buộc khi niêm phong
-                </StatusTag>
-              )}
-            </div>
 
-            <Section id="use-cases" title="Tóm tắt Use case">
-              <dl className="figures grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
-                <div className="border-border border-t pt-2">
-                  <dt className="text-muted-foreground text-xs">Đã đăng ký (Report 3)</dt>
-                  <dd className="text-lg font-semibold">{formatCount(d.useCases.registeredCount)}</dd>
-                </div>
-                <div className="border-border border-t pt-2">
-                  <dt className="text-muted-foreground text-xs">Hoàn thành (demo đạt)</dt>
-                  <dd className="text-lg font-semibold">
-                    {formatCount(d.useCases.completedCount)}
-                    <span className="text-muted-foreground block text-xs font-normal">
-                      {d.useCases.completionRate !== null
-                        ? `${d.useCases.completionRate}%`
-                        : 'Chưa có dữ liệu tính tỷ lệ'}
-                    </span>
-                  </dd>
-                </div>
-                <div className="border-border border-t pt-2">
-                  <dt className="text-muted-foreground text-xs">Độ phức tạp TB trở lên</dt>
-                  <dd className="text-lg font-semibold">
-                    {formatCount(d.useCases.mediumCompletedCount)}
-                  </dd>
-                </div>
-                <div className="border-border border-t pt-2">
-                  <dt className="text-muted-foreground text-xs">Khai xong chưa kiểm chứng</dt>
-                  <dd className="text-lg font-semibold">
-                    {formatCount(d.useCases.claimedButNotVerifiedCount)}
-                  </dd>
-                </div>
-              </dl>
-            </Section>
-
-            {d.traceability && (
-              <Section id="traceability" title="Ma trận truy vết">
-                <TraceabilitySummaryBlock matrix={d.traceability} />
+              <Section id="use-cases" title="Tóm tắt Use case">
+                <dl className="figures grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
+                  <div className="border-border border-t pt-2">
+                    <dt className="text-muted-foreground text-xs">Đã đăng ký (Report 3)</dt>
+                    <dd className="text-lg font-semibold">
+                      {formatCount(d.useCases.registeredCount)}
+                    </dd>
+                  </div>
+                  <div className="border-border border-t pt-2">
+                    <dt className="text-muted-foreground text-xs">Hoàn thành (demo đạt)</dt>
+                    <dd className="text-lg font-semibold">
+                      {formatCount(d.useCases.completedCount)}
+                      <span className="text-muted-foreground block text-xs font-normal">
+                        {d.useCases.completionRate !== null
+                          ? `${d.useCases.completionRate}%`
+                          : 'Chưa có dữ liệu tính tỷ lệ'}
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="border-border border-t pt-2">
+                    <dt className="text-muted-foreground text-xs">Độ phức tạp TB trở lên</dt>
+                    <dd className="text-lg font-semibold">
+                      {formatCount(d.useCases.mediumCompletedCount)}
+                    </dd>
+                  </div>
+                  <div className="border-border border-t pt-2">
+                    <dt className="text-muted-foreground text-xs">Khai xong chưa kiểm chứng</dt>
+                    <dd className="text-lg font-semibold">
+                      {formatCount(d.useCases.claimedButNotVerifiedCount)}
+                    </dd>
+                  </div>
+                </dl>
               </Section>
-            )}
 
-            <Section id="contributions" title="Bảng đóng góp">
-              {d.contributions.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Nhóm chưa khai bảng đóng góp.</p>
-              ) : (
-                <div className="usr-table-scroll">
-                  <table className="w-full min-w-[34rem] text-left text-sm">
-                    <caption className="sr-only">
-                      Bảng đóng góp của nhóm trong hồ sơ minh chứng
-                    </caption>
-                    <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
-                      <tr>
-                        <th scope="col" className="px-4 py-2.5 font-medium">
-                          Sinh viên
-                        </th>
-                        <th scope="col" className="px-4 py-2.5 font-medium">
-                          Vai trò
-                        </th>
-                        <th scope="col" className="px-4 py-2.5 font-medium">
-                          Đường dẫn phụ trách
-                        </th>
-                        <th scope="col" className="px-4 py-2.5 text-right font-medium">
-                          Giờ công
-                        </th>
-                        <th scope="col" className="px-4 py-2.5 text-right font-medium">
-                          Tỉ lệ
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {d.contributions.map((r) => (
-                        <tr key={r.studentId} className="border-border border-t align-top">
-                          <td className="px-4 py-3">
-                            <div className="font-medium">{r.studentName}</div>
-                            {r.note && (
-                              <div className="text-muted-foreground text-xs">{r.note}</div>
-                            )}
-                          </td>
-                          <td className="px-4 py-3">{r.roleTitle}</td>
-                          <td className="px-4 py-3 font-mono text-xs whitespace-pre-line">
-                            {r.ownedPaths.join('\n') || '—'}
-                          </td>
-                          <td className="figures px-4 py-3 text-right">{r.manHours}</td>
-                          <td className="figures px-4 py-3 text-right font-medium">{r.sharePercent}%</td>
+              {d.traceability && (
+                <Section id="traceability" title="Ma trận truy vết">
+                  <TraceabilitySummaryBlock matrix={d.traceability} />
+                </Section>
+              )}
+
+              <Section id="contributions" title="Bảng đóng góp">
+                {d.contributions.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">Nhóm chưa khai bảng đóng góp.</p>
+                ) : (
+                  <div className="usr-table-scroll">
+                    <table className="w-full min-w-[34rem] text-left text-sm">
+                      <caption className="sr-only">
+                        Bảng đóng góp của nhóm trong hồ sơ minh chứng
+                      </caption>
+                      <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
+                        <tr>
+                          <th scope="col" className="px-4 py-2.5 font-medium">
+                            Sinh viên
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 font-medium">
+                            Vai trò
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 font-medium">
+                            Đường dẫn phụ trách
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                            Giờ công
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                            Tỉ lệ
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </Section>
-
-            <Section id="observations" title="Nhận định đã ghi (Internal & External)">
-              {d.observations.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Chưa có nhận định nào được ghi.</p>
-              ) : (
-                <ul className="divide-border divide-y text-sm">
-                  {d.observations.map((o, i) => (
-                    <li key={i} className="flex flex-wrap items-start justify-between gap-2 py-2.5">
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <SourceBadge source={o.source} />
-                          <span className="figures font-medium">{o.claimCode}</span>
-                          <span>{o.title}</span>
-                        </div>
-                        {o.note && <p className="text-muted-foreground text-xs">{o.note}</p>}
-                      </div>
-                      <StatusTag tone={o.status === 'Unavailable' ? 'neutral' : 'strong'}>
-                        {formatObsValue(o)}
-                      </StatusTag>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
-
-            <Section id="eligibility" title="Điều kiện cá nhân">
-              <EligibilityTable list={d.individualEligibility} />
-            </Section>
-
-            <Section
-              id="industry"
-              title="Bằng chứng Industry"
-              aside={<SourceBadge source="Industry" note="Công cụ + AI" />}
-            >
-              {d.industry === null ? (
-                <Note icon={Lock}>
-                  Được mở sau khi hội đồng khoá đánh giá (BR-31). Trước lúc khoá, số liệu công cụ
-                  và AI được che để bảo đảm phán định độc lập.
-                </Note>
-              ) : (
-                <div className="reveal block space-y-6">
-                  {/* Ghi chú, không phải lỗi: chỉ nói phần nào trống, phần còn lại vẫn hiện. */}
-                  {d.industry.unavailableReason && <Note>{d.industry.unavailableReason}</Note>}
-
-                  {d.industry.commitTimeline && d.industry.commitTimeline.length > 0 && (
-                    <CommitTimelineBars weeks={d.industry.commitTimeline} />
-                  )}
-
-                  {d.industry.commitShares && d.industry.commitShares.length > 0 && (
-                    <CommitSharesTable
-                      shares={d.industry.commitShares}
-                      contributions={d.contributions}
-                    />
-                  )}
-
-                  {d.industry.observations.length > 0 && (
-                    <div className="space-y-2">
-                      <h3 className="text-sm font-medium">Nhận định dẫn xuất từ công cụ</h3>
-                      <ul className="divide-border divide-y text-sm">
-                        {d.industry.observations.map((o, i) => (
-                          <li key={i} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
-                            <span>
-                              <span className="figures font-medium">{o.claimCode}</span> · {o.title}
-                            </span>
-                            <StatusTag tone={o.status === 'Unavailable' ? 'neutral' : 'strong'}>
-                              {formatObsValue(o)}
-                            </StatusTag>
-                          </li>
+                      </thead>
+                      <tbody>
+                        {d.contributions.map((r) => (
+                          <tr key={r.studentId} className="border-border border-t align-top">
+                            <td className="px-4 py-3">
+                              <div className="font-medium">{r.studentName}</div>
+                              {r.note && (
+                                <div className="text-muted-foreground text-xs">{r.note}</div>
+                              )}
+                            </td>
+                            <td className="px-4 py-3">{r.roleTitle}</td>
+                            <td className="px-4 py-3 font-mono text-xs whitespace-pre-line">
+                              {r.ownedPaths.join('\n') || '—'}
+                            </td>
+                            <td className="figures px-4 py-3 text-right">{r.manHours}</td>
+                            <td className="figures px-4 py-3 text-right font-medium">
+                              {r.sharePercent}%
+                            </td>
+                          </tr>
                         ))}
-                      </ul>
-                    </div>
-                  )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Section>
 
-                  <AiFindings findings={d.industry.aiFindings} />
-                </div>
-              )}
-            </Section>
-          </div>
-        )}
+              <Section id="observations" title="Nhận định đã ghi (Internal & External)">
+                {d.observations.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">Chưa có nhận định nào được ghi.</p>
+                ) : (
+                  <ul className="divide-border divide-y text-sm">
+                    {d.observations.map((o, i) => (
+                      <li
+                        key={i}
+                        className="flex flex-wrap items-start justify-between gap-2 py-2.5"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SourceBadge source={o.source} />
+                            <span className="figures font-medium">{o.claimCode}</span>
+                            <span>{o.title}</span>
+                          </div>
+                          {o.note && <p className="text-muted-foreground text-xs">{o.note}</p>}
+                        </div>
+                        <StatusTag tone={o.status === 'Unavailable' ? 'neutral' : 'strong'}>
+                          {formatObsValue(o)}
+                        </StatusTag>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Section>
+
+              <Section id="eligibility" title="Điều kiện cá nhân">
+                <EligibilityTable list={d.individualEligibility} />
+              </Section>
+
+              <Section
+                id="industry"
+                title="Bằng chứng Industry"
+                aside={<SourceBadge source="Industry" note="Công cụ + AI" />}
+              >
+                {d.industry === null ? (
+                  <Note icon={Lock}>
+                    Được mở sau khi hội đồng khoá đánh giá (BR-31). Trước lúc khoá, số liệu công cụ
+                    và AI được che để bảo đảm phán định độc lập.
+                  </Note>
+                ) : (
+                  <div className="reveal block space-y-6">
+                    {/* Ghi chú, không phải lỗi: chỉ nói phần nào trống, phần còn lại vẫn hiện. */}
+                    {d.industry.unavailableReason && <Note>{d.industry.unavailableReason}</Note>}
+
+                    {d.industry.commitTimeline && d.industry.commitTimeline.length > 0 && (
+                      <CommitTimelineBars weeks={d.industry.commitTimeline} />
+                    )}
+
+                    {d.industry.commitShares && d.industry.commitShares.length > 0 && (
+                      <CommitSharesTable
+                        shares={d.industry.commitShares}
+                        contributions={d.contributions}
+                      />
+                    )}
+
+                    {d.industry.observations.length > 0 && (
+                      <div className="space-y-2">
+                        <h3 className="text-sm font-medium">Nhận định dẫn xuất từ công cụ</h3>
+                        <ul className="divide-border divide-y text-sm">
+                          {d.industry.observations.map((o, i) => (
+                            <li
+                              key={i}
+                              className="flex flex-wrap items-baseline justify-between gap-2 py-2"
+                            >
+                              <span>
+                                <span className="figures font-medium">{o.claimCode}</span> ·{' '}
+                                {o.title}
+                              </span>
+                              <StatusTag tone={o.status === 'Unavailable' ? 'neutral' : 'strong'}>
+                                {formatObsValue(o)}
+                              </StatusTag>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <AiFindings findings={d.industry.aiFindings} />
+                  </div>
+                )}
+              </Section>
+            </div>
+          )}
         </Loaded>
       )}
     </Page>

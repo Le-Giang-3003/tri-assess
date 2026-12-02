@@ -19,7 +19,7 @@ export const Select = forwardRef<HTMLSelectElement, ComponentProps<'select'>>(fu
       ref={ref}
       className={cn(
         control,
-        'h-9 pr-8 [&_option]:bg-popover [&_option]:text-popover-foreground',
+        '[&_option]:bg-popover [&_option]:text-popover-foreground h-9 pr-8',
         className,
       )}
       {...props}

@@ -125,7 +125,10 @@ describe('AnalyticsScreen', () => {
   it('lỗi thật thì vẫn là lỗi, có mã để báo lại', async () => {
     routeBy([
       ['/auth/me', me()],
-      ['/teams/7/analytics', problem({ code: 'INTERNAL_ERROR', status: 500, source: 'Unexpected' })],
+      [
+        '/teams/7/analytics',
+        problem({ code: 'INTERNAL_ERROR', status: 500, source: 'Unexpected' }),
+      ],
       ['/teams/7', { id: 7, termId: 2, projectCode: 'FA26SE101' }],
     ]);
     show(<AnalyticsScreen teamId={7} />);
@@ -176,7 +179,10 @@ describe('StudentAnalyticsPanel', () => {
   it('lỗi tải số liệu không bị biến thành câu "chưa khai repository"', async () => {
     routeBy([
       ['/auth/me', me()],
-      ['/teams/7/analytics', problem({ code: 'INTERNAL_ERROR', status: 500, source: 'Unexpected' })],
+      [
+        '/teams/7/analytics',
+        problem({ code: 'INTERNAL_ERROR', status: 500, source: 'Unexpected' }),
+      ],
     ]);
     show(<StudentAnalyticsPanel />);
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());

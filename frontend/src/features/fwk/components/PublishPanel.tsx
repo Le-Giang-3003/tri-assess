@@ -112,8 +112,8 @@ export function PublishPanel({ framework }: { framework: Framework }) {
             disabled={!p.canPublish}
             consequence={
               <>
-                Sau khi publish, khung là <span className="font-medium">chỉ đọc vĩnh viễn</span>{' '}
-                và gán được cho mốc. Muốn đổi tiêu chí phải tạo phiên bản mới.
+                Sau khi publish, khung là <span className="font-medium">chỉ đọc vĩnh viễn</span> và
+                gán được cho mốc. Muốn đổi tiêu chí phải tạo phiên bản mới.
               </>
             }
             pending={publish.isPending}

@@ -9,9 +9,21 @@ import { WORDMARK_GLYPHS } from './brand-glyphs';
 function MarkPaths() {
   return (
     <>
-      <path d="M22.24 4.33 L2.00 40.55 L22.24 28.48 Z" fill="#9A3E0A" className="dark:fill-[#FDBA74]" />
-      <path d="M3.64 43.67 L44.36 43.67 L24.00 31.53 Z" fill="#005A9E" className="dark:fill-[#80C7FF]" />
-      <path d="M46.00 40.55 L25.76 4.33 L25.76 28.48 Z" fill="#087A35" className="dark:fill-[#86E5A8]" />
+      <path
+        d="M22.24 4.33 L2.00 40.55 L22.24 28.48 Z"
+        fill="#9A3E0A"
+        className="dark:fill-[#FDBA74]"
+      />
+      <path
+        d="M3.64 43.67 L44.36 43.67 L24.00 31.53 Z"
+        fill="#005A9E"
+        className="dark:fill-[#80C7FF]"
+      />
+      <path
+        d="M46.00 40.55 L25.76 4.33 L25.76 28.48 Z"
+        fill="#087A35"
+        className="dark:fill-[#86E5A8]"
+      />
     </>
   );
 }
@@ -39,7 +51,7 @@ export function TriangulationEmblem({
   return (
     <div
       className={cn(
-        'inline-flex items-center justify-center rounded-2xl border border-border bg-gradient-to-b from-primary/10 via-background to-background p-3 shadow-xs',
+        'border-border from-primary/10 via-background to-background inline-flex items-center justify-center rounded-2xl border bg-gradient-to-b p-3 shadow-xs',
         className,
       )}
     >

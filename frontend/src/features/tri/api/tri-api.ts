@@ -62,7 +62,10 @@ export function useSuggestedOutcome(sessionId: number, enabled: boolean) {
   return useQuery({
     queryKey: [...TRI, 'suggested', sessionId],
     queryFn: () =>
-      apiRequest<SuggestedOutcome>({ method: 'GET', url: `${session(sessionId)}/suggested-outcome` }),
+      apiRequest<SuggestedOutcome>({
+        method: 'GET',
+        url: `${session(sessionId)}/suggested-outcome`,
+      }),
     enabled,
   });
 }
@@ -140,7 +143,10 @@ export function useDefenseScores(sessionId: number, enabled: boolean) {
   return useQuery({
     queryKey: [...TRI, 'scores', sessionId],
     queryFn: () =>
-      apiRequest<DefenseScoreMatrix>({ method: 'GET', url: `${session(sessionId)}/defense-scores` }),
+      apiRequest<DefenseScoreMatrix>({
+        method: 'GET',
+        url: `${session(sessionId)}/defense-scores`,
+      }),
     enabled,
     retry: false,
   });
@@ -175,7 +181,10 @@ export function useDecisionDocument(decisionId: number, enabled: boolean) {
   return useQuery({
     queryKey: [...TRI, 'document', decisionId],
     queryFn: () =>
-      apiRequest<DecisionDocument>({ method: 'GET', url: `/decisions/${decisionId}/minutes-document` }),
+      apiRequest<DecisionDocument>({
+        method: 'GET',
+        url: `/decisions/${decisionId}/minutes-document`,
+      }),
     enabled,
     retry: false,
   });
@@ -186,7 +195,10 @@ export function useScoreSheet(decisionId: number, enabled: boolean) {
   return useQuery({
     queryKey: [...TRI, 'score-sheet', decisionId],
     queryFn: () =>
-      apiRequest<DefenseScoreAggregate>({ method: 'GET', url: `/decisions/${decisionId}/score-sheet` }),
+      apiRequest<DefenseScoreAggregate>({
+        method: 'GET',
+        url: `/decisions/${decisionId}/score-sheet`,
+      }),
     enabled,
     retry: false,
   });
@@ -195,7 +207,11 @@ export function useScoreSheet(decisionId: number, enabled: boolean) {
 /** FR-TRI-11: leader trả lời một mục cần xử lý của quyết định đã công bố. */
 export function useRespondActionItem() {
   return useTriMutation(({ id, response }: { id: number; response: string }) =>
-    apiRequest<ActionItem>({ method: 'POST', url: `/action-items/${id}/responses`, data: { response } }),
+    apiRequest<ActionItem>({
+      method: 'POST',
+      url: `/action-items/${id}/responses`,
+      data: { response },
+    }),
   );
 }
 
@@ -203,7 +219,11 @@ export function useRespondActionItem() {
 export function useReviewActionItem() {
   return useTriMutation(
     ({ id, verdict, note }: { id: number; verdict: 'verify' | 'reject'; note: string | null }) =>
-      apiRequest<ActionItem>({ method: 'POST', url: `/action-items/${id}/${verdict}`, data: { note } }),
+      apiRequest<ActionItem>({
+        method: 'POST',
+        url: `/action-items/${id}/${verdict}`,
+        data: { note },
+      }),
   );
 }
 
@@ -212,7 +232,10 @@ export function useCarryOverCandidates(roundId: number) {
   return useQuery({
     queryKey: [...TRI, 'candidates', roundId],
     queryFn: () =>
-      apiRequest<CarryOverCandidate[]>({ method: 'GET', url: `/rounds/${roundId}/carry-over-candidates` }),
+      apiRequest<CarryOverCandidate[]>({
+        method: 'GET',
+        url: `/rounds/${roundId}/carry-over-candidates`,
+      }),
     retry: false,
   });
 }
@@ -220,13 +243,18 @@ export function useCarryOverCandidates(roundId: number) {
 export function useCarryOvers(roundId: number) {
   return useQuery({
     queryKey: [...TRI, 'carry-overs', roundId],
-    queryFn: () => apiRequest<CarryOver[]>({ method: 'GET', url: `/rounds/${roundId}/carry-overs` }),
+    queryFn: () =>
+      apiRequest<CarryOver[]>({ method: 'GET', url: `/rounds/${roundId}/carry-overs` }),
     retry: false,
   });
 }
 
 export function useCreateCarryOvers(roundId: number) {
   return useTriMutation((items: CarryOverInput[]) =>
-    apiRequest<CarryOver[]>({ method: 'POST', url: `/rounds/${roundId}/carry-overs`, data: { items } }),
+    apiRequest<CarryOver[]>({
+      method: 'POST',
+      url: `/rounds/${roundId}/carry-overs`,
+      data: { items },
+    }),
   );
 }

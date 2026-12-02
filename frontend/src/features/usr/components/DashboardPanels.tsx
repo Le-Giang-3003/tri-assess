@@ -242,7 +242,10 @@ export function PermissionConflictsPanel() {
 
   if (working.error)
     return (
-      <ProblemNotice error={working.error} action={<RetryButton what="kỳ hiện tại" onRetry={working.refetch} />} />
+      <ProblemNotice
+        error={working.error}
+        action={<RetryButton what="kỳ hiện tại" onRetry={working.refetch} />}
+      />
     );
   if (working.isLoading) return <Skeleton rows={3} />;
   if (!working.activeTerm) return <Note>Chưa có kỳ nào đang hoạt động để kiểm xung đột.</Note>;

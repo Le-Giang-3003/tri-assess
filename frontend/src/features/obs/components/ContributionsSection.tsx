@@ -305,7 +305,10 @@ function Editor({
   const editingMeta = editingIndex !== null ? initialRows[editingIndex] : undefined;
   const otherShareTotal =
     editingIndex !== null
-      ? rows.reduce((sum, r, i) => (i === editingIndex ? sum : sum + (Number(r.sharePercent) || 0)), 0)
+      ? rows.reduce(
+          (sum, r, i) => (i === editingIndex ? sum : sum + (Number(r.sharePercent) || 0)),
+          0,
+        )
       : 0;
 
   return (
@@ -321,9 +324,7 @@ function Editor({
 
       <div className="usr-table-scroll">
         <table className="w-full min-w-[34rem] text-left text-sm">
-          <caption className="sr-only">
-            Danh sách thành viên để khai báo bảng đóng góp
-          </caption>
+          <caption className="sr-only">Danh sách thành viên để khai báo bảng đóng góp</caption>
           <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-medium">
@@ -380,9 +381,7 @@ function Editor({
                     ) : (
                       <span className="text-muted-foreground">Chưa có đường dẫn</span>
                     )}
-                    {summary && (
-                      <p className="text-muted-foreground truncate">{summary}</p>
-                    )}
+                    {summary && <p className="text-muted-foreground truncate">{summary}</p>}
                   </td>
                   <td className="figures px-4 py-3 text-right">{Number(r.manHours) || 0}</td>
                   <td className="figures px-4 py-3 text-right font-medium">
@@ -454,9 +453,7 @@ function Editor({
           draft={editingDraft}
           otherShareTotal={otherShareTotal}
           onClose={() => setEditingIndex(null)}
-          onApply={(next) =>
-            setRows((rs) => rs.map((r, j) => (j === editingIndex ? next : r)))
-          }
+          onApply={(next) => setRows((rs) => rs.map((r, j) => (j === editingIndex ? next : r)))}
         />
       )}
     </div>
@@ -521,8 +518,8 @@ export function ContributionsSection({
             {isSealed && (
               <Note icon={Lock}>
                 Bộ minh chứng đã niêm phong (
-                {submission.data?.sealedAt ? formatDateTime(submission.data.sealedAt) : 'Sealed'}) nên
-                bảng đóng góp chỉ đọc (BR-40).
+                {submission.data?.sealedAt ? formatDateTime(submission.data.sealedAt) : 'Sealed'})
+                nên bảng đóng góp chỉ đọc (BR-40).
               </Note>
             )}
 
@@ -547,7 +544,8 @@ export function ContributionsSection({
               <div className="usr-table-scroll">
                 <table className="w-full min-w-[34rem] text-left text-sm">
                   <caption className="sr-only">
-                    Bảng đóng góp của nhóm: vai trò, công việc, đường dẫn phụ trách, giờ công và tỉ lệ
+                    Bảng đóng góp của nhóm: vai trò, công việc, đường dẫn phụ trách, giờ công và tỉ
+                    lệ
                   </caption>
                   <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
                     <tr>
@@ -563,10 +561,16 @@ export function ContributionsSection({
                       <th scope="col" className="px-4 py-2.5 font-medium">
                         Đường dẫn phụ trách
                       </th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
+                      <th
+                        scope="col"
+                        className="px-4 py-2.5 text-right font-medium whitespace-nowrap"
+                      >
                         Giờ công
                       </th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
+                      <th
+                        scope="col"
+                        className="px-4 py-2.5 text-right font-medium whitespace-nowrap"
+                      >
                         Tỉ lệ
                       </th>
                     </tr>
@@ -606,8 +610,12 @@ export function ContributionsSection({
                         <td className="px-4 py-3 font-mono text-xs break-all whitespace-pre-line">
                           {r.ownedPaths.join('\n') || '—'}
                         </td>
-                        <td className="figures px-4 py-3 text-right whitespace-nowrap">{r.manHours}</td>
-                        <td className="figures px-4 py-3 text-right font-medium whitespace-nowrap">{r.sharePercent}%</td>
+                        <td className="figures px-4 py-3 text-right whitespace-nowrap">
+                          {r.manHours}
+                        </td>
+                        <td className="figures px-4 py-3 text-right font-medium whitespace-nowrap">
+                          {r.sharePercent}%
+                        </td>
                       </tr>
                     ))}
                   </tbody>

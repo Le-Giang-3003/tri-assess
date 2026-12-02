@@ -1,10 +1,14 @@
-import { expect, type Page,test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 // API được giả lập hoàn toàn: kiểm FE theo hợp đồng `docs/api/obs.md`, không chạm backend hay database.
 
 const ok = (data: unknown) => ({
   contentType: 'application/json',
-  body: JSON.stringify({ success: true, data, meta: { traceId: 't', timestamp: '2026-11-19T00:00:00Z', pagination: null } }),
+  body: JSON.stringify({
+    success: true,
+    data,
+    meta: { traceId: 't', timestamp: '2026-11-19T00:00:00Z', pagination: null },
+  }),
 });
 const problem = (status: number, code: string) => ({
   status,
@@ -12,12 +16,28 @@ const problem = (status: number, code: string) => ({
   body: JSON.stringify({ type: 'about:blank', title: code, status, code, detail: code }),
 });
 
-const privacy = { currentVersion: 1, acknowledgedVersion: 1, acknowledgementRequired: false, researchConsent: false, upcoming: null };
-const user = { id: 1, email: 'gv@fpt.edu.vn', fullName: 'GV Test', roles: ['Lecturer'], isFirstSignIn: false };
+const privacy = {
+  currentVersion: 1,
+  acknowledgedVersion: 1,
+  acknowledgementRequired: false,
+  researchConsent: false,
+  upcoming: null,
+};
+const user = {
+  id: 1,
+  email: 'gv@fpt.edu.vn',
+  fullName: 'GV Test',
+  roles: ['Lecturer'],
+  isFirstSignIn: false,
+};
 
 async function setup(page: Page, opts: { locked: boolean }) {
   await page.addInitScript(
-    ([s]) => localStorage.setItem('triassess.session', JSON.stringify({ state: { session: s }, version: 0 })),
+    ([s]) =>
+      localStorage.setItem(
+        'triassess.session',
+        JSON.stringify({ state: { session: s }, version: 0 }),
+      ),
     [
       {
         accessToken: 'a',
@@ -31,7 +51,9 @@ async function setup(page: Page, opts: { locked: boolean }) {
       },
     ],
   );
-  await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ contentType: 'text/css', body: '' }));
+  await page.route('https://fonts.googleapis.com/**', (r) =>
+    r.fulfill({ contentType: 'text/css', body: '' }),
+  );
   await page.route('**/api/v1/**', (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.replace('/api/v1', '');
@@ -39,7 +61,13 @@ async function setup(page: Page, opts: { locked: boolean }) {
     if (path === '/auth/me')
       return route.fulfill(
         ok({
-          user: { ...user, isActive: true, lastLoginAt: null, hasPassword: true, googleLinked: true },
+          user: {
+            ...user,
+            isActive: true,
+            lastLoginAt: null,
+            hasPassword: true,
+            googleLinked: true,
+          },
           roles: ['Lecturer'],
           student: null,
           lecturer: { lecturerCode: 'L1', department: null },
@@ -67,13 +95,26 @@ async function setup(page: Page, opts: { locked: boolean }) {
           reviewSessionId: 5,
           teamId: 7,
           isComplete: false,
-          rows: [{ studentId: 1, studentName: 'Lê Giang', studentCode: 'S1', isPresent: null, absenceReason: null, recordedAt: null }],
+          rows: [
+            {
+              studentId: 1,
+              studentName: 'Lê Giang',
+              studentCode: 'S1',
+              isPresent: null,
+              absenceReason: null,
+              recordedAt: null,
+            },
+          ],
         }),
       );
     if (path === '/review-sessions/5/minutes' && method === 'GET')
-      return route.fulfill(ok({ reviewSessionId: 5, isReadOnly: false, myCouncilRole: 'Chair', entries: [] }));
-    if (path === '/review-sessions/5/lock-judgments') return route.fulfill(problem(403, 'FORBIDDEN_ASSIGNMENT'));
-    if (path === '/submissions/19/analytics-snapshot') return route.fulfill(problem(403, 'FORBIDDEN_BEFORE_JUDGMENT_LOCK'));
+      return route.fulfill(
+        ok({ reviewSessionId: 5, isReadOnly: false, myCouncilRole: 'Chair', entries: [] }),
+      );
+    if (path === '/review-sessions/5/lock-judgments')
+      return route.fulfill(problem(403, 'FORBIDDEN_ASSIGNMENT'));
+    if (path === '/submissions/19/analytics-snapshot')
+      return route.fulfill(problem(403, 'FORBIDDEN_BEFORE_JUDGMENT_LOCK'));
     if (path === '/metric-definitions') return route.fulfill(ok([]));
     return route.fulfill(problem(404, 'NOT_FOUND'));
   });

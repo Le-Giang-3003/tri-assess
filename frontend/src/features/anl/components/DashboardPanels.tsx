@@ -77,7 +77,10 @@ export function PmEarlyWarningsPanel() {
 
   if (working.error)
     return (
-      <ProblemNotice error={working.error} action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />} />
+      <ProblemNotice
+        error={working.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />}
+      />
     );
   if (working.isLoading) return <Skeleton rows={3} />;
   if (!working.targetRound) return <Note>Kỳ chưa có mốc nào.</Note>;
@@ -170,7 +173,12 @@ export function StudentAnalyticsPanel() {
   const analytics = useTeamAnalytics(team?.teamId);
 
   if (me.error)
-    return <ProblemNotice error={me.error} action={<RetryButton what="nhóm của bạn" onRetry={() => void me.refetch()} />} />;
+    return (
+      <ProblemNotice
+        error={me.error}
+        action={<RetryButton what="nhóm của bạn" onRetry={() => void me.refetch()} />}
+      />
+    );
   if (!me.data) return <Skeleton rows={3} />;
   if (!team) return <Note>Bạn chưa thuộc nhóm nào.</Note>;
 

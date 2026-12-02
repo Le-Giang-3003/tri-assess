@@ -53,10 +53,9 @@ export function CouncilSessionsPanel() {
             </Note>
           );
 
-        const isPendingSession = (status: string) => status === 'InProgress' || status === 'Scheduled';
-        const sortPending = <
-          T extends { status: string; judgmentLockedAt: string | null },
-        >(
+        const isPendingSession = (status: string) =>
+          status === 'InProgress' || status === 'Scheduled';
+        const sortPending = <T extends { status: string; judgmentLockedAt: string | null }>(
           list: T[],
         ) =>
           [...list].sort((a, b) => {
@@ -65,7 +64,10 @@ export function CouncilSessionsPanel() {
           });
 
         const activeCouncils = councils
-          .map((c) => ({ ...c, sessions: sortPending(c.sessions.filter((s) => isPendingSession(s.status))) }))
+          .map((c) => ({
+            ...c,
+            sessions: sortPending(c.sessions.filter((s) => isPendingSession(s.status))),
+          }))
           .filter((c) => c.sessions.length > 0);
         const archivedCouncils = councils
           .map((c) => ({ ...c, sessions: c.sessions.filter((s) => !isPendingSession(s.status)) }))
@@ -247,7 +249,10 @@ export function InternalAssessmentPanel() {
 
   if (me.error)
     return (
-      <ProblemNotice error={me.error} action={<RetryButton what="nhóm hướng dẫn" onRetry={() => void me.refetch()} />} />
+      <ProblemNotice
+        error={me.error}
+        action={<RetryButton what="nhóm hướng dẫn" onRetry={() => void me.refetch()} />}
+      />
     );
   if (!me.data) return <Skeleton rows={3} />;
   // Thứ tự quan trọng: không có nhóm thì `termId` là undefined, `useRounds` KHÔNG chạy, và một
@@ -257,7 +262,10 @@ export function InternalAssessmentPanel() {
   // Và lỗi đọc chuỗi mốc phải là LỖI: rơi xuống câu "kỳ chưa có mốc nào" là nói sai sự thật.
   if (rounds.error)
     return (
-      <ProblemNotice error={rounds.error} action={<RetryButton what="chuỗi mốc" onRetry={() => void rounds.refetch()} />} />
+      <ProblemNotice
+        error={rounds.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={() => void rounds.refetch()} />}
+      />
     );
   if (rounds.isPending) return <Skeleton rows={3} />;
   if (!roundId) return <Note>Kỳ chưa có mốc nào để ghi đánh giá.</Note>;
@@ -290,14 +298,22 @@ export function ContributionsPanel() {
   const contributions = useContributions(roundId, team?.teamId ?? 0);
 
   if (me.error)
-    return <ProblemNotice error={me.error} action={<RetryButton what="nhóm của bạn" onRetry={() => void me.refetch()} />} />;
+    return (
+      <ProblemNotice
+        error={me.error}
+        action={<RetryButton what="nhóm của bạn" onRetry={() => void me.refetch()} />}
+      />
+    );
   if (!me.data) return <Skeleton rows={3} />;
   // Cùng cái bẫy như panel Đánh giá Internal: chưa có nhóm thì `useRounds` bị tắt và `isPending`
   // không bao giờ hết. Câu "chưa thuộc nhóm nào" phải đứng trước.
   if (!team) return <Note>Bạn chưa thuộc nhóm nào.</Note>;
   if (rounds.error)
     return (
-      <ProblemNotice error={rounds.error} action={<RetryButton what="chuỗi mốc" onRetry={() => void rounds.refetch()} />} />
+      <ProblemNotice
+        error={rounds.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={() => void rounds.refetch()} />}
+      />
     );
   if (rounds.isPending) return <Skeleton rows={3} />;
   if (!roundId) return <Note>Kỳ chưa có mốc nào để khai đóng góp.</Note>;

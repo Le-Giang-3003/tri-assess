@@ -97,9 +97,7 @@ export function EligibilityTable({ list }: { list: IndividualEligibility[] }) {
               <td className="px-4 py-3">
                 <ConditionCell
                   value={s.meetsMeetingAttendance}
-                  detail={
-                    s.supervisorMeetingRate !== null ? `${s.supervisorMeetingRate}%` : null
-                  }
+                  detail={s.supervisorMeetingRate !== null ? `${s.supervisorMeetingRate}%` : null}
                 />
               </td>
               <td className="space-y-1 px-4 py-3">

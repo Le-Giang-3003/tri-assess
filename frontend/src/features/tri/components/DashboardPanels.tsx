@@ -83,7 +83,10 @@ function Lists({ roundId }: { roundId: number }) {
               return acc;
             }, {}),
           )
-            .map(([status, n]) => `${CARRY_STATUS_LABEL[status as keyof typeof CARRY_STATUS_LABEL]} ${n}`)
+            .map(
+              ([status, n]) =>
+                `${CARRY_STATUS_LABEL[status as keyof typeof CARRY_STATUS_LABEL]} ${n}`,
+            )
             .join(' · ')}
         </p>
       )}
@@ -99,11 +102,13 @@ export function CarryOverPanel() {
 
   if (working.error)
     return (
-      <ProblemNotice error={working.error} action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />} />
+      <ProblemNotice
+        error={working.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />}
+      />
     );
   if (working.isLoading) return <Skeleton rows={3} />;
-  if (!secondDefense)
-    return <Note>Kỳ chưa có mốc Council 2, nên chưa có gì để chuyển tiếp.</Note>;
+  if (!secondDefense) return <Note>Kỳ chưa có mốc Council 2, nên chưa có gì để chuyển tiếp.</Note>;
 
   return <Lists roundId={secondDefense.id} />;
 }

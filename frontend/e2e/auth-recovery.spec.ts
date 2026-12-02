@@ -16,9 +16,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.goto(path);
         await expect(page.locator('.login-panel')).toBeVisible();
         await expect(page.locator('main h1')).toBeVisible();
-        expect(await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')).toBe(
-          true,
-        );
+        expect(
+          await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),
+        ).toBe(true);
       }
       await page.getByRole('link', { name: 'Về trang đăng nhập' }).click();
       await expect(page).toHaveURL(/\/login$/);

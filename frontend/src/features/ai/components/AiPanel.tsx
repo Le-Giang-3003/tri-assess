@@ -215,7 +215,9 @@ export function AiPanel({
               {latest.status === 'Failed' && (
                 <Note>Thiếu bằng chứng: {latest.error ?? 'AI không đưa ra được kết quả'}.</Note>
               )}
-              {latest.status === 'Succeeded' && <RunResults run={latest} visible={resultsVisible} />}
+              {latest.status === 'Succeeded' && (
+                <RunResults run={latest} visible={resultsVisible} />
+              )}
             </div>
           )
         }

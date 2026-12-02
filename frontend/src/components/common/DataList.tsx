@@ -34,12 +34,7 @@ export function StatusTag({
 }) {
   return (
     <span
-      className={cn(
-        'tag',
-        tone === 'strong' && 'strong',
-        tone === 'alert' && 'alert',
-        className,
-      )}
+      className={cn('tag', tone === 'strong' && 'strong', tone === 'alert' && 'alert', className)}
     >
       {children}
     </span>

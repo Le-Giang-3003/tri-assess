@@ -51,9 +51,7 @@ export function CompositionEditor({
         {rows.map((r, i) => (
           <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {r.label ? (
-              <span className="min-w-0 flex-1 text-sm wrap-anywhere">
-                {r.label}
-              </span>
+              <span className="min-w-0 flex-1 text-sm wrap-anywhere">{r.label}</span>
             ) : (
               <PersonPicker
                 kind={kind}

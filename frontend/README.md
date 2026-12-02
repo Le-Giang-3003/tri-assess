@@ -32,7 +32,7 @@ CORS chặn mọi request — mà thông điệp lỗi hiện ra **không hề n
 thời gian để lần ra. Thà để Vite báo "port in use" ngay.
 
 Thật sự phải chạy cổng khác thì sửa `Frontend:BaseUrl` cho khớp, rồi thêm URL callback mới vào
-*Authorized redirect URIs* của OAuth client ở Google Cloud Console.
+_Authorized redirect URIs_ của OAuth client ở Google Cloud Console.
 
 ---
 
@@ -114,20 +114,20 @@ Dùng **đúng** mã ba chữ của SRS làm tên thư mục, không tự dịch
 (`features/sch/` chứ không `features/scheduling/`). Nhờ vậy `FR-SCH-04` trong tài liệu tra được ra thư
 mục code chỉ bằng mắt.
 
-| Thư mục          | Module                      | Function | Trạng thái backend                                       |
-| ---------------- | --------------------------- | -------- | -------------------------------------------------------- |
-| `features/auth/` | Xác thực                    | 6        | **Xong** — 9 endpoint, API doc §3 có input/output đầy đủ |
-| `features/usr/`  | Người dùng và hệ thống      | 6        | **Xong** — 25 endpoint; `FR-USR-02` ở SCR-14 |
-| `features/acd/`  | Thiết lập học vụ            | 9        | **Xong** — 27 endpoint |
-| `features/reg/`  | Phạm vi và truy vết         | 10       | **Xong** — 20 endpoint |
-| `features/fwk/`  | Khung đánh giá              | 7        | **Xong** — 17 mục tài liệu (18 action) |
-| `features/sch/`  | Xếp lịch                    | 13       | **Xong** — 27 endpoint |
-| `features/evd/`  | Minh chứng                  | 8        | 7/8 FR xong — 11 endpoint (`EVD-05` là job nền) |
-| `features/obs/`  | Ghi nhận của các nguồn      | 11       | **Xong** — 20 mục tài liệu (26 action); chưa có SignalR cho `OBS-11` |
+| Thư mục          | Module                      | Function | Trạng thái backend                                                                                                |
+| ---------------- | --------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `features/auth/` | Xác thực                    | 6        | **Xong** — 9 endpoint, API doc §3 có input/output đầy đủ                                                          |
+| `features/usr/`  | Người dùng và hệ thống      | 6        | **Xong** — 25 endpoint; `FR-USR-02` ở SCR-14                                                                      |
+| `features/acd/`  | Thiết lập học vụ            | 9        | **Xong** — 27 endpoint                                                                                            |
+| `features/reg/`  | Phạm vi và truy vết         | 10       | **Xong** — 20 endpoint                                                                                            |
+| `features/fwk/`  | Khung đánh giá              | 7        | **Xong** — 17 mục tài liệu (18 action)                                                                            |
+| `features/sch/`  | Xếp lịch                    | 13       | **Xong** — 27 endpoint                                                                                            |
+| `features/evd/`  | Minh chứng                  | 8        | 7/8 FR xong — 11 endpoint (`EVD-05` là job nền)                                                                   |
+| `features/obs/`  | Ghi nhận của các nguồn      | 11       | **Xong** — 20 mục tài liệu (26 action); chưa có SignalR cho `OBS-11`                                              |
 | `features/ai/`   | AI Assessment Service       | 5        | **Xong** — 9 endpoint; panel ở SCR-42 (hội đồng) và màn minh chứng của GVHD, công tắc theo kỳ ở `/admin/settings` |
-| `features/anl/`  | Analytics Engine            | 4        | **Xong** — 5 endpoint |
-| `features/tri/`  | Triangulation và quyết định | 14       | **Xong** — ma trận, quyết định, điểm, mục cần xử lý ở SCR-42; chuyển hạng mục SCR-29 |
-| `features/rpt/`  | Báo cáo                     | 5        | **Xong** — tiến độ SCR-27, xuất SCR-28, thông báo SCR-05, kết quả sinh viên SCR-57/58 |
+| `features/anl/`  | Analytics Engine            | 4        | **Xong** — 5 endpoint                                                                                             |
+| `features/tri/`  | Triangulation và quyết định | 14       | **Xong** — ma trận, quyết định, điểm, mục cần xử lý ở SCR-42; chuyển hạng mục SCR-29                              |
+| `features/rpt/`  | Báo cáo                     | 5        | **Xong** — tiến độ SCR-27, xuất SCR-28, thông báo SCR-05, kết quả sinh viên SCR-57/58                             |
 
 Đã dựng thư mục con cho cả 12 module. Module mới thì dựng theo khuôn của `auth/` ở trên.
 
@@ -278,12 +278,11 @@ Sinh viên. Tài khoản giữ nhiều role chọn bảng bằng tab (`/?view=pm
 
 Mỗi dashboard có hai danh sách:
 
-| | Là gì |
-| --- | --- |
-| `panels` | Panel đã có dữ liệu thật — component nằm trong module của nó, `features/<mã>/components/DashboardPanels.tsx` |
-| `planned` | Panel đã biết sẽ có nhưng module chưa xong — hiện thành dòng "Sẽ gắn vào bảng này" kèm mã FR đang chờ |
+|           | Là gì                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------ |
+| `panels`  | Panel đã có dữ liệu thật — component nằm trong module của nó, `features/<mã>/components/DashboardPanels.tsx` |
+| `planned` | Panel đã biết sẽ có nhưng module chưa xong — hiện thành dòng "Sẽ gắn vào bảng này" kèm mã FR đang chờ        |
 
 **Làm xong một module thì gắn nó vào dashboard** theo ba bước ghi ở đầu `registry.ts`: viết panel trong
 module, chuyển dòng `planned` tương ứng sang `panels`, chạy `npm test` (`registry.test.ts` kiểm id trùng
 và lưới 12 cột không bị lỗ). Không cần sửa router, `HomePage` hay `RoleDashboard`.
-

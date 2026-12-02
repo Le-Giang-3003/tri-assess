@@ -14,7 +14,11 @@ import type { AuthSession } from '@/types/auth';
 
 import type { ClaimObservationSlot, ManualJudgmentInput } from '../types';
 import { ContributionsSection } from './ContributionsSection';
-import { ContributionsPanel, CouncilSessionsPanel, InternalAssessmentPanel } from './DashboardPanels';
+import {
+  ContributionsPanel,
+  CouncilSessionsPanel,
+  InternalAssessmentPanel,
+} from './DashboardPanels';
 import { EligibilityTable } from './EligibilityTable';
 import { OgaTable } from './InternalScreen';
 import { JudgmentTable } from './JudgmentTable';
@@ -127,7 +131,13 @@ describe('JudgmentTable', () => {
     render(
       <JudgmentTable
         slots={[
-          slot({ claimDefinitionId: 1, claimCode: 'C1a', title: 'Đã chấm', status: 'Recorded', number: 4 }),
+          slot({
+            claimDefinitionId: 1,
+            claimCode: 'C1a',
+            title: 'Đã chấm',
+            status: 'Recorded',
+            number: 4,
+          }),
           slot({ claimDefinitionId: 2, claimCode: 'C1b', title: 'Chưa chấm', status: null }),
         ]}
         readOnly={false}
@@ -160,7 +170,13 @@ const authSession = (): AuthSession => ({
   accessTokenExpiresAt: new Date(Date.now() + 900_000).toISOString(),
   refreshToken: 'refresh',
   refreshTokenExpiresAt: new Date(Date.now() + 86_400_000).toISOString(),
-  user: { id: 1, email: 'gv@fpt.edu.vn', fullName: 'GV', roles: ['Lecturer'], isFirstSignIn: false },
+  user: {
+    id: 1,
+    email: 'gv@fpt.edu.vn',
+    fullName: 'GV',
+    roles: ['Lecturer'],
+    isFirstSignIn: false,
+  },
   privacyNotice,
 });
 
@@ -301,7 +317,9 @@ describe('CouncilSessionsPanel', () => {
     useSession.setState({ session: authSession() });
     vi.mocked(apiRequest).mockReset().mockRejectedValue(new Error('mạng chết'));
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <MemoryRouter>
           <CouncilSessionsPanel />
         </MemoryRouter>
@@ -418,7 +436,9 @@ describe('SessionTabs enhancements', () => {
       });
 
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <DemoTab sessionId={11} />
       </QueryClientProvider>,
     );
@@ -430,7 +450,9 @@ describe('SessionTabs enhancements', () => {
     await waitFor(() => {
       const putCall = vi
         .mocked(apiRequest)
-        .mock.calls.find(([c]) => c.method === 'PUT' && c.url === '/review-sessions/11/demo-results');
+        .mock.calls.find(
+          ([c]) => c.method === 'PUT' && c.url === '/review-sessions/11/demo-results',
+        );
       expect(putCall?.[0].data).toEqual({
         demoBuildSha: null,
         workflows: [],
@@ -493,7 +515,9 @@ describe('SessionTabs enhancements', () => {
       });
 
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <MinutesTab sessionId={11} />
       </QueryClientProvider>,
     );
@@ -561,7 +585,9 @@ describe('SessionTabs enhancements', () => {
       });
 
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <DemoTab sessionId={11} />
       </QueryClientProvider>,
     );
@@ -649,7 +675,9 @@ describe('SessionTabs enhancements', () => {
       });
 
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <ContributionsSection teamId={7} roundId={2} canEdit canConfirm={false} />
       </QueryClientProvider>,
     );
@@ -681,7 +709,9 @@ describe('SessionTabs enhancements', () => {
   it('OgaTable hiển thị header gọn R1..R7 và xem được tên đầy đủ khi mở chú thích', () => {
     vi.mocked(apiRequest).mockReset().mockResolvedValue({});
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <MemoryRouter>
           <OgaTable
             teamId={7}
@@ -690,8 +720,18 @@ describe('SessionTabs enhancements', () => {
             data={{
               teamId: 7,
               components: [
-                { reportNo: 1, name: 'Project Introduction (Report 1)', weightPercent: 4, minPartScore: 2 },
-                { reportNo: 2, name: 'Project Management Plan (Report 2)', weightPercent: 8, minPartScore: 2 },
+                {
+                  reportNo: 1,
+                  name: 'Project Introduction (Report 1)',
+                  weightPercent: 4,
+                  minPartScore: 2,
+                },
+                {
+                  reportNo: 2,
+                  name: 'Project Management Plan (Report 2)',
+                  weightPercent: 8,
+                  minPartScore: 2,
+                },
               ],
               students: [
                 {

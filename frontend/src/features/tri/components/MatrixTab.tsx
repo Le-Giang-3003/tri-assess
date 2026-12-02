@@ -26,7 +26,8 @@ function cellText(cell: TriangulationCell | undefined, row: TriangulationRow) {
   if (cell.masked) return 'Đang che tới khi khoá đánh giá';
   if (cell.status === 'Unavailable') return 'Thiếu bằng chứng';
   if (row.valueType === 'Level') return cell.level ? LEVEL_LABEL[cell.level] : 'Chưa ghi';
-  if (row.valueType === 'YesNo') return cell.yesNo == null ? 'Chưa ghi' : cell.yesNo ? 'Có' : 'Không';
+  if (row.valueType === 'YesNo')
+    return cell.yesNo == null ? 'Chưa ghi' : cell.yesNo ? 'Có' : 'Không';
   return cell.number == null ? 'Chưa ghi' : String(cell.number);
 }
 
@@ -76,7 +77,12 @@ function ResolveForm({ row }: { row: TriangulationRow }) {
                   <option value="false">Không</option>
                 </Select>
               ) : (
-                <Input {...p} type="number" value={value} onChange={(e) => setValue(e.target.value)} />
+                <Input
+                  {...p}
+                  type="number"
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                />
               )
             }
           </Field>
@@ -126,7 +132,10 @@ export function MatrixTab({ sessionId }: { sessionId: number }) {
               </thead>
               <tbody>
                 {m.rows.map((row) => (
-                  <tr key={`${row.claimDefinitionId}-${row.studentId}`} className="border-border border-b align-top">
+                  <tr
+                    key={`${row.claimDefinitionId}-${row.studentId}`}
+                    className="border-border border-b align-top"
+                  >
                     <td className="py-2.5 pr-3">
                       <div className="font-medium">{row.claimCode}</div>
                       <div className="text-muted-foreground text-xs">
@@ -140,7 +149,11 @@ export function MatrixTab({ sessionId }: { sessionId: number }) {
                       return (
                         <td key={s.source} className="px-2 py-2.5">
                           {cellText(cell, row)}
-                          {!needed && <span className="text-muted-foreground block text-xs">không bắt buộc</span>}
+                          {!needed && (
+                            <span className="text-muted-foreground block text-xs">
+                              không bắt buộc
+                            </span>
+                          )}
                         </td>
                       );
                     })}
@@ -151,7 +164,9 @@ export function MatrixTab({ sessionId }: { sessionId: number }) {
                             {CLAIM_STATUS_LABEL[row.result.status]}
                           </StatusTag>
                           {row.result.insufficientEvidence && (
-                            <span className="text-muted-foreground block text-xs">thiếu bằng chứng</span>
+                            <span className="text-muted-foreground block text-xs">
+                              thiếu bằng chứng
+                            </span>
                           )}
                           {row.result.status === 'Conflict' && <ResolveForm row={row} />}
                         </>

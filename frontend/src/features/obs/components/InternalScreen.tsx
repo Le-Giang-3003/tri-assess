@@ -128,7 +128,9 @@ export function OgaTable({
                   const hasDraft = draftVal !== undefined && draftVal !== '';
                   const effectiveScore = hasDraft ? Number(draftVal) : p.score;
                   const belowMin =
-                    effectiveScore !== null && !Number.isNaN(effectiveScore) && effectiveScore < minScore;
+                    effectiveScore !== null &&
+                    !Number.isNaN(effectiveScore) &&
+                    effectiveScore < minScore;
 
                   return (
                     <td key={p.reportNo} className="px-2.5 py-2.5 text-right whitespace-nowrap">
@@ -146,7 +148,10 @@ export function OgaTable({
                             placeholder={p.score === null ? '—' : String(p.score)}
                             value={draftVal ?? ''}
                             onChange={(e) =>
-                              setDraft((d) => ({ ...d, [key(s.studentId, p.reportNo)]: e.target.value }))
+                              setDraft((d) => ({
+                                ...d,
+                                [key(s.studentId, p.reportNo)]: e.target.value,
+                              }))
                             }
                           />
                           {belowMin && (
@@ -304,14 +309,16 @@ export function InternalScreen({ teamId }: { teamId: number }) {
       <Section
         id="judgments"
         title="Nhận định Internal"
-        aside={internal.data?.sealedAt ? `Niêm phong ${formatDateTime(internal.data.sealedAt)}` : undefined}
+        aside={
+          internal.data?.sealedAt
+            ? `Niêm phong ${formatDateTime(internal.data.sealedAt)}`
+            : undefined
+        }
       >
         <Loaded query={internal} rows={6} messages={OBS_MESSAGES}>
           {(data) => (
             <div className="space-y-3">
-              {data.isReadOnly && (
-                <Note icon={Lock}>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>
-              )}
+              {data.isReadOnly && <Note icon={Lock}>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>}
               <JudgmentTable
                 slots={data.claims}
                 readOnly={data.isReadOnly || !access.isSupervisor}

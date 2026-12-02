@@ -26,7 +26,10 @@ import {
   PmEarlyWarningsPanel,
   StudentAnalyticsPanel,
 } from '@/features/anl/components/DashboardPanels';
-import { AdminCatalogsPanel, StudentEvidencePanel } from '@/features/evd/components/DashboardPanels';
+import {
+  AdminCatalogsPanel,
+  StudentEvidencePanel,
+} from '@/features/evd/components/DashboardPanels';
 import { FrameworkReadinessPanel } from '@/features/fwk/components/DashboardPanels';
 import {
   ContributionsPanel,

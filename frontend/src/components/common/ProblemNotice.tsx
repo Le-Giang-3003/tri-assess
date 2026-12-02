@@ -1,4 +1,4 @@
-import { CircleAlert, Clock, KeyRound, type LucideIcon,ShieldX } from 'lucide-react';
+import { CircleAlert, Clock, KeyRound, type LucideIcon, ShieldX } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { ApiError, toApiError } from '@/lib/problem-details';
@@ -8,8 +8,7 @@ import { cn } from '@/lib/utils';
 const COMMON_MESSAGES: Record<string, string> = {
   FORBIDDEN_ROLE: 'Tài khoản của bạn không có vai trò được dùng chức năng này.',
   FORBIDDEN_ASSIGNMENT: 'Bạn không được phân công cho nhóm hoặc lượt này.',
-  FORBIDDEN_BEFORE_JUDGMENT_LOCK:
-    'Nội dung này đang được che và sẽ mở khi hội đồng khoá đánh giá.',
+  FORBIDDEN_BEFORE_JUDGMENT_LOCK: 'Nội dung này đang được che và sẽ mở khi hội đồng khoá đánh giá.',
   RATE_LIMITED: 'Bạn thao tác quá nhanh. Đợi một lát rồi thử lại.',
   NETWORK_ERROR: 'Không kết nối được máy chủ. Kiểm tra kết nối mạng rồi thử lại.',
 };

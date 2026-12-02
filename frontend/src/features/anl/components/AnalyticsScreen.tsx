@@ -146,7 +146,9 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
                         )}
                       </td>
                       <td className="py-2 pr-4">
-                        {s.gitHubUsername ?? <span className="text-muted-foreground">Chưa khai</span>}
+                        {s.gitHubUsername ?? (
+                          <span className="text-muted-foreground">Chưa khai</span>
+                        )}
                       </td>
                       <td className="py-2 pr-4 text-right tabular-nums">
                         {pct(s.declaredSharePercent)}

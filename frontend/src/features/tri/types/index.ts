@@ -1,7 +1,6 @@
 // Kiểu của module TRI — docs/api/tri.md (mục TypeScript). Giữ nguyên tên field.
 
-export type ClaimResultStatus =
-  | 'Pending' | 'SingleSource' | 'Consistent' | 'Conflict' | 'Resolved';
+export type ClaimResultStatus = 'Pending' | 'SingleSource' | 'Consistent' | 'Conflict' | 'Resolved';
 export type ClaimVerdict = 'Met' | 'NeedsRevision' | 'NotMet';
 /** Từ TỐT xuống XẤU — mọi phép so sánh của BR-28/BR-30/BR-35 dựa vào thứ tự này. */
 export type MilestoneOutcome = 'Pass' | 'PassWithRevisions' | 'RetakeDefense2' | 'Redo';
@@ -306,7 +305,11 @@ export interface DecisionEditInput {
   finalOutcome?: MilestoneOutcome | null;
   outcomeNote?: string | null;
   revisionDueAt?: string | null;
-  studentOutcomes?: { studentId: number; finalOutcome: MilestoneOutcome | null; outcomeNote: string | null }[];
+  studentOutcomes?: {
+    studentId: number;
+    finalOutcome: MilestoneOutcome | null;
+    outcomeNote: string | null;
+  }[];
 }
 
 export interface ActionItemInput {
