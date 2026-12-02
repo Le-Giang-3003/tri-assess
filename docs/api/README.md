@@ -37,6 +37,28 @@
 chưa có thì file để trống. Danh sách endpoint *dự kiến* (để backend lên kế hoạch, **không phải hợp đồng**)
 ở [planned-endpoints.md](planned-endpoints.md).
 
+**Cột *Endpoint* ở bảng trên đếm theo MỤC TÀI LIỆU, không theo action của controller.** Một mục gộp được
+nhiều action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues`
+thành một mục), nên tổng ở đây nhỏ hơn 217 action đếm từ code. Hai cách đếm đều đúng cho việc của mình —
+**đừng "sửa" cái này cho khớp cái kia**.
+
+### Ghi chú của endpoint — [endpoint-notes.md](endpoint-notes.md)
+
+**Từ 2026-12-02 Swagger UI không còn hiển thị ghi chú của endpoint.** `SwaggerNotesFilter` gỡ `summary`,
+`description` và mô tả tag khỏi tài liệu OpenAPI, để danh sách 217 action quét được bằng mắt. Ghi chú vẫn
+nằm nguyên trong code — IDE tooltip vẫn thấy, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR.
+
+Bản gom để đối chiếu khi làm là [`endpoint-notes.md`](endpoint-notes.md): toàn bộ ghi chú của **217
+action** — mã FR, quy tắc BR, danh sách mã lỗi, phân quyền hai lớp — kèm mục *Chỗ chưa chuẩn* liệt kê
+điểm lệch so với checklist PR §5. **File đó được SINH RA từ code, đừng sửa tay:**
+
+```powershell
+node docs/api/build-endpoint-notes.mjs
+```
+
+Mô tả của **tham số** và của **schema** KHÔNG bị gỡ — người gọi API vẫn cần chúng để điền đúng request.
+Muốn xem lại ghi chú ngay trên Swagger thì đặt `Swagger:ShowOperationNotes` = `true`.
+
 ---
 
 ## 1. Quy ước chung

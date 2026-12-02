@@ -112,7 +112,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     foreach (var proxy in knownProxies) options.KnownProxies.Add(IPAddress.Parse(proxy));
 });
 
-builder.Services.AddTriAssessSwagger();
+builder.Services.AddTriAssessSwagger(builder.Configuration);
 
 var app = builder.Build();
 
