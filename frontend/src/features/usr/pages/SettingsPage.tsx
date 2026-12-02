@@ -126,12 +126,24 @@ function VersionContent({ version }: { version: number }) {
   );
 }
 
+// Nhãn, mức trần ký tự và một câu gợi ý đặt trong ô — người soạn thấy ngay phải viết gì chứ không
+// phải mở ⓘ ra đọc.
 const sections = [
-  ['dataCollected', 'Lưu những dữ liệu gì', 2000],
-  ['purposes', 'Dùng để làm gì', 2000],
-  ['retention', 'Lưu bao lâu', 1000],
-  ['llmDisclosure', 'Dữ liệu gửi cho nhà cung cấp AI nào', 2000],
-  ['contact', 'Liên hệ ai', 500],
+  [
+    'dataCollected',
+    'Lưu những dữ liệu gì',
+    2000,
+    'Hồ sơ sinh viên, minh chứng đã nộp, hoạt động repository…',
+  ],
+  ['purposes', 'Dùng để làm gì', 2000, 'Đánh giá đồ án, thống kê chất lượng, nghiên cứu…'],
+  ['retention', 'Lưu bao lâu', 1000, 'Sau khi kỳ đóng, dữ liệu đánh giá còn giữ bao lâu.'],
+  [
+    'llmDisclosure',
+    'Dữ liệu gửi cho nhà cung cấp AI nào',
+    2000,
+    'Tên nhà cung cấp, và dữ liệu đã lọc những gì trước khi gửi.',
+  ],
+  ['contact', 'Liên hệ ai', 500, 'Email và bộ phận nhận yêu cầu về dữ liệu cá nhân.'],
 ] as const;
 
 const text = (max: number) =>
@@ -166,7 +178,8 @@ function PublishForm({
       effectiveAt: '',
     },
   });
-  const effectiveAt = useWatch({ control: form.control, name: 'effectiveAt' });
+  const values = useWatch({ control: form.control });
+  const effectiveAt = values.effectiveAt;
 
   if (blockedByPending) {
     return (
@@ -189,34 +202,35 @@ function PublishForm({
   };
 
   return (
-    <form noValidate className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-      {/* Hai ô một hàng: xếp dọc cả năm ô làm khu này cao gấp đôi khu bên cạnh. Ô cuối ghép với
-          ngày hiệu lực nên hàng nào cũng đủ hai ô, không để lỗ. */}
-      <div className="grid gap-x-6 gap-y-4 lg:grid-cols-2">
-        {sections.map(([name, label, max]) => (
+    <form noValidate className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+      {/* Hai ô một hàng: xếp dọc cả năm ô làm khu này cao gấp đôi khu bên cạnh. `field-grid` chừa
+          sẵn hai dòng cho mỗi hàng nhãn nên nhãn dài không đẩy ô nhập lệch với ô cùng hàng. "Liên
+          hệ ai" ngắn hơn hẳn bốn mục kia nên nằm trọn một hàng, không để lỗ ở hàng thứ ba. */}
+      <div className="field-grid grid gap-x-6 gap-y-4 lg:grid-cols-2">
+        {sections.map(([name, label, max, placeholder]) => (
           <Field
             key={name}
+            className={name === 'contact' ? 'lg:col-span-2' : undefined}
             label={label}
-            hint={`Markdown: đoạn văn, gạch đầu dòng, **đậm**. Tối đa ${max} ký tự.`}
+            hint="Markdown: đoạn văn, gạch đầu dòng, **đậm**."
             error={form.formState.errors[name]?.message}
           >
-            {(a) => <Textarea {...a} rows={4} {...form.register(name)} />}
+            {(a) => (
+              <>
+                <Textarea
+                  {...a}
+                  rows={name === 'contact' ? 2 : 4}
+                  placeholder={placeholder}
+                  maxLength={max}
+                  {...form.register(name)}
+                />
+                <p className="figures text-muted-foreground text-right text-xs">
+                  {(values[name] ?? '').length}/{max}
+                </p>
+              </>
+            )}
           </Field>
         ))}
-        <Field
-          label="Hiệu lực từ (giờ Việt Nam)"
-          hint="Bỏ trống = hiệu lực ngay. Đặt ngày sau để người dùng xác nhận trước, không bị chặn đột ngột."
-          error={form.formState.errors.effectiveAt?.message}
-        >
-          {(a) => (
-            <Input
-              {...a}
-              type="datetime-local"
-              className="figures h-9"
-              {...form.register('effectiveAt')}
-            />
-          )}
-        </Field>
       </div>
       {publish.error && <ProblemNotice error={publish.error} messages={NOTICE_MESSAGES} />}
       {publish.isSuccess && (
@@ -227,18 +241,45 @@ function PublishForm({
             : `chờ hiệu lực từ ${formatDateTime(publish.data.effectiveAt)}.`}
         </Note>
       )}
-      <InlineConfirm
-        variant="default"
-        label="Đăng phiên bản"
-        confirmLabel="Đăng phiên bản"
-        consequence={
-          effectiveAt
-            ? 'Bản mới chờ hiệu lực. Từ thời điểm đó, ai chưa xác nhận sẽ bị chặn ở màn thông báo tới khi xác nhận.'
-            : 'Bản mới hiệu lực ngay: MỌI người dùng bị chặn ở màn thông báo ở request kế tiếp, tới khi xác nhận lại.'
-        }
-        pending={publish.isPending}
-        onConfirm={() => form.handleSubmit(submit)()}
-      />
+      {/* Mốc hiệu lực là một lựa chọn của việc đăng, không phải một mục nội dung: để cạnh nút thay
+          vì ghép vào lưới ô văn bản, nơi nó lọt giữa những ô cao gấp ba. */}
+      <div className="border-border flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-t pt-4">
+        <Field
+          label="Hiệu lực từ"
+          hint="Đặt ngày sau để người dùng xác nhận trước, không bị chặn đột ngột."
+          error={form.formState.errors.effectiveAt?.message}
+        >
+          {(a) => (
+            <>
+              <Input
+                {...a}
+                type="datetime-local"
+                className="figures h-9"
+                {...form.register('effectiveAt')}
+              />
+              {/* Trình duyệt vẽ ô này theo locale của máy — có máy ra mm/dd/yyyy — nên nhắc lại
+                  mốc đã chọn bằng chữ, đúng thứ tự ngày/tháng và đúng múi giờ. */}
+              <p className="text-muted-foreground text-xs">
+                {effectiveAt && !Number.isNaN(Date.parse(`${effectiveAt}:00+07:00`))
+                  ? `Hiệu lực ${formatDateTime(`${effectiveAt}:00+07:00`)} giờ Việt Nam`
+                  : 'Bỏ trống = hiệu lực ngay khi đăng'}
+              </p>
+            </>
+          )}
+        </Field>
+        <InlineConfirm
+          variant="default"
+          label="Đăng phiên bản"
+          confirmLabel="Đăng phiên bản"
+          consequence={
+            effectiveAt
+              ? 'Bản mới chờ hiệu lực. Từ thời điểm đó, ai chưa xác nhận sẽ bị chặn ở màn thông báo tới khi xác nhận.'
+              : 'Bản mới hiệu lực ngay: MỌI người dùng bị chặn ở màn thông báo ở request kế tiếp, tới khi xác nhận lại.'
+          }
+          pending={publish.isPending}
+          onConfirm={() => form.handleSubmit(submit)()}
+        />
+      </div>
     </form>
   );
 }
@@ -269,7 +310,7 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
         onSubmit={apply}
         role="search"
         aria-label="Lọc người xác nhận"
-        className="usr-notice-filter"
+        className="usr-notice-filter usr-filter-panel"
       >
         <div className="usr-notice-filter-fields">
           <Field label="Phiên bản">
@@ -304,12 +345,16 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
               </Select>
             )}
           </Field>
-          <Field label="Tìm">
-            {(a) => <Input {...a} name="q" className="h-9" maxLength={100} />}
+          <Field label="Tìm người">
+            {(a) => (
+              <Input {...a} name="q" className="h-9" maxLength={100} placeholder="Tên hoặc email" />
+            )}
           </Field>
         </div>
         <div className="usr-filter-actions">
-          <Button type="submit">
+          {/* `outline`: lọc lại một danh sách thì đổi lại được ngay, không cùng cấp với nút đăng
+              phiên bản ở khu bên cạnh — thứ chặn mọi người dùng tới khi họ xác nhận. */}
+          <Button type="submit" variant="outline">
             <Search aria-hidden="true" />
             Lọc
           </Button>

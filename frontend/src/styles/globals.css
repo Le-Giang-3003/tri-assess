@@ -379,6 +379,18 @@
 .iconfirm {
   animation: unfold 220ms var(--ease);
 }
+/* Lưới nhiều `Field` cạnh nhau: nhãn dài hai dòng đẩy ô nhập của nó xuống, lệch với ô nhập cùng
+   hàng. Chừa sẵn hai dòng cho mọi hàng nhãn trong lưới và dồn nhãn xuống sát ô nhập, nên mọi ô
+   nhập trong một hàng bắt đầu cùng một độ cao dù nhãn dài ngắn khác nhau. Chỉ từ `lg` (64rem) —
+   dưới đó lưới về một cột nên không có gì để so lệch, chừa chỗ chỉ thêm khoảng trống. Dùng lớp
+   này cho lưới chuyển nhiều cột ở `lg`; lưới chuyển ở breakpoint khác thì sửa ngưỡng dưới đây. */
+@media (min-width: 64rem) {
+  .field-grid > * > div:first-child {
+    min-height: 2.5rem;
+    align-items: flex-end;
+  }
+}
+
 /* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */
 .pop-in {
   animation: pop 240ms var(--ease) both;
