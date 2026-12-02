@@ -31,11 +31,22 @@ function AddForm({ decisionId }: { decisionId: number }) {
     >
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Mục cần xử lý mới" className="min-w-64 flex-1">
-          {(p) => <Input {...p} maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              maxLength={300}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          )}
         </Field>
         <Field label="Mức">
           {(p) => (
-            <Select {...p} value={priority} onChange={(e) => setPriority(e.target.value as ActionItemPriority)}>
+            <Select
+              {...p}
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as ActionItemPriority)}
+            >
               {Object.entries(PRIORITY_LABEL).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -78,11 +89,22 @@ function EditForm({ item, onDone }: { item: ActionItem; onDone: () => void }) {
     >
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Nội dung" className="min-w-64 flex-1">
-          {(p) => <Input {...p} maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              maxLength={300}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          )}
         </Field>
         <Field label="Mức">
           {(p) => (
-            <Select {...p} value={priority} onChange={(e) => setPriority(e.target.value as ActionItemPriority)}>
+            <Select
+              {...p}
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as ActionItemPriority)}
+            >
               {Object.entries(PRIORITY_LABEL).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -94,7 +116,12 @@ function EditForm({ item, onDone }: { item: ActionItem; onDone: () => void }) {
       </div>
       <Field label="Mô tả">
         {(p) => (
-          <Textarea {...p} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <Textarea
+            {...p}
+            maxLength={4000}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
         )}
       </Field>
       <div className="flex gap-2">
@@ -157,7 +184,11 @@ export function ActionItems({ decision }: { decision: Decision }) {
       {decision.actionItems.length === 0 && (
         <p className="text-muted-foreground text-sm">Chưa có mục nào.</p>
       )}
-      <ul className="divide-border divide-y">
+      <ul
+        className="record-scroll divide-border divide-y"
+        aria-label="Danh sách việc cần làm"
+        tabIndex={0}
+      >
         {decision.actionItems.map((item) => (
           <li key={item.id} className="space-y-2 py-2.5 text-sm">
             <div className="flex flex-wrap items-center gap-2">
@@ -171,7 +202,11 @@ export function ActionItems({ decision }: { decision: Decision }) {
               )}
               {draft && editing !== item.id && (
                 <span className="ml-auto flex gap-2">
-                  <Button variant="outline" className="h-8 px-2" onClick={() => setEditing(item.id)}>
+                  <Button
+                    variant="outline"
+                    className="h-8 px-2"
+                    onClick={() => setEditing(item.id)}
+                  >
                     Sửa
                   </Button>
                   <Button
@@ -190,10 +225,14 @@ export function ActionItems({ decision }: { decision: Decision }) {
             ) : (
               <>
                 <div>{item.title}</div>
-                {item.description && <p className="text-muted-foreground whitespace-pre-wrap">{item.description}</p>}
+                {item.description && (
+                  <p className="text-muted-foreground whitespace-pre-wrap">{item.description}</p>
+                )}
               </>
             )}
-            {item.response && <p className="bg-muted/50 rounded-md p-2">Phản hồi: {item.response}</p>}
+            {item.response && (
+              <p className="bg-muted/50 rounded-md p-2">Phản hồi: {item.response}</p>
+            )}
             {item.verificationNote && (
               <p className="text-muted-foreground">Nhận xét: {item.verificationNote}</p>
             )}

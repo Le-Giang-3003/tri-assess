@@ -40,7 +40,7 @@ function Versions({
 }) {
   const versionOf = (id: number | null) => versions.find((v) => v.id === id)?.version;
   return (
-    <ol aria-label="Các phiên bản" className="space-y-1">
+    <ol aria-label="Các phiên bản" className="record-scroll space-y-1" tabIndex={0}>
       {versions.map((v) => {
         const here = v.id === current.id;
         const superseded = versionOf(v.supersedesFrameworkId);
@@ -160,7 +160,11 @@ function Group({ title, count, children }: { title: string; count: number; child
 
 function ClaimList({ claims }: { claims: ClaimSummary[] }) {
   return (
-    <ul className="divide-border border-border divide-y border-y">
+    <ul
+      className="record-scroll divide-border border-border divide-y border-y"
+      aria-label="Danh sách nhận định"
+      tabIndex={0}
+    >
       {claims.map((c) => (
         <li key={c.code} className="grid gap-x-3 py-2 text-sm sm:grid-cols-[5rem_minmax(0,1fr)]">
           <span className="figures font-semibold">{c.code}</span>
@@ -267,7 +271,11 @@ function Compare({ versions, current }: { versions: HistoryVersion[]; current: F
                     )}
                     {d.changedClaims.length > 0 && (
                       <Group title="Đổi nhận định" count={d.changedClaims.length}>
-                        <ul className="space-y-5">
+                        <ul
+                          className="record-scroll space-y-5"
+                          aria-label="Nhận định đã thay đổi"
+                          tabIndex={0}
+                        >
                           {d.changedClaims.map((c) => (
                             <li key={c.code} className="space-y-1.5">
                               <p className="text-sm">
@@ -313,7 +321,11 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
           {u.rounds.length === 0 ? (
             <p className="text-muted-foreground text-sm">Chưa mốc nào dùng phiên bản này.</p>
           ) : (
-            <ul className="divide-border border-border divide-y border-y">
+            <ul
+              className="record-scroll divide-border border-border divide-y border-y"
+              aria-label="Mốc sử dụng phiên bản"
+              tabIndex={0}
+            >
               {u.rounds.map((r) => (
                 <li
                   key={r.roundId}
@@ -350,7 +362,11 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
               <p className="text-sm font-medium">Quyết định đã công bố</p>
               <ClientPaged items={u.decisions} initialPageSize={10}>
                 {(rows) => (
-                  <ul className="divide-border border-border divide-y border-y">
+                  <ul
+                    className="record-scroll divide-border border-border divide-y border-y"
+                    aria-label="Quyết định đã công bố"
+                    tabIndex={0}
+                  >
                     {rows.map((d) => (
                       <li
                         key={d.decisionId}
@@ -376,7 +392,7 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
 function History({ framework, canEdit }: { framework: Framework; canEdit: boolean }) {
   const history = useFrameworkHistory(framework.code);
   return (
-    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+    <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
       <Section
         id="versions"
         title="Các phiên bản"

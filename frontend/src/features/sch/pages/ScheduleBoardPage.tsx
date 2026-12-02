@@ -180,7 +180,7 @@ function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] 
       </div>
       {assign.isSuccess && <ActionSuccess>Đã lưu thông tin phòng.</ActionSuccess>}
       {assign.error && <ProblemNotice error={assign.error} messages={SCH_MESSAGES} />}
-      <ul>
+      <ul className="record-scroll" aria-label="Các phiên trong slot" tabIndex={0}>
         {slot.sessions.map((s) => (
           <SessionRow key={s.id} session={s} councils={councils} />
         ))}

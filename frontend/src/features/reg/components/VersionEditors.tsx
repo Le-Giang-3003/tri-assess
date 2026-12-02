@@ -34,7 +34,7 @@ export function FeatureEditor({
   return (
     <div className="space-y-3">
       <div
-        className="usr-table-scroll"
+        className="usr-table-scroll record-scroll"
         role="region"
         aria-label="Bảng tính năng, cuộn ngang để xem đầy đủ"
         tabIndex={0}
@@ -158,7 +158,7 @@ export function ChangeEditor({
   return (
     <div className="space-y-3">
       {rows.length === 0 && <p className="text-muted-foreground text-sm">Chưa có dòng nào.</p>}
-      <ol className="space-y-3">
+      <ol className="record-scroll space-y-3" aria-label="Các dòng thay đổi" tabIndex={0}>
         {rows.map((r, i) => {
           const missing = changeMissingReason(r) || badRow === i + 1;
           return (

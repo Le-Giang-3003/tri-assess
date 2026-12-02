@@ -45,7 +45,7 @@ function Timeline({
   return (
     <ol
       aria-label="Chuỗi phiên bản, mới nhất trước"
-      className="divide-border border-border divide-y border-y"
+      className="record-scroll divide-border border-border divide-y border-y"
     >
       {versions.map((v) => (
         <li key={v.id}>
@@ -83,7 +83,11 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
     <div className="space-y-8">
       <div>
         <h3 className="text-sm font-semibold">Tính năng</h3>
-        <ul className="divide-border border-border mt-2 divide-y border-y">
+        <ul
+          className="record-scroll divide-border border-border mt-2 divide-y border-y"
+          aria-label="Tính năng của phiên bản"
+          tabIndex={0}
+        >
           {detail.features.map((f) => (
             <li
               key={f.id}
@@ -111,7 +115,11 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
               : 'Chưa có dòng nào.'}
           </p>
         ) : (
-          <ol className="divide-border border-border mt-2 divide-y border-y">
+          <ol
+            className="record-scroll divide-border border-border mt-2 divide-y border-y"
+            aria-label="Thay đổi của phiên bản"
+            tabIndex={0}
+          >
             {detail.changes.map((c) => (
               <li
                 key={c.id}
@@ -187,7 +195,11 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
         <ChangeEditor rows={changes} onChange={setChanges} badRow={badRow} />
       </div>
       {patch.error && <ProblemNotice error={patch.error} messages={REG_MESSAGES} />}
-      {patch.isSuccess && <Note dismissible icon={CircleCheck}>Đã lưu bản nháp.</Note>}
+      {patch.isSuccess && (
+        <Note dismissible icon={CircleCheck}>
+          Đã lưu bản nháp.
+        </Note>
+      )}
       <Button
         type="button"
         disabled={invalid || patch.isPending}
@@ -214,8 +226,8 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
       <div className="border-border space-y-3 border-t pt-6">
         <h3 className="text-sm font-semibold">Gửi GVHD duyệt</h3>
         <p className="text-muted-foreground max-w-[64ch] text-xs">
-          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa {MAX_UPLOAD_MB} MB. Mã SHA-256 giúp đối chiếu
-          đúng bản đã gửi.
+          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa {MAX_UPLOAD_MB} MB. Mã SHA-256 giúp
+          đối chiếu đúng bản đã gửi.
         </p>
         <label htmlFor="submit-file" className="sr-only">
           File phiếu đăng ký
@@ -498,7 +510,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 </p>
               </div>
             )}
-            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+            <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
               <Section
                 id="versions"
                 title="Phiên bản"

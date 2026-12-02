@@ -277,12 +277,14 @@ export interface DossierObservation {
 export interface DossierIndustry {
   observations: DossierObservation[];
   commitTimeline: { isoWeek: number; commitCount: number }[] | null;
-  commitShares: {
-    studentId: number;
-    declaredSharePercent: number;
-    commitSharePercent: number | null;
-    deltaPercent: number | null;
-  }[] | null;
+  commitShares:
+    | {
+        studentId: number;
+        declaredSharePercent: number;
+        commitSharePercent: number | null;
+        deltaPercent: number | null;
+      }[]
+    | null;
   /** Lần chạy AI Succeeded gần nhất; `[]` = đã chạy, không nêu gì; `null` = chưa chạy được. */
   aiFindings: { checkKey: string; severity: string; summary: string }[] | null;
   unavailableReason: string | null;

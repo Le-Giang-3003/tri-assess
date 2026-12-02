@@ -56,7 +56,12 @@ function DraftEditor({ decision, outcomeMode }: { decision: Decision; outcomeMod
     >
       <Field label="Kết luận" hint="Chỉ chọn được bằng hoặc xấu hơn gợi ý của hệ thống.">
         {(p) => (
-          <Select {...p} className="max-w-72" value={outcome} onChange={(e) => setOutcome(e.target.value as MilestoneOutcome)}>
+          <Select
+            {...p}
+            className="max-w-72"
+            value={outcome}
+            onChange={(e) => setOutcome(e.target.value as MilestoneOutcome)}
+          >
             <option value="">Chưa chọn</option>
             {allowedOutcomes(decision.suggestedOutcome).map((o) => (
               <option key={o} value={o}>
@@ -113,14 +118,14 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
             {signed ? (
               <span className="text-muted-foreground self-center text-sm">Bạn đã ký duyệt.</span>
             ) : (
-            <InlineConfirm
-              variant="default"
-              label="Ký duyệt"
-              confirmLabel="Ký"
-              consequence={`Bạn đồng ý với kết luận. Đủ chữ ký của ${decision.councilMemberCount} thành viên thì quyết định thành Đã duyệt.`}
-              pending={step.isPending}
-              onConfirm={() => step.mutateAsync('approve')}
-            />
+              <InlineConfirm
+                variant="default"
+                label="Ký duyệt"
+                confirmLabel="Ký"
+                consequence={`Bạn đồng ý với kết luận. Đủ chữ ký của ${decision.councilMemberCount} thành viên thì quyết định thành Đã duyệt.`}
+                pending={step.isPending}
+                onConfirm={() => step.mutateAsync('approve')}
+              />
             )}
             <InlineConfirm
               label="Từ chối"
@@ -131,7 +136,9 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
               onConfirm={() => reject.mutateAsync(comment)}
             >
               <Field label="Nhận xét (bắt buộc)">
-                {(p) => <Textarea {...p} value={comment} onChange={(e) => setComment(e.target.value)} />}
+                {(p) => (
+                  <Textarea {...p} value={comment} onChange={(e) => setComment(e.target.value)} />
+                )}
               </Field>
             </InlineConfirm>
           </>
@@ -153,7 +160,13 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
 }
 
 /** FR-TRI-09 + FR-TRI-13: bản đã công bố — biên bản, bảng yêu cầu sửa, và bảng điểm đã chụp. */
-function PublishedDocuments({ decision, outcomeMode }: { decision: Decision; outcomeMode: OutcomeMode }) {
+function PublishedDocuments({
+  decision,
+  outcomeMode,
+}: {
+  decision: Decision;
+  outcomeMode: OutcomeMode;
+}) {
   const doc = useDecisionDocument(decision.id, true);
   const sheet = useScoreSheet(decision.id, outcomeMode === 'ScoreMatrix');
   return (
@@ -181,7 +194,13 @@ function PublishedDocuments({ decision, outcomeMode }: { decision: Decision; out
  * Tab Quyết định của SCR-42 (FR-TRI-05…08). Chỉ mốc có kết luận (ClaimCeiling / ScoreMatrix) mới có
  * gợi ý; Review 1/2 vẫn soạn biên bản và mục cần xử lý nhưng không có ô kết luận.
  */
-export function DecisionTab({ sessionId, outcomeMode }: { sessionId: number; outcomeMode: OutcomeMode }) {
+export function DecisionTab({
+  sessionId,
+  outcomeMode,
+}: {
+  sessionId: number;
+  outcomeMode: OutcomeMode;
+}) {
   const decision = useDecision(sessionId);
   const create = useCreateDecision(sessionId);
   const suggested = useSuggestedOutcome(sessionId, outcomeMode === 'ClaimCeiling');
@@ -209,10 +228,15 @@ export function DecisionTab({ sessionId, outcomeMode }: { sessionId: number; out
             {d.suggestedOutcome && (
               <span className="text-sm">
                 Gợi ý của hệ thống: <b>{OUTCOME_LABEL[d.suggestedOutcome]}</b>
-                {d.suggestedOutcomeClaimCodes.length > 0 && ` (do ${d.suggestedOutcomeClaimCodes.join(', ')})`}
+                {d.suggestedOutcomeClaimCodes.length > 0 &&
+                  ` (do ${d.suggestedOutcomeClaimCodes.join(', ')})`}
               </span>
             )}
-            {d.publishedAt && <span className="text-muted-foreground text-sm">Công bố {formatShortDateTime(d.publishedAt)}</span>}
+            {d.publishedAt && (
+              <span className="text-muted-foreground text-sm">
+                Công bố {formatShortDateTime(d.publishedAt)}
+              </span>
+            )}
           </div>
           {suggested.data?.unsettledMandatoryClaimCodes.length ? (
             <Note>
@@ -225,7 +249,12 @@ export function DecisionTab({ sessionId, outcomeMode }: { sessionId: number; out
           ) : (
             <dl className="space-y-1 text-sm">
               <div>
-                Kết luận: <b>{d.finalOutcome ? OUTCOME_LABEL[d.finalOutcome] : 'Không có (mốc không ra kết luận)'}</b>
+                Kết luận:{' '}
+                <b>
+                  {d.finalOutcome
+                    ? OUTCOME_LABEL[d.finalOutcome]
+                    : 'Không có (mốc không ra kết luận)'}
+                </b>
               </div>
               {d.outcomeNote && <div>Lý do: {d.outcomeNote}</div>}
               <Minutes text={d.minutes} />
@@ -233,7 +262,8 @@ export function DecisionTab({ sessionId, outcomeMode }: { sessionId: number; out
           )}
           {d.approvals.length > 0 && (
             <p className="text-muted-foreground text-sm">
-              Chữ ký: {d.approvals.filter((a) => a.decision === 'Approved').length}/{d.councilMemberCount}
+              Chữ ký: {d.approvals.filter((a) => a.decision === 'Approved').length}/
+              {d.councilMemberCount}
               {d.approvals.some((a) => a.decision === 'Rejected') && ' · có thành viên từ chối'}
             </p>
           )}
@@ -244,7 +274,9 @@ export function DecisionTab({ sessionId, outcomeMode }: { sessionId: number; out
                 {a.fullName} từ chối ({formatShortDateTime(a.signedAt)}): {a.comment}
               </Note>
             ))}
-          {d.status === 'Published' && <PublishedDocuments decision={d} outcomeMode={outcomeMode} />}
+          {d.status === 'Published' && (
+            <PublishedDocuments decision={d} outcomeMode={outcomeMode} />
+          )}
           <ActionItems decision={d} />
           <Workflow decision={d} sessionId={sessionId} />
         </div>

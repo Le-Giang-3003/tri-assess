@@ -230,7 +230,11 @@ export function PmNextStepsPanel() {
       {(t) => (
         <div>
           <TermMeta term={t} />
-          <ul className="divide-border border-border peer divide-y border-y empty:hidden">
+          <ul
+            className="record-scroll divide-border border-border peer divide-y border-y empty:hidden"
+            aria-label="Mốc cần chú ý"
+            tabIndex={0}
+          >
             <NextRound term={t} />
             <TeamGapItem term={t} />
             <FailedImportItem term={t} />
@@ -289,7 +293,11 @@ function ChainOfTerm({ term }: { term: Term }) {
               Kỳ {term.code} chưa có mốc nào. Clone chuỗi mốc của kỳ trước, hoặc thêm từng mốc.
             </Note>
           ) : (
-            <ol className="divide-border border-border divide-y border-y">
+            <ol
+              className="record-scroll divide-border border-border divide-y border-y"
+              aria-label="Các mốc của kỳ"
+              tabIndex={0}
+            >
               {list.map((r) => (
                 <li
                   key={r.id}

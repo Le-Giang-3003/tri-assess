@@ -156,8 +156,7 @@ export function diffFieldLabel(field: string): string | null {
 }
 
 export const FWK_MESSAGES: Record<string, string> = {
-  FRAMEWORK_NOT_EDITABLE:
-    'Khung đã publish nên chỉ đọc. Muốn đổi tiêu chí, tạo phiên bản mới.',
+  FRAMEWORK_NOT_EDITABLE: 'Khung đã publish nên chỉ đọc. Muốn đổi tiêu chí, tạo phiên bản mới.',
   FRAMEWORK_CODE_VERSION_TAKEN: 'Mã khung này đã có. Mở khung đó và tạo phiên bản mới.',
   FRAMEWORK_PASS_SCORE_THRESHOLD_NOT_ALLOWED: 'Chỉ khung Hội đồng bảo vệ có ngưỡng điểm tổng.',
   CLAIM_CODE_TAKEN: 'Mã nhận định này đã có trong khung.',

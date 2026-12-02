@@ -26,7 +26,13 @@ import {
   useMinutes,
   useSessionAction,
 } from '../api/obs-api';
-import { AttendanceTab, DemoTab, JudgmentsTab, MetricsTab, MinutesTab } from '../components/SessionTabs';
+import {
+  AttendanceTab,
+  DemoTab,
+  JudgmentsTab,
+  MetricsTab,
+  MinutesTab,
+} from '../components/SessionTabs';
 import { OBS_MESSAGES, SESSION_STATUS_LABEL } from '../labels';
 import type { ReviewSessionStatus } from '../types';
 
@@ -134,10 +140,14 @@ export function SessionPage() {
   const judgmentBadge = state.data
     ? `${state.data.claims.filter((c) => c.status !== null).length}/${state.data.claims.length}`
     : undefined;
-  const issueBadge = issues.data && issues.data.items.length > 0 ? `${issues.data.items.length}` : undefined;
-  const minuteBadge = minutes.data && minutes.data.entries.length > 0 ? `${minutes.data.entries.length}` : undefined;
+  const issueBadge =
+    issues.data && issues.data.items.length > 0 ? `${issues.data.items.length}` : undefined;
+  const minuteBadge =
+    minutes.data && minutes.data.entries.length > 0 ? `${minutes.data.entries.length}` : undefined;
   const conflictBadge =
-    matrix.data && matrix.data.conflictCount > 0 ? `${matrix.data.conflictCount} xung đột` : undefined;
+    matrix.data && matrix.data.conflictCount > 0
+      ? `${matrix.data.conflictCount} xung đột`
+      : undefined;
 
   const tabCount: Partial<Record<(typeof TABS)[number]['key'], string>> = {
     attendance: attendanceBadge,
@@ -192,7 +202,13 @@ export function SessionPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {status && (
                     <StatusTag
-                      tone={status === 'Cancelled' ? 'alert' : status === 'Completed' ? 'neutral' : 'strong'}
+                      tone={
+                        status === 'Cancelled'
+                          ? 'alert'
+                          : status === 'Completed'
+                            ? 'neutral'
+                            : 'strong'
+                      }
                     >
                       {SESSION_STATUS_LABEL[status]}
                     </StatusTag>
@@ -299,7 +315,9 @@ export function SessionPage() {
             {status === 'Cancelled' && <Note dismissible>Phiên đã huỷ.</Note>}
 
             <div className="border-border bg-surface rounded-xl border p-4 sm:p-6">
-              {tab === 'attendance' && <AttendanceTab sessionId={sessionId} readOnly={isReadOnly} />}
+              {tab === 'attendance' && (
+                <AttendanceTab sessionId={sessionId} readOnly={isReadOnly} />
+              )}
               {tab === 'demo' && <DemoTab sessionId={sessionId} readOnly={isReadOnly} />}
               {tab === 'judgments' && <JudgmentsTab sessionId={sessionId} />}
               {tab === 'metrics' &&
@@ -308,10 +326,7 @@ export function SessionPage() {
                     error={submission.error}
                     messages={OBS_MESSAGES}
                     action={
-                      <RetryButton
-                        what="bộ minh chứng"
-                        onRetry={() => void submission.refetch()}
-                      />
+                      <RetryButton what="bộ minh chứng" onRetry={() => void submission.refetch()} />
                     }
                   />
                 ) : (
@@ -326,10 +341,7 @@ export function SessionPage() {
                     error={submission.error}
                     messages={OBS_MESSAGES}
                     action={
-                      <RetryButton
-                        what="bộ minh chứng"
-                        onRetry={() => void submission.refetch()}
-                      />
+                      <RetryButton what="bộ minh chứng" onRetry={() => void submission.refetch()} />
                     }
                   />
                 ) : (

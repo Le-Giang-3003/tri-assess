@@ -49,8 +49,14 @@ function toInput(slot: ClaimObservationSlot, draft: RowDraft): ManualJudgmentInp
     studentId: slot.studentId,
     unavailable: draft.unavailable,
     level: !draft.unavailable && slot.valueType === 'Level' ? draft.level || null : null,
-    yesNo: !draft.unavailable && slot.valueType === 'YesNo' && draft.yesNo ? draft.yesNo === 'true' : null,
-    number: !draft.unavailable && slot.valueType === 'Number' && draft.number !== '' ? Number(draft.number) : null,
+    yesNo:
+      !draft.unavailable && slot.valueType === 'YesNo' && draft.yesNo
+        ? draft.yesNo === 'true'
+        : null,
+    number:
+      !draft.unavailable && slot.valueType === 'Number' && draft.number !== ''
+        ? Number(draft.number)
+        : null,
     note: draft.note || null,
     evidenceRefs: draft.evidenceRefs || null,
   };
@@ -104,13 +110,15 @@ function JudgmentEditDialog({
           <header className="border-border flex items-start justify-between gap-3 border-b px-5 py-4">
             <div className="min-w-0 space-y-1">
               <Dialog.Title className="text-base font-semibold">
-                <span className="figures text-muted-foreground">{slot.claimCode}</span> · {slot.title}
+                <span className="figures text-muted-foreground">{slot.claimCode}</span> ·{' '}
+                {slot.title}
               </Dialog.Title>
               <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
                 {slot.studentName && <span>Sinh viên: {slot.studentName}</span>}
                 {slot.threshold !== null && (
                   <span className="figures bg-surface-subtle rounded px-2 py-0.5 font-medium">
-                    Ngưỡng {slot.comparator && (COMPARATOR_LABEL[slot.comparator] ?? slot.comparator)}{' '}
+                    Ngưỡng{' '}
+                    {slot.comparator && (COMPARATOR_LABEL[slot.comparator] ?? slot.comparator)}{' '}
                     {slot.threshold}
                   </span>
                 )}
@@ -288,7 +296,9 @@ export function JudgmentTable({
   const [editingKey, setEditingKey] = useState<string | null>(null);
 
   if (slots.length === 0) {
-    return <p className="text-muted-foreground text-sm">Khung của mốc chưa có nhận định nhập tay.</p>;
+    return (
+      <p className="text-muted-foreground text-sm">Khung của mốc chưa có nhận định nhập tay.</p>
+    );
   }
 
   const recordedCount = slots.filter((s) => s.status !== null).length;
@@ -309,7 +319,9 @@ export function JudgmentTable({
               aria-pressed={filter === 'all'}
               onClick={() => setFilter('all')}
               className={`rounded px-2 py-1 ${
-                filter === 'all' ? 'bg-selected-bg text-selected-fg font-medium' : 'text-muted-foreground'
+                filter === 'all'
+                  ? 'bg-selected-bg text-selected-fg font-medium'
+                  : 'text-muted-foreground'
               }`}
             >
               Tất cả ({slots.length})
@@ -335,22 +347,21 @@ export function JudgmentTable({
       {visibleSlots.length === 0 ? (
         <p className="text-muted-foreground text-sm">Mọi nhận định đã được ghi.</p>
       ) : (
-        <div className="usr-table-scroll">
-          <table className="w-full min-w-[34rem] text-left text-sm">
+        <div
+          className="usr-table-scroll record-scroll"
+          role="region"
+          aria-label="Bảng nhận định đánh giá"
+          tabIndex={0}
+        >
+          <table className="ledger min-w-[34rem]">
             <caption className="sr-only">Danh sách nhận định đánh giá</caption>
-            <thead className="bg-surface-subtle/70 text-muted-foreground border-border border-b">
+            <thead>
               <tr>
-                <th scope="col" className="px-4 py-2.5 font-medium">
-                  Nhận định
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">
-                  Ngưỡng
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">
-                  Kết quả
-                </th>
+                <th scope="col">Nhận định</th>
+                <th scope="col">Ngưỡng</th>
+                <th scope="col">Kết quả</th>
                 {!readOnly && (
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium whitespace-nowrap">
+                  <th scope="col" className="num">
                     Thao tác
                   </th>
                 )}
@@ -360,10 +371,11 @@ export function JudgmentTable({
               {visibleSlots.map((s) => {
                 const display = formatSlotDisplay(s);
                 return (
-                  <tr key={`${slotKey(s)}-${s.rowVersion}`} className="border-border border-t align-top">
-                    <td className="px-4 py-3">
+                  <tr key={`${slotKey(s)}-${s.rowVersion}`} className="align-top">
+                    <td>
                       <p className="font-medium">
-                        <span className="figures text-muted-foreground">{s.claimCode}</span> · {s.title}
+                        <span className="figures text-muted-foreground">{s.claimCode}</span> ·{' '}
+                        {s.title}
                         {s.studentName && (
                           <span className="text-muted-foreground"> — {s.studentName}</span>
                         )}
@@ -371,19 +383,21 @@ export function JudgmentTable({
                       {(s.note || s.evidenceRefs || s.initialValue !== null) && (
                         <div className="text-muted-foreground mt-1 space-y-0.5 text-xs">
                           {s.note && <p>Ghi chú: {s.note}</p>}
-                          {s.evidenceRefs && <p className="font-mono break-all">{s.evidenceRefs}</p>}
+                          {s.evidenceRefs && (
+                            <p className="font-mono break-all">{s.evidenceRefs}</p>
+                          )}
                           {s.initialValue !== null && (
                             <p className="figures">Giá trị ban đầu lúc khoá: {s.initialValue}</p>
                           )}
                         </div>
                       )}
                     </td>
-                    <td className="figures text-muted-foreground px-4 py-3 text-xs whitespace-nowrap">
+                    <td className="figures text-muted-foreground text-xs whitespace-nowrap">
                       {s.threshold !== null
                         ? `${s.comparator ? (COMPARATOR_LABEL[s.comparator] ?? s.comparator) : ''} ${s.threshold}`.trim()
                         : '—'}
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <StatusTag tone={display.hasValue ? 'strong' : 'neutral'}>
                         {display.hasValue && <Check className="size-3" aria-hidden="true" />}
                         {display.label}
@@ -395,7 +409,7 @@ export function JudgmentTable({
                       )}
                     </td>
                     {!readOnly && (
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <td className="text-right whitespace-nowrap">
                         <Button
                           type="button"
                           variant="outline"

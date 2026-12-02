@@ -47,7 +47,12 @@ function Counts({ roundId }: { roundId: number }) {
 export function RoundProgressPanel() {
   const working = useWorkingRound(['Reviewing', 'Scheduling']);
   if (working.error) {
-    return <ProblemNotice error={working.error} action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />} />;
+    return (
+      <ProblemNotice
+        error={working.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />}
+      />
+    );
   }
   if (working.isLoading) return <Note>Đang tải…</Note>;
   return working.targetRound ? (

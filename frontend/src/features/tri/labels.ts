@@ -1,6 +1,6 @@
 // Nhãn hiển thị và mã lỗi TRI — docs/api/tri.md.
 
-import type { ClaimResultStatus, DecisionStatus, MilestoneOutcome } from './types';
+import type { ClaimResultStatus, ClaimVerdict, DecisionStatus, MilestoneOutcome } from './types';
 
 /** Thứ tự TỐT → XẤU: phép so sánh của BR-28 và BR-35 dựa vào chỉ số trong mảng này. */
 export const OUTCOME_ORDER: MilestoneOutcome[] = [
@@ -25,6 +25,13 @@ export const CLAIM_STATUS_LABEL: Record<ClaimResultStatus, string> = {
   Resolved: 'Đã chốt',
 };
 
+/** Phán định của MỘT nhận định sau tam giác hoá — khác với kết luận của cả mốc (`OUTCOME_LABEL`). */
+export const CLAIM_VERDICT_LABEL: Record<ClaimVerdict, string> = {
+  Met: 'Đạt',
+  NeedsRevision: 'Cần sửa',
+  NotMet: 'Không đạt',
+};
+
 export const DECISION_STATUS_LABEL: Record<DecisionStatus, string> = {
   Draft: 'Bản nháp',
   PendingApproval: 'Chờ ký duyệt',
@@ -39,15 +46,15 @@ export const TRI_MESSAGES: Record<string, string> = {
   OUTCOME_BETTER_THAN_SUGGESTED:
     'Kết luận không được tốt hơn gợi ý của hệ thống — chọn bằng hoặc xấu hơn.',
   OUTCOME_NOTE_REQUIRED: 'Chọn kết luận xấu hơn gợi ý phải ghi lý do.',
-  STUDENT_OUTCOME_BETTER_THAN_TEAM:
-    'Kết luận của sinh viên không được tốt hơn kết luận của nhóm.',
+  STUDENT_OUTCOME_BETTER_THAN_TEAM: 'Kết luận của sinh viên không được tốt hơn kết luận của nhóm.',
   REVISION_PLAN_REQUIRED: 'Đạt-cần-chỉnh-sửa cần hạn sửa và ít nhất một mục bắt buộc.',
   MANDATORY_CLAIMS_UNSETTLED: 'Còn nhận định điều kiện chưa chốt — xử lý ở tab Ma trận.',
   DEFENSE_SCORES_INCOMPLETE: 'Bảng điểm còn ô thiếu — hoàn tất ở tab Điểm.',
   PASS_THRESHOLD_NOT_CONFIGURED:
     'Khung chưa khai ngưỡng đạt — việc của Program Manager, chưa phải của hội đồng.',
   DEFENSE_SCORE_OUT_OF_RANGE: 'Điểm vượt mức tối đa của thành phần.',
-  ACTION_ITEM_NOT_OPEN_FOR_RESPONSE: 'Mục này đang chờ xác minh hoặc đã xác minh nên không trả lời được.',
+  ACTION_ITEM_NOT_OPEN_FOR_RESPONSE:
+    'Mục này đang chờ xác minh hoặc đã xác minh nên không trả lời được.',
   ACTION_ITEM_PAST_DUE: 'Đã quá hạn trả lời mục này.',
   ACTION_ITEM_NOT_SUBMITTED: 'Mục này chưa có phản hồi để xác minh.',
   VERIFICATION_NOTE_REQUIRED: 'Từ chối phải kèm nhận xét.',
@@ -102,4 +109,3 @@ export const CARRY_STATUS_LABEL = {
   Resolved: 'Đã giải quyết',
   Failed: 'Không đạt',
 } as const;
-

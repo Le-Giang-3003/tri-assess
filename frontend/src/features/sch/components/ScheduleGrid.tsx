@@ -127,7 +127,15 @@ export function ScheduleGrid<T extends TimeRange>({
             </button>
           </div>
         )}
-        <div className={cn('overflow-x-auto', !weekly && 'border-border rounded-lg border')}>
+        {/* Cố ý KHÔNG dùng `.ledger`: đây là lưới lịch (slot × ngày), không phải danh sách dòng —
+            ô là một khoảng thời gian, không phải một bản ghi, và chế độ tuần còn giãn ô bằng
+            `border-spacing`. Kiểu sổ cái sẽ xoá đúng thứ làm nó đọc được như một tờ lịch. */}
+        <div
+          className={cn('record-scroll', !weekly && 'border-border rounded-lg border')}
+          role="region"
+          aria-label={label}
+          tabIndex={0}
+        >
           <table
             aria-label={label}
             className={cn(

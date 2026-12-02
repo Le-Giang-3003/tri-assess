@@ -107,7 +107,11 @@ function AttendanceForm({
         )}
       </div>
 
-      <ul className="border-border divide-border divide-y overflow-hidden rounded-lg border">
+      <ul
+        className="record-scroll border-border divide-border divide-y rounded-lg border"
+        aria-label="Danh sách sinh viên"
+        tabIndex={0}
+      >
         {rows.map((r, i) => (
           <li
             key={r.studentId}
@@ -120,7 +124,11 @@ function AttendanceForm({
                 {r.recordedAt && ` · ghi ${formatShortDateTime(r.recordedAt)}`}
               </div>
             </div>
-            <div className="flex items-center gap-1.5" role="group" aria-label={`Điểm danh ${r.studentName}`}>
+            <div
+              className="flex items-center gap-1.5"
+              role="group"
+              aria-label={`Điểm danh ${r.studentName}`}
+            >
               <Button
                 type="button"
                 size="sm"
@@ -285,10 +293,16 @@ function DemoForm({
   );
   const [ucFilter, setUcFilter] = useState<'all' | 'notDemoed' | 'contradicted' | 'tx'>('all');
 
-  const wfPassed = data.workflows.filter((w) => (wf[w.workflowId] ?? w.demoResult) === 'Passed').length;
-  const ucPassed = data.useCases.filter((u) => (uc[u.useCaseId] ?? u.demoResult) === 'Passed').length;
+  const wfPassed = data.workflows.filter(
+    (w) => (wf[w.workflowId] ?? w.demoResult) === 'Passed',
+  ).length;
+  const ucPassed = data.useCases.filter(
+    (u) => (uc[u.useCaseId] ?? u.demoResult) === 'Passed',
+  ).length;
   const contradictedCount = data.useCases.filter((u) => u.isContradictedByDemo).length;
-  const notDemoedUcCount = data.useCases.filter((u) => (uc[u.useCaseId] ?? u.demoResult) === 'NotDemoed').length;
+  const notDemoedUcCount = data.useCases.filter(
+    (u) => (uc[u.useCaseId] ?? u.demoResult) === 'NotDemoed',
+  ).length;
   const txCheckCount = data.useCases.filter((u) => u.isSelectedForTransactionCheck).length;
 
   const dirty =
@@ -316,10 +330,16 @@ function DemoForm({
       <div className="border-border bg-surface-subtle/50 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs">
         <div className="figures flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>
-            Workflow đạt: <strong>{wfPassed}/{data.workflows.length}</strong>
+            Workflow đạt:{' '}
+            <strong>
+              {wfPassed}/{data.workflows.length}
+            </strong>
           </span>
           <span>
-            Use case đạt: <strong>{ucPassed}/{data.useCases.length}</strong>
+            Use case đạt:{' '}
+            <strong>
+              {ucPassed}/{data.useCases.length}
+            </strong>
           </span>
           {contradictedCount > 0 && (
             <span className="text-status-error font-medium">
@@ -363,14 +383,13 @@ function DemoForm({
       <div className="space-y-2">
         <h3 className="text-sm font-semibold">Workflow ({data.workflows.length})</h3>
         {data.workflows.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Chưa có workflow nào được chốt cho mốc này.</p>
+          <p className="text-muted-foreground text-sm">
+            Chưa có workflow nào được chốt cho mốc này.
+          </p>
         ) : (
-          <ul>
+          <ul className="record-scroll" aria-label="Workflow đã chốt" tabIndex={0}>
             {data.workflows.map((w) => (
-              <li
-                key={w.workflowId}
-                className="border-border space-y-2 border-t py-2.5 text-sm"
-              >
+              <li key={w.workflowId} className="border-border space-y-2 border-t py-2.5 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">
                     <span className="figures text-muted-foreground">{w.code}</span> · {w.title}
@@ -430,9 +449,11 @@ function DemoForm({
         {data.useCases.length === 0 ? (
           <p className="text-muted-foreground text-sm">Nhóm chưa đăng ký use case nào.</p>
         ) : visibleUseCases.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Không có use case nào khớp bộ lọc đang chọn.</p>
+          <p className="text-muted-foreground text-sm">
+            Không có use case nào khớp bộ lọc đang chọn.
+          </p>
         ) : (
-          <ul>
+          <ul className="record-scroll" aria-label="Use case đánh giá" tabIndex={0}>
             {visibleUseCases.map((u) => (
               <li
                 key={u.useCaseId}
@@ -454,7 +475,8 @@ function DemoForm({
                     )}
                   </div>
                   <p className="text-muted-foreground text-xs">
-                    Nhóm khai: {TEAM_STATUS_LABEL[u.teamStatus as UseCaseTeamStatus] ?? u.teamStatus}
+                    Nhóm khai:{' '}
+                    {TEAM_STATUS_LABEL[u.teamStatus as UseCaseTeamStatus] ?? u.teamStatus}
                     {' · '}
                     <span className="figures">{u.transactionCount} giao dịch</span>
                     {u.isCompleted && ' · Đã chứng minh hoàn thành (BR-33)'}
@@ -475,8 +497,7 @@ function DemoForm({
                       onChange={(e) =>
                         setUcTx((s) => ({
                           ...s,
-                          [u.useCaseId]:
-                            e.target.value === '' ? null : e.target.value === 'true',
+                          [u.useCaseId]: e.target.value === '' ? null : e.target.value === 'true',
                         }))
                       }
                     >
@@ -554,7 +575,9 @@ function IssueRow({
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(item.title);
   const [severity, setSeverity] = useState<DemoIssueSeverity>(item.severity);
-  const [workflowId, setWorkflowId] = useState<string>(item.workflowId ? String(item.workflowId) : '');
+  const [workflowId, setWorkflowId] = useState<string>(
+    item.workflowId ? String(item.workflowId) : '',
+  );
   const [steps, setSteps] = useState(item.stepsToReproduce ?? '');
   const [screenshotKey, setScreenshotKey] = useState(item.screenshotStorageKey ?? '');
 
@@ -674,7 +697,9 @@ function IssueRow({
           )}
         </div>
         {item.stepsToReproduce && (
-          <p className="text-muted-foreground text-xs whitespace-pre-line">{item.stepsToReproduce}</p>
+          <p className="text-muted-foreground text-xs whitespace-pre-line">
+            {item.stepsToReproduce}
+          </p>
         )}
         <p className="text-muted-foreground text-xs">
           {item.recordedByName} · {formatShortDateTime(item.updatedAt)}
@@ -747,7 +772,7 @@ function IssuesBlock({
             {set.items.length === 0 ? (
               <p className="text-muted-foreground text-sm">Chưa ghi nhận lỗi demo nào.</p>
             ) : (
-              <ul>
+              <ul className="record-scroll" aria-label="Lỗi demo" tabIndex={0}>
                 {set.items.map((i) => (
                   <IssueRow
                     key={`${i.id}-${i.updatedAt}`}
@@ -834,7 +859,11 @@ function IssuesBlock({
               {workflows.length > 0 && (
                 <Field label="Workflow liên quan">
                   {(a) => (
-                    <Select {...a} value={workflowId} onChange={(e) => setWorkflowId(e.target.value)}>
+                    <Select
+                      {...a}
+                      value={workflowId}
+                      onChange={(e) => setWorkflowId(e.target.value)}
+                    >
                       <option value="">Không chọn</option>
                       {workflows.map((w) => (
                         <option key={w.workflowId} value={w.workflowId}>
@@ -973,7 +1002,11 @@ export function JudgmentsTab({ sessionId }: { sessionId: number }) {
               ) : data.industryEvidence.length === 0 ? (
                 <p className="text-muted-foreground text-sm">Công cụ chưa tìm thấy gì.</p>
               ) : (
-                <ul className="divide-border divide-y text-sm">
+                <ul
+                  className="record-scroll divide-border divide-y text-sm"
+                  aria-label="Minh chứng từ công cụ"
+                  tabIndex={0}
+                >
                   {data.industryEvidence.map((o, i) => {
                     const matched = slotMap.get(`${o.claimDefinitionId}-${o.studentId ?? 'team'}`);
                     const displayValue =
@@ -985,7 +1018,10 @@ export function JudgmentsTab({ sessionId }: { sessionId: number }) {
                             ? String(o.value)
                             : OBSERVATION_STATUS_LABEL[o.status];
                     return (
-                      <li key={i} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+                      <li
+                        key={i}
+                        className="flex flex-wrap items-baseline justify-between gap-2 py-2.5"
+                      >
                         <div className="min-w-0">
                           <span className="figures font-medium">{o.claimCode}</span>
                           {matched && <span> · {matched.title}</span>}
@@ -1024,10 +1060,9 @@ interface ConflictInfo {
 function readMinuteConflict(error: unknown): ConflictInfo | null {
   if (!(error instanceof ApiError) || error.code !== 'MINUTE_ENTRY_CONFLICT') return null;
   const p = error.problem as Record<string, unknown>;
-  const ext = (typeof p.extensions === 'object' && p.extensions !== null ? p.extensions : p) as Record<
-    string,
-    unknown
-  >;
+  const ext = (
+    typeof p.extensions === 'object' && p.extensions !== null ? p.extensions : p
+  ) as Record<string, unknown>;
   const currentContent = ext.currentContent;
   const currentRowVersion = ext.currentRowVersion;
   if (typeof currentContent === 'string' && typeof currentRowVersion === 'number') {
@@ -1216,7 +1251,7 @@ export function MinutesTab({ sessionId }: { sessionId: number }) {
                 : 'Chưa có dòng biên bản nào — thêm dòng đầu tiên ở ô bên dưới.'}
             </p>
           ) : (
-            <ul>
+            <ul className="record-scroll" aria-label="Dòng biên bản" tabIndex={0}>
               {data.entries.map((e) => (
                 <MinuteRow key={`${e.id}-${e.rowVersion}`} entry={e} readOnly={data.isReadOnly} />
               ))}
@@ -1282,15 +1317,22 @@ export function MetricsTab({ submissionId }: { submissionId: number | undefined 
           )}
           {snap.status === 'Succeeded' && snap.values.length === 0 && (
             <Note>
-              Snapshot không có số đo nào — repository có thể chưa được đồng bộ trước lúc niêm phong.
+              Snapshot không có số đo nào — repository có thể chưa được đồng bộ trước lúc niêm
+              phong.
             </Note>
           )}
-          <ul className="divide-border divide-y text-sm">
+          <ul
+            className="record-scroll divide-border divide-y text-sm"
+            aria-label="Kết quả chụp trạng thái"
+            tabIndex={0}
+          >
             {snap.values.map((v, i) => (
               <li key={i} className="flex justify-between gap-4 py-2">
                 <span>
                   {name(v.metricKey)}
-                  {v.studentName && <span className="text-muted-foreground"> — {v.studentName}</span>}
+                  {v.studentName && (
+                    <span className="text-muted-foreground"> — {v.studentName}</span>
+                  )}
                 </span>
                 <span className="figures font-medium">
                   {v.value}

@@ -33,7 +33,7 @@ Mọi thứ cần kiểm là một **claim** (nhận định), được xác min
 ## Capabilities and Constraints
 
 - Nguồn sự thật: `docs/reports/Report3_Software_Requirement_Specification.md` (98 function, 44 màn hình, Screen Authorization) — đọc qua `docs/srs/` — và `docs/api/`.
-- Backend đã có **7/12 module**: AUTH (9 endpoint), USR (22 — `FR-USR-02` cấu hình hệ thống lùi tới module AI), ACD (27), REG (20), FWK (17), SCH (27), EVD (11 — `FR-EVD-05` niêm phong là job nền, không có endpoint). Chưa có: **OBS, AI, ANL, TRI, RPT** — 39 FR, `docs/api/<module>.md` còn trống. Trạng thái chi tiết ở `/CLAUDE.md` §6.
+- Backend đã có **đủ 12/12 module** (AUTH, USR, ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, RPT) — 217 action trên 40 controller, `docs/api/<module>.md` đầy đủ. Phần còn khuyết là kênh realtime của `FR-OBS-11`. Trạng thái chi tiết ở `/CLAUDE.md` §6.
 - Stack frontend: React 18, TypeScript, Vite, Tailwind v4, shadcn/ui (radix), TanStack Query, Zustand, react-hook-form + zod, lucide.
 - Ba mã 403 (`FORBIDDEN_ROLE`, `FORBIDDEN_ASSIGNMENT`, `FORBIDDEN_BEFORE_JUDGMENT_LOCK`) phải hiển thị khác nhau. Lỗi bắt theo `code`, không theo `title`.
 - Ngôn ngữ giao diện: tiếng Việt.

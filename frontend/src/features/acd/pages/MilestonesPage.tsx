@@ -309,7 +309,7 @@ export default function MilestonesPage() {
                   onCancel={() => setAdding(false)}
                 />
               )}
-              <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+              <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
                 <Section
                   id="chain"
                   title={`Chuỗi mốc ${term.code}`}
@@ -321,7 +321,11 @@ export default function MilestonesPage() {
                       Kỳ này chưa có mốc nào. Clone chuỗi mốc của một kỳ trước, hoặc thêm từng mốc.
                     </Note>
                   ) : (
-                    <ol className="divide-border border-border divide-y border-y">
+                    <ol
+                      className="record-scroll divide-border border-border divide-y border-y"
+                      aria-label="Chuỗi mốc của kỳ"
+                      tabIndex={0}
+                    >
                       {list.map((r) => (
                         <li
                           key={r.id}

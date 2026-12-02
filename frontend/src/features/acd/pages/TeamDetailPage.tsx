@@ -172,7 +172,7 @@ export default function TeamDetailPage() {
     >
       <Loaded query={team} rows={8} messages={{ NOT_FOUND: 'Không có nhóm này.' }}>
         {(t) => (
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <Section id="info" title="Thông tin" className="xl:col-span-5">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">{TEAM_STATUS_LABEL[t.status]}</Row>
@@ -190,7 +190,11 @@ export default function TeamDetailPage() {
                   <span className="figures">{formatDateTime(t.createdAt)}</span>
                 </Row>
               </dl>
-              <ul className="divide-border border-border mt-8 divide-y border-y">
+              <ul
+                className="record-scroll divide-border border-border mt-8 divide-y border-y"
+                aria-label="Thành viên nhóm"
+                tabIndex={0}
+              >
                 {t.members.map((m) => (
                   <li key={m.studentId} className="flex justify-between gap-4 py-2 text-sm">
                     <span className="min-w-0">

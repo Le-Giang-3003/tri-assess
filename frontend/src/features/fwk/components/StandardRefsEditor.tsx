@@ -55,7 +55,7 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
           Chưa neo vào tiêu chuẩn nào. Ví dụ: ISO/IEC 25010:2023 · 5.1 Functional suitability.
         </p>
       )}
-      <ul className="space-y-3">
+      <ul className="record-scroll space-y-3" aria-label="Tiêu chuẩn tham chiếu" tabIndex={0}>
         {rows.map((r, i) => (
           <li
             key={r.key}

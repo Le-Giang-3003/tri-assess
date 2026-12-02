@@ -14,7 +14,6 @@ export const ALLOWED_ARTIFACT_EXTENSIONS = [
   '.zip',
 ] as const;
 
-
 // ── Object ──────────────────────────────────────────────────────────────────────
 export interface ArtifactType {
   code: string;

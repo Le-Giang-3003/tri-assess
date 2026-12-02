@@ -92,7 +92,11 @@ function NeverSignedIn() {
 export function AdminAttentionPanel() {
   return (
     <div>
-      <ul className="divide-border border-border peer divide-y border-y empty:hidden">
+      <ul
+        className="record-scroll divide-border border-border peer divide-y border-y empty:hidden"
+        aria-label="Việc cần chú ý"
+        tabIndex={0}
+      >
         <BlockedByNotice />
         <NeverSignedIn />
       </ul>
@@ -242,7 +246,10 @@ export function PermissionConflictsPanel() {
 
   if (working.error)
     return (
-      <ProblemNotice error={working.error} action={<RetryButton what="kỳ hiện tại" onRetry={working.refetch} />} />
+      <ProblemNotice
+        error={working.error}
+        action={<RetryButton what="kỳ hiện tại" onRetry={working.refetch} />}
+      />
     );
   if (working.isLoading) return <Skeleton rows={3} />;
   if (!working.activeTerm) return <Note>Chưa có kỳ nào đang hoạt động để kiểm xung đột.</Note>;
@@ -254,7 +261,11 @@ export function PermissionConflictsPanel() {
           {conflicts.length === 0 ? (
             <Note>Không có xung đột phân quyền nào. Bốn mục kiểm tra đều sạch.</Note>
           ) : (
-            <ul className="divide-border border-border divide-y border-y text-sm">
+            <ul
+              className="record-scroll divide-border border-border divide-y border-y text-sm"
+              aria-label="Xung đột phân quyền"
+              tabIndex={0}
+            >
               {conflicts.map((c, i) => (
                 <li key={i} className="space-y-0.5 py-2">
                   <p className="flex flex-wrap items-center gap-2">

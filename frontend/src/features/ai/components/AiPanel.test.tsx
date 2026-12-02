@@ -13,10 +13,20 @@ vi.mock('@/lib/api-client', async (orig) => ({
 }));
 
 const run = (status: AiRun['status'], error: string | null = null) =>
-  ({ id: 1, status, error, model: 'm', promptVersion: 'v1', startedAt: '2026-11-20T08:00:00Z', reused: false }) as AiRun;
+  ({
+    id: 1,
+    status,
+    error,
+    model: 'm',
+    promptVersion: 'v1',
+    startedAt: '2026-11-20T08:00:00Z',
+    reused: false,
+  }) as AiRun;
 
 function show(r: AiRun, resultsVisible: boolean) {
-  vi.mocked(apiRequest).mockReset().mockResolvedValue([r] as never);
+  vi.mocked(apiRequest)
+    .mockReset()
+    .mockResolvedValue([r] as never);
   render(
     <QueryClientProvider client={new QueryClient()}>
       <AiPanel submissionId={9} resultsVisible={resultsVisible} />
@@ -38,7 +48,9 @@ describe('AiPanel', () => {
   });
 
   it('distinguishes the advisory banner from the empty run state', async () => {
-    vi.mocked(apiRequest).mockReset().mockResolvedValue([] as never);
+    vi.mocked(apiRequest)
+      .mockReset()
+      .mockResolvedValue([] as never);
     render(
       <QueryClientProvider client={new QueryClient()}>
         <AiPanel submissionId={9} resultsVisible={true} />

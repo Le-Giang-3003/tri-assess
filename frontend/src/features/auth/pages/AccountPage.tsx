@@ -293,7 +293,7 @@ export default function AccountPage() {
     >
       <Loaded query={me} rows={8}>
         {(data) => (
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <div className="space-y-6 xl:col-span-7">
               <Section id="profile" title="Hồ sơ">
                 <Profile me={data} />

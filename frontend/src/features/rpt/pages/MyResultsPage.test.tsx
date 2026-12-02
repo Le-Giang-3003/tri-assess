@@ -34,7 +34,16 @@ const result = {
   claimResults: [],
   scoreComponents: [],
   myTotalScore: null,
-  actionItems: [{ id: 5, code: 'AI-01', priority: 'Mandatory', status: 'Open', title: 'Bổ sung test', dueAt: null }],
+  actionItems: [
+    {
+      id: 5,
+      code: 'AI-01',
+      priority: 'Mandatory',
+      status: 'Open',
+      title: 'Bổ sung test',
+      dueAt: null,
+    },
+  ],
 } as unknown as MyResult;
 
 function renderAs(isLeader: boolean) {

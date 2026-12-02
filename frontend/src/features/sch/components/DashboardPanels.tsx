@@ -107,9 +107,7 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
           </dl>
 
           <div className="pt-1">
-            <PanelLink to={ROUTES.pmSchedule(roundId)}>
-              So sánh các lần chạy & áp dụng
-            </PanelLink>
+            <PanelLink to={ROUTES.pmSchedule(roundId)}>So sánh các lần chạy & áp dụng</PanelLink>
           </div>
         </div>
       )}

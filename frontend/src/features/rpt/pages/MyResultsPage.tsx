@@ -55,7 +55,8 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
       <div className="space-y-5 text-sm">
         <div className="flex flex-wrap gap-x-8 gap-y-2">
           <div>
-            Nhóm {r.projectCode}: <b>{r.teamOutcome ? OUTCOME_LABEL[r.teamOutcome] : 'Không có kết luận'}</b>
+            Nhóm {r.projectCode}:{' '}
+            <b>{r.teamOutcome ? OUTCOME_LABEL[r.teamOutcome] : 'Không có kết luận'}</b>
           </div>
           {r.myOutcome && (
             <div>
@@ -71,12 +72,21 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
         {r.teamOutcomeNote && <p>{r.teamOutcomeNote}</p>}
         {r.myOutcome?.outcomeNote && <p>{r.myOutcome.outcomeNote}</p>}
         {r.revisionDueAt && <Note>Hạn chỉnh sửa: {formatDateTime(r.revisionDueAt)}</Note>}
-        {r.followUpResult === 'Failed' && <Note>Chỉnh sửa không hoàn tất đúng hạn — kết luận đã bị hạ.</Note>}
+        {r.followUpResult === 'Failed' && (
+          <Note>Chỉnh sửa không hoàn tất đúng hạn — kết luận đã bị hạ.</Note>
+        )}
 
         {r.claimResults.length > 0 && (
-          <ul className="divide-border divide-y">
+          <ul
+            className="record-scroll divide-border divide-y"
+            aria-label="Kết quả theo nhận định"
+            tabIndex={0}
+          >
             {r.claimResults.map((c) => (
-              <li key={`${c.claimCode}-${c.isPersonal}`} className="flex flex-wrap items-center gap-2 py-2">
+              <li
+                key={`${c.claimCode}-${c.isPersonal}`}
+                className="flex flex-wrap items-center gap-2 py-2"
+              >
                 <b>{c.claimCode}</b>
                 <span>{c.claimName}</span>
                 {c.isPersonal && <StatusTag>Cá nhân</StatusTag>}
@@ -91,7 +101,11 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
         )}
 
         {r.scoreComponents.length > 0 && (
-          <ul className="divide-border divide-y">
+          <ul
+            className="record-scroll divide-border divide-y"
+            aria-label="Thành phần điểm"
+            tabIndex={0}
+          >
             {r.scoreComponents.map((s) => (
               <li key={s.code} className="flex flex-wrap items-center gap-2 py-2">
                 <span>{s.name}</span>
@@ -115,12 +129,20 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
                     {PRIORITY_LABEL[a.priority]}
                   </StatusTag>
                   <StatusTag>{ACTION_STATUS_LABEL[a.status]}</StatusTag>
-                  {a.dueAt && <span className="text-muted-foreground">hạn {formatShortDateTime(a.dueAt)}</span>}
+                  {a.dueAt && (
+                    <span className="text-muted-foreground">
+                      hạn {formatShortDateTime(a.dueAt)}
+                    </span>
+                  )}
                 </div>
                 <div>{a.title}</div>
-                {a.verificationNote && <p className="text-muted-foreground">Nhận xét: {a.verificationNote}</p>}
+                {a.verificationNote && (
+                  <p className="text-muted-foreground">Nhận xét: {a.verificationNote}</p>
+                )}
                 {/* BR-05: chỉ nhóm trưởng trả lời; thành viên chỉ xem. */}
-                {isLeader && (a.status === 'Open' || a.status === 'Rejected') && <RespondForm item={a} />}
+                {isLeader && (a.status === 'Open' || a.status === 'Rejected') && (
+                  <RespondForm item={a} />
+                )}
               </div>
             ))}
           </div>
@@ -139,7 +161,9 @@ export function MyResultsPage() {
       <Loaded query={query} messages={RPT_MESSAGES}>
         {(rows) =>
           rows.length === 0 ? (
-            <Note>Chưa có kết quả nào được công bố. Kết quả hiện ra khi hội đồng công bố quyết định.</Note>
+            <Note>
+              Chưa có kết quả nào được công bố. Kết quả hiện ra khi hội đồng công bố quyết định.
+            </Note>
           ) : (
             <div className="space-y-10">
               {rows.map((r) => (

@@ -10,7 +10,8 @@ import { useDefenseScores, useSaveDefenseScores, useScoreAggregate } from '../ap
 import { OUTCOME_LABEL, TRI_MESSAGES } from '../labels';
 import type { DefenseScoreAggregate, DefenseScoreMatrix } from '../types';
 
-const keyOf = (componentId: number, studentId: number | null) => `${componentId}:${studentId ?? 'team'}`;
+const keyOf = (componentId: number, studentId: number | null) =>
+  `${componentId}:${studentId ?? 'team'}`;
 
 /** Ô điểm của CHÍNH người xem: server chỉ trả điểm của họ trừ Chủ tịch, nên cells đã là phạm vi đúng. */
 function ScoreForm({ matrix, sessionId }: { matrix: DefenseScoreMatrix; sessionId: number }) {
@@ -19,14 +20,21 @@ function ScoreForm({ matrix, sessionId }: { matrix: DefenseScoreMatrix; sessionI
   const mine = (c: number, s: number | null) =>
     matrix.cells.find((x) => x.scoreComponentId === c && x.studentId === s)?.score;
   const targets = (scope: 'Team' | 'Individual') =>
-    scope === 'Team' ? [{ id: null, name: 'Cả nhóm' }] : matrix.students.map((s) => ({ id: s.studentId, name: s.fullName }));
+    scope === 'Team'
+      ? [{ id: null, name: 'Cả nhóm' }]
+      : matrix.students.map((s) => ({ id: s.studentId, name: s.fullName }));
 
   const submit = () => {
     const scores = Object.entries(values)
       .filter(([, v]) => v !== '')
       .map(([k, v]) => {
         const [c, s] = k.split(':');
-        return { scoreComponentId: Number(c), studentId: s === 'team' ? null : Number(s), score: Number(v), note: null };
+        return {
+          scoreComponentId: Number(c),
+          studentId: s === 'team' ? null : Number(s),
+          score: Number(v),
+          note: null,
+        };
       });
     save.mutate(scores);
   };
@@ -34,12 +42,17 @@ function ScoreForm({ matrix, sessionId }: { matrix: DefenseScoreMatrix; sessionI
   return (
     <div className="space-y-3">
       {matrix.missingCellCount > 0 && (
-        <Note>Còn {matrix.missingCellCount} ô chưa đủ điểm — nút gửi ký duyệt bị khoá tới khi đủ.</Note>
+        <Note>
+          Còn {matrix.missingCellCount} ô chưa đủ điểm — nút gửi ký duyệt bị khoá tới khi đủ.
+        </Note>
       )}
       {matrix.components.map((comp) => (
         <fieldset key={comp.id} className="border-border space-y-2 border-t pt-3">
           <legend className="text-sm font-medium">
-            {comp.name} <span className="text-muted-foreground font-normal">· tối đa {comp.maxScore} · {comp.weightPercent}%</span>
+            {comp.name}{' '}
+            <span className="text-muted-foreground font-normal">
+              · tối đa {comp.maxScore} · {comp.weightPercent}%
+            </span>
           </legend>
           {targets(comp.scoreScope).map((t) => {
             const k = keyOf(comp.id, t.id);
@@ -74,13 +87,16 @@ export function AggregateView({ a, title }: { a: DefenseScoreAggregate; title: s
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium">{title}</h3>
-      {a.passScoreThreshold == null && <Note dismissible>{TRI_MESSAGES.PASS_THRESHOLD_NOT_CONFIGURED}</Note>}
+      {a.passScoreThreshold == null && (
+        <Note dismissible>{TRI_MESSAGES.PASS_THRESHOLD_NOT_CONFIGURED}</Note>
+      )}
       <ul className="space-y-1 text-sm">
         {a.students.map((s) => (
           <li key={s.studentId}>
             {s.fullName}: <b>{s.totalScore ?? 'chưa đủ điểm'}</b>
             {s.finalResult && ` · ${OUTCOME_LABEL[s.finalResult]}`}
-            {s.componentsBelowFloor.length > 0 && ` · dưới sàn: ${s.componentsBelowFloor.join(', ')}`}
+            {s.componentsBelowFloor.length > 0 &&
+              ` · dưới sàn: ${s.componentsBelowFloor.join(', ')}`}
           </li>
         ))}
       </ul>

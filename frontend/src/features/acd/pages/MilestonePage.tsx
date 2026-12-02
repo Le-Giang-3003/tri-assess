@@ -75,7 +75,11 @@ function Lifecycle({ round }: { round: Round }) {
 
 function CheckList({ checks, roundId }: { checks: TransitionCheck[]; roundId: number }) {
   return (
-    <ul className="divide-border border-border divide-y border-y">
+    <ul
+      className="record-scroll divide-border border-border divide-y border-y"
+      aria-label="Điều kiện chuyển trạng thái"
+      tabIndex={0}
+    >
       {checks.map((c) => (
         <li
           key={c.key}
@@ -594,7 +598,7 @@ export default function MilestonePage() {
     >
       <Loaded query={round} rows={8} messages={{ NOT_FOUND: 'Không có mốc này.' }}>
         {(r) => (
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <Section
               id="lifecycle"
               title="Vòng đời"

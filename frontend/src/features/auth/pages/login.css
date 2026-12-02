@@ -1,46 +1,17 @@
 /* Shared authentication presentation: sign-in, recovery and Google callback. */
 .login-shell {
-  --canvas: #f5e8dc;
-  --surface: #fff9f3;
-  --surface-subtle: #f1e2d5;
-  --text: #292524;
-  --text-secondary: #665b53;
-  --border-subtle: #d9c6b8;
-  --control-border: #8a7366;
-  --primary: #a9472d;
-  --on-primary: #ffffff;
-  --primary-hover: #8e3824;
-  --primary-pressed: #742f20;
-  --link: #8e3824;
   --login-field-bg: #fffcf7;
   --login-secondary-bg: #f0e0d1;
   --login-secondary-hover: #e8d2bf;
   --login-secondary-pressed: #e1c4ad;
   --login-wash: #efdece;
   --login-illustration-glow: #f0cdb7;
-  --foreground: var(--text);
-  --muted-foreground: var(--text-secondary);
-  --background: var(--surface);
-  --muted: var(--surface-subtle);
-  --primary-foreground: var(--on-primary);
   min-height: 100svh;
   background: var(--canvas);
   color: var(--text);
   font-family: var(--font-sans);
 }
 .dark .login-shell {
-  --canvas: #241f1c;
-  --surface: #302822;
-  --surface-subtle: #3e322a;
-  --text: #f5e9de;
-  --text-secondary: #cbbcaf;
-  --border-subtle: #57483d;
-  --control-border: #a48c79;
-  --primary: #efb196;
-  --on-primary: #2b1b17;
-  --primary-hover: #f6c8b1;
-  --primary-pressed: #ffe1d0;
-  --link: #efb196;
   --login-field-bg: #382e27;
   --login-secondary-bg: #48392f;
   --login-secondary-hover: #584334;
@@ -60,7 +31,6 @@
   padding: 0 clamp(32px, 4vw, 112px) 28px;
 }
 .login-brand {
-  --foreground: var(--text);
   grid-column: 1 / -1;
   grid-row: 1;
   display: flex;

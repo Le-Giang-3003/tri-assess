@@ -36,7 +36,9 @@ export function useReportJobs(type: ReportType, page: number, pageSize: number) 
     placeholderData: (previous) => previous,
     // Còn lần xuất đang chạy thì poll; xong hết thì dừng.
     refetchInterval: (q) =>
-      q.state.data?.items.some((j) => j.status === 'Queued' || j.status === 'Running') ? 3000 : false,
+      q.state.data?.items.some((j) => j.status === 'Queued' || j.status === 'Running')
+        ? 3000
+        : false,
   });
 }
 
@@ -49,7 +51,8 @@ export interface RequestReportInput {
 export function useRequestReport(type: ReportType) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: RequestReportInput) => apiRequest<ReportJob>({ method: 'POST', url: path(type), data }),
+    mutationFn: (data: RequestReportInput) =>
+      apiRequest<ReportJob>({ method: 'POST', url: path(type), data }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...RPT, 'jobs', type] }),
   });
 }
@@ -71,7 +74,8 @@ export function useUnreadCount() {
   const signedIn = !!useSession((s) => s.session);
   return useQuery({
     queryKey: [...RPT, 'unread'],
-    queryFn: () => apiRequest<UnreadNotificationCount>({ method: 'GET', url: '/me/notifications/unread-count' }),
+    queryFn: () =>
+      apiRequest<UnreadNotificationCount>({ method: 'GET', url: '/me/notifications/unread-count' }),
     enabled: signedIn,
     refetchInterval: 60_000,
   });
@@ -89,11 +93,16 @@ export function useMarkRead() {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: RPT });
   const one = useMutation({
-    mutationFn: (id: number) => apiRequest<AppNotification>({ method: 'POST', url: `/me/notifications/${id}/read` }),
+    mutationFn: (id: number) =>
+      apiRequest<AppNotification>({ method: 'POST', url: `/me/notifications/${id}/read` }),
     onSuccess: refresh,
   });
   const all = useMutation({
-    mutationFn: () => apiRequest<MarkAllNotificationsReadResult>({ method: 'POST', url: '/me/notifications/read-all' }),
+    mutationFn: () =>
+      apiRequest<MarkAllNotificationsReadResult>({
+        method: 'POST',
+        url: '/me/notifications/read-all',
+      }),
     onSuccess: refresh,
   });
   return { one, all };

@@ -367,7 +367,7 @@ export default function UserDetailPage() {
     >
       <Loaded query={user} rows={10} messages={{ NOT_FOUND: 'Không có tài khoản này.' }}>
         {(u) => (
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <div className="space-y-6 xl:col-span-7">
               <Section id="profile" title="Hồ sơ">
                 <Profile user={u} />

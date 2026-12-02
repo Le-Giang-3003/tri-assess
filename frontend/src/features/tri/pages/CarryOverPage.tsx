@@ -38,7 +38,11 @@ function Candidates({ roundId }: { roundId: number }) {
       {(rows) => (
         <div className="space-y-3">
           {rows.length === 0 && <Note>Không có nhóm nào cần chuyển sang Council 2.</Note>}
-          <ul className="divide-border divide-y">
+          <ul
+            className="record-scroll divide-border divide-y"
+            aria-label="Hạng mục cần chuyển"
+            tabIndex={0}
+          >
             {rows.map((c) => (
               <li key={keyOf(c)} className="py-2.5">
                 <label className="flex items-start gap-3 text-sm">
@@ -86,7 +90,11 @@ function Transferred({ roundId }: { roundId: number }) {
         rows.length === 0 ? null : (
           <section className="space-y-2">
             <h2 className="text-sm font-medium">Đã chuyển ({rows.length})</h2>
-            <ul className="divide-border divide-y text-sm">
+            <ul
+              className="record-scroll divide-border divide-y text-sm"
+              aria-label="Hạng mục đã chuyển"
+              tabIndex={0}
+            >
               {rows.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
                   <b>{c.teamCode}</b>

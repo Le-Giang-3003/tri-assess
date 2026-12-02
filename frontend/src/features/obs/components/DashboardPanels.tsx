@@ -53,10 +53,9 @@ export function CouncilSessionsPanel() {
             </Note>
           );
 
-        const isPendingSession = (status: string) => status === 'InProgress' || status === 'Scheduled';
-        const sortPending = <
-          T extends { status: string; judgmentLockedAt: string | null },
-        >(
+        const isPendingSession = (status: string) =>
+          status === 'InProgress' || status === 'Scheduled';
+        const sortPending = <T extends { status: string; judgmentLockedAt: string | null }>(
           list: T[],
         ) =>
           [...list].sort((a, b) => {
@@ -65,7 +64,10 @@ export function CouncilSessionsPanel() {
           });
 
         const activeCouncils = councils
-          .map((c) => ({ ...c, sessions: sortPending(c.sessions.filter((s) => isPendingSession(s.status))) }))
+          .map((c) => ({
+            ...c,
+            sessions: sortPending(c.sessions.filter((s) => isPendingSession(s.status))),
+          }))
           .filter((c) => c.sessions.length > 0);
         const archivedCouncils = councils
           .map((c) => ({ ...c, sessions: c.sessions.filter((s) => !isPendingSession(s.status)) }))
@@ -133,7 +135,11 @@ export function CouncilSessionsPanel() {
                     <span className="font-medium">{c.roundName}</span>
                     <StatusTag>{COUNCIL_ROLE_LABEL[c.councilRole]}</StatusTag>
                   </p>
-                  <ul className="divide-border border-border divide-y border-y text-sm">
+                  <ul
+                    className="record-scroll divide-border border-border divide-y border-y text-sm"
+                    aria-label="Phiên hội đồng sắp tới"
+                    tabIndex={0}
+                  >
                     {c.sessions.map((s) => renderSessionRow(s, true))}
                   </ul>
                 </section>
@@ -152,7 +158,11 @@ export function CouncilSessionsPanel() {
                         <span className="font-medium">{c.roundName}</span>
                         <StatusTag>{COUNCIL_ROLE_LABEL[c.councilRole]}</StatusTag>
                       </p>
-                      <ul className="divide-border border-border divide-y border-y text-sm">
+                      <ul
+                        className="record-scroll divide-border border-border divide-y border-y text-sm"
+                        aria-label="Phiên hội đồng đã qua"
+                        tabIndex={0}
+                      >
                         {c.sessions.map((s) => renderSessionRow(s, false))}
                       </ul>
                     </section>
@@ -247,7 +257,10 @@ export function InternalAssessmentPanel() {
 
   if (me.error)
     return (
-      <ProblemNotice error={me.error} action={<RetryButton what="nhóm hướng dẫn" onRetry={() => void me.refetch()} />} />
+      <ProblemNotice
+        error={me.error}
+        action={<RetryButton what="nhóm hướng dẫn" onRetry={() => void me.refetch()} />}
+      />
     );
   if (!me.data) return <Skeleton rows={3} />;
   // Thứ tự quan trọng: không có nhóm thì `termId` là undefined, `useRounds` KHÔNG chạy, và một
@@ -257,7 +270,10 @@ export function InternalAssessmentPanel() {
   // Và lỗi đọc chuỗi mốc phải là LỖI: rơi xuống câu "kỳ chưa có mốc nào" là nói sai sự thật.
   if (rounds.error)
     return (
-      <ProblemNotice error={rounds.error} action={<RetryButton what="chuỗi mốc" onRetry={() => void rounds.refetch()} />} />
+      <ProblemNotice
+        error={rounds.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={() => void rounds.refetch()} />}
+      />
     );
   if (rounds.isPending) return <Skeleton rows={3} />;
   if (!roundId) return <Note>Kỳ chưa có mốc nào để ghi đánh giá.</Note>;
@@ -267,7 +283,11 @@ export function InternalAssessmentPanel() {
   return (
     <div className="space-y-3">
       <p className="text-muted-foreground text-sm">{roundName}</p>
-      <ul className="divide-border border-border divide-y border-y">
+      <ul
+        className="record-scroll divide-border border-border divide-y border-y"
+        aria-label="Nhóm cần đánh giá"
+        tabIndex={0}
+      >
         {teams.map((t) => (
           <li key={t.teamId} className="py-1.5">
             <InternalLine teamId={t.teamId} projectCode={t.projectCode} roundId={roundId} />
@@ -290,14 +310,22 @@ export function ContributionsPanel() {
   const contributions = useContributions(roundId, team?.teamId ?? 0);
 
   if (me.error)
-    return <ProblemNotice error={me.error} action={<RetryButton what="nhóm của bạn" onRetry={() => void me.refetch()} />} />;
+    return (
+      <ProblemNotice
+        error={me.error}
+        action={<RetryButton what="nhóm của bạn" onRetry={() => void me.refetch()} />}
+      />
+    );
   if (!me.data) return <Skeleton rows={3} />;
   // Cùng cái bẫy như panel Đánh giá Internal: chưa có nhóm thì `useRounds` bị tắt và `isPending`
   // không bao giờ hết. Câu "chưa thuộc nhóm nào" phải đứng trước.
   if (!team) return <Note>Bạn chưa thuộc nhóm nào.</Note>;
   if (rounds.error)
     return (
-      <ProblemNotice error={rounds.error} action={<RetryButton what="chuỗi mốc" onRetry={() => void rounds.refetch()} />} />
+      <ProblemNotice
+        error={rounds.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={() => void rounds.refetch()} />}
+      />
     );
   if (rounds.isPending) return <Skeleton rows={3} />;
   if (!roundId) return <Note>Kỳ chưa có mốc nào để khai đóng góp.</Note>;
@@ -321,7 +349,11 @@ export function ContributionsPanel() {
             <Note>Nhóm chưa khai đóng góp. Khai trước khi mốc niêm phong minh chứng.</Note>
           ) : (
             <>
-              <ul className="divide-border border-border divide-y border-y text-sm">
+              <ul
+                className="record-scroll divide-border border-border divide-y border-y text-sm"
+                aria-label="Danh sách đóng góp"
+                tabIndex={0}
+              >
                 {set.rows.map((r) => (
                   <li key={r.studentId} className="flex flex-wrap items-baseline gap-x-2 py-2">
                     <span className="font-medium">{r.studentName}</span>

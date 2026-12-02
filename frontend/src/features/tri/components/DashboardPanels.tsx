@@ -55,7 +55,11 @@ function Lists({ roundId }: { roundId: number }) {
       {waiting.length === 0 ? (
         <Note>Không có hạng mục nào chờ chuyển sang Council 2.</Note>
       ) : (
-        <ul className="divide-border border-border divide-y border-y text-sm">
+        <ul
+          className="record-scroll divide-border border-border divide-y border-y text-sm"
+          aria-label="Các phiên hội đồng"
+          tabIndex={0}
+        >
           {waiting.slice(0, 5).map((c) => (
             <li
               key={`${c.sourceDecisionId}|${c.studentId ?? ''}|${c.itemCode}`}
@@ -83,7 +87,10 @@ function Lists({ roundId }: { roundId: number }) {
               return acc;
             }, {}),
           )
-            .map(([status, n]) => `${CARRY_STATUS_LABEL[status as keyof typeof CARRY_STATUS_LABEL]} ${n}`)
+            .map(
+              ([status, n]) =>
+                `${CARRY_STATUS_LABEL[status as keyof typeof CARRY_STATUS_LABEL]} ${n}`,
+            )
             .join(' · ')}
         </p>
       )}
@@ -99,11 +106,13 @@ export function CarryOverPanel() {
 
   if (working.error)
     return (
-      <ProblemNotice error={working.error} action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />} />
+      <ProblemNotice
+        error={working.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />}
+      />
     );
   if (working.isLoading) return <Skeleton rows={3} />;
-  if (!secondDefense)
-    return <Note>Kỳ chưa có mốc Council 2, nên chưa có gì để chuyển tiếp.</Note>;
+  if (!secondDefense) return <Note>Kỳ chưa có mốc Council 2, nên chưa có gì để chuyển tiếp.</Note>;
 
   return <Lists roundId={secondDefense.id} />;
 }

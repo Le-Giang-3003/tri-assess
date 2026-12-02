@@ -77,7 +77,10 @@ export function PmEarlyWarningsPanel() {
 
   if (working.error)
     return (
-      <ProblemNotice error={working.error} action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />} />
+      <ProblemNotice
+        error={working.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={working.refetch} />}
+      />
     );
   if (working.isLoading) return <Skeleton rows={3} />;
   if (!working.targetRound) return <Note>Kỳ chưa có mốc nào.</Note>;
@@ -92,7 +95,7 @@ export function PmEarlyWarningsPanel() {
           {page.items.length === 0 ? (
             <Note>Kỳ chưa có nhóm nào.</Note>
           ) : (
-            <ul className="space-y-2">
+            <ul className="record-scroll space-y-2" aria-label="Cảnh báo theo nhóm" tabIndex={0}>
               {page.items.map((t) => (
                 <li key={t.id}>
                   <WarningLine
@@ -145,7 +148,7 @@ export function LecturerAnalyticsPanel() {
 
   return (
     <div className="space-y-3">
-      <ul className="space-y-2">
+      <ul className="record-scroll space-y-2" aria-label="Nhóm cần theo dõi" tabIndex={0}>
         {teams.map((t) => (
           <li key={t.teamId}>
             <WarningLine
@@ -170,7 +173,12 @@ export function StudentAnalyticsPanel() {
   const analytics = useTeamAnalytics(team?.teamId);
 
   if (me.error)
-    return <ProblemNotice error={me.error} action={<RetryButton what="nhóm của bạn" onRetry={() => void me.refetch()} />} />;
+    return (
+      <ProblemNotice
+        error={me.error}
+        action={<RetryButton what="nhóm của bạn" onRetry={() => void me.refetch()} />}
+      />
+    );
   if (!me.data) return <Skeleton rows={3} />;
   if (!team) return <Note>Bạn chưa thuộc nhóm nào.</Note>;
 
@@ -210,7 +218,11 @@ export function StudentAnalyticsPanel() {
             </div>
           </dl>
           {a.students.length > 0 && (
-            <ul className="divide-border border-border divide-y border-y text-sm">
+            <ul
+              className="record-scroll divide-border border-border divide-y border-y text-sm"
+              aria-label="Đóng góp theo sinh viên"
+              tabIndex={0}
+            >
               {a.students.map((s) => (
                 <li key={s.studentId} className="flex flex-wrap items-baseline gap-x-2 py-2">
                   <span className="font-medium">{s.studentName}</span>

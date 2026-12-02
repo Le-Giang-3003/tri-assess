@@ -338,7 +338,11 @@ export function WorkflowList({
                 Chưa có workflow nào.
               </p>
             ) : (
-              <ol className="divide-border border-border divide-y border-y">
+              <ol
+                className="record-scroll divide-border border-border divide-y border-y"
+                aria-label="Danh sách workflow"
+                tabIndex={0}
+              >
                 {s.workflows.map((w) =>
                   editing === w.id ? (
                     <li key={w.id} className="py-3">

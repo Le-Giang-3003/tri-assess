@@ -222,7 +222,7 @@ export default function ImportsPage() {
               Chưa có kỳ nào — Program Manager tạo kỳ ở màn Kỳ học trước.
             </p>
           ) : (
-            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+            <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
               <Section
                 id="lecturers"
                 title={isPm ? `1 · ${KINDS.lecturers.title}` : KINDS.lecturers.title}
@@ -286,7 +286,11 @@ export default function ImportsPage() {
                     ) : (
                       <ClientPaged items={list} initialPageSize={10}>
                         {(rows) => (
-                          <ul className="divide-border border-border divide-y border-y">
+                          <ul
+                            className="record-scroll divide-border border-border divide-y border-y"
+                            aria-label="Lịch sử import"
+                            tabIndex={0}
+                          >
                             {rows.map((b) => (
                               <li key={b.id} className="py-2.5">
                                 <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">

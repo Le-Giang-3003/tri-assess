@@ -11,6 +11,7 @@ import { NamePlate } from '@/components/common/NamePlate';
 import { Loaded, Page } from '@/components/common/Page';
 import { Pager } from '@/components/common/Pager';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { ScrollRegion } from '@/components/common/ScrollRegion';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,55 +60,57 @@ function Versions({
   const withdraw = useWithdrawPrivacyNotice();
   return (
     <div className="space-y-4">
-      <ul className="divide-border border-border divide-y border-y">
-        {versions.map((v) => (
-          <li
-            key={v.version}
-            className="grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-start"
-          >
-            <p className="flex items-center gap-2">
-              <span className="figures text-base font-semibold">v{v.version}</span>
-            </p>
-            <div className="min-w-0 space-y-1 text-sm">
-              <p className="flex flex-wrap items-center gap-2">
-                <StatusTag tone={v.status === 'Current' ? 'strong' : 'neutral'}>
-                  {STATUS_LABEL[v.status]}
-                </StatusTag>
-                <span className="figures text-muted-foreground">
-                  {v.status === 'Withdrawn' && v.withdrawnAt
-                    ? `rút lúc ${formatDateTime(v.withdrawnAt)}`
-                    : `hiệu lực ${formatDateTime(v.effectiveAt)}`}
-                </span>
+      <ScrollRegion label="Danh sách phiên bản">
+        <ul className="divide-border divide-y">
+          {versions.map((v) => (
+            <li
+              key={v.version}
+              className="grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-start"
+            >
+              <p className="flex items-center gap-2">
+                <span className="figures text-base font-semibold">v{v.version}</span>
               </p>
-              <p className="text-muted-foreground text-xs">
-                Đăng {formatDateTime(v.publishedAt)} bởi{' '}
-                {v.publishedBy?.fullName ?? 'hệ thống (bản cài đặt ban đầu)'} ·{' '}
-                <span className="figures">{formatCount(v.acknowledgedCount)}</span> người đã xác
-                nhận
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                aria-expanded={selected === v.version}
-                onClick={() => onSelect(selected === v.version ? null : v.version)}
-              >
-                {selected === v.version ? 'Ẩn nội dung' : 'Xem nội dung'}
-              </Button>
-              {v.status === 'Pending' && (
-                <InlineConfirm
-                  label="Rút bản chờ"
-                  confirmLabel={`Rút v${v.version}`}
-                  consequence="Bản này sẽ không bao giờ hiệu lực. Người đã xác nhận trước bản này không bị ảnh hưởng."
-                  pending={withdraw.isPending}
-                  onConfirm={() => withdraw.mutateAsync(v.version)}
-                />
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+              <div className="min-w-0 space-y-1 text-sm">
+                <p className="flex flex-wrap items-center gap-2">
+                  <StatusTag tone={v.status === 'Current' ? 'strong' : 'neutral'}>
+                    {STATUS_LABEL[v.status]}
+                  </StatusTag>
+                  <span className="figures text-muted-foreground">
+                    {v.status === 'Withdrawn' && v.withdrawnAt
+                      ? `rút lúc ${formatDateTime(v.withdrawnAt)}`
+                      : `hiệu lực ${formatDateTime(v.effectiveAt)}`}
+                  </span>
+                </p>
+                <p className="text-muted-foreground text-xs">
+                  Đăng {formatDateTime(v.publishedAt)} bởi{' '}
+                  {v.publishedBy?.fullName ?? 'hệ thống (bản cài đặt ban đầu)'} ·{' '}
+                  <span className="figures">{formatCount(v.acknowledgedCount)}</span> người đã xác
+                  nhận
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-expanded={selected === v.version}
+                  onClick={() => onSelect(selected === v.version ? null : v.version)}
+                >
+                  {selected === v.version ? 'Ẩn nội dung' : 'Xem nội dung'}
+                </Button>
+                {v.status === 'Pending' && (
+                  <InlineConfirm
+                    label="Rút bản chờ"
+                    confirmLabel={`Rút v${v.version}`}
+                    consequence="Bản này sẽ không bao giờ hiệu lực. Người đã xác nhận trước bản này không bị ảnh hưởng."
+                    pending={withdraw.isPending}
+                    onConfirm={() => withdraw.mutateAsync(v.version)}
+                  />
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </ScrollRegion>
       {withdraw.error && <ProblemNotice error={withdraw.error} messages={NOTICE_MESSAGES} />}
     </div>
   );
@@ -126,12 +129,24 @@ function VersionContent({ version }: { version: number }) {
   );
 }
 
+// Nhãn, mức trần ký tự và một câu gợi ý đặt trong ô — người soạn thấy ngay phải viết gì chứ không
+// phải mở ⓘ ra đọc.
 const sections = [
-  ['dataCollected', 'Lưu những dữ liệu gì', 2000],
-  ['purposes', 'Dùng để làm gì', 2000],
-  ['retention', 'Lưu bao lâu', 1000],
-  ['llmDisclosure', 'Dữ liệu gửi cho nhà cung cấp AI nào', 2000],
-  ['contact', 'Liên hệ ai', 500],
+  [
+    'dataCollected',
+    'Lưu những dữ liệu gì',
+    2000,
+    'Hồ sơ sinh viên, minh chứng đã nộp, hoạt động repository…',
+  ],
+  ['purposes', 'Dùng để làm gì', 2000, 'Đánh giá đồ án, thống kê chất lượng, nghiên cứu…'],
+  ['retention', 'Lưu bao lâu', 1000, 'Sau khi kỳ đóng, dữ liệu đánh giá còn giữ bao lâu.'],
+  [
+    'llmDisclosure',
+    'Dữ liệu gửi cho nhà cung cấp AI nào',
+    2000,
+    'Tên nhà cung cấp, và dữ liệu đã lọc những gì trước khi gửi.',
+  ],
+  ['contact', 'Liên hệ ai', 500, 'Email và bộ phận nhận yêu cầu về dữ liệu cá nhân.'],
 ] as const;
 
 const text = (max: number) =>
@@ -166,7 +181,8 @@ function PublishForm({
       effectiveAt: '',
     },
   });
-  const effectiveAt = useWatch({ control: form.control, name: 'effectiveAt' });
+  const values = useWatch({ control: form.control });
+  const effectiveAt = values.effectiveAt;
 
   if (blockedByPending) {
     return (
@@ -189,32 +205,36 @@ function PublishForm({
   };
 
   return (
-    <form noValidate className="max-w-3xl space-y-4" onSubmit={(e) => e.preventDefault()}>
-      {sections.map(([name, label, max]) => (
-        <Field
-          key={name}
-          label={label}
-          hint={`Markdown: đoạn văn, gạch đầu dòng, **đậm**. Tối đa ${max} ký tự.`}
-          error={form.formState.errors[name]?.message}
-        >
-          {(a) => <Textarea {...a} rows={4} {...form.register(name)} />}
-        </Field>
-      ))}
-      <Field
-        label="Hiệu lực từ (giờ Việt Nam)"
-        hint="Bỏ trống = hiệu lực ngay. Đặt ngày sau để người dùng xác nhận trước, không bị chặn đột ngột."
-        error={form.formState.errors.effectiveAt?.message}
-        className="max-w-xs"
-      >
-        {(a) => (
-          <Input
-            {...a}
-            type="datetime-local"
-            className="figures h-9"
-            {...form.register('effectiveAt')}
-          />
-        )}
-      </Field>
+    <form noValidate className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+      {/* Hai ô một hàng: xếp dọc cả năm ô làm khu này cao gấp đôi khu bên cạnh. `field-grid` chừa
+          sẵn hai dòng cho mỗi hàng nhãn nên nhãn dài không đẩy ô nhập lệch với ô cùng hàng. "Liên
+          hệ ai" ngắn hơn hẳn bốn mục kia nên nằm trọn một hàng, không để lỗ ở hàng thứ ba. */}
+      <div className="field-grid grid gap-x-6 gap-y-4 lg:grid-cols-2">
+        {sections.map(([name, label, max, placeholder]) => (
+          <Field
+            key={name}
+            className={name === 'contact' ? 'lg:col-span-2' : undefined}
+            label={label}
+            hint="Markdown: đoạn văn, gạch đầu dòng, **đậm**."
+            error={form.formState.errors[name]?.message}
+          >
+            {(a) => (
+              <>
+                <Textarea
+                  {...a}
+                  rows={name === 'contact' ? 2 : 4}
+                  placeholder={placeholder}
+                  maxLength={max}
+                  {...form.register(name)}
+                />
+                <p className="figures text-muted-foreground text-right text-xs">
+                  {(values[name] ?? '').length}/{max}
+                </p>
+              </>
+            )}
+          </Field>
+        ))}
+      </div>
       {publish.error && <ProblemNotice error={publish.error} messages={NOTICE_MESSAGES} />}
       {publish.isSuccess && (
         <Note dismissible icon={CircleCheck}>
@@ -224,18 +244,45 @@ function PublishForm({
             : `chờ hiệu lực từ ${formatDateTime(publish.data.effectiveAt)}.`}
         </Note>
       )}
-      <InlineConfirm
-        variant="default"
-        label="Đăng phiên bản"
-        confirmLabel="Đăng phiên bản"
-        consequence={
-          effectiveAt
-            ? 'Bản mới chờ hiệu lực. Từ thời điểm đó, ai chưa xác nhận sẽ bị chặn ở màn thông báo tới khi xác nhận.'
-            : 'Bản mới hiệu lực ngay: MỌI người dùng bị chặn ở màn thông báo ở request kế tiếp, tới khi xác nhận lại.'
-        }
-        pending={publish.isPending}
-        onConfirm={() => form.handleSubmit(submit)()}
-      />
+      {/* Mốc hiệu lực là một lựa chọn của việc đăng, không phải một mục nội dung: để cạnh nút thay
+          vì ghép vào lưới ô văn bản, nơi nó lọt giữa những ô cao gấp ba. */}
+      <div className="border-border flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-t pt-4">
+        <Field
+          label="Hiệu lực từ"
+          hint="Đặt ngày sau để người dùng xác nhận trước, không bị chặn đột ngột."
+          error={form.formState.errors.effectiveAt?.message}
+        >
+          {(a) => (
+            <>
+              <Input
+                {...a}
+                type="datetime-local"
+                className="figures h-9"
+                {...form.register('effectiveAt')}
+              />
+              {/* Trình duyệt vẽ ô này theo locale của máy — có máy ra mm/dd/yyyy — nên nhắc lại
+                  mốc đã chọn bằng chữ, đúng thứ tự ngày/tháng và đúng múi giờ. */}
+              <p className="text-muted-foreground text-xs">
+                {effectiveAt && !Number.isNaN(Date.parse(`${effectiveAt}:00+07:00`))
+                  ? `Hiệu lực ${formatDateTime(`${effectiveAt}:00+07:00`)} giờ Việt Nam`
+                  : 'Bỏ trống = hiệu lực ngay khi đăng'}
+              </p>
+            </>
+          )}
+        </Field>
+        <InlineConfirm
+          variant="default"
+          label="Đăng phiên bản"
+          confirmLabel="Đăng phiên bản"
+          consequence={
+            effectiveAt
+              ? 'Bản mới chờ hiệu lực. Từ thời điểm đó, ai chưa xác nhận sẽ bị chặn ở màn thông báo tới khi xác nhận.'
+              : 'Bản mới hiệu lực ngay: MỌI người dùng bị chặn ở màn thông báo ở request kế tiếp, tới khi xác nhận lại.'
+          }
+          pending={publish.isPending}
+          onConfirm={() => form.handleSubmit(submit)()}
+        />
+      </div>
     </form>
   );
 }
@@ -266,7 +313,7 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
         onSubmit={apply}
         role="search"
         aria-label="Lọc người xác nhận"
-        className="usr-notice-filter"
+        className="usr-notice-filter usr-filter-panel"
       >
         <div className="usr-notice-filter-fields">
           <Field label="Phiên bản">
@@ -301,12 +348,16 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
               </Select>
             )}
           </Field>
-          <Field label="Tìm">
-            {(a) => <Input {...a} name="q" className="h-9" maxLength={100} />}
+          <Field label="Tìm người">
+            {(a) => (
+              <Input {...a} name="q" className="h-9" maxLength={100} placeholder="Tên hoặc email" />
+            )}
           </Field>
         </div>
         <div className="usr-filter-actions">
-          <Button type="submit">
+          {/* `outline`: lọc lại một danh sách thì đổi lại được ngay, không cùng cấp với nút đăng
+              phiên bản ở khu bên cạnh — thứ chặn mọi người dùng tới khi họ xác nhận. */}
+          <Button type="submit" variant="outline">
             <Search aria-hidden="true" />
             Lọc
           </Button>
@@ -334,26 +385,28 @@ function Acknowledgements({ versions }: { versions: PrivacyNoticeVersionSummary[
                 Không có ai khớp bộ lọc.
               </p>
             ) : (
-              <ul className="divide-border border-border mt-4 divide-y border-y">
-                {data.items.map((item) => (
-                  <li
-                    key={item.user.id}
-                    className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 py-2.5"
-                  >
-                    <NamePlate
-                      person={item.user}
-                      meta={item.user.roles.map((r) => ROLE_LABEL[r]).join(', ')}
-                    />
-                    <span className="figures text-sm">
-                      {item.acknowledgedAt ? (
-                        formatDateTime(item.acknowledgedAt)
-                      ) : (
-                        <Missing>Chưa xác nhận</Missing>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <ScrollRegion label="Danh sách người xác nhận" className="mt-4">
+                <ul className="divide-border divide-y">
+                  {data.items.map((item) => (
+                    <li
+                      key={item.user.id}
+                      className="grid gap-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-x-6"
+                    >
+                      <NamePlate
+                        person={item.user}
+                        meta={item.user.roles.map((r) => ROLE_LABEL[r]).join(', ')}
+                      />
+                      <span className="figures text-sm">
+                        {item.acknowledgedAt ? (
+                          formatDateTime(item.acknowledgedAt)
+                        ) : (
+                          <Missing>Chưa xác nhận</Missing>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </ScrollRegion>
             )}
             <Pager
               pagination={pagination}
@@ -376,11 +429,13 @@ function SystemSettings() {
         list.length === 0 ? (
           <p className="text-muted-foreground text-sm">Danh mục chưa có khoá nào.</p>
         ) : (
-          <ul className="divide-border border-border divide-y border-y">
-            {list.map((s) => (
-              <SettingRow key={`${s.key}:${s.value}`} setting={s} />
-            ))}
-          </ul>
+          <ScrollRegion label="Danh sách cấu hình hệ thống">
+            <ul className="divide-border divide-y">
+              {list.map((s) => (
+                <SettingRow key={`${s.key}:${s.value}`} setting={s} />
+              ))}
+            </ul>
+          </ScrollRegion>
         )
       }
     </Loaded>
@@ -466,7 +521,7 @@ export default function SettingsPage() {
     >
       <Loaded query={versions} rows={6}>
         {(list) => (
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <Section
               id="versions"
               title="Phiên bản"

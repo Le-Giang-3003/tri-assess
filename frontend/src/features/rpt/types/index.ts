@@ -8,9 +8,18 @@ export type ReportType = 'RoundSummary' | 'ResearchDataset';
 
 export type ClaimVerdict = 'Met' | 'NeedsRevision' | 'NotMet';
 export type NotificationType =
-  | 'RegistrationOpened' | 'SchedulePublished' | 'LockAtApproaching' | 'SubmissionSealed'
-  | 'DecisionPublished' | 'ActionItemDue' | 'RevisionFollowUp' | 'SessionCancelled'
-  | 'SessionRescheduled' | 'CouncilMemberReplaced' | 'CarriedOverToCouncil2' | 'EarlyWarning';
+  | 'RegistrationOpened'
+  | 'SchedulePublished'
+  | 'LockAtApproaching'
+  | 'SubmissionSealed'
+  | 'DecisionPublished'
+  | 'ActionItemDue'
+  | 'RevisionFollowUp'
+  | 'SessionCancelled'
+  | 'SessionRescheduled'
+  | 'CouncilMemberReplaced'
+  | 'CarriedOverToCouncil2'
+  | 'EarlyWarning';
 
 export interface ReportJob {
   id: number;
@@ -37,11 +46,17 @@ export interface RoundSlotProgress {
 }
 
 export interface RoundSubmissionProgress {
-  draft: number; finalized: number; sealed: number; missing: number;
+  draft: number;
+  finalized: number;
+  sealed: number;
+  missing: number;
 }
 
 export interface RoundObservationProgress {
-  internal: number; industry: number; external: number; total: number;
+  internal: number;
+  industry: number;
+  external: number;
+  total: number;
 }
 
 export interface RoundConflictProgress {
