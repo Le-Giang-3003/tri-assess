@@ -8,7 +8,7 @@ using TriAssess.Infrastructure.Persistence;
 
 #nullable disable
 
-namespace TriAssess.Infrastructure.Persistence.Migrations
+namespace TriAssess.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     partial class ApplicationDbContextModelSnapshot : ModelSnapshot

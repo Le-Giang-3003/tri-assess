@@ -116,3 +116,5 @@ skills-lock.json
 # (xem `docs/plans/postman-test-plan.md` §7). Commit thì mỗi lần đổi endpoint là một diff
 # 855 KB mà không ai đọc.
 docs/notes/swagger.json
+# Ghi chú trạng thái deploy của riêng từng người — chứa id database, tên site, bước đang dở
+docs/ops/*.local.md

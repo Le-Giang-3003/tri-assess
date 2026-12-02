@@ -9,10 +9,10 @@ using TriAssess.Infrastructure.Persistence;
 
 #nullable disable
 
-namespace TriAssess.Infrastructure.Persistence.Migrations
+namespace TriAssess.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261130064731_InitMigration")]
+    [Migration("20261202070808_InitMigration")]
     partial class InitMigration
     {
         /// <inheritdoc />

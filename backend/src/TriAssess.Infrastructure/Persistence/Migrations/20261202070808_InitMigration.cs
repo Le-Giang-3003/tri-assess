@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace TriAssess.Infrastructure.Persistence.Migrations
+namespace TriAssess.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class InitMigration : Migration
