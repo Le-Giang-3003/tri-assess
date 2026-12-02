@@ -213,92 +213,99 @@ export default function CatalogsPage() {
       description="Hai danh mục dùng chung cho mọi mốc: khuôn giờ của slot hội đồng và các tag tài liệu minh chứng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
-      <Section
-        id="slot-templates"
-        title="Khuôn slot trong ngày"
-        hint="Tối đa 5 khuôn, không chồng giờ"
-      >
-        <Loaded query={templates} rows={3}>
-          {(list) =>
-            list.length === 0 ? (
-              <Note>Chưa có khuôn slot nào.</Note>
-            ) : (
-              <SlotTemplates key={JSON.stringify(list)} templates={list} />
-            )
-          }
-        </Loaded>
-      </Section>
+      {/* Khuôn slot tối đa 5 dòng hai ô giờ — hẹp vĩnh viễn, nên đứng cạnh tag chứ không chiếm cả dòng. */}
+      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
+        <Section
+          id="slot-templates"
+          title="Khuôn slot trong ngày"
+          hint="Tối đa 5 khuôn, không chồng giờ"
+          className="xl:col-span-5"
+        >
+          <Loaded query={templates} rows={3}>
+            {(list) =>
+              list.length === 0 ? (
+                <Note>Chưa có khuôn slot nào.</Note>
+              ) : (
+                <SlotTemplates key={JSON.stringify(list)} templates={list} />
+              )
+            }
+          </Loaded>
+        </Section>
 
-      <Section
-        id="artifact-types"
-        title="Tag tài liệu"
-        hint="Vô hiệu hoá, không xoá — bộ nộp cũ vẫn cần đọc được tag"
-      >
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-            <Field label="Mã tag" className="w-36">
-              {(a) => <Input {...a} name="code" maxLength={20} required />}
-            </Field>
-            <Field label="Tên hiển thị" className="w-56">
-              {(a) => <Input {...a} name="name" maxLength={100} required />}
-            </Field>
-            <Field label="Thứ tự" className="w-24">
-              {(a) => <Input {...a} name="sortOrder" type="number" min={0} placeholder="Tự động" />}
-            </Field>
-            <Button type="submit" disabled={create.isPending}>
-              Thêm tag
-            </Button>
-          </form>
-
-          <Field label="Tìm tag" className="w-56">
-            {(a) => (
-              <div className="relative">
-                <Search
-                  className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-                  aria-hidden="true"
-                />
-                <Input
-                  {...a}
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Mã hoặc tên…"
-                  className="pl-8"
-                />
-              </div>
-            )}
-          </Field>
-        </div>
-        {create.error && (
-          <ProblemNotice error={create.error} messages={EVD_MESSAGES} className="mb-3" />
-        )}
-        <Loaded query={types} rows={3}>
-          {(list) => {
-            const q = search.trim().toLowerCase();
-            const filtered = q
-              ? list.filter(
-                  (t) => t.code.toLowerCase().includes(q) || t.name.toLowerCase().includes(q),
-                )
-              : list;
-
-            return list.length === 0 ? (
-              <Note>Chưa có tag tài liệu nào.</Note>
-            ) : filtered.length === 0 ? (
-              <Note>Không tìm thấy tag nào khớp &quot;{search.trim()}&quot;.</Note>
-            ) : (
-              <ClientPaged items={filtered} initialPageSize={5} summary="total">
-                {(rows) => (
-                  <ul>
-                    {rows.map((t) => (
-                      <ArtifactTypeRow key={t.code} type={t} />
-                    ))}
-                  </ul>
+        <Section
+          id="artifact-types"
+          title="Tag tài liệu"
+          hint="Vô hiệu hoá, không xoá — bộ nộp cũ vẫn cần đọc được tag"
+          className="xl:col-span-7"
+        >
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+              <Field label="Mã tag" className="w-36">
+                {(a) => <Input {...a} name="code" maxLength={20} required />}
+              </Field>
+              <Field label="Tên hiển thị" className="w-56">
+                {(a) => <Input {...a} name="name" maxLength={100} required />}
+              </Field>
+              <Field label="Thứ tự" className="w-24">
+                {(a) => (
+                  <Input {...a} name="sortOrder" type="number" min={0} placeholder="Tự động" />
                 )}
-              </ClientPaged>
-            );
-          }}
-        </Loaded>
-      </Section>
+              </Field>
+              <Button type="submit" disabled={create.isPending}>
+                Thêm tag
+              </Button>
+            </form>
+
+            <Field label="Tìm tag" className="w-56">
+              {(a) => (
+                <div className="relative">
+                  <Search
+                    className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    {...a}
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Mã hoặc tên…"
+                    className="pl-8"
+                  />
+                </div>
+              )}
+            </Field>
+          </div>
+          {create.error && (
+            <ProblemNotice error={create.error} messages={EVD_MESSAGES} className="mb-3" />
+          )}
+          <Loaded query={types} rows={3}>
+            {(list) => {
+              const q = search.trim().toLowerCase();
+              const filtered = q
+                ? list.filter(
+                    (t) => t.code.toLowerCase().includes(q) || t.name.toLowerCase().includes(q),
+                  )
+                : list;
+
+              return list.length === 0 ? (
+                <Note>Chưa có tag tài liệu nào.</Note>
+              ) : filtered.length === 0 ? (
+                <Note>Không tìm thấy tag nào khớp &quot;{search.trim()}&quot;.</Note>
+              ) : (
+                <ClientPaged items={filtered} initialPageSize={5} summary="total">
+                  {(rows) => (
+                    <ul>
+                      {rows.map((t) => (
+                        <ArtifactTypeRow key={t.code} type={t} />
+                      ))}
+                    </ul>
+                  )}
+                </ClientPaged>
+              );
+            }}
+          </Loaded>
+        </Section>
+      </div>
     </Page>
   );
 }

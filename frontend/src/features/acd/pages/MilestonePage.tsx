@@ -594,7 +594,7 @@ export default function MilestonePage() {
     >
       <Loaded query={round} rows={8} messages={{ NOT_FOUND: 'Không có mốc này.' }}>
         {(r) => (
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <Section
               id="lifecycle"
               title="Vòng đời"

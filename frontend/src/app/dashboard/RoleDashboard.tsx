@@ -3,6 +3,7 @@ import { Bell, RefreshCw } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 
+import { COL_SPAN, packRows, PANEL, PANEL_GRID, PRIORITY } from '@/app/dashboard/panel-grid';
 import { Section } from '@/components/common/Section';
 import { ROUTES } from '@/constants/routes';
 import { useUnreadCount } from '@/features/rpt/api/rpt-api';
@@ -10,16 +11,6 @@ import { DashboardClock } from '@/hooks/useDashboardClock';
 import { formatClock } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { DashboardDef, PlannedPanel } from '@/types/dashboard';
-
-const PANEL_GRID = 'grid grid-cols-1 items-stretch gap-4 @min-[46rem]:grid-cols-2';
-const PANEL = 'dashboard-panel min-w-0 self-stretch';
-
-const PRIORITY: Record<DashboardDef['role'], string[]> = {
-  Admin: ['attention', 'notice'],
-  ProgramManager: ['next', 'progress'],
-  Lecturer: ['my-schedule', 'availability'],
-  Student: ['todo', 'schedule'],
-};
 
 /**
  * Những gì sẽ có thêm trên bảng này, gói trong một câu nhạt ở cuối trang: người dùng biết bảng còn
@@ -127,9 +118,15 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
               Ưu tiên hôm nay
             </h2>
             <div className={PANEL_GRID}>
-              {priority.map(({ id, title, aside, Component }) => (
-                <Section key={id} id={id} title={title} aside={aside} className={PANEL}>
-                  <Component />
+              {packRows(priority).map(({ panel, span }) => (
+                <Section
+                  key={panel.id}
+                  id={panel.id}
+                  title={panel.title}
+                  aside={panel.aside}
+                  className={cn(PANEL, COL_SPAN[span])}
+                >
+                  <panel.Component />
                 </Section>
               ))}
             </div>
@@ -139,15 +136,15 @@ export function RoleDashboard({ def, switcher }: { def: DashboardDef; switcher?:
               Theo dõi công việc
             </h2>
             <div className={PANEL_GRID}>
-              {remaining.map(({ id, title, aside, span, Component }) => (
+              {packRows(remaining).map(({ panel, span }) => (
                 <Section
-                  key={id}
-                  id={id}
-                  title={title}
-                  aside={aside}
-                  className={cn(PANEL, span === 12 && 'col-span-full')}
+                  key={panel.id}
+                  id={panel.id}
+                  title={panel.title}
+                  aside={panel.aside}
+                  className={cn(PANEL, COL_SPAN[span])}
                 >
-                  <Component />
+                  <panel.Component />
                 </Section>
               ))}
               {def.planned.length > 0 && (

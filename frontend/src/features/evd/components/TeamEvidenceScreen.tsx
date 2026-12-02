@@ -76,7 +76,7 @@ export function TeamEvidenceScreen({ teamId }: { teamId: number }) {
       <Loaded query={submission} rows={8} messages={EVD_MESSAGES} waiting={['NOT_FOUND']}>
         {(data) => (
           <div className="space-y-8">
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
               <div className="min-w-0 lg:col-span-5">
                 <Section id="overview" title="Tình trạng bộ minh chứng">
                   <SubmissionStatusList data={data} columns={2} />

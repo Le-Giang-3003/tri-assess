@@ -181,7 +181,7 @@ export default function TeamEvidencePage() {
     >
       <Loaded query={submission} rows={8} messages={EVD_MESSAGES} waiting={['NOT_FOUND']}>
         {(data) => (
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
             <div className="min-w-0 space-y-6 lg:col-span-5">
               <Section
                 id="overview"

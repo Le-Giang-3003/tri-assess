@@ -105,54 +105,59 @@ export default function RoomsPage() {
       description="Danh mục phòng họp. Phòng chỉ vô hiệu hoá, không xoá — lịch cũ vẫn phải đọc được tên phòng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
-      <Section
-        id="add-room"
-        title="Thêm phòng"
-        hint="Thêm được bất kỳ lúc nào, kể cả sau khi công bố lịch"
-      >
-        <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-          <Field label="Mã phòng">
-            {(a) => <Input {...a} name="code" maxLength={20} required />}
-          </Field>
-          <Field
-            label={
-              <>
-                Toà nhà <span className="text-muted-foreground font-normal">(không bắt buộc)</span>
-              </>
-            }
-          >
-            {(a) => <Input {...a} name="building" maxLength={50} />}
-          </Field>
-          <Button type="submit" disabled={create.isPending}>
-            Thêm phòng
-          </Button>
-        </form>
-        {create.error && (
-          <ProblemNotice error={create.error} messages={SCH_MESSAGES} className="mt-3" />
-        )}
-      </Section>
+      {/* Form thêm chỉ có hai ô và một nút — hẹp vĩnh viễn, nên đứng cạnh danh sách. */}
+      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
+        <Section
+          id="add-room"
+          title="Thêm phòng"
+          hint="Thêm được bất kỳ lúc nào, kể cả sau khi công bố lịch"
+          className="xl:col-span-5"
+        >
+          <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+            <Field label="Mã phòng">
+              {(a) => <Input {...a} name="code" maxLength={20} required />}
+            </Field>
+            <Field
+              label={
+                <>
+                  Toà nhà{' '}
+                  <span className="text-muted-foreground font-normal">(không bắt buộc)</span>
+                </>
+              }
+            >
+              {(a) => <Input {...a} name="building" maxLength={50} />}
+            </Field>
+            <Button type="submit" disabled={create.isPending}>
+              Thêm phòng
+            </Button>
+          </form>
+          {create.error && (
+            <ProblemNotice error={create.error} messages={SCH_MESSAGES} className="mt-3" />
+          )}
+        </Section>
 
-      <Section id="rooms" title="Danh sách phòng">
-        <Checkbox
-          label="Hiện cả phòng đã vô hiệu hoá"
-          checked={showInactive}
-          onChange={(e) => setShowInactive(e.target.checked)}
-          className="mb-3"
-        />
-        <Loaded query={rooms} rows={4}>
-          {(list) =>
-            list.length === 0 ? (
-              <Note>Chưa có phòng nào. Thêm phòng ở trên để gán cho hội đồng.</Note>
-            ) : (
-              <ul>
-                {list.map((r) => (
-                  <RoomRow key={r.id} room={r} />
-                ))}
-              </ul>
-            )
-          }
-        </Loaded>
-      </Section>
+        <Section id="rooms" title="Danh sách phòng" className="xl:col-span-7">
+          <Checkbox
+            label="Hiện cả phòng đã vô hiệu hoá"
+            checked={showInactive}
+            onChange={(e) => setShowInactive(e.target.checked)}
+            className="mb-3"
+          />
+          <Loaded query={rooms} rows={4}>
+            {(list) =>
+              list.length === 0 ? (
+                <Note>Chưa có phòng nào. Thêm phòng ở trên để gán cho hội đồng.</Note>
+              ) : (
+                <ul>
+                  {list.map((r) => (
+                    <RoomRow key={r.id} room={r} />
+                  ))}
+                </ul>
+              )
+            }
+          </Loaded>
+        </Section>
+      </div>
     </Page>
   );
 }

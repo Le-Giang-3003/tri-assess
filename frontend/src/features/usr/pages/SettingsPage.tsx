@@ -189,32 +189,35 @@ function PublishForm({
   };
 
   return (
-    <form noValidate className="max-w-3xl space-y-4" onSubmit={(e) => e.preventDefault()}>
-      {sections.map(([name, label, max]) => (
+    <form noValidate className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+      {/* Hai ô một hàng: xếp dọc cả năm ô làm khu này cao gấp đôi khu bên cạnh. Ô cuối ghép với
+          ngày hiệu lực nên hàng nào cũng đủ hai ô, không để lỗ. */}
+      <div className="grid gap-x-6 gap-y-4 lg:grid-cols-2">
+        {sections.map(([name, label, max]) => (
+          <Field
+            key={name}
+            label={label}
+            hint={`Markdown: đoạn văn, gạch đầu dòng, **đậm**. Tối đa ${max} ký tự.`}
+            error={form.formState.errors[name]?.message}
+          >
+            {(a) => <Textarea {...a} rows={4} {...form.register(name)} />}
+          </Field>
+        ))}
         <Field
-          key={name}
-          label={label}
-          hint={`Markdown: đoạn văn, gạch đầu dòng, **đậm**. Tối đa ${max} ký tự.`}
-          error={form.formState.errors[name]?.message}
+          label="Hiệu lực từ (giờ Việt Nam)"
+          hint="Bỏ trống = hiệu lực ngay. Đặt ngày sau để người dùng xác nhận trước, không bị chặn đột ngột."
+          error={form.formState.errors.effectiveAt?.message}
         >
-          {(a) => <Textarea {...a} rows={4} {...form.register(name)} />}
+          {(a) => (
+            <Input
+              {...a}
+              type="datetime-local"
+              className="figures h-9"
+              {...form.register('effectiveAt')}
+            />
+          )}
         </Field>
-      ))}
-      <Field
-        label="Hiệu lực từ (giờ Việt Nam)"
-        hint="Bỏ trống = hiệu lực ngay. Đặt ngày sau để người dùng xác nhận trước, không bị chặn đột ngột."
-        error={form.formState.errors.effectiveAt?.message}
-        className="max-w-xs"
-      >
-        {(a) => (
-          <Input
-            {...a}
-            type="datetime-local"
-            className="figures h-9"
-            {...form.register('effectiveAt')}
-          />
-        )}
-      </Field>
+      </div>
       {publish.error && <ProblemNotice error={publish.error} messages={NOTICE_MESSAGES} />}
       {publish.isSuccess && (
         <Note dismissible icon={CircleCheck}>
@@ -466,7 +469,7 @@ export default function SettingsPage() {
     >
       <Loaded query={versions} rows={6}>
         {(list) => (
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <Section
               id="versions"
               title="Phiên bản"

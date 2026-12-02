@@ -222,7 +222,7 @@ export default function ImportsPage() {
               Chưa có kỳ nào — Program Manager tạo kỳ ở màn Kỳ học trước.
             </p>
           ) : (
-            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+            <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
               <Section
                 id="lecturers"
                 title={isPm ? `1 · ${KINDS.lecturers.title}` : KINDS.lecturers.title}

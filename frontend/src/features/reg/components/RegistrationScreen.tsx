@@ -498,7 +498,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 </p>
               </div>
             )}
-            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+            <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
               <Section
                 id="versions"
                 title="Phiên bản"

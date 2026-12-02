@@ -309,7 +309,7 @@ function Editor({ framework }: { framework: Framework }) {
           {!framework.isEditable && <NewVersionAction framework={framework} />}
         </div>
       )}
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
         <Section id="info" title="Thông tin khung" className="xl:col-span-7">
           <FrameworkInfo key={framework.id} framework={framework} />
         </Section>

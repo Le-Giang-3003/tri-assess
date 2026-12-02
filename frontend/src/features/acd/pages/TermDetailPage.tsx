@@ -243,7 +243,7 @@ export default function TermDetailPage() {
     >
       <Loaded query={term} rows={8} messages={{ NOT_FOUND: 'Không có kỳ này.' }}>
         {(t) => (
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <Section id="info" title="Thông tin" className="xl:col-span-5">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">
