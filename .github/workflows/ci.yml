@@ -62,14 +62,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: frontend/.nvmrc
-          # KHÔNG bật `cache: npm`: nó đòi một lockfile, mà `package-lock.json`
-          # đang nằm trong .gitignore của repo này.
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
-      # `npm ci` đòi package-lock.json nên không dùng được — xem ghi chú ở trên.
-      # Mọi dependency trong package.json đã ghim phiên bản CHÍNH XÁC (không có `^`),
-      # nên khác biệt giữa hai lần cài chỉ nằm ở dependency gián tiếp.
+      # `npm ci` xoá node_modules rồi cài ĐÚNG cây đã khoá trong package-lock.json,
+      # nên hai lần chạy từ cùng một commit luôn ra cùng một kết quả. Nó cũng thoát
+      # ngay khi package.json và lockfile lệch nhau — lỗi đó phải lộ ở CI, không phải
+      # lúc deploy. `npm install` trước đây từng crash ở runner với
+      # `Cannot read properties of null (reading 'edgesOut')` vì phải giải cây từ đầu.
       - name: Install
-        run: npm install
+        run: npm ci
 
       - name: Lint
         run: npm run lint

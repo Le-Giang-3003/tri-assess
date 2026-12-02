@@ -79,7 +79,7 @@ https, hoặc thêm một origin cho staging); khai thì nó thay thế hoàn to
 cd frontend
 cp .env.example .env.local
 # rồi mở .env.local và điền các giá trị có dấu <...>
-npm install
+npm ci
 ```
 
 `.env.local` cũng **đã nằm trong `.gitignore`**, và `.env.example` theo đúng quy ước của

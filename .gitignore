@@ -70,8 +70,6 @@ secrets.json
 # Frontend (React + Vite)
 # ============================================================
 node_modules/
-# Lockfile npm: mỗi máy tự sinh, không track
-package-lock.json
 frontend/dist/
 frontend/dist-ssr/
 frontend/.vite/

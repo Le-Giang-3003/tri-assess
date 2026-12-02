@@ -510,15 +510,36 @@ Hai điều nữa:
 - **Đổi biến không tự deploy lại.** Vercel chỉ áp biến mới cho deployment mới — sau khi sửa phải vào
   Deployments → *Redeploy*.
 
-### 5.6 Lockfile — rủi ro đã biết
+### 5.6 Lockfile — đã commit, dùng `npm ci`
 
-`package-lock.json` nằm trong `.gitignore` của repo, nên Vercel và CI đều chạy `npm install` chứ
-không `npm ci`. Mọi dependency trực tiếp trong `package.json` đã ghim **phiên bản chính xác** (không
-có `^`), nên rủi ro bị giới hạn ở dependency **gián tiếp** — nhưng nó có thật: một bản vá của
-transitive dep có thể làm build hôm nay khác build hôm qua từ cùng một commit.
+`frontend/package-lock.json` **nằm trong git** (từ 2026-12-02), và cả CI lẫn Vercel đều chạy
+`npm ci` chứ không `npm install`. Nhờ vậy bốn nơi — máy bạn, máy đồng đội, GitHub Actions và
+Vercel — cài **đúng một cây phụ thuộc**, kể cả 671 gói gián tiếp mà `package.json` không nhắc tới.
 
-Muốn bỏ hẳn rủi ro này thì bỏ `package-lock.json` khỏi `.gitignore` và commit nó. Đó là một quyết
-định của nhóm, không phải việc của file hướng dẫn này.
+Trước đó lockfile bị `.gitignore` chặn với lý do *"mỗi máy tự sinh"*. Cái giá phải trả hiện ra ngày
+2026-12-02: job Frontend của CI đỏ với `npm error Cannot read properties of null (reading
+'edgesOut')` — npm crash khi phải giải cây từ đầu. Và nó đi ngược chính mục tiêu của hai môi trường
+dùng chung database: chống *"máy ông này chạy được, máy ông kia không"*.
+
+Ba hệ quả khi làm việc hằng ngày:
+
+| Việc | Lệnh |
+| --- | --- |
+| Clone lần đầu, hoặc sau khi `git pull` có đổi lockfile | `npm ci` |
+| Thêm hoặc nâng một package | `npm install <tên>` — **commit cả `package.json` và `package-lock.json`** |
+| Lockfile lệch `package.json` | `npm ci` thoát với lỗi, đó là có chủ ý — chạy `npm install` để đồng bộ rồi commit |
+
+**Đừng sửa tay `package-lock.json`.** Xung đột merge trên file này thì lấy một bên bất kỳ rồi chạy
+`npm install` để npm dựng lại, đừng gộp tay từng dòng.
+
+**Lockfile sinh trên Windows vẫn cài được trên Linux.** npm 7 trở lên ghi **mọi** biến thể nền tảng
+của các gói tối ưu — bản hiện tại có 51 gói như vậy, gồm `@rolldown/binding-linux-x64-gnu` và
+`lightningcss-linux-x64-gnu` mà runner `ubuntu-latest` cần. Đây là chỗ `npm ci` hay vỡ nhất, nên khi
+nâng Vite hay Tailwind thì kiểm lại:
+
+```powershell
+node -e "const l=require('./frontend/package-lock.json');console.log(Object.entries(l.packages).filter(([k,v])=>(v.os||[]).includes('linux')).length + ' goi linux')"
+```
 
 ---
 

@@ -17,7 +17,7 @@ React 18 + TypeScript + Vite. Nói chuyện với `backend/` qua REST `api/v1` v
 ```bash
 cd frontend
 cp .env.example .env.local     # rồi mở ra điền các field có <...>
-npm install
+npm ci                         # cây đã khoá; thêm package thì dùng npm install <tên>
 npm run dev                    # http://localhost:5173
 ```
 
