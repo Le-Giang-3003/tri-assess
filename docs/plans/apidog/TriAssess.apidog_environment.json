@@ -1,0 +1,476 @@
+{
+  "id": "e5d7c9b1-2a4f-4c6e-8b0d-triassessapidogen",
+  "name": "TriAssess — Local (ApiDog)",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7209/api/v1",
+      "type": "default",
+      "enabled": true,
+      "description": "Gốc API. Đổi cổng theo profile đang chạy (https 7209 · http 5086)."
+    },
+    {
+      "key": "email",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Tài khoản đăng nhập ở `SET-01`. Điền rồi Send `SET-01` — token tự gán cho mọi ca."
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Mật khẩu của tài khoản đó. Admin đầu tiên dùng `Seed:FirstAdminPassword`."
+    },
+    {
+      "key": "adminEmail",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Admin — chính `Seed:FirstAdminEmail` của bạn."
+    },
+    {
+      "key": "pmEmail",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Program Manager. Trên DB trống chưa có ai — xem §1.5."
+    },
+    {
+      "key": "lecturerEmail",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "GVHD **của nhóm đang test**. Lấy từ file import giảng viên."
+    },
+    {
+      "key": "councilEmail",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Thành viên hội đồng THẬT của lượt đang test — lấy từ `SCH-14`."
+    },
+    {
+      "key": "studentEmail",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Leader **của nhóm đang test**. Lấy từ file import nhóm."
+    },
+    {
+      "key": "otherLecturerEmail",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Giảng viên KHÔNG phải GVHD và KHÔNG ở hội đồng của lượt đang test. Dùng cho mọi ca `403 FORBIDDEN_ASSIGNMENT`."
+    },
+    {
+      "key": "otherStudentEmail",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Sinh viên của một nhóm KHÁC. Dùng cho ca `403 FORBIDDEN_ASSIGNMENT` của endpoint `+leader(team)` và `+member(team)`."
+    },
+    {
+      "key": "redirectUri",
+      "value": "http://localhost:5173/auth/callback",
+      "type": "default",
+      "enabled": true,
+      "description": "Allow-list callback — dẫn xuất từ `Frontend:BaseUrl` + `Frontend:OAuthCallbackPath`."
+    },
+    {
+      "key": "artifactTypeCode",
+      "value": "Report3",
+      "type": "default",
+      "enabled": true,
+      "description": "Tag tài liệu dùng khi tải lên."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Access token của lần đăng nhập GẦN NHẤT. Ca nào để auth = *Inherit* thì đi bằng biến này."
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Refresh token của phiên hiện tại. Script pre-request dùng nó để tự xoay vòng token."
+    },
+    {
+      "key": "activeEmail",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Email của tài khoản đang đăng nhập — để biết `{{token}}` đang là của ai."
+    },
+    {
+      "key": "activeRoles",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Role của tài khoản đang đăng nhập, nối bằng dấu phẩy."
+    },
+    {
+      "key": "tokenAdmin",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Token gần nhất của một tài khoản role `Admin`."
+    },
+    {
+      "key": "refreshTokenAdmin",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Refresh token đi kèm `tokenAdmin` — để ca deny không chết vì token hết hạn."
+    },
+    {
+      "key": "tokenPm",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Token gần nhất của một tài khoản role `ProgramManager`."
+    },
+    {
+      "key": "refreshTokenPm",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Refresh token đi kèm `tokenPm`."
+    },
+    {
+      "key": "tokenLecturer",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Token gần nhất của một tài khoản role `Lecturer`."
+    },
+    {
+      "key": "refreshTokenLecturer",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Refresh token đi kèm `tokenLecturer`."
+    },
+    {
+      "key": "tokenStudent",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Token gần nhất của một tài khoản role `Student`."
+    },
+    {
+      "key": "refreshTokenStudent",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Refresh token đi kèm `tokenStudent`."
+    },
+    {
+      "key": "tokenCouncil",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Token của thành viên hội đồng — điền khi email đăng nhập trùng `{{councilEmail}}`."
+    },
+    {
+      "key": "refreshTokenCouncil",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Refresh token đi kèm `tokenCouncil`."
+    },
+    {
+      "key": "tokenOtherLecturer",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Token của giảng viên NGOÀI phân công — điền khi email trùng `{{otherLecturerEmail}}`."
+    },
+    {
+      "key": "refreshTokenOtherLecturer",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Refresh token đi kèm `tokenOtherLecturer`."
+    },
+    {
+      "key": "tokenOtherStudent",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Token của sinh viên nhóm KHÁC — điền khi email trùng `{{otherStudentEmail}}`."
+    },
+    {
+      "key": "refreshTokenOtherStudent",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Refresh token đi kèm `tokenOtherStudent`."
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Người dùng đang xem ở USR. Tự điền sau khi đăng nhập (chính mình) hoặc sau `USR-01`."
+    },
+    {
+      "key": "termId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Kỳ đang test. Tự điền sau `SET-08` hoặc `ACD-01`."
+    },
+    {
+      "key": "importBatchId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Lần import gần nhất. Tự điền sau `SET-09` / `SET-11` / `ACD-08` / `ACD-09`."
+    },
+    {
+      "key": "demoIssueId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Vấn đề ghi nhận lúc demo. Tự điền sau `OBS-13`."
+    },
+    {
+      "key": "roundId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Mốc đang test. Tự điền sau `ACD-16`."
+    },
+    {
+      "key": "teamId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Nhóm đang test. Tự điền sau `ACD-11`."
+    },
+    {
+      "key": "otherTeamId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Một nhóm KHÁC của cùng kỳ — ca `403 FORBIDDEN_ASSIGNMENT` nào cần một id ngoài phân công thì dùng nó. Lấy từ `ACD-11` (`data[1].id`)."
+    },
+    {
+      "key": "studentId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Sinh viên trong nhóm. Lấy từ `ACD-13` (`members[].studentId`)."
+    },
+    {
+      "key": "lecturerId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Giảng viên cần thay trong hội đồng. Lấy từ `SCH-14`."
+    },
+    {
+      "key": "newLecturerId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Giảng viên thay thế. Lấy từ `ACD-28` (people-lookup)."
+    },
+    {
+      "key": "frameworkId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Khung đang soạn. Tự điền sau `FWK-02`."
+    },
+    {
+      "key": "claimId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Nhận định đang soạn. Tự điền sau `FWK-06`."
+    },
+    {
+      "key": "claimDefinitionId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Nhận định của khung mốc. Lấy từ `OBS-01`."
+    },
+    {
+      "key": "scoreComponentId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Thành phần điểm. Lấy từ `FWK-11`."
+    },
+    {
+      "key": "registrationVersionId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Phiên bản phiếu đang soạn. Tự điền sau `REG-04`."
+    },
+    {
+      "key": "useCaseId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Use case đang soạn. Tự điền sau `REG-11`."
+    },
+    {
+      "key": "demoWorkflowId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Workflow đang soạn. Tự điền sau `REG-15`."
+    },
+    {
+      "key": "timeSlotId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Slot thời gian. Tự điền sau `SCH-03`."
+    },
+    {
+      "key": "scheduleRunId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Lần chạy xếp lịch. Tự điền sau `SCH-10`."
+    },
+    {
+      "key": "councilId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Hội đồng. Tự điền sau `SCH-14`."
+    },
+    {
+      "key": "councilSlotId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Council slot để gán phòng. Lấy từ `SCH-14`."
+    },
+    {
+      "key": "roomId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Phòng. Tự điền sau `SCH-25`."
+    },
+    {
+      "key": "reviewSessionId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Lượt review đang test. Lấy từ `SCH-14` hoặc `SCH-27` (`/me/schedule`)."
+    },
+    {
+      "key": "submissionId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Bộ minh chứng. Tự điền sau `EVD-04`."
+    },
+    {
+      "key": "artifactId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Một phiên bản tài liệu. Tự điền sau `EVD-05`."
+    },
+    {
+      "key": "minuteEntryId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Dòng biên bản. Tự điền sau `OBS-23`."
+    },
+    {
+      "key": "minuteRowVersion",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) rowVersion của dòng biên bản — gửi qua `If-Match`."
+    },
+    {
+      "key": "aiRunId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Lần chạy AI. Tự điền sau `AI-01`."
+    },
+    {
+      "key": "aiFindingId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Nhận xét của AI. Lấy từ `AI-05`."
+    },
+    {
+      "key": "claimResultId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Kết quả nhận định cần chốt. Lấy từ `TRI-02`."
+    },
+    {
+      "key": "decisionId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Quyết định. Tự điền sau `TRI-06`."
+    },
+    {
+      "key": "actionItemId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Mục cần xử lý. Tự điền sau `TRI-14`."
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Thông báo. Tự điền sau `RPT-11`."
+    },
+    {
+      "key": "reportId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Lần xuất báo cáo. Tự điền sau `RPT-02` / `RPT-06` / `USR-18`."
+    },
+    {
+      "key": "privacyNoticeVersion",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Phiên bản thông báo xử lý dữ liệu đang hiệu lực. Tự điền sau `SET-03`."
+    },
+    {
+      "key": "sourceTermId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Kỳ nguồn khi clone chuỗi mốc."
+    },
+    {
+      "key": "targetTermId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "(script tự ghi) Kỳ đích khi clone chuỗi mốc (phải chưa có mốc nào)."
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

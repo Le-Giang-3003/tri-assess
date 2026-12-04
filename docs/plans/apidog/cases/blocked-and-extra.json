@@ -1,0 +1,208 @@
+{
+  "_README": {
+    "_comment": [
+      "Overrides của RIÊNG bộ ApiDog. build.mjs gộp mọi file .json trong thư mục này rồi tra theo",
+      "endpoint id, nên khoá bắt đầu bằng `_` (như khoá này) chỉ là chú thích — không endpoint nào",
+      "mang id đó.",
+      "",
+      "Bốn thứ khai được cho mỗi endpoint id:",
+      "  blocked : { why, ref }  — áp cho MỌI ca của endpoint. `ref` trỏ một mục A1…F của",
+      "                            docs/plans/be-open-issues.md, hoặc một khoá cấu hình.",
+      "  cases   : { <key>: {...} } — ghi đè field của MỘT ca đã derive. `blocked: null` là cách",
+      "                            MIỄN TRỪ một ca khỏi `blocked` cấp endpoint.",
+      "  drop    : [ <key> ]     — bỏ hẳn một ca derive ra không đúng với endpoint này.",
+      "  blockedExcept : [ <key> ] — những ca VẪN chạy được dù endpoint bị chặn. Phân quyền chạy\n                            TRƯỚC quy tắc nghiệp vụ, nên 401/403/404 thường vẫn đúng.",
+      "  add     : [ {...} ]     — thêm ca mà luật derive không sinh được (cần biết nghiệp vụ).",
+      "",
+      "key của ca derive: OK · 401 · 403R · 403A · 403J · 400 · 404 · PAGE · LIMIT · QUERY · C1…Cn."
+    ]
+  },
+  "AUTH-08": {
+    "blocked": {
+      "why": "Luồng Google cần `Google:ClientId`/`ClientSecret` thật; chưa khai thì allow-list callback RỖNG và mọi `redirectUri` trả `400 REDIRECT_URI_NOT_ALLOWED`",
+      "ref": "cấu hình `Google:*` + `Frontend:BaseUrl`"
+    },
+    "blockedExcept": [
+      "C1",
+      "QUERY"
+    ]
+  },
+  "AUTH-09": {
+    "blocked": {
+      "why": "`code` của Google chỉ lấy được qua trình duyệt thật — không dựng lại được bằng client HTTP",
+      "ref": "cấu hình `Google:*`"
+    },
+    "blockedExcept": [
+      "C1",
+      "400"
+    ]
+  },
+  "SCH-19": {
+    "add": [
+      {
+        "key": "X-INPROGRESS",
+        "kind": "error",
+        "name": "COUNCIL_NOT_REPLACEABLE — lượt đang `InProgress`",
+        "status": 409,
+        "code": "COUNCIL_NOT_REPLACEABLE",
+        "token": "tokenPm",
+        "input": "Mở một lượt của hội đồng bằng `OBS-18` (`POST /review-sessions/{id}/open`) rồi gọi lại request này với cùng `{{councilId}}` và `{{lecturerId}}`.",
+        "output": "`409` `COUNCIL_NOT_REPLACEABLE` kèm `blockingStatuses` liệt kê trạng thái của những lượt đang chặn.",
+        "notes": "Hành vi **hiện tại là CHẶN**, và đó là một lựa chọn đang **chờ GVHD chốt** — không phải bug. Report 3 §5.4 không còn liệt kê mục này; nội dung gốc ở `docs/archive/triassess-srs-v1.0.md` §5.3 #10. Nếu GVHD chốt cho phép thay người thì ca này đổi mong đợi thành `200`.",
+        "blocked": null
+      }
+    ]
+  },
+  "EVD-07": {
+    "add": [
+      {
+        "key": "X-PRIVATE-REPO",
+        "kind": "extra",
+        "name": "Repository riêng tư — xác minh bằng token tĩnh",
+        "status": 200,
+        "code": null,
+        "token": "tokenLecturer",
+        "input": "Trỏ artifact tới một repository **riêng tư** rồi tải file. Cần `GitHub:AccessToken` có quyền đọc repository đó.",
+        "output": "`200` khi token có quyền. Token thiếu quyền → lỗi của `IGitHubRepositoryClient`, KHÔNG phải `404` của artifact.",
+        "notes": "Xác minh quyền repository hiện dùng **một personal access token tĩnh**, chưa phải GitHub App — nên repository riêng tư mà token không có quyền thì không đọc được. Hợp đồng `IGitHubRepositoryClient` sẽ không đổi khi chuyển sang GitHub App.",
+        "blocked": {
+          "why": "Chỉ chạy được nếu `GitHub:AccessToken` có quyền đọc repository riêng tư đó",
+          "ref": "B3"
+        }
+      }
+    ]
+  },
+  "OBS-22": {
+    "add": [
+      {
+        "key": "X-REALTIME",
+        "kind": "extra",
+        "name": "Hai người cùng ghi biên bản — ngưỡng 2 giây của `NFR-03`",
+        "status": 200,
+        "code": null,
+        "input": "Hai client: client A `POST` một dòng biên bản (`OBS-23`), client B **không làm gì**. Đo thời gian tới khi client B thấy dòng đó.",
+        "output": "Client B **không bao giờ** tự thấy dòng mới — phải Send lại request này. `NFR-03` đòi ≤ 2 giây.",
+        "notes": "Mọi đường GHI biên bản đã qua REST **đúng thiết kế**; thiếu là **kênh realtime** (SignalR hub `session`). Khi dựng hub, `JoinSession` phải gọi `EnsureCouncilMemberOfSessionAsync` TƯỜNG MINH — hub không đi qua middleware của controller.",
+        "blocked": {
+          "why": "`FR-OBS-11` chưa có SignalR hub, nên ngưỡng 2 giây của `NFR-03` không đạt được bằng REST",
+          "ref": "B1 · `docs/api/planned-endpoints.md` (OBS — Realtime)"
+        }
+      }
+    ]
+  },
+  "OBS-23": {
+    "add": [
+      {
+        "key": "X-DECISION-APPROVED",
+        "kind": "extra",
+        "name": "Khoá biên bản khi quyết định đã `Approved`",
+        "status": 423,
+        "code": null,
+        "input": "Ký quyết định của mốc (`TRI-10`) để nó sang `Approved`, rồi `POST` một dòng biên bản mới cho cùng lượt.",
+        "output": "**Hiện tại trả `201`** — dòng vẫn ghi được. Theo tiêu chí chấp nhận của `FR-OBS-11` thì phải là `423`.",
+        "notes": "`MinuteEntryRights.IsEditable` chỉ đọc trạng thái LƯỢT, và trạng thái lượt không che được luật này: `SignDecisionCommandHandler` chỉ lọc lượt `Status != Cancelled`, không đòi `Completed`. Luật này chỉ SIẾT nên thiếu nó **không mở quyền cho ai**. Khi làm: phép kiểm phải ở **Application** (chỗ truy vấn được `MilestoneDecisions`), đừng nối database vào Domain.",
+        "blocked": {
+          "why": "Điều kiện khoá thứ hai của `FR-OBS-11` chưa được hiện thực — ca này ghi nhận chênh lệch, chưa phải ca PASS/FAIL",
+          "ref": "`CLAUDE.md` §6 (FR chưa làm) · `SessionMinuteEntry.cs`"
+        }
+      }
+    ]
+  },
+  "ANL-03": {
+    "add": [
+      {
+        "key": "X-EMPTY-SNAPSHOT",
+        "kind": "extra",
+        "name": "Snapshot `Succeeded` nhưng `values: []`",
+        "status": 200,
+        "code": null,
+        "input": "Niêm phong một bộ minh chứng của nhóm **chưa đồng bộ repository** (bỏ qua `ANL-02`), chờ ≤ 5 phút cho job chụp snapshot rồi Send request này.",
+        "output": "`200` với `status = \"Succeeded\"` nhưng `values = []`. Response **không nói vì sao rỗng** — nhóm không hoạt động, hay chưa đồng bộ repository.",
+        "notes": "Đây là **lỗi đã biết**, không phải dữ liệu sai: tab Số đo trông như hỏng. Hai metric `line_coverage` và nhóm SonarQube **luôn** rỗng vì chưa nối nguồn.",
+        "blocked": {
+          "why": "Phân biệt được hai nguyên nhân rỗng là việc chưa làm; ca này chỉ để GHI NHẬN hiện trạng",
+          "ref": "A2 · B4"
+        }
+      }
+    ]
+  },
+  "AI-01": {
+    "cases": {
+      "OK": {
+        "blocked": {
+          "why": "`Ai:ApiKey` để trống là MẶC ĐỊNH ở máy dev, nên mọi lần gọi trả `409 AI_PROVIDER_NOT_CONFIGURED` thay vì `202`",
+          "ref": "cấu hình `Ai:ApiKey` · `be-manual-test-plan.md` B.0"
+        }
+      }
+    }
+  },
+  "AI-02": {
+    "cases": {
+      "OK": {
+        "blocked": {
+          "why": "Không có lần chạy AI nào `Succeeded` khi `Ai:ApiKey` trống",
+          "ref": "cấu hình `Ai:ApiKey`"
+        }
+      }
+    }
+  },
+  "TRI-13": {
+    "cases": {
+      "OK": {
+        "blocked": {
+          "why": "Bảng điểm chỉ có ở mốc `OutcomeMode = ScoreMatrix`, và khung `SE-DEFENSE-1.2` CHƯA được seed",
+          "ref": "C1"
+        }
+      }
+    }
+  },
+  "TRI-20": {
+    "blocked": {
+      "why": "Khung `SE-DEFENSE-1.2` chưa được seed nên FA26 không có mốc `ScoreMatrix` nào",
+      "ref": "C1"
+    },
+    "blockedExcept": [
+      "401",
+      "403R",
+      "403A",
+      "403J",
+      "404",
+      "C1"
+    ]
+  },
+  "TRI-21": {
+    "blocked": {
+      "why": "Khung `SE-DEFENSE-1.2` chưa được seed nên FA26 không có mốc `ScoreMatrix` nào",
+      "ref": "C1"
+    },
+    "blockedExcept": [
+      "401",
+      "403R",
+      "403A",
+      "403J",
+      "404",
+      "C1"
+    ]
+  },
+  "TRI-22": {
+    "blocked": {
+      "why": "Khung `SE-DEFENSE-1.2` chưa được seed nên FA26 không có mốc `ScoreMatrix` nào",
+      "ref": "C1"
+    },
+    "blockedExcept": [
+      "401",
+      "403R",
+      "403A",
+      "403J",
+      "404",
+      "C1"
+    ]
+  },
+  "RPT-10": {
+    "cases": {
+      "OK": {
+        "notes": "`FR-RPT-03` · **Mảng rỗng là câu trả lời ĐÚNG** khi chưa có quyết định nào `Published` (`BR-23`) — đừng báo đỏ. Hiện `effectiveOutcome`, KHÔNG hiện `outcome` (`BR-30`), và `scoreComponents` chỉ có `averageScore` vì `FR-RPT-03` cấm lộ điểm của từng thành viên hội đồng."
+      }
+    }
+  }
+}
