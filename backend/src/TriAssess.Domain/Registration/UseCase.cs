@@ -1,4 +1,5 @@
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Ai;
 using TriAssess.Domain.Common;
 
 namespace TriAssess.Domain.Registration;
@@ -69,8 +70,12 @@ public class UseCase : IAuditable
     /// Lần chạy AI đã sinh <see cref="AiCodeEvidence"/>.
     /// </summary>
     /// <remarks>
-    /// Chưa có khoá ngoại: <c>AiAssessmentRuns</c> thuộc module AI và chưa hiện thực — cùng lý do
-    /// với <see cref="RegistrationFormChange.ReasonActionItemId"/>.
+    /// Khoá ngoại tới <c>AiAssessmentRuns</c> với <c>OnDelete(Restrict)</c> — cùng lựa chọn với
+    /// <see cref="RegistrationFormChange.ReasonActionItemId"/>. <c>Restrict</c> chứ không
+    /// <c>SetNull</c>: cột này là CĂN CỨ của <see cref="AiCodeEvidence"/>, nên bỏ nó về
+    /// <c>null</c> để lại một kết luận AI mà không ai truy được nó đến từ lần chạy nào — đúng thứ
+    /// NFR-13 không cho phép. Hiện không đường nào xoá một lần chạy AI, nên <c>Restrict</c> không
+    /// chặn luồng nào đang có.
     /// </remarks>
     public int? AiRunId { get; set; }
 
@@ -79,6 +84,9 @@ public class UseCase : IAuditable
 
     public Team Team { get; set; } = null!;
     public RegisteredFeature? Feature { get; set; }
+
+    /// <summary>Lần chạy AI đã sinh <see cref="AiCodeEvidence"/>, khi có.</summary>
+    public AiAssessmentRun? AiRun { get; set; }
 
     public ICollection<DemoWorkflowUseCase> WorkflowLinks { get; set; } = new List<DemoWorkflowUseCase>();
 }

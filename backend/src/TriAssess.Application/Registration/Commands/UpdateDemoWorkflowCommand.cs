@@ -95,9 +95,11 @@ internal sealed class UpdateDemoWorkflowCommandValidator : AbstractValidator<Upd
 /// giá trị cũ/mới, đúng tiêu chí chấp nhận của FR-REG-09.
 /// </para>
 /// <para>
-/// <b>Phản biện (REV) chưa được tính vào nhánh sau khi chốt:</b> <c>CouncilMembers</c> thuộc
-/// module SCH và chưa hiện thực, nên hiện chỉ GVHD của nhóm sửa được. Khi SCH lên, thêm một nhánh
-/// ở <see cref="EnsureCanEditAsync"/>; hợp đồng API và mã lỗi không đổi.
+/// <b>Sau khi chốt, GVHD <i>hoặc</i> phản biện sửa được</b> — đúng chữ của FR-REG-09. Hai vai được
+/// hỏi ở <see cref="EnsureCanEditAsync"/> theo thứ tự GVHD trước, phản biện sau, vì GVHD là đường
+/// đi thường xuyên và chỉ nhánh phản biện mới phải join tới <c>CouncilMembers</c>. Phép kiểm phản
+/// biện hỏi theo <b>NHÓM</b> chứ không theo một lượt (<c>IAssignmentGuard.IsTeamReviewerAsync</c>):
+/// FR-REG-09 nói về con người của nhóm, không về một buổi cụ thể.
 /// </para>
 /// <para>
 /// Tập use case được thay bằng cách GỘP theo <c>UseCaseId</c> chứ không xoá sạch rồi thêm lại:

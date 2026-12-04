@@ -237,7 +237,13 @@ internal sealed class UseCaseConfiguration : IEntityTypeConfiguration<UseCase>
             .HasForeignKey(x => x.FeatureId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        // AiRunId chưa có khoá ngoại: AiAssessmentRuns thuộc module AI, chưa hiện thực.
+        // Restrict: AiRunId là căn cứ của AiCodeEvidence. SetNull sẽ để lại một kết luận AI mà
+        // không truy được nó đến từ lần chạy nào, và Cascade sẽ xoá cả use case của nhóm vì một
+        // lần chạy AI bị dọn — cả hai đều tệ hơn việc chặn lệnh xoá (NFR-13).
+        builder.HasOne(x => x.AiRun)
+            .WithMany()
+            .HasForeignKey(x => x.AiRunId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

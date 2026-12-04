@@ -47,10 +47,11 @@ public sealed class ReviewSessionsController(ISender sender) : ApiControllerBase
 
     /// <summary>FR-SCH-12 · Huỷ một lượt review, BẮT BUỘC kèm lý do.</summary>
     /// <remarks>
-    /// ⚠ Điều kiện <i>"không huỷ khi quyết định của mốc đã Approved/Published"</i> chưa áp được —
-    /// bảng <c>MilestoneDecisions</c> thuộc module TRI, chưa hiện thực.
+    /// Điều kiện <i>"không huỷ khi quyết định của mốc đã Approved/Published"</i> được ép ở
+    /// <c>CancelReviewSessionCommandHandler</c>, tra <c>MilestoneDecisions</c> theo khoá nghiệp vụ
+    /// <c>(TeamId, RoundId)</c> chứ không theo lượt: một mốc có nhiều lượt nhưng một quyết định.
     /// Lỗi: VALIDATION_FAILED · SESSION_ALREADY_COMPLETED · SESSION_ALREADY_CANCELLED ·
-    /// ROUND_CLOSED · NOT_FOUND · FORBIDDEN_ROLE.
+    /// SESSION_DECISION_ALREADY_APPROVED · ROUND_CLOSED · NOT_FOUND · FORBIDDEN_ROLE.
     /// </remarks>
     [HttpPost("{id:int}/cancel")]
     [ProducesResponseType<ApiResponse<ReviewSessionChangeDto>>(StatusCodes.Status200OK)]

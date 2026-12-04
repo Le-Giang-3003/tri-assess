@@ -86,6 +86,19 @@ internal sealed class ClaimObservationConfiguration : IEntityTypeConfiguration<C
             .WithMany()
             .HasForeignKey(x => x.ConfirmedByLecturerId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Hai cột XUẤT XỨ của dòng Industry. Restrict như mọi khoá ngoại khác của bảng này: một
+        // dòng Derived trỏ vào lần chạy AI hoặc snapshot không còn tồn tại là một con số không
+        // giải thích được, và BR-31 dựng cả cánh cửa Industry trên giả định nó giải thích được.
+        builder.HasOne(x => x.AiRun)
+            .WithMany()
+            .HasForeignKey(x => x.AiRunId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Snapshot)
+            .WithMany()
+            .HasForeignKey(x => x.SnapshotId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

@@ -701,7 +701,8 @@ public sealed record ClaimSeed(
 /// <param name="Source"><see cref="ClaimSourcePillars"/>.</param>
 /// <param name="IsRequired">
 /// <c>false</c> nghĩa là nhận định vẫn tính được khi nguồn này chưa có giá trị (BR-34) — dùng cho
-/// mọi nguồn phụ thuộc module chưa hiện thực (Analytics, AI).
+/// nguồn mà hệ thống chưa chắc lấy được số. Analytics và AI đã lên nên nguồn của chúng có dữ liệu
+/// thật; còn lại là các metric chất lượng (<c>line_coverage</c>, nhóm SonarQube) chưa được nối.
 /// </param>
 /// <param name="Origin"><see cref="ClaimSourceOrigins"/>.</param>
 /// <param name="CheckKey">Bắt buộc khi <paramref name="Origin"/> là <c>Derived</c>.</param>

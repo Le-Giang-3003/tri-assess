@@ -117,10 +117,16 @@ public static class MinuteEntryRights
     /// đã <c>Cancelled</c> (FR-OBS-11).
     /// </summary>
     /// <remarks>
-    /// Tiêu chí chấp nhận của FR-OBS-11 còn một điều kiện thứ hai — <i>"quyết định của mốc đó đã
-    /// <c>Approved</c>"</i> — nhưng <c>MilestoneDecisions</c> thuộc module TRI và chưa hiện thực.
-    /// Điều kiện đó sẽ được thêm cùng FR-TRI-06, và nó chỉ SIẾT thêm chứ không nới: một mốc có
-    /// quyết định đã duyệt thì lượt của nó đã <c>Completed</c> từ trước.
+    /// ⚠ Tiêu chí chấp nhận của FR-OBS-11 còn một điều kiện thứ hai — <i>"quyết định của mốc đó đã
+    /// <c>Approved</c>"</i> — và nó <b>vẫn chưa được kiểm ở đâu</b>: hàm này chỉ đọc trạng thái
+    /// lượt, và cả bốn chỗ gọi nó trong <c>MinuteCommands</c> đều không tra
+    /// <c>MilestoneDecisions</c>. Và <b>trạng thái lượt KHÔNG che được nó</b>: cả
+    /// <c>SignDecisionCommandHandler</c> lẫn <c>PublishDecisionCommandHandler</c> chỉ lọc lượt
+    /// <c>Status != Cancelled</c>, nên một quyết định ký và duyệt được trong khi lượt còn
+    /// <c>InProgress</c> — tức biên bản vẫn ghi được sau khi quyết định đã <c>Approved</c>. Luật
+    /// này chỉ SIẾT thêm chứ không nới, nên thiếu nó không mở quyền cho ai, nhưng nó là một tiêu
+    /// chí chấp nhận chưa đạt. Thêm phép kiểm thật phải làm ở Application — chỗ truy vấn được;
+    /// đừng nối database vào Domain để làm nó.
     /// </remarks>
     public static bool IsEditable(string reviewSessionStatus) =>
         reviewSessionStatus is ReviewSessionStatuses.Scheduled or ReviewSessionStatuses.InProgress;

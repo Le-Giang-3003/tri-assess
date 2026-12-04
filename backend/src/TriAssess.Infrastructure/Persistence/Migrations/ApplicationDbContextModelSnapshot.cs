@@ -2104,6 +2104,8 @@ namespace TriAssess.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AiRunId");
+
                     b.HasIndex("ClaimDefinitionId");
 
                     b.HasIndex("ConfirmedByLecturerId");
@@ -2111,6 +2113,8 @@ namespace TriAssess.Infrastructure.Migrations
                     b.HasIndex("RecordedByUserId");
 
                     b.HasIndex("RoundId");
+
+                    b.HasIndex("SnapshotId");
 
                     b.HasIndex("StudentId");
 
@@ -2805,6 +2809,8 @@ namespace TriAssess.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AiRunId");
 
                     b.HasIndex("FeatureId");
 
@@ -4694,6 +4700,11 @@ namespace TriAssess.Infrastructure.Migrations
 
             modelBuilder.Entity("TriAssess.Domain.Observations.ClaimObservation", b =>
                 {
+                    b.HasOne("TriAssess.Domain.Ai.AiAssessmentRun", "AiRun")
+                        .WithMany()
+                        .HasForeignKey("AiRunId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TriAssess.Domain.Framework.ClaimDefinition", "ClaimDefinition")
                         .WithMany()
                         .HasForeignKey("ClaimDefinitionId")
@@ -4716,6 +4727,11 @@ namespace TriAssess.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("TriAssess.Domain.Analytics.AnalyticsSnapshot", "Snapshot")
+                        .WithMany()
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TriAssess.Domain.Identity.Student", "Student")
                         .WithMany()
                         .HasForeignKey("StudentId")
@@ -4727,6 +4743,8 @@ namespace TriAssess.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("AiRun");
+
                     b.Navigation("ClaimDefinition");
 
                     b.Navigation("ConfirmedByLecturer");
@@ -4734,6 +4752,8 @@ namespace TriAssess.Infrastructure.Migrations
                     b.Navigation("RecordedByUser");
 
                     b.Navigation("Round");
+
+                    b.Navigation("Snapshot");
 
                     b.Navigation("Student");
 
@@ -4950,6 +4970,11 @@ namespace TriAssess.Infrastructure.Migrations
 
             modelBuilder.Entity("TriAssess.Domain.Registration.UseCase", b =>
                 {
+                    b.HasOne("TriAssess.Domain.Ai.AiAssessmentRun", "AiRun")
+                        .WithMany()
+                        .HasForeignKey("AiRunId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TriAssess.Domain.Registration.RegisteredFeature", "Feature")
                         .WithMany("UseCases")
                         .HasForeignKey("FeatureId")
@@ -4960,6 +4985,8 @@ namespace TriAssess.Infrastructure.Migrations
                         .HasForeignKey("TeamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("AiRun");
 
                     b.Navigation("Feature");
 

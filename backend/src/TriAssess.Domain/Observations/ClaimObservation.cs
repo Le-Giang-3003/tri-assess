@@ -1,4 +1,6 @@
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Ai;
+using TriAssess.Domain.Analytics;
 using TriAssess.Domain.Common;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
@@ -94,15 +96,19 @@ public class ClaimObservation : IAuditable, IVersioned
     /// Lần chạy AI đã sinh dòng <c>Industry</c> này.
     /// </summary>
     /// <remarks>
-    /// Chưa có khoá ngoại: <c>AiAssessmentRuns</c> thuộc module AI và chưa hiện thực — cùng lý do
-    /// với <see cref="Registration.UseCase.AiRunId"/>.
+    /// Khoá ngoại tới <c>AiAssessmentRuns</c> với <c>OnDelete(Restrict)</c> — cùng lựa chọn với
+    /// <see cref="Registration.UseCase.AiRunId"/> và với mọi khoá ngoại khác của bảng này. Hai cột
+    /// xuất xứ này là thứ trả lời <i>"con số Industry này ở đâu ra"</i>; để chúng không ràng buộc
+    /// thì một dòng <c>Derived</c> có thể trỏ vào một lần chạy không còn tồn tại, và trụ Industry
+    /// mất khả năng giải thích chính nó (NFR-13, BR-31).
     /// </remarks>
     public int? AiRunId { get; set; }
 
-    /// <summary>
-    /// Snapshot Analytics đã sinh dòng <c>Industry</c> này. Chưa có khoá ngoại —
-    /// <c>AnalyticsSnapshots</c> thuộc module ANL và chưa hiện thực.
-    /// </summary>
+    /// <summary>Snapshot Analytics đã sinh dòng <c>Industry</c> này.</summary>
+    /// <remarks>
+    /// Khoá ngoại tới <c>AnalyticsSnapshots</c>, <c>OnDelete(Restrict)</c> — cùng lý do với
+    /// <see cref="AiRunId"/>.
+    /// </remarks>
     public int? SnapshotId { get; set; }
 
     /// <summary>Sửa quan sát kèm <c>If-Match</c> — xem <see cref="IVersioned"/>.</summary>
@@ -117,6 +123,12 @@ public class ClaimObservation : IAuditable, IVersioned
     public Student? Student { get; set; }
     public User? RecordedByUser { get; set; }
     public Lecturer? ConfirmedByLecturer { get; set; }
+
+    /// <summary>Lần chạy AI đã sinh dòng <c>Industry</c> này, khi có.</summary>
+    public AiAssessmentRun? AiRun { get; set; }
+
+    /// <summary>Snapshot Analytics đã sinh dòng <c>Industry</c> này, khi có.</summary>
+    public AnalyticsSnapshot? Snapshot { get; set; }
 
     /// <summary>Nguồn chưa có số liệu — nhãn Insufficient evidence của phiếu v1.1 (BR-34).</summary>
     public bool IsUnavailable => Status == ClaimObservationStatuses.Unavailable;

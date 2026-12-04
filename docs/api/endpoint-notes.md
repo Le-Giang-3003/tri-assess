@@ -16,7 +16,7 @@ code (IDE tooltip, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR
 interface vẫn ở `docs/api/<module>.md`; khi hai bên lệch thì file module đúng, vì nó được cập nhật
 từ code trong cùng PR (checklist §5 #12). Ở đây chỉ có ghi chú ngắn kèm ràng buộc phân quyền.
 
-Tính tới 2026-12-02: **217 action** trên **40 controller class** trong 36 file.
+Tính tới 2026-12-04: **217 action** trên **40 controller class** trong 36 file.
 
 ## Mục lục
 
@@ -1292,7 +1292,7 @@ Response bật `submissionKeptSealed` khi bộ minh chứng đã niêm phong nê
 
 FR-SCH-12 · Huỷ một lượt review, BẮT BUỘC kèm lý do.
 
-⚠ Điều kiện *"không huỷ khi quyết định của mốc đã Approved/Published"* chưa áp được — bảng `MilestoneDecisions` thuộc module TRI, chưa hiện thực. Lỗi: VALIDATION_FAILED · SESSION_ALREADY_COMPLETED · SESSION_ALREADY_CANCELLED · ROUND_CLOSED · NOT_FOUND · FORBIDDEN_ROLE.
+Điều kiện *"không huỷ khi quyết định của mốc đã Approved/Published"* được ép ở `CancelReviewSessionCommandHandler`, tra `MilestoneDecisions` theo khoá nghiệp vụ `(TeamId, RoundId)` chứ không theo lượt: một mốc có nhiều lượt nhưng một quyết định. Lỗi: VALIDATION_FAILED · SESSION_ALREADY_COMPLETED · SESSION_ALREADY_CANCELLED · SESSION_DECISION_ALREADY_APPROVED · ROUND_CLOSED · NOT_FOUND · FORBIDDEN_ROLE.
 
 ### RoomsController
 
