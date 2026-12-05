@@ -113,7 +113,7 @@ Kết quả là CẢNH BÁO, không phải phán định (BR-39): sinh viên kh�
 
 ## MinutesController
 
-`/api/v1/minutes` · `CouncilSessionController.cs` · 2 action · lớp 1: `Lecturer`
+`/api/v1/minutes` · `MinutesController.cs` · 2 action · lớp 1: `Lecturer`
 
 OBS · Sửa và xoá MỘT dòng biên bản (`docs/api/obs.md`, FR-OBS-11).
 

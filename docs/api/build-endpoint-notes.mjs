@@ -286,9 +286,10 @@ function controllersLastChanged() {
 const stamp = controllersLastChanged();
 
 // ── chỗ chưa chuẩn ──────────────────────────────────────
-// Bốn phép kiểm này đều rút từ checklist PR §5: #2 (mã FR trong summary), #6 (mỗi nguyên nhân lỗi
-// một mã riêng — nên remarks phải liệt kê mã lỗi), #7b (ProducesResponseType khai ApiResponse<T>).
-// Script chỉ BÁO, không sửa: sửa thuộc về PR của người sở hụu endpoint đó.
+// Các phép kiểm này đều rút từ checklist PR §5: #2 (mã FR trong summary), #6 (mỗi nguyên nhân lỗi
+// một mã riêng — nên remarks phải liệt kê mã lỗi), #7b (ProducesResponseType khai ApiResponse<T>),
+// #7c (một controller một file, tên file = tên class).
+// Script chỉ BÁO, không sửa: sửa thuộc về PR của người sở hữu endpoint đó.
 //
 // Mỗi điểm lệch mang theo `module` để file của từng module chỉ hiện phần của mình — chủ sở hữu
 // module không phải lọc 12 dòng để tìm dòng của mình.
@@ -296,6 +297,14 @@ const deviations = [];
 for (const c of controllers) {
   const add = (where, what) => deviations.push({ module: c.module, who: `\`${c.name}\``, where, what });
   if (!c.summary) add('—', 'Controller không có `<summary>` ở cấp lớp');
+
+  // §7c — một controller một file, tên file = tên class. Đây là phép kiểm có ích hơn vẻ ngoài của
+  // nó: hai controller nằm chung một file thì người sửa endpoint của controller thứ hai không tìm
+  // ra file bằng tên class, và mọi dòng `git log` của hai tài nguyên khác nhau trộn vào một lịch sử.
+  if (c.file !== `${c.name}.cs`) {
+    add('—', `Khai trong \`${c.file}\` — §7c đòi một controller một file, tên file = tên class`);
+  }
+
   for (const a of c.actions) {
     const where = `\`${a.verb} ${a.path}\``;
     const who = `\`${c.name}.${a.name}\``;
@@ -459,7 +468,7 @@ push(
 push(
   '**Ghi chú của từng module nằm ở file riêng** — `docs/api/endpoint-notes/<module>.md`. File này chỉ còn',
   'mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ cũng đang làm đúng một module, nên ' +
-    `${grouped.size - 1} phần còn lại chỉ làm trôi thanh cuộn.`
+    `${grouped.length - 1} phần còn lại chỉ làm trôi thanh cuộn.`
 );
 
 push('## Mục lục');

@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TriAssess.Api.Contracts;
-using TriAssess.Application.Common.Models;
 using TriAssess.Application.Users.Commands;
 using TriAssess.Application.Users.Common;
 using TriAssess.Application.Users.Queries;

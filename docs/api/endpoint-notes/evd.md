@@ -15,15 +15,6 @@
 | [`ArtifactTypesController`](#artifacttypescontroller) | `/api/v1/artifact-types` | 3 |
 | [`TeamRepositoryController`](#teamrepositorycontroller) | `/api/v1/teams/{teamId:int}/repository` | 2 |
 
-## Chỗ chưa chuẩn của module này — 2 điểm
-
-Lệch so với checklist PR §5 (#2 mã FR, #6 mã lỗi riêng, #7b `ProducesResponseType`). **Danh sách việc, không phải lỗi chặn.**
-
-| Vị trí | Endpoint | Điểm lệch |
-| --- | --- | --- |
-| `ArtifactTypesController.List` | `GET /api/v1/artifact-types` | Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi |
-| `ArtifactTypesController.List` | `GET /api/v1/artifact-types` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-
 ---
 
 ## SubmissionsController
@@ -104,6 +95,10 @@ Ghi là của **Admin**: danh mục tag là cấu hình vận hành dùng chung 
 
 FR-EVD-06 · Danh mục tag tài liệu.
 
+`400` ở đây chỉ đến từ model binding — `includeInactive` không phải boolean. Không có validator nào khác, vì endpoint không nhận gì ngoài một cờ.
+
+Không có `FORBIDDEN_ROLE` và cũng không có `FORBIDDEN_ASSIGNMENT`: endpoint mở cho mọi người đã đăng nhập nên lớp 1 không chặn ai, và không có phân công nào để kiểm. Ma trận allow/deny của NFR-05 cho endpoint này vì vậy chỉ có hai ô, không phải bốn. Lỗi: VALIDATION_FAILED · ACCOUNT_INACTIVE · PRIVACY_NOTICE_REQUIRED.
+
 ### `POST /api/v1/artifact-types`
 
 *Action* `Create` · *Quyền* `Admin`
@@ -124,7 +119,7 @@ Lỗi: VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE.
 
 ## TeamRepositoryController
 
-`/api/v1/teams/{teamId:int}/repository` · `SubmissionsController.cs` · 2 action · lớp 1: `đã đăng nhập`
+`/api/v1/teams/{teamId:int}/repository` · `TeamRepositoryController.cs` · 2 action · lớp 1: `đã đăng nhập`
 
 EVD · Repository mã nguồn của một nhóm — `docs/api/evd.md` (FR-EVD-07).
 

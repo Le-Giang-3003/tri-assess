@@ -298,7 +298,7 @@ SQL nào chạm dữ liệu**, nên môi trường đã ở `InitMigration` ch�
 chứ không phải dựng lại. Lệnh đó đỏ với `ALTER TABLE … conflicted with the FOREIGN KEY constraint`
 nghĩa là database đang có giá trị mồ côi ở ba cột đó — dọn về `NULL` trước khi áp.
 
-**Cột "endpoint" đếm theo ACTION của controller**, tức một `[HttpGet|Post|Put|Patch|Delete]` là một endpoint — tổng cộng **217 action** trên 40 controller class trong 37 file. `docs/api/<module>.md` đếm theo **mục tài liệu**, và nó gộp các action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues` thành một mục). Hai cách đếm đều đúng cho việc của mình; **đừng "sửa" cái này cho khớp cái kia**. Đếm lại từ code:
+**Cột "endpoint" đếm theo ACTION của controller**, tức một `[HttpGet|Post|Put|Patch|Delete]` là một endpoint — tổng cộng **217 action** trên **40 controller class**, và từ 2026-12-05 là **một class một file** (checklist §7c) nên `Controllers/` có đúng 41 file `.cs`: 40 controller cộng `ApiControllerBase.cs`. `docs/api/<module>.md` đếm theo **mục tài liệu**, và nó gộp các action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues` thành một mục). Hai cách đếm đều đúng cho việc của mình; **đừng "sửa" cái này cho khớp cái kia**. Đếm lại từ code:
 
 ```bash
 grep -rcE '^\s*\[Http(Get|Post|Put|Patch|Delete)' backend/src/TriAssess.Api/Controllers/*.cs

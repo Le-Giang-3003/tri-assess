@@ -117,9 +117,15 @@ public sealed class MeController(ISender sender) : ApiControllerBase
             cancellationToken));
 
     /// <summary>FR-RPT-04 · Số thông báo chưa đọc — cho chỉ số trên chuông ở mọi màn hình.</summary>
+    /// <remarks>
+    /// Đếm thông báo của CHÍNH người gọi, nên không có <c>NOT_FOUND</c>: chưa có thông báo nào thì
+    /// <c>unreadCount</c> là <c>0</c>, không phải <c>404</c>. Lỗi: ACCOUNT_INACTIVE ·
+    /// PRIVACY_NOTICE_REQUIRED.
+    /// </remarks>
     [HttpGet("notifications/unread-count")]
     [ProducesResponseType<ApiResponse<UnreadNotificationCountDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ApiResponse<UnreadNotificationCountDto>>> GetUnreadCount(
         CancellationToken cancellationToken) =>
         Payload(await sender.Send(new GetMyUnreadNotificationCountQuery(), cancellationToken));
@@ -138,9 +144,15 @@ public sealed class MeController(ISender sender) : ApiControllerBase
         Payload(await sender.Send(new MarkNotificationReadCommand(id), cancellationToken));
 
     /// <summary>FR-RPT-04 · Đánh dấu TẤT CẢ thông báo chưa đọc của chính mình là đã đọc.</summary>
+    /// <remarks>
+    /// Chỉ chạm thông báo của CHÍNH người gọi, và là idempotent: gọi lần thứ hai trả
+    /// <c>markedCount = 0</c> chứ không lỗi, nên không có <c>NOT_FOUND</c>. Lỗi: ACCOUNT_INACTIVE ·
+    /// PRIVACY_NOTICE_REQUIRED.
+    /// </remarks>
     [HttpPost("notifications/read-all")]
     [ProducesResponseType<ApiResponse<MarkAllNotificationsReadResult>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ApiResponse<MarkAllNotificationsReadResult>>> MarkAllNotificationsRead(
         CancellationToken cancellationToken) =>
         Payload(await sender.Send(new MarkAllNotificationsReadCommand(), cancellationToken));

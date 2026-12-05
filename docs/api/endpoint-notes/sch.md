@@ -19,17 +19,6 @@
 | [`ScheduleRunsController`](#schedulerunscontroller) | `/api/v1/schedule-runs` | 2 |
 | [`SlotTemplatesController`](#slottemplatescontroller) | `/api/v1/slot-templates` | 2 |
 
-## Chỗ chưa chuẩn của module này — 4 điểm
-
-Lệch so với checklist PR §5 (#2 mã FR, #6 mã lỗi riêng, #7b `ProducesResponseType`). **Danh sách việc, không phải lỗi chặn.**
-
-| Vị trí | Endpoint | Điểm lệch |
-| --- | --- | --- |
-| `SlotTemplatesController.List` | `GET /api/v1/slot-templates` | Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi |
-| `SlotTemplatesController.List` | `GET /api/v1/slot-templates` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-| `RoomsController.List` | `GET /api/v1/rooms` | Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi |
-| `RoomsController.List` | `GET /api/v1/rooms` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-
 ---
 
 ## CouncilSlotsController
@@ -116,7 +105,7 @@ FR-SCH-12 · Huỷ một lượt review, BẮT BUỘC kèm lý do.
 
 ## RoomsController
 
-`/api/v1/rooms` · `SlotTemplatesController.cs` · 3 action · lớp 1: `đã đăng nhập`
+`/api/v1/rooms` · `RoomsController.cs` · 3 action · lớp 1: `đã đăng nhập`
 
 SCH · Danh mục phòng review — `docs/api/sch.md` (FR-SCH-08, BR-16).
 
@@ -127,6 +116,10 @@ Không có endpoint xoá: tiêu chí chấp nhận của FR-SCH-08 là *"vô hi�
 *Action* `List` · *Quyền* kế thừa lớp controller
 
 FR-SCH-08 · Danh mục phòng.
+
+`400` ở đây chỉ đến từ model binding — `includeInactive` không phải boolean.
+
+Không có `FORBIDDEN_ROLE` và cũng không có `FORBIDDEN_ASSIGNMENT`: endpoint mở cho mọi người đã đăng nhập nên lớp 1 không chặn ai, và không có phân công nào để kiểm. Ma trận allow/deny của NFR-05 cho endpoint này vì vậy chỉ có hai ô, không phải bốn. Lỗi: VALIDATION_FAILED · ACCOUNT_INACTIVE · PRIVACY_NOTICE_REQUIRED.
 
 ### `POST /api/v1/rooms`
 
@@ -293,6 +286,10 @@ Ghi là của **Admin**, không phải PM: giờ làm việc của cơ sở là 
 *Action* `List` · *Quyền* kế thừa lớp controller
 
 FR-SCH-01 · Khuôn slot trong ngày, kể cả khuôn đã tắt.
+
+Không nhận tham số nào nên không có `400`.
+
+Không có `FORBIDDEN_ROLE` và cũng không có `FORBIDDEN_ASSIGNMENT`: endpoint mở cho mọi người đã đăng nhập nên lớp 1 không chặn ai, và không có phân công nào để kiểm. Ma trận allow/deny của NFR-05 cho endpoint này vì vậy chỉ có hai ô, không phải bốn. Lỗi: ACCOUNT_INACTIVE · PRIVACY_NOTICE_REQUIRED.
 
 ### `PUT /api/v1/slot-templates`
 

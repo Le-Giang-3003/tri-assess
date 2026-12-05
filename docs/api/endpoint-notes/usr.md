@@ -19,15 +19,6 @@
 | [`SystemSettingsController`](#systemsettingscontroller) | `/api/v1/settings` | 3 |
 | [`UsersController`](#userscontroller) | `/api/v1/users` | 7 |
 
-## Chỗ chưa chuẩn của module này — 2 điểm
-
-Lệch so với checklist PR §5 (#2 mã FR, #6 mã lỗi riêng, #7b `ProducesResponseType`). **Danh sách việc, không phải lỗi chặn.**
-
-| Vị trí | Endpoint | Điểm lệch |
-| --- | --- | --- |
-| `MeController.GetUnreadCount` | `GET /api/v1/me/notifications/unread-count` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-| `MeController.MarkAllNotificationsRead` | `POST /api/v1/me/notifications/read-all` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-
 ---
 
 ## AuditLogsController
@@ -102,6 +93,8 @@ Mọi role đọc được: 11 sự kiện của FR-RPT-04 đi tới cả sinh v
 
 FR-RPT-04 · Số thông báo chưa đọc — cho chỉ số trên chuông ở mọi màn hình.
 
+Đếm thông báo của CHÍNH người gọi, nên không có `NOT_FOUND`: chưa có thông báo nào thì `unreadCount` là `0`, không phải `404`. Lỗi: ACCOUNT_INACTIVE · PRIVACY_NOTICE_REQUIRED.
+
 ### `POST /api/v1/me/notifications/{id:int}/read`
 
 *Action* `MarkNotificationRead` · *Quyền* kế thừa lớp controller
@@ -115,6 +108,8 @@ Trả 404 khi thông báo thuộc người khác, KHÔNG 403: id là số tuần
 *Action* `MarkAllNotificationsRead` · *Quyền* kế thừa lớp controller
 
 FR-RPT-04 · Đánh dấu TẤT CẢ thông báo chưa đọc của chính mình là đã đọc.
+
+Chỉ chạm thông báo của CHÍNH người gọi, và là idempotent: gọi lần thứ hai trả `markedCount = 0` chứ không lỗi, nên không có `NOT_FOUND`. Lỗi: ACCOUNT_INACTIVE · PRIVACY_NOTICE_REQUIRED.
 
 ---
 

@@ -40,12 +40,21 @@ public sealed class AnalyticsController(ISender sender) : ApiControllerBase
     /// FR-ANL-03 · Danh mục số đo kèm công thức, đơn vị, hướng tốt và nhận định nó nuôi.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Mở cho mọi người đã đăng nhập: đây là ĐỊNH NGHĨA của số đo, không phải giá trị của một
     /// nhóm, nên BR-31 không áp. Che định nghĩa sẽ làm nhóm không phản biện được con số trước hội
     /// đồng — đúng thứ trụ Industry tồn tại để cho phép.
+    /// </para>
+    /// <para>
+    /// Không có <c>FORBIDDEN_ROLE</c> và cũng không có <c>FORBIDDEN_ASSIGNMENT</c>: endpoint mở cho
+    /// mọi người đã đăng nhập nên lớp 1 không chặn ai, và không có phân công nào để kiểm. Ma trận
+    /// allow/deny của NFR-05 cho endpoint này vì vậy chỉ có hai ô, không phải bốn.
+    /// Lỗi: ACCOUNT_INACTIVE · PRIVACY_NOTICE_REQUIRED.
+    /// </para>
     /// </remarks>
     [HttpGet("metric-definitions")]
     [ProducesResponseType<ApiResponse<IReadOnlyList<MetricDefinitionDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<MetricDefinitionDto>>>> GetMetricDefinitions(
         CancellationToken cancellationToken) =>
         Payload(await sender.Send(new ListMetricDefinitionsQuery(), cancellationToken));

@@ -21,7 +21,7 @@
 
 ## ImportBatchesController
 
-`/api/v1/import-batches` · `TeamsController.cs` · 1 action · lớp 1: `Admin, ProgramManager`
+`/api/v1/import-batches` · `ImportBatchesController.cs` · 1 action · lớp 1: `Admin, ProgramManager`
 
 ACD · Tra cứu trạng thái một lần import — api doc §4.2 (FR-ACD-02, FR-ACD-06).
 

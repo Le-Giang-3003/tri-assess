@@ -13,15 +13,6 @@
 | --- | --- | ---: |
 | [`AnalyticsController`](#analyticscontroller) | `/api/v1` | 5 |
 
-## Chỗ chưa chuẩn của module này — 2 điểm
-
-Lệch so với checklist PR §5 (#2 mã FR, #6 mã lỗi riêng, #7b `ProducesResponseType`). **Danh sách việc, không phải lỗi chặn.**
-
-| Vị trí | Endpoint | Điểm lệch |
-| --- | --- | --- |
-| `AnalyticsController.GetMetricDefinitions` | `GET /api/v1/metric-definitions` | Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi |
-| `AnalyticsController.GetMetricDefinitions` | `GET /api/v1/metric-definitions` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-
 ---
 
 ## AnalyticsController
@@ -43,6 +34,8 @@ ANL · Analytics Engine — số đo tất định của trụ Industry (`docs/a
 FR-ANL-03 · Danh mục số đo kèm công thức, đơn vị, hướng tốt và nhận định nó nuôi.
 
 Mở cho mọi người đã đăng nhập: đây là ĐỊNH NGHĨA của số đo, không phải giá trị của một nhóm, nên BR-31 không áp. Che định nghĩa sẽ làm nhóm không phản biện được con số trước hội đồng — đúng thứ trụ Industry tồn tại để cho phép.
+
+Không có `FORBIDDEN_ROLE` và cũng không có `FORBIDDEN_ASSIGNMENT`: endpoint mở cho mọi người đã đăng nhập nên lớp 1 không chặn ai, và không có phân công nào để kiểm. Ma trận allow/deny của NFR-05 cho endpoint này vì vậy chỉ có hai ô, không phải bốn. Lỗi: ACCOUNT_INACTIVE · PRIVACY_NOTICE_REQUIRED.
 
 ### `POST /api/v1/teams/{teamId:int}/repository/sync`
 

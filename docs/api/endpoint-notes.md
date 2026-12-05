@@ -16,28 +16,28 @@ code (IDE tooltip, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR
 interface vẫn ở `docs/api/<module>.md`; khi hai bên lệch thì file module đúng, vì nó được cập nhật
 từ code trong cùng PR (checklist §5 #12). Ở đây chỉ có ghi chú ngắn kèm ràng buộc phân quyền.
 
-Tính tới 2026-12-04 (commit cuối chạm vào `Controllers/`): **217 action** trên **40 controller class** trong 36 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
+Tính tới 2026-12-05 (commit cuối chạm vào `Controllers/`): **217 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
 
 **Ghi chú của từng module nằm ở file riêng** — `docs/api/endpoint-notes/<module>.md`. File này chỉ còn
-mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ cũng đang làm đúng một module, nên NaN phần còn lại chỉ làm trôi thanh cuộn.
+mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ cũng đang làm đúng một module, nên 11 phần còn lại chỉ làm trôi thanh cuộn.
 
 ## Mục lục
 
 | Module | Ghi chú | Hợp đồng HTTP | Class | Action | Chỗ chưa chuẩn |
 | --- | --- | --- | ---: | ---: | ---: |
 | **AUTH** | [`endpoint-notes/auth.md`](endpoint-notes/auth.md) | [`auth.md`](auth.md) | 1 | 9 | — |
-| **USR** | [`endpoint-notes/usr.md`](endpoint-notes/usr.md) | [`usr.md`](usr.md) | 7 | 31 | 2 |
+| **USR** | [`endpoint-notes/usr.md`](endpoint-notes/usr.md) | [`usr.md`](usr.md) | 7 | 31 | — |
 | **ACD** | [`endpoint-notes/acd.md`](endpoint-notes/acd.md) | [`acd.md`](acd.md) | 5 | 29 | — |
 | **REG** | [`endpoint-notes/reg.md`](endpoint-notes/reg.md) | [`reg.md`](reg.md) | 4 | 20 | — |
 | **FWK** | [`endpoint-notes/fwk.md`](endpoint-notes/fwk.md) | [`fwk.md`](fwk.md) | 2 | 18 | — |
-| **SCH** | [`endpoint-notes/sch.md`](endpoint-notes/sch.md) | [`sch.md`](sch.md) | 7 | 26 | 4 |
-| **EVD** | [`endpoint-notes/evd.md`](endpoint-notes/evd.md) | [`evd.md`](evd.md) | 3 | 11 | 2 |
+| **SCH** | [`endpoint-notes/sch.md`](endpoint-notes/sch.md) | [`sch.md`](sch.md) | 7 | 26 | — |
+| **EVD** | [`endpoint-notes/evd.md`](endpoint-notes/evd.md) | [`evd.md`](evd.md) | 3 | 11 | — |
 | **OBS** | [`endpoint-notes/obs.md`](endpoint-notes/obs.md) | [`obs.md`](obs.md) | 3 | 26 | — |
-| **ANL** | [`endpoint-notes/anl.md`](endpoint-notes/anl.md) | [`anl.md`](anl.md) | 1 | 5 | 2 |
+| **ANL** | [`endpoint-notes/anl.md`](endpoint-notes/anl.md) | [`anl.md`](anl.md) | 1 | 5 | — |
 | **AI** | [`endpoint-notes/ai.md`](endpoint-notes/ai.md) | [`ai.md`](ai.md) | 1 | 9 | — |
 | **TRI** | [`endpoint-notes/tri.md`](endpoint-notes/tri.md) | [`tri.md`](tri.md) | 4 | 25 | — |
 | **RPT** | [`endpoint-notes/rpt.md`](endpoint-notes/rpt.md) | [`rpt.md`](rpt.md) | 2 | 8 | — |
-| | | | **40** | **217** | **10** |
+| | | | **40** | **217** | **0** |
 
 ### 40 controller class, tra theo tên
 
@@ -86,17 +86,4 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 
 ## Chỗ chưa chuẩn
 
-10 điểm lệch so với checklist PR §5 (#2 mã FR, #6 mã lỗi riêng, #7b `ProducesResponseType`). Đây là DANH SÁCH VIỆC, không phải lỗi chặn — script chỉ báo, không sửa. Mỗi dòng còn xuất hiện lại ở file ghi chú của chính module đó, để chủ sở hữu không phải lọc bảng này.
-
-| Vị trí | Endpoint | Điểm lệch |
-| --- | --- | --- |
-| `AnalyticsController.GetMetricDefinitions` | `GET /api/v1/metric-definitions` | Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi |
-| `AnalyticsController.GetMetricDefinitions` | `GET /api/v1/metric-definitions` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-| `ArtifactTypesController.List` | `GET /api/v1/artifact-types` | Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi |
-| `ArtifactTypesController.List` | `GET /api/v1/artifact-types` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-| `MeController.GetUnreadCount` | `GET /api/v1/me/notifications/unread-count` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-| `MeController.MarkAllNotificationsRead` | `POST /api/v1/me/notifications/read-all` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-| `SlotTemplatesController.List` | `GET /api/v1/slot-templates` | Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi |
-| `SlotTemplatesController.List` | `GET /api/v1/slot-templates` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
-| `RoomsController.List` | `GET /api/v1/rooms` | Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi |
-| `RoomsController.List` | `GET /api/v1/rooms` | Remarks không liệt kê mã lỗi (`Lỗi: …`) |
+Không có — mọi action đều có summary nêu mã FR, khai `[ProducesResponseType]` và liệt kê mã lỗi.
