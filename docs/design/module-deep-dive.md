@@ -11,6 +11,11 @@
 > `docs/srs/35-assessment-model.md`, `docs/srs/36-claim-catalogue.md`,
 > `docs/reports/Report4_Software_Design_Document.md` §2.3–2.4, và code ở
 > `backend/src/TriAssess.Domain` + `backend/src/TriAssess.Application`.
+>
+> **Rà lại 2026-12-05** (bản đầu 2026-11-30), theo code tại commit `6247fa6`. Bốn thứ đã đổi kể từ bản
+> đầu: ba khoá ngoại **xuất xứ** được nối (§7.2) · `FR-OBS-11` lộ ra **khoảng trống thứ hai** (§7.5) ·
+> **bộ dữ liệu demo bị gỡ** nên test phải tự tạo dữ liệu (§14) · lịch sử migration gộp thành một
+> `InitMigration` (§15).
 
 ---
 
@@ -675,7 +680,7 @@ sequenceDiagram
 | `EvidenceRefs` | Tham chiếu minh chứng — phục vụ "ba cú click tới bằng chứng" (`NFR-14`) |
 | `RecordedByUserId` | `null` với dòng `Derived` |
 | `ConfirmedByLecturerId`, `ConfirmedAt` | Dấu vết GVHD xác nhận khai báo của nhóm |
-| `AiRunId`, `SnapshotId` | Dòng `Derived` trỏ về **đúng lần chạy AI / snapshot** đã cho giá trị |
+| `AiRunId`, `SnapshotId` | Dòng `Derived` trỏ về **đúng lần chạy AI / snapshot** đã cho giá trị. Từ 2026-12-04 cả hai là **khoá ngoại thật** (`OnDelete(Restrict)`, migration `UseCaseAndObservationProvenanceForeignKeys`): xoá một lần chạy AI mà còn nhận định trỏ về nó thì **database chặn** — một kết luận phải luôn truy được nguồn. `UseCases.AiRunId` cũng vậy |
 | `RowVersion` | Chống ghi đè khi hai phản biện ghi cùng lúc |
 
 > **`Declared` vs `Recorded` không phải chuyện thẩm mỹ.** `ClaimObservationFact` đưa vào TRI-2 **không
@@ -713,16 +718,24 @@ phép đối chiếu sắc nhất của hệ thống.
 Hai người sửa cùng một dòng: **người thứ hai bị TỪ CHỐI kèm nội dung hiện tại**, không bao giờ bị ghi đè
 âm thầm (`RowVersion` + `MSG-OBS-02`).
 
-### 7.3 Ba cửa phân quyền của OBS
+### 7.3 Năm cửa phân quyền của OBS — ba cửa chủ sở hữu + hai cửa phụ
 
-`ObservationAccess` có **ba cửa và hai phép kiểm khoá**, vì OBS có nhiều chủ sở hữu hơn bất kỳ module nào:
+`ObservationAccess` có **ba cửa chủ sở hữu** (`/CLAUDE.md` §6 đếm ba cửa này), **hai cửa phụ** và **hai
+phép kiểm trạng thái**, vì OBS có nhiều chủ sở hữu hơn bất kỳ module nào:
 
 ```
+# ba cửa CHỦ SỞ HỮU — "ai được ghi"
 EnsureTeamSupervisorAsync     → FR-OBS-01, FR-OBS-03   (GVHD của nhóm)
 EnsureTeamLeaderAsync         → FR-OBS-02              (Leader của nhóm)
 EnsureCouncilMemberAsync      → FR-OBS-04…07, 11       (trả về (UserId, CouncilRole), KHÔNG trả bool)
+
+# hai cửa PHỤ — dựng trên ba cửa trên
 EnsureCanControlSessionAsync  → FR-OBS-10              (mở / khoá / đóng buổi)
 EnsureCanReadTeamRecordsAsync → các đường ĐỌC
+
+# hai phép kiểm TRẠNG THÁI — không phải phân quyền, nên KHÔNG trả 403
+EnsureNotSealed               → BR-40                  (423 OBSERVATION_SEALED)
+EnsureIndustryVisible         → BR-31                  (403 FORBIDDEN_BEFORE_JUDGMENT_LOCK)
 ```
 
 `EnsureCouncilMemberAsync` trả về **vai**, không trả `bool`, vì `FR-OBS-10`, `FR-OBS-11` và `FR-TRI-13`
@@ -781,10 +794,19 @@ sequenceDiagram
    `HashCode`**, vì .NET gieo lại nó mỗi lần chạy tiến trình, nên bộ ba sẽ đổi sau mỗi lần khởi động
    server. "Ngẫu nhiên" ở đây nghĩa là *nhóm không đoán trước được*, **không** phải *mỗi lần mở màn hình
    lại một bộ khác*.
-3. **`FR-OBS-11` còn thiếu kênh realtime (SignalR hub).** Mọi đường **ghi** biên bản đã qua REST đúng
-   thiết kế, nhưng client phải tự nạp lại để thấy dòng của người khác → **ngưỡng 2 giây của `NFR-03` chưa
-   đạt**. Khi dựng hub: `JoinSession` **phải gọi `EnsureCouncilMemberOfSessionAsync` tường minh** — hub
-   **không** đi qua middleware của controller.
+3. **`FR-OBS-11` còn thiếu HAI thứ, không một.**
+   - **Kênh realtime (SignalR hub).** Mọi đường **ghi** biên bản đã qua REST đúng thiết kế, nhưng client
+     phải tự nạp lại để thấy dòng của người khác → **ngưỡng 2 giây của `NFR-03` chưa đạt**. Khi dựng hub:
+     `JoinSession` **phải gọi `EnsureCouncilMemberOfSessionAsync` tường minh** — hub **không** đi qua
+     middleware của controller.
+   - **Điều kiện khoá thứ hai: *"quyết định của mốc đã `Approved`"*** (xác nhận 2026-12-04).
+     `SessionMinuteEntry.IsEditable` chỉ cho ghi khi lượt ở `Scheduled` hoặc `InProgress`, và **trạng thái
+     lượt KHÔNG che được điều kiện này**: `SignDecisionCommandHandler` và `PublishDecisionCommandHandler`
+     chỉ lọc lượt `Status != Cancelled`, nên một quyết định ký và duyệt được **trong khi lượt còn
+     `InProgress`** — tức biên bản vẫn ghi được sau khi quyết định đã `Approved`. Luật này chỉ **siết**
+     nên thiếu nó không mở quyền cho ai, nhưng nó là một tiêu chí chấp nhận chưa đạt. Khi làm: phép kiểm
+     phải đặt ở **Application** — chỗ truy vấn được `MilestoneDecisions`; **đừng nối database vào Domain**
+     để làm nó.
 4. **`FR-OBS-09` (điều kiện cá nhân) có mã lý do `insufficient_data` RIÊNG.** "Chưa có dữ liệu" không
    phải "không đạt" — gộp lại sẽ làm sinh viên nhận cảnh báo trượt chỉ vì GVHD chưa nhập xong.
 
@@ -1348,13 +1370,15 @@ Chi tiết đầy đủ ở `/CLAUDE.md` §6 và `docs/plans/be-open-issues.md`.
 | --- | --- |
 | **Chưa khung nào `Published`** (4 khung seed ở `Draft`, `SE-DEFENSE-1.2` chưa seed dòng nào) | Chặn `Draft → SlotRegistration` ở ACD; chặn mọi thứ phía sau khi test end-to-end |
 | **`FR-OBS-11` chưa có SignalR hub** | Biên bản đồng thời: ghi được qua REST nhưng **không realtime** → `NFR-03` (2 giây) chưa đạt |
+| **`FR-OBS-11` chưa kiểm điều kiện khoá thứ hai** (xác nhận 2026-12-04) | Biên bản vẫn ghi được sau khi quyết định của mốc đã `Approved` — `IsEditable` chỉ đọc trạng thái lượt. Luật này chỉ **siết**, nên thiếu nó không mở quyền cho ai → §7.5 (3) |
+| **Không còn bộ dữ liệu demo** (gỡ 2026-11-30: không `DemoDataSeeder`, không khoá `Seed:DemoData`) | Mọi dữ liệu test phải **tự tạo qua API**. Seed còn đúng **bốn** thứ: Admin đầu tiên · thông báo xử lý dữ liệu v1 · khoá `ai.enabled` · 3 khung của `FR-FWK-06` (ở `Draft`). Hai vòng lặp chết khi dựng từ DB trống: `docs/plans/be-manual-test-plan.md` §B.0 |
 | **`line_coverage` và metric SonarQube chưa có dữ liệu** | Nhận định `TC5` thiếu một nguồn Industry |
 | **GitHub App chưa thay token tĩnh** | Repository riêng tư; xác minh GitHub username là của chính sinh viên |
 | **Tag tài liệu bắt buộc theo mốc chưa chốt** (SRS §5.4 #6) | `artifact.tags_present.*` trả `Unavailable` nếu PM chưa khai |
 | **`SourceRoundId` của Hội đồng 2 trỏ MỘT mốc** (SRS §5.4 #7) | Hội đồng 2 nhận hạng mục từ **hai** mốc — chưa tự nhất quán |
 | **Tên `CheckKey` của `C1a` và `C3` là ĐỀ XUẤT của nhóm** (SRS §5.4 #4) | Đổi tên key = đổi dữ liệu khung, không đổi code |
 | **`Archived` của khung chưa có endpoint** | Chưa ngưng dùng được một khung cho mốc mới |
-| **10 module chưa chạy E2E trên SQL Server thật** (chỉ AUTH + USR đã chạy) | Mọi kết luận "chạy được" hiện dựa trên 1508 test với SQLite |
+| **10 module chưa chạy E2E trên SQL Server thật** (chỉ AUTH + USR đã chạy) | Mọi kết luận "chạy được" hiện dựa trên **1518** test với SQLite (1175 unit + 343 integration, 2026-12-02) |
 | **Thư gửi đi chưa có hàng đợi gửi lại** | Thông báo công bố quyết định có thể mất nếu SMTP chết — `FR-RPT-04` cho 5/11 sự kiện một đường thứ hai qua `Notifications` |
 
 ---
@@ -1365,11 +1389,14 @@ Chi tiết đầy đủ ở `/CLAUDE.md` §6 và `docs/plans/be-open-issues.md`.
 | --- | --- |
 | Đặc tả chính xác một FR | `docs/srs/1x-`/`2x-fr-<module>.md` — **đọc cả cột Acceptance criteria** |
 | Gọi API | `docs/api/README.md` một lần, rồi `docs/api/<module>.md` |
-| Cột và kiểu dữ liệu chính xác | Report 4 §2.3 (mô tả bảng) · `docs/archive/triassess-database-design-v3.8.md` (kiểu từng cột, **đã đóng băng**) |
+| Ghi chú của một endpoint cụ thể | `docs/api/endpoint-notes/<module>.md` — **bản sinh ra** từ XML doc comment của cả 217 action (`node docs/api/build-endpoint-notes.mjs`). Tra nó thay Swagger: từ 2026-12-02 `SwaggerNotesFilter` đã gỡ ghi chú khỏi OpenAPI. `endpoint-notes.md` ở ngoài **chỉ là mục lục** |
+| Cột và kiểu dữ liệu chính xác | Report 4 §2.3 (mô tả bảng) · `docs/archive/triassess-database-design-v3.8.md` (kiểu từng cột, **đã đóng băng**). **Bảng đã migrate thì migration thắng cả hai** |
+| Bảng nào lên cùng đợt nào | `git log` **trước** commit gộp (2026-12-01): 15 migration cũ đã bị thay bằng một `InitMigration` dựng cả 71 bảng, snapshot trùng từng byte nên schema không đổi. Môi trường còn lịch sử cũ phải **xoá database rồi dựng lại**; môi trường đã ở `InitMigration` chỉ cần `dotnet ef database update` cho migration FK xuất xứ (2026-12-04) |
 | 42 business rule, nguyên văn | `docs/srs/31-business-rules.md` |
 | Danh mục nhận định đầy đủ | `docs/srs/36-claim-catalogue.md` · ngưỡng và rule key ở `docs/archive/triassess-committee-1-1.md`, `triassess-review-1-2.md` |
 | Màn hình, route, phân quyền màn | `docs/srs/04-screens.md` · `docs/design/frontend-flows.md` |
-| Test tay | `docs/plans/be-manual-test-plan.md` (12 đợt, ~300 ca) · `docs/plans/postman-test-plan.md` (222 request) |
+| Test tay | `docs/plans/be-manual-test-plan.md` (12 đợt, ~300 ca) · `docs/plans/postman-test-plan.md` (222 request / 217 action) · `docs/plans/apidog-test-plan.md` (**1 394 ca**, bảng ca ở `docs/plans/apidog/waves/*.md`, phần việc của từng người ở `docs/plans/apidog/members/*.md`). Cả ba viết cho **database trống**. ⚠ Ba plan còn lại — `e2e-flow-test-plan.md`, `manual-test-by-role.md`, `fe-ai-tri-rpt-test-cases.md` — vẫn theo bộ fixture cũ, phần *Chuẩn bị* của chúng đã lạc hậu |
+| Deploy, hoặc staging/production hỏng | `docs/ops/deployment.md` — biến môi trường, 3 workflow, bảng triệu chứng → cách sửa |
 | Quy ước code backend | `backend/CLAUDE.md` |
 
 
