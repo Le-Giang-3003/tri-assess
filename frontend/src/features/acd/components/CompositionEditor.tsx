@@ -25,6 +25,7 @@ export function CompositionEditor({
   max,
   disabled,
   kind,
+  fixedFlag,
 }: {
   legend: string;
   flagLabel: string;
@@ -33,6 +34,8 @@ export function CompositionEditor({
   max?: number;
   disabled?: boolean;
   kind: 'Student' | 'Lecturer';
+  /** Người đang được đánh dấu chỉ để xem: không chuyển được cho ai khác, không bỏ khỏi danh sách. */
+  fixedFlag?: boolean;
 }) {
   const group = useId();
   const set = (i: number, patch: Partial<CompositionRow>) =>
@@ -44,7 +47,10 @@ export function CompositionEditor({
     <fieldset disabled={disabled} className="min-w-0 space-y-2">
       <legend className="text-sm font-medium">{legend}</legend>
       <p className="text-muted-foreground text-xs">
-        Tìm tài khoản đã import theo tên, email hoặc mã. Chọn đúng một {flagLabel.toLowerCase()}.
+        Tìm tài khoản đã import theo tên, email hoặc mã.{' '}
+        {fixedFlag
+          ? `${flagLabel} chỉ để xem, không đổi được ở đây.`
+          : `Chọn đúng một ${flagLabel.toLowerCase()}.`}
       </p>
       {rows.length === 0 && <p className="text-muted-foreground text-sm">Chưa có ai.</p>}
       <ul className="record-scroll space-y-2" aria-label={legend} tabIndex={0}>
@@ -60,26 +66,32 @@ export function CompositionEditor({
                 onPick={(p) => set(i, { userId: String(p.id), label: `${p.fullName} · ${p.code}` })}
               />
             )}
-            <label className="flex items-center gap-1.5 text-sm">
-              <input
-                type="radio"
-                name={group}
-                checked={r.flag}
-                onChange={() => set(i, { flag: true })}
-                className="accent-foreground size-4"
-              />
-              {flagLabel}
-            </label>
-            <Button
-              type="button"
-              variant="ghost"
-              title={`Bỏ dòng ${i + 1}`}
-              onClick={() => onChange(rows.filter((_, j) => j !== i))}
-              className="h-8 px-2"
-            >
-              <X aria-hidden="true" />
-              <span className="sr-only">Bỏ dòng {i + 1}</span>
-            </Button>
+            {fixedFlag ? (
+              r.flag && <span className="text-sm font-medium">{flagLabel}</span>
+            ) : (
+              <label className="flex items-center gap-1.5 text-sm">
+                <input
+                  type="radio"
+                  name={group}
+                  checked={r.flag}
+                  onChange={() => set(i, { flag: true })}
+                  className="accent-foreground size-4"
+                />
+                {flagLabel}
+              </label>
+            )}
+            {!(fixedFlag && r.flag) && (
+              <Button
+                type="button"
+                variant="ghost"
+                title={`Bỏ dòng ${i + 1}`}
+                onClick={() => onChange(rows.filter((_, j) => j !== i))}
+                className="h-8 px-2"
+              >
+                <X aria-hidden="true" />
+                <span className="sr-only">Bỏ dòng {i + 1}</span>
+              </Button>
+            )}
           </li>
         ))}
       </ul>

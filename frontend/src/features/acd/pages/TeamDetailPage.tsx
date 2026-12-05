@@ -105,6 +105,8 @@ function EditTeam({ team }: { team: TeamDetail }) {
           kind="Student"
           legend="Thành viên"
           flagLabel="Leader"
+          // Nhóm chưa có leader (dữ liệu lỗi) thì vẫn phải chọn được một người.
+          fixedFlag={initialMembers.some((m) => m.flag)}
           rows={members}
           onChange={setMembers}
         />
