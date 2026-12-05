@@ -480,6 +480,11 @@ public sealed class DecisionLifecycleTests
 
         // Cả hai thành viên nhóm nhận thư (FR-TRI-09).
         Assert.Equal(2, fixture.Email.DecisionPublishedNotices.Count);
+
+        // FR-RPT-04 · Link phải là route của frontend.
+        var notices = await fixture.Db.Context.Notifications.AsNoTracking().ToListAsync();
+        Assert.NotEmpty(notices);
+        Assert.All(notices, n => Assert.Equal("/team/results", n.LinkUrl));
     }
 
     [Fact]
