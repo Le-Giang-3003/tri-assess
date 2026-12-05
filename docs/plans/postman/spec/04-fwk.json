@@ -12,7 +12,7 @@
       "id": "FWK-01",
       "name": "Danh sách khung",
       "method": "GET",
-      "path": "/frameworks?status=Published&page=1&pageSize=20",
+      "path": "/frameworks?status=Draft&page=1&pageSize=20",
       "auth": "pm",
       "role": "ProgramManager",
       "fr": "FR-FWK-01",
@@ -21,7 +21,7 @@
       "out": "FrameworkListItem[] { id, code, version, milestoneType, status, supersedesFrameworkId, claimCount, scoreComponentCount, usedByRoundCount, isEditable } + `meta.pagination`",
       "err": "403 FORBIDDEN_ROLE với `tokenLecturer` — **có chủ ý**",
       "capture": { "frameworkId": "data[0].id" },
-      "note": "Demo seed có 3 khung đã `Published`: `SE-REVIEW-1`, `SE-REVIEW-2`, `SE-COMMITTEE-1.1`. `SE-DEFENSE-1.2` **chưa seed**."
+      "note": "⚠ Lọc `status=Draft` là **có chủ ý**, và đừng đổi thành `Published`: trên database trống KHÔNG có khung nào `Published`, nên lọc theo `Published` trả `data: []` và `capture` không lấy được `frameworkId` — cả đợt FWK đứng từ đây. Seeder nạp 3 khung ở `Draft`: `SE-REVIEW-1` (12 nhận định), `SE-REVIEW-2` (13), `SE-COMMITTEE-1.1` (25) — ngưỡng của chúng còn chờ GVHD chốt (Report 3 §5.4 #2, #4, #5) nên seeder **không** publish. `SE-DEFENSE-1.2` **chưa seed dòng nào**."
     },
     {
       "id": "FWK-02",

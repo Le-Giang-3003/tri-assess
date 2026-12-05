@@ -171,8 +171,6 @@ ký) + `BR-20` (tài khoản chỉ đến từ import), không phải thiếu s�
 | 1 | Tạo kỳ cần `ProgramManager` → cấp `ProgramManager` cần **hồ sơ giảng viên** → hồ sơ giảng viên chỉ do **import** tạo → import cần một **kỳ** | `INSERT INTO Lecturers (UserId, LecturerCode, Department, CreatedAt, UpdatedAt) VALUES (1, 'ADMIN01', N'SE', SYSUTCDATETIME(), SYSUTCDATETIME());` |
 | 2 | Tài khoản import **không có mật khẩu**, và `/auth/password/forgot` thoát im lặng khi `!user.HasPassword` → không có link nào trong log → chỉ đăng nhập được bằng Google | `UPDATE u SET u.PasswordHash = (SELECT PasswordHash FROM Users WHERE Id = 1), u.PasswordSetAt = SYSUTCDATETIME() FROM Users u WHERE u.PasswordHash IS NULL;` |
 
-**Chạy hai câu này bằng `sqlcmd` thì phải thêm cờ `-I`** (`sqlcmd -S localhost -d TriAssess -E -C -I -Q "…"`). Không có `-I`, ODBC sqlcmd chạy với `QUOTED_IDENTIFIER OFF` và `UPDATE` thất bại với `Msg 1934` — bảng `Users` có filtered index. Lỗi không nói gì về `-I` nên rất dễ tưởng câu SQL sai.
-
 Câu thứ hai cho **mọi** tài khoản dùng chung đúng mật khẩu `Seed:FirstAdminPassword` của bạn — hash
 là PBKDF2-HMAC-SHA512 với salt nằm trong chính chuỗi hash, nên copy cả chuỗi là `Verify` đúng. Chạy
 lại nó sau **mỗi lần import** để các tài khoản mới cũng đăng nhập được. **Chỉ làm ở máy dev.**

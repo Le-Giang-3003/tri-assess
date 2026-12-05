@@ -15148,7 +15148,7 @@
         },
         {
           "name": "ACD-17 · POST /terms/{{termId}}/rounds",
-          "description": "**ACD-17 — Thêm một mốc** · 14 ca\n\n- Quyền: ProgramManager · FR-ACD-04\n- Gửi: `milestoneType` (không đổi được sau khi tạo), `name` ≤ 100, `sequence` ≥ 1 duy nhất trong kỳ — bắt buộc; `frameworkId` bắt buộc **trừ** `SecondDefense`; `sourceRoundId` **chỉ** với `SecondDefense`; `outcomeMode`, `reviewerPolicy`, `slotRegistrationDeadline`, `finalizeCutoffHours` (≥0, mặc định 0), `requiredTeamSlots` (mặc định 10), `teamsPerCouncilSlot` (mặc định 3), `maxSessionsPerLecturer`, `decisionPublishHours` (mặc định 48), `requiredArtifactTypes[]`\n- Nhận `201`: Round ở `Draft`, thành phần hội đồng đã tạo sẵn theo loại mốc\n\n> `frameworkId` phải là khung **đã Published** và **cùng `milestoneType`** — lấy từ `FWK-01` với `status=Published`. Gửi `sequence: 1` để lấy `ROUND_SEQUENCE_TAKEN`; gửi khung `Draft` để lấy `FRAMEWORK_NOT_PUBLISHED`.\n\nHợp đồng đầy đủ: `docs/api/acd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**ACD-17 — Thêm một mốc** · 14 ca\n\n- Quyền: ProgramManager · FR-ACD-04\n- Gửi: `milestoneType` (không đổi được sau khi tạo), `name` ≤ 100, `sequence` ≥ 1 duy nhất trong kỳ — bắt buộc; `frameworkId` bắt buộc **trừ** `SecondDefense`; `sourceRoundId` **chỉ** với `SecondDefense`; `outcomeMode`, `reviewerPolicy`, `slotRegistrationDeadline`, `finalizeCutoffHours` (≥0, mặc định 0), `requiredTeamSlots` (mặc định 10), `teamsPerCouncilSlot` (mặc định 3), `maxSessionsPerLecturer`, `decisionPublishHours` (mặc định 48), `requiredArtifactTypes[]`\n- Nhận `201`: Round ở `Draft`, thành phần hội đồng đã tạo sẵn theo loại mốc\n\n> `frameworkId` phải là khung **đã Published** và **cùng `milestoneType`** — lấy từ `FWK-01` sau khi đã publish bằng `FWK-14`, đổi lọc sang `status=Published` (mặc định của `FWK-01` là `Draft`, vì DB trống không có khung `Published` nào). Gửi `sequence: 1` để lấy `ROUND_SEQUENCE_TAKEN`; gửi khung `Draft` để lấy `FRAMEWORK_NOT_PUBLISHED`.\n\nHợp đồng đầy đủ: `docs/api/acd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "ACD-17.OK · 201 · Thêm một mốc",
@@ -15178,7 +15178,7 @@
                   }
                 ],
                 "url": "{{baseUrl}}/terms/{{termId}}/rounds",
-                "description": "**ACD-17.OK** · Happy path · mong đợi `201` · token `{{tokenPm}}`\n\n**Data input.** Body JSON mẫu đã có trong request. `milestoneType` (không đổi được sau khi tạo), `name` ≤ 100, `sequence` ≥ 1 duy nhất trong kỳ — bắt buộc; `frameworkId` bắt buộc **trừ** `SecondDefense`; `sourceRoundId` **chỉ** với `SecondDefense`; `outcomeMode`, `reviewerPolicy`, `slotRegistrationDeadline`, `finalizeCutoffHours` (≥0, mặc định 0), `requiredTeamSlots` (mặc định 10), `teamsPerCouncilSlot` (mặc định 3), `maxSessionsPerLecturer`, `decisionPublishHours` (mặc định 48), `requiredArtifactTypes[]`\n\n**Expected output.** `201` · `data` = Round ở `Draft`, thành phần hội đồng đã tạo sẵn theo loại mốc\n\n**Notes.** FR-ACD-04 · `frameworkId` phải là khung **đã Published** và **cùng `milestoneType`** — lấy từ `FWK-01` với `status=Published`. Gửi `sequence: 1` để lấy `ROUND_SEQUENCE_TAKEN`; gửi khung `Draft` để lấy `FRAMEWORK_NOT_PUBLISHED`.",
+                "description": "**ACD-17.OK** · Happy path · mong đợi `201` · token `{{tokenPm}}`\n\n**Data input.** Body JSON mẫu đã có trong request. `milestoneType` (không đổi được sau khi tạo), `name` ≤ 100, `sequence` ≥ 1 duy nhất trong kỳ — bắt buộc; `frameworkId` bắt buộc **trừ** `SecondDefense`; `sourceRoundId` **chỉ** với `SecondDefense`; `outcomeMode`, `reviewerPolicy`, `slotRegistrationDeadline`, `finalizeCutoffHours` (≥0, mặc định 0), `requiredTeamSlots` (mặc định 10), `teamsPerCouncilSlot` (mặc định 3), `maxSessionsPerLecturer`, `decisionPublishHours` (mặc định 48), `requiredArtifactTypes[]`\n\n**Expected output.** `201` · `data` = Round ở `Draft`, thành phần hội đồng đã tạo sẵn theo loại mốc\n\n**Notes.** FR-ACD-04 · `frameworkId` phải là khung **đã Published** và **cùng `milestoneType`** — lấy từ `FWK-01` sau khi đã publish bằng `FWK-14`, đổi lọc sang `status=Published` (mặc định của `FWK-01` là `Draft`, vì DB trống không có khung `Published` nào). Gửi `sequence: 1` để lấy `ROUND_SEQUENCE_TAKEN`; gửi khung `Draft` để lấy `FRAMEWORK_NOT_PUBLISHED`.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -26008,7 +26008,7 @@
       "item": [
         {
           "name": "FWK-01 · GET /frameworks",
-          "description": "**FWK-01 — Danh sách khung** · 6 ca\n\n- Quyền: ProgramManager · FR-FWK-01\n- Gửi: query `q` (`code` + `name`), `milestoneType` (**không nhận `SecondDefense`**), `status`, `sort` (`code`|`version`|`publishedAt`|`createdAt`), `page`, `pageSize`\n- Nhận `200`: FrameworkListItem[] { id, code, version, milestoneType, status, supersedesFrameworkId, claimCount, scoreComponentCount, usedByRoundCount, isEditable } + `meta.pagination`\n\n> Demo seed có 3 khung đã `Published`: `SE-REVIEW-1`, `SE-REVIEW-2`, `SE-COMMITTEE-1.1`. `SE-DEFENSE-1.2` **chưa seed**.\n\nHợp đồng đầy đủ: `docs/api/fwk.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**FWK-01 — Danh sách khung** · 6 ca\n\n- Quyền: ProgramManager · FR-FWK-01\n- Gửi: query `q` (`code` + `name`), `milestoneType` (**không nhận `SecondDefense`**), `status`, `sort` (`code`|`version`|`publishedAt`|`createdAt`), `page`, `pageSize`\n- Nhận `200`: FrameworkListItem[] { id, code, version, milestoneType, status, supersedesFrameworkId, claimCount, scoreComponentCount, usedByRoundCount, isEditable } + `meta.pagination`\n\n> ⚠ Lọc `status=Draft` là **có chủ ý**, và đừng đổi thành `Published`: trên database trống KHÔNG có khung nào `Published`, nên lọc theo `Published` trả `data: []` và `capture` không lấy được `frameworkId` — cả đợt FWK đứng từ đây. Seeder nạp 3 khung ở `Draft`: `SE-REVIEW-1` (12 nhận định), `SE-REVIEW-2` (13), `SE-COMMITTEE-1.1` (25) — ngưỡng của chúng còn chờ GVHD chốt (Report 3 §5.4 #2, #4, #5) nên seeder **không** publish. `SE-DEFENSE-1.2` **chưa seed dòng nào**.\n\nHợp đồng đầy đủ: `docs/api/fwk.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "FWK-01.OK · 200 · Danh sách khung",
@@ -26050,8 +26050,8 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/frameworks?status=Published&page=1&pageSize=20",
-                "description": "**FWK-01.OK** · Happy path · mong đợi `200` · token `{{tokenPm}}`\n\n**Data input.** query `q` (`code` + `name`), `milestoneType` (**không nhận `SecondDefense`**), `status`, `sort` (`code`|`version`|`publishedAt`|`createdAt`), `page`, `pageSize`\n\n**Expected output.** `200` · `data` = FrameworkListItem[] { id, code, version, milestoneType, status, supersedesFrameworkId, claimCount, scoreComponentCount, usedByRoundCount, isEditable } + `meta.pagination`\n\n**Notes.** FR-FWK-01 · Demo seed có 3 khung đã `Published`: `SE-REVIEW-1`, `SE-REVIEW-2`, `SE-COMMITTEE-1.1`. `SE-DEFENSE-1.2` **chưa seed**.",
+                "url": "{{baseUrl}}/frameworks?status=Draft&page=1&pageSize=20",
+                "description": "**FWK-01.OK** · Happy path · mong đợi `200` · token `{{tokenPm}}`\n\n**Data input.** query `q` (`code` + `name`), `milestoneType` (**không nhận `SecondDefense`**), `status`, `sort` (`code`|`version`|`publishedAt`|`createdAt`), `page`, `pageSize`\n\n**Expected output.** `200` · `data` = FrameworkListItem[] { id, code, version, milestoneType, status, supersedesFrameworkId, claimCount, scoreComponentCount, usedByRoundCount, isEditable } + `meta.pagination`\n\n**Notes.** FR-FWK-01 · ⚠ Lọc `status=Draft` là **có chủ ý**, và đừng đổi thành `Published`: trên database trống KHÔNG có khung nào `Published`, nên lọc theo `Published` trả `data: []` và `capture` không lấy được `frameworkId` — cả đợt FWK đứng từ đây. Seeder nạp 3 khung ở `Draft`: `SE-REVIEW-1` (12 nhận định), `SE-REVIEW-2` (13), `SE-COMMITTEE-1.1` (25) — ngưỡng của chúng còn chờ GVHD chốt (Report 3 §5.4 #2, #4, #5) nên seeder **không** publish. `SE-DEFENSE-1.2` **chưa seed dòng nào**.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -26089,7 +26089,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/frameworks?status=Published&page=1&pageSize=20",
+                "url": "{{baseUrl}}/frameworks?status=Draft&page=1&pageSize=20",
                 "description": "**FWK-01.401** · 401 — thiếu token · mong đợi `401` `UNAUTHENTICATED` · token `No Auth`\n\n**Data input.** Y hệt ca `OK` nhưng **bỏ** header `Authorization` (ApiDog: tab *Auth* → `No Auth`).\n\n**Expected output.** `401` `UNAUTHENTICATED` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 0 của `NFR-05`. Token **hết hạn** cho mã `TOKEN_EXPIRED`, không phải mã này — hai mã khác nhau vì frontend xử lý khác nhau (`docs/api/README.md` §1.4).",
                 "auth": {
                   "type": "noauth"
@@ -26121,7 +26121,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/frameworks?status=Published&page=1&pageSize=20",
+                "url": "{{baseUrl}}/frameworks?status=Draft&page=1&pageSize=20",
                 "description": "**FWK-01.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint). Spec ghi điều kiện: với `tokenLecturer` — **có chủ ý**.\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `ProgramManager`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
                 "auth": {
                   "type": "bearer",
@@ -26162,7 +26162,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/frameworks?status=Published&page=1&pageSize=1",
+                "url": "{{baseUrl}}/frameworks?status=Draft&page=1&pageSize=1",
                 "description": "**FWK-01.PAGE** · Phân trang · mong đợi `200` · token `{{tokenPm}}`\n\n**Data input.** Ba lần Send: `page=1&pageSize=1` → `page=2&pageSize=1` → `page=9999&pageSize=1`.\n\n**Expected output.** `200` cả ba lần. Lần 1 và 2: `data.length = 1`, và hai lần trả **phần tử khác nhau**. Lần 3: `data = []` nhưng `meta.pagination.totalItems` **không đổi**. `totalPages = ceil(totalItems / pageSize)` ở cả ba.\n\n**Notes.** `docs/api/README.md` §1.5 — mặc định `page=1`, `pageSize=20`. Danh sách KHÔNG phân trang có `meta.pagination = null`.",
                 "auth": {
                   "type": "bearer",
@@ -26206,7 +26206,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/frameworks?status=Published&page=1&pageSize=201",
+                "url": "{{baseUrl}}/frameworks?status=Draft&page=1&pageSize=201",
                 "description": "**FWK-01.LIMIT** · Phân trang · mong đợi `400` `VALIDATION_FAILED` · token `{{tokenPm}}`\n\n**Data input.** `pageSize=201` (trần là 200). Thử thêm `pageSize=0` và `page=0`.\n\n**Expected output.** `400` `VALIDATION_FAILED` kèm `errors.pageSize` (hoặc `errors.page`). ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Trần 200 là ràng buộc của §1.5 và phải nằm ở MỘT chỗ dùng chung, không hard-code ở từng handler (`NFR-21`).",
                 "auth": {
                   "type": "bearer",
@@ -26242,7 +26242,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/frameworks?status=Published&page=1&pageSize=20",
+                "url": "{{baseUrl}}/frameworks?status=Draft&page=1&pageSize=20",
                 "description": "**FWK-01.QUERY** · Tham số query · mong đợi `200` · token `{{tokenPm}}`\n\n**Data input.** Lần lượt đổi từng giá trị của `status`, rồi Send một lần **bỏ hết** bộ lọc.\n\n**Expected output.** `200` mỗi lần. Số phần tử khi bỏ hết bộ lọc ≥ số phần tử khi có bộ lọc, và mọi phần tử trả về **thoả** bộ lọc đang gửi. Giá trị enum sai → `400 VALIDATION_FAILED`.\n\n**Notes.** Danh sách rỗng là một câu trả lời hợp lệ, không phải lỗi — đừng báo đỏ ca này khi `data = []`.",
                 "auth": {
                   "type": "bearer",

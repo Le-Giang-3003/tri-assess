@@ -275,7 +275,7 @@
       "out": "Round ở `Draft`, thành phần hội đồng đã tạo sẵn theo loại mốc",
       "err": "409 ROUND_SEQUENCE_TAKEN · 400 FRAMEWORK_NOT_PUBLISHED · 400 FRAMEWORK_MILESTONE_TYPE_MISMATCH · 400 FRAMEWORK_NOT_ALLOWED_FOR_SECOND_DEFENSE · 400 SOURCE_ROUND_REQUIRED · 400 SOURCE_ROUND_NOT_ALLOWED · 400 SOURCE_ROUND_NOT_IN_SAME_TERM · 400 SOURCE_ROUND_NOT_BINDING · 400 ARTIFACT_TYPE_INACTIVE · 404 NOT_FOUND",
       "body": { "milestoneType": "ScopeReview", "name": "Review 1 - ban test", "sequence": 9, "frameworkId": "{{frameworkId}}" },
-      "note": "`frameworkId` phải là khung **đã Published** và **cùng `milestoneType`** — lấy từ `FWK-01` với `status=Published`. Gửi `sequence: 1` để lấy `ROUND_SEQUENCE_TAKEN`; gửi khung `Draft` để lấy `FRAMEWORK_NOT_PUBLISHED`."
+      "note": "`frameworkId` phải là khung **đã Published** và **cùng `milestoneType`** — lấy từ `FWK-01` sau khi đã publish bằng `FWK-14`, đổi lọc sang `status=Published` (mặc định của `FWK-01` là `Draft`, vì DB trống không có khung `Published` nào). Gửi `sequence: 1` để lấy `ROUND_SEQUENCE_TAKEN`; gửi khung `Draft` để lấy `FRAMEWORK_NOT_PUBLISHED`."
     },
     {
       "id": "ACD-18",
