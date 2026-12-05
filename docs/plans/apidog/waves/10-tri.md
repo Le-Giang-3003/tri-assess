@@ -10,7 +10,7 @@
 | Function | FR-TRI-01…14 |
 | Endpoint | **25** |
 | Ca test | **165** — 25 Happy path · 25 401 — thiếu token · 10 403 — lớp 1 `NFR-05` (role) · 22 403 — lớp 2 `NFR-05` (phân công) · 25 404 — không tồn tại · 3 Tham số query · 3 403 — lớp 3 `NFR-05` (`BR-31`) · 10 400 — validation · 42 Mã lỗi riêng |
-| Hợp đồng đầy đủ | [`docs/api/tri.md`](../api/tri.md) |
+| Hợp đồng đầy đủ | [`docs/api/tri.md`](../../../api/tri.md) |
 | Điều kiện trước | Một lượt đã **khoá đánh giá** (`OBS-20`) với đủ ba trụ đã ghi. `tokenCouncil` ở hội đồng của lượt; `tokenStudent` là leader của nhóm; `tokenPm` cho carry-over. |
 
 Đây là **lõi của hệ thống**; mười một module kia tồn tại để cấp dữ liệu cho nó. **Ba luật, cả ba được ép ở backend:**

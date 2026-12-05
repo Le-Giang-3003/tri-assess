@@ -10,7 +10,7 @@
 | Function | FR-AUTH-04 · FR-USR-01, 05 · FR-ACD-01, 02, 03, 06 |
 | Endpoint | **14** |
 | Ca test | **67** — 14 Happy path · 6 400 — validation · 19 Mã lỗi riêng · 11 401 — thiếu token · 8 403 — lớp 1 `NFR-05` (role) · 6 404 — không tồn tại · 2 Phân trang · 1 Tham số query |
-| Hợp đồng đầy đủ | [`docs/api/acd.md`](../api/acd.md) |
+| Hợp đồng đầy đủ | [`docs/api/acd.md`](../../../api/acd.md) |
 | Điều kiện trước | Backend đang chạy, database vừa được dựng từ `InitMigration`, `Seed:FirstAdminEmail` và `Seed:FirstAdminPassword` đã khai trong `appsettings.Development.json`. Điền `email` = `adminEmail` = email Admin của bạn, `password` = `Seed:FirstAdminPassword`, rồi chạy folder này từ trên xuống. |
 
 **Backend KHÔNG còn `DemoDataSeeder` (2026-11-30).** Database mới chỉ có: 4 `Roles`, thông báo xử lý dữ liệu **v1 bản nháp**, khoá `ai.enabled`, **một** Admin theo `Seed:FirstAdminEmail`, và 3 khung đánh giá ở trạng thái `Draft`. Không có kỳ, không có nhóm, không có giảng viên, không có sinh viên — 11 module sau **không có gì để test** cho tới khi folder này chạy xong.

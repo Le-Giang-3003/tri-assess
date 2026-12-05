@@ -10,7 +10,7 @@
 | Function | FR-REG-01…10 |
 | Endpoint | **20** |
 | Ca test | **139** — 20 Happy path · 20 401 — thiếu token · 14 403 — lớp 1 `NFR-05` (role) · 20 403 — lớp 2 `NFR-05` (phân công) · 20 404 — không tồn tại · 37 Mã lỗi riêng · 7 400 — validation · 1 Tham số query |
-| Hợp đồng đầy đủ | [`docs/api/reg.md`](../api/reg.md) |
+| Hợp đồng đầy đủ | [`docs/api/reg.md`](../../../api/reg.md) |
 | Điều kiện trước | `teamId` (ACD-11/13) và `tokenStudent` là leader của **chính nhóm đó**; `tokenLecturer` là GVHD của nhóm đó. `ACD-04` đã đặt `baselineDeadline` cho kỳ. |
 
 **Ba luật phân quyền, đừng trộn.** Đọc: thành viên nhóm · GVHD · PM · Admin. Ghi của nhóm (tạo/sửa/gửi phiếu, use case, workflow): `Student` **và là leader**. Ghi của GVHD (duyệt, trả lại, baseline, xác nhận use case, chốt workflow): `Lecturer` **và là GVHD của nhóm**.

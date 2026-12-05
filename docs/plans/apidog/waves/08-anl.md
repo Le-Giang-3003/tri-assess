@@ -10,7 +10,7 @@
 | Function | FR-ANL-01…04 |
 | Endpoint | **5** |
 | Ca test | **30** — 5 Happy path · 5 401 — thiếu token · 1 403 — lớp 1 `NFR-05` (role) · 4 403 — lớp 2 `NFR-05` (phân công) · 4 404 — không tồn tại · 5 Mã lỗi riêng · 3 403 — lớp 3 `NFR-05` (`BR-31`) · 1 Ca thêm tay · 2 Tham số query |
-| Hợp đồng đầy đủ | [`docs/api/anl.md`](../api/anl.md) |
+| Hợp đồng đầy đủ | [`docs/api/anl.md`](../../../api/anl.md) |
 | Điều kiện trước | Nhóm đã khai repository (`EVD-11`) và job đồng bộ đã chạy ít nhất một lần (hoặc chạy tay `ANL-02`). Cần `roundId`, `teamId`, `submissionId` của một bộ **đã niêm phong**. |
 
 **Ba điều áp cho cả module:**

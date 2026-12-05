@@ -10,7 +10,7 @@
 | Function | FR-AUTH-01…06 |
 | Endpoint | **14** |
 | Ca test | **53** — 14 Happy path · 12 400 — validation · 23 Mã lỗi riêng · 3 401 — thiếu token · 1 Tham số query |
-| Hợp đồng đầy đủ | [`docs/api/auth.md`](../api/auth.md) |
+| Hợp đồng đầy đủ | [`docs/api/auth.md`](../../../api/auth.md) |
 | Điều kiện trước | Backend đang chạy. `AUTH-01` chạy được ngay với Admin đầu tiên; `AUTH-02`…`05` cần folder `_SETUP` đã chạy xong (DB trống chỉ có MỘT tài khoản) và hai câu SQL ở `SET-05`, `SET-14`. |
 
 **Năm request đầu phải chạy trước mọi thứ khác**: chúng đăng nhập năm vai và tự lưu token vào biến environment. Mọi endpoint của 11 module sau đều lấy token từ đó.

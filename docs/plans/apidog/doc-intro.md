@@ -18,7 +18,7 @@
 > đăng nhập), và `_SETUP` gọi lại một số endpoint đã có ở đợt module. Đếm theo **action của
 > controller** thì vẫn là 217 — hai cách đếm đều đúng cho việc của mình (`docs/api/README.md`).
 
-## Năm thứ đi cùng nhau
+## Sáu thứ đi cùng nhau
 
 | File | Dùng để |
 | --- | --- |
@@ -27,10 +27,17 @@
 | [`docs/plans/apidog/README.md`](apidog/README.md) | Cách import, cách tạo environment, cách dán hai script tự gán token |
 | **File này** | Chuẩn bị, quy ước đọc bảng, mục lục 13 đợt, ca chưa test được, bảng triệu chứng |
 | [`docs/plans/apidog/waves/*.md`](apidog/waves) | **Bảng kiểm từng ca** — một file mỗi đợt: data input, expected output, notes, ô ✔ để tick |
+| [`docs/plans/apidog/members/*.md`](apidog/members) | **Phần việc của từng người** — 5 file, một người một file: phần của bạn, dữ liệu mồi phải chạy trước, ai chặn bạn, notes riêng, và bảng ca của riêng bạn |
 
 **Bảng ca tách ra `waves/` chứ không nằm trong file này**: {{GRAND_TOTAL}} ca × một dòng là khoảng
 800 KB, và GitHub **ngừng render** markdown quanh 512 KB — tức là đúng cái file người test cần mở lại
 là file không mở được trên web. Tách theo đợt cũng khớp cách dùng: một buổi test chạy **một** đợt.
+
+**Chia việc cho 5 người: mở `members/` chứ không mở file này.** Năm file ở đó cắt cùng một ma trận ca
+test theo **chủ sở hữu module** đã chốt ở `docs/archive/Report2_Project_Management_Plan_v1.3.md` §4
+(cột `D`), nên người test một module là người đã đọc business rule của nó. Mỗi file tự chứa: phần của
+người đó, danh sách request **mồi dữ liệu** phải chạy trước, bảng *ai chặn bạn · bạn chặn ai*, notes
+riêng, và bảng ca của riêng họ. Đọc file của mình là đủ để bắt đầu — không cần mở cả 13 đợt.
 
 Kèm theo: [`docs/plans/postman/fixtures/*.csv`](postman/fixtures) — hai file import dùng được ngay
 (dùng chung với bộ Postman, không nhân bản).

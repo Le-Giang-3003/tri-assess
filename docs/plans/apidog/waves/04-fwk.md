@@ -10,7 +10,7 @@
 | Function | FR-FWK-01…05, 07 (FR-FWK-06 là seeder, không có endpoint) |
 | Endpoint | **18** |
 | Ca test | **110** — 18 Happy path · 18 401 — thiếu token · 18 403 — lớp 1 `NFR-05` (role) · 2 Phân trang · 2 Tham số query · 8 400 — validation · 29 Mã lỗi riêng · 15 404 — không tồn tại |
-| Hợp đồng đầy đủ | [`docs/api/fwk.md`](../api/fwk.md) |
+| Hợp đồng đầy đủ | [`docs/api/fwk.md`](../../../api/fwk.md) |
 | Điều kiện trước | Đang đăng nhập bằng tài khoản có role `ProgramManager`. Chạy `FWK-01` để thấy 3 khung do seeder nạp — chúng ở trạng thái **`Draft`**, KHÔNG phải `Published`. `FWK-02` tạo thêm một khung nháp làm vật thử. |
 
 **Khung `Published` là CHỈ ĐỌC** (`BR-21`) — mọi thao tác ghi trả `423 FRAMEWORK_NOT_EDITABLE`; muốn đổi tiêu chí thì tạo phiên bản mới (`FWK-15`). **Publish là cửa một chiều.** Mỗi loại mốc một bộ luật: `allowsClaimCeilings` (chỉ `EligibilityCommittee`) và `allowsScoreComponents` (chỉ `DefenseCommittee`) **loại trừ nhau**.

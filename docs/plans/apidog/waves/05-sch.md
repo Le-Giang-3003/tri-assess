@@ -10,7 +10,7 @@
 | Function | FR-SCH-01…13 |
 | Endpoint | **27** |
 | Ca test | **171** — 27 Happy path · 27 401 — thiếu token · 22 403 — lớp 1 `NFR-05` (role) · 14 400 — validation · 48 Mã lỗi riêng · 22 404 — không tồn tại · 8 403 — lớp 2 `NFR-05` (phân công) · 3 Tham số query |
-| Hợp đồng đầy đủ | [`docs/api/sch.md`](../api/sch.md) |
+| Hợp đồng đầy đủ | [`docs/api/sch.md`](../../../api/sch.md) |
 | Điều kiện trước | `roundId` của một mốc đang `SlotRegistration` cho SCH-03…08, và mốc đó chuyển sang `Scheduling` (`ACD-24`) trước SCH-09…23. Mốc phải được tạo ở `ACD-19` và trỏ tới một khung đã `Published` (đợt 4). Cần token của cả bốn vai: Admin, PM, GVHD, sinh viên. |
 
 **Ba chủ sở hữu, đừng lẫn**: khuôn giờ trong ngày = `Admin`; mọi thứ còn lại về xếp lịch = `ProgramManager`; lịch rảnh = chính giảng viên / leader của chính nhóm.

@@ -10,7 +10,7 @@
 | Function | FR-USR-01…06 |
 | Endpoint | **25** |
 | Ca test | **121** — 25 Happy path · 25 401 — thiếu token · 22 403 — lớp 1 `NFR-05` (role) · 9 400 — validation · 8 Phân trang · 4 Tham số query · 8 404 — không tồn tại · 20 Mã lỗi riêng |
-| Hợp đồng đầy đủ | [`docs/api/usr.md`](../api/usr.md) |
+| Hợp đồng đầy đủ | [`docs/api/usr.md`](../../../api/usr.md) |
 | Điều kiện trước | Đã có `tokenAdmin` (AUTH-01) và `tokenStudent` (AUTH-05). |
 
 **Không có API tạo / sửa hồ sơ / xoá người dùng** — tài khoản chỉ đến từ import ở ACD. Mọi endpoint ở đây đi qua màn chặn `PRIVACY_NOTICE_REQUIRED` **trừ** `USR-11` và `USR-12`.

@@ -10,7 +10,7 @@
 | Function | FR-ACD-01…09 |
 | Endpoint | **28** |
 | Ca test | **183** — 28 Happy path · 28 401 — thiếu token · 16 400 — validation · 4 Phân trang · 4 Tham số query · 25 404 — không tồn tại · 21 403 — lớp 1 `NFR-05` (role) · 54 Mã lỗi riêng · 3 403 — lớp 2 `NFR-05` (phân công) |
-| Hợp đồng đầy đủ | [`docs/api/acd.md`](../api/acd.md) |
+| Hợp đồng đầy đủ | [`docs/api/acd.md`](../../../api/acd.md) |
 | Điều kiện trước | Đã có `tokenPm`, `tokenAdmin`, `tokenStudent`. Chạy `ACD-01` trước để điền `termId`, rồi `ACD-11`/`ACD-16` để điền `teamId`/`roundId`. |
 
 Kỳ · phần OGA · import · nhóm · chuỗi mốc là **cấu hình nghiệp vụ** → `ProgramManager`. Ngoại lệ: import giảng viên và xem lịch sử import thì `Admin` cũng làm được. Các endpoint **đọc** kỳ, mốc, phần OGA và một nhóm mở cho mọi người đã đăng nhập.

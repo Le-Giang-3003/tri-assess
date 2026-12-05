@@ -27,10 +27,12 @@ lệch thì tin lệnh, không tin bảng này.
 | `validate.mjs` | — | Kiểm file import theo schema Postman Collection v2.1 trước khi commit |
 | `cases/*.json` | — | Override của riêng ApiDog: ca bị chặn, ca thêm tay, ca cần bỏ |
 | `doc-intro.md`, `doc-outro.md` | — | Phần văn bản của tài liệu người đọc. **Sửa ở đây**, không sửa `apidog-test-plan.md` |
+| `members.mjs` | — | **Chia việc cho 5 người**: ai giữ module nào (theo Report 2 §4), dữ liệu mồi, ai chặn ai, notes riêng. Build **ném lỗi** nếu một endpoint không thuộc về ai, hoặc thuộc hai người |
 | `TriAssess.apidog_collection.json` | ✅ | File import — Postman Collection v2.1 |
 | `TriAssess.apidog_environment.json` | ✅ | File import — environment |
 | `scripts/pre-request.js`, `post-response.js` | ✅ | Hai script tự gán token, để **dán tay** nếu import không giữ được chúng (§3) |
 | `waves/*.md` | ✅ | Bảng ca test, một file mỗi đợt |
+| `members/*.md` | ✅ | **Phần việc của từng người** — 5 file mang tên 5 thành viên. Mỗi người chỉ cần mở file của mình |
 | `../apidog-test-plan.md` | ✅ | Tài liệu người đọc |
 
 ---
@@ -213,6 +215,7 @@ còn ca `.OK` của endpoint ghi thì có — đừng chạy cả collection m�
 | Thêm biến | `ENV_INPUTS` (người tự điền) hoặc `RUNTIME_VARS` (script tự ghi) trong `build.mjs`. Build **ném lỗi** nếu trùng tên |
 | Thêm một vai cần xoay vòng token | `TOKEN_PAIRS` trong `build.mjs` |
 | Đổi văn bản tài liệu | `doc-intro.md` · `doc-outro.md` |
+| Chia lại việc cho thành viên, đổi notes riêng của một người | `members.mjs` — chuyển theo **đơn vị module**, đừng cắt đôi một module |
 
 Trước khi commit:
 

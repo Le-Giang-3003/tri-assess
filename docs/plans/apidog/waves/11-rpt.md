@@ -10,7 +10,7 @@
 | Function | FR-RPT-01…05 |
 | Endpoint | **14** |
 | Ca test | **59** — 14 Happy path · 14 401 — thiếu token · 10 403 — lớp 1 `NFR-05` (role) · 6 404 — không tồn tại · 2 400 — validation · 6 Mã lỗi riêng · 6 Phân trang · 1 Tham số query |
-| Hợp đồng đầy đủ | [`docs/api/rpt.md`](../api/rpt.md) |
+| Hợp đồng đầy đủ | [`docs/api/rpt.md`](../../../api/rpt.md) |
 | Điều kiện trước | Ít nhất **một quyết định đã `Published`** (`TRI-11`) để `RPT-10` có dữ liệu. `tokenPm` cho 9 endpoint đầu, `tokenStudent` cho `RPT-10`, token bất kỳ cho `RPT-11`…`14`. |
 
 Module cuối: nó **chỉ đọc** dữ liệu mà 11 module kia đã sinh, trừ một bảng của riêng nó (thông báo trong ứng dụng).

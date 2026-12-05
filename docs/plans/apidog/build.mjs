@@ -29,6 +29,7 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MEMBERS, STEP_ZERO, SOLO_VS_SHARED, REPORT_BACK } from './members.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const postmanSpecDir = join(here, '..', 'postman', 'spec');
@@ -1107,7 +1108,15 @@ const kindsOf = (group) => {
  */
 const waveFile = (group, i) => (group.mod.wave < 0 ? '_setup.md' : `${String(i).padStart(2, '0')}-${group.mod.code.toLowerCase()}.md`);
 
-function moduleSection(heading, group) {
+/**
+ * Một mục module: bảng tóm tắt + bảng endpoint + bảng ca test.
+ *
+ * `apiPrefix` là đường tới `docs/api/` TÍNH TỪ thư mục của file sẽ chứa mục này. Nó phải là tham
+ * số chứ không hằng số vì mục này được chèn vào hai nơi ở hai độ sâu khác nhau (`waves/` và
+ * `members/`), và một link `../api/x.md` viết cứng sẽ trỏ vào `docs/plans/apidog/api/` — một
+ * thư mục không tồn tại.
+ */
+function moduleSection(heading, group, apiPrefix = '../../../api') {
   const { mod } = group;
   const rows = group.endpoints
     .flatMap((e) =>
@@ -1134,7 +1143,7 @@ function moduleSection(heading, group) {
     `| Ca test | **${caseCount(group)}** — ${Object.entries(kindsOf(group))
       .map(([k, v]) => `${v} ${KIND_LABEL[k] ?? k}`)
       .join(' · ')} |`,
-    `| Hợp đồng đầy đủ | [\`docs/api/${mod.doc}\`](../api/${mod.doc}) |`,
+    `| Hợp đồng đầy đủ | [\`docs/api/${mod.doc}\`](${apiPrefix}/${mod.doc}) |`,
     `| Điều kiện trước | ${esc(mod.pre)} |`,
     '',
     ...(mod.note ? [mod.note, ''] : []),
@@ -1226,6 +1235,165 @@ writeFileSync(
   'utf8'
 );
 
+// ── Một file cho mỗi thành viên ───────────────────────────────────────────────────────────────
+//
+// Năm file này KHÔNG mang hợp đồng HTTP nào của riêng mình: chúng cắt cùng một ma trận ca test
+// theo chủ sở hữu module ở `members.mjs`. Nên đổi một endpoint là sửa spec một chỗ, và cả bảng
+// chung, 13 file đợt lẫn 5 file thành viên đổi theo trong cùng một lần chạy.
+const memberDir = join(here, 'members');
+mkdirSync(memberDir, { recursive: true });
+
+/** Lọc endpoint của một module theo phần một người sở hữu. Trả `null` nếu người đó không giữ gì. */
+const sliceGroup = (want) => {
+  const g = built.find((x) => x.mod.code === want.code);
+  if (!g) throw new Error(`members.mjs trỏ tới module không có trong spec: ${want.code}`);
+  const endpoints = want.only ? g.endpoints.filter((e) => want.only(e.ep.id)) : g.endpoints;
+  if (!endpoints.length) throw new Error(`members.mjs: ${want.code} lọc ra 0 endpoint`);
+  return { mod: g.mod, endpoints, label: want.label };
+};
+
+const shares = MEMBERS.map((m) => {
+  const groups = m.own.map(sliceGroup);
+  return { ...m, groups, cases: groups.reduce((n, g) => n + caseCount(g), 0), eps: groups.reduce((n, g) => n + g.endpoints.length, 0) };
+});
+
+// Mọi ca phải thuộc đúng MỘT người. Một endpoint bị bỏ sót là một endpoint không ai test, và
+// không có cách nào nhìn ra điều đó bằng mắt trên 236 endpoint — nên để build đỏ ngay ở đây.
+const assignedEp = shares.flatMap((s) => s.groups.flatMap((g) => g.endpoints.map((e) => e.ep.id)));
+const dupEp = assignedEp.filter((id, i) => assignedEp.indexOf(id) !== i);
+if (dupEp.length) throw new Error(`endpoint được chia cho nhiều người: ${[...new Set(dupEp)].join(', ')}`);
+const missingEp = moduleGroups.flatMap((g) => g.endpoints.map((e) => e.ep.id)).filter((id) => !assignedEp.includes(id));
+if (missingEp.length) throw new Error(`endpoint không thuộc về ai: ${missingEp.join(', ')}`);
+
+const avgCases = Math.round(shares.reduce((n, s) => n + s.cases, 0) / shares.length);
+
+// Bảng "ai giữ gì" — chèn vào CẢ năm file, để ai cũng biết nhắn ai khi mồi dữ liệu hỏng. Ở bảng
+// này chỉ cần MÃ module: ranh giới chi tiết của phần bị cắt đã có ở §1 của chính người đó.
+const whoOwnsWhat = shares
+  .map((s) => {
+    const codes = s.groups.map((g) => `**${g.mod.code}**${g.label ? ' *(một phần)*' : ''}`).join(' · ');
+    return `| ${s.name} | ${codes} | ${s.eps} | **${s.cases}** |`;
+  })
+  .join('\n');
+
+const memberFiles = [];
+
+for (const [i, s] of shares.entries()) {
+  const blocked = s.groups.flatMap((g) => g.endpoints.flatMap((e) => e.cases.filter((c) => c.blocked).map((c) => ({ ...c, ep: e.ep }))));
+
+  // Con số trong prose của `members.mjs` đi qua đây, không gõ tay: chia lại phần cho ai thì mọi
+  // câu "bạn N ca" tự đổi theo. Một câu nói sai số ca là một câu người test tin rồi tính sai việc.
+  const fillMine = (t) => String(t ?? '').replaceAll('{{MY_CASES}}', String(s.cases)).replaceAll('{{AVG}}', String(avgCases));
+
+  const body = [
+    `# Test plan ApiDog — ${s.name}`,
+    '',
+    '> **File này được SINH RA** bởi `node docs/plans/apidog/build.mjs` — sửa `docs/plans/apidog/members.mjs`',
+    '> rồi chạy lại, đừng sửa tay. Quy ước đọc bảng ca, cách import và bảy tài khoản cần có ở',
+    '> [`apidog-test-plan.md`](../../apidog-test-plan.md).',
+    '',
+    `**${s.name}** · \`${s.code}\` · ${s.role} · phần của bạn: **${s.eps} endpoint · ${s.cases} ca test**`,
+    `(trung bình cả nhóm ${avgCases} ca/người)`,
+    '',
+    fillMine(s.headline),
+    '',
+    '---',
+    '',
+    '## 1. Phần của bạn',
+    '',
+    `**Căn cứ chia:** ${s.raci}. Bảng phân công đó nói mỗi người sở hữu module của mình *end to end, kể cả test* — nên người test một module là người đã đọc business rule của nó.`,
+    '',
+    '| Module | Bảng ca đầy đủ của cả đợt | Endpoint | Ca | Allow | Deny |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...s.groups.map((g) => {
+      const t = kindsOf(g);
+      const deny = (t.auth ?? 0) + (t.role ?? 0) + (t.assign ?? 0) + (t.lock ?? 0);
+      const wave = waveLinks.find((w) => w.group.mod.code === g.mod.code);
+      return `| ${g.label ?? `**${g.mod.code}** — ${g.mod.name}`} | [\`waves/${wave.file}\`](../waves/${wave.file}) | ${
+        g.endpoints.length
+      } | **${caseCount(g)}** | ${t.ok ?? 0} | ${deny} |`;
+    }),
+    '',
+    '**Bắt đầu được ngay:** ' + fillMine(s.startNow),
+    '',
+    '**Cả nhóm giữ gì:**',
+    '',
+    '| Người | Module | Endpoint | Ca |',
+    '| --- | --- | --- | --- |',
+    whoOwnsWhat,
+    `| | **\`_SETUP\`** (ai cũng chạy) | ${setupEpTotal} | ${setupCaseTotal} |`,
+    '',
+    '---',
+    '',
+    STEP_ZERO,
+    '',
+    '---',
+    '',
+    SOLO_VS_SHARED,
+    '',
+    '---',
+    '',
+    '## 4. Mồi dữ liệu cho phần của bạn',
+    '',
+    'Chạy các request dưới đây **chỉ để có id**, không soi ca test của chúng. Thứ tự là bắt buộc.',
+    '',
+    '| Phần của bạn | Chạy trước những gì |',
+    '| --- | --- |',
+    ...s.prime.map(([what, how]) => `| ${what} | ${how} |`),
+    '',
+    '---',
+    '',
+    '## 5. Ai chặn bạn · bạn chặn ai',
+    '',
+    '**Người khác phải xong trước bạn** (chỉ áp dụng khi chạy cách B — database dùng chung):',
+    '',
+    '| Người | Request bạn cần của họ |',
+    '| --- | --- |',
+    ...s.blockedBy.map(([who, what]) => `| ${who} | ${what} |`),
+    '',
+    '**Bạn chặn ai** — làm xong thì nhắn họ:',
+    '',
+    '| Người | Request họ chờ của bạn |',
+    '| --- | --- |',
+    ...s.blocks.map(([who, what]) => `| ${who} | ${what} |`),
+    '',
+    '---',
+    '',
+    `## 6. Notes — ${s.notes.length} thứ phải biết trước khi báo FAIL`,
+    '',
+    ...s.notes.flatMap(([title, text]) => [`### ${fillMine(title)}`, '', fillMine(text), '']),
+    blocked.length
+      ? [
+          `### ${blocked.length} ca \`⛔\` trong phần của bạn — chúng FAIL là ĐÚNG`,
+          '',
+          'Chúng được giữ trong collection làm tài liệu về chỗ hệ thống còn hở; ngày điều kiện được tháo',
+          'thì chỉ cần bấm Send. **Đừng sửa để chúng xanh, đừng mở issue.**',
+          '',
+          '| Ca | Endpoint | Vì sao chưa test được | Căn cứ |',
+          '| --- | --- | --- | --- |',
+          blocked.map((c) => `| \`${c.id}\` | \`${c.ep.method} ${pathOf(c.ep.path)}\` | ${esc(c.blocked.why)} | ${c.blocked.ref} |`).join('\n'),
+          '',
+        ].join('\n')
+      : ['### Không ca nào bị chặn trong phần của bạn', '', 'Cả ' + s.cases + ' ca đều chạy được ngay khi dữ liệu mồi đã có.', ''].join('\n'),
+    '---',
+    '',
+    REPORT_BACK,
+    '',
+    '---',
+    '',
+    `## 8. Bảng ca test của bạn — ${s.cases} ca`,
+    '',
+    'Cột **Data input** chỉ ghi *khác gì* so với ca `OK` của cùng endpoint; body đầy đủ nằm trong chính',
+    'request của ApiDog. Tick ô **✔** khi đã chạy xong.',
+    '',
+    ...s.groups.map((g) => moduleSection(`### ${g.label ?? `${g.mod.code} — ${g.mod.name}`}`, g, '../../../api')),
+  ].join('\n');
+
+  const file = `${String(i + 1).padStart(2, '0')}-${s.slug}.md`;
+  writeFileSync(join(memberDir, file), body, 'utf8');
+  memberFiles.push({ file, name: s.name, cases: s.cases, eps: s.eps });
+}
+
 // ── Báo cáo ──────────────────────────────────────────────────────────────────────────────────
 console.log(`Đã sinh từ ${allModules.length} file spec của Postman (chỉ đọc) + ${Object.keys(overrides).length} endpoint có override:`);
 console.log(`  ${moduleEpTotal} endpoint của 12 module → ${moduleCaseTotal} ca test`);
@@ -1239,3 +1407,5 @@ console.log('  docs/plans/apidog/scripts/pre-request.js');
 console.log('  docs/plans/apidog/scripts/post-response.js');
 console.log('  docs/plans/apidog-test-plan.md');
 console.log(`  docs/plans/apidog/waves/*.md  (${waveLinks.length} file: ${waveLinks.map((w) => w.file).join(' ')})`);
+console.log(`  docs/plans/apidog/members/*.md (${memberFiles.length} file — chia theo Report 2 §4, trung bình ${avgCases} ca/người):`);
+for (const m of memberFiles) console.log(`    ${m.file.padEnd(28)} ${m.name.padEnd(22)} ${String(m.eps).padStart(3)} endpoint · ${String(m.cases).padStart(4)} ca`);

@@ -10,7 +10,7 @@
 | Function | FR-OBS-01…11 |
 | Endpoint | **26** |
 | Ca test | **168** — 26 Happy path · 26 401 — thiếu token · 26 403 — lớp 2 `NFR-05` (phân công) · 26 404 — không tồn tại · 15 403 — lớp 1 `NFR-05` (role) · 10 400 — validation · 37 Mã lỗi riêng · 2 Ca thêm tay |
-| Hợp đồng đầy đủ | [`docs/api/obs.md`](../api/obs.md) |
+| Hợp đồng đầy đủ | [`docs/api/obs.md`](../../../api/obs.md) |
 | Điều kiện trước | `reviewSessionId` từ `SCH-14` (lượt ở mốc `Reviewing`, bộ minh chứng đã `Sealed`); `councilEmail` **đúng là thành viên hội đồng của lượt đó**; `roundId`, `teamId`, `studentId`, `claimDefinitionId`. |
 
 Đây là nơi **con người ghi lại thứ họ quan sát được**. Không có module này thì nền tảng trở thành *AI chấm điểm* — đúng thứ `BR-08` và `BR-22` cấm.

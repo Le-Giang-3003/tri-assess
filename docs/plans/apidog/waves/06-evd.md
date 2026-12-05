@@ -10,7 +10,7 @@
 | Function | FR-EVD-01…04, 06…08 (FR-EVD-05 là job nền 5 phút, không có endpoint) |
 | Endpoint | **11** |
 | Ca test | **74** — 11 Happy path · 11 401 — thiếu token · 2 Tham số query · 6 403 — lớp 1 `NFR-05` (role) · 3 400 — validation · 24 Mã lỗi riêng · 8 403 — lớp 2 `NFR-05` (phân công) · 8 404 — không tồn tại · 1 Ca thêm tay |
-| Hợp đồng đầy đủ | [`docs/api/evd.md`](../api/evd.md) |
+| Hợp đồng đầy đủ | [`docs/api/evd.md`](../../../api/evd.md) |
 | Điều kiện trước | Lịch của mốc **đã công bố** (`SCH-23`) nên nhóm mới có bộ minh chứng và `lockAt`. Cần `tokenAdmin` (tag), `tokenStudent` (leader), `tokenLecturer`, `tokenCouncil`. |
 
 **Ba khoá, đừng lẫn**: `LockAt` (`BR-18`, 00:00 ngày review − `finalizeCutoffHours`) chặn mọi đường ghi của nhóm · **niêm phong** (`BR-19`, job nền chạy tại `LockAt`) chặn **vĩnh viễn** · `BR-24` chặn **thành viên hội đồng** đọc bộ minh chứng tới khi niêm phong.
