@@ -187,9 +187,10 @@ export default function TeamEvidencePage() {
                 id="overview"
                 title="Tổng quan bộ minh chứng"
                 aside={
-                  isLeader && data.canUpload ? (
+                  // `canUpload` chỉ true khi còn Draft — nút Huỷ chốt (FR-EVD-08) không được gắn vào nó.
+                  isLeader ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      {data.status === 'Draft' && (
+                      {data.status === 'Draft' && data.canUpload && (
                         <InlineConfirm
                           label="Chốt tài liệu"
                           confirmLabel="Xác nhận chốt"

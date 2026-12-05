@@ -35,6 +35,9 @@ public sealed class DecisionNotifier(
     NotificationWriter notifications,
     ILogger<DecisionNotifier> logger)
 {
+    /// <summary>Route của FRONTEND (không phải `GET /me/results` của API).</summary>
+    private const string TeamResultsPath = "/team/results";
+
     /// <summary>
     /// FR-TRI-09 · Thông báo công bố quyết định cho MỌI thành viên nhóm, và cảnh báo PM nếu muộn
     /// (BR-29).
@@ -85,16 +88,17 @@ public sealed class DecisionNotifier(
             }
         }
 
-        // FR-RPT-04 · Chỉ THÀNH VIÊN NHÓM, không gửi hội đồng: thông báo này dẫn tới
-        // `GET /me/results`, là màn hình của sinh viên. Hội đồng đã biết — chính họ vừa chốt.
+        // FR-RPT-04 · Chỉ THÀNH VIÊN NHÓM, không gửi hội đồng: thông báo này dẫn tới màn kết quả
+        // của sinh viên. Hội đồng đã biết — chính họ vừa chốt.
+        var outcome = decision.FinalOutcome is { } finalOutcome
+            ? $"Kết luận: {finalOutcome}."
+            : "Mốc này không ra kết luận đạt / không đạt.";
         await notifications.WriteAsync(
             context.TeamMembers.Select(m => m.UserId),
             NotificationTypes.DecisionPublished,
             $"Kết quả mốc {context.RoundName} đã được công bố",
-            decision.RevisionDueAt is { } dueAt
-                ? $"Kết luận: {decision.FinalOutcome}. Hạn sửa: {dueAt:yyyy-MM-dd}."
-                : $"Kết luận: {decision.FinalOutcome}.",
-            "/me/results",
+            decision.RevisionDueAt is { } dueAt ? $"{outcome} Hạn sửa: {dueAt:yyyy-MM-dd}." : outcome,
+            TeamResultsPath,
             cancellationToken);
 
         return sent;
@@ -135,14 +139,14 @@ public sealed class DecisionNotifier(
 
         // FR-RPT-04 · Cả nhóm VÀ hội đồng, khác lúc công bố: kết quả theo dõi có thể hạ kết luận
         // xuống Redo (FR-TRI-12), nên hội đồng đã chấm cần biết hạng mục nào vẫn chưa xong.
-        await notifications.WriteAsync(
-            recipients.Select(r => r.UserId),
+        await NotifyTeamAndOthersAsync(
+            context.TeamMembers,
+            context.CouncilMembers,
             NotificationTypes.RevisionFollowUp,
             $"Kết quả theo dõi sau sửa — mốc {context.RoundName}",
             pendingItemCodes.Count == 0
                 ? $"Kết quả: {decision.FollowUpResult}. Không còn mục bắt buộc nào chờ."
                 : $"Kết quả: {decision.FollowUpResult}. Còn chờ: {string.Join(", ", pendingItemCodes)}.",
-            "/me/results",
             cancellationToken);
 
         return sent;
@@ -170,9 +174,9 @@ public sealed class DecisionNotifier(
             .Select(t => t.ProjectCode)
             .FirstAsync(cancellationToken);
 
-        var recipients = (await ReadTeamMembersAsync(teamId, cancellationToken))
-            .Concat(await ReadSupervisorsAsync(teamId, cancellationToken))
-            .ToList();
+        var members = await ReadTeamMembersAsync(teamId, cancellationToken);
+        var supervisors = await ReadSupervisorsAsync(teamId, cancellationToken);
+        var recipients = members.Concat(supervisors).ToList();
 
         var sent = 0;
 
@@ -189,15 +193,33 @@ public sealed class DecisionNotifier(
                 recipient.Email);
         }
 
-        await notifications.WriteAsync(
-            recipients.Select(r => r.UserId),
+        await NotifyTeamAndOthersAsync(
+            members,
+            supervisors,
             NotificationTypes.CarriedOverToCouncil2,
             $"Hạng mục đã được chuyển sang {targetRoundName}",
             $"Nhóm {projectCode}. Hạng mục: {string.Join(", ", itemCodes)}.",
-            "/me/results",
             cancellationToken);
 
         return sent;
+    }
+
+    /// <summary>
+    /// Ghi thông báo cho nhóm kèm link màn kết quả; người khác (hội đồng, GVHD) không mở được màn
+    /// đó nên nhận cùng nội dung nhưng không có link.
+    /// </summary>
+    private async Task NotifyTeamAndOthersAsync(
+        IEnumerable<NotificationRecipient> team,
+        IEnumerable<NotificationRecipient> others,
+        string type,
+        string title,
+        string body,
+        CancellationToken cancellationToken)
+    {
+        await notifications.WriteAsync(
+            team.Select(r => r.UserId), type, title, body, TeamResultsPath, cancellationToken);
+        await notifications.WriteAsync(
+            others.Select(r => r.UserId), type, title, body, null, cancellationToken);
     }
 
     /// <summary>

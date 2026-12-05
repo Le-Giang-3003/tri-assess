@@ -166,7 +166,7 @@ cần** tự suy ra.
 | `type` | `string` | — | **Frontend chọn icon và nhóm theo field này**, không theo `title` |
 | `title` | `string` | — | Tối đa 200 ký tự, cắt kèm `…` nếu dài hơn |
 | `body` | `string` | ✓ | Tối đa 1000 ký tự |
-| `linkUrl` | `string` | ✓ | Đường dẫn **tương đối** của frontend (ví dụ `/me/results`). `null` = thông báo không dẫn đi đâu |
+| `linkUrl` | `string` | ✓ | Đường dẫn **tương đối** của frontend (ví dụ `/team/results`). `null` = thông báo không dẫn đi đâu |
 | `isRead` | `boolean` | — | |
 | `createdAt` | `string` | — | |
 | `readAt` | `string` | ✓ | |
