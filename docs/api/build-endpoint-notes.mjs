@@ -3,14 +3,16 @@
 //   node docs/api/build-endpoint-notes.mjs
 //
 // Vì sao cần script này: từ 2026-12-02 Swagger UI KHÔNG còn hiển thị summary/remarks của
-// endpoint nữa (OperationNotesFilter gỡ chúng đi để danh sách endpoint đọc được bằng mắt).
+// endpoint nữa (SwaggerNotesFilter gỡ chúng đi để danh sách endpoint đọc được bằng mắt).
 // Ghi chú vẫn phải sống trong code — checklist PR §5 #2 bắt mọi handler nêu mã FR, và IDE
 // tooltip là chỗ người viết code đọc chúng. Script này gom toàn bộ ghi chú đó về một file để
 // đối chiếu khi làm, nên hai bên không bao giờ lệch: sửa comment trong code rồi chạy lại là xong.
 //
-// Chỉ ĐỌC controller, chỉ GHI đúng một file endpoint-notes.md. Không chạm swagger, không chạm DB.
+// Chỉ ĐỌC controller. GHI endpoint-notes.md (mục lục) + endpoint-notes/<module>.md (ghi chú
+// của từng module). Không chạm swagger, không chạm DB, không chạm docs/api/<module>.md.
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -240,11 +242,191 @@ const grouped = Object.keys(MODULES)
   ])
   .filter(([, list]) => list.length > 0);
 
-// ── xuất markdown ──────────────────────────────────────────────────────────
+// ── xuất markdown ──────────────────────────────────────────
+//
+// HAI TẦNG, không phải một file:
+//
+//   endpoint-notes.md          — mục lục: số liệu, bảng 40 controller, bảng *Chỗ chưa chuẩn*
+//   endpoint-notes/<module>.md — ghi chú của riêng một module, một file mỗi module
+//
+// Vì sao tách: bản một file lên 128 KB, và người đọc nó bao giờ cũng đang làm ĐÚNG MỘT module —
+// 11 phần còn lại chỉ làm trôi thanh cuộn. Tách theo module cũng khớp cách đánh số của `docs/api/`:
+// mỗi module đã có một file hợp đồng HTTP, nay có thêm một file ghi chú đứng cạnh nó.
+//
+// `endpoint-notes.md` GIỮ NGUYÊN TÊN và vẫn là cửa vào: mọi link đã trỏ tới nó (CLAUDE.md,
+// docs/api/README.md) không phải sửa.
 
 const anchor = (s) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
 const totalActions = controllers.reduce((n, c) => n + c.actions.length, 0);
-const today = new Date().toISOString().slice(0, 10);
+
+// Tên file của một module. `KHÁC` bỏ dấu vì tên file không nên mang ký tự ngoài ASCII.
+const moduleFile = (key) => (key === 'KHÁC' ? 'khac' : key.toLowerCase()) + '.md';
+
+// File hợp đồng HTTP tương ứng — chỉ trỏ khi nó có thật, vì `KHÁC` không có.
+const contractFile = (key) => (MODULES[key] && key !== 'KHÁC' ? key.toLowerCase() + '.md' : null);
+
+// Ngày lấy từ commit CUỐI cùng chạm vào `Controllers/`, không phải `new Date()`.
+//
+// Dùng ngày hôm nay thì file sinh ra đổi MỖI NGÀY dù code không đổi một chữ: `git status` bẩn
+// vô cớ, và diễn ra cái điều ngược với thứ dòng chữ này muốn nói — rằng ghi chú này đúng tới ngày
+// đó. Ngày của commit cuối trả lời đúng câu hỏi “bản trích này ứng với code nào”, và nó giống nhau
+// trên mọi máy, mọi lần clone.
+function controllersLastChanged() {
+  try {
+    const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', controllerDir], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+  } catch {
+    // không có git, hoặc chưa commit lần nào — rơi xuống ngày hôm nay
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+const stamp = controllersLastChanged();
+
+// ── chỗ chưa chuẩn ──────────────────────────────────────
+// Bốn phép kiểm này đều rút từ checklist PR §5: #2 (mã FR trong summary), #6 (mỗi nguyên nhân lỗi
+// một mã riêng — nên remarks phải liệt kê mã lỗi), #7b (ProducesResponseType khai ApiResponse<T>).
+// Script chỉ BÁO, không sửa: sửa thuộc về PR của người sở hụu endpoint đó.
+//
+// Mỗi điểm lệch mang theo `module` để file của từng module chỉ hiện phần của mình — chủ sở hữu
+// module không phải lọc 12 dòng để tìm dòng của mình.
+const deviations = [];
+for (const c of controllers) {
+  const add = (where, what) => deviations.push({ module: c.module, who: `\`${c.name}\``, where, what });
+  if (!c.summary) add('—', 'Controller không có `<summary>` ở cấp lớp');
+  for (const a of c.actions) {
+    const where = `\`${a.verb} ${a.path}\``;
+    const who = `\`${c.name}.${a.name}\``;
+    const addA = (what) => deviations.push({ module: c.module, who, where, what });
+    if (!a.summary) addA('Action không có `<summary>`');
+    else if (!/FR-[A-Z]{2,4}-\d+/.test(a.summary)) addA('Summary không nêu mã `FR-xxx-nn`');
+    if (!a.produces) addA('Không khai `[ProducesResponseType]`');
+    else if (a.produces === 1 && a.verb !== 'DELETE') addA('Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi');
+    if (a.summary && !/Lỗi:/.test(a.remarks)) addA('Remarks không liệt kê mã lỗi (`Lỗi: …`)');
+  }
+}
+
+const deviationTable = (list) =>
+  ['| Vị trí | Endpoint | Điểm lệch |', '| --- | --- | --- |']
+    .concat(list.map((d) => `| ${d.who} | ${d.where} | ${d.what} |`))
+    .join('\n');
+
+// ── một file mỗi module ───────────────────────────────────
+
+/** Phần thân của một controller — dùng chung, nên hai tầng không bao giờ lệch cách trình bày. */
+function controllerSection(c, push) {
+  push(`## ${c.name}`);
+
+  const meta = [
+    `\`${c.route ? '/' + c.route.replace(/^\/+/, '') : '— route khai trên từng action'}\``,
+    `\`${c.file}\``,
+    `${c.actions.length} action`,
+  ];
+  if (c.anonymous) meta.push('lớp 1: **ẩn danh**');
+  else if (c.roles.length) meta.push(`lớp 1: ${c.roles.map((r) => `\`${r}\``).join(' + ')}`);
+  push(meta.join(' · '));
+
+  if (c.summary) push(c.summary);
+  if (c.remarks) push(c.remarks);
+
+  // Cấp heading của action là một bậc dưới cái gần nhất ở TRÊN nó: section (h3) nếu controller đã
+  // mở section, còn không thì chính controller (h2). Chỉ 4/12 module chia section, và ngay trong số
+  // đó có controller mà vài action đứng TRƯỚC section đầu tiên — treo chúng ở h4 là bỏ trống một
+  // bậc, mà mục lục tự sinh của GitHub dựng cây theo cấp nên action sẽ tụt sai nhánh.
+  let lastSection = null;
+  for (const a of c.actions) {
+    if (a.section && a.section !== lastSection) {
+      push(`### ${a.section}`);
+      lastSection = a.section;
+    }
+
+    push(`${lastSection ? '####' : '###'} \`${a.verb} ${a.path}\``);
+
+    const roles = a.anonymous
+      ? '**ẩn danh**'
+      : a.roles.length
+        ? a.roles.map((r) => `\`${r}\``).join(' + ')
+        : 'kế thừa lớp controller';
+    push(`*Action* \`${a.name}\` · *Quyền* ${roles}`);
+
+    if (a.summary) push(a.summary);
+    if (a.remarks) push(a.remarks);
+  }
+}
+
+const notesDir = join(here, 'endpoint-notes');
+mkdirSync(notesDir, { recursive: true });
+
+// Mỗi lần sinh là một lần dựng lại cả thư mục. Một module hết controller (ví dụ `KHÁC` sau khi
+// comment trong code được sửa) phải KHÔNG để lại file cũ — file đó sẽ không còn ai nhắc tới từ
+// mục lục, nên nó trở thành ghi chú mồ côi không ai biết là đã lạc hậu.
+const stale = readdirSync(notesDir).filter((f) => f.endsWith('.md'));
+
+const written = [];
+
+for (const [key, list] of grouped) {
+  const out = [];
+  const push = (...xs) => out.push(...xs, '');
+  const nActions = list.reduce((n, c) => n + c.actions.length, 0);
+  const mine = deviations.filter((d) => d.module === key);
+  const contract = contractFile(key);
+
+  push(`# Ghi chú endpoint — ${MODULES[key]}`);
+  push(
+    '> **File này được SINH RA — đừng sửa tay.** Nguồn là XML doc comment của từng action trong',
+    '> `backend/src/TriAssess.Api/Controllers/`. Sửa comment trong code rồi sinh lại:',
+    '>',
+    '> ```powershell',
+    '> node docs/api/build-endpoint-notes.mjs',
+    '> ```'
+  );
+  push(
+    `**${list.length} controller class · ${nActions} action.** Mục lục cả ${totalActions} action: ` +
+    '[`endpoint-notes.md`](../endpoint-notes.md).' +
+    (contract
+      ? ` Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [\`docs/api/${contract}\`](../${contract}), và **nó đúng khi hai bên lệch**.`
+      : '')
+  );
+
+  push('| Controller | Route gốc | Action |', '| --- | --- | ---: |');
+  out.pop();
+  push(
+    list
+      .map(
+        (c) =>
+          `| [\`${c.name}\`](#${anchor(c.name)}) | \`${
+            c.route ? '/' + c.route.replace(/^\/+/, '') : '— (khai trên từng action)'
+          }\` | ${c.actions.length} |`
+      )
+      .join('\n')
+  );
+
+  if (mine.length) {
+    push(`## Chỗ chưa chuẩn của module này — ${mine.length} điểm`);
+    push('Lệch so với checklist PR §5 (#2 mã FR, #6 mã lỗi riêng, #7b `ProducesResponseType`). **Danh sách việc, không phải lỗi chặn.**');
+    push(deviationTable(mine));
+  }
+
+  for (const c of list) {
+    push('---');
+    controllerSection(c, push);
+  }
+
+  const file = moduleFile(key);
+  writeFileSync(join(notesDir, file), out.join('\n').replace(/\n{3,}/g, '\n\n'), 'utf8');
+  written.push({ key, file, classes: list.length, actions: nActions, deviations: mine.length });
+}
+
+for (const f of stale) {
+  if (!written.some((w) => w.file === f)) {
+    rmSync(join(notesDir, f));
+    console.log(`  đã xoá ghi chú mồ côi docs/api/endpoint-notes/${f}`);
+  }
+}
+
+// ── mục lục ───────────────────────────────────────────────
 
 const out = [];
 const push = (...xs) => out.push(...xs, '');
@@ -259,7 +441,7 @@ push(
   '> ```'
 );
 push(
-  'Swagger UI **không còn hiển thị** ghi chú của endpoint: `OperationNotesFilter` gỡ `summary` và',
+  'Swagger UI **không còn hiển thị** ghi chú của endpoint: `SwaggerNotesFilter` gỡ `summary` và',
   '`description` khỏi mọi operation để danh sách endpoint đọc được bằng mắt. Ghi chú vẫn sống trong',
   'code (IDE tooltip, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR), và được gom về đây để',
   'đối chiếu khi làm. Muốn xem lại ghi chú ngay trên Swagger thì đặt `Swagger:ShowOperationNotes` = `true`.'
@@ -270,43 +452,40 @@ push(
   'từ code trong cùng PR (checklist §5 #12). Ở đây chỉ có ghi chú ngắn kèm ràng buộc phân quyền.'
 );
 push(
-  `Tính tới ${today}: **${totalActions} action** trên **${controllers.length} controller class** ` +
-  `trong ${files.length} file.`
+  `Tính tới ${stamp} (commit cuối chạm vào \`Controllers/\`): **${totalActions} action** trên ` +
+  `**${controllers.length} controller class** trong ${files.length} file có action ` +
+  '(`ApiControllerBase.cs` không khai action nào nên không được đếm).'
+);
+push(
+  '**Ghi chú của từng module nằm ở file riêng** — `docs/api/endpoint-notes/<module>.md`. File này chỉ còn',
+  'mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ cũng đang làm đúng một module, nên ' +
+    `${grouped.size - 1} phần còn lại chỉ làm trôi thanh cuộn.`
 );
 
 push('## Mục lục');
+const idx = ['| Module | Ghi chú | Hợp đồng HTTP | Class | Action | Chỗ chưa chuẩn |', '| --- | --- | --- | ---: | ---: | ---: |'];
+for (const w of written) {
+  const contract = contractFile(w.key);
+  idx.push(
+    `| **${w.key}** | [\`endpoint-notes/${w.file}\`](endpoint-notes/${w.file}) | ` +
+    `${contract ? `[\`${contract}\`](${contract})` : '—'} | ${w.classes} | ${w.actions} | ` +
+    `${w.deviations || '—'} |`
+  );
+}
+idx.push(`| | | | **${controllers.length}** | **${totalActions}** | **${deviations.length}** |`);
+push(idx.join('\n'));
+
+push('### 40 controller class, tra theo tên');
 const toc = ['| Module | Controller | Route gốc | Action |', '| --- | --- | --- | ---: |'];
 for (const [key, list] of grouped) {
-  for (const [idx, c] of list.entries()) {
+  for (const [i, c] of list.entries()) {
     toc.push(
-      `| ${idx === 0 ? `**${key}**` : ''} | [\`${c.name}\`](#${anchor(c.name)}) | ` +
+      `| ${i === 0 ? `**${key}**` : ''} | [\`${c.name}\`](endpoint-notes/${moduleFile(key)}#${anchor(c.name)}) | ` +
       `\`${c.route ? '/' + c.route.replace(/^\/+/, '') : '— (khai trên từng action)'}\` | ${c.actions.length} |`
     );
   }
 }
 push(toc.join('\n'));
-
-// ── chỗ chưa chuẩn ─────────────────────────────────────────────────────────
-// Bốn phép kiểm này đều rút từ checklist PR §5: #2 (mã FR trong summary), #6 (mỗi nguyên nhân lỗi
-// một mã riêng — nên remarks phải liệt kê mã lỗi), #7b (ProducesResponseType khai ApiResponse<T>).
-// Script chỉ BÁO, không sửa: sửa thuộc về PR của người sở hữu endpoint đó.
-const deviations = [];
-for (const c of controllers) {
-  if (!c.summary) {
-    deviations.push([`\`${c.name}\``, '—', 'Controller không có `<summary>` ở cấp lớp']);
-  }
-  for (const a of c.actions) {
-    const where = `\`${a.verb} ${a.path}\``;
-    const who = `\`${c.name}.${a.name}\``;
-    if (!a.summary) deviations.push([who, where, 'Action không có `<summary>`']);
-    else if (!/FR-[A-Z]{2,4}-\d+/.test(a.summary)) deviations.push([who, where, 'Summary không nêu mã `FR-xxx-nn`']);
-    if (!a.produces) deviations.push([who, where, 'Không khai `[ProducesResponseType]`']);
-    else if (a.produces === 1 && a.verb !== 'DELETE') {
-      deviations.push([who, where, 'Chỉ khai 1 `[ProducesResponseType]` — thiếu nhánh lỗi']);
-    }
-    if (a.summary && !/Lỗi:/.test(a.remarks)) deviations.push([who, where, 'Remarks không liệt kê mã lỗi (`Lỗi: …`)']);
-  }
-}
 
 push('## Chỗ chưa chuẩn');
 if (deviations.length === 0) {
@@ -314,59 +493,20 @@ if (deviations.length === 0) {
 } else {
   push(
     `${deviations.length} điểm lệch so với checklist PR §5 (#2 mã FR, #6 mã lỗi riêng, #7b ` +
-    '`ProducesResponseType`). Đây là DANH SÁCH VIỆC, không phải lỗi chặn — script chỉ báo, không sửa.'
+    '`ProducesResponseType`). Đây là DANH SÁCH VIỆC, không phải lỗi chặn — script chỉ báo, không sửa. ' +
+    'Mỗi dòng còn xuất hiện lại ở file ghi chú của chính module đó, để chủ sở hữu không phải lọc bảng này.'
   );
-  const rows = ['| Vị trí | Endpoint | Điểm lệch |', '| --- | --- | --- |'];
-  for (const [who, where, what] of deviations) rows.push(`| ${who} | ${where} | ${what} |`);
-  push(rows.join('\n'));
-}
-
-for (const [key, list] of grouped) {
-  push('---');
-  push(`## ${MODULES[key]}`);
-
-  for (const c of list) {
-    push(`### ${c.name}`);
-
-    const meta = [
-      `\`${c.route ? '/' + c.route.replace(/^\/+/, '') : '— route khai trên từng action'}\``,
-      `\`${c.file}\``,
-      `${c.actions.length} action`,
-    ];
-    if (c.anonymous) meta.push('lớp 1: **ẩn danh**');
-    else if (c.roles.length) meta.push(`lớp 1: ${c.roles.map((r) => `\`${r}\``).join(' + ')}`);
-    push(meta.join(' · '));
-
-    if (c.summary) push(c.summary);
-    if (c.remarks) push(c.remarks);
-
-    let lastSection = null;
-    for (const a of c.actions) {
-      if (a.section && a.section !== lastSection) {
-        push(`#### ${a.section}`);
-        lastSection = a.section;
-      }
-
-      push(`##### \`${a.verb} ${a.path}\``);
-
-      const roles = a.anonymous
-        ? '**ẩn danh**'
-        : a.roles.length
-          ? a.roles.map((r) => `\`${r}\``).join(' + ')
-          : 'kế thừa lớp controller';
-      push(`*Action* \`${a.name}\` · *Quyền* ${roles}`);
-
-      if (a.summary) push(a.summary);
-      if (a.remarks) push(a.remarks);
-    }
-  }
+  push(deviationTable(deviations));
 }
 
 writeFileSync(outPath, out.join('\n').replace(/\n{3,}/g, '\n\n'), 'utf8');
 
 console.log(`Đã ghi ${outPath}`);
-console.log(`${controllers.length} controller class · ${totalActions} action · ${files.length} file`);
-for (const [key, list] of grouped) {
-  const n = list.reduce((acc, c) => acc + c.actions.length, 0);
-  console.log(`  ${key.padEnd(5)} ${String(list.length).padStart(2)} class  ${String(n).padStart(3)} action`);
+console.log(`${controllers.length} controller class · ${totalActions} action · ${files.length} file · mốc ${stamp}`);
+for (const w of written) {
+  console.log(
+    `  docs/api/endpoint-notes/${w.file.padEnd(8)} ${w.key.padEnd(5)} ${String(w.classes).padStart(2)} class  ` +
+    `${String(w.actions).padStart(3)} action` + (w.deviations ? `  · ${w.deviations} điểm lệch` : '')
+  );
 }
+if (deviations.length) console.log(`\n${deviations.length} điểm lệch checklist §5 — xem mục *Chỗ chưa chuẩn*`);

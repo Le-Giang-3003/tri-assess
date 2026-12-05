@@ -48,9 +48,18 @@ thành một mục), nên tổng ở đây nhỏ hơn 217 action đếm từ cod
 `description` và mô tả tag khỏi tài liệu OpenAPI, để danh sách 217 action quét được bằng mắt. Ghi chú vẫn
 nằm nguyên trong code — IDE tooltip vẫn thấy, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR.
 
-Bản gom để đối chiếu khi làm là [`endpoint-notes.md`](endpoint-notes.md): toàn bộ ghi chú của **217
-action** — mã FR, quy tắc BR, danh sách mã lỗi, phân quyền hai lớp — kèm mục *Chỗ chưa chuẩn* liệt kê
-điểm lệch so với checklist PR §5. **File đó được SINH RA từ code, đừng sửa tay:**
+Bản gom để đối chiếu khi làm là [`endpoint-notes.md`](endpoint-notes.md): ghi chú của **217 action** —
+mã FR, quy tắc BR, danh sách mã lỗi, phân quyền hai lớp — kèm mục *Chỗ chưa chuẩn* liệt kê điểm lệch so
+với checklist PR §5.
+
+**Nó chia hai tầng, như chính `docs/api/` chia theo module.** `endpoint-notes.md` chỉ còn **mục lục** —
+bảng 12 module và bảng 40 controller class tra theo tên — cộng bảng *Chỗ chưa chuẩn* của cả hệ thống.
+Ghi chú thật nằm ở [`endpoint-notes/<module>.md`](endpoint-notes/), một file một module, và mỗi file lặp
+lại phần *Chỗ chưa chuẩn* của riêng module đó để chủ sở hữu không phải lọc bảng chung. Người đọc ghi chú
+bao giờ cũng đang làm đúng một module, nên mở `endpoint-notes/acd.md` chứ đừng mở mục lục.
+
+**Cả hai tầng đều được SINH RA từ code, đừng sửa tay** — một lệnh dựng lại cả thư mục, và module nào hết
+controller thì file cũ của nó bị xoá chứ không nằm lại thành ghi chú mồ côi:
 
 ```powershell
 node docs/api/build-endpoint-notes.mjs
