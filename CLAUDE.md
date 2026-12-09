@@ -65,6 +65,8 @@ Email = '<email thật>' WHERE Id = 1`, hoặc xoá database rồi để app d�
 `Seed:FirstAdminPassword` trống thì Admin đăng nhập bằng Google — khi đó email phải là email Google
 thật của bạn.
 
+**`Seed:UpgradePrivacyNotice` (mặc định `false`) là cơ chế xác nhận riêng cho thông báo xử lý dữ liệu.** Database mới nhận thẳng bản chính thức. Database cũ còn giữ BẢN NHÁP do seeder ghi trước đây **không tự được nâng**: đăng phiên bản mới là buộc mọi người dùng xác nhận lại (BR-38), nên người chạy phải tự đặt `true` sau khi cân nhắc. Phiên bản do Admin tự đăng không bao giờ bị đụng.
+
 **`Frontend:BaseUrl` là nguồn DUY NHẤT của URL frontend.** Ba thứ dẫn xuất từ nó, **đừng khai lại**:
 origin của CORS (`Cors:AllowedOrigins`), allow-list callback của Google (`Google:AllowedRedirectUris`),
 và link trong email đặt lại mật khẩu. Trước đây ba thứ này khai riêng ở ba section nên deploy phải sửa
