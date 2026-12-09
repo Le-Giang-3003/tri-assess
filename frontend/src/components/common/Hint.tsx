@@ -41,7 +41,7 @@ export function Hint({
             side="top"
             sideOffset={6}
             collisionPadding={12}
-            className="bg-popover text-popover-foreground border-border z-50 max-w-72 rounded-lg border px-3 py-2 text-xs leading-relaxed font-normal shadow-md"
+            className="bg-popover text-popover-foreground border-border z-50 max-w-72 rounded-lg border px-3 py-2 text-xs leading-relaxed font-normal shadow-md dark:shadow-none"
           >
             {children}
           </Tooltip.Content>

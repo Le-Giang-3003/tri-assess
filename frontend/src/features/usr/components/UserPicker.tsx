@@ -128,7 +128,7 @@ export function UserPicker({
         <ul
           id={listId}
           role="listbox"
-          className="bg-popover text-popover-foreground border-border animate-in fade-in-0 slide-in-from-top-1 absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border p-1 shadow-md"
+          className="bg-popover text-popover-foreground border-border animate-in fade-in-0 slide-in-from-top-1 absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border p-1 shadow-md dark:shadow-none"
         >
           {options.length === 0 && (
             <li className="text-muted-foreground px-2 py-1.5 text-sm">

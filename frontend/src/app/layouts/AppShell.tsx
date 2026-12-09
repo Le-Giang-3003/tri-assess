@@ -31,7 +31,7 @@ const itemBase =
 // động, nên mục đang đứng kêu to hơn mọi nút thật trên trang — và "đang ở đâu" không phải một
 // hành động. Ba dấu hiệu cùng lúc (nền, đậm, vạch) nên không phụ thuộc riêng màu.
 const itemActive =
-  'bg-accent text-foreground font-semibold before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full';
+  'bg-accent text-accent-foreground font-semibold before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full';
 const itemIdle = 'text-muted-foreground hover:bg-accent/60 hover:text-foreground';
 
 /**

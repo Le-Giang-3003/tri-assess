@@ -268,7 +268,7 @@ export default function TeamEvidencePage() {
                     !showUploadForm ? (
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="create"
                         size="sm"
                         onClick={() => {
                           setShowUploadForm(true);
@@ -351,7 +351,7 @@ export default function TeamEvidencePage() {
                       )}
 
                       <div className="flex items-center gap-2 pt-2">
-                        <Button
+                        <Button variant="create"
                           type="submit"
                           disabled={upload.isPending}
                           className="h-9 px-4 font-medium"

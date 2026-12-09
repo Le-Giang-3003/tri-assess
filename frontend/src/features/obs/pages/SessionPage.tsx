@@ -9,6 +9,7 @@ import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { AiPanel } from '@/features/ai/components/AiPanel';
+import { useRound } from '@/features/acd/api/acd-api';
 import { useSubmission } from '@/features/evd/api/evd-api';
 import { useTeamAccess } from '@/features/reg/api/reg-api';
 import { useMySchedule } from '@/features/sch/api/sch-api';
@@ -132,6 +133,13 @@ export function SessionPage() {
   const locked = !!state.data?.judgmentLockedAt;
   const isReadOnly = status !== 'InProgress';
   // FR-REG-09: phản biện của nhóm sửa được demo workflow đã chốt — lối vào nằm ở đây vì họ không có khu GVHD.
+  // FR-OBS-10: mốc nào khai vai Chair thì CHỈ Chair mở, khoá và đóng buổi — người khác bấm sẽ ăn 403.
+  const round = useRound(state.data?.roundId ?? 0);
+  const myRole = minutes.data?.myCouncilRole;
+  const canRunSession =
+    !!round.data &&
+    !!myRole &&
+    (myRole === 'Chair' || !round.data.councilRoles.some((r) => r.councilRole === 'Chair'));
   const isReviewer = useTeamAccess(state.data?.teamId ?? 0).isReviewer;
 
   const attendanceBadge = attendance.data
@@ -229,12 +237,12 @@ export function SessionPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {status === 'Scheduled' && (
+                  {canRunSession && status === 'Scheduled' && (
                     <Button disabled={action.isPending} onClick={() => action.mutate('open')}>
                       Mở phiên
                     </Button>
                   )}
-                  {status === 'InProgress' && !locked && (
+                  {canRunSession && status === 'InProgress' && !locked && (
                     <InlineConfirm
                       label="Khoá đánh giá"
                       confirmLabel="Khoá"
@@ -243,7 +251,7 @@ export function SessionPage() {
                       onConfirm={() => action.mutateAsync('lock-judgments')}
                     />
                   )}
-                  {status === 'InProgress' && locked && (
+                  {canRunSession && status === 'InProgress' && locked && (
                     <InlineConfirm
                       label="Đóng phiên"
                       confirmLabel="Đóng"

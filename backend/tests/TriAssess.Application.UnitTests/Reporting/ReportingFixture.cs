@@ -134,7 +134,8 @@ public sealed class ReportingFixture : IDisposable
             FinalOutcome = outcome,
             EffectiveOutcome = outcome,
             OutcomeNote = $"Kết luận của {studentId}.",
-            ReasonClaimCodes = "C1,C2",
+            // Cột lưu JSON (TriangulationMapper.SerialiseClaimCodes), không phải danh sách cách nhau bởi phẩy.
+            ReasonClaimCodes = "[\"C1\",\"C2\"]",
             TotalScore = totalScore,
             ScoreFormulaVersion = totalScore is null ? null : DefenseScoreFormula.Version,
         };

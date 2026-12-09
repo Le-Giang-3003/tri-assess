@@ -84,6 +84,7 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
             Chuyển
           </Button>
           <InlineConfirm
+            variant="destructive"
             label="Huỷ lượt"
             confirmLabel="Huỷ lượt review"
             consequence="Nhóm và hội đồng liên quan được thông báo. Lý do là bắt buộc."
@@ -276,6 +277,7 @@ function CouncilCard({ council }: { council: Council }) {
       {sessionCount === 0 && (
         <div className="mt-3">
           <InlineConfirm
+            variant="destructive"
             label="Xoá hội đồng"
             confirmLabel="Xoá"
             consequence="Hội đồng chưa có lượt review nào nên xoá được; thao tác không hoàn tác."

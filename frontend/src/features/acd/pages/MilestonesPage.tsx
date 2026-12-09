@@ -116,7 +116,7 @@ function AddRound({
       </div>
       {create.error && <ProblemNotice error={create.error} messages={ROUND_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={create.isPending}>
+        <Button variant="create" type="submit" disabled={create.isPending}>
           Thêm mốc
         </Button>
         <Button type="button" variant="outline" onClick={onCancel}>
@@ -233,7 +233,7 @@ function CloneChain({ target, terms }: { target: Term; terms: Term[] }) {
               />
             )}
             <InlineConfirm
-              variant="default"
+              variant="create"
               label={
                 <>
                   <CopyPlus aria-hidden="true" />
@@ -282,7 +282,7 @@ export default function MilestonesPage() {
           {term && (
             <Button
               type="button"
-              variant="outline"
+              variant={adding ? 'outline' : 'create'}
               aria-expanded={adding}
               onClick={() => setAdding(!adding)}
             >

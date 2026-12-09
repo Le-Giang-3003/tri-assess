@@ -29,7 +29,7 @@ export function InlineConfirm({
   canConfirm?: boolean;
   onConfirm: () => Promise<unknown> | void;
   children?: ReactNode;
-  variant?: 'outline' | 'default';
+  variant?: 'outline' | 'default' | 'create' | 'destructive';
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -82,6 +82,7 @@ export function InlineConfirm({
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
+          variant={variant === 'create' || variant === 'destructive' ? variant : 'default'}
           disabled={pending || !canConfirm}
           onClick={() => {
             // Lỗi đã hiện qua trạng thái mutation; giữ khung mở để người dùng thử lại.

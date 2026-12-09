@@ -12,7 +12,7 @@ export function Missing({ children = 'Chưa có' }: { children?: ReactNode }) {
 export function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="border-border grid grid-cols-1 gap-x-6 gap-y-0.5 border-b py-2.5 sm:grid-cols-[11rem_1fr]">
-      <dt className="text-muted-foreground text-sm">{label}</dt>
+      <dt className="text-muted-foreground text-sm font-medium">{label}</dt>
       <dd className="min-w-0 text-sm break-words">{children}</dd>
     </div>
   );

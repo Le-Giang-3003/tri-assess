@@ -715,6 +715,7 @@ function IssueRow({
             Sửa
           </Button>
           <InlineConfirm
+            variant="destructive"
             label={
               <>
                 <Trash2 className="size-3.5" aria-hidden="true" />
@@ -850,7 +851,7 @@ function IssuesBlock({
                 <ChevronDown className="size-3.5" aria-hidden="true" />
               )}
             </Button>
-            <Button type="submit" disabled={create.isPending}>
+            <Button variant="create" type="submit" disabled={create.isPending}>
               Thêm lỗi
             </Button>
           </div>
@@ -1177,6 +1178,7 @@ function MinuteRow({ entry, readOnly }: { entry: MinuteEntry; readOnly: boolean 
             </>
           )}
           <InlineConfirm
+            variant="destructive"
             label="Xoá"
             confirmLabel="Xoá dòng"
             consequence="Dòng sẽ biến mất khỏi biên bản (vẫn được giữ trong nhật ký kiểm toán)."
@@ -1275,7 +1277,7 @@ export function MinutesTab({ sessionId }: { sessionId: number }) {
                 onChange={(e) => setText(e.target.value)}
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Button type="submit" disabled={add.isPending || !text.trim()}>
+                <Button variant="create" type="submit" disabled={add.isPending || !text.trim()}>
                   Thêm dòng
                 </Button>
                 <span className="figures text-muted-foreground text-xs">{text.length} / 2000</span>

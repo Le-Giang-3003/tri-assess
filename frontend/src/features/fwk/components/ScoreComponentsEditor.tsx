@@ -153,7 +153,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
                   {editable && (
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="destructive"
                       title={`Bỏ thành phần dòng ${i + 1}`}
                       onClick={() => setRows(rows.filter((_, j) => j !== i))}
                       className="h-9 justify-self-start px-2"
@@ -209,7 +209,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="create"
             onClick={() =>
               setRows([
                 ...rows,

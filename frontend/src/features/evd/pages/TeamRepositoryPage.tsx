@@ -93,7 +93,7 @@ export default function TeamRepositoryPage() {
                     khi niêm phong.
                   </Note>
                   {isLeader && !showForm && (
-                    <Button
+                    <Button variant="create"
                       type="button"
                       onClick={() => setShowForm(true)}
                       className="h-9 px-4 font-medium"
@@ -153,7 +153,7 @@ export default function TeamRepositoryPage() {
                     <div className="pt-1">
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="create"
                         size="sm"
                         onClick={() => {
                           setShowForm(true);
@@ -227,7 +227,7 @@ export default function TeamRepositoryPage() {
                   )}
 
                   <div className="flex items-center gap-2 pt-2">
-                    <Button
+                    <Button variant="create"
                       type="submit"
                       disabled={register.isPending}
                       className="h-9 px-4 font-medium"

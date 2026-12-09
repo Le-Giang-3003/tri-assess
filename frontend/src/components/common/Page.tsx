@@ -49,12 +49,12 @@ export function Page({
         <div className="min-w-0">
           <h1
             tabIndex={-1}
-            className="text-3xl font-semibold tracking-tight text-balance outline-none"
+            className="text-heading text-3xl font-bold tracking-tight text-balance outline-none"
           >
             {title}
           </h1>
           {description && (
-            <p className="text-muted-foreground mt-1.5 max-w-[64ch] text-sm">{description}</p>
+            <p className="text-muted-foreground mt-2 max-w-[64ch] text-base">{description}</p>
           )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

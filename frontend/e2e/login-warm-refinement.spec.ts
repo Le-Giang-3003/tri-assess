@@ -16,7 +16,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     [1440, 900],
     [1920, 1080],
   ]) {
-    test(`Warm refinement ${colorScheme} ${width}x${height}`, async ({ page }) => {
+    test(`Login layout ${colorScheme} ${width}x${height}`, async ({ page }) => {
       const runtimeErrors: string[] = [];
       page.on('pageerror', (error) => runtimeErrors.push(error.message));
       await page.emulateMedia({ colorScheme });
@@ -61,7 +61,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   }
 }
 
-test('Warm keyboard navigation and reduced motion', async ({ page }) => {
+test('Login keyboard navigation and reduced motion', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/login');
   await expect(page.getByRole('heading', { name: 'Đăng nhập', exact: true })).toBeVisible();
@@ -77,7 +77,7 @@ test('Warm keyboard navigation and reduced motion', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await expect(page.locator('#email')).toBeFocused();
-  await expect(page.locator('#email')).toHaveCSS('outline-color', 'rgb(124, 58, 237)');
+  await expect(page.locator('#email')).toHaveCSS('outline-color', 'rgb(33, 85, 214)');
   await expect(page.locator('#email')).toHaveCSS('transition-duration', '0s');
   await page.keyboard.press('Tab');
   await expect(page.locator('#password')).toBeFocused();
@@ -93,7 +93,7 @@ test('Warm keyboard navigation and reduced motion', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'thông báo quyền riêng tư' })).toBeFocused();
 });
 
-test('Warm pending and error do not clip long API feedback', async ({ page }) => {
+test('Login pending and error do not clip long API feedback', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/login');

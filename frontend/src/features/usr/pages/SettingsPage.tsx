@@ -99,6 +99,7 @@ function Versions({
                 </Button>
                 {v.status === 'Pending' && (
                   <InlineConfirm
+                    variant="destructive"
                     label="Rút bản chờ"
                     confirmLabel={`Rút v${v.version}`}
                     consequence="Bản này sẽ không bao giờ hiệu lực. Người đã xác nhận trước bản này không bị ảnh hưởng."

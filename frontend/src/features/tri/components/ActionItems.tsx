@@ -55,7 +55,7 @@ function AddForm({ decisionId }: { decisionId: number }) {
             </Select>
           )}
         </Field>
-        <Button type="submit" disabled={add.isPending || !title.trim()}>
+        <Button variant="create" type="submit" disabled={add.isPending || !title.trim()}>
           Thêm
         </Button>
       </div>
@@ -152,6 +152,7 @@ function ReviewControls({ item }: { item: ActionItem }) {
           onConfirm={() => review.mutateAsync({ id: item.id, verdict: 'verify', note: null })}
         />
         <InlineConfirm
+          variant="destructive"
           label="Từ chối"
           confirmLabel="Từ chối"
           consequence="Sinh viên được trả lời lại nếu còn hạn."
@@ -210,7 +211,7 @@ export function ActionItems({ decision }: { decision: Decision }) {
                     Sửa
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="destructive"
                     className="h-8 px-2"
                     disabled={remove.isPending}
                     onClick={() => remove.mutate(item.id)}

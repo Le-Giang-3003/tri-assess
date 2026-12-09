@@ -144,9 +144,11 @@ public sealed class DerivedObservationEngine(IApplicationDbContext db, IDateTime
                     ? ClaimValueCoding.EncodeYesNo(partsBelowFloor == 0)
                     : null,
 
+            // Cấp nhóm (B5) lấy OGA CAO NHẤT trong nhóm — chỉ cần một người đạt là nhóm qua. Trước đây
+            // nhánh này trả null nên B5 luôn là Unavailable và kẹt ở Pending sau niêm phong.
             FrameworkCheckKeys.OgaCurrentAverage => studentId is { } ogaAverageStudent
                 ? facts.OgaCurrentAverage.GetValueOrDefault(ogaAverageStudent)
-                : null,
+                : source.Scope == ClaimScopes.Team ? facts.OgaCurrentAverage.Values.Max() : null,
 
             // ── Rule key · use case ─────────────────────────────────────────────
             FrameworkCheckKeys.UseCaseCompletionRate => facts.RegisteredUseCaseCount == 0
