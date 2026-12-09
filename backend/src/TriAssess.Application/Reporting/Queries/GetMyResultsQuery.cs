@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Reporting.Common;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Triangulation;
 
@@ -197,7 +198,7 @@ public sealed class GetMyResultsQueryHandler(IApplicationDbContext db, ICurrentU
                             Outcome = mine.FinalOutcome,
                             EffectiveOutcome = mine.EffectiveOutcome,
                             OutcomeNote = mine.OutcomeNote,
-                            ReasonClaimCodes = SplitCodes(mine.ReasonClaimCodes),
+                            ReasonClaimCodes = TriangulationMapper.DeserialiseClaimCodes(mine.ReasonClaimCodes),
                         },
                     RevisionDueAt = d.RevisionDueAt,
                     FollowUpResult = d.FollowUpResult,
@@ -236,12 +237,4 @@ public sealed class GetMyResultsQueryHandler(IApplicationDbContext db, ICurrentU
             })
             .ToList();
     }
-
-    /// <summary>
-    /// Tách <c>ReasonClaimCodes</c> — cột lưu danh sách mã cách nhau bởi dấu phẩy.
-    /// </summary>
-    private static IReadOnlyList<string> SplitCodes(string? codes) =>
-        string.IsNullOrWhiteSpace(codes)
-            ? []
-            : codes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

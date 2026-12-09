@@ -59,6 +59,9 @@ public sealed class MyResultsTests : IDisposable
         // Mỗi người thấy ĐÚNG kết luận của mình — `myOutcome` là số ít, không phải một mảng.
         Assert.Equal(MilestoneOutcomes.Pass, asLeader.MyOutcome!.Outcome);
         Assert.Equal(MilestoneOutcomes.Redo, asMember.MyOutcome!.Outcome);
+
+        // Cột lưu JSON: tách theo dấu phẩy từng làm API trả ["[\"C1\"", "\"C2\"]"].
+        Assert.Equal(["C1", "C2"], asLeader.MyOutcome.ReasonClaimCodes);
     }
 
     [Fact]

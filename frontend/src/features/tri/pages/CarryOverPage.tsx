@@ -116,7 +116,10 @@ function Transferred({ roundId }: { roundId: number }) {
  * server trả ROUND_NOT_SECOND_DEFENSE và màn nói rõ điều đó. Dòng đã chuyển bị khoá, không tick được.
  */
 export function CarryOverPage() {
-  const { roundId, picker } = useRoundPicker(['Scheduling', 'SlotRegistration']);
+  const { roundId, picker } = useRoundPicker(
+    ['Scheduling', 'SlotRegistration'],
+    (r) => r.milestoneType === 'SecondDefense',
+  );
   return (
     <Page
       title="Chuyển sang Council 2"

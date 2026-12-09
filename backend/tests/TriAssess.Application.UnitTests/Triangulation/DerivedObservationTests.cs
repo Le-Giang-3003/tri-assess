@@ -287,6 +287,22 @@ public sealed class DerivedObservationTests
     }
 
     [Fact]
+    public void Nhan_dinh_cap_NHOM_lay_OGA_cao_nhat_trong_nhom()
+    {
+        var facts = new DerivationFacts
+        {
+            OgaCurrentAverage = new Dictionary<int, decimal?> { [10] = 4m, [11] = 6.5m, [12] = null },
+        };
+
+        Assert.Equal(6.5m, DerivedObservationEngine.Evaluate(
+            Source(FrameworkCheckKeys.OgaCurrentAverage, ClaimScopes.Team), null, facts));
+
+        // Chưa ai có điểm OGA → chưa đo được, không phải 0.
+        Assert.Null(DerivedObservationEngine.Evaluate(
+            Source(FrameworkCheckKeys.OgaCurrentAverage, ClaimScopes.Team), null, new DerivationFacts()));
+    }
+
+    [Fact]
     public void Nhan_dinh_cap_CA_NHAN_khong_tinh_duoc_khi_khong_co_sinh_vien()
     {
         var facts = new DerivationFacts
