@@ -569,7 +569,7 @@ public sealed class RegistrationVersionTests : IDisposable
     }
 
     [Fact]
-    public async Task Hai_baseline_cho_mot_nhom_bi_unique_index_cua_database_chan()
+    public void Hai_baseline_cho_mot_nhom_bi_unique_index_cua_database_chan()
     {
         var (teamId, _, _, _) = Scenario();
         _db.AddRegistrationVersion(teamId, status: RegistrationVersionStatuses.Baseline, featureCodes: "FR-01");
