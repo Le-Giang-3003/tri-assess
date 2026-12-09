@@ -87,7 +87,7 @@ const byScenario = s => TEAMS.find(t => t.scenario === s);
 const probe = await fetch(API + '/privacy-notice/current').catch(() => null);
 if (!probe) throw new Error(`Không gọi được API ở ${API}. Khởi động backend trước (xem README).`);
 
-stage('1. Admin → Program Manager');
+stage('1. Admin mượn ProgramManager tạm để dựng kỳ (sẽ trả lại ở chặng 3b)');
 await login('admin', ADMIN_EMAIL);
 if ((await call('admin', 'GET', '/terms')).data?.length || (await call('admin', 'GET', '/terms')).data?.items?.length)
   throw new Error('Database đã có kỳ học — seed chỉ chạy trên DB TRỐNG. Xoá DB rồi chạy lại.');
@@ -96,20 +96,11 @@ sql(`IF NOT EXISTS(SELECT 1 FROM Lecturers WHERE UserId=1) INSERT INTO Lecturers
 await must('grant PM', 'admin', 'PUT', '/users/1/roles/ProgramManager');
 await login('admin', ADMIN_EMAIL); // vai nằm trong claim
 
-stage('2. Khung đánh giá');
-// Ngưỡng còn trống vì đang chờ GVHD chốt (Report 3 §5.4 #4, #5): điền giá trị đề xuất rồi publish.
-for (const [fw, code, threshold] of [[3, 'C4', 0.2], [2, 'R2-05', 1]]) {
-  const c = (await must('claims', 'admin', 'GET', `/frameworks/${fw}/claims`)).data.find(x => x.code === code);
-  const { id, sources, standardRefs, ...rest } = c;
-  await must(`threshold ${code}`, 'admin', 'PUT', `/claims/${id}`, { ...rest, threshold });
-}
-for (const id of [1, 2, 3]) await must(`publish fw${id}`, 'admin', 'POST', `/frameworks/${id}/publish`);
-
 stage('3. Kỳ học + import giảng viên, nhóm');
 const termId = (await must('term', 'admin', 'POST', '/terms', {
   code: 'FA26', name: 'Fall 2026', startDate: ymd(day(-70)), endDate: ymd(day(90)), baselineDeadline: iso(day(30)), status: 'Active',
 })).data.id;
-const lecCsv = ['email,lecturerCode,fullName,department', ...LECTURERS.map(l => `${l.email},${l.code},${l.name},SE`)].join('\n');
+const lecCsv = ['email,lecturerCode,fullName,department', ...LECTURERS.map(l => `${l.email},${l.code},${l.name},SE`), 'pm@fpt.edu.vn,PM001,Program Manager,SE'].join('\n');
 const teamCsv = ['projectCode,nameEn,nameVi,studentEmail,studentCode,studentFullName,isLeader,major,cohort,supervisorEmail,secondSupervisorEmail'];
 TEAMS.forEach((t, ti) => t.students.forEach((s, i) => teamCsv.push(`${t.code},${t.en},${t.vi},${s}@fpt.edu.vn,SE18${ti + 1}${String(i + 1).padStart(3, '0')},Sinh Vien ${s.slice(2)},${i === 0},SE,K18,${t.sup}@fpt.edu.vn,`)));
 const importAndWait = async (kind, csv) => {
@@ -127,6 +118,21 @@ await importAndWait('teams', teamCsv.join('\n'));
 // sql: tài khoản do import tạo KHÔNG có mật khẩu, và /auth/password/forgot thoát im lặng với họ → dùng chung mật khẩu Admin.
 sql(`UPDATE u SET u.PasswordHash=(SELECT PasswordHash FROM Users WHERE Id=1), u.PasswordSetAt=SYSUTCDATETIME() FROM Users u WHERE u.PasswordHash IS NULL`);
 
+
+stage('3b. Bàn giao: PM là tài khoản riêng, Admin chỉ còn role Admin');
+const pmId = Number(sql(`SELECT Id FROM Users WHERE Email='pm@fpt.edu.vn'`));
+await must('grant PM → pm', 'admin', 'PUT', `/users/${pmId}/roles/ProgramManager`);
+await must('revoke PM ← admin', 'admin', 'DELETE', '/users/1/roles/ProgramManager');
+await login('pm', 'pm@fpt.edu.vn');
+stage('3c. Khung đánh giá (PM publish)');
+// Ngưỡng còn trống vì đang chờ GVHD chốt (Report 3 §5.4 #4, #5): điền giá trị đề xuất rồi publish.
+for (const [fw, code, threshold] of [[3, 'C4', 0.2], [2, 'R2-05', 1]]) {
+  const c = (await must('claims', 'pm', 'GET', `/frameworks/${fw}/claims`)).data.find(x => x.code === code);
+  const { id, sources, standardRefs, ...rest } = c;
+  await must(`threshold ${code}`, 'pm', 'PUT', `/claims/${id}`, { ...rest, threshold });
+}
+for (const id of [1, 2, 3]) await must(`publish fw${id}`, 'pm', 'POST', `/frameworks/${id}/publish`);
+
 stage('4. Đăng nhập mọi tài khoản');
 for (const l of LECTURERS) await login(l.key, l.email);
 for (const t of TEAMS) for (const s of t.students) await login(s, `${s}@fpt.edu.vn`);
@@ -138,16 +144,16 @@ for (const t of TEAMS) {
 }
 
 stage('5. Mốc Council 1.1, OGA, phòng, slot');
-const R = (await must('round', 'admin', 'POST', `/terms/${termId}/rounds`, { milestoneType: 'EligibilityCommittee', name: 'Council 1.1 - Eligibility Committee', sequence: 3, frameworkId: 3 })).data.id;
-await must('round config', 'admin', 'PATCH', `/rounds/${R}`, { slotRegistrationDeadline: iso(day(5)), requiredTeamSlots: 3, finalizeCutoffHours: 0 });
-await must('required tags', 'admin', 'PUT', `/rounds/${R}/required-artifact-types`, { artifactTypeCodes: ['Report5', 'Report6', 'TestReport', 'SourcePackage', 'DemoVideo', 'Slide'] });
-await must('oga components', 'admin', 'PUT', `/terms/${termId}/oga-components`, {
+const R = (await must('round', 'pm', 'POST', `/terms/${termId}/rounds`, { milestoneType: 'EligibilityCommittee', name: 'Council 1.1 - Eligibility Committee', sequence: 3, frameworkId: 3 })).data.id;
+await must('round config', 'pm', 'PATCH', `/rounds/${R}`, { slotRegistrationDeadline: iso(day(5)), requiredTeamSlots: 3, finalizeCutoffHours: 0 });
+await must('required tags', 'pm', 'PUT', `/rounds/${R}/required-artifact-types`, { artifactTypeCodes: ['Report5', 'Report6', 'TestReport', 'SourcePackage', 'DemoVideo', 'Slide'] });
+await must('oga components', 'pm', 'PUT', `/terms/${termId}/oga-components`, {
   components: [[1, 'Project Introduction', 4], [2, 'Project Management Plan', 8], [3, 'SRS', 20], [4, 'SDD', 20], [5, 'Implementation and Test', 20], [6, 'Final Report', 20], [7, 'Capstone Defense', 8]]
     .map(([n, name, w]) => ({ reportNo: n, name, weightPercent: w, minPartScore: 2 })),
 });
-await must('time slots', 'admin', 'POST', `/rounds/${R}/time-slots`, { reviewDates: [ymd(day(7)), ymd(day(8)), ymd(day(9))] });
-const slotIds = (await must('slots', 'admin', 'GET', `/rounds/${R}/time-slots`)).data.map(s => s.id);
-for (const [c, b] of [['BE-101', 'Beta'], ['BE-102', 'Beta'], ['AL-201', 'Alpha'], ['AL-202', 'Alpha']]) await must('room', 'admin', 'POST', '/rooms', { code: c, building: b });
+await must('time slots', 'pm', 'POST', `/rounds/${R}/time-slots`, { reviewDates: [ymd(day(7)), ymd(day(8)), ymd(day(9))] });
+const slotIds = (await must('slots', 'pm', 'GET', `/rounds/${R}/time-slots`)).data.map(s => s.id);
+for (const [c, b] of [['BE-101', 'Beta'], ['BE-102', 'Beta'], ['AL-201', 'Alpha'], ['AL-202', 'Alpha']]) await must('room', 'pm', 'POST', '/rooms', { code: c, building: b });
 
 stage('6. Hồ sơ đăng ký (REG)');
 const FEATURES = [['FR-01', 'Nop minh chung', 'Student'], ['FR-02', 'Cham diem', 'Lecturer'], ['FR-03', 'Xep lich', 'Admin']];
@@ -181,25 +187,25 @@ for (const t of TEAMS) {
 }
 
 stage('7. Đăng ký slot → xếp lịch → công bố');
-await must('→SlotRegistration', 'admin', 'POST', `/rounds/${R}/transitions`, { to: 'SlotRegistration' });
+await must('→SlotRegistration', 'pm', 'POST', `/rounds/${R}/transitions`, { to: 'SlotRegistration' });
 for (const l of LECTURERS) await must('availability', l.key, 'PUT', `/rounds/${R}/my-availability`, { timeSlotIds: slotIds });
 TEAMS.forEach((t, i) => t.slots = [0, 1, 2].map(j => slotIds[(i * 3 + j) % slotIds.length]));
 for (const t of TEAMS) await must('team slots', t.leader, 'PUT', `/rounds/${R}/teams/${t.id}/availability`, { timeSlotIds: t.slots });
-await must('→Scheduling', 'admin', 'POST', `/rounds/${R}/transitions`, { to: 'Scheduling' });
+await must('→Scheduling', 'pm', 'POST', `/rounds/${R}/transitions`, { to: 'Scheduling' });
 const runDone = async (url, label) => {
-  const run = (await must(label, 'admin', 'POST', url, {})).data;
-  const d = await waitFor(label, async () => { const r = (await call('admin', 'GET', `/schedule-runs/${run.id}`)).data; return r.status !== 'Running' ? r : null; }, { every: 1500, max: 60000 });
+  const run = (await must(label, 'pm', 'POST', url, {})).data;
+  const d = await waitFor(label, async () => { const r = (await call('pm', 'GET', `/schedule-runs/${run.id}`)).data; return r.status !== 'Running' ? r : null; }, { every: 1500, max: 60000 });
   return { id: run.id, ...d };
 };
 const sched = await runDone(`/rounds/${R}/schedule-runs`, 'schedule run');
 if (sched.status !== 'Succeeded') throw new Error(`xếp lịch ${sched.status}: ${sched.log}`);
-await must('apply', 'admin', 'POST', `/schedule-runs/${sched.id}/apply`);
+await must('apply', 'pm', 'POST', `/schedule-runs/${sched.id}/apply`);
 const rooms = await runDone(`/rounds/${R}/room-assignment-runs`, 'room run');
-if (rooms.status === 'Succeeded') await must('apply rooms', 'admin', 'POST', `/schedule-runs/${rooms.id}/apply`);
-await must('publish schedule', 'admin', 'POST', `/rounds/${R}/schedule/publish`);
+if (rooms.status === 'Succeeded') await must('apply rooms', 'pm', 'POST', `/schedule-runs/${rooms.id}/apply`);
+await must('publish schedule', 'pm', 'POST', `/rounds/${R}/schedule/publish`);
 
 stage('8. Phiên + vai hội đồng của từng nhóm');
-const councils = (await must('councils', 'admin', 'GET', `/rounds/${R}/councils`)).data;
+const councils = (await must('councils', 'pm', 'GET', `/rounds/${R}/councils`)).data;
 log(JSON.stringify(councils).slice(0, 1500));
 
 // Khoá tài khoản theo tên: council trả fullName "Giang Vien N" → khoá gv0N.
@@ -305,7 +311,8 @@ stage('13. Nhóm A: khoá đánh giá → quyết định → công bố → đ�
 
 // ---- kết quả ----
 stage('XONG — tài khoản (mật khẩu chung: giá trị Seed:FirstAdminPassword trong appsettings.Development.json)');
-log(` Admin / Program Manager : ${ADMIN_EMAIL}`);
+log(` Admin (chỉ role Admin)  : ${ADMIN_EMAIL}`);
+log(' Program Manager        : pm@fpt.edu.vn');
 for (const l of LECTURERS) log(` ${l.email.padEnd(20)} ${l.name}`);
 for (const t of TEAMS) {
   log(`\n Nhóm ${t.code} (${t.en}) — kịch bản ${t.scenario}`);
