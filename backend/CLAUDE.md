@@ -227,12 +227,19 @@ grep -rnE 'nameof\([A-Za-z]+Controller\)|CreatedAtAction' src/TriAssess.Api/Cont
 
 **Nợ đã biết, đừng thêm vào:** sáu controller còn khai `[Route("api/v1")]` trần — `AiRunsController`,
 `AnalyticsController`, `DecisionsController`, `ObservationsController`, `SubmissionsController`,
-`TriangulationController`. Và bốn file còn chứa hai controller, tuy tên file khớp class chính nên nhẹ hơn:
-`CouncilSessionController.cs` (+ `MinutesController`), `TeamsController.cs` (+ `ImportBatchesController`),
-`SlotTemplatesController.cs` (+ `RoomsController`), `SubmissionsController.cs` (+ `TeamRepositoryController`).
-Sửa chúng khi có việc đi ngang qua; **controller mới thì theo đủ bốn luật ngay**.
+`TriangulationController`. Sửa chúng khi có việc đi ngang qua; **controller mới thì theo đủ bốn luật
+ngay**.
 
-Đếm lại hiện trạng từ code — hiện **40 controller class trong 37 file, 217 action**:
+**Luật 2 nay đã sạch, và không quay lại im lặng được nữa.** Bốn file từng chứa hai controller đã được
+tách ở commit `6247fa6` (2026-12-05) thành `MinutesController.cs`, `ImportBatchesController.cs`,
+`RoomsController.cs`, `TeamRepositoryController.cs` — không đổi một dòng logic nào, nên route không
+đụng tới. Từ cùng commit đó `docs/api/build-endpoint-notes.mjs` kiểm luôn §7c bằng đúng một phép so
+`c.file !== c.name + '.cs'`, nên một controller khai sai file hiện ngay ở bảng *Chỗ chưa chuẩn* của
+`docs/api/endpoint-notes.md` **và** của `endpoint-notes/<module>.md` ở lần sinh lại kế tiếp.
+
+Đếm lại hiện trạng từ code — hiện **40 controller class trong 41 file, 217 action**. Hai số đầu lệch
+nhau một là ĐÚNG: file thứ 41 là `ApiControllerBase.cs`, nó không chứa controller nào nên vòng lặp
+dưới đây bỏ qua nó.
 
 ```bash
 ls src/TriAssess.Api/Controllers/*.cs | wc -l
