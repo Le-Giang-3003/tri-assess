@@ -126,6 +126,7 @@ function Roles({ user }: { user: UserDetail }) {
               {grantable &&
                 (current ? (
                   <InlineConfirm
+                    variant="destructive"
                     label={`Thu hồi ${ROLE_LABEL[role]}`}
                     confirmLabel="Thu hồi"
                     consequence={`${user.fullName} sẽ mất quyền vào các màn của ${ROLE_LABEL[role]} ngay ở request kế tiếp.`}
@@ -166,6 +167,7 @@ function Activation({ user }: { user: UserDetail }) {
       </p>
       {user.isActive ? (
         <InlineConfirm
+          variant="destructive"
           label="Vô hiệu hoá tài khoản"
           confirmLabel="Vô hiệu hoá"
           consequence={`${user.fullName} bị đăng xuất khỏi mọi phiên ngay lập tức và không đăng nhập lại được tới khi kích hoạt lại. Phân công hiện có không tự gỡ — Program Manager phải thay người.`}
@@ -228,6 +230,7 @@ function GitHubRelease({ user }: { user: UserDetail }) {
       </p>
       {username && (
         <InlineConfirm
+          variant="destructive"
           label="Gỡ username này"
           confirmLabel="Gỡ username"
           consequence={`Gỡ ${username} khỏi ${user.fullName}. Dùng khi username bị người khác chiếm; sinh viên đúng chủ sẽ khai lại ở trang tài khoản.`}

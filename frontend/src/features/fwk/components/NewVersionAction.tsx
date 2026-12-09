@@ -30,6 +30,7 @@ export function NewVersionAction({ framework }: { framework: Framework }) {
   return (
     <div className="w-full space-y-3 sm:w-auto">
       <InlineConfirm
+        variant="create"
         label={
           <>
             <CopyPlus aria-hidden="true" />

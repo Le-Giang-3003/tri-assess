@@ -14,7 +14,7 @@ import { changeMissingReason, type ChangeRow, emptyChange, emptyFeature } from '
 
 function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button type="button" variant="ghost" title={label} onClick={onClick} className="h-8 px-2">
+    <Button type="button" variant="destructive" title={label} onClick={onClick} className="h-8 px-2">
       <X aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </Button>
@@ -132,7 +132,7 @@ export function FeatureEditor({
       </div>
       <Button
         type="button"
-        variant="outline"
+        variant="create"
         onClick={() => onChange([...rows, emptyFeature()])}
         className="h-8 px-2.5"
       >
@@ -224,7 +224,7 @@ export function ChangeEditor({
       </ol>
       <Button
         type="button"
-        variant="outline"
+        variant="create"
         onClick={() => onChange([...rows, emptyChange()])}
         className="h-8 px-2.5"
       >

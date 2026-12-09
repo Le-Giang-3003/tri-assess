@@ -100,7 +100,7 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
             {editable && (
               <Button
                 type="button"
-                variant="ghost"
+                variant="destructive"
                 title={`Bỏ neo dòng ${i + 1}`}
                 onClick={() => setRows(rows.filter((_, j) => j !== i))}
                 className="h-9 px-2"
@@ -122,7 +122,7 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="create"
             onClick={() =>
               setRows([...rows, { key: `new-${++nextKey}`, standard: '', reference: '', note: '' }])
             }

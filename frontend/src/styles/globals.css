@@ -23,6 +23,7 @@
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-raised: var(--surface-raised);
   --color-text: var(--text);
+  --color-heading: var(--heading);
   --color-text-secondary: var(--text-secondary);
   --color-text-disabled: var(--text-disabled);
   --color-border-subtle: var(--border-subtle);
@@ -98,27 +99,26 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Canonical v2 colors. Legacy aliases below keep existing components compatible. */
+/* Shared semantic colors; aliases below keep existing components compatible. */
 :root {
-  --canvas: #f5e8dc;
-  --surface: #fff9f3;
-  --surface-subtle: #f1e2d5;
-  --surface-raised: #fffcf7;
-  --text: #292524;
-  --text-secondary: #665b53;
-  --text-disabled: #64748b;
-  --border-subtle: #d9c6b8;
-  --control-border: #8a7366;
-  /* Hành động là nâu espresso, KHÔNG phải cam đất: cam đất là trụ Industry, và một nút cùng họ màu
-     với một trụ làm hỏng điều kiện "ba trụ luôn nhận ra được" (PRODUCT.md — Product Principles 4). */
-  --primary: #53392c;
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f2f4f7;
+  --surface-raised: #ffffff;
+  --text: #182235;
+  --heading: #10264f;
+  --text-secondary: #394b64;
+  --text-disabled: #667487;
+  --border-subtle: #cbd5e1;
+  --control-border: #77869a;
+  --primary: #2155d6;
   --on-primary: #ffffff;
-  --primary-hover: #422c22;
-  --primary-pressed: #30201a;
-  --selected-bg: #f1e2d5;
-  --selected-fg: #292524;
-  --link: #53392c;
-  --focus-ring: #7c3aed;
+  --primary-hover: #1a44b2;
+  --primary-pressed: #14368f;
+  --selected-bg: #e8eeff;
+  --selected-fg: #173f9c;
+  --link: #244db5;
+  --focus-ring: #2155d6;
   /* Ba trụ theo cam kết nhận diện đã được người dùng xác nhận 2026-10-26 (PRODUCT.md — Brand
      Commitments): teal Internal, tím External, cam đất Industry. */
   --source-internal: #0f766e;
@@ -188,29 +188,29 @@
   --chart-4: var(--text-secondary);
   --chart-5: var(--primary);
   --radius: 0.375rem;
-  --menu-shadow: 0 8px 24px -12px rgb(41 37 36 / 0.22);
+  --menu-shadow: 0 8px 24px -12px rgb(32 38 48 / 0.22);
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #241f1c;
-  --surface: #302822;
-  --surface-subtle: #3e322a;
-  --surface-raised: #382e27;
-  --text: #f5e9de;
-  --text-secondary: #cbbcaf;
-  --text-disabled: #94a3b8;
-  --border-subtle: #57483d;
-  --control-border: #a48c79;
-  /* Nâu ấm đã khử sắc: sáng đủ làm nút trên nền tối mà không lẫn với cam đất của trụ Industry. */
-  --primary: #e8d4c4;
-  --on-primary: #2b1b17;
-  --primary-hover: #f2e2d5;
-  --primary-pressed: #fbf0e7;
-  --selected-bg: #3e322a;
-  --selected-fg: #f5e9de;
-  --link: #e8d4c4;
-  --focus-ring: #c4b5fd;
+  --canvas: #15191f;
+  --surface: #242a33;
+  --surface-subtle: #2e3540;
+  --surface-raised: #373f4b;
+  --text: #e4e8ec;
+  --heading: #eef1f3;
+  --text-secondary: #bac3cd;
+  --text-disabled: #929ba7;
+  --border-subtle: #4b5664;
+  --control-border: #8995a3;
+  --primary: #a7b7d8;
+  --on-primary: #1c2a42;
+  --primary-hover: #bdc9e0;
+  --primary-pressed: #cbd5e7;
+  --selected-bg: #303c51;
+  --selected-fg: #dce5f5;
+  --link: #b8c8e6;
+  --focus-ring: #a7b7d8;
   --source-internal: #4fb8ab;
   --source-internal-bg: #113230;
   --source-external: #bd94dc;
@@ -220,15 +220,15 @@
   --on-source-solid: #0f172a;
   --status-success: #cbd5e1;
   --status-success-bg: #1e293b;
-  --status-warning: #fcd34d;
-  --status-warning-bg: #451a03;
-  --status-error: #fca5a5;
-  --status-error-bg: #450a0a;
+  --status-warning: #d6bd77;
+  --status-warning-bg: #393126;
+  --status-error: #e9a5a9;
+  --status-error-bg: #3b282c;
   --status-info: #cbd5e1;
   --status-info-bg: #1e293b;
   --status-neutral: #cbd5e1;
   --status-neutral-bg: #1e293b;
-  --menu-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --menu-shadow: none;
   color-scheme: dark;
 }
 
@@ -290,6 +290,124 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   box-shadow: none;
+}
+
+[data-slot='button'] {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-slot='button']:is([data-variant='default'], [data-variant='create'], [data-variant='secondary'], [data-variant='outline'], [data-variant='destructive']):hover:not(:disabled):not([aria-disabled='true']) {
+  translate: 0 -2px;
+}
+[data-slot='button']:active:not(:disabled) {
+  translate: 0 1px;
+}
+[data-slot='button'][data-variant='default']:not(:disabled) {
+  box-shadow: 0 3px 10px rgb(33 85 214 / 0.22);
+}
+[data-slot='button'][data-variant='default']:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgb(33 85 214 / 0.28);
+}
+[data-slot='button'][data-variant='create']:not(:disabled) {
+  box-shadow: 0 3px 10px rgb(24 122 72 / 0.22);
+}
+[data-slot='button'][data-variant='create']:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgb(24 122 72 / 0.28);
+}
+.dark [data-slot='button']:is([data-variant='default'], [data-variant='create'], [data-variant='secondary'], [data-variant='outline'], [data-variant='destructive']) {
+  box-shadow: none;
+}
+[data-slot='button'][data-variant='secondary'] {
+  border-color: #dec1ec;
+  background: #f3e8fa;
+  color: #6c287f;
+  box-shadow: 0 2px 7px rgb(108 40 127 / 0.11);
+}
+[data-slot='button'][data-variant='secondary']:hover:not(:disabled) {
+  background: #e9d3f5;
+  box-shadow: 0 5px 12px rgb(108 40 127 / 0.16);
+}
+.dark [data-slot='button'][data-variant='secondary'] {
+  border-color: #786a7e;
+  background: #4a4050;
+  color: #ded0e4;
+}
+.dark [data-slot='button'][data-variant='secondary']:hover:not(:disabled) {
+  background: #584b5e;
+}
+[data-slot='button'][data-variant='outline'] {
+  border-color: #d2a16c;
+  background: #fff8eb;
+  color: #80450d;
+  box-shadow: 0 2px 6px rgb(128 69 13 / 0.08);
+}
+[data-slot='button'][data-variant='outline']:hover:not(:disabled) {
+  background: #ffedcf;
+  box-shadow: 0 5px 12px rgb(128 69 13 / 0.14);
+}
+.dark [data-slot='button'][data-variant='outline'] {
+  border-color: #877565;
+  background: #433c35;
+  color: #e2c49d;
+}
+.dark [data-slot='button'][data-variant='outline']:hover:not(:disabled) {
+  background: #54493d;
+}
+[data-slot='button'][data-variant='ghost'] {
+  color: #096a64;
+}
+[data-slot='button'][data-variant='ghost']:hover:not(:disabled),
+[data-slot='button'][data-variant='ghost'][aria-expanded='true'] {
+  background: #e5f3f0;
+  color: #07534f;
+}
+.dark [data-slot='button'][data-variant='ghost'] {
+  color: #9fc8c0;
+}
+.dark [data-slot='button'][data-variant='ghost']:hover:not(:disabled),
+.dark [data-slot='button'][data-variant='ghost'][aria-expanded='true'] {
+  background: #2d4542;
+  color: #c4dcd6;
+}
+[data-slot='button'][data-variant='destructive'] {
+  border-color: #e9a6ab;
+  background: #fff0f0;
+  color: #a3262c;
+  box-shadow: 0 2px 7px rgb(163 38 44 / 0.1);
+}
+[data-slot='button'][data-variant='destructive']:hover:not(:disabled) {
+  background: #ffe0e2;
+  box-shadow: 0 5px 12px rgb(163 38 44 / 0.16);
+}
+.dark [data-slot='button'][data-variant='destructive'] {
+  border-color: #8b6268;
+  background: #493439;
+  color: #eab7bc;
+}
+.dark [data-slot='button'][data-variant='destructive']:hover:not(:disabled) {
+  background: #5a3b41;
+}
+[data-slot='button'][data-variant='link'] {
+  color: #5237a7;
+}
+[data-slot='button'][data-variant='link']:hover:not(:disabled) {
+  color: #382488;
+  text-decoration: underline;
+}
+.dark [data-slot='button'][data-variant='link'] {
+  color: #c7b9e5;
+}
+.dark [data-slot='button'][data-variant='link']:hover:not(:disabled) {
+  color: #dfd4ed;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='button'] {
+    translate: none !important;
+  }
 }
 
 /* Tia ngắm của tam giác hội tụ (màn trước đăng nhập) — mặc định đã hiện đủ, animation chỉ phát lại nét vẽ. */
@@ -446,7 +564,7 @@
   background: #ea580c !important;
 }
 
-/* The application shares the warm palette used by authentication. */
+/* The application shares the palette used by authentication. */
 .app-shell {
   background-color: var(--canvas);
 }

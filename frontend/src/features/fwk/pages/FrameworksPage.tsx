@@ -169,7 +169,7 @@ function CreateFramework({ onCancel }: { onCancel: () => void }) {
       )}
       {create.error && !taken && <ProblemNotice error={create.error} messages={FWK_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={create.isPending}>
+        <Button variant="create" type="submit" disabled={create.isPending}>
           Tạo khung
         </Button>
         <Button type="button" variant="outline" onClick={onCancel}>
@@ -243,7 +243,7 @@ export default function FrameworksPage() {
       actions={
         <Button
           type="button"
-          variant="outline"
+          variant={adding ? 'outline' : 'create'}
           aria-expanded={adding}
           onClick={() => setAdding(!adding)}
         >

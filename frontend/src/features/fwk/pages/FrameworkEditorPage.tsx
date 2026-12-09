@@ -197,7 +197,7 @@ function Claims({ framework }: { framework: Framework }) {
               Còn nhận định đang sửa mà chưa lưu. Đi tiếp sẽ bỏ các thay đổi đó.
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={() => blocker.proceed()}>
+              <Button type="button" variant="destructive" onClick={() => blocker.proceed()}>
                 Bỏ thay đổi và đi tiếp
               </Button>
               <Button type="button" variant="outline" onClick={() => blocker.reset()}>
@@ -207,7 +207,7 @@ function Claims({ framework }: { framework: Framework }) {
           </div>
         )}
         {framework.isEditable && !adding && (
-          <Button type="button" variant="outline" onClick={() => setAdding(true)}>
+          <Button type="button" variant="create" onClick={() => setAdding(true)}>
             <Plus aria-hidden="true" />
             Thêm nhận định
           </Button>

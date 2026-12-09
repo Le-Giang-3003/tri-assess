@@ -128,6 +128,7 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
               />
             )}
             <InlineConfirm
+              variant="destructive"
               label="Từ chối"
               confirmLabel="Từ chối"
               consequence="Quyết định quay về bản nháp, mọi chữ ký bị huỷ."
@@ -211,7 +212,7 @@ export function DecisionTab({
     return (
       <div className="space-y-3">
         <p className="text-muted-foreground text-sm">Chưa có quyết định cho lượt này.</p>
-        <Button disabled={create.isPending} onClick={() => create.mutate()}>
+        <Button variant="create" disabled={create.isPending} onClick={() => create.mutate()}>
           Soạn quyết định
         </Button>
         {create.error && <ProblemNotice error={create.error} messages={TRI_MESSAGES} />}

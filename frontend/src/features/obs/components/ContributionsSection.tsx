@@ -105,7 +105,7 @@ function MemberEditDialog({
         <Dialog.Overlay className="bg-foreground/40 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-40 duration-200" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="border-border bg-surface-raised fixed top-1/2 left-1/2 z-50 flex max-h-[90svh] w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl border shadow-xl"
+          className="border-border bg-surface-raised fixed top-1/2 left-1/2 z-50 flex max-h-[90svh] w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl border shadow-xl dark:shadow-none"
         >
           <header className="border-border flex items-start justify-between gap-3 border-b px-5 py-4">
             <div className="min-w-0 space-y-0.5">

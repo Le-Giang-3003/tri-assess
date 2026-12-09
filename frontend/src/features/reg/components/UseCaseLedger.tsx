@@ -161,7 +161,7 @@ function UseCaseForm({
       )}
       {mutation.error && <ProblemNotice error={mutation.error} messages={REG_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={mutation.isPending}>
+        <Button variant={useCase ? 'default' : 'create'} type="submit" disabled={mutation.isPending}>
           {useCase ? 'Lưu use case' : 'Thêm use case'}
         </Button>
         <Button type="button" variant="outline" onClick={onDone}>
@@ -231,7 +231,7 @@ export function UseCaseLedger({
         />
         <div className="flex flex-wrap gap-2">
           {canWrite && editing === null && (
-            <Button type="button" variant="outline" onClick={() => setEditing('new')}>
+            <Button type="button" variant="create" onClick={() => setEditing('new')}>
               <Plus aria-hidden="true" />
               Thêm use case
             </Button>

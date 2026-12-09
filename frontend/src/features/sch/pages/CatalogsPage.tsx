@@ -132,7 +132,7 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
           )}
           <Button
             type="button"
-            variant="outline"
+            variant={type.isActive ? 'destructive' : 'outline'}
             size="sm"
             disabled={update.isPending}
             onClick={() => update.mutate({ isActive: !type.isActive })}
@@ -261,7 +261,7 @@ export default function CatalogsPage() {
                   <Input {...a} name="sortOrder" type="number" min={0} placeholder="Tự động" />
                 )}
               </Field>
-              <Button type="submit" disabled={create.isPending}>
+              <Button variant="create" type="submit" disabled={create.isPending}>
                 {create.isPending ? 'Đang thêm…' : 'Thêm tag'}
               </Button>
             </div>

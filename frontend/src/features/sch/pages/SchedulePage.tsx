@@ -238,7 +238,7 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
                 />
               )}
             </Field>
-            <Button type="button" variant="outline" disabled={!from} onClick={pickDays}>
+            <Button type="button" variant="create" disabled={!from} onClick={pickDays}>
               <Plus aria-hidden="true" />
               Thêm vào danh sách
             </Button>
@@ -263,7 +263,7 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
                   </li>
                 ))}
               </ul>
-              <Button type="submit" disabled={generate.isPending}>
+              <Button variant="create" type="submit" disabled={generate.isPending}>
                 Sinh slot cho {formatCount(dates.length)} ngày
               </Button>
             </div>

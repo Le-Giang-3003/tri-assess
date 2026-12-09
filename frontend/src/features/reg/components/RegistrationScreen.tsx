@@ -282,6 +282,7 @@ function SupervisorActions({
               onConfirm={() => review.mutateAsync({ action: 'approve' })}
             />
             <InlineConfirm
+              variant="destructive"
               label="Trả lại"
               confirmLabel="Trả lại cho nhóm"
               consequence="Phiên bản về Nháp để nhóm sửa. Nhận xét được giữ lại làm lịch sử."
@@ -448,7 +449,7 @@ function InitialUpload({ teamId }: { teamId: number }) {
       <FeatureEditor rows={features} onChange={setFeatures} />
       {upload.error && <ProblemNotice error={upload.error} messages={REG_MESSAGES} />}
       <InlineConfirm
-        variant="default"
+        variant="create"
         label={
           <>
             <FilePlus2 aria-hidden="true" />
@@ -534,7 +535,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                   <div className="mt-4 space-y-2">
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="create"
                       disabled={!!pending || !!baseline || create.isPending}
                       onClick={() =>
                         void create.mutateAsync().then(

@@ -677,11 +677,17 @@ svg.lucide.ic-sm {
 .section.tone-quiet > header h2 {
   font-size: 1rem;
   line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.section.tone-action > header h2 {
+  color: var(--primary-hover);
 }
 .section > header h2 {
   font-size: 1.25rem;
   line-height: 1.75rem;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--heading);
   letter-spacing: -0.025em;
 }
 .section > header .aside {
@@ -715,7 +721,7 @@ a.plain:hover {
   display: block;
   margin-bottom: 0.375rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .field > .hint {
   display: block;

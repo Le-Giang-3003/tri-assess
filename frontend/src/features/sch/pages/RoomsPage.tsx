@@ -67,7 +67,7 @@ function RoomRow({ room }: { room: Room }) {
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant={room.isActive ? 'destructive' : 'outline'}
               disabled={update.isPending}
               onClick={() => update.mutate({ isActive: !room.isActive })}
             >
@@ -127,7 +127,7 @@ export default function RoomsPage() {
             >
               {(a) => <Input {...a} name="building" maxLength={50} />}
             </Field>
-            <Button type="submit" disabled={create.isPending}>
+            <Button variant="create" type="submit" disabled={create.isPending}>
               Thêm phòng
             </Button>
           </form>

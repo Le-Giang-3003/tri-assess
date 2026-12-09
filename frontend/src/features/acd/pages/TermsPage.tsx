@@ -31,7 +31,7 @@ function CreateTerm() {
       <p className="text-sm font-medium">Kỳ mới — tạo sẵn 7 phần OGA theo syllabus</p>
       <TermFields />
       {create.error && <ProblemNotice error={create.error} messages={TERM_MESSAGES} />}
-      <Button type="submit" disabled={create.isPending}>
+      <Button variant="create" type="submit" disabled={create.isPending}>
         Tạo kỳ
       </Button>
     </form>
@@ -51,7 +51,7 @@ export default function TermsPage() {
       actions={
         <Button
           type="button"
-          variant="outline"
+          variant={creating ? 'outline' : 'create'}
           aria-expanded={creating}
           onClick={() => setCreating(!creating)}
         >

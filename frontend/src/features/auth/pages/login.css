@@ -1,23 +1,23 @@
 /* Shared authentication presentation: sign-in, recovery and Google callback. */
 .login-shell {
-  --login-field-bg: #fffcf7;
-  --login-secondary-bg: #f0e0d1;
-  --login-secondary-hover: #e8d2bf;
-  --login-secondary-pressed: #e1c4ad;
-  --login-wash: #efdece;
-  --login-illustration-glow: #f0cdb7;
+  --login-field-bg: #ffffff;
+  --login-secondary-bg: #f3e8fa;
+  --login-secondary-hover: #e9d3f5;
+  --login-secondary-pressed: #ddc0eb;
+  --login-wash: #f0f2f6;
+  --login-illustration-glow: #e7ebf1;
   min-height: 100svh;
   background: var(--canvas);
   color: var(--text);
   font-family: var(--font-sans);
 }
 .dark .login-shell {
-  --login-field-bg: #382e27;
-  --login-secondary-bg: #48392f;
-  --login-secondary-hover: #584334;
-  --login-secondary-pressed: #654c3b;
-  --login-wash: #2c241f;
-  --login-illustration-glow: #704932;
+  --login-field-bg: #2e3540;
+  --login-secondary-bg: #4a4050;
+  --login-secondary-hover: #584b5e;
+  --login-secondary-pressed: #65566b;
+  --login-wash: #262d36;
+  --login-illustration-glow: #444b52;
 }
 .login-frame {
   width: 100%;
@@ -160,18 +160,19 @@
   border-top: 2px solid var(--primary);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 16px 40px rgb(74 43 25 / 0.09);
+  box-shadow: 0 16px 40px rgb(20 38 60 / 0.09);
 }
 .dark .login-panel {
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.18);
+  box-shadow: none;
 }
 .login-panel-heading {
   margin-bottom: 24px;
 }
 .login-panel-heading h1 {
   margin-block: 0;
+  color: var(--heading);
   font-size: 28px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 36px;
   letter-spacing: -0.02em;
 }
@@ -209,19 +210,30 @@
     background-color 160ms,
     border-color 160ms,
     color 160ms,
-    box-shadow 160ms;
+    box-shadow 180ms,
+    translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.login-shell :is(.login-google-button, .login-primary-button, .login-secondary-button):hover:not(:disabled) {
+  translate: 0 -2px;
 }
 .login-shell .login-google-button,
 .login-shell .login-primary-button {
   background: var(--primary);
   color: var(--on-primary);
+  box-shadow: 0 4px 12px rgb(33 85 214 / 0.22);
+}
+.dark .login-shell :is(.login-google-button, .login-primary-button) {
+  box-shadow: none;
 }
 .login-shell .login-google-button:hover:not(:disabled),
 .login-shell .login-primary-button:hover:not(:disabled) {
   background: var(--primary-hover);
 }
-.login-shell .login-google-button:hover:not(:disabled) {
-  box-shadow: 0 2px 6px rgb(74 43 25 / 0.12);
+.login-shell :is(.login-google-button, .login-primary-button):hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgb(33 85 214 / 0.28);
+}
+.dark .login-shell :is(.login-google-button, .login-primary-button):hover:not(:disabled) {
+  box-shadow: none;
 }
 .login-shell .login-google-button:active:not(:disabled),
 .login-shell .login-primary-button:active:not(:disabled) {
@@ -230,10 +242,8 @@
 .login-shell .login-google-button:active:not(:disabled) {
   box-shadow: none;
 }
-/* Shared Button presses translate by 1px; Login keeps every control stationary. */
 .login-shell :is(.login-google-button, .login-primary-button, .login-secondary-button):active {
-  translate: none;
-  transform: none;
+  translate: 0 1px;
 }
 /* Fixed white tile belongs to Google's multicolor mark, not to the application palette. */
 .login-google-mark {
@@ -375,17 +385,26 @@
   padding-top: 4px;
 }
 .login-shell .login-secondary-button {
-  border-color: var(--control-border);
+  border-color: #dec1ec;
   background: var(--login-secondary-bg);
-  color: var(--text);
+  color: #6c287f;
+  box-shadow: 0 2px 7px rgb(108 40 127 / 0.11);
 }
 .login-shell .login-secondary-button:hover:not(:disabled) {
   background: var(--login-secondary-hover);
-  border-color: var(--text-secondary);
+  box-shadow: 0 5px 12px rgb(108 40 127 / 0.16);
 }
 .login-shell .login-secondary-button:active:not(:disabled) {
   background: var(--login-secondary-pressed);
-  border-color: var(--text);
+  box-shadow: none;
+}
+.dark .login-shell .login-secondary-button {
+  border-color: #786a7e;
+  color: #ded0e4;
+  box-shadow: none;
+}
+.dark .login-shell .login-secondary-button:hover:not(:disabled) {
+  box-shadow: none;
 }
 .login-shell .login-secondary-button:focus-visible {
   border-color: var(--focus-ring);
@@ -393,16 +412,27 @@
 .login-shell .login-text-button {
   min-height: 44px;
   align-self: flex-end;
-  color: var(--link);
+  color: #5237a7;
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.dark .login-shell .login-text-button {
+  color: #cbbaff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-shell :is(.login-google-button, .login-primary-button, .login-secondary-button) {
+    translate: none !important;
+  }
+}
 .login-shell .login-text-button:hover {
-  color: var(--primary-hover);
+  color: #382488;
   text-decoration-thickness: 2px;
+}
+.dark .login-shell .login-text-button:hover {
+  color: #e0d5ff;
 }
 .login-shell button:disabled {
   opacity: 0.6;
