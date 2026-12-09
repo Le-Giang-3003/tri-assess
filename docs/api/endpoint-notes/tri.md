@@ -11,104 +11,10 @@
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
-| [`DecisionsController`](#decisionscontroller) | `/api/v1` | 10 |
 | [`TriangulationController`](#triangulationcontroller) | `/api/v1` | 7 |
 | [`ActionItemsController`](#actionitemscontroller) | `/api/v1/action-items` | 5 |
+| [`DecisionsController`](#decisionscontroller) | `/api/v1/decisions` | 10 |
 | [`CarryOversController`](#carryoverscontroller) | `/api/v1/rounds/{roundId:int}` | 3 |
-
----
-
-## DecisionsController
-
-`/api/v1` · `DecisionsController.cs` · 10 action · lớp 1: `đã đăng nhập`
-
-TRI · Quyết định mốc, mục cần xử lý và bảng điểm (`docs/api/tri.md`, FR-TRI-06…09, FR-TRI-11…13).
-
-**Đây là nơi BR-28 được ép**: hội đồng chọn kết luận BẰNG hoặc XẤU HƠN gợi ý, không bao giờ tốt hơn — SRS §3.12 nói nguyên văn *"enforced by the backend"*. Phép kiểm sống ở `DecisionWriteGuard`, cùng với BR-32 (nhận định bắt buộc chưa chốt) và BR-35 (kết luận sinh viên không tốt hơn kết luận nhóm).
-
-**Vòng đời `Draft → PendingApproval → Approved → Published` không có đường đi ngược từ `Published`**: một quyết định đã công bố là bản ghi cuối. Kết luận đổi được về sau chỉ qua `effectiveOutcome` (BR-30, job FR-TRI-10) hoặc qua một mốc Council 2 riêng (FR-TRI-14).
-
-**Sinh viên chỉ thấy quyết định ĐÃ CÔNG BỐ** (BR-23), và quyết định chưa công bố trả `404` với họ — biết rằng "đang có một quyết định nhưng bạn chưa được xem" đã là một phần thông tin về kết quả.
-
-### `GET /api/v1/review-sessions/{id:int}/decision`
-
-*Action* `GetDecision` · *Quyền* kế thừa lớp controller
-
-FR-TRI-06 · Quyết định của một lượt review.
-
-Thành viên hội đồng, GVHD, Program Manager đọc mọi trạng thái; sinh viên của nhóm chỉ đọc được sau khi công bố (BR-23). Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
-
-### `POST /api/v1/review-sessions/{id:int}/decision`
-
-*Action* `CreateDecision` · *Quyền* `Lecturer`
-
-FR-TRI-06 · Tạo nháp quyết định cho một lượt review.
-
-Nháp được tạo với gợi ý đã tính sẵn (FR-TRI-05) và biên bản đã ghép từ các dòng biên bản kèm tên tác giả (FR-OBS-11). Ở mốc không ra kết luận thì mọi cột kết luận trống và BR-28 không áp. Lỗi: DECISION_ALREADY_EXISTS · CONFLICT · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
-
-### `PATCH /api/v1/decisions/{id:int}`
-
-*Action* `UpdateDecision` · *Quyền* `Lecturer`
-
-FR-TRI-06 · Điền hoặc sửa nháp quyết định.
-
-**Chỗ BR-28 chặn.** Kết luận tốt hơn gợi ý bị từ chối; xấu hơn thì phải có lý do; kết luận của từng sinh viên không được tốt hơn kết luận của nhóm (BR-35). Gợi ý được đọc LẠI từ dữ liệu hiện tại, không dùng giá trị đã lưu ở nháp. Lỗi: DECISION_NOT_EDITABLE · OUTCOME_BETTER_THAN_SUGGESTED · OUTCOME_NOTE_REQUIRED · STUDENT_OUTCOME_BETTER_THAN_TEAM · REVISION_PLAN_REQUIRED · OUTCOME_MODE_NOT_CLAIM_CEILING · VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
-
-### `POST /api/v1/decisions/{id:int}/submit-for-approval`
-
-*Action* `SubmitForApproval` · *Quyền* `Lecturer`
-
-FR-TRI-06 · Gửi quyết định cho hội đồng duyệt.
-
-**Chỗ BR-32 chặn**: ở mốc ràng buộc, còn nhận định bắt buộc ở `Pending` hoặc `Conflict` thì không gửi duyệt được; ở Review 1 và Review 2 đó chỉ là cảnh báo. Ở mốc ma trận điểm còn phải đủ điểm của MỌI thành viên hội đồng (MSG-TRI-05). Gửi duyệt lại sau một lần từ chối bắt đầu từ bảng chữ ký TRỐNG (BR-09). Lỗi: DECISION_NOT_EDITABLE · MANDATORY_CLAIMS_UNSETTLED · STUDENT_OUTCOMES_INCOMPLETE · REVISION_PLAN_REQUIRED · DEFENSE_SCORES_INCOMPLETE · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
-
-### `POST /api/v1/decisions/{id:int}/approve`
-
-*Action* `Approve` · *Quyền* `Lecturer`
-
-FR-TRI-08 · Duyệt quyết định.
-
-Quyết định thành `Approved` khi MỌI thành viên hội đồng đã duyệt (BR-09) — không phải khi Chủ tịch duyệt, và không theo đa số. Lỗi: DECISION_STATUS_INVALID · DECISION_ALREADY_SIGNED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
-
-### `POST /api/v1/decisions/{id:int}/reject`
-
-*Action* `Reject` · *Quyền* `Lecturer`
-
-FR-TRI-08 · Từ chối quyết định kèm nhận xét.
-
-Một lần từ chối XOÁ SẠCH mọi chữ ký và trả quyết định về `Draft`: một chữ ký là chữ ký trên MỘT nội dung cụ thể. Nhận xét là BẮT BUỘC — nó là thứ duy nhất nói cho hội đồng biết phải sửa gì. Lỗi: DECISION_STATUS_INVALID · REJECTION_COMMENT_REQUIRED · VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
-
-### `POST /api/v1/decisions/{id:int}/publish`
-
-*Action* `Publish` · *Quyền* `Lecturer`
-
-FR-TRI-09 · Công bố quyết định.
-
-Thao tác KHÔNG hoàn lại. Nó đặt kết luận hiệu lực, (ở mốc ma trận điểm) chụp bảng điểm và kết quả từng sinh viên, (ở Review 2) chốt danh sách demo workflow (FR-REG-09), khép các hạng mục Council 2 đã xử lý, rồi thông báo cho nhóm. Công bố muộn hơn hạn của mốc vẫn thành công nhưng cảnh báo Program Manager (BR-29). Lỗi: DECISION_STATUS_INVALID · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
-
-### `GET /api/v1/decisions/{id:int}/minutes-document`
-
-*Action* `GetMinutesDocument` · *Quyền* kế thừa lớp controller
-
-FR-TRI-09 · Biên bản và bảng yêu cầu chỉnh sửa của một quyết định.
-
-Trả văn bản đã dựng để frontend hiện và in; sinh viên chỉ đọc được sau khi công bố (BR-23). Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
-
-### `GET /api/v1/decisions/{id:int}/score-sheet`
-
-*Action* `GetScoreSheet` · *Quyền* kế thừa lớp controller
-
-FR-TRI-13 · Bảng điểm của một quyết định đã công bố.
-
-Đọc từ bảng điểm ĐÃ CHỤP lúc công bố, không tính lại — nhờ vậy con số trên tay sinh viên và con số trong hệ thống là một. Sinh viên chỉ thấy điểm của CHÍNH MÌNH, và không thấy từng thành viên hội đồng đã cho bao nhiêu (BR-23). Lỗi: DECISION_STATUS_INVALID · NOT_FOUND · FORBIDDEN_ROLE.
-
-### `POST /api/v1/decisions/{id:int}/action-items`
-
-*Action* `CreateActionItem` · *Quyền* `Lecturer`
-
-FR-TRI-07 · Thêm một mục cần xử lý vào nháp quyết định.
-
-Mã của mục do server sinh (`AI-01`, `AI-02`…): nó là khoá nghiệp vụ cùng quyết định, nên để client chọn nghĩa là hai người thêm mục cùng lúc sẽ đụng khoá. Chỉ mục `Mandatory` quyết định kết quả theo dõi hạn sửa (BR-30). Lỗi: DECISION_NOT_EDITABLE · VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ---
 
@@ -233,6 +139,102 @@ Một mục `Verified` không còn chặn kết quả theo dõi hạn sửa (BR-
 FR-TRI-12 · Từ chối một trả lời kèm ghi chú.
 
 Ghi chú là BẮT BUỘC ⚠ SRS §5.4 #10: nhóm gửi lại được nếu còn hạn, nên ghi chú là thứ duy nhất nói cho họ biết còn thiếu gì. Lỗi: ACTION_ITEM_NOT_SUBMITTED · VERIFICATION_NOTE_REQUIRED · VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+
+---
+
+## DecisionsController
+
+`/api/v1/decisions` · `DecisionsController.cs` · 10 action · lớp 1: `đã đăng nhập`
+
+TRI · Quyết định mốc, mục cần xử lý và bảng điểm (`docs/api/tri.md`, FR-TRI-06…09, FR-TRI-11…13).
+
+**Đây là nơi BR-28 được ép**: hội đồng chọn kết luận BẰNG hoặc XẤU HƠN gợi ý, không bao giờ tốt hơn — SRS §3.12 nói nguyên văn *"enforced by the backend"*. Phép kiểm sống ở `DecisionWriteGuard`, cùng với BR-32 (nhận định bắt buộc chưa chốt) và BR-35 (kết luận sinh viên không tốt hơn kết luận nhóm).
+
+**Vòng đời `Draft → PendingApproval → Approved → Published` không có đường đi ngược từ `Published`**: một quyết định đã công bố là bản ghi cuối. Kết luận đổi được về sau chỉ qua `effectiveOutcome` (BR-30, job FR-TRI-10) hoặc qua một mốc Council 2 riêng (FR-TRI-14).
+
+**Sinh viên chỉ thấy quyết định ĐÃ CÔNG BỐ** (BR-23), và quyết định chưa công bố trả `404` với họ — biết rằng "đang có một quyết định nhưng bạn chưa được xem" đã là một phần thông tin về kết quả.
+
+**Hai action khai template TUYỆT ĐỐI, nằm ngoài prefix của class**: `GET` và `POST /api/v1/review-sessions/{id}/decision` (FR-TRI-06). Tạo một quyết định phải đi qua LƯỢT vì lúc đó quyết định chưa có id — cùng khuôn với `POST /decisions/{id}/action-items` ở dưới. Chúng ở lại đây chứ không sang `ReviewSessionsController`, `CouncilSessionController` hay `TriangulationController` (ba class còn lại cũng phục vụ `review-sessions`): cả mười action ở đây ghi `MilestoneDecisions` qua cùng một `DecisionWriteGuard`, tách ra là tách luôn chỗ ép BR-28. Precedent của template tuyệt đối: `FrameworksController` (`/api/v1/framework-codes/{code}/history`).
+
+### `GET /api/v1/review-sessions/{id:int}/decision`
+
+*Action* `GetDecision` · *Quyền* kế thừa lớp controller
+
+FR-TRI-06 · Quyết định của một lượt review.
+
+Thành viên hội đồng, GVHD, Program Manager đọc mọi trạng thái; sinh viên của nhóm chỉ đọc được sau khi công bố (BR-23). Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+
+### `POST /api/v1/review-sessions/{id:int}/decision`
+
+*Action* `CreateDecision` · *Quyền* `Lecturer`
+
+FR-TRI-06 · Tạo nháp quyết định cho một lượt review.
+
+Nháp được tạo với gợi ý đã tính sẵn (FR-TRI-05) và biên bản đã ghép từ các dòng biên bản kèm tên tác giả (FR-OBS-11). Ở mốc không ra kết luận thì mọi cột kết luận trống và BR-28 không áp. Lỗi: DECISION_ALREADY_EXISTS · CONFLICT · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+
+### `PATCH /api/v1/decisions/{id:int}`
+
+*Action* `UpdateDecision` · *Quyền* `Lecturer`
+
+FR-TRI-06 · Điền hoặc sửa nháp quyết định.
+
+**Chỗ BR-28 chặn.** Kết luận tốt hơn gợi ý bị từ chối; xấu hơn thì phải có lý do; kết luận của từng sinh viên không được tốt hơn kết luận của nhóm (BR-35). Gợi ý được đọc LẠI từ dữ liệu hiện tại, không dùng giá trị đã lưu ở nháp. Lỗi: DECISION_NOT_EDITABLE · OUTCOME_BETTER_THAN_SUGGESTED · OUTCOME_NOTE_REQUIRED · STUDENT_OUTCOME_BETTER_THAN_TEAM · REVISION_PLAN_REQUIRED · OUTCOME_MODE_NOT_CLAIM_CEILING · VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+
+### `POST /api/v1/decisions/{id:int}/submit-for-approval`
+
+*Action* `SubmitForApproval` · *Quyền* `Lecturer`
+
+FR-TRI-06 · Gửi quyết định cho hội đồng duyệt.
+
+**Chỗ BR-32 chặn**: ở mốc ràng buộc, còn nhận định bắt buộc ở `Pending` hoặc `Conflict` thì không gửi duyệt được; ở Review 1 và Review 2 đó chỉ là cảnh báo. Ở mốc ma trận điểm còn phải đủ điểm của MỌI thành viên hội đồng (MSG-TRI-05). Gửi duyệt lại sau một lần từ chối bắt đầu từ bảng chữ ký TRỐNG (BR-09). Lỗi: DECISION_NOT_EDITABLE · MANDATORY_CLAIMS_UNSETTLED · STUDENT_OUTCOMES_INCOMPLETE · REVISION_PLAN_REQUIRED · DEFENSE_SCORES_INCOMPLETE · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+
+### `POST /api/v1/decisions/{id:int}/approve`
+
+*Action* `Approve` · *Quyền* `Lecturer`
+
+FR-TRI-08 · Duyệt quyết định.
+
+Quyết định thành `Approved` khi MỌI thành viên hội đồng đã duyệt (BR-09) — không phải khi Chủ tịch duyệt, và không theo đa số. Lỗi: DECISION_STATUS_INVALID · DECISION_ALREADY_SIGNED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+
+### `POST /api/v1/decisions/{id:int}/reject`
+
+*Action* `Reject` · *Quyền* `Lecturer`
+
+FR-TRI-08 · Từ chối quyết định kèm nhận xét.
+
+Một lần từ chối XOÁ SẠCH mọi chữ ký và trả quyết định về `Draft`: một chữ ký là chữ ký trên MỘT nội dung cụ thể. Nhận xét là BẮT BUỘC — nó là thứ duy nhất nói cho hội đồng biết phải sửa gì. Lỗi: DECISION_STATUS_INVALID · REJECTION_COMMENT_REQUIRED · VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+
+### `POST /api/v1/decisions/{id:int}/publish`
+
+*Action* `Publish` · *Quyền* `Lecturer`
+
+FR-TRI-09 · Công bố quyết định.
+
+Thao tác KHÔNG hoàn lại. Nó đặt kết luận hiệu lực, (ở mốc ma trận điểm) chụp bảng điểm và kết quả từng sinh viên, (ở Review 2) chốt danh sách demo workflow (FR-REG-09), khép các hạng mục Council 2 đã xử lý, rồi thông báo cho nhóm. Công bố muộn hơn hạn của mốc vẫn thành công nhưng cảnh báo Program Manager (BR-29). Lỗi: DECISION_STATUS_INVALID · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+
+### `GET /api/v1/decisions/{id:int}/minutes-document`
+
+*Action* `GetMinutesDocument` · *Quyền* kế thừa lớp controller
+
+FR-TRI-09 · Biên bản và bảng yêu cầu chỉnh sửa của một quyết định.
+
+Trả văn bản đã dựng để frontend hiện và in; sinh viên chỉ đọc được sau khi công bố (BR-23). Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+
+### `GET /api/v1/decisions/{id:int}/score-sheet`
+
+*Action* `GetScoreSheet` · *Quyền* kế thừa lớp controller
+
+FR-TRI-13 · Bảng điểm của một quyết định đã công bố.
+
+Đọc từ bảng điểm ĐÃ CHỤP lúc công bố, không tính lại — nhờ vậy con số trên tay sinh viên và con số trong hệ thống là một. Sinh viên chỉ thấy điểm của CHÍNH MÌNH, và không thấy từng thành viên hội đồng đã cho bao nhiêu (BR-23). Lỗi: DECISION_STATUS_INVALID · NOT_FOUND · FORBIDDEN_ROLE.
+
+### `POST /api/v1/decisions/{id:int}/action-items`
+
+*Action* `CreateActionItem` · *Quyền* `Lecturer`
+
+FR-TRI-07 · Thêm một mục cần xử lý vào nháp quyết định.
+
+Mã của mục do server sinh (`AI-01`, `AI-02`…): nó là khoá nghiệp vụ cùng quyết định, nên để client chọn nghĩa là hai người thêm mục cùng lúc sẽ đụng khoá. Chỉ mục `Mandatory` quyết định kết quả theo dõi hạn sửa (BR-30). Lỗi: DECISION_NOT_EDITABLE · VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ---
 

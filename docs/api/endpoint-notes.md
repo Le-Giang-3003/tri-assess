@@ -77,9 +77,9 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 |  | [`CouncilSessionController`](endpoint-notes/obs.md#councilsessioncontroller) | `/api/v1/review-sessions/{reviewSessionId:int}` | 15 |
 | **ANL** | [`AnalyticsController`](endpoint-notes/anl.md#analyticscontroller) | `/api/v1` | 5 |
 | **AI** | [`AiRunsController`](endpoint-notes/ai.md#airunscontroller) | `/api/v1` | 9 |
-| **TRI** | [`DecisionsController`](endpoint-notes/tri.md#decisionscontroller) | `/api/v1` | 10 |
-|  | [`TriangulationController`](endpoint-notes/tri.md#triangulationcontroller) | `/api/v1` | 7 |
+| **TRI** | [`TriangulationController`](endpoint-notes/tri.md#triangulationcontroller) | `/api/v1` | 7 |
 |  | [`ActionItemsController`](endpoint-notes/tri.md#actionitemscontroller) | `/api/v1/action-items` | 5 |
+|  | [`DecisionsController`](endpoint-notes/tri.md#decisionscontroller) | `/api/v1/decisions` | 10 |
 |  | [`CarryOversController`](endpoint-notes/tri.md#carryoverscontroller) | `/api/v1/rounds/{roundId:int}` | 3 |
 | **RPT** | [`ResearchDatasetReportsController`](endpoint-notes/rpt.md#researchdatasetreportscontroller) | `/api/v1/reports/research-dataset` | 4 |
 |  | [`RoundSummaryReportsController`](endpoint-notes/rpt.md#roundsummaryreportscontroller) | `/api/v1/reports/round-summary` | 4 |

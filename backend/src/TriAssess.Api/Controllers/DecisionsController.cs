@@ -30,9 +30,19 @@ namespace TriAssess.Api.Controllers;
 /// <c>404</c> với họ — biết rằng "đang có một quyết định nhưng bạn chưa được xem" đã là một phần
 /// thông tin về kết quả.
 /// </para>
+/// <para>
+/// <b>Hai action khai template TUYỆT ĐỐI, nằm ngoài prefix của class</b>: <c>GET</c> và
+/// <c>POST /api/v1/review-sessions/{id}/decision</c> (FR-TRI-06). Tạo một quyết định phải đi qua
+/// LƯỢT vì lúc đó quyết định chưa có id — cùng khuôn với <c>POST /decisions/{id}/action-items</c>
+/// ở dưới. Chúng ở lại đây chứ không sang <c>ReviewSessionsController</c>,
+/// <c>CouncilSessionController</c> hay <c>TriangulationController</c> (ba class còn lại cũng phục
+/// vụ <c>review-sessions</c>): cả mười action ở đây ghi <c>MilestoneDecisions</c> qua cùng một
+/// <c>DecisionWriteGuard</c>, tách ra là tách luôn chỗ ép BR-28. Precedent của template tuyệt đối:
+/// <c>FrameworksController</c> (<c>/api/v1/framework-codes/{code}/history</c>).
+/// </para>
 /// </remarks>
 [ApiController]
-[Route("api/v1")]
+[Route("api/v1/decisions")]
 [Authorize]
 public sealed class DecisionsController(ISender sender) : ApiControllerBase
 {
@@ -44,7 +54,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// </remarks>
     /// <param name="id">Lượt review.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpGet("review-sessions/{id:int}/decision")]
+    [HttpGet("/api/v1/review-sessions/{id:int}/decision")]
     [ProducesResponseType<ApiResponse<DecisionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -63,7 +73,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// </remarks>
     /// <param name="id">Lượt review.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpPost("review-sessions/{id:int}/decision")]
+    [HttpPost("/api/v1/review-sessions/{id:int}/decision")]
     [Authorize(Roles = RoleNames.Lecturer)]
     [ProducesResponseType<ApiResponse<DecisionDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -91,7 +101,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// <param name="id">Quyết định đang ở <c>Draft</c>.</param>
     /// <param name="request">Kết luận của nhóm và của từng sinh viên.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpPatch("decisions/{id:int}")]
+    [HttpPatch("{id:int}")]
     [Authorize(Roles = RoleNames.Lecturer)]
     [ProducesResponseType<ApiResponse<DecisionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -123,7 +133,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// </remarks>
     /// <param name="id">Quyết định đang ở <c>Draft</c>.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpPost("decisions/{id:int}/submit-for-approval")]
+    [HttpPost("{id:int}/submit-for-approval")]
     [Authorize(Roles = RoleNames.Lecturer)]
     [ProducesResponseType<ApiResponse<DecisionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -144,7 +154,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// </remarks>
     /// <param name="id">Quyết định đang ở <c>PendingApproval</c>.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpPost("decisions/{id:int}/approve")]
+    [HttpPost("{id:int}/approve")]
     [Authorize(Roles = RoleNames.Lecturer)]
     [ProducesResponseType<ApiResponse<DecisionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -167,7 +177,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// <param name="id">Quyết định đang ở <c>PendingApproval</c>.</param>
     /// <param name="request">Nhận xét.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpPost("decisions/{id:int}/reject")]
+    [HttpPost("{id:int}/reject")]
     [Authorize(Roles = RoleNames.Lecturer)]
     [ProducesResponseType<ApiResponse<DecisionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -192,7 +202,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// </remarks>
     /// <param name="id">Quyết định đang ở <c>Approved</c>.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpPost("decisions/{id:int}/publish")]
+    [HttpPost("{id:int}/publish")]
     [Authorize(Roles = RoleNames.Lecturer)]
     [ProducesResponseType<ApiResponse<DecisionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -210,7 +220,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// </remarks>
     /// <param name="id">Quyết định.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpGet("decisions/{id:int}/minutes-document")]
+    [HttpGet("{id:int}/minutes-document")]
     [ProducesResponseType<ApiResponse<DecisionDocumentDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -228,7 +238,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// </remarks>
     /// <param name="id">Quyết định đã công bố.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpGet("decisions/{id:int}/score-sheet")]
+    [HttpGet("{id:int}/score-sheet")]
     [ProducesResponseType<ApiResponse<DefenseScoreAggregateDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -249,7 +259,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// <param name="id">Quyết định đang ở <c>Draft</c>.</param>
     /// <param name="request">Nội dung mục.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
-    [HttpPost("decisions/{id:int}/action-items")]
+    [HttpPost("{id:int}/action-items")]
     [Authorize(Roles = RoleNames.Lecturer)]
     [ProducesResponseType<ApiResponse<ActionItemDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

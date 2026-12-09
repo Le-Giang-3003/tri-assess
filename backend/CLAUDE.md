@@ -202,14 +202,15 @@ dọn một lần: ba file `SchedulingController.cs`, `RegistrationController.cs
 Tách thành `MeUsrController` / `MeSchController` / `MeRptController` thì ba class tranh một prefix, Swagger
 loãng ra mà không được gì. Module nằm ở `<summary>`: `/// USR · Các thao tác của người dùng lên CHÍNH MÌNH`.
 
-**Hai controller ĐƯỢC chia một tài nguyên** khi chúng khác nhau về vai hoặc về phân quyền — hiện có bốn cặp:
+**Hai controller ĐƯỢC chia một tài nguyên** khi chúng khác nhau về vai hoặc về phân quyền — hiện có bốn
+chỗ như vậy, và `review-sessions` đã lên **bốn** class chứ không còn là một cặp:
 
 | Tài nguyên | Hai controller | Ranh giới |
 | --- | --- | --- |
 | `api/v1/teams` | `TeamsController` + `TeamRegistrationController` | Nhóm (ACD) vs phiếu đăng ký của nhóm (REG) |
 | `api/v1/rounds` | `RoundsController` + `RoundSchedulingController` | Vòng đời mốc (ACD) vs xếp lịch cho mốc (SCH) |
 | `api/v1/privacy-notice` | `PrivacyNoticeController` + `PrivacyNoticeAdminController` | Người dùng xác nhận vs ADM đăng phiên bản |
-| `api/v1/review-sessions` | `ReviewSessionsController` + `CouncilSessionController` | PM dời/huỷ lượt (SCH) vs hội đồng chấm trong lượt (OBS) |
+| `api/v1/review-sessions` | `ReviewSessionsController` + `CouncilSessionController`, và `TriangulationController` + `DecisionsController` trỏ vào | PM dời/huỷ lượt (SCH) vs hội đồng chấm trong lượt (OBS). Hai class sau phục vụ tài nguyên riêng của mình nhưng có action neo vào lượt (TRI), vì lúc tạo thì quyết định chưa có id |
 
 Khi làm vậy thì `<summary>` của **cả hai** phải nói rõ ranh giới. `ReviewSessionsController` là mẫu:
 *"Các thao tác MỞ, KHOÁ và ĐÓNG một lượt thuộc FR-OBS-10 (module OBS), không ở đây: chúng do thành viên
@@ -225,10 +226,17 @@ grep -rn '\[controller\]' src/TriAssess.Api/          # phải không có kết 
 grep -rnE 'nameof\([A-Za-z]+Controller\)|CreatedAtAction' src/TriAssess.Api/Controllers/
 ```
 
-**Nợ đã biết, đừng thêm vào:** sáu controller còn khai `[Route("api/v1")]` trần — `AiRunsController`,
-`AnalyticsController`, `DecisionsController`, `ObservationsController`, `SubmissionsController`,
-`TriangulationController`. Sửa chúng khi có việc đi ngang qua; **controller mới thì theo đủ bốn luật
-ngay**.
+**Nợ đã biết, đừng thêm vào:** năm controller còn khai `[Route("api/v1")]` trần — `AiRunsController`,
+`AnalyticsController`, `ObservationsController`, `SubmissionsController`, `TriangulationController`.
+Sửa chúng khi có việc đi ngang qua; **controller mới thì theo đủ bốn luật ngay**.
+
+**`DecisionsController` đã sửa, và nó là mẫu cho năm cái còn lại.** Prefix thành `api/v1/decisions`;
+tám action bỏ đoạn `decisions/` khỏi template vì prefix đã mang nó; hai action của tài nguyên **khác**
+— `GET` + `POST /review-sessions/{id}/decision` — khai **template tuyệt đối** `"/api/v1/…"`, dạng mà
+ASP.NET Core hiểu là bỏ qua prefix của class (precedent: `FrameworksController` với
+`/api/v1/framework-codes/{code}/history`). Đây là chỗ dễ làm hỏng hợp đồng API nhất trong cả §2.7, nên
+**đừng sửa mà không đo**: tính route hiệu lực của cả 217 action từ source, so trước/sau, sửa đúng thì
+không một route nào đổi.
 
 **Luật 2 nay đã sạch, và không quay lại im lặng được nữa.** Bốn file từng chứa hai controller đã được
 tách ở commit `6247fa6` (2026-12-05) thành `MinutesController.cs`, `ImportBatchesController.cs`,
