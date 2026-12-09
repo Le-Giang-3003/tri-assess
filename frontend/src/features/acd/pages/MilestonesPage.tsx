@@ -1,4 +1,4 @@
-import { CopyPlus, Plus, TriangleAlert } from 'lucide-react';
+import { Check, CopyPlus, CornerDownRight, Plus, TriangleAlert } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -11,7 +11,7 @@ import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
-import { formText } from '@/lib/utils';
+import { cn, formText } from '@/lib/utils';
 import type { MilestoneType } from '@/types/auth';
 
 import { useClonePreview, useCloneRounds, useCreateRound, useRounds } from '../api/acd-api';
@@ -23,6 +23,7 @@ import {
   OUTCOME_MODE_LABEL,
   ROUND_MESSAGES,
   ROUND_STATUS_LABEL,
+  ROUND_STATUSES,
 } from '../labels';
 import type { FrameworkStrategy, Round, Term } from '../types';
 
@@ -128,6 +129,110 @@ function AddRound({
 }
 
 /** FR-ACD-09 · Clone chuỗi mốc từ một kỳ khác sang kỳ đang trống mốc. */
+/**
+ * Chuỗi mốc dạng dây chuyền (SCR-22): mỗi mốc là một nút trên đường dọc, nút nói mốc đang ở đâu
+ * (nháp = vòng rỗng nét đứt, đang chạy = vòng đậm, đã đóng = chấm đặc). Mốc nhận kết quả từ mốc
+ * nguồn (Council 2) có thêm dòng "nhận kết quả từ …" để thấy mối nối giữa hai mốc.
+ */
+function ChainTimeline({ rounds }: { rounds: Round[] }) {
+  const nameOf = new Map(rounds.map((r) => [r.id, r.name]));
+  return (
+    <ol className="relative" aria-label="Chuỗi mốc của kỳ">
+      {rounds.map((r, i) => {
+        const at = ROUND_STATUSES.indexOf(r.status);
+        const last = i === rounds.length - 1;
+        const draft = r.status === 'Draft';
+        const closed = r.status === 'Closed';
+        return (
+          <li key={r.id} className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4">
+            <div className="relative flex justify-center">
+              {!last && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute top-9 -bottom-1 w-px',
+                    closed ? 'bg-foreground' : 'bg-border',
+                  )}
+                />
+              )}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'figures z-10 mt-1 grid size-9 shrink-0 place-items-center rounded-full border-2 text-sm font-semibold',
+                  draft && 'border-border text-muted-foreground bg-surface border-dashed',
+                  !draft && !closed && 'border-foreground text-foreground bg-surface',
+                  closed && 'border-foreground bg-foreground text-surface',
+                )}
+              >
+                {closed ? <Check className="size-4" /> : r.sequence}
+              </span>
+            </div>
+            <div className={cn('min-w-0 pb-6', last && 'pb-0')}>
+              <div className="border-border bg-surface rounded-xl border p-4">
+                <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                  <div className="min-w-0">
+                    <Link
+                      to={ROUTES.pmMilestone(r.id)}
+                      className="text-base font-semibold underline-offset-2 hover:underline"
+                    >
+                      {r.name}
+                    </Link>
+                    <p className="text-muted-foreground mt-0.5 text-xs">
+                      {MILESTONE_TYPE_LABEL[r.milestoneType]} · {OUTCOME_MODE_LABEL[r.outcomeMode]}
+                    </p>
+                  </div>
+                  <StatusTag tone={draft || closed ? 'neutral' : 'strong'}>
+                    {ROUND_STATUS_LABEL[r.status]}
+                  </StatusTag>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs">
+                  <span className="figures min-w-0">
+                    {r.framework ? (
+                      <>
+                        <span className="text-muted-foreground">Khung </span>
+                        {r.framework.code} v{r.framework.version}
+                      </>
+                    ) : (
+                      <Missing>dùng kết quả của mốc nguồn</Missing>
+                    )}
+                  </span>
+                  <span
+                    className="flex w-44 gap-0.5"
+                    role="img"
+                    aria-label={`Bậc ${at + 1}/${ROUND_STATUSES.length}: ${ROUND_STATUS_LABEL[r.status]}`}
+                  >
+                    {ROUND_STATUSES.map((st, k) => (
+                      <span
+                        key={st}
+                        aria-hidden="true"
+                        className={cn(
+                          'h-1 flex-1 rounded-full',
+                          k <= at ? 'bg-foreground' : 'bg-border',
+                        )}
+                      />
+                    ))}
+                  </span>
+                </div>
+
+                {r.sourceRoundId != null && (
+                  <p className="text-muted-foreground border-border mt-3 flex items-center gap-1.5 border-t pt-3 text-xs">
+                    <CornerDownRight className="size-3.5 shrink-0" aria-hidden="true" />
+                    Nhận kết quả từ{' '}
+                    <span className="text-foreground font-medium">
+                      {nameOf.get(r.sourceRoundId) ?? `mốc #${r.sourceRoundId}`}
+                    </span>
+                  </p>
+                )}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function CloneChain({ target, terms }: { target: Term; terms: Term[] }) {
   const sources = terms.filter((t) => t.id !== target.id && t.roundCount > 0);
   const [sourceId, setSourceId] = useState<number | null>(sources[0]?.id ?? null);
@@ -321,48 +426,7 @@ export default function MilestonesPage() {
                       Kỳ này chưa có mốc nào. Clone chuỗi mốc của một kỳ trước, hoặc thêm từng mốc.
                     </Note>
                   ) : (
-                    <ol
-                      className="record-scroll divide-border border-border divide-y border-y"
-                      aria-label="Chuỗi mốc của kỳ"
-                      tabIndex={0}
-                    >
-                      {list.map((r) => (
-                        <li
-                          key={r.id}
-                          className="grid gap-x-6 gap-y-1 py-3 text-sm md:grid-cols-[2.5rem_minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-center"
-                        >
-                          <span className="figures text-muted-foreground text-base font-semibold">
-                            {r.sequence}
-                          </span>
-                          <span className="min-w-0">
-                            <Link
-                              to={ROUTES.pmMilestone(r.id)}
-                              className="font-medium underline-offset-2 hover:underline"
-                            >
-                              {r.name}
-                            </Link>
-                            <span className="text-muted-foreground block text-xs">
-                              {MILESTONE_TYPE_LABEL[r.milestoneType]} ·{' '}
-                              {OUTCOME_MODE_LABEL[r.outcomeMode]}
-                            </span>
-                          </span>
-                          <span className="figures min-w-0 truncate text-xs">
-                            {r.framework ? (
-                              `${r.framework.code} v${r.framework.version}`
-                            ) : (
-                              <Missing>dùng kết quả của mốc nguồn</Missing>
-                            )}
-                          </span>
-                          <StatusTag
-                            tone={
-                              r.status === 'Draft' || r.status === 'Closed' ? 'neutral' : 'strong'
-                            }
-                          >
-                            {ROUND_STATUS_LABEL[r.status]}
-                          </StatusTag>
-                        </li>
-                      ))}
-                    </ol>
+                    <ChainTimeline rounds={list} />
                   )}
                 </Section>
                 {list.length === 0 && terms.data && (
