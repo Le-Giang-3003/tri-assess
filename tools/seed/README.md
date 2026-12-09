@@ -29,10 +29,10 @@ Kỳ `FA26` (Active) · 3 khung đã publish · 1 mốc Council 1.1 đã công b
 Tài khoản: `gv01…gv08@fpt.edu.vn`, `svNNN@fpt.edu.vn`, `pm@fpt.edu.vn` (Program Manager), và Admin là `Seed:FirstAdminEmail` (chỉ role Admin). Vai hội đồng của từng
 phiên do thuật toán xếp lịch chọn nên có thể đổi giữa các lần chạy — seed in ra ở cuối.
 
-## Ba chỗ phải ghi SQL (API không có đường)
+## Các chỗ phải ghi SQL (API không có đường)
 
 Đánh dấu `sql(` trong `seed.mjs`: hồ sơ giảng viên của Admin — Admin mượn ProgramManager tạm rồi bàn giao cho `pm@` (vòng lặp chết kỳ ⇄ PM ⇄ hồ sơ giảng viên), mật khẩu
-của tài khoản do import tạo, và dời `LockAt` về quá khứ để job niêm phong bắt ngay.
+của tài khoản do import tạo, gỡ role Lecturer khỏi `pm@` (để mọi tài khoản chỉ có **một** role — FE chưa xử lý nhiều role), và dời `LockAt` về quá khứ để job niêm phong bắt ngay.
 
 ## Chưa có
 

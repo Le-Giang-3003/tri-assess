@@ -123,6 +123,9 @@ stage('3b. Bàn giao: PM là tài khoản riêng, Admin chỉ còn role Admin');
 const pmId = Number(sql(`SELECT Id FROM Users WHERE Email='pm@fpt.edu.vn'`));
 await must('grant PM → pm', 'admin', 'PUT', `/users/${pmId}/roles/ProgramManager`);
 await must('revoke PM ← admin', 'admin', 'DELETE', '/users/1/roles/ProgramManager');
+// sql: PM bắt buộc có hồ sơ giảng viên nên import gán luôn role Lecturer, mà API khoá việc thu hồi role do import gán.
+// FE chưa xử lý tài khoản nhiều role, nên gỡ dòng role Lecturer (giữ hồ sơ giảng viên) để tài khoản chỉ còn ProgramManager.
+sql(`DELETE ur FROM UserRoles ur JOIN Roles r ON r.Id=ur.RoleId WHERE ur.UserId=${pmId} AND r.Name='Lecturer'`);
 await login('pm', 'pm@fpt.edu.vn');
 stage('3c. Khung đánh giá (PM publish)');
 // Ngưỡng còn trống vì đang chờ GVHD chốt (Report 3 §5.4 #4, #5): điền giá trị đề xuất rồi publish.
