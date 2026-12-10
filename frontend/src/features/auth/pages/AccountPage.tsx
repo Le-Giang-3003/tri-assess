@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router';
 import { z } from 'zod';
 
-import { Missing, Row } from '@/components/common/DataList';
+import { ActiveTag,Missing, Row } from '@/components/common/DataList';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
@@ -32,9 +32,19 @@ function Profile({ me }: { me: Me }) {
       <Row label="Họ tên">{user.fullName}</Row>
       <Row label="Email">{user.email}</Row>
       <Row label="Vai trò">
-        {me.roles.length ? me.roles.map((r) => ROLE_LABEL[r]).join(', ') : <Missing />}
+        {me.roles.length ? (
+          <span className="flex flex-wrap gap-1.5">
+            {me.roles.map((r) => (
+              <span key={r} className="usr-role-chip" data-role={r}>
+                {ROLE_LABEL[r]}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <Missing />
+        )}
       </Row>
-      <Row label="Trạng thái">{user.isActive ? 'Đang hoạt động' : 'Đã vô hiệu hoá'}</Row>
+      <Row label="Trạng thái"><ActiveTag active={user.isActive} /></Row>
       <Row label="Đăng nhập gần nhất">
         {user.lastLoginAt ? (
           <span className="figures">{formatDateTime(user.lastLoginAt)}</span>
@@ -254,7 +264,7 @@ function ResearchConsent({ me }: { me: Me }) {
       )}
       <Button
         type="button"
-        variant="outline"
+        variant="default"
         disabled={choice === saved || save.isPending}
         onClick={() => save.mutate(choice)}
         className="h-10 px-4 font-medium"

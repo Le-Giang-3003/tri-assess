@@ -52,13 +52,7 @@ function ExportRow({ report: initial, terms }: { report: PermissionReportExport;
         <StatusTag
           key={report.status}
           className="pop-in"
-          tone={
-            report.status === 'Failed'
-              ? 'alert'
-              : report.status === 'Succeeded'
-                ? 'strong'
-                : 'neutral'
-          }
+          tone={report.status === 'Failed' ? 'alert' : report.status === 'Succeeded' ? 'success' : 'info'}
         >
           {REPORT_STATUS_LABEL[report.status]}
         </StatusTag>

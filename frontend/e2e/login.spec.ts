@@ -25,7 +25,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       );
       await expect(page.locator('#email')).toHaveCSS(
         'outline-color',
-        colorScheme === 'dark' ? 'rgb(157, 185, 255)' : 'rgb(33, 85, 214)',
+        colorScheme === 'dark' ? 'rgb(157, 185, 255)' : 'rgb(79, 70, 229)',
       );
       const fills =
         colorScheme === 'dark'
@@ -136,7 +136,7 @@ test('obsolete preview parameters cannot enable alternate designs', async ({ pag
       page.getByRole('heading', { name: 'Đánh giá đồ án tốt nghiệp Kỹ thuật Phần mềm' }),
     ).toBeVisible();
     await expect(page.locator('.login-design-preview, .login-preview-controls')).toHaveCount(0);
-    await expect(page.locator('.login-shell')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(page.locator('.login-shell')).toHaveCSS('background-color', 'rgb(245, 246, 248)');
   }
 });
 

@@ -465,7 +465,7 @@ export function ClaimEditor({
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="submit"
-                variant={claim ? 'outline' : 'create'}
+                variant={claim ? 'default' : 'create'}
                 disabled={definition.isPending || (!!claim && !definitionDirty)}
               >
                 {claim ? 'Lưu định nghĩa' : 'Thêm nhận định'}
@@ -493,7 +493,7 @@ export function ClaimEditor({
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="default"
                   disabled={saveSources.isPending || !sourcesDirty}
                   onClick={() =>
                     void saveSources

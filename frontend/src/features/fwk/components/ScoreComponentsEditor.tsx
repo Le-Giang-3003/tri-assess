@@ -231,7 +231,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             disabled={!canSaveComponents(rows) || save.isPending}
             onClick={() => void save.mutateAsync(toComponentRequests(rows)).catch(() => undefined)}
           >

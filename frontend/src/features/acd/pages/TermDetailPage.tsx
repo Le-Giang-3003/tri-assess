@@ -248,7 +248,7 @@ export default function TermDetailPage() {
             <Section id="info" title="Thông tin" className="xl:col-span-5">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">
-                  <StatusTag tone={t.status === 'Active' ? 'strong' : 'neutral'}>
+                  <StatusTag tone={t.status === 'Active' ? 'success' : 'neutral'}>
                     {TERM_STATUS_LABEL[t.status]}
                   </StatusTag>
                 </Row>

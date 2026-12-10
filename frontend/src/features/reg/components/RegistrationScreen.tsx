@@ -12,6 +12,7 @@ import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useTeam, useTerms } from '@/features/acd/api/acd-api';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
+import { statusTone } from '@/lib/status-tone';
 import { cn } from '@/lib/utils';
 
 import {
@@ -61,10 +62,14 @@ function Timeline({
             <span className="figures w-10 shrink-0 text-base font-semibold">{v.versionLabel}</span>
             <span className="min-w-0 flex-1 text-sm">
               <span className="flex flex-wrap items-center gap-2">
-                <StatusTag tone={v.status === 'Baseline' ? 'strong' : 'neutral'}>
+                <StatusTag
+                  tone={
+                    v.status === 'Baseline' ? 'success' : v.status === 'Draft' ? 'warning' : 'info'
+                  }
+                >
                   {VERSION_STATUS_LABEL[v.status]}
                 </StatusTag>
-                {isReturned(v) && <StatusTag>Bị trả lại</StatusTag>}
+                {isReturned(v) && <StatusTag tone="alert">Bị trả lại</StatusTag>}
               </span>
               <span className="figures text-muted-foreground mt-1 block text-xs">
                 {formatCount(v.featureCount)} tính năng · {formatCount(v.changeCount)} thay đổi ·{' '}
@@ -362,13 +367,16 @@ function VersionPanel({
           <div className="space-y-8">
             <dl className="border-border border-t">
               <Row label="Trạng thái">
-                {VERSION_STATUS_LABEL[v.status]}
+                <StatusTag tone={statusTone(v.status)}>{VERSION_STATUS_LABEL[v.status]}</StatusTag>
                 {isReturned(v) && ' · bị trả lại'}
               </Row>
               <Row label="File">{v.fileName ?? <Missing>Chưa gửi lần nào</Missing>}</Row>
               <Row label="SHA-256">
                 {v.sha256 ? (
-                  <span className="figures text-xs break-all">{v.sha256}</span>
+                  <details className="text-xs">
+                    <summary className="figures cursor-pointer">{v.sha256.slice(0, 12)}…</summary>
+                    <span className="figures break-all">{v.sha256}</span>
+                  </details>
                 ) : (
                   <Missing />
                 )}

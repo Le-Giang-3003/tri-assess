@@ -8,8 +8,8 @@ import { Page } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
-import { AiPanel } from '@/features/ai/components/AiPanel';
 import { useRound } from '@/features/acd/api/acd-api';
+import { AiPanel } from '@/features/ai/components/AiPanel';
 import { useSubmission } from '@/features/evd/api/evd-api';
 import { useTeamAccess } from '@/features/reg/api/reg-api';
 import { useMySchedule } from '@/features/sch/api/sch-api';
@@ -210,25 +210,19 @@ export function SessionPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {status && (
                     <StatusTag
-                      tone={
-                        status === 'Cancelled'
-                          ? 'alert'
-                          : status === 'Completed'
-                            ? 'neutral'
-                            : 'strong'
-                      }
+                      tone={status === 'Cancelled' ? 'alert' : status === 'Completed' ? 'success' : 'info'}
                     >
                       {SESSION_STATUS_LABEL[status]}
                     </StatusTag>
                   )}
                   {locked ? (
-                    <StatusTag tone="strong">
+                    <StatusTag tone="success">
                       <Lock className="size-3" aria-hidden="true" />
                       Đã khoá {formatShortDateTime(state.data!.judgmentLockedAt!)}
                     </StatusTag>
                   ) : (
                     status === 'InProgress' && (
-                      <StatusTag tone="neutral">Chưa khoá đánh giá (Industry đang che)</StatusTag>
+                      <StatusTag tone="warning">Chưa khoá đánh giá (Industry đang che)</StatusTag>
                     )
                   )}
                   {slot && (

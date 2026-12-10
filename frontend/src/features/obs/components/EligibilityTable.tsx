@@ -24,7 +24,7 @@ function ConditionCell({ value, detail }: { value: boolean | null; detail?: stri
   if (value) {
     return (
       <div className="space-y-0.5">
-        <StatusTag tone="strong">
+        <StatusTag tone="success">
           <Check className="size-3" aria-hidden="true" />
           Đạt
         </StatusTag>

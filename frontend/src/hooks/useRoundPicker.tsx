@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 
 import { Select } from '@/components/common/Field';
 import { ROUND_STATUS_LABEL } from '@/features/acd/labels';
@@ -14,7 +15,9 @@ export function useRoundPicker(
   preferred?: (round: { milestoneType: string }) => boolean,
 ) {
   const working = useWorkingRound(matchingStatuses);
-  const [picked, setPicked] = useState(0);
+  // `?round=` cho link đi thẳng tới một mốc (nút "Xem tiến độ" ở Chuỗi mốc).
+  const [params] = useSearchParams();
+  const [picked, setPicked] = useState(() => Number(params.get('round')) || 0);
   const roundId =
     picked || (preferred && working.roundList.find(preferred)?.id) || working.targetRound?.id || 0;
   const round = working.roundList.find((r) => r.id === roundId);

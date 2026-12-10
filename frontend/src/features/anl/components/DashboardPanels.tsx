@@ -53,7 +53,7 @@ function WarningLine({
         <span className="sr-only"> — mở phân tích repository</span>
       </Link>
       {warnings.length === 0 ? (
-        <StatusTag tone="neutral">Không có cảnh báo</StatusTag>
+        <StatusTag tone="success">Không có cảnh báo</StatusTag>
       ) : (
         warnings.map((w) => (
           <StatusTag key={`${w.key}-${w.studentId ?? 'team'}`} tone="alert">
@@ -191,7 +191,7 @@ export function StudentAnalyticsPanel() {
             {a.repositoryFullName ? (
               <span className="figures text-muted-foreground">{a.repositoryFullName}</span>
             ) : (
-              <StatusTag tone="strong">Chưa khai repository</StatusTag>
+              <StatusTag tone="warning">Chưa khai repository</StatusTag>
             )}
             {a.lastSyncedAt && (
               <span className="text-muted-foreground">
@@ -229,7 +229,7 @@ export function StudentAnalyticsPanel() {
                   {!s.gitHubUsername && (
                     // Không khai username thì commit của người này không vào số nào — đây là lý do
                     // tỉ lệ trông lệch, nên nói ngay cạnh tên.
-                    <StatusTag tone="strong">chưa khai GitHub</StatusTag>
+                    <StatusTag tone="warning">chưa khai GitHub</StatusTag>
                   )}
                   <span className="figures ml-auto">
                     {s.commitSharePercent === null ? '—' : `${s.commitSharePercent}%`}

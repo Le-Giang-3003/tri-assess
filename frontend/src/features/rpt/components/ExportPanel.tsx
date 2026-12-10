@@ -71,9 +71,7 @@ export function ExportPanel({
           <li key={j.id} className="flex flex-wrap items-center gap-3 py-2.5">
             <span className="figures">#{j.id}</span>
             <StatusTag
-              tone={
-                j.status === 'Failed' ? 'alert' : j.status === 'Succeeded' ? 'strong' : 'neutral'
-              }
+              tone={j.status === 'Failed' ? 'alert' : j.status === 'Succeeded' ? 'success' : 'info'}
             >
               {REPORT_STATUS_LABEL[j.status]}
             </StatusTag>

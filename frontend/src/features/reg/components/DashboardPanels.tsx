@@ -4,8 +4,8 @@ import { Link } from 'react-router';
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Loaded, Skeleton } from '@/components/common/Page';
 import { PanelLink } from '@/components/common/PanelLink';
-import { PillarLabel } from '@/components/common/PillarLabel';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
+import { Tile } from '@/components/common/Tile';
 import { ROUTES } from '@/constants/routes';
 import { useTeam, useTerms } from '@/features/acd/api/acd-api';
 import { useMe } from '@/features/auth/api/auth-api';
@@ -189,7 +189,7 @@ function RegistrationLine({ teamId }: { teamId: number }) {
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
       <span className="figures">Phiếu v{latest.versionLabel}</span>
       {latest.status === 'Submitted' ? (
-        <StatusTag tone="strong">Chờ bạn duyệt</StatusTag>
+        <StatusTag tone="warning">Chờ bạn duyệt</StatusTag>
       ) : (
         // Cùng chữ với bảng sinh viên; tông trung tính vì với GVHD đây là việc đã làm, không phải lỗi.
         <StatusTag>{returned ? 'Bị trả lại' : VERSION_STATUS_LABEL[latest.status]}</StatusTag>
@@ -423,158 +423,51 @@ export function MyTeamPanel() {
   );
 }
 
-/** Bước tiếp theo của phiếu, nói theo vai của người xem trong nhóm. */
-function nextStep(v: RegistrationVersion, returned: boolean, isLeader: boolean): string {
-  if (returned) {
-    return isLeader
-      ? 'GVHD đã trả lại bản này. Sửa theo nhận xét rồi gửi lại.'
-      : 'GVHD đã trả lại bản này; leader sửa và gửi lại.';
-  }
-  switch (v.status) {
-    case 'Draft':
-      return isLeader ? 'Bản nháp — hoàn thiện rồi gửi GVHD duyệt.' : 'Leader đang soạn bản này.';
-    case 'Submitted':
-      return 'Đang chờ GVHD duyệt.';
-    case 'Approved':
-      return 'GVHD đã duyệt. Bản baseline do GVHD chốt trước hạn của kỳ.';
-    case 'Baseline':
-      return 'Đây là baseline — mọi đánh giá đối chiếu với bản này.';
-  }
-}
-
-function RegistrationOfTeam({ teamId, isLeader }: { teamId: number; isLeader: boolean }) {
+/** FR-REG-02, 03, 05, 10 · Hồ sơ nhóm đang tới đâu: bốn ô, bấm ô nào mở phần đó. */
+function Overview({ teamId }: { teamId: number }) {
   const versions = useRegistrationVersions(teamId);
-  return (
-    <Loaded query={versions} rows={4}>
-      {(list) => {
-        const { latest, baseline, returned } = versionState(list);
-        if (!latest) {
-          return (
-            <Note>
-              Nhóm chưa có phiếu nào. Bản 1.0 do GVHD hoặc Program Manager nạp từ phiếu đã nộp.
-            </Note>
-          );
-        }
-        return (
-          <div className="space-y-4">
-            <dl className="border-border border-t">
-              <Row label="Bản mới nhất">
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="figures">v{latest.versionLabel}</span>
-                  <StatusTag tone={returned ? 'alert' : 'neutral'}>
-                    {returned ? 'Bị trả lại' : VERSION_STATUS_LABEL[latest.status]}
-                  </StatusTag>
-                </span>
-              </Row>
-              <Row label="Baseline">
-                {baseline?.baselineAt ? (
-                  <span className="figures">
-                    v{baseline.versionLabel} · {formatDateTime(baseline.baselineAt)}
-                  </span>
-                ) : (
-                  <Missing>Chưa có</Missing>
-                )}
-              </Row>
-              {returned && latest.returnComment && (
-                <Row label="Nhận xét của GVHD">{latest.returnComment}</Row>
-              )}
-            </dl>
-            <p className="text-sm">{nextStep(latest, returned, isLeader)}</p>
-          </div>
-        );
-      }}
-    </Loaded>
-  );
-}
-
-/** FR-REG-01…05 · Phiếu đăng ký của nhóm: bản mới nhất, baseline, việc tiếp theo. */
-export function MyRegistrationPanel() {
-  return (
-    <WithMyTeam>
-      {(team) => (
-        <div className="space-y-4">
-          <RegistrationOfTeam teamId={team.teamId} isLeader={team.isLeader} />
-          <PanelLink to={ROUTES.teamRegistration}>Mở Phiếu đăng ký</PanelLink>
-        </div>
-      )}
-    </WithMyTeam>
-  );
-}
-
-/** Câu tiếp theo của bảng truy vết — chỗ hổng lớn nhất trước. */
-function traceabilityNext(s: TraceabilitySummary): string {
-  if (s.inScopeFeatureCount === 0) return 'Phiếu chưa có tính năng nào trong phạm vi.';
-  if (s.featuresWithoutUseCase > 0) {
-    return `Gắn use case cho ${formatCount(s.featuresWithoutUseCase)} tính năng chưa có use case nào.`;
-  }
-  if (s.featuresWithoutCompletedUseCase > 0) {
-    return `${formatCount(s.featuresWithoutCompletedUseCase)} tính năng chưa có use case nào hoàn thành.`;
-  }
-  if (s.workflowCount > s.frozenWorkflowCount) return 'Chờ GVHD chốt danh sách demo workflow.';
-  return 'Mọi tính năng trong phạm vi đã có use case hoàn thành.';
-}
-
-function TraceabilityOfTeam({ teamId }: { teamId: number }) {
   const matrix = useTraceability(teamId);
+  const latest = versionState(versions.data ?? []).latest;
+  const s = matrix.data?.summary;
+  const proven = s ? s.inScopeFeatureCount - s.featuresWithoutCompletedUseCase : 0;
   return (
-    <Loaded query={matrix} rows={4}>
-      {({ summary: s }) => (
-        <div className="space-y-4">
-          {/* Ba tầng của ma trận, mỗi tầng một dòng: con số chính bên trái, chỗ hổng bên dưới. */}
-          <dl className="border-border border-t">
-            <Row label="Tính năng trong phạm vi">
-              <span className="figures font-medium">{formatCount(s.inScopeFeatureCount)}</span>
-              <span className="text-muted-foreground block text-xs">
-                <span className="figures">{formatCount(s.featuresWithoutUseCase)}</span> chưa có use
-                case nào ·{' '}
-                <span className="figures">{formatCount(s.featuresWithoutCompletedUseCase)}</span>{' '}
-                chưa có use case hoàn thành
-              </span>
-            </Row>
-            <Row label="Use case">
-              <span className="figures font-medium">{formatCount(s.useCaseCount)}</span>
-              {/* Hai trụ đặt cạnh nhau, không gộp: "hoàn thành" là kết luận của server khi demo
-                  đạt (External), còn nhóm tự khai xong mà chưa demo là lời của trụ Internal. */}
-              <span className="mt-2 grid grid-cols-2 gap-x-4">
-                <span>
-                  <PillarLabel pillar="Internal" note="nhóm khai xong, chưa demo" />
-                  <span className="figures mt-1 block">
-                    {formatCount(s.claimedButNotVerifiedCount)}
-                  </span>
-                </span>
-                <span>
-                  <PillarLabel pillar="External" note="demo đạt — hoàn thành" />
-                  <span className="figures mt-1 block">{formatCount(s.completedUseCaseCount)}</span>
-                </span>
-              </span>
-            </Row>
-            <Row label="Demo workflow">
-              <span className="figures font-medium">{formatCount(s.workflowCount)}</span>
-              <span className="text-muted-foreground block text-xs">
-                <span className="figures">
-                  {formatCount(s.frozenWorkflowCount)}/{formatCount(s.workflowCount)}
-                </span>{' '}
-                đã chốt
-              </span>
-            </Row>
-          </dl>
-          <p className="text-sm">{traceabilityNext(s)}</p>
-        </div>
-      )}
-    </Loaded>
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <Tile
+        to={ROUTES.teamRegistration}
+        title="Phiếu đăng ký"
+        value={latest ? `v${latest.versionLabel}` : '—'}
+        note={latest ? VERSION_STATUS_LABEL[latest.status] : 'chưa có'}
+      />
+      <Tile
+        to={ROUTES.teamDeclarations}
+        title="Use case"
+        value={s ? `${formatCount(s.completedUseCaseCount)}/${formatCount(s.useCaseCount)}` : '—'}
+        note="đã hoàn thành"
+      />
+      <Tile
+        to={ROUTES.teamTraceability}
+        title="Tính năng đã chứng minh"
+        value={s ? `${formatCount(proven)}/${formatCount(s.inScopeFeatureCount)}` : '—'}
+        note={
+          s && s.featuresWithoutCompletedUseCase > 0 ? (
+            <span className="text-status-warning">
+              còn {formatCount(s.featuresWithoutCompletedUseCase)} chưa chứng minh
+            </span>
+          ) : (
+            'theo phiếu đăng ký'
+          )
+        }
+      />
+      <Tile
+        to={ROUTES.teamDeclarations}
+        title="Demo workflow"
+        value={s ? `${formatCount(s.frozenWorkflowCount)}/${formatCount(s.workflowCount)}` : '—'}
+        note="đã chốt"
+      />
+    </div>
   );
 }
 
-/** FR-REG-10 · Độ phủ truy vết: tính năng → use case → workflow. */
-export function MyTraceabilityPanel() {
-  return (
-    <WithMyTeam>
-      {(team) => (
-        <div className="space-y-4">
-          <TraceabilityOfTeam teamId={team.teamId} />
-          <PanelLink to={ROUTES.teamTraceability}>Mở Ma trận truy vết</PanelLink>
-        </div>
-      )}
-    </WithMyTeam>
-  );
+export function MyOverviewPanel() {
+  return <WithMyTeam>{(team) => <Overview teamId={team.teamId} />}</WithMyTeam>;
 }

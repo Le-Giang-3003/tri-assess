@@ -272,6 +272,8 @@ test('PM selects a student by name and submits its ID without typing an ID', asy
 
 test('mobile action targets are at least 44 pixels high', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
+  // Đo giữa lúc đang phóng to dần thì ra thiếu vài phần trăm pixel.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/pm/teams?term=1');
   const box = await page.getByRole('button', { name: 'Tạo nhóm', exact: true }).boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);

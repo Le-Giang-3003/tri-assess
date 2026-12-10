@@ -91,13 +91,7 @@ export function CouncilSessionsPanel() {
                 <span className="sr-only"> — mở phiên hội đồng</span>
               </Link>
               <StatusTag
-                tone={
-                  s.status === 'Cancelled'
-                    ? 'alert'
-                    : s.status === 'Completed'
-                      ? 'neutral'
-                      : 'strong'
-                }
+                tone={s.status === 'Cancelled' ? 'alert' : s.status === 'Completed' ? 'success' : 'info'}
               >
                 {SESSION_STATUS_LABEL[s.status]}
               </StatusTag>
@@ -110,7 +104,7 @@ export function CouncilSessionsPanel() {
                 ) : (
                   // Chưa khoá là VIỆC, không phải thông tin phụ: bằng chứng Industry vẫn
                   // đang che, và chỉ sau khi khoá hội đồng mới đọc được trụ thứ ba.
-                  <StatusTag tone="strong">chưa khoá đánh giá</StatusTag>
+                  <StatusTag tone="warning">chưa khoá đánh giá</StatusTag>
                 ))}
             </div>
             {showAction && (
@@ -223,14 +217,14 @@ function InternalLine({
           <span className="sr-only"> — mở đánh giá Internal</span>
         </Link>
         {missing > 0 ? (
-          <StatusTag tone={sealed ? 'neutral' : 'strong'}>
+          <StatusTag tone={sealed ? 'neutral' : 'warning'}>
             {formatCount(missing)} ô chưa ghi
           </StatusTag>
         ) : (
-          <StatusTag tone="neutral">Đã ghi đủ</StatusTag>
+          <StatusTag tone="success">Đã ghi đủ</StatusTag>
         )}
         {ogaMissing > 0 && (
-          <StatusTag tone="neutral">{formatCount(ogaMissing)} sinh viên thiếu điểm OGA</StatusTag>
+          <StatusTag tone="warning">{formatCount(ogaMissing)} sinh viên thiếu điểm OGA</StatusTag>
         )}
         {/* Niêm phong rồi thì ô trống không còn là việc — nói ra để GVHD khỏi đi tìm nút sửa. */}
         {sealed && (
@@ -337,12 +331,12 @@ export function ContributionsPanel() {
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted-foreground">{roundName}</span>
             {set.isConfirmed ? (
-              <StatusTag tone="neutral">
+              <StatusTag tone="success">
                 GVHD đã xác nhận
                 {set.supervisorConfirmedAt && ` ${formatShortDateTime(set.supervisorConfirmedAt)}`}
               </StatusTag>
             ) : (
-              <StatusTag tone="strong">Chưa được xác nhận</StatusTag>
+              <StatusTag tone="warning">Chưa được xác nhận</StatusTag>
             )}
           </p>
           {set.rows.length === 0 ? (

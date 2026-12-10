@@ -65,7 +65,7 @@ export function TermAiSettingsPanel() {
                     Tắt AI không xoá gì; quan sát Industry do AI cung cấp thành "thiếu bằng chứng" ở
                     các lần tính sau.
                   </Note>
-                  <Button disabled={update.isPending} onClick={() => update.mutate(!s.aiEnabled)}>
+                  <Button variant={s.aiEnabled ? 'destructive' : 'default'} disabled={update.isPending} onClick={() => update.mutate(!s.aiEnabled)}>
                     {s.aiEnabled ? 'Tắt AI cho kỳ này' : 'Bật AI cho kỳ này'}
                   </Button>
                   {update.error && <ProblemNotice error={update.error} messages={AI_MESSAGES} />}

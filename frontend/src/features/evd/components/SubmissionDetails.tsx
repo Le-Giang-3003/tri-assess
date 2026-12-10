@@ -40,7 +40,7 @@ function formatLockRemaining(lockAt: string, nowMs: number) {
   if (hours >= 1) {
     return {
       label: `Còn ${hours} giờ ${minutes} phút`,
-      tone: 'strong' as const,
+      tone: 'warning' as const,
     };
   }
   return {
@@ -79,7 +79,7 @@ export function SubmissionStatusList({ data, columns = 4 }: { data: Submission; 
         <div className="border-border bg-muted/25 min-w-0 space-y-1.5 rounded-lg border p-3.5">
           <span className="text-muted-foreground block text-xs">Trạng thái</span>
           <div className="flex flex-wrap items-center gap-1.5">
-            <StatusTag tone={data.status === 'Draft' ? 'strong' : 'neutral'}>
+            <StatusTag tone={data.status === 'Draft' ? 'warning' : 'success'}>
               {SUBMISSION_STATUS_LABEL[data.status]}
             </StatusTag>
             {/* Thuộc tính của bản đã niêm phong, không phải một trạng thái (SRS §3.1.5). */}
@@ -158,7 +158,7 @@ export function SubmissionStatusList({ data, columns = 4 }: { data: Submission; 
         </div>
       </div>
 
-      {totalRequired > 0 && (
+      {data.missingRequiredTags.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-muted-foreground">Checklist:</span>
           <ul className="flex flex-wrap gap-1.5" aria-label="Danh sách tag bắt buộc">
@@ -209,11 +209,12 @@ function ArtifactItem({
           {!compact && (
             <span className="font-semibold break-words">{artifact.artifactTypeName}</span>
           )}
-          {!compact && <StatusTag tone="neutral">{artifact.artifactTypeCode}</StatusTag>}
-          <span className="figures bg-muted/60 rounded px-2 py-0.5 text-xs font-medium">
-            v{artifact.version}
-          </span>
-          {showLatestBadge && <StatusTag tone="strong">Mới nhất</StatusTag>}
+          {(compact || artifact.version > 1) && (
+            <span className="figures bg-muted/60 rounded px-2 py-0.5 text-xs font-medium">
+              v{artifact.version}
+            </span>
+          )}
+          {showLatestBadge && <StatusTag tone="info">Mới nhất</StatusTag>}
           {showFinalBadge && <StatusTag tone="neutral">Bản chấm</StatusTag>}
         </div>
 
@@ -245,24 +246,24 @@ function ArtifactItem({
       </div>
 
       <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-        {artifact.fileName && <span className="figures break-all">{artifact.fileName}</span>}
-        {artifact.sizeBytes !== null && artifact.sizeBytes > 0 && (
-          <span className="figures">
-            {artifact.sizeBytes < 1024 * 1024
-              ? `${Math.max(1, Math.round(artifact.sizeBytes / 1024))} KB`
-              : `${(artifact.sizeBytes / (1024 * 1024)).toFixed(2)} MB`}
-          </span>
-        )}
         <span>
           {artifact.uploadedByFullName} ·{' '}
           <span className="figures">{formatShortDateTime(artifact.createdAt)}</span>
         </span>
-        {artifact.sha256 && (
-          <details className="inline">
-            <summary className="figures cursor-pointer hover:underline">
-              SHA: {artifact.sha256.slice(0, 10)}…
-            </summary>
-            <code className="figures mt-1 block text-xs break-all">{artifact.sha256}</code>
+        {artifact.hasFile && (
+          <details className="open:basis-full">
+            <summary className="cursor-pointer hover:underline">Chi tiết tệp</summary>
+            <p className="figures mt-1 break-all">
+              {artifact.fileName}
+              {artifact.sizeBytes !== null &&
+                artifact.sizeBytes > 0 &&
+                ` · ${
+                  artifact.sizeBytes < 1024 * 1024
+                    ? `${Math.max(1, Math.round(artifact.sizeBytes / 1024))} KB`
+                    : `${(artifact.sizeBytes / (1024 * 1024)).toFixed(2)} MB`
+                }`}
+            </p>
+            {artifact.sha256 && <code className="figures block break-all">{artifact.sha256}</code>}
           </details>
         )}
       </div>

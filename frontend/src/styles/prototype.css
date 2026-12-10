@@ -885,6 +885,31 @@ fieldset {
 .tag.alert::before {
   background: var(--destructive);
 }
+.tag.success,
+.tag.info,
+.tag.warning {
+  border-color: color-mix(in oklab, var(--tag) 35%, transparent);
+  background: var(--tag-bg);
+  color: var(--tag);
+  font-weight: 600;
+}
+.tag.success {
+  --tag: var(--status-success);
+  --tag-bg: var(--status-success-bg);
+}
+.tag.info {
+  --tag: var(--selected-fg);
+  --tag-bg: var(--selected-bg);
+}
+.tag.warning {
+  --tag: var(--status-warning);
+  --tag-bg: var(--status-warning-bg);
+}
+.tag.success::before,
+.tag.info::before,
+.tag.warning::before {
+  background: var(--tag);
+}
 .note {
   display: flex;
   gap: 0.625rem;

@@ -91,7 +91,7 @@ export function AdminCatalogsPanel() {
                 <span className="figures text-muted-foreground">
                   {s.startTime} – {s.endTime}
                 </span>
-                <StatusTag tone={s.isActive ? 'neutral' : 'alert'}>
+                <StatusTag tone={s.isActive ? 'success' : 'alert'}>
                   {s.isActive ? 'Bật' : 'Tắt'}
                 </StatusTag>
               </div>
@@ -173,7 +173,7 @@ function StudentEvidenceContent({
       <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">{roundName}</span>
-          <StatusTag tone={sub.status === 'Draft' ? 'strong' : 'neutral'}>
+          <StatusTag tone={sub.status === 'Draft' ? 'warning' : 'success'}>
             {SUBMISSION_STATUS_LABEL[sub.status]}
           </StatusTag>
           {sub.isIncomplete && <StatusTag tone="alert">Thiếu tài liệu bắt buộc</StatusTag>}

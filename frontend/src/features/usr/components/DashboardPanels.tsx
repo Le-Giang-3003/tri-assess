@@ -181,7 +181,7 @@ function AiSwitch() {
   return (
     <p className="flex flex-wrap items-center gap-2 text-sm">
       <span className="figures font-medium">{s.termCode}</span>
-      <StatusTag tone={s.aiEnabled ? 'strong' : 'neutral'}>
+      <StatusTag tone={s.aiEnabled ? 'success' : 'neutral'}>
         {s.aiEnabled ? 'AI đang bật' : 'AI đang tắt'}
       </StatusTag>
       {/* Bật mà chưa khai khoá nhà cung cấp thì mọi lần chạy trả lỗi — nói ở đây, không để hội

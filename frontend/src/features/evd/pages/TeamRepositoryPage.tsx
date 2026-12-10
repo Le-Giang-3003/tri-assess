@@ -113,7 +113,7 @@ export default function TeamRepositoryPage() {
                             aria-hidden="true"
                           />
                           <span className="figures font-semibold break-all">{repo.fullName}</span>
-                          <StatusTag tone={repo.isActive ? 'strong' : 'neutral'}>
+                          <StatusTag tone={repo.isActive ? 'success' : 'neutral'}>
                             {repo.isActive ? 'Đang hoạt động' : 'Không hoạt động'}
                           </StatusTag>
                         </span>

@@ -1,5 +1,5 @@
 import { RefreshCw } from 'lucide-react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { Note } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
@@ -7,6 +7,7 @@ import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
+import { ROUTES } from '@/constants/routes';
 import { useRounds, useTeam } from '@/features/acd/api/acd-api';
 import { useTeamAccess } from '@/features/reg/api/reg-api';
 import { formatDateTime } from '@/lib/format';
@@ -81,7 +82,7 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
           )}
         </Field>
         {canSync && (
-          <Button variant="outline" disabled={sync.isPending} onClick={() => sync.mutate()}>
+          <Button variant="default" disabled={sync.isPending} onClick={() => sync.mutate()}>
             <RefreshCw aria-hidden="true" /> Đồng bộ repository
           </Button>
         )}
@@ -96,71 +97,81 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
             title="Đóng góp theo commit"
             aside={data.lastSyncedAt ? `Đồng bộ ${formatDateTime(data.lastSyncedAt)}` : undefined}
           >
+            {/* Chưa có repository thì cả biểu đồ lẫn bảng chỉ toàn dấu gạch — nói lý do và chỉ đường. */}
             {data.repositoryFullName === null ? (
-              <Note>Nhóm chưa khai repository — chưa có số liệu commit.</Note>
+              <div className="space-y-3">
+                <Note>Nhóm chưa khai repository — chưa có số liệu commit.</Note>
+                {access.isLeader && (
+                  <Button asChild variant="create">
+                    <Link to={ROUTES.teamRepository}>Khai repository</Link>
+                  </Button>
+                )}
+              </div>
             ) : (
-              <p className="text-muted-foreground mb-4 text-sm">
-                {data.repositoryFullName} · {data.contributingCommitCount} commit (bỏ{' '}
-                {data.mergeCommitCount} merge) · {data.pullRequestCount} PR,{' '}
-                {pct(data.pullRequestReviewRatioPercent)} có review
-              </p>
+              <>
+                <p className="text-muted-foreground mb-4 text-sm">
+                  {data.repositoryFullName} · {data.contributingCommitCount} commit (bỏ{' '}
+                  {data.mergeCommitCount} merge) · {data.pullRequestCount} PR,{' '}
+                  {pct(data.pullRequestReviewRatioPercent)} có review
+                </p>
+                <WeeklyBars weeks={data.weeklyCommits} />
+                <div
+                  className="record-scroll tbl-wrap mt-6"
+                  role="region"
+                  aria-label="Bảng đóng góp, cuộn để xem đầy đủ"
+                  tabIndex={0}
+                >
+                  <table className="ledger min-w-[44rem]">
+                    <caption className="sr-only">
+                      Tỉ lệ đóng góp từng sinh viên: khai báo so với commit thực tế
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Sinh viên</th>
+                        <th scope="col">GitHub</th>
+                        <th scope="col" className="num">
+                          Khai báo
+                        </th>
+                        <th scope="col" className="num">
+                          Commit
+                        </th>
+                        <th scope="col" className="num">
+                          Lệch
+                        </th>
+                        <th scope="col" className="num">
+                          Đường dẫn phụ trách
+                        </th>
+                        <th scope="col" className="num">
+                          Số commit
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.students.map((s) => (
+                        <tr key={s.studentId}>
+                          <td>
+                            {s.studentName}
+                            {s.studentCode && (
+                              <span className="text-muted-foreground"> · {s.studentCode}</span>
+                            )}
+                          </td>
+                          <td>
+                            {s.gitHubUsername ?? (
+                              <span className="text-muted-foreground">Chưa khai</span>
+                            )}
+                          </td>
+                          <td className="num">{pct(s.declaredSharePercent)}</td>
+                          <td className="num">{pct(s.commitSharePercent)}</td>
+                          <td className="num">{pct(s.deltaPercent)}</td>
+                          <td className="num">{pct(s.ownedPathCommitSharePercent)}</td>
+                          <td className="num">{s.commitCount}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
-            <WeeklyBars weeks={data.weeklyCommits} />
-            <div
-              className="record-scroll tbl-wrap mt-6"
-              role="region"
-              aria-label="Bảng đóng góp, cuộn để xem đầy đủ"
-              tabIndex={0}
-            >
-              <table className="ledger min-w-[44rem]">
-                <caption className="sr-only">
-                  Tỉ lệ đóng góp từng sinh viên: khai báo so với commit thực tế
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Sinh viên</th>
-                    <th scope="col">GitHub</th>
-                    <th scope="col" className="num">
-                      Khai báo
-                    </th>
-                    <th scope="col" className="num">
-                      Commit
-                    </th>
-                    <th scope="col" className="num">
-                      Lệch
-                    </th>
-                    <th scope="col" className="num">
-                      Đường dẫn phụ trách
-                    </th>
-                    <th scope="col" className="num">
-                      Số commit
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.students.map((s) => (
-                    <tr key={s.studentId}>
-                      <td>
-                        {s.studentName}
-                        {s.studentCode && (
-                          <span className="text-muted-foreground"> · {s.studentCode}</span>
-                        )}
-                      </td>
-                      <td>
-                        {s.gitHubUsername ?? (
-                          <span className="text-muted-foreground">Chưa khai</span>
-                        )}
-                      </td>
-                      <td className="num">{pct(s.declaredSharePercent)}</td>
-                      <td className="num">{pct(s.commitSharePercent)}</td>
-                      <td className="num">{pct(s.deltaPercent)}</td>
-                      <td className="num">{pct(s.ownedPathCommitSharePercent)}</td>
-                      <td className="num">{s.commitCount}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </Section>
         )}
       </Loaded>

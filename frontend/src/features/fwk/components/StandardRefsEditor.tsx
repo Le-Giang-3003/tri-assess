@@ -132,7 +132,7 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             disabled={duplicated || incomplete || save.isPending}
             onClick={() =>
               void save

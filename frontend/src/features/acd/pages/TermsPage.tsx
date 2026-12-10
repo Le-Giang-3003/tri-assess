@@ -121,7 +121,7 @@ export default function TermsPage() {
                               )}
                             </td>
                             <td>
-                              <StatusTag tone={t.status === 'Active' ? 'strong' : 'neutral'}>
+                              <StatusTag tone={t.status === 'Active' ? 'success' : 'neutral'}>
                                 {TERM_STATUS_LABEL[t.status]}
                               </StatusTag>
                             </td>
