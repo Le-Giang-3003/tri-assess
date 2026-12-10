@@ -55,10 +55,9 @@ function Frame({
     <Page
       className="reg-workspace"
       title={code ? `${TEAM_SCREEN_TITLE[screen]} · ${code}` : TEAM_SCREEN_TITLE[screen]}
-      description={DESCRIPTION[screen]}
       back={back}
     >
-      <TeamTabs paths={tabs} />
+      <TeamTabs paths={tabs} hint={DESCRIPTION[screen]} />
       {children}
     </Page>
   );

@@ -62,7 +62,11 @@ function Timeline({
             <span className="figures w-10 shrink-0 text-base font-semibold">{v.versionLabel}</span>
             <span className="min-w-0 flex-1 text-sm">
               <span className="flex flex-wrap items-center gap-2">
-                <StatusTag tone={v.status === 'Baseline' ? 'success' : v.status === 'Draft' ? 'warning' : 'info'}>
+                <StatusTag
+                  tone={
+                    v.status === 'Baseline' ? 'success' : v.status === 'Draft' ? 'warning' : 'info'
+                  }
+                >
                   {VERSION_STATUS_LABEL[v.status]}
                 </StatusTag>
                 {isReturned(v) && <StatusTag tone="alert">Bị trả lại</StatusTag>}
@@ -369,7 +373,10 @@ function VersionPanel({
               <Row label="File">{v.fileName ?? <Missing>Chưa gửi lần nào</Missing>}</Row>
               <Row label="SHA-256">
                 {v.sha256 ? (
-                  <span className="figures text-xs break-all">{v.sha256}</span>
+                  <details className="text-xs">
+                    <summary className="figures cursor-pointer">{v.sha256.slice(0, 12)}…</summary>
+                    <span className="figures break-all">{v.sha256}</span>
+                  </details>
                 ) : (
                   <Missing />
                 )}

@@ -1,18 +1,21 @@
-import { Calendar, ExternalLink, MapPin, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Checkbox } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
+import { StatStrip } from '@/components/common/StatStrip';
+import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
-import { formatClock, formatCount, formatDateTime } from '@/lib/format';
+import { formatCount } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 
 import { useMySchedule } from '../api/sch-api';
 import { PersonalScheduleNav } from '../components/PersonalScheduleNav';
 import { ScheduleGrid } from '../components/ScheduleGrid';
 import { COUNCIL_ROLE_LABEL, REVIEW_SESSION_STATUS_LABEL, SCHEDULE_ROLE_LABEL } from '../labels';
+import type { MyScheduleItem } from '../types';
 
 export default function MySchedulePage() {
   const [includeCancelled, setIncludeCancelled] = useState(false);
@@ -20,6 +23,30 @@ export default function MySchedulePage() {
 
   const lecturer = useSession((state) => state.session?.user.roles.includes('Lecturer'));
   const items = schedule.data ?? [];
+
+  // Ô lọc ở đầu trang: tất cả, sắp tới / đã xong, và từng vai người này đang giữ.
+  const [filter, setFilter] = useState('all');
+  const matches = (item: MyScheduleItem, key: string) =>
+    key === 'all' ||
+    (key === 'open'
+      ? item.status === 'Scheduled' || item.status === 'InProgress'
+      : key === 'done'
+        ? item.status === 'Completed'
+        : item.role === key);
+  const stats = [
+    { key: 'all', label: 'tất cả buổi' },
+    { key: 'open', label: 'chưa diễn ra' },
+    { key: 'done', label: 'đã hoàn thành' },
+    ...[...new Set(items.map((x) => x.role))].map((role) => ({
+      key: role,
+      label: SCHEDULE_ROLE_LABEL[role],
+    })),
+  ].map((x) => ({
+    label: x.label,
+    value: formatCount(items.filter((i) => matches(i, x.key)).length),
+    active: filter === x.key,
+    onClick: () => setFilter(x.key),
+  }));
 
   return (
     <Page
@@ -36,144 +63,83 @@ export default function MySchedulePage() {
             checked={includeCancelled}
             onChange={(e) => setIncludeCancelled(e.target.checked)}
           />
-          <span className="figures text-muted-foreground text-xs">
-            Tổng cộng: {formatCount(items.length)} buổi
-          </span>
         </div>
+
+        {items.length > 0 && <StatStrip label="Lọc buổi" items={stats} />}
 
         <Loaded query={schedule} rows={6}>
           {(list) =>
             list.length === 0 ? (
               <Note>Bạn chưa có buổi hội đồng hay lịch bảo vệ nào được xếp trong hệ thống.</Note>
+            ) : !list.some((x) => matches(x, filter)) ? (
+              <Note>Không có buổi nào thuộc mục này.</Note>
             ) : (
               <ScheduleGrid
-                items={list}
+                items={list.filter((x) => matches(x, filter))}
                 label="Lịch đã phân công"
-                render={(item) => (
-                  <details
-                    key={`${item.reviewSessionId}-${item.role}`}
-                    className="border-border bg-card rounded-md border p-2"
-                  >
-                    <summary className="cursor-pointer text-sm font-medium">
-                      Nhóm {item.projectCode} · {item.roomCode ?? 'Thiếu phòng'}
-                      {item.status === 'Cancelled' && (
-                        <span className="text-destructive"> · Đã huỷ</span>
-                      )}
-                    </summary>
+                render={(item) => {
+                  const cancelled = item.status === 'Cancelled';
+                  const canOpen =
+                    item.role !== 'TeamLeader' && item.role !== 'TeamMember' && !cancelled;
+                  return (
                     <div
                       key={`${item.reviewSessionId}-${item.role}`}
-                      className={`space-y-4 rounded-lg border p-5 transition-colors ${
-                        item.status === 'Cancelled'
-                          ? 'border-border/60 bg-muted/20 opacity-70'
-                          : 'border-border bg-card'
-                      }`}
+                      className={cn(
+                        'border-border bg-card space-y-2 rounded-lg border p-3 text-sm',
+                        cancelled && 'opacity-70',
+                      )}
                     >
-                      <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-base font-semibold">{item.roundName}</span>
-                          <StatusTag tone="info">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
-                          <StatusTag
-                            tone={
-                              item.status === 'Cancelled'
-                                ? 'alert'
-                                : item.status === 'Completed'
-                                  ? 'success'
-                                  : 'info'
-                            }
-                          >
-                            {REVIEW_SESSION_STATUS_LABEL[item.status]}
-                          </StatusTag>
-                        </div>
-
-                        {item.role !== 'TeamLeader' &&
-                          item.role !== 'TeamMember' &&
-                          item.status !== 'Cancelled' && (
-                            <Link
-                              to={ROUTES.cncSession(item.reviewSessionId)}
-                              className="text-sm underline"
-                            >
-                              Vào phiên
-                            </Link>
-                          )}
-                        <span className="figures text-muted-foreground text-xs">
-                          Hội đồng{' '}
-                          <span className="text-foreground font-medium">{item.councilCode}</span>
-                        </span>
+                      <p className="font-semibold">{item.roundName}</p>
+                      <p className="figures">
+                        Nhóm {item.projectCode} ·{' '}
+                        {item.roomCode ? (
+                          `${item.roomCode}${item.building ? ` (${item.building})` : ''}`
+                        ) : (
+                          <Missing>Chưa gán phòng</Missing>
+                        )}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        <StatusTag tone="info">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
+                        <StatusTag
+                          tone={
+                            cancelled ? 'alert' : item.status === 'Completed' ? 'success' : 'info'
+                          }
+                        >
+                          {REVIEW_SESSION_STATUS_LABEL[item.status]}
+                        </StatusTag>
                       </div>
-
-                      <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                        <div className="space-y-1">
-                          <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                            <Calendar className="size-3.5" aria-hidden="true" />
-                            Thời gian
-                          </span>
-                          <p className="figures font-medium">
-                            {formatDateTime(item.startAt)} – {formatClock(item.endAt)}
-                          </p>
-                        </div>
-
-                        <div className="space-y-1">
-                          <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                            <MapPin className="size-3.5" aria-hidden="true" />
-                            Địa điểm / Phòng
-                          </span>
-                          <p className="figures font-medium">
-                            {item.roomCode ? (
-                              <>
-                                {item.roomCode}
-                                {item.building ? ` (${item.building})` : ''}
-                              </>
-                            ) : (
-                              <Missing>Chưa gán phòng</Missing>
-                            )}
-                          </p>
-                          {item.meetingUrl && (
-                            <a
-                              href={item.meetingUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-primary inline-flex items-center gap-1 text-xs hover:underline"
-                            >
-                              Tham gia trực tuyến
-                              <ExternalLink className="size-3" aria-hidden="true" />
-                            </a>
-                          )}
-                        </div>
-
-                        <div className="space-y-1">
-                          <span className="text-muted-foreground block text-xs">Đề tài / Nhóm</span>
-                          <p className="figures font-medium">Nhóm {item.projectCode}</p>
-                        </div>
-                      </div>
-
+                      {canOpen && (
+                        <Button asChild size="sm" className="w-full">
+                          <Link to={ROUTES.cncSession(item.reviewSessionId)}>Vào phiên</Link>
+                        </Button>
+                      )}
+                      {item.meetingUrl && (
+                        <a
+                          href={item.meetingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary block text-xs hover:underline"
+                        >
+                          Tham gia trực tuyến
+                        </a>
+                      )}
                       {item.councilMembers.length > 0 && (
-                        <div className="border-border space-y-2 border-t pt-3">
-                          <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                            <Users className="size-3.5" aria-hidden="true" />
-                            Thành phần hội đồng
-                          </span>
-                          <div className="flex flex-wrap gap-2">
+                        <details>
+                          <summary className="text-muted-foreground cursor-pointer text-xs">
+                            Hội đồng {item.councilCode}
+                          </summary>
+                          <ul className="mt-1 space-y-0.5 text-xs">
                             {item.councilMembers.map((m) => (
-                              <div
-                                key={m.lecturerId}
-                                className="border-border flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs"
-                              >
-                                <span className="font-medium">{m.fullName}</span>
-                                <span className="figures text-muted-foreground">
-                                  ({m.lecturerCode})
-                                </span>
-                                <span className="text-muted-foreground">·</span>
-                                <span className="text-muted-foreground">
-                                  {COUNCIL_ROLE_LABEL[m.councilRole]}
-                                </span>
-                              </div>
+                              <li key={m.lecturerId}>
+                                {m.fullName} · {COUNCIL_ROLE_LABEL[m.councilRole]}
+                              </li>
                             ))}
-                          </div>
-                        </div>
+                          </ul>
+                        </details>
                       )}
                     </div>
-                  </details>
-                )}
+                  );
+                }}
               />
             )
           }

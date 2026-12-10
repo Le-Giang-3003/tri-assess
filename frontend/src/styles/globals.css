@@ -681,13 +681,35 @@
 .mesh td > [aria-pressed='true'] {
   animation: flow-pulse 1.8s ease-out infinite;
 }
+/* Lịch rảnh: ô vừa chọn loang màu từ điểm bấm; lưu xong thì nảy một nhịp. */
+.avail-on {
+  animation: avail-fill 320ms var(--ease) backwards;
+}
+@keyframes avail-fill {
+  from {
+    clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+  }
+  to {
+    clip-path: circle(160% at var(--x, 50%) var(--y, 50%));
+  }
+}
+.avail-saved {
+  animation: avail-saved 420ms var(--ease);
+}
+@keyframes avail-saved {
+  50% {
+    scale: 1.06;
+  }
+}
 /* Lặp vô hạn với 0.01ms sẽ thành nhấp nháy, nên tắt hẳn khi giảm chuyển động. */
 @media (prefers-reduced-motion: reduce) {
   .flow-line.live,
   .flow-line::after,
   .flow-next,
   .flow-pulse,
-  .mesh td > * {
+  .mesh td > *,
+  .avail-on,
+  .avail-saved {
     animation: none !important;
   }
   .flow-line::after {

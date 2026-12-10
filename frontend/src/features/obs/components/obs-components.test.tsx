@@ -72,6 +72,25 @@ function table(s: ClaimObservationSlot, props: { readOnly?: boolean; requireNote
 }
 
 describe('JudgmentTable', () => {
+  it('mỗi nhận định một hàng, mỗi sinh viên một cột', () => {
+    render(
+      <JudgmentTable
+        slots={[
+          slot({ studentId: 1, studentName: 'An' }),
+          slot({ studentId: 2, studentName: 'Bình' }),
+        ]}
+        readOnly
+        saving={false}
+        error={null}
+        onSave={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('columnheader', { name: 'An' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Bình' })).toBeInTheDocument();
+    // Một hàng tiêu đề + một hàng nhận định.
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+  });
+
   it('đánh "không có số liệu" thì xoá giá trị đã nhập khỏi payload', () => {
     const onSave = table(slot());
     fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa C1a' }));

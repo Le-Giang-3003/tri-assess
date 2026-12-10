@@ -287,7 +287,16 @@ function SlotsPanel({ roundId }: { roundId: number }) {
 }
 
 /** FR-SCH-05, 06, 09 — một pha: ưu tiên (không bắt buộc), chạy, và các lần chạy của pha đó. */
-function PhasePanel({ roundId, phase2 }: { roundId: number; phase2: boolean }) {
+function PhasePanel({
+  roundId,
+  phase2,
+  blocked,
+}: {
+  roundId: number;
+  phase2: boolean;
+  /** Vì sao chưa chạy được — server sẽ từ chối, nên khoá nút và nói trước. */
+  blocked?: string;
+}) {
   const runs = useScheduleRuns(roundId);
   const start1 = useStartScheduleRun(roundId);
   const start2 = useStartRoomAssignmentRun(roundId);
@@ -335,9 +344,14 @@ function PhasePanel({ roundId, phase2 }: { roundId: number; phase2: boolean }) {
             ))}
           </div>
         </details>
-        <Button type="button" disabled={run.isPending} onClick={() => run.mutate(body)}>
+        <Button
+          type="button"
+          disabled={!!blocked || run.isPending}
+          onClick={() => run.mutate(body)}
+        >
           {p.button}
         </Button>
+        {blocked && <p className="text-status-warning text-sm">{blocked}</p>}
         {run.error && <ProblemNotice error={run.error} messages={SCH_MESSAGES} />}
       </div>
 
@@ -629,7 +643,16 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
         {panel === 'slot' && <SlotsPanel roundId={roundId} />}
         {panel === 'teams' && (
           <>
-            <PhasePanel key="1" roundId={roundId} phase2={false} />
+            <PhasePanel
+              key="1"
+              roundId={roundId}
+              phase2={false}
+              blocked={
+                round && round.status !== 'Scheduling'
+                  ? `Mốc đang ở “${ROUND_STATUS_LABEL[round.status]}” — chỉ chạy được khi mốc ở “Xếp lịch”.`
+                  : undefined
+              }
+            />
             {councils.data?.map((x) => (
               <CouncilCard key={x.id} council={x} />
             ))}

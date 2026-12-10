@@ -6,12 +6,14 @@ import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { ROUTES } from '@/constants/routes';
+import { MILESTONE_TYPE_LABEL } from '@/features/acd/labels';
 import { SEVERITY_LABEL } from '@/features/ai/labels';
 import type { AiFindingSeverity } from '@/features/ai/types';
 import { useSubmission } from '@/features/evd/api/evd-api';
 import { PRIORITY_LABEL } from '@/features/reg/labels';
 import type { TraceabilityMatrix } from '@/features/reg/types';
 import { formatCount, formatDateTime, formatShortDateTime } from '@/lib/format';
+import type { MilestoneType } from '@/types/auth';
 
 import { useDossier, useExternalJudgments } from '../api/obs-api';
 import { EligibilityTable } from '../components/EligibilityTable';
@@ -215,7 +217,8 @@ export function DossierPage() {
               <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-4">
                 <div className="space-y-1 text-sm">
                   <p className="font-medium">
-                    Nhóm <span className="figures">{d.projectCode}</span> · {d.milestoneType}
+                    Nhóm <span className="figures">{d.projectCode}</span> ·{' '}
+                    {MILESTONE_TYPE_LABEL[d.milestoneType as MilestoneType]}
                   </p>
                   <p className="text-muted-foreground text-xs">
                     Niêm phong {formatDateTime(d.sealedAt)}

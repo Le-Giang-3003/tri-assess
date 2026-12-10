@@ -77,7 +77,7 @@ test('Login keyboard navigation and reduced motion', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await expect(page.locator('#email')).toBeFocused();
-  await expect(page.locator('#email')).toHaveCSS('outline-color', 'rgb(33, 85, 214)');
+  await expect(page.locator('#email')).toHaveCSS('outline-color', 'rgb(79, 70, 229)');
   await expect(page.locator('#email')).toHaveCSS('transition-duration', '0s');
   await page.keyboard.press('Tab');
   await expect(page.locator('#password')).toBeFocused();

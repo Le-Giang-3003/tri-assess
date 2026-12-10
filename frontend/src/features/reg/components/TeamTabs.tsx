@@ -1,11 +1,19 @@
 import { NavLink } from 'react-router';
 
+import { Hint } from '@/components/common/Hint';
 import { cn } from '@/lib/utils';
 
 import { TEAM_SCREEN_TITLE, type TeamScreen } from '../labels';
 
 /** Các màn của cùng một nhóm, chuyển qua lại không phải quay về danh sách. Chỉ hiện màn có đường dẫn. */
-export function TeamTabs({ paths }: { paths: Partial<Record<TeamScreen, string>> }) {
+export function TeamTabs({
+  paths,
+  hint,
+}: {
+  paths: Partial<Record<TeamScreen, string>>;
+  /** Màn đang mở để làm gì — thu vào dấu ⓘ ở cuối hàng tab. */
+  hint: string;
+}) {
   return (
     <nav
       aria-label="Màn của nhóm"
@@ -27,6 +35,9 @@ export function TeamTabs({ paths }: { paths: Partial<Record<TeamScreen, string>>
           {TEAM_SCREEN_TITLE[s]}
         </NavLink>
       ))}
+      <Hint label="Màn này để làm gì" className="ml-auto self-center">
+        {hint}
+      </Hint>
     </nav>
   );
 }

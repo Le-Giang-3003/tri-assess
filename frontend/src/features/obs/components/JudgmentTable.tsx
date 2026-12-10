@@ -306,6 +306,60 @@ export function JudgmentTable({
   const visibleSlots = filter === 'pending' ? slots.filter((s) => s.status === null) : slots;
   const editingSlot = editingKey ? slots.find((s) => slotKey(s) === editingKey) : undefined;
 
+  // Bảng chéo: hàng là nhận định, cột là sinh viên — thêm người thì rộng ra chứ không dài thêm.
+  const students = [
+    ...new Map(
+      slots.flatMap((s) => (s.studentId === null ? [] : [[s.studentId, s.studentName] as const])),
+    ),
+  ];
+
+  const cell = (s: ClaimObservationSlot) => {
+    const display = formatSlotDisplay(s);
+    const hasDetail = s.note || s.evidenceRefs || s.initialValue !== null || s.recordedAt;
+    return (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <StatusTag
+          tone={
+            !display.hasValue
+              ? 'neutral'
+              : s.level === 'Fail'
+                ? 'alert'
+                : s.level === 'NeedsRevision'
+                  ? 'warning'
+                  : 'success'
+          }
+        >
+          {display.hasValue && s.level !== 'Fail' && s.level !== 'NeedsRevision' && (
+            <Check className="size-3" aria-hidden="true" />
+          )}
+          {display.label}
+        </StatusTag>
+        {hasDetail && (
+          <Hint>
+            {s.note && <span className="block">Ghi chú: {s.note}</span>}
+            {s.evidenceRefs && <span className="block font-mono break-all">{s.evidenceRefs}</span>}
+            {s.initialValue !== null && (
+              <span className="block">Giá trị ban đầu lúc khoá: {s.initialValue}</span>
+            )}
+            {s.recordedAt && <span className="block">{formatShortDateTime(s.recordedAt)}</span>}
+          </Hint>
+        )}
+        {!readOnly && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 px-1.5"
+            aria-label={`Chỉnh sửa ${s.claimCode}${s.studentName ? ` — ${s.studentName}` : ''}`}
+            onClick={() => setEditingKey(slotKey(s))}
+          >
+            <Pencil className="size-3.5" aria-hidden="true" />
+          </Button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -348,79 +402,62 @@ export function JudgmentTable({
         <p className="text-muted-foreground text-sm">Mọi nhận định đã được ghi.</p>
       ) : (
         <div
-          className="usr-table-scroll record-scroll"
+          className="usr-table-scroll"
           role="region"
           aria-label="Bảng nhận định đánh giá"
           tabIndex={0}
         >
           <table className="ledger min-w-[34rem]">
-            <caption className="sr-only">Danh sách nhận định đánh giá</caption>
+            <caption className="sr-only">Nhận định theo từng sinh viên</caption>
             <thead>
               <tr>
                 <th scope="col">Nhận định</th>
-                <th scope="col">Ngưỡng</th>
-                <th scope="col">Kết quả</th>
-                {!readOnly && (
-                  <th scope="col" className="num">
-                    Thao tác
-                  </th>
+                {students.length === 0 ? (
+                  <th scope="col">Kết quả</th>
+                ) : (
+                  students.map(([id, name]) => (
+                    <th key={id} scope="col" className="w-32">
+                      {name}
+                    </th>
+                  ))
                 )}
               </tr>
             </thead>
             <tbody>
-              {visibleSlots.map((s) => {
-                const display = formatSlotDisplay(s);
+              {[...new Set(visibleSlots.map((s) => s.claimDefinitionId))].map((claimId) => {
+                const group = slots.filter((s) => s.claimDefinitionId === claimId);
+                const claim = group[0]!;
                 return (
-                  <tr key={`${slotKey(s)}-${s.rowVersion}`} className="align-top">
-                    <td>
-                      <p className="font-medium">
-                        <span className="figures text-muted-foreground">{s.claimCode}</span> ·{' '}
-                        {s.title}
-                        {s.studentName && (
-                          <span className="text-muted-foreground"> — {s.studentName}</span>
-                        )}
-                      </p>
-                      {(s.note || s.evidenceRefs || s.initialValue !== null) && (
-                        <div className="text-muted-foreground mt-1 space-y-0.5 text-xs">
-                          {s.note && <p>Ghi chú: {s.note}</p>}
-                          {s.evidenceRefs && (
-                            <p className="font-mono break-all">{s.evidenceRefs}</p>
-                          )}
-                          {s.initialValue !== null && (
-                            <p className="figures">Giá trị ban đầu lúc khoá: {s.initialValue}</p>
+                  <tr key={claimId} className="align-top">
+                    <th scope="row" className="min-w-64 text-left font-normal">
+                      <span className="figures text-muted-foreground font-medium">
+                        {claim.claimCode}
+                      </span>{' '}
+                      · {claim.title}
+                      {claim.threshold !== null && (
+                        <span className="figures text-muted-foreground block text-xs">
+                          Ngưỡng{' '}
+                          {claim.comparator
+                            ? (COMPARATOR_LABEL[claim.comparator] ?? claim.comparator)
+                            : ''}{' '}
+                          {claim.threshold}
+                        </span>
+                      )}
+                    </th>
+                    {claim.studentId === null ? (
+                      <td colSpan={students.length || 1}>
+                        <div className="flex items-center gap-2">
+                          {cell(claim)}
+                          {students.length > 0 && (
+                            <span className="text-muted-foreground text-xs">cả nhóm</span>
                           )}
                         </div>
-                      )}
-                    </td>
-                    <td className="figures text-muted-foreground text-xs whitespace-nowrap">
-                      {s.threshold !== null
-                        ? `${s.comparator ? (COMPARATOR_LABEL[s.comparator] ?? s.comparator) : ''} ${s.threshold}`.trim()
-                        : '—'}
-                    </td>
-                    <td>
-                      <StatusTag tone={display.hasValue ? 'success' : 'neutral'}>
-                        {display.hasValue && <Check className="size-3" aria-hidden="true" />}
-                        {display.label}
-                      </StatusTag>
-                      {s.recordedAt && (
-                        <p className="text-muted-foreground mt-1 text-xs">
-                          {formatShortDateTime(s.recordedAt)}
-                        </p>
-                      )}
-                    </td>
-                    {!readOnly && (
-                      <td className="text-right whitespace-nowrap">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          aria-label={`Chỉnh sửa ${s.claimCode}${s.studentName ? ` — ${s.studentName}` : ''}`}
-                          onClick={() => setEditingKey(slotKey(s))}
-                        >
-                          <Pencil className="size-3.5" aria-hidden="true" />
-                          Chỉnh sửa
-                        </Button>
                       </td>
+                    ) : (
+                      students.map(([id]) => {
+                        const s = group.find((x) => x.studentId === id);
+                        return <td key={`${id}-${s?.rowVersion}`}>{s ? cell(s) : '—'}</td>;
+                      })
                     )}
                   </tr>
                 );

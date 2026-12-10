@@ -7,6 +7,7 @@ import { routes } from '@/app/router';
 import { useSession } from '@/stores/session';
 import type { AccountRole, AuthSession, Me } from '@/types/auth';
 
+import { describeAvailability } from '../availability-summary';
 import type { LecturerAvailability, TeamAvailability } from '../types';
 
 function session(roles: AccountRole[]): AuthSession {
@@ -103,7 +104,7 @@ describe('SCR-30 · lịch rảnh giảng viên', () => {
     });
     const save = screen.getByRole('button', { name: 'Lưu lịch rảnh' });
     expect(save).toBeDisabled();
-    fireEvent.click(screen.getAllByRole('checkbox')[0]!);
+    fireEvent.click(screen.getAllByRole('button', { name: /^Slot 1/ })[0]!);
     expect(save).toBeEnabled();
   });
 });
@@ -182,5 +183,48 @@ describe('SCR-25 · một màn xếp lịch', () => {
     );
     expect(screen.queryByText('FA26SE102')).not.toBeInTheDocument();
     expect(screen.getByText('Chọn ngày review và sinh slot')).toBeInTheDocument();
+  });
+});
+
+describe('SCR-31 · lọc "Lịch của tôi"', () => {
+  const item = (id: number, role: string, status: string) => ({
+    reviewSessionId: id,
+    role,
+    status,
+    roundName: `Mốc ${id}`,
+    projectCode: 'FA26SE101',
+    councilCode: 'C1',
+    councilMembers: [],
+    roomCode: 'AL-201',
+    building: null,
+    meetingUrl: null,
+    startAt: `2026-11-1${id}T01:00:00Z`,
+    endAt: `2026-11-1${id}T02:00:00Z`,
+  });
+
+  it('bấm một ô số thì chỉ còn buổi thuộc mục đó', () => {
+    renderAt('/me/schedule', 'Lecturer', (c) => {
+      c.setQueryData(
+        ['sch', 'my-schedule', { includeCancelled: false }],
+        [item(1, 'Chair', 'Completed'), item(2, 'Reviewer', 'Scheduled')],
+      );
+    });
+    expect(screen.getAllByText('Mốc 1').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /chưa diễn ra/ }));
+    expect(screen.queryByText('Mốc 1')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Mốc 2').length).toBeGreaterThan(0);
+  });
+});
+
+describe('describeAvailability', () => {
+  const slots = [slot(1, 1, false), slot(2, 2, false), slot(3, 7, false)];
+
+  it('gọi đúng tên: cả ngày, nửa ngày, hoặc đếm slot', () => {
+    // slot(n) bắt đầu 0n:00Z — tức 08:00, 09:00 (sáng) và 14:00 (chiều) giờ Việt Nam.
+    expect(describeAvailability(slots, new Set())).toEqual([]);
+    expect(describeAvailability(slots, new Set([1, 2, 3]))).toEqual(['cả ngày Thứ 3 (10/11)']);
+    expect(describeAvailability(slots, new Set([1, 2]))).toEqual(['buổi sáng Thứ 3 (10/11)']);
+    expect(describeAvailability(slots, new Set([3]))).toEqual(['buổi chiều Thứ 3 (10/11)']);
+    expect(describeAvailability(slots, new Set([1, 3]))).toEqual(['2 slot Thứ 3 (10/11)']);
   });
 });
