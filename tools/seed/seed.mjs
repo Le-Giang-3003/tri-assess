@@ -312,6 +312,9 @@ stage('13. Nhóm A: khoá đánh giá → quyết định → công bố → đ�
   log(' kết quả công bố:', sug);
 }
 
+stage('14. Đủ chuỗi 5 mốc');
+await import('./rounds.mjs');
+
 // ---- kết quả ----
 stage('XONG — tài khoản (mật khẩu chung: giá trị Seed:FirstAdminPassword trong appsettings.Development.json)');
 log(` Admin (chỉ role Admin)  : ${ADMIN_EMAIL}`);

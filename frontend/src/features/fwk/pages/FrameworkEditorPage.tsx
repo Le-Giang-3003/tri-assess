@@ -22,6 +22,7 @@ import { formText } from '@/lib/utils';
 
 import { useClaims, useFramework, useScoreComponents, useUpdateFramework } from '../api/fwk-api';
 import { fieldError, parseDecimal } from '../claim-form';
+import { ClaimDialog } from '../components/ClaimDialog';
 import { ClaimEditor } from '../components/ClaimEditor';
 import { ClaimLedger } from '../components/ClaimLedger';
 import { FrameworkStatusTag } from '../components/FrameworkStatusTag';
@@ -138,7 +139,7 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
       {update.error && <ProblemNotice error={update.error} messages={FWK_MESSAGES} />}
       {framework.isEditable && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" variant="outline" disabled={update.isPending}>
+          <Button type="submit" variant="default" disabled={update.isPending}>
             Lưu thông tin khung
           </Button>
           {update.isSuccess && !update.isPending && (
@@ -179,6 +180,27 @@ function Claims({ framework }: { framework: Framework }) {
     setParams(next, { replace: true });
   };
 
+  // Đặt trong popup đang mở: popup modal chặn mọi thứ phía sau, để ở trang thì không bấm được.
+  const notice = blocker.state === 'blocked' && (
+    <div
+      role="group"
+      aria-label="Thay đổi chưa lưu"
+      className="border-border bg-background space-y-3 rounded-md border px-3 py-3"
+    >
+      <p ref={blockedRef} tabIndex={-1} className="max-w-[64ch] text-sm outline-none">
+        Còn nhận định đang sửa mà chưa lưu. Đi tiếp sẽ bỏ các thay đổi đó.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="destructive" onClick={() => blocker.proceed()}>
+          Bỏ thay đổi và đi tiếp
+        </Button>
+        <Button type="button" variant="outline" onClick={() => blocker.reset()}>
+          Ở lại sửa tiếp
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <Section
       id="claims"
@@ -187,41 +209,30 @@ function Claims({ framework }: { framework: Framework }) {
       className="xl:col-span-12"
     >
       <div className="space-y-4">
-        {blocker.state === 'blocked' && (
-          <div
-            role="group"
-            aria-label="Thay đổi chưa lưu"
-            className="border-border bg-background sticky bottom-4 z-10 space-y-3 rounded-md border px-3 py-3"
-          >
-            <p ref={blockedRef} tabIndex={-1} className="max-w-[64ch] text-sm outline-none">
-              Còn nhận định đang sửa mà chưa lưu. Đi tiếp sẽ bỏ các thay đổi đó.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="destructive" onClick={() => blocker.proceed()}>
-                Bỏ thay đổi và đi tiếp
-              </Button>
-              <Button type="button" variant="outline" onClick={() => blocker.reset()}>
-                Ở lại sửa tiếp
-              </Button>
-            </div>
-          </div>
-        )}
-        {framework.isEditable && !adding && (
+        {framework.isEditable && (
           <Button type="button" variant="create" onClick={() => setAdding(true)}>
             <Plus aria-hidden="true" />
             Thêm nhận định
           </Button>
         )}
         {adding && (
-          <ClaimEditor
-            framework={framework}
-            onDirtyChange={reportDirty('new')}
-            onClose={() => setAdding(false)}
-            onCreated={(code) => {
-              setAdding(false);
-              open(code);
+          <ClaimDialog
+            title="Thêm nhận định"
+            onClose={() => {
+              if (!dirty.get('new')) setAdding(false);
             }}
-          />
+          >
+            {notice}
+            <ClaimEditor
+              framework={framework}
+              onDirtyChange={reportDirty('new')}
+              onClose={() => setAdding(false)}
+              onCreated={(code) => {
+                setAdding(false);
+                open(code);
+              }}
+            />
+          </ClaimDialog>
         )}
         <Loaded query={claims} rows={8} messages={FWK_MESSAGES}>
           {(list) =>
@@ -234,6 +245,7 @@ function Claims({ framework }: { framework: Framework }) {
                 framework={framework}
                 claims={list}
                 openCode={openCode}
+                notice={adding ? null : notice}
                 onToggle={(code) => open(openCode === code ? null : code)}
                 editor={(c) => (
                   <ClaimEditor

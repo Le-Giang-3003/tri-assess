@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { Note } from '@/components/common/DataList';
+import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Skeleton } from '@/components/common/Page';
 import { PanelLink } from '@/components/common/PanelLink';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { ROUTES } from '@/constants/routes';
 import { formatCount, formatDate, formatDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 import { cn } from '@/lib/utils';
 
 import { useImports, usePreflight, useRounds, useTeams, useTerms } from '../api/acd-api';
@@ -196,7 +197,7 @@ function TermMeta({ term: t }: { term: Term }) {
       <span className="text-foreground">
         <span className="figures font-semibold">{t.code}</span> · {t.name}
       </span>
-      <span>· {TERM_STATUS_LABEL[t.status]}</span>
+      <StatusTag tone={statusTone(t.status)}>{TERM_STATUS_LABEL[t.status]}</StatusTag>
       <span className="figures">
         · {formatDate(t.startDate)} – {formatDate(t.endDate)}
       </span>

@@ -40,7 +40,7 @@ function formatLockRemaining(lockAt: string, nowMs: number) {
   if (hours >= 1) {
     return {
       label: `Còn ${hours} giờ ${minutes} phút`,
-      tone: 'strong' as const,
+      tone: 'warning' as const,
     };
   }
   return {
@@ -79,7 +79,7 @@ export function SubmissionStatusList({ data, columns = 4 }: { data: Submission; 
         <div className="border-border bg-muted/25 min-w-0 space-y-1.5 rounded-lg border p-3.5">
           <span className="text-muted-foreground block text-xs">Trạng thái</span>
           <div className="flex flex-wrap items-center gap-1.5">
-            <StatusTag tone={data.status === 'Draft' ? 'strong' : 'neutral'}>
+            <StatusTag tone={data.status === 'Draft' ? 'warning' : 'success'}>
               {SUBMISSION_STATUS_LABEL[data.status]}
             </StatusTag>
             {/* Thuộc tính của bản đã niêm phong, không phải một trạng thái (SRS §3.1.5). */}
@@ -213,7 +213,7 @@ function ArtifactItem({
           <span className="figures bg-muted/60 rounded px-2 py-0.5 text-xs font-medium">
             v{artifact.version}
           </span>
-          {showLatestBadge && <StatusTag tone="strong">Mới nhất</StatusTag>}
+          {showLatestBadge && <StatusTag tone="info">Mới nhất</StatusTag>}
           {showFinalBadge && <StatusTag tone="neutral">Bản chấm</StatusTag>}
         </div>
 

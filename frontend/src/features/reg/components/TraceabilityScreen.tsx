@@ -6,6 +6,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { formatCount, formatDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 import { cn } from '@/lib/utils';
 
 import { useExportTraceability, useTraceability } from '../api/reg-api';
@@ -14,8 +15,8 @@ import type { TraceabilityUseCase } from '../types';
 
 function UseCaseVerdict({ uc }: { uc: TraceabilityUseCase }) {
   if (uc.isContradictedByDemo) return <StatusTag tone="alert">Demo mâu thuẫn</StatusTag>;
-  if (uc.isCompleted) return <StatusTag tone="strong">Hoàn thành</StatusTag>;
-  if (uc.isClaimedButNotVerified) return <StatusTag>Khai xong, chưa chứng minh</StatusTag>;
+  if (uc.isCompleted) return <StatusTag tone="success">Hoàn thành</StatusTag>;
+  if (uc.isClaimedButNotVerified) return <StatusTag tone="warning">Khai xong, chưa chứng minh</StatusTag>;
   return <Missing>Chưa hoàn thành</Missing>;
 }
 
@@ -30,9 +31,9 @@ function UseCaseLines({ list }: { list: TraceabilityUseCase[] }) {
           <div className="min-w-0">
             <span className="figures font-medium">{uc.code}</span> {uc.name}
             <span className="text-muted-foreground block text-xs">
-              Nhóm khai: {TEAM_STATUS_LABEL[uc.teamStatus]}
+              Nhóm khai: <StatusTag tone={statusTone(uc.teamStatus)}>{TEAM_STATUS_LABEL[uc.teamStatus]}</StatusTag>
               {uc.supervisorConfirmedAt ? ' · GVHD đã xác nhận' : ''} · Demo:{' '}
-              {DEMO_RESULT_LABEL[uc.demoResult]}
+              <StatusTag tone={statusTone(uc.demoResult)}>{DEMO_RESULT_LABEL[uc.demoResult]}</StatusTag>
             </span>
             <span className="text-muted-foreground block text-xs">
               Workflow:{' '}
@@ -148,7 +149,7 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
                         {f.isOutOfScope ? (
                           <StatusTag>Ngoài phạm vi</StatusTag>
                         ) : f.hasCompletedUseCase ? (
-                          <StatusTag tone="strong">Đã chứng minh</StatusTag>
+                          <StatusTag tone="success">Đã chứng minh</StatusTag>
                         ) : (
                           <StatusTag tone="alert">Chưa chứng minh</StatusTag>
                         )}

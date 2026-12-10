@@ -161,7 +161,7 @@ function TeamAvailability({
             <Section id="info" title="Thông tin quy định & tiến độ chọn slot">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">
-                  <StatusTag tone={data.isOpen ? 'strong' : 'neutral'}>
+                  <StatusTag tone={data.isOpen ? 'success' : 'neutral'}>
                     {data.isOpen ? 'Đang mở đăng ký' : 'Đã đóng'}
                   </StatusTag>
                 </Row>
@@ -171,7 +171,7 @@ function TeamAvailability({
                       {formatCount(selectedCount)}/{formatCount(requiredCount)}
                     </span>
                     {/* Chưa đủ số là việc còn phải làm, không phải lỗi — nên không dùng tông đỏ. */}
-                    <StatusTag tone={isExactCount ? 'strong' : 'neutral'}>
+                    <StatusTag tone={isExactCount ? 'success' : 'warning'}>
                       {isExactCount ? 'Đủ slot' : 'Cần đúng số slot mốc yêu cầu'}
                     </StatusTag>
                   </span>

@@ -23,7 +23,7 @@ function eventStyle(type: NotificationType) {
     case 'EarlyWarning':
     case 'ActionItemDue':
     case 'LockAtApproaching':
-      return { Icon: Clock, color: 'bg-amber-500/10 text-amber-800 dark:text-amber-300' };
+      return { Icon: Clock, color: 'bg-status-warning-bg text-status-warning' };
     case 'SchedulePublished':
     case 'SessionRescheduled':
       return { Icon: CalendarCheck, color: 'bg-sky-500/10 text-sky-800 dark:text-sky-300' };
@@ -91,7 +91,7 @@ export function NotificationsPage() {
                     </span>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <StatusTag tone={n.isRead ? 'neutral' : 'strong'}>
+                        <StatusTag tone={n.isRead ? 'neutral' : 'info'}>
                           {NOTIFICATION_TYPE_LABEL[n.type]}
                         </StatusTag>
                         <span className="text-muted-foreground">

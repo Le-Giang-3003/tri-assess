@@ -290,13 +290,13 @@ export function InternalScreen({ teamId }: { teamId: number }) {
         <div className="flex flex-wrap items-center gap-2">
           <SourceBadge source="Internal" note="GVHD" />
           {internal.data?.sealedAt ? (
-            <StatusTag tone="neutral">
+            <StatusTag tone="success">
               <Lock className="size-3" aria-hidden="true" />
               Niêm phong {formatShortDateTime(internal.data.sealedAt)}
             </StatusTag>
           ) : (
             lockAt && (
-              <StatusTag tone={isOverdueLock ? 'alert' : 'strong'}>
+              <StatusTag tone={isOverdueLock ? 'alert' : 'warning'}>
                 <Clock className="size-3" aria-hidden="true" />
                 Hạn niêm phong: {formatDateTime(lockAt)}
               </StatusTag>

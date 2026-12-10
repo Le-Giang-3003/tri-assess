@@ -25,6 +25,7 @@ import { TEAM_STATUS_LABEL } from '@/features/reg/labels';
 import type { UseCaseTeamStatus } from '@/features/reg/types';
 import { formatClock, formatShortDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
+import { statusTone } from '@/lib/status-tone';
 
 import {
   useAddMinute,
@@ -91,7 +92,7 @@ function AttendanceForm({
           <p className="figures text-muted-foreground text-sm">
             Đã điểm danh {markedCount} / {rows.length} thành viên
           </p>
-          {dirty && !readOnly && <StatusTag tone="strong">Có thay đổi chưa lưu</StatusTag>}
+          {dirty && !readOnly && <StatusTag tone="warning">Có thay đổi chưa lưu</StatusTag>}
         </div>
         {!readOnly && (
           <Button
@@ -132,12 +133,7 @@ function AttendanceForm({
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
-                className={
-                  r.isPresent === true
-                    ? 'border-foreground/55 bg-surface-subtle text-foreground hover:bg-surface-subtle font-semibold'
-                    : 'text-muted-foreground'
-                }
+                variant={r.isPresent === true ? 'default' : 'outline'}
                 aria-pressed={r.isPresent === true}
                 disabled={readOnly}
                 onClick={() => set(i, { isPresent: r.isPresent === true ? null : true })}
@@ -213,7 +209,7 @@ export function AttendanceTab({
       {(data) => (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <StatusTag tone={data.isComplete ? 'strong' : 'neutral'}>
+            <StatusTag tone={data.isComplete ? 'success' : 'warning'}>
               {data.isComplete && <Check className="size-3" aria-hidden="true" />}
               {data.isComplete ? 'Đã điểm danh đủ' : 'Chưa điểm danh đủ'}
             </StatusTag>
@@ -347,7 +343,7 @@ function DemoForm({
             </span>
           )}
         </div>
-        {dirty && !readOnly && <StatusTag tone="strong">Có thay đổi chưa lưu</StatusTag>}
+        {dirty && !readOnly && <StatusTag tone="warning">Có thay đổi chưa lưu</StatusTag>}
       </div>
       <div className="space-y-2">
         <Field label="SHA bản demo" hint="40 ký tự hex; bỏ trống thì giữ giá trị cũ.">
@@ -476,7 +472,9 @@ function DemoForm({
                   </div>
                   <p className="text-muted-foreground text-xs">
                     Nhóm khai:{' '}
-                    {TEAM_STATUS_LABEL[u.teamStatus as UseCaseTeamStatus] ?? u.teamStatus}
+                    <StatusTag tone={statusTone(u.teamStatus)}>
+                      {TEAM_STATUS_LABEL[u.teamStatus as UseCaseTeamStatus] ?? u.teamStatus}
+                    </StatusTag>
                     {' · '}
                     <span className="figures">{u.transactionCount} giao dịch</span>
                     {u.isCompleted && ' · Đã chứng minh hoàn thành (BR-33)'}
@@ -763,7 +761,7 @@ function IssuesBlock({
               <StatusTag tone={set.showStopperCount > 0 ? 'alert' : 'neutral'}>
                 <span className="figures">{set.showStopperCount}</span> chặn demo
               </StatusTag>
-              <StatusTag tone={set.logicErrorCount > 0 ? 'strong' : 'neutral'}>
+              <StatusTag tone={set.logicErrorCount > 0 ? 'warning' : 'neutral'}>
                 <span className="figures">{set.logicErrorCount}</span> lỗi logic
               </StatusTag>
               <StatusTag tone="neutral">
@@ -1126,7 +1124,7 @@ function MinuteRow({ entry, readOnly }: { entry: MinuteEntry; readOnly: boolean 
             >
               Nạp bản máy chủ
             </Button>
-            <Button
+            <Button variant="destructive"
               type="button"
               size="sm"
               disabled={edit.isPending || !content.trim()}

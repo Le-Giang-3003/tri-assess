@@ -150,7 +150,7 @@ function renderAt(path: string, seed: (client: QueryClient) => void, roles: Acco
 afterEach(() => useSession.setState({ session: null, endedReason: null }));
 
 describe('SCR-18 · màn soạn khung', () => {
-  // Màn rộng: bảng nhận định (dưới 640px là danh sách hai tầng).
+  // Màn rộng.
   beforeEach(() => {
     vi.spyOn(window, 'matchMedia').mockImplementation(
       (query: string) =>
@@ -174,14 +174,13 @@ describe('SCR-18 · màn soạn khung', () => {
     c.setQueryData(['fwk', 'preflight', fw.id], preflight);
   };
 
-  it('khung Nháp: bảng nhận định, ngưỡng chưa chốt, danh sách chặn publish', () => {
+  it('khung Nháp: thẻ nhận định, ngưỡng chưa chốt, danh sách chặn publish', () => {
     renderAt('/pm/frameworks/4', seed(framework), ['ProgramManager']);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('SE-COMMITTEE-1.1 v1');
     expect(screen.getByText('chưa chốt')).toBeInTheDocument();
-    expect(screen.getByText('owned_path_commit_share')).toBeInTheDocument();
-    // "Đánh giá ở" và "Trần áp lên" là hai cột riêng.
-    expect(screen.getByRole('columnheader', { name: 'Đánh giá ở' })).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Trần áp lên' })).toBeInTheDocument();
+    // "Đánh giá ở" và "Trần áp lên" là hai ô riêng trên mỗi thẻ.
+    expect(screen.getAllByText('Đánh giá ở')).toHaveLength(2);
+    expect(screen.getAllByText('Trần áp lên')).toHaveLength(2);
     expect(screen.getByText(/Còn/)).toHaveTextContent('Còn 2 việc');
     expect(screen.getByRole('button', { name: /Publish SE-COMMITTEE-1.1 v1/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Thêm nhận định' })).toBeInTheDocument();
@@ -209,7 +208,8 @@ describe('SCR-18 · màn soạn khung', () => {
     fireEvent.keyDown(consequence, { key: 'Escape' });
     expect(screen.getByRole('button', { name: 'Đóng' })).toHaveFocus();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sửa C4' }));
+    // Popup đang mở: Esc là đường rời đi, và còn dở thì bị chặn lại hỏi.
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(screen.getByText(/Đi tiếp sẽ bỏ các thay đổi đó/)).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: 'Ở lại sửa tiếp' }));
     expect(screen.getByLabelText('Nội dung nhận định')).toHaveValue('Nội dung đã đổi');
@@ -375,7 +375,7 @@ describe('SCR-19 · lịch sử tiêu chí', () => {
 });
 
 describe('SCR-18 · dưới 640px', () => {
-  it('bảng nhận định thành danh sách hai tầng, vẫn mở được form', () => {
+  it('thẻ nhận định vẫn báo thiếu nguồn và mở được form', () => {
     renderAt(
       '/pm/frameworks/4?claim=C4',
       (c) => {

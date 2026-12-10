@@ -101,24 +101,24 @@
 
 /* Shared semantic colors; aliases below keep existing components compatible. */
 :root {
-  --canvas: #ffffff;
-  --surface: #ffffff;
-  --surface-subtle: #f2f4f7;
-  --surface-raised: #ffffff;
-  --text: #182235;
-  --heading: #10264f;
-  --text-secondary: #394b64;
-  --text-disabled: #667487;
-  --border-subtle: #cbd5e1;
-  --control-border: #77869a;
-  --primary: #2155d6;
+  --canvas: #f5f6f8;
+  --surface: #fcfcfd;
+  --surface-subtle: #eef0f3;
+  --surface-raised: #fefefe;
+  --text: #222428;
+  --heading: #18181b;
+  --text-secondary: #4a4f59;
+  --text-disabled: #676d78;
+  --border-subtle: #e2e5ea;
+  --control-border: #7d838e;
+  --primary: #4f46e5;
   --on-primary: #ffffff;
-  --primary-hover: #1a44b2;
-  --primary-pressed: #14368f;
-  --selected-bg: #e8eeff;
-  --selected-fg: #173f9c;
-  --link: #244db5;
-  --focus-ring: #2155d6;
+  --primary-hover: #4338ca;
+  --primary-pressed: #3730a3;
+  --selected-bg: #eeeefd;
+  --selected-fg: #3730a3;
+  --link: #4338ca;
+  --focus-ring: #4f46e5;
   /* Ba trụ theo cam kết nhận diện đã được người dùng xác nhận 2026-10-26 (PRODUCT.md — Brand
      Commitments): teal Internal, tím External, cam đất Industry. */
   --source-internal: #0f766e;
@@ -129,10 +129,10 @@
   --source-industry-bg: #fdeee2;
   /* Illustration regions use the source foreground as a solid fill. */
   --on-source-solid: #ffffff;
-  --status-success: #334155;
-  --status-success-bg: #f1f5f9;
-  --status-warning: #92400e;
-  --status-warning-bg: #fffbeb;
+  --status-success: #166534;
+  --status-success-bg: #e7f6ec;
+  --status-warning: #a8430c;
+  --status-warning-bg: #fff1e8;
   --status-error: #b91c1c;
   --status-error-bg: #fef2f2;
   --status-info: #334155;
@@ -188,7 +188,7 @@
   --chart-4: var(--text-secondary);
   --chart-5: var(--primary);
   --radius: 0.375rem;
-  --menu-shadow: 0 8px 24px -12px rgb(32 38 48 / 0.22);
+  --menu-shadow: 0 8px 24px -12px rgb(24 24 27 / 0.14);
   color-scheme: light;
 }
 
@@ -203,14 +203,14 @@
   --text-disabled: #929ba7;
   --border-subtle: #4b5664;
   --control-border: #8995a3;
-  --primary: #a7b7d8;
-  --on-primary: #1c2a42;
-  --primary-hover: #bdc9e0;
-  --primary-pressed: #cbd5e7;
-  --selected-bg: #303c51;
-  --selected-fg: #dce5f5;
-  --link: #b8c8e6;
-  --focus-ring: #a7b7d8;
+  --primary: #a5b4fc;
+  --on-primary: #1e1b4b;
+  --primary-hover: #bcc6fd;
+  --primary-pressed: #c7d2fe;
+  --selected-bg: #33365a;
+  --selected-fg: #e0e7ff;
+  --link: #b4c0fd;
+  --focus-ring: #a5b4fc;
   --source-internal: #4fb8ab;
   --source-internal-bg: #113230;
   --source-external: #bd94dc;
@@ -218,10 +218,10 @@
   --source-industry: #e5a65c;
   --source-industry-bg: #3b2410;
   --on-source-solid: #0f172a;
-  --status-success: #cbd5e1;
-  --status-success-bg: #1e293b;
-  --status-warning: #d6bd77;
-  --status-warning-bg: #393126;
+  --status-success: #86efac;
+  --status-success-bg: #1e3a2b;
+  --status-warning: #fdba74;
+  --status-warning-bg: #43291b;
   --status-error: #e9a5a9;
   --status-error-bg: #3b282c;
   --status-info: #cbd5e1;
@@ -307,29 +307,29 @@
   translate: 0 1px;
 }
 [data-slot='button'][data-variant='default']:not(:disabled) {
-  box-shadow: 0 3px 10px rgb(33 85 214 / 0.22);
+  box-shadow: 0 1px 2px rgb(24 24 27 / 0.1);
 }
 [data-slot='button'][data-variant='default']:hover:not(:disabled) {
-  box-shadow: 0 6px 16px rgb(33 85 214 / 0.28);
+  box-shadow: 0 4px 10px rgb(79 70 229 / 0.18);
 }
 [data-slot='button'][data-variant='create']:not(:disabled) {
-  box-shadow: 0 3px 10px rgb(24 122 72 / 0.22);
+  box-shadow: 0 1px 2px rgb(24 24 27 / 0.1);
 }
 [data-slot='button'][data-variant='create']:hover:not(:disabled) {
-  box-shadow: 0 6px 16px rgb(24 122 72 / 0.28);
+  box-shadow: 0 4px 10px rgb(24 122 72 / 0.18);
 }
 .dark [data-slot='button']:is([data-variant='default'], [data-variant='create'], [data-variant='secondary'], [data-variant='outline'], [data-variant='destructive']) {
   box-shadow: none;
 }
 [data-slot='button'][data-variant='secondary'] {
-  border-color: #dec1ec;
-  background: #f3e8fa;
-  color: #6c287f;
-  box-shadow: 0 2px 7px rgb(108 40 127 / 0.11);
+  border-color: var(--border-subtle);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgb(24 24 27 / 0.05);
 }
 [data-slot='button'][data-variant='secondary']:hover:not(:disabled) {
-  background: #e9d3f5;
-  box-shadow: 0 5px 12px rgb(108 40 127 / 0.16);
+  background: var(--surface-subtle);
+  box-shadow: 0 4px 10px rgb(24 24 27 / 0.08);
 }
 .dark [data-slot='button'][data-variant='secondary'] {
   border-color: #786a7e;
@@ -340,30 +340,30 @@
   background: #584b5e;
 }
 [data-slot='button'][data-variant='outline'] {
-  border-color: #d2a16c;
-  background: #fff8eb;
-  color: #80450d;
-  box-shadow: 0 2px 6px rgb(128 69 13 / 0.08);
+  border-color: #cfd3da;
+  background: #eceef2;
+  color: #26282e;
+  box-shadow: 0 1px 2px rgb(24 24 27 / 0.05);
 }
 [data-slot='button'][data-variant='outline']:hover:not(:disabled) {
-  background: #ffedcf;
-  box-shadow: 0 5px 12px rgb(128 69 13 / 0.14);
+  background: #dfe2e8;
+  box-shadow: 0 4px 10px rgb(24 24 27 / 0.1);
 }
 .dark [data-slot='button'][data-variant='outline'] {
-  border-color: #877565;
-  background: #433c35;
-  color: #e2c49d;
+  border-color: #5c6674;
+  background: #363d49;
+  color: #e4e8ec;
 }
 .dark [data-slot='button'][data-variant='outline']:hover:not(:disabled) {
-  background: #54493d;
+  background: #424a58;
 }
 [data-slot='button'][data-variant='ghost'] {
-  color: #096a64;
+  color: var(--text-secondary);
 }
 [data-slot='button'][data-variant='ghost']:hover:not(:disabled),
 [data-slot='button'][data-variant='ghost'][aria-expanded='true'] {
-  background: #e5f3f0;
-  color: #07534f;
+  background: var(--surface-subtle);
+  color: var(--text);
 }
 .dark [data-slot='button'][data-variant='ghost'] {
   color: #9fc8c0;
@@ -374,14 +374,14 @@
   color: #c4dcd6;
 }
 [data-slot='button'][data-variant='destructive'] {
-  border-color: #e9a6ab;
+  border-color: #efc4c7;
   background: #fff0f0;
   color: #a3262c;
-  box-shadow: 0 2px 7px rgb(163 38 44 / 0.1);
+  box-shadow: 0 1px 2px rgb(24 24 27 / 0.06);
 }
 [data-slot='button'][data-variant='destructive']:hover:not(:disabled) {
   background: #ffe0e2;
-  box-shadow: 0 5px 12px rgb(163 38 44 / 0.16);
+  box-shadow: 0 4px 10px rgb(163 38 44 / 0.12);
 }
 .dark [data-slot='button'][data-variant='destructive'] {
   border-color: #8b6268;
@@ -392,10 +392,10 @@
   background: #5a3b41;
 }
 [data-slot='button'][data-variant='link'] {
-  color: #5237a7;
+  color: var(--link);
 }
 [data-slot='button'][data-variant='link']:hover:not(:disabled) {
-  color: #382488;
+  color: var(--primary-hover);
   text-decoration: underline;
 }
 .dark [data-slot='button'][data-variant='link'] {
@@ -532,6 +532,234 @@
   border-color: var(--status-error);
 }
 
+/* Nội dung "bay vào" khi mở trang (`main` có key theo đường dẫn nên đổi trang là phát lại): các khu của
+   trang và các thẻ trong `.stagger` trồi lên lần lượt. `backwards` để xong là trả lại transform cho hover. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.98;
+  }
+}
+.page-heading,
+.page-body .section,
+.stagger > * {
+  animation: rise 420ms var(--ease) backwards;
+}
+.page-body .section:nth-of-type(2),
+.stagger > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.page-body .section:nth-of-type(3),
+.stagger > :nth-child(3) {
+  animation-delay: 140ms;
+}
+.page-body .section:nth-of-type(4),
+.stagger > :nth-child(4) {
+  animation-delay: 210ms;
+}
+.page-body .section:nth-of-type(n + 5),
+.stagger > :nth-child(5) {
+  animation-delay: 280ms;
+}
+.stagger > :nth-child(n + 6) {
+  animation-delay: 340ms;
+}
+
+/* Đường nối "đang chảy" cho các thiết kế theo tuyến. Chuyển động chỉ minh hoạ hướng đi — nghĩa vẫn
+   nằm ở nhãn trạng thái. `.flow-line` dọc: `done` có mũi tên chạy xuống, `live` thêm nét đứt trôi,
+   `todo` đứng yên. `.flow-next` là mũi tên giữa hai bước nằm ngang. */
+.flow-line {
+  width: 2px;
+  background: var(--border);
+}
+.flow-line.done {
+  background: var(--status-success);
+}
+.flow-line.live,
+.flow-line.todo {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--flow, var(--border)) 0 6px,
+    transparent 6px 12px
+  );
+}
+.flow-line.live {
+  --flow: var(--primary);
+  animation: flow-dash 700ms linear infinite;
+}
+.flow-line:is(.done, .live)::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--primary);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  animation: flow-arrow 1.8s ease-in-out infinite;
+}
+.flow-line.done::after {
+  border-color: var(--status-success);
+}
+@keyframes flow-dash {
+  to {
+    background-position: 0 12px;
+  }
+}
+@keyframes flow-arrow {
+  from {
+    top: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    top: calc(100% - 8px);
+    opacity: 0;
+  }
+}
+.flow-next {
+  animation: flow-next 1.2s ease-in-out infinite;
+}
+@keyframes flow-next {
+  0%,
+  100% {
+    translate: -3px 0;
+    opacity: 0.45;
+  }
+  50% {
+    translate: 3px 0;
+    opacity: 1;
+  }
+}
+/* Nút của bước đang chạy: vòng sóng lan ra. */
+.flow-pulse {
+  animation: flow-pulse 1.8s ease-out infinite;
+}
+@keyframes flow-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+/* Lưới lịch (slot × ngày): ô hiện theo sóng chéo `--d` = hàng + cột, rê chuột thì sáng cả hàng lẫn
+   cột để lần ra khung giờ và ngày, ô đang chọn toả sóng. */
+.mesh td > * {
+  animation: cell-in 320ms var(--ease) backwards;
+  animation-delay: calc(var(--d, 0) * 45ms);
+}
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+.mesh td {
+  transition: background-color 160ms ease;
+}
+.mesh tbody tr:hover td,
+.mesh:has(td:nth-child(2):hover) td:nth-child(2),
+.mesh:has(td:nth-child(3):hover) td:nth-child(3),
+.mesh:has(td:nth-child(4):hover) td:nth-child(4),
+.mesh:has(td:nth-child(5):hover) td:nth-child(5),
+.mesh:has(td:nth-child(6):hover) td:nth-child(6),
+.mesh:has(td:nth-child(7):hover) td:nth-child(7),
+.mesh:has(td:nth-child(8):hover) td:nth-child(8) {
+  background-color: color-mix(in oklab, var(--primary) 7%, transparent);
+}
+.mesh td > :is(button, label) {
+  transition: translate 160ms var(--ease);
+}
+.mesh td > :is(button, label):hover {
+  translate: 0 -2px;
+}
+.mesh td > [aria-pressed='true'] {
+  animation: flow-pulse 1.8s ease-out infinite;
+}
+/* Lặp vô hạn với 0.01ms sẽ thành nhấp nháy, nên tắt hẳn khi giảm chuyển động. */
+@media (prefers-reduced-motion: reduce) {
+  .flow-line.live,
+  .flow-line::after,
+  .flow-next,
+  .flow-pulse,
+  .mesh td > * {
+    animation: none !important;
+  }
+  .flow-line::after {
+    display: none;
+  }
+}
+
+/* Thẻ bấm được: nhấc lên, một vệt sáng quét ngang. */
+.lift {
+  position: relative;
+  overflow: hidden;
+  transition:
+    translate 220ms var(--ease),
+    box-shadow 220ms var(--ease),
+    border-color 220ms ease;
+}
+.lift:hover {
+  translate: 0 -4px;
+  box-shadow: 0 12px 24px -12px rgb(24 24 27 / 0.25);
+}
+.lift::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    color-mix(in oklab, var(--primary) 12%, transparent) 50%,
+    transparent 65%
+  );
+  translate: -100% 0;
+}
+.lift:hover::before {
+  translate: 100% 0;
+  transition: translate 700ms ease;
+}
+/* Con số đếm từ 0 lên `--to` bằng CSS counter. Giá trị thật nằm ở phần `sr-only` cạnh nó. */
+@property --count {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+.count-up {
+  --count: var(--to);
+  counter-reset: n var(--count);
+  animation: count-up 900ms var(--ease);
+}
+.count-up::after {
+  content: counter(n);
+}
+@keyframes count-up {
+  from {
+    --count: 0;
+  }
+}
+/* Chấm của nhãn cảnh báo / lỗi nháy ba nhịp rồi yên — gọi mắt tới mà không quấy mãi. */
+.tag.warning::before,
+.tag.alert::before {
+  animation: blink 900ms ease-in-out 3;
+}
+@keyframes blink {
+  50% {
+    scale: 1.9;
+    opacity: 0.35;
+  }
+}
+/* Menu thả và popover bung ra từ phía nút mở. */
+[data-radix-popper-content-wrapper] > * {
+  animation: rise 180ms var(--ease);
+}
+
 /* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */
 .pop-in {
   animation: pop 240ms var(--ease) both;
@@ -542,6 +770,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -619,7 +848,7 @@
     .obs-workspace
   )
   .section {
-  padding: 1.25rem;
+  padding: 1.5rem;
   border-radius: 0.75rem;
 }
 :is(
@@ -787,12 +1016,6 @@
 :is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace) .ledger td {
   padding: 0.875rem 0.75rem;
 }
-:is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace)
-  .ledger
-  tbody
-  tr {
-  animation: none;
-}
 .usr-person-link {
   display: flex;
   align-items: center;
@@ -819,6 +1042,28 @@
   color: var(--text);
   font-size: 0.8125rem;
   line-height: 1.25rem;
+}
+.usr-role-chip[data-role='Admin'] {
+  --chip: #9d174d;
+}
+.usr-role-chip[data-role='ProgramManager'] {
+  --chip: #4338ca;
+}
+.usr-role-chip[data-role='Lecturer'] {
+  --chip: #075985;
+}
+.usr-role-chip[data-role='Student'] {
+  --chip: #3f6212;
+}
+.usr-role-chip[data-role] {
+  border-color: color-mix(in oklab, var(--chip) 35%, transparent);
+  background: color-mix(in oklab, var(--chip) 10%, var(--surface));
+  color: var(--chip);
+  font-weight: 600;
+}
+.dark .usr-role-chip[data-role] {
+  background: color-mix(in oklab, var(--chip) 30%, var(--surface));
+  color: color-mix(in oklab, var(--chip) 30%, white);
 }
 :is(.usr-workspace, .acd-workspace, .fwk-workspace, .reg-workspace, .sch-workspace)
   .ledger
@@ -893,12 +1138,6 @@
 }
 .fwk-score-fields {
   align-items: end;
-}
-.fwk-workspace .fwk-claim-scroll {
-  container-type: inline-size;
-}
-.fwk-workspace .fwk-claim-editor {
-  width: calc(100cqw - 1.5rem);
 }
 @media (max-width: 639px) {
   .fwk-workspace input:not([type='checkbox']):not([type='radio']):not([type='hidden']),

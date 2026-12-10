@@ -18,7 +18,7 @@ export function InlineConfirm({
   canConfirm = true,
   onConfirm,
   children,
-  variant = 'outline',
+  variant = 'default',
   className,
 }: {
   label: ReactNode;

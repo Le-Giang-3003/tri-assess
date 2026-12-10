@@ -46,7 +46,7 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
       <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">{roundName}</span>
-          <StatusTag tone={latestRun?.isApplied ? 'strong' : 'neutral'}>
+          <StatusTag tone={latestRun?.isApplied ? 'success' : 'warning'}>
             {latestRun?.isApplied ? 'Đã áp dụng lịch' : 'Chưa áp dụng'}
           </StatusTag>
         </div>
@@ -69,10 +69,10 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
                 <StatusTag
                   tone={
                     latestRun.status === 'Succeeded'
-                      ? 'strong'
+                      ? 'success'
                       : latestRun.status === 'Infeasible' || latestRun.status === 'Failed'
                         ? 'alert'
-                        : 'neutral'
+                        : 'info'
                   }
                 >
                   {SCHEDULE_RUN_STATUS_LABEL[latestRun.status]}
@@ -171,7 +171,7 @@ function LecturerAvailabilityContent({
     <div className="space-y-4">
       <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
         <span className="text-sm font-medium">{roundName}</span>
-        <StatusTag tone={data.isOpen ? 'strong' : 'neutral'}>
+        <StatusTag tone={data.isOpen ? 'success' : 'neutral'}>
           {data.isOpen ? 'Đang mở đăng ký' : 'Đã đóng'}
         </StatusTag>
       </div>
@@ -273,8 +273,8 @@ export function LecturerSchedulePanel() {
                 {formatDateTime(item.startAt)} – {formatClock(item.endAt)}
               </span>
               <div className="flex items-center gap-1.5">
-                {item.status === 'InProgress' && <StatusTag tone="strong">Đang diễn ra</StatusTag>}
-                <StatusTag tone="strong">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
+                {item.status === 'InProgress' && <StatusTag tone="info">Đang diễn ra</StatusTag>}
+                <StatusTag tone="info">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
               </div>
             </div>
             <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -358,7 +358,7 @@ function StudentScheduleContent({
         <div className="border-border space-y-3 border-b pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-medium">Buổi bảo vệ sắp tới</span>
-            <StatusTag tone="strong">{teamSession.councilCode}</StatusTag>
+            <StatusTag tone="info">{teamSession.councilCode}</StatusTag>
           </div>
           <div className="space-y-1 text-xs">
             <div className="flex items-center gap-2">
@@ -395,11 +395,11 @@ function StudentScheduleContent({
             <dd className="figures font-medium">
               {formatCount(aData.selectedCount)}/{formatCount(aData.requiredSlotCount)} slot{' '}
               {aData.selectedCount === aData.requiredSlotCount ? (
-                <StatusTag tone="strong" className="ml-2">
+                <StatusTag tone="success" className="ml-2">
                   Đủ slot
                 </StatusTag>
               ) : (
-                <StatusTag tone="neutral" className="ml-2">
+                <StatusTag tone="warning" className="ml-2">
                   Chưa đủ
                 </StatusTag>
               )}

@@ -1,4 +1,12 @@
-import { Check, CopyPlus, CornerDownRight, Plus, TriangleAlert } from 'lucide-react';
+import {
+  ChartNoAxesColumn,
+  Check,
+  CopyPlus,
+  CornerDownRight,
+  Plus,
+  TriangleAlert,
+  Waypoints,
+} from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -11,6 +19,7 @@ import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
+import { useCarryOverCandidates } from '@/features/tri/api/tri-api';
 import { cn, formText } from '@/lib/utils';
 import type { MilestoneType } from '@/types/auth';
 
@@ -137,7 +146,7 @@ function AddRound({
 function ChainTimeline({ rounds }: { rounds: Round[] }) {
   const nameOf = new Map(rounds.map((r) => [r.id, r.name]));
   return (
-    <ol className="relative" aria-label="Chuỗi mốc của kỳ">
+    <ol className="stagger relative" aria-label="Chuỗi mốc của kỳ">
       {rounds.map((r, i) => {
         const at = ROUND_STATUSES.indexOf(r.status);
         const last = i === rounds.length - 1;
@@ -150,8 +159,8 @@ function ChainTimeline({ rounds }: { rounds: Round[] }) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute top-9 -bottom-1 w-px',
-                    closed ? 'bg-foreground' : 'bg-border',
+                    'flow-line absolute top-11 bottom-0',
+                    closed ? 'done' : draft ? 'todo' : 'live',
                   )}
                 />
               )}
@@ -160,7 +169,7 @@ function ChainTimeline({ rounds }: { rounds: Round[] }) {
                 className={cn(
                   'figures z-10 mt-1 grid size-9 shrink-0 place-items-center rounded-full border-2 text-sm font-semibold',
                   draft && 'border-border text-muted-foreground bg-surface border-dashed',
-                  !draft && !closed && 'border-foreground text-foreground bg-surface',
+                  !draft && !closed && 'border-primary text-primary bg-surface flow-pulse',
                   closed && 'border-foreground bg-foreground text-surface',
                 )}
               >
@@ -181,9 +190,22 @@ function ChainTimeline({ rounds }: { rounds: Round[] }) {
                       {MILESTONE_TYPE_LABEL[r.milestoneType]} · {OUTCOME_MODE_LABEL[r.outcomeMode]}
                     </p>
                   </div>
-                  <StatusTag tone={draft || closed ? 'neutral' : 'strong'}>
-                    {ROUND_STATUS_LABEL[r.status]}
-                  </StatusTag>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusTag tone={draft ? 'neutral' : closed ? 'success' : 'info'}>
+                      {ROUND_STATUS_LABEL[r.status]}
+                    </StatusTag>
+                    {r.milestoneType === 'SecondDefense' && <CarryOverLink roundId={r.id} />}
+                    {/* Mốc Nháp chưa có gì để theo dõi. */}
+                    {!draft && (
+                      <Button asChild size="sm" variant="outline">
+                        <Link to={`${ROUTES.pmProgress}?round=${r.id}`}>
+                          <ChartNoAxesColumn aria-hidden="true" />
+                          Xem tiến độ
+                          <span className="sr-only"> của {r.name}</span>
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs">
@@ -207,7 +229,7 @@ function ChainTimeline({ rounds }: { rounds: Round[] }) {
                         key={st}
                         aria-hidden="true"
                         className={cn(
-                          'h-1 flex-1 rounded-full',
+                          'line-draw h-1 flex-1 rounded-full',
                           k <= at ? 'bg-foreground' : 'bg-border',
                         )}
                       />
@@ -230,6 +252,19 @@ function ChainTimeline({ rounds }: { rounds: Round[] }) {
         );
       })}
     </ol>
+  );
+}
+
+/** Lối vào SCR-29 (FR-TRI-14), kèm số hạng mục đang chờ chuyển. */
+function CarryOverLink({ roundId }: { roundId: number }) {
+  const waiting = useCarryOverCandidates(roundId).data?.filter((c) => !c.alreadyTransferred).length;
+  return (
+    <Button asChild size="sm" variant={waiting ? 'default' : 'outline'}>
+      <Link to={`${ROUTES.pmCarryOver}?round=${roundId}`}>
+        <Waypoints aria-hidden="true" />
+        Chuyển hạng mục{waiting ? ` (${waiting})` : ''}
+      </Link>
+    </Button>
   );
 }
 
@@ -317,7 +352,7 @@ function CloneChain({ target, terms }: { target: Term; terms: Term[] }) {
                       <>
                         {r.framework.code} v{r.framework.version}{' '}
                         {r.framework.changedFromSource && (
-                          <StatusTag tone="strong">khác kỳ nguồn</StatusTag>
+                          <StatusTag tone="warning">khác kỳ nguồn</StatusTag>
                         )}
                       </>
                     ) : (

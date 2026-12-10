@@ -46,7 +46,7 @@ function ShareAllocationBar({ total }: { total: number }) {
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="figures font-medium">Tổng phân bổ: {total}% / 100%</span>
-        <StatusTag tone={valid ? 'strong' : 'alert'}>
+        <StatusTag tone={valid ? 'success' : 'alert'}>
           {valid ? (
             <>
               <Check className="size-3" aria-hidden="true" />
@@ -431,7 +431,7 @@ function Editor({
         >
           Lưu bảng đóng góp
         </Button>
-        {dirty && <StatusTag tone="strong">Có thay đổi chưa lưu</StatusTag>}
+        {dirty && <StatusTag tone="warning">Có thay đổi chưa lưu</StatusTag>}
         <span className="figures text-muted-foreground text-sm">
           Tổng giờ công: {totalHours} giờ · Tổng tỉ lệ: {total}%
         </span>
@@ -501,7 +501,7 @@ export function ContributionsSection({
         return (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <StatusTag tone={data.isConfirmed ? 'strong' : 'neutral'}>
+              <StatusTag tone={data.isConfirmed ? 'success' : 'warning'}>
                 {data.isConfirmed && <Check className="size-3" aria-hidden="true" />}
                 {data.isConfirmed && data.supervisorConfirmedAt
                   ? `GVHD đã xác nhận ${formatDateTime(data.supervisorConfirmedAt)}`
@@ -610,7 +610,7 @@ export function ContributionsSection({
             {canConfirm && !isSealed && (
               <div className="space-y-2">
                 <Button
-                  variant="outline"
+                  variant="default"
                   disabled={confirm.isPending || data.isConfirmed || data.totalSharePercent !== 100}
                   onClick={() => confirm.mutate()}
                 >

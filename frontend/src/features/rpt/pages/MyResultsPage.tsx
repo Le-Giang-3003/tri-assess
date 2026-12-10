@@ -15,6 +15,7 @@ import {
   TRI_MESSAGES,
 } from '@/features/tri/labels';
 import { formatDateTime, formatShortDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 
 import { useMyResults } from '../api/rpt-api';
 import { CLAIM_VERDICT_LABEL, RPT_MESSAGES } from '../labels';
@@ -56,11 +57,13 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
         <div className="flex flex-wrap gap-x-8 gap-y-2">
           <div>
             Nhóm {r.projectCode}:{' '}
-            <b>{r.teamOutcome ? OUTCOME_LABEL[r.teamOutcome] : 'Không có kết luận'}</b>
+            <StatusTag tone={statusTone(r.teamOutcome)}>
+              {r.teamOutcome ? OUTCOME_LABEL[r.teamOutcome] : 'Không có kết luận'}
+            </StatusTag>
           </div>
           {r.myOutcome && (
             <div>
-              Của bạn: <b>{mine ? OUTCOME_LABEL[mine] : 'Chưa có'}</b>
+              Của bạn: <StatusTag tone={statusTone(mine)}>{mine ? OUTCOME_LABEL[mine] : 'Chưa có'}</StatusTag>
             </div>
           )}
           {r.myTotalScore !== null && (
@@ -128,7 +131,7 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
                   <StatusTag tone={a.priority === 'Mandatory' ? 'strong' : 'neutral'}>
                     {PRIORITY_LABEL[a.priority]}
                   </StatusTag>
-                  <StatusTag>{ACTION_STATUS_LABEL[a.status]}</StatusTag>
+                  <StatusTag tone={statusTone(a.status)}>{ACTION_STATUS_LABEL[a.status]}</StatusTag>
                   {a.dueAt && (
                     <span className="text-muted-foreground">
                       hạn {formatShortDateTime(a.dueAt)}

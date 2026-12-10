@@ -140,7 +140,7 @@ function LecturerAvailability({
             <Section id="info" title="Thông tin mốc & thời hạn">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">
-                  <StatusTag tone={data.isOpen ? 'strong' : 'neutral'}>
+                  <StatusTag tone={data.isOpen ? 'success' : 'neutral'}>
                     {data.isOpen ? 'Đang mở đăng ký' : 'Đã đóng'}
                   </StatusTag>
                 </Row>

@@ -7,6 +7,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatShortDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 
 import {
   useAddActionItem,
@@ -194,10 +195,10 @@ export function ActionItems({ decision }: { decision: Decision }) {
           <li key={item.id} className="space-y-2 py-2.5 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{item.code}</span>
-              <StatusTag tone={item.priority === 'Mandatory' ? 'strong' : 'neutral'}>
+              <StatusTag tone={item.priority === 'Mandatory' ? 'warning' : 'neutral'}>
                 {PRIORITY_LABEL[item.priority]}
               </StatusTag>
-              {published && <StatusTag>{ACTION_STATUS_LABEL[item.status]}</StatusTag>}
+              {published && <StatusTag tone={statusTone(item.status)}>{ACTION_STATUS_LABEL[item.status]}</StatusTag>}
               {item.dueAt && (
                 <span className="text-muted-foreground">hạn {formatShortDateTime(item.dueAt)}</span>
               )}

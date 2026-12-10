@@ -81,7 +81,7 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
           )}
         </Field>
         {canSync && (
-          <Button variant="outline" disabled={sync.isPending} onClick={() => sync.mutate()}>
+          <Button variant="default" disabled={sync.isPending} onClick={() => sync.mutate()}>
             <RefreshCw aria-hidden="true" /> Đồng bộ repository
           </Button>
         )}

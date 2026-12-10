@@ -153,13 +153,34 @@ describe('Phân quyền màn SCH (lớp 1 của NFR-05)', () => {
 
   it.each([
     ['/pm/rooms', 'ProgramManager', 'Phòng hội đồng'],
-    ['/pm/schedule/5', 'ProgramManager', 'Lượt xếp lịch'],
-    ['/pm/schedule/5/board', 'ProgramManager', 'Bảng xếp lịch'],
+    ['/pm/schedule/5', 'ProgramManager', 'Xếp lịch'],
+    ['/pm/schedule/5/board', 'ProgramManager', 'Xếp lịch'],
     ['/admin/catalogs', 'Admin', 'Tag tài liệu & khuôn slot'],
     ['/cnc/sessions', 'Lecturer', 'Lịch của tôi'],
   ] as [string, AccountRole, string][])('%s mở được với %s', (path, role, title) => {
     renderAt(path, role, seed);
     expect(screen.queryByText(denied)).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+  });
+});
+
+describe('SCR-25 · một màn xếp lịch', () => {
+  const team = (id: number, status: string) => ({ id, projectCode: `FA26SE10${id}`, status });
+
+  it('nhóm chưa có lượt nằm ở cột "Chưa xếp", nhóm tạm dừng thì không; chỉ rõ việc tiếp theo', () => {
+    renderAt('/pm/schedule/5', 'ProgramManager', (c) => {
+      c.setQueryData(['acd', 'terms'], [term]);
+      c.setQueryData(['acd', 'rounds', 1], [{ ...round, status: 'Scheduling' }]);
+      c.setQueryData(['sch', 'time-slots', 5], []);
+      c.setQueryData(['sch', 'councils', 5], []);
+      c.setQueryData(['acd', 'teams', 1, { page: 1, pageSize: 100 }], {
+        items: [team(1, 'Active'), team(2, 'Suspended')],
+      });
+    });
+    expect(screen.getByRole('complementary', { name: 'Nhóm chưa xếp' })).toHaveTextContent(
+      'FA26SE101',
+    );
+    expect(screen.queryByText('FA26SE102')).not.toBeInTheDocument();
+    expect(screen.getByText('Chọn ngày review và sinh slot')).toBeInTheDocument();
   });
 });

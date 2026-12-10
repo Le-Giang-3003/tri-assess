@@ -48,7 +48,7 @@ function TeamDescription({ teamId, canWrite }: { teamId: number; canWrite: boole
         )}
       </Field>
       {update.error && <ProblemNotice error={update.error} messages={REG_MESSAGES} />}
-      <Button type="submit" variant="outline" disabled={update.isPending || !team.data}>
+      <Button type="submit" variant="default" disabled={update.isPending || !team.data}>
         Lưu mô tả
       </Button>
     </form>

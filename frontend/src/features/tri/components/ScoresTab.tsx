@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
-import { Note } from '@/components/common/DataList';
+import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { statusTone } from '@/lib/status-tone';
 
 import { useDefenseScores, useSaveDefenseScores, useScoreAggregate } from '../api/tri-api';
 import { OUTCOME_LABEL, TRI_MESSAGES } from '../labels';
@@ -94,7 +95,12 @@ export function AggregateView({ a, title }: { a: DefenseScoreAggregate; title: s
         {a.students.map((s) => (
           <li key={s.studentId}>
             {s.fullName}: <b>{s.totalScore ?? 'chưa đủ điểm'}</b>
-            {s.finalResult && ` · ${OUTCOME_LABEL[s.finalResult]}`}
+            {s.finalResult && (
+              <>
+                {' · '}
+                <StatusTag tone={statusTone(s.finalResult)}>{OUTCOME_LABEL[s.finalResult]}</StatusTag>
+              </>
+            )}
             {s.componentsBelowFloor.length > 0 &&
               ` · dưới sàn: ${s.componentsBelowFloor.join(', ')}`}
           </li>

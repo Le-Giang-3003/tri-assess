@@ -189,7 +189,7 @@ function RegistrationLine({ teamId }: { teamId: number }) {
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
       <span className="figures">Phiếu v{latest.versionLabel}</span>
       {latest.status === 'Submitted' ? (
-        <StatusTag tone="strong">Chờ bạn duyệt</StatusTag>
+        <StatusTag tone="warning">Chờ bạn duyệt</StatusTag>
       ) : (
         // Cùng chữ với bảng sinh viên; tông trung tính vì với GVHD đây là việc đã làm, không phải lỗi.
         <StatusTag>{returned ? 'Bị trả lại' : VERSION_STATUS_LABEL[latest.status]}</StatusTag>
@@ -461,7 +461,7 @@ function RegistrationOfTeam({ teamId, isLeader }: { teamId: number; isLeader: bo
               <Row label="Bản mới nhất">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="figures">v{latest.versionLabel}</span>
-                  <StatusTag tone={returned ? 'alert' : 'neutral'}>
+                  <StatusTag tone={returned ? 'alert' : latest.status === 'Baseline' ? 'success' : 'info'}>
                     {returned ? 'Bị trả lại' : VERSION_STATUS_LABEL[latest.status]}
                   </StatusTag>
                 </span>

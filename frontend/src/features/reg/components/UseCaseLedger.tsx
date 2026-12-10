@@ -11,6 +11,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatCount, formatShortDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 import { cn, formText } from '@/lib/utils';
 
 import {
@@ -177,7 +178,7 @@ function Sources({ uc }: { uc: UseCase }) {
   return (
     <>
       <td>
-        {TEAM_STATUS_LABEL[uc.teamStatus]}
+        <StatusTag tone={statusTone(uc.teamStatus)}>{TEAM_STATUS_LABEL[uc.teamStatus]}</StatusTag>
         <span className="text-muted-foreground block text-xs">
           {uc.supervisorConfirmedAt ? (
             <>
@@ -190,7 +191,7 @@ function Sources({ uc }: { uc: UseCase }) {
         </span>
       </td>
       <td className={cn('px-3 py-2.5', uc.isContradictedByDemo && 'text-destructive font-medium')}>
-        {DEMO_RESULT_LABEL[uc.demoResult]}
+        <StatusTag tone={statusTone(uc.demoResult)}>{DEMO_RESULT_LABEL[uc.demoResult]}</StatusTag>
         {uc.demoTransactionsVerified && (
           <span className="text-muted-foreground block text-xs font-normal">
             đã kiểm số transaction
@@ -240,7 +241,7 @@ export function UseCaseLedger({
             <>
               <Button
                 type="button"
-                variant="outline"
+                variant="default"
                 disabled={picked.size === 0 || confirm.isPending}
                 onClick={() =>
                   void confirm.mutateAsync([...picked]).then(
@@ -381,9 +382,9 @@ export function UseCaseLedger({
                               {uc.isContradictedByDemo ? (
                                 <StatusTag tone="alert">Demo mâu thuẫn</StatusTag>
                               ) : uc.isCompleted ? (
-                                <StatusTag tone="strong">Hoàn thành</StatusTag>
+                                <StatusTag tone="success">Hoàn thành</StatusTag>
                               ) : uc.isClaimedButNotVerified ? (
-                                <StatusTag>Khai xong, chưa chứng minh</StatusTag>
+                                <StatusTag tone="warning">Khai xong, chưa chứng minh</StatusTag>
                               ) : (
                                 <Missing>Chưa hoàn thành</Missing>
                               )}

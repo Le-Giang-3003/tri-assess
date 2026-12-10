@@ -68,7 +68,7 @@ function TraceabilitySummaryBlock({ matrix }: { matrix: TraceabilityMatrix }) {
               {f.isOutOfScope ? (
                 <StatusTag>Ngoài phạm vi</StatusTag>
               ) : f.hasCompletedUseCase ? (
-                <StatusTag tone="strong">Đã chứng minh</StatusTag>
+                <StatusTag tone="success">Đã chứng minh</StatusTag>
               ) : (
                 <StatusTag tone="alert">Chưa chứng minh</StatusTag>
               )}

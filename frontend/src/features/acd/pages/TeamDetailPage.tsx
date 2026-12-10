@@ -2,7 +2,7 @@ import { CircleCheck } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 
-import { Missing, Note, Row } from '@/components/common/DataList';
+import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -13,6 +13,7 @@ import { MAX_SUPERVISORS_PER_TEAM } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
 import { formatDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
+import { statusTone } from '@/lib/status-tone';
 import { formText } from '@/lib/utils';
 
 import { useTeam, useUpdateTeam } from '../api/acd-api';
@@ -177,7 +178,9 @@ export default function TeamDetailPage() {
           <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <Section id="info" title="Thông tin" className="xl:col-span-5">
               <dl className="border-border border-t">
-                <Row label="Trạng thái">{TEAM_STATUS_LABEL[t.status]}</Row>
+                <Row label="Trạng thái">
+                  <StatusTag tone={statusTone(t.status)}>{TEAM_STATUS_LABEL[t.status]}</StatusTag>
+                </Row>
                 <Row label="Mô tả đề tài">
                   {t.description ?? <Missing>Leader chưa viết</Missing>}
                 </Row>

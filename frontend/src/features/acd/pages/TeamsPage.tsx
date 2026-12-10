@@ -297,7 +297,7 @@ export default function TeamsPage() {
                             <StatusTag tone="alert">Chưa có GVHD</StatusTag>
                           )}
                           {t.status !== 'Active' && (
-                            <StatusTag>{TEAM_STATUS_LABEL[t.status]}</StatusTag>
+                            <StatusTag tone={t.status === 'Suspended' ? 'warning' : 'success'}>{TEAM_STATUS_LABEL[t.status]}</StatusTag>
                           )}
                         </p>
                       </li>

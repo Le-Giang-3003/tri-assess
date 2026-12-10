@@ -2,7 +2,7 @@
 
 ## 1. Project & Design Vision
 
-**Modern Enterprise SaaS + Academic Analytics:** giúp người dùng tìm việc cần làm, hiểu trạng thái và đối chiếu bằng chứng trong đúng kỳ, nhóm, mốc và phiên bản. Bảng màu ở §4 là token đang triển khai trong `frontend/src/styles/globals.css`. Cập nhật 2026-12-09: theme sáng dùng nền trắng thật và panel trắng có ranh giới rõ, chữ mực đậm; action xanh cobalt tách khỏi ba màu nguồn đã xác nhận trong `PRODUCT.md`. Theme tối dùng nền than trung tính và action sáng rõ.
+**Modern Enterprise SaaS + Academic Analytics:** giúp người dùng tìm việc cần làm, hiểu trạng thái và đối chiếu bằng chứng trong đúng kỳ, nhóm, mốc và phiên bản. Bảng màu ở §4 là token đang triển khai trong `frontend/src/styles/globals.css`. Cập nhật 2026-12-10: theme sáng không dùng trắng tuyệt đối (canvas xám rất nhẹ, panel gần trắng, tách khối bằng sắc độ + viền mờ 1px + bóng nhẹ), chữ xám than; action xanh chàm (indigo) tách khỏi ba màu nguồn đã xác nhận trong `PRODUCT.md`. Theme tối dùng nền than trung tính và action sáng rõ.
 
 Ưu tiên: nghiệp vụ/phân quyền thực → usability/accessibility → nhất quán sản phẩm → thẩm mỹ → skill. Không tự điền giả định khi chưa rõ contract.
 
@@ -21,13 +21,13 @@
 
 ## 3. Visual Direction
 
-Canvas trắng thật, panel trắng có viền và khoảng cách rõ, action **xanh cobalt** độc lập với ba màu nguồn: teal Internal, tím External, cam đất Industry. Tiêu đề dùng mực xanh đậm và weight700; chữ phụ đậm vừa đủ để đọc cả ở cỡ nhỏ; mục điều hướng đang chọn dùng chữ xanh trên nền chọn. Selection có nhãn và marker. Căn trái, mật độ vừa; màu nguồn dùng có giới hạn, không biến toàn dashboard thành ba mảng màu. Bản sắc đến từ tiêu chí–nguồn–phiên bản–bằng chứng và dấu tam giác hiện có. Auth illustration không lấn form trên mobile/màn thấp; không bắt buộc vẽ lại logo.
+Canvas xám rất nhẹ, panel gần trắng có viền mờ và khoảng thở rộng, action **xanh chàm (indigo)** độc lập với ba màu nguồn: teal Internal, tím External, cam đất Industry. Tiêu đề dùng xám than gần đen và weight700; chữ phụ đậm vừa đủ để đọc cả ở cỡ nhỏ; mục điều hướng đang chọn dùng chữ xanh trên nền chọn. Selection có nhãn và marker. Căn trái, mật độ vừa; màu nguồn dùng có giới hạn, không biến toàn dashboard thành ba mảng màu. Bản sắc đến từ tiêu chí–nguồn–phiên bản–bằng chứng và dấu tam giác hiện có. Auth illustration không lấn form trên mobile/màn thấp; không bắt buộc vẽ lại logo.
 
 Panel border 1px/radius8px; section đơn giản có thể chỉ cần heading/whitespace. Tránh quá hai lớp surface bao cùng nội dung. Không bắt buộc vạch2px, một cột dưới1280px, một CTA toàn màn hoặc cấm mọi card/shadow/KPI.
 
 Cấu trúc ưu tiên: page header/context → việc/filter → dữ liệu/bằng chứng → action đúng ngữ cảnh. Không thêm action/filter chưa có.
 
-**Cấp nhìn của nút.** Thao tác tạo hoặc thêm mới dùng xanh lá `create`; xóa, gỡ, vô hiệu và từ chối dùng đỏ nhạt `destructive`, kể cả nút xác nhận. Lưu, chốt, đăng và công bố dùng cobalt `default`. Secondary tím hồng, outline hổ phách cho lọc/xem/quay lại, ghost teal đậm cho control nhỏ và link tím chàm. Mỗi loại có hover rõ; nút nền/viền nhấc nhẹ khi hover, hạ khi nhấn, tắt chuyển động khi người dùng chọn reduced motion. Khi nút tạo mở form rồi đổi thành “Đóng”, nó trở về `outline`; form dùng xanh lá lúc thêm và màu khác khi lưu sửa.
+**Cấp nhìn của nút.** Thao tác tạo hoặc thêm mới dùng xanh lá `create`; xóa, gỡ, vô hiệu và từ chối dùng đỏ nhạt `destructive`, kể cả nút xác nhận. Lưu, chốt, đăng và công bố dùng indigo `default`. Theme sáng chỉ nhấn bằng indigo (cộng xanh lá/đỏ cho tạo/xóa): outline (lọc/xem/huỷ/quay lại) xám than nhạt, secondary và ghost trung tính, link indigo. Mỗi loại có hover rõ; nút nền/viền nhấc nhẹ khi hover, hạ khi nhấn, tắt chuyển động khi người dùng chọn reduced motion. Khi nút tạo mở form rồi đổi thành “Đóng”, nó trở về `outline`; form dùng xanh lá lúc thêm và màu khác khi lưu sửa.
 
 ## 4. Color System & Semantic Tokens
 
@@ -37,24 +37,24 @@ Semantic token đích theo theme; HEX màu đặc. Không giảm opacity tùy ti
 
 | Token | Light | Dark | Mục đích |
 |---|---|---|---|
-| canvas | #FFFFFF | #15191F | Nền app |
-| surface | #FFFFFF | #242A33 | Panel/sidebar/form |
-| surface-subtle | #F2F4F7 | #2E3540 | Header bảng/hover/track |
-| surface-raised | #FFFFFF | #373F4B | Menu/dialog/drawer |
-| text | #182235 | #E4E8EC | Chữ chính, dịu hơn trắng thuần |
-| heading | #10264F | #EEF1F3 | Tiêu đề trang/khu |
-| text-secondary | #394B64 | #BAC3CD | Hint/metadata/planned |
-| text-disabled | #667487 | #929BA7 | Chỉ control inactive |
-| border-subtle | #CBD5E1 | #4B5664 | Divider trang trí |
-| control-border | #77869A | #8995A3 | Ranh giới input/control |
-| primary | #2155D6 | #A7B7D8 | Action chính xanh cobalt, độc lập với nguồn |
-| on-primary | #FFFFFF | #1C2A42 | Chữ/icon trên primary |
-| primary-hover | #1A44B2 | #BDC9E0 | Hover |
-| primary-pressed | #14368F | #CBD5E7 | Pressed |
-| selected-bg | #E8EEFF | #303C51 | Nav/tab/row chọn |
-| selected-fg | #173F9C | #DCE5F5 | Chữ chọn + marker/weight |
-| link | #244DB5 | #B8C8E6 | Link có underline trong prose |
-| focus-ring | #2155D6 | #A7B7D8 | Outline 2px/offset 2px; chỉ focus, không mã nguồn/trạng thái |
+| canvas | #F5F6F8 | #15191F | Nền app |
+| surface | #FCFCFD | #242A33 | Panel/sidebar/form |
+| surface-subtle | #EEF0F3 | #2E3540 | Header bảng/hover/track |
+| surface-raised | #FEFEFE | #373F4B | Menu/dialog/drawer |
+| text | #222428 | #E4E8EC | Chữ chính, dịu hơn trắng thuần |
+| heading | #18181B | #EEF1F3 | Tiêu đề trang/khu |
+| text-secondary | #4A4F59 | #BAC3CD | Hint/metadata/planned |
+| text-disabled | #676D78 | #929BA7 | Chỉ control inactive |
+| border-subtle | #E2E5EA | #4B5664 | Divider trang trí |
+| control-border | #7D838E | #8995A3 | Ranh giới input/control |
+| primary | #4F46E5 | #A5B4FC | Action chính xanh chàm (indigo), độc lập với nguồn |
+| on-primary | #FFFFFF | #1E1B4B | Chữ/icon trên primary |
+| primary-hover | #4338CA | #BCC6FD | Hover |
+| primary-pressed | #3730A3 | #C7D2FE | Pressed |
+| selected-bg | #EEEEFD | #33365A | Nav/tab/row chọn |
+| selected-fg | #3730A3 | #E0E7FF | Chữ chọn + marker/weight |
+| link | #4338CA | #B4C0FD | Link có underline trong prose |
+| focus-ring | #4F46E5 | #A5B4FC | Outline 2px/offset 2px; chỉ focus, không mã nguồn/trạng thái |
 
 Focus trên nút nền màu có khoảng ngăn surface trung tính; kiểm tra màu liền kề. Border-subtle không là dấu nhận biết control/focus duy nhất.
 
@@ -62,13 +62,13 @@ Focus trên nút nền màu có khoảng ngăn surface trung tính; kiểm tra m
 
 | Variant | Light | Dark | Vai trò |
 |---|---|---|---|
-| default | #2155D6 / #FFFFFF | #A7B7D8 / #1C2A42 | Hành động chính, nền đặc; chỉ theme sáng có bóng |
+| default | #4F46E5 / #FFFFFF | #A5B4FC / #1E1B4B | Hành động chính, nền đặc; chỉ theme sáng có bóng |
 | create | #187A48 / #FFFFFF | #9FC9AF / #1C382B | Tạo/thêm mới, xanh lá dịu trong theme tối |
-| secondary | #F3E8FA / #6C287F | #4A4050 / #DED0E4 | Hành động phụ, nền tím hồng |
-| outline | #FFF8EB / #80450D | #433C35 / #E2C49D | Lọc, xem, quay lại; viền hổ phách |
-| ghost | trong suốt / #096A64 | trong suốt / #9FC8C0 | Control nhỏ, nền chỉ xuất hiện khi hover |
+| secondary | #FCFCFD / #222428 | #4A4050 / #DED0E4 | Hành động phụ, trung tính ở theme sáng |
+| outline | #ECEEF2 / #26282E | #363D49 / #E4E8EC | Lọc, xem, huỷ, quay lại; xám than nhạt |
+| ghost | trong suốt / #4A4F59 | trong suốt / #9FC8C0 | Control nhỏ, nền chỉ xuất hiện khi hover |
 | destructive | #FFF0F0 / #A3262C | #493439 / #EAB7BC | Xóa/gỡ/vô hiệu/từ chối, nền đỏ nhạt có viền |
-| link | trong suốt / #5237A7 | trong suốt / #C7B9E5 | Hành động dạng chữ, gạch chân khi hover |
+| link | trong suốt / #4338CA | trong suốt / #C7B9E5 | Hành động dạng chữ, gạch chân khi hover |
 
 Màu nút biểu thị ý nghĩa thao tác, không biểu thị Internal/External/Industry hoặc kết quả nghiệp vụ. Hover của nút nền/viền nhấc 2px rồi hạ 1px khi nhấn; reduced motion bỏ dịch chuyển.
 
@@ -76,15 +76,15 @@ Màu nút biểu thị ý nghĩa thao tác, không biểu thị Internal/Externa
 
 | Token FG / BG | Light FG / BG | Dark FG / BG | Dùng khi |
 |---|---|---|---|
-| status-success / status-success-bg | #334155 / #F1F5F9 | #CBD5E1 / #1E293B | Thành công đã xác nhận: chữ cụ thể + icon tick, không xanh lá |
-| status-warning / status-warning-bg | #92400E / #FFFBEB | #D6BD77 / #393126 | Cảnh báo có nghĩa nghiệp vụ |
+| status-success / status-success-bg | #166534 / #E7F6EC | #86EFAC / #1E3A2B | Xong, đã công bố, đang bật: chữ cụ thể + màu xanh lá |
+| status-warning / status-warning-bg | #A8430C / #FFF1E8 | #FDBA74 / #43291B | Đang chờ người làm, cảnh báo nghiệp vụ (cam, không dùng hổ phách) |
 | status-error / status-error-bg | #B91C1C / #FEF2F2 | #E9A5A9 / #3B282C | Lỗi/thất bại/mâu thuẫn thực |
 | status-info / status-info-bg | #334155 / #F1F5F9 | #CBD5E1 / #1E293B | Thông tin: nhãn/icon info, không xanh nguồn |
 | status-neutral / status-neutral-bg | #334155 / #F1F5F9 | #CBD5E1 / #1E293B | Trạng thái trung tính |
 
 Dùng FG cho icon/viền mang nghĩa. Success/info chủ động dùng cặp trung tính, phân biệt bằng nhãn rõ và icon tương ứng; không lấy màu External làm dấu “đạt”. Warning giữ amber, error giữ đỏ; không lấy màu nguồn làm warning hay info. Amber và cam cùng họ ấm nên warning luôn có icon cảnh báo + nội dung cảnh báo; nhãn nguồn có tiền tố “Nguồn:” khi đặt cạnh trạng thái. Không suy ra nghĩa chỉ từ sắc độ.
 
-Không tự đổi mapping enum→tone vì có thêm palette. StatusTag hiện có neutral/strong/alert: neutral dùng cặp neutral; strong dùng text trên surface-subtle weight600; alert dùng cặp error. Strong không đồng nghĩa đạt. Đổi màu success/info trong tài liệu không thay enum, verdict hay mapping hiện hữu trong code.
+StatusTag có neutral/success/info/warning/alert/strong (cập nhật 2026-12-10): success = xong/đang bật, info = đang diễn ra hoặc vai, warning = chờ người làm, alert = lỗi/mâu thuẫn, neutral = còn lại. Chữ luôn đứng cùng màu. Nhãn role: Admin hồng đậm, Program Manager chàm, Giảng viên xanh trời, Sinh viên xanh rêu.
 
 ### Ba nguồn tiêu chí
 
@@ -102,9 +102,9 @@ Màu gốc cam/xanh lá trên trắng chỉ đạt khoảng 2.94/2.83:1; không 
 
 | Phương án | Ưu điểm | Hạn chế / quyết định |
 |---|---|---|
-| V2 trước: cyan/violet/slate + cobalt primary | Tách hue khỏi success/warning, dễ đọc | Nhận diện yếu; Industry giống neutral |
+| V2 trước: cyan/violet/slate + indigo primary | Tách hue khỏi success/warning, dễ đọc | Nhận diện yếu; Industry giống neutral |
 | FPT thích ứng (cam/xanh lá/xanh dương) + graphite primary | Gần ba màu của FPT | Mâu thuẫn với ba màu nguồn đã xác nhận ở `PRODUCT.md` |
-| **Ba màu của dấu tam giác + nền trắng + action nhiều cấp (chọn)** | Giữ nhận diện ba nguồn; nền sạch, action nổi bật nhờ độ bão hòa và bóng nhẹ | Nguồn luôn kèm chữ, không tô mảng lớn |
+| **Ba màu của dấu tam giác + nền sáng dịu + action nhiều cấp (chọn)** | Giữ nhận diện ba nguồn; nền sạch, action nổi bật nhờ độ bão hòa và bóng nhẹ | Nguồn luôn kèm chữ, không tô mảng lớn |
 
 Cho phép marker/label/badge nguồn/header/legend/tint nhẹ, không chỉ vạch6px; luôn kèm chữ. Không tô toàn vùng dữ liệu. Nguồn không là điểm số; không tự ánh xạ FWK sources một-một sang nhóm khai/GVHD/demo/code REG.
 

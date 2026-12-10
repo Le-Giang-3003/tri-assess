@@ -386,13 +386,7 @@ export function WorkflowList({
                       </div>
                       <div className="flex flex-wrap items-start gap-2">
                         <StatusTag
-                          tone={
-                            w.demoResult === 'Failed'
-                              ? 'alert'
-                              : w.demoResult === 'Passed'
-                                ? 'strong'
-                                : 'neutral'
-                          }
+                          tone={w.demoResult === 'Failed' ? 'alert' : w.demoResult === 'Passed' ? 'success' : 'neutral'}
                         >
                           Demo: {DEMO_RESULT_LABEL[w.demoResult]}
                         </StatusTag>

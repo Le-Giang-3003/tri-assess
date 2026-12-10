@@ -2,7 +2,7 @@ import { Search } from 'lucide-react';
 import { type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
-import { Missing, StatusTag } from '@/components/common/DataList';
+import { ActiveTag, Missing } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
 import { Pager } from '@/components/common/Pager';
@@ -210,7 +210,7 @@ export default function UsersPage() {
                         {u.roles.map((r) => ROLE_LABEL[r]).join(', ') || (
                           <Missing>Chưa có role</Missing>
                         )}
-                        {!u.isActive && <StatusTag>Vô hiệu hoá</StatusTag>}
+                        <ActiveTag active={u.isActive} />
                       </p>
                       <p className="text-xs">
                         <LastLogin value={u.lastLoginAt} />
@@ -263,7 +263,7 @@ export default function UsersPage() {
                             {u.roles.length > 0 ? (
                               <div className="flex flex-wrap gap-1.5">
                                 {u.roles.map((r) => (
-                                  <span key={r} className="usr-role-chip">
+                                  <span key={r} className="usr-role-chip" data-role={r}>
                                     {ROLE_LABEL[r]}
                                   </span>
                                 ))}
@@ -278,7 +278,7 @@ export default function UsersPage() {
                           <td className="figures max-w-[12rem] wrap-anywhere">
                             {u.gitHubUsername ?? <Missing>—</Missing>}
                           </td>
-                          <td>{u.isActive ? 'Hoạt động' : <StatusTag>Vô hiệu hoá</StatusTag>}</td>
+                          <td><ActiveTag active={u.isActive} /></td>
                           <td className="whitespace-nowrap">
                             <LastLogin value={u.lastLoginAt} />
                           </td>

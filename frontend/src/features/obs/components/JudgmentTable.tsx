@@ -398,7 +398,7 @@ export function JudgmentTable({
                         : '—'}
                     </td>
                     <td>
-                      <StatusTag tone={display.hasValue ? 'strong' : 'neutral'}>
+                      <StatusTag tone={display.hasValue ? 'success' : 'neutral'}>
                         {display.hasValue && <Check className="size-3" aria-hidden="true" />}
                         {display.label}
                       </StatusTag>

@@ -71,14 +71,14 @@ export default function MySchedulePage() {
                       <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-3">
                         <div className="flex flex-wrap items-center gap-2.5">
                           <span className="text-base font-semibold">{item.roundName}</span>
-                          <StatusTag tone="strong">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
+                          <StatusTag tone="info">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
                           <StatusTag
                             tone={
                               item.status === 'Cancelled'
                                 ? 'alert'
                                 : item.status === 'Completed'
-                                  ? 'neutral'
-                                  : 'strong'
+                                  ? 'success'
+                                  : 'info'
                             }
                           >
                             {REVIEW_SESSION_STATUS_LABEL[item.status]}

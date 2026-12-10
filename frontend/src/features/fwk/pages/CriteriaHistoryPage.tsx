@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
 import { ClientPaged } from '@/components/common/ClientPaged';
-import { Missing, Note } from '@/components/common/DataList';
+import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
 import { Section } from '@/components/common/Section';
 import { ROUTES } from '@/constants/routes';
 import { formatShortDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 
@@ -346,9 +347,9 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
                       <span className="font-medium">{r.name}</span>
                     )}
                   </span>
-                  <span className="text-muted-foreground text-xs">
+                  <StatusTag tone={statusTone(r.status)}>
                     {ROUND_STATUS_LABEL[r.status] ?? r.status}
-                  </span>
+                  </StatusTag>
                 </li>
               ))}
             </ul>

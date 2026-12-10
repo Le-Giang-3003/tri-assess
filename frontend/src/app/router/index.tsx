@@ -125,10 +125,6 @@ const RoomsPage = deferredPage(
   () => import('@/features/sch/pages/RoomsPage'),
   '/src/features/sch/pages/RoomsPage.tsx',
 );
-const ScheduleBoardPage = deferredPage(
-  () => import('@/features/sch/pages/ScheduleBoardPage'),
-  '/src/features/sch/pages/ScheduleBoardPage.tsx',
-);
 const SchedulePage = deferredPage(
   () => import('@/features/sch/pages/SchedulePage'),
   '/src/features/sch/pages/SchedulePage.tsx',
@@ -277,22 +273,22 @@ export const routes = [
               {
                 path: '/pm/schedule',
                 element: <SchedulePage />,
-                handle: { title: 'Lượt xếp lịch' },
+                handle: { title: 'Xếp lịch' },
               },
               {
                 path: '/pm/schedule/:roundId',
                 element: <SchedulePage />,
-                handle: { title: 'Lượt xếp lịch' },
+                handle: { title: 'Xếp lịch' },
               },
               {
                 path: '/pm/schedule/board',
-                element: <ScheduleBoardPage />,
-                handle: { title: 'Bảng xếp lịch' },
+                element: <SchedulePage />,
+                handle: { title: 'Xếp lịch' },
               },
               {
                 path: '/pm/schedule/:roundId/board',
-                element: <ScheduleBoardPage />,
-                handle: { title: 'Bảng xếp lịch' },
+                element: <SchedulePage />,
+                handle: { title: 'Xếp lịch' },
               },
               {
                 path: ROUTES.pmFrameworks,
