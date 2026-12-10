@@ -87,19 +87,33 @@ public sealed class SignDecisionCommandHandler(
 
         if (!request.Approve)
         {
-            // Từ chối: xoá SẠCH chữ ký rồi trả về nháp — xem ghi chú của command. Nhận xét của
-            // người từ chối được giữ lại như chữ ký duy nhất còn lại, để hội đồng biết phải sửa gì.
-            await guard.ClearSignaturesAsync(decision, cancellationToken);
+            // Từ chối: xoá mọi chữ ký DUYỆT rồi trả về nháp — xem ghi chú của guard. Dòng từ chối
+            // (kèm nhận xét) được giữ lại và sống qua lần gửi duyệt sau, để hội đồng biết phải sửa gì.
+            var mine = await db.DecisionApprovals
+                .FirstOrDefaultAsync(
+                    a => a.DecisionId == decision.Id && a.LecturerId == userId, cancellationToken);
 
-            db.DecisionApprovals.Add(new DecisionApproval
+            await guard.ClearSignaturesAsync(decision, cancellationToken, keepLecturerId: userId);
+
+            if (mine is null)
             {
-                DecisionId = decision.Id,
-                LecturerId = userId,
-                Decision = DecisionApprovalDecisions.Rejected,
-                Comment = request.Comment,
-                CouncilRole = councilRole,
-                SignedAt = clock.UtcNow,
-            });
+                db.DecisionApprovals.Add(new DecisionApproval
+                {
+                    DecisionId = decision.Id,
+                    LecturerId = userId,
+                    Decision = DecisionApprovalDecisions.Rejected,
+                    Comment = request.Comment,
+                    CouncilRole = councilRole,
+                    SignedAt = clock.UtcNow,
+                });
+            }
+            else
+            {
+                mine.Decision = DecisionApprovalDecisions.Rejected;
+                mine.Comment = request.Comment;
+                mine.CouncilRole = councilRole;
+                mine.SignedAt = clock.UtcNow;
+            }
 
             decision.Status = DecisionStatuses.Draft;
             decision.SubmittedForApprovalAt = null;
@@ -112,24 +126,33 @@ public sealed class SignDecisionCommandHandler(
         }
 
         var existing = await db.DecisionApprovals
-            .AsNoTracking()
-            .Where(a => a.DecisionId == decision.Id && a.LecturerId == userId)
-            .Select(a => new { a.SignedAt })
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(
+                a => a.DecisionId == decision.Id && a.LecturerId == userId, cancellationToken);
 
-        if (existing is not null)
+        if (existing is { Decision: DecisionApprovalDecisions.Approved })
         {
             throw TriangulationErrors.DecisionAlreadySigned(decision.Id, existing.SignedAt);
         }
 
-        db.DecisionApprovals.Add(new DecisionApproval
+        if (existing is null)
         {
-            DecisionId = decision.Id,
-            LecturerId = userId,
-            Decision = DecisionApprovalDecisions.Approved,
-            CouncilRole = councilRole,
-            SignedAt = clock.UtcNow,
-        });
+            db.DecisionApprovals.Add(new DecisionApproval
+            {
+                DecisionId = decision.Id,
+                LecturerId = userId,
+                Decision = DecisionApprovalDecisions.Approved,
+                CouncilRole = councilRole,
+                SignedAt = clock.UtcNow,
+            });
+        }
+        else
+        {
+            // Người từng từ chối nay duyệt: đổi dòng cũ tại chỗ (khoá duy nhất), bỏ nhận xét từ chối.
+            existing.Decision = DecisionApprovalDecisions.Approved;
+            existing.Comment = null;
+            existing.CouncilRole = councilRole;
+            existing.SignedAt = clock.UtcNow;
+        }
 
         var councilMemberCount = await guard.CountCouncilMembersAsync(
             decision.TeamId, decision.RoundId, cancellationToken);

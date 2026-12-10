@@ -12,16 +12,24 @@ export function Missing({ children = 'Chưa có' }: { children?: ReactNode }) {
 export function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="border-border grid grid-cols-1 gap-x-6 gap-y-0.5 border-b py-2.5 sm:grid-cols-[11rem_1fr]">
-      <dt className="text-muted-foreground text-sm">{label}</dt>
+      <dt className="text-muted-foreground text-sm font-medium">{label}</dt>
       <dd className="min-w-0 text-sm break-words">{children}</dd>
     </div>
   );
 }
 
+/** Trạng thái tài khoản. */
+export function ActiveTag({ active }: { active: boolean }) {
+  return (
+    <StatusTag tone={active ? 'success' : 'alert'}>
+      {active ? 'Đang hoạt động' : 'Đã vô hiệu hoá'}
+    </StatusTag>
+  );
+}
+
 /**
- * Nhãn trạng thái: chữ trung tính trong khung kẻ tóc (DESIGN.md — trạng thái luôn là chữ, không mã
- * hoá bằng màu). `tone="strong"` cho trạng thái người xem cần chú ý (mực đặc); `"alert"` chỉ cho
- * lỗi hoặc mâu thuẫn (The Red Means Wrong Rule).
+ * Nhãn trạng thái: chữ luôn nói rõ nghĩa, màu chỉ phụ hoạ — `success` xong/đang bật, `info` đang
+ * chạy hoặc vai, `warning` chờ người làm, `alert` lỗi hoặc mâu thuẫn, `neutral` còn lại.
  */
 export function StatusTag({
   children,
@@ -29,12 +37,12 @@ export function StatusTag({
   className,
 }: {
   children: ReactNode;
-  tone?: 'neutral' | 'strong' | 'alert';
+  tone?: 'neutral' | 'strong' | 'alert' | 'success' | 'info' | 'warning';
   className?: string;
 }) {
   return (
     <span
-      className={cn('tag', tone === 'strong' && 'strong', tone === 'alert' && 'alert', className)}
+      className={cn('tag', tone !== 'neutral' && tone, className)}
     >
       {children}
     </span>

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-11-20 |
+| Phiên bản | **1.0.1** · 2026-12-09 |
 | Trạng thái | ✅ **Đã hiện thực** — 22 mục tài liệu (25 action), `FR-TRI-01`…`FR-TRI-14` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -333,8 +333,10 @@ Gửi duyệt lại sau một lần từ chối **bắt đầu từ bảng chữ
 **Quyền** `+council(session)` · `FR-TRI-08`
 
 Quyết định thành `Approved` khi **MỌI** thành viên hội đồng đã ký (`BR-09`) — dùng
-`councilMemberCount` làm mẫu số. Một lần **từ chối xoá sạch mọi chữ ký** và trả quyết định về
-`Draft`.
+`councilMemberCount` làm mẫu số. Một lần **từ chối xoá mọi chữ ký duyệt** và trả quyết định về
+`Draft`; dòng `Rejected` (kèm `comment`) **được giữ lại** qua lần gửi duyệt sau, và người từng từ chối vẫn
+ký duyệt được (dòng của họ đổi thành `Approved`). `approvals[]` vì vậy có thể chứa dòng `Rejected` khi quyết
+định đang `PendingApproval` — đếm chữ ký theo `decision == "Approved"`.
 
 **Body của `reject`**: `comment` — BẮT BUỘC.
 
@@ -775,3 +777,4 @@ export interface DecisionDocument {
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-20 | Hiện thực 22 mục tài liệu (25 action) của `FR-TRI-01`…`FR-TRI-14` | Dựng `SCR-41`…`SCR-45`. Ba điều bắt buộc: giới hạn lựa chọn kết luận theo `suggestedOutcome` (`BR-28`) và theo kết luận nhóm (`BR-35`); hiện ô `masked` như *"mở sau khi khoá"* chứ không bỏ hẳn (`BR-31`); đếm chữ ký theo `councilMemberCount` chứ không theo `approvals.length` (`BR-09`) |
+| 1.0.1 | 2026-12-09 | Dòng `Rejected` của `approvals[]` không còn bị xoá khi gửi duyệt lại; người từng từ chối ký duyệt được. Không đổi field | Nếu đang đếm chữ ký bằng `approvals.length` thì đổi sang đếm `decision === 'Approved'` (đã là yêu cầu của `BR-09`). Hiện `comment` của dòng `Rejected` cả khi quyết định đã `PendingApproval` |

@@ -1,4 +1,4 @@
-﻿import { type ReactNode, useState } from 'react';
+﻿import { type CSSProperties, type ReactNode, useState } from 'react';
 
 import { Select } from '@/components/common/Field';
 import { formatClock, formatDate, toVnInput } from '@/lib/format';
@@ -139,7 +139,7 @@ export function ScheduleGrid<T extends TimeRange>({
           <table
             aria-label={label}
             className={cn(
-              'w-full text-sm',
+              'mesh w-full text-sm',
               weekly
                 ? 'table-fixed border-separate border-spacing-x-1 border-spacing-y-2'
                 : 'border-collapse',
@@ -178,7 +178,8 @@ export function ScheduleGrid<T extends TimeRange>({
                 ))}
               </tr>
             </thead>
-            <tbody>
+            {/* `key` đổi theo trang để sóng ô chạy lại khi lật tuần. */}
+            <tbody key={page}>
               {times.map((time, index) => (
                 <tr
                   key={time}
@@ -201,11 +202,12 @@ export function ScheduleGrid<T extends TimeRange>({
                       {time}
                     </span>
                   </th>
-                  {visible.map((date) => {
+                  {visible.map((date, column) => {
                     const entries = days.get(date)?.get(time);
                     return (
                       <td
                         key={date}
+                        style={{ '--d': index + column } as CSSProperties}
                         className={weekly ? 'space-y-1' : 'border-border space-y-1.5 border-l p-2'}
                       >
                         {entries?.length ? (

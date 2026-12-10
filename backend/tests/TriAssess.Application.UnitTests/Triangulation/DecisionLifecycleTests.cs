@@ -425,7 +425,7 @@ public sealed class DecisionLifecycleTests
     }
 
     [Fact]
-    public async Task Gui_duyet_lai_bat_dau_tu_bang_chu_ky_TRONG()
+    public async Task Gui_duyet_lai_xoa_chu_ky_DUYET_nhung_GIU_nhan_xet_tu_choi()
     {
         var (fixture, decisionId) = await SubmittedAsync();
         using var _ = fixture;
@@ -440,7 +440,37 @@ public sealed class DecisionLifecycleTests
             new SubmitDecisionForApprovalCommand(decisionId), CancellationToken.None);
 
         Assert.Equal(DecisionStatuses.PendingApproval, resubmitted.Status);
-        Assert.Empty(resubmitted.Approvals);
+
+        // Chữ ký duyệt của Chủ tịch đã bị xoá (nội dung đã đổi), nhưng biên bản vì sao quyết định
+        // từng bị bác thì còn — nếu không, sau một vòng từ chối → sửa → gửi lại sẽ không còn dấu vết.
+        var kept = Assert.Single(resubmitted.Approvals);
+        Assert.Equal(DecisionApprovalDecisions.Rejected, kept.Decision);
+        Assert.Equal("cần sửa biên bản", kept.Comment);
+    }
+
+    [Fact]
+    public async Task Nguoi_tung_tu_choi_van_ky_duyet_duoc_va_chi_Approved_moi_duoc_dem_cho_BR_09()
+    {
+        var (fixture, decisionId) = await SubmittedAsync();
+        using var _ = fixture;
+
+        await fixture.AsReviewer().Sign().Handle(
+            new SignDecisionCommand(decisionId, false, "cần sửa biên bản"), CancellationToken.None);
+
+        await fixture.AsChair().Submit().Handle(
+            new SubmitDecisionForApprovalCommand(decisionId), CancellationToken.None);
+
+        // Dòng Rejected còn lại KHÔNG phải một chữ ký: Chủ tịch ký xong mà quyết định vẫn chờ.
+        var afterChair = await fixture.AsChair().Sign().Handle(
+            new SignDecisionCommand(decisionId, true, null), CancellationToken.None);
+        Assert.Equal(DecisionStatuses.PendingApproval, afterChair.Status);
+
+        // Người từng từ chối nay đồng ý: dòng cũ đổi tại chỗ (khoá duy nhất), không ném "đã ký".
+        var afterReviewer = await fixture.AsReviewer().Sign().Handle(
+            new SignDecisionCommand(decisionId, true, null), CancellationToken.None);
+
+        Assert.Equal(DecisionStatuses.Approved, afterReviewer.Status);
+        Assert.All(afterReviewer.Approvals, a => Assert.Equal(DecisionApprovalDecisions.Approved, a.Decision));
     }
 
     // ── FR-TRI-09 · Công bố ──────────────────────────────────────────────────────

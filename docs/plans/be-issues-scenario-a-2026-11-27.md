@@ -15,6 +15,8 @@
 
 ## 1. Nhận xét từ chối bị xoá khi gửi duyệt lại (Cao)
 
+> ✅ **Đã sửa 2026-12-09** theo phương án (a): `ClearSignaturesAsync` chỉ xoá dòng `Approved`; người đang từ chối được cập nhật tại chỗ, người từng từ chối ký duyệt thì dòng của họ đổi thành `Approved` (khoá duy nhất `DecisionId`+`LecturerId`). Đã chạy lại trên SQL Server thật ở bước *gửi duyệt lại* — `approvals[]` còn dòng `Rejected` kèm nhận xét. `docs/api/tri.md` 1.0.1. Phần mô tả dưới đây giữ nguyên làm lịch sử.
+
 **Hiện tượng.** Thành viên hội đồng bấm *Từ chối* kèm nhận xét → quyết định về `Draft`, nhận xét còn đó.
 Chủ tịch sửa rồi bấm *Gửi ký duyệt* → nhận xét **biến mất**. Không còn dấu vết ai đã từ chối, vì sao, lúc nào.
 

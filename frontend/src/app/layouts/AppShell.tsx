@@ -31,7 +31,7 @@ const itemBase =
 // động, nên mục đang đứng kêu to hơn mọi nút thật trên trang — và "đang ở đâu" không phải một
 // hành động. Ba dấu hiệu cùng lúc (nền, đậm, vạch) nên không phụ thuộc riêng màu.
 const itemActive =
-  'bg-accent text-foreground font-semibold before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full';
+  'bg-accent text-accent-foreground font-semibold before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full';
 const itemIdle = 'text-muted-foreground hover:bg-accent/60 hover:text-foreground';
 
 /**
@@ -335,10 +335,13 @@ export function AppShell() {
               </div>
 
               <div className={cn('border-border border-t py-3', collapsed ? 'px-2' : 'px-3')}>
-                <div className={cn('mb-2 flex', collapsed && 'justify-center')}>
+                {/* Chuông nằm cùng hàng với tên; thanh thu gọn quá hẹp nên xếp trên avatar. */}
+                <div className={cn('flex items-center gap-1', collapsed && 'flex-col-reverse')}>
+                  <div className={cn('min-w-0', collapsed ? 'w-full' : 'flex-1')}>
+                    <UserMenu collapsed={collapsed} />
+                  </div>
                   <NotificationBell />
                 </div>
-                <UserMenu collapsed={collapsed} />
               </div>
 
               {/* Tay nắm nhỏ trên mép phải, ngang hàng logo — không chiếm chỗ của điều hướng hay thanh người dùng. */}
@@ -400,10 +403,14 @@ export function AppShell() {
               <SideNav roles={navRoles} onNavigate={() => setNavOpen(false)} />
             </div>
             <div className="border-border border-t px-3 py-3">
-              <div className="mb-2 flex" onClick={() => setNavOpen(false)}>
-                <NotificationBell />
+              <div className="flex items-center gap-1">
+                <div className="min-w-0 flex-1">
+                  <UserMenu onNavigate={() => setNavOpen(false)} />
+                </div>
+                <div className="flex" onClick={() => setNavOpen(false)}>
+                  <NotificationBell />
+                </div>
               </div>
-              <UserMenu onNavigate={() => setNavOpen(false)} />
             </div>
           </Dialog.Content>
         </Dialog.Portal>

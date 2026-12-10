@@ -7,6 +7,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatShortDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 
 import {
   useAddActionItem,
@@ -55,7 +56,7 @@ function AddForm({ decisionId }: { decisionId: number }) {
             </Select>
           )}
         </Field>
-        <Button type="submit" disabled={add.isPending || !title.trim()}>
+        <Button variant="create" type="submit" disabled={add.isPending || !title.trim()}>
           Thêm
         </Button>
       </div>
@@ -152,6 +153,7 @@ function ReviewControls({ item }: { item: ActionItem }) {
           onConfirm={() => review.mutateAsync({ id: item.id, verdict: 'verify', note: null })}
         />
         <InlineConfirm
+          variant="destructive"
           label="Từ chối"
           confirmLabel="Từ chối"
           consequence="Sinh viên được trả lời lại nếu còn hạn."
@@ -193,10 +195,10 @@ export function ActionItems({ decision }: { decision: Decision }) {
           <li key={item.id} className="space-y-2 py-2.5 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{item.code}</span>
-              <StatusTag tone={item.priority === 'Mandatory' ? 'strong' : 'neutral'}>
+              <StatusTag tone={item.priority === 'Mandatory' ? 'warning' : 'neutral'}>
                 {PRIORITY_LABEL[item.priority]}
               </StatusTag>
-              {published && <StatusTag>{ACTION_STATUS_LABEL[item.status]}</StatusTag>}
+              {published && <StatusTag tone={statusTone(item.status)}>{ACTION_STATUS_LABEL[item.status]}</StatusTag>}
               {item.dueAt && (
                 <span className="text-muted-foreground">hạn {formatShortDateTime(item.dueAt)}</span>
               )}
@@ -210,7 +212,7 @@ export function ActionItems({ decision }: { decision: Decision }) {
                     Sửa
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="destructive"
                     className="h-8 px-2"
                     disabled={remove.isPending}
                     onClick={() => remove.mutate(item.id)}

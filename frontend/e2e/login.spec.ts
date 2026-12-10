@@ -21,16 +21,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.locator('#email').focus();
       await expect(page.locator('#email')).toHaveCSS(
         'background-color',
-        colorScheme === 'dark' ? 'rgb(56, 46, 39)' : 'rgb(255, 252, 247)',
+        colorScheme === 'dark' ? 'rgb(43, 50, 61)' : 'rgb(255, 255, 255)',
       );
       await expect(page.locator('#email')).toHaveCSS(
         'outline-color',
-        colorScheme === 'dark' ? 'rgb(196, 181, 253)' : 'rgb(124, 58, 237)',
+        colorScheme === 'dark' ? 'rgb(157, 185, 255)' : 'rgb(79, 70, 229)',
       );
       const fills =
         colorScheme === 'dark'
-          ? ['rgb(253, 186, 116)', 'rgb(134, 229, 168)', 'rgb(128, 199, 255)']
-          : ['rgb(154, 62, 10)', 'rgb(8, 122, 53)', 'rgb(0, 90, 158)'];
+          ? ['rgb(79, 184, 171)', 'rgb(189, 148, 220)', 'rgb(229, 166, 92)']
+          : ['rgb(15, 118, 110)', 'rgb(109, 58, 149)', 'rgb(163, 74, 6)'];
       for (const [index, fill] of fills.entries()) {
         await expect(page.locator('.login-illustration g[clip-path] > path').nth(index)).toHaveCSS(
           'fill',
@@ -136,7 +136,7 @@ test('obsolete preview parameters cannot enable alternate designs', async ({ pag
       page.getByRole('heading', { name: 'Đánh giá đồ án tốt nghiệp Kỹ thuật Phần mềm' }),
     ).toBeVisible();
     await expect(page.locator('.login-design-preview, .login-preview-controls')).toHaveCount(0);
-    await expect(page.locator('.login-shell')).toHaveCSS('background-color', 'rgb(245, 232, 220)');
+    await expect(page.locator('.login-shell')).toHaveCSS('background-color', 'rgb(245, 246, 248)');
   }
 });
 

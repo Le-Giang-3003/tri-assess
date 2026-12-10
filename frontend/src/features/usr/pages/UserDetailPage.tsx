@@ -2,7 +2,7 @@ import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 
-import { Missing, Note, Row } from '@/components/common/DataList';
+import { ActiveTag,Missing, Note, Row } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
@@ -109,7 +109,11 @@ function Roles({ user }: { user: UserDetail }) {
               className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5"
             >
               <div className="min-w-0 text-sm">
-                <p className="font-medium">{ROLE_LABEL[role]}</p>
+                <p className="font-medium">
+                  <span className="usr-role-chip" data-role={role}>
+                    {ROLE_LABEL[role]}
+                  </span>
+                </p>
                 <p className="text-muted-foreground text-xs">
                   {current ? (
                     <span className="figures">
@@ -126,6 +130,7 @@ function Roles({ user }: { user: UserDetail }) {
               {grantable &&
                 (current ? (
                   <InlineConfirm
+                    variant="destructive"
                     label={`Thu hồi ${ROLE_LABEL[role]}`}
                     confirmLabel="Thu hồi"
                     consequence={`${user.fullName} sẽ mất quyền vào các màn của ${ROLE_LABEL[role]} ngay ở request kế tiếp.`}
@@ -162,10 +167,11 @@ function Activation({ user }: { user: UserDetail }) {
     <div className="space-y-4">
       <p className="text-sm">
         Hiện tại:{' '}
-        <span className="font-medium">{user.isActive ? 'Đang hoạt động' : 'Đã vô hiệu hoá'}</span>
+        <ActiveTag active={user.isActive} />
       </p>
       {user.isActive ? (
         <InlineConfirm
+          variant="destructive"
           label="Vô hiệu hoá tài khoản"
           confirmLabel="Vô hiệu hoá"
           consequence={`${user.fullName} bị đăng xuất khỏi mọi phiên ngay lập tức và không đăng nhập lại được tới khi kích hoạt lại. Phân công hiện có không tự gỡ — Program Manager phải thay người.`}
@@ -228,6 +234,7 @@ function GitHubRelease({ user }: { user: UserDetail }) {
       </p>
       {username && (
         <InlineConfirm
+          variant="destructive"
           label="Gỡ username này"
           confirmLabel="Gỡ username"
           consequence={`Gỡ ${username} khỏi ${user.fullName}. Dùng khi username bị người khác chiếm; sinh viên đúng chủ sẽ khai lại ở trang tài khoản.`}
@@ -266,7 +273,7 @@ function Profile({ user }: { user: UserDetail }) {
   return (
     <dl className="border-border border-t">
       <Row label="Email">{user.email}</Row>
-      <Row label="Trạng thái">{user.isActive ? 'Đang hoạt động' : 'Đã vô hiệu hoá'}</Row>
+      <Row label="Trạng thái"><ActiveTag active={user.isActive} /></Row>
       <Row label="Đăng nhập gần nhất">
         {user.lastLoginAt ? (
           <span className="figures">{formatDateTime(user.lastLoginAt)}</span>

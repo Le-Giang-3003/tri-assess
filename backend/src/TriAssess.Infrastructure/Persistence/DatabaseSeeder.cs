@@ -28,6 +28,13 @@ public sealed class SeedOptions
     /// </summary>
     public string? FirstAdminPassword { get; set; }
 
+    /// <summary>
+    /// Đồng ý nâng thông báo xử lý dữ liệu BẢN NHÁP cũ (do seeder ghi ở các phiên bản trước) lên bản
+    /// chính thức. Mặc định <c>false</c>: nâng là đăng phiên bản MỚI, và theo BR-38 mọi người dùng
+    /// của database đó phải xác nhận lại, nên không được tự làm lúc khởi động. Database mới (bảng còn
+    /// trống) không cần cờ này — nó nhận thẳng bản chính thức.
+    /// </summary>
+    public bool UpgradePrivacyNotice { get; set; }
 }
 
 /// <summary>
@@ -199,33 +206,46 @@ public sealed class DatabaseSeeder(
     }
 
     /// <summary>
-    /// Seed phiên bản 1 của thông báo xử lý dữ liệu nếu bảng còn trống, và khoá <c>ai.enabled</c>
-    /// nếu chưa có. Nội dung là BẢN NHÁP có đánh dấu rõ — Admin phải đăng phiên bản thật trước
-    /// pilot, vì FR-USR-05 yêu cầu nêu đúng nhà cung cấp LLM nào nhận tài liệu và mã nguồn.
+    /// Seed thông báo xử lý dữ liệu (FR-USR-05) và khoá <c>ai.enabled</c> nếu chưa có.
     /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item>Bảng trống → ghi phiên bản 1 là bản chính thức. Không có gì để nâng nên không cần xác nhận.</item>
+    /// <item>Phiên bản mới nhất vẫn là BẢN NHÁP cũ do seeder ghi → CHỈ nâng khi
+    /// <see cref="SeedOptions.UpgradePrivacyNotice"/> bật, vì phiên bản mới buộc mọi người dùng xác
+    /// nhận lại (BR-38). Chưa bật thì chỉ ghi log nói cách bật.</item>
+    /// <item>Phiên bản mới nhất do Admin tự đăng → không đụng: bản đó là của họ.</item>
+    /// </list>
+    /// </remarks>
     private async Task SeedPrivacyNoticeAsync(CancellationToken cancellationToken)
     {
         var now = clock.UtcNow;
 
-        if (!await db.PrivacyNoticeVersions.AnyAsync(cancellationToken))
-        {
-            db.PrivacyNoticeVersions.Add(new PrivacyNoticeVersion
-            {
-                Version = 1,
-                DataCollected = DraftDataCollected,
-                Purposes = DraftPurposes,
-                Retention = DraftRetention,
-                LlmDisclosure = DraftLlmDisclosure,
-                Contact = DraftContact,
-                ContentMarkdown = PrivacyNoticeVersion.ComposeMarkdown(
-                    DraftDataCollected, DraftPurposes, DraftRetention, DraftLlmDisclosure, DraftContact),
-                EffectiveAt = now,
-                PublishedAt = now,
-            });
+        var latest = await db.PrivacyNoticeVersions
+            .OrderByDescending(v => v.Version)
+            .FirstOrDefaultAsync(cancellationToken);
 
-            logger.LogWarning(
-                "Đã seed thông báo xử lý dữ liệu phiên bản 1 (BẢN NHÁP). "
-                + "Admin phải đăng phiên bản thật trước pilot — FR-USR-05 yêu cầu nêu rõ nhà cung cấp LLM nào nhận dữ liệu.");
+        if (latest is null)
+        {
+            db.PrivacyNoticeVersions.Add(BuildOfficialNotice(1, now));
+            logger.LogInformation("Đã seed thông báo xử lý dữ liệu phiên bản 1.");
+        }
+        else if (latest.ContentMarkdown.Contains(LegacyDraftMarker, StringComparison.Ordinal))
+        {
+            if (_seed.UpgradePrivacyNotice)
+            {
+                db.PrivacyNoticeVersions.Add(BuildOfficialNotice(latest.Version + 1, now));
+                logger.LogWarning(
+                    "Đã đăng thông báo xử lý dữ liệu phiên bản {Version} thay bản nháp. "
+                    + "Mọi người dùng sẽ phải xác nhận lại (BR-38).", latest.Version + 1);
+            }
+            else
+            {
+                logger.LogInformation(
+                    "Database đang dùng thông báo xử lý dữ liệu BẢN NHÁP (phiên bản {Version}). Có bản chính thức; "
+                    + "đặt Seed:UpgradePrivacyNotice = true để áp dụng — mọi người dùng sẽ phải xác nhận lại.",
+                    latest.Version);
+            }
         }
 
         if (!await db.SystemSettings.AnyAsync(s => s.Key == SystemSettingKeys.AiEnabled, cancellationToken))
@@ -296,18 +316,53 @@ public sealed class DatabaseSeeder(
         logger.LogInformation("Đã seed tài khoản Admin đầu tiên: {Email}", email);
     }
 
-    private const string DraftMarker ="[BẢN NHÁP do hệ thống seed — Admin phải thay trước pilot] ";
+    /// <summary>Dấu của bản nháp cũ — chỉ để NHẬN RA bản đó trong database, không còn dùng để ghi.</summary>
+    private const string LegacyDraftMarker = "[BẢN NHÁP do hệ thống seed";
 
-    private const string DraftDataCollected = DraftMarker
-        + "Tài liệu nhóm nộp, mã nguồn và lịch sử commit, điểm quá trình, biên bản, nhận định của các nguồn đánh giá.";
+    private static PrivacyNoticeVersion BuildOfficialNotice(int version, DateTime now) => new()
+    {
+        Version = version,
+        DataCollected = NoticeDataCollected,
+        Purposes = NoticePurposes,
+        Retention = NoticeRetention,
+        LlmDisclosure = NoticeLlmDisclosure,
+        Contact = NoticeContact,
+        ContentMarkdown = PrivacyNoticeVersion.ComposeMarkdown(
+            NoticeDataCollected, NoticePurposes, NoticeRetention, NoticeLlmDisclosure, NoticeContact),
+        EffectiveAt = now,
+        PublishedAt = now,
+    };
 
-    private const string DraftPurposes = DraftMarker
-        + "Phục vụ quy trình đánh giá đồ án tốt nghiệp và nghiên cứu kèm theo (chỉ với người đồng ý).";
+    // Mỗi mục ≤ 2000 ký tự (cột của PrivacyNoticeVersions). Không nêu con số nào nhà trường chưa chốt.
+    private const string NoticeDataCollected = """
+        - **Tài khoản:** họ tên, email, mã sinh viên hoặc mã giảng viên, ngành, khoá — chỉ lấy từ tệp import của nhà trường.
+        - **Hoạt động đồ án:** nhóm và vai trò, hồ sơ đăng ký, use case, workflow demo, bảng đóng góp, điểm quá trình (OGA), tài liệu nhóm nộp (báo cáo, mã nguồn, video, slide).
+        - **Kho mã nguồn GitHub:** tên đăng nhập GitHub do chính sinh viên khai, commit, pull request và số liệu hoạt động tổng hợp của kho.
+        - **Đánh giá:** nhận định của giảng viên hướng dẫn, phản biện và hội đồng; điểm danh, kết quả demo, biên bản buổi họp, quyết định của hội đồng.
+        - **Kỹ thuật:** địa chỉ IP và nhật ký thao tác (ai làm gì, lúc nào, giá trị cũ và mới) phục vụ kiểm toán.
+        """;
 
-    private const string DraftRetention = DraftMarker + "Chưa chốt — xem SRS §5.4 #11.";
+    private const string NoticePurposes = """
+        Dữ liệu chỉ dùng để vận hành quy trình đánh giá đồ án tốt nghiệp: kiểm tra minh chứng, xếp lịch, đối chiếu ba nguồn đánh giá và ra quyết định của hội đồng. Mỗi người chỉ thấy phần dữ liệu thuộc vai trò và nhóm được phân công cho mình.
 
-    private const string DraftLlmDisclosure = DraftMarker
-        + "Nêu đúng tên nhà cung cấp LLM nhận tài liệu và mã nguồn. Email và mã số sinh viên bị loại khỏi dữ liệu gửi đi (NFR-26).";
+        Nghiên cứu đi kèm là việc **tách riêng và tuỳ chọn**: chỉ dùng dữ liệu đã ẩn danh của người đồng ý ở mục *Tài khoản của tôi*. Không đồng ý hoặc rút lại đồng ý đều không ảnh hưởng quyền sử dụng hệ thống hay kết quả đánh giá.
+        """;
 
-    private const string DraftContact = DraftMarker + "Nêu người hoặc đơn vị liên hệ khi có thắc mắc hoặc muốn rút lại đồng ý.";
+    private const string NoticeRetention = """
+        Thời hạn lưu dữ liệu **chưa được nhà trường quy định cụ thể**. Trong thời gian chờ quy định, dữ liệu được giữ trong suốt kỳ học và các mốc đánh giá liên quan; nhật ký thao tác và bản xác nhận thông báo này được giữ để làm bằng chứng.
+
+        Khi có quy định, thông báo sẽ được đăng lại thành phiên bản mới và bạn sẽ được yêu cầu xác nhận lại.
+        """;
+
+    private const string NoticeLlmDisclosure = """
+        Khi chức năng AI được bật cho kỳ học, tài liệu và mã nguồn nhóm đã nộp có thể được gửi tới **Anthropic** (dịch vụ mô hình ngôn ngữ Claude) để tạo gợi ý đánh giá.
+
+        - Email và mã số sinh viên bị loại khỏi nội dung trước khi gửi.
+        - Kết quả của AI chỉ là **gợi ý có gắn nhãn**; giảng viên hoặc hội đồng xác nhận hay bác bỏ, AI không tự quyết định kết quả.
+        - Quản trị có thể tắt AI theo từng kỳ; khi tắt, không có dữ liệu nào được gửi đi.
+        """;
+
+    private const string NoticeContact = """
+        Nếu có thắc mắc về dữ liệu của mình hoặc muốn rút lại đồng ý nghiên cứu, hãy liên hệ Program Manager của kỳ học hoặc Quản trị viên hệ thống. Việc rút đồng ý nghiên cứu bạn tự thực hiện được ở mục *Tài khoản của tôi*.
+        """;
 }

@@ -72,7 +72,7 @@ function Versions({
               </p>
               <div className="min-w-0 space-y-1 text-sm">
                 <p className="flex flex-wrap items-center gap-2">
-                  <StatusTag tone={v.status === 'Current' ? 'strong' : 'neutral'}>
+                  <StatusTag tone={v.status === 'Current' ? 'success' : 'neutral'}>
                     {STATUS_LABEL[v.status]}
                   </StatusTag>
                   <span className="figures text-muted-foreground">
@@ -99,6 +99,7 @@ function Versions({
                 </Button>
                 {v.status === 'Pending' && (
                   <InlineConfirm
+                    variant="destructive"
                     label="Rút bản chờ"
                     confirmLabel={`Rút v${v.version}`}
                     consequence="Bản này sẽ không bao giờ hiệu lực. Người đã xác nhận trước bản này không bị ảnh hưởng."
@@ -486,7 +487,7 @@ function SettingRow({ setting }: { setting: SystemSetting }) {
             className={setting.valueType === 'Integer' ? 'figures' : undefined}
           />
         )}
-        <Button type="submit" variant="outline" disabled={!dirty || update.isPending}>
+        <Button type="submit" variant="default" disabled={!dirty || update.isPending}>
           {update.isPending ? 'Đang lưu…' : 'Lưu'}
         </Button>
         {update.error && (

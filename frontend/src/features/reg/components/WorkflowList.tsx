@@ -218,7 +218,7 @@ function WorkflowForm({
       )}
       {mutation.error && <ProblemNotice error={mutation.error} messages={REG_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={mutation.isPending || picked.size === 0}>
+        <Button variant={workflow ? 'default' : 'create'} type="submit" disabled={mutation.isPending || picked.size === 0}>
           {workflow ? 'Lưu workflow' : 'Thêm workflow'}
         </Button>
         <Button type="button" variant="outline" onClick={onDone}>
@@ -303,7 +303,7 @@ export function WorkflowList({
 
             <div className="flex flex-wrap gap-2">
               {isLeader && !frozen && editing === null && s.workflows.length < s.maxWorkflows && (
-                <Button type="button" variant="outline" onClick={() => setEditing('new')}>
+                <Button type="button" variant="create" onClick={() => setEditing('new')}>
                   <Plus aria-hidden="true" />
                   Thêm workflow
                 </Button>
@@ -386,13 +386,7 @@ export function WorkflowList({
                       </div>
                       <div className="flex flex-wrap items-start gap-2">
                         <StatusTag
-                          tone={
-                            w.demoResult === 'Failed'
-                              ? 'alert'
-                              : w.demoResult === 'Passed'
-                                ? 'strong'
-                                : 'neutral'
-                          }
+                          tone={w.demoResult === 'Failed' ? 'alert' : w.demoResult === 'Passed' ? 'success' : 'neutral'}
                         >
                           Demo: {DEMO_RESULT_LABEL[w.demoResult]}
                         </StatusTag>
@@ -409,6 +403,7 @@ export function WorkflowList({
                         )}
                         {isLeader && !frozen && (
                           <InlineConfirm
+                            variant="destructive"
                             label="Xoá"
                             confirmLabel={`Xoá ${w.code}`}
                             consequence={`Xoá workflow ${w.code}. Chỉ xoá được trước khi chốt.`}

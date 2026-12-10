@@ -6,6 +6,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { formatCount, formatDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 import { cn } from '@/lib/utils';
 
 import { useExportTraceability, useTraceability } from '../api/reg-api';
@@ -14,8 +15,9 @@ import type { TraceabilityUseCase } from '../types';
 
 function UseCaseVerdict({ uc }: { uc: TraceabilityUseCase }) {
   if (uc.isContradictedByDemo) return <StatusTag tone="alert">Demo mâu thuẫn</StatusTag>;
-  if (uc.isCompleted) return <StatusTag tone="strong">Hoàn thành</StatusTag>;
-  if (uc.isClaimedButNotVerified) return <StatusTag>Khai xong, chưa chứng minh</StatusTag>;
+  if (uc.isCompleted) return <StatusTag tone="success">Hoàn thành</StatusTag>;
+  if (uc.isClaimedButNotVerified)
+    return <StatusTag tone="warning">Khai xong, chưa chứng minh</StatusTag>;
   return <Missing>Chưa hoàn thành</Missing>;
 }
 
@@ -30,9 +32,14 @@ function UseCaseLines({ list }: { list: TraceabilityUseCase[] }) {
           <div className="min-w-0">
             <span className="figures font-medium">{uc.code}</span> {uc.name}
             <span className="text-muted-foreground block text-xs">
-              Nhóm khai: {TEAM_STATUS_LABEL[uc.teamStatus]}
+              Nhóm khai:{' '}
+              <StatusTag tone={statusTone(uc.teamStatus)}>
+                {TEAM_STATUS_LABEL[uc.teamStatus]}
+              </StatusTag>
               {uc.supervisorConfirmedAt ? ' · GVHD đã xác nhận' : ''} · Demo:{' '}
-              {DEMO_RESULT_LABEL[uc.demoResult]}
+              <StatusTag tone={statusTone(uc.demoResult)}>
+                {DEMO_RESULT_LABEL[uc.demoResult]}
+              </StatusTag>
             </span>
             <span className="text-muted-foreground block text-xs">
               Workflow:{' '}
@@ -111,83 +118,89 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
               </Note>
             )}
 
-            <Section
-              id="features"
-              title="Tính năng → use case → workflow"
-              aside={
-                <>
-                  {m.baselineVersionLabel ? `baseline v${m.baselineVersionLabel}` : 'chưa baseline'}{' '}
-                  · tính lúc {formatDateTime(m.generatedAt)}
-                </>
-              }
-            >
-              {m.features.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Phiếu chưa có tính năng nào.</p>
-              ) : (
-                <ol
-                  className="record-scroll space-y-6"
-                  aria-label="Tính năng truy vết"
-                  tabIndex={0}
-                >
-                  {m.features.map((f) => (
-                    <li
-                      key={f.featureId}
-                      className={cn(
-                        'border-border border-t pt-3',
-                        f.isOutOfScope && 'text-muted-foreground',
-                      )}
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <p className="text-sm font-medium">
-                          <span className="figures">{f.code}</span> {f.title}
-                          <span className="text-muted-foreground text-xs font-normal">
-                            {' '}
-                            · {f.actorName} · {PRIORITY_LABEL[f.priority]}
-                          </span>
-                        </p>
-                        {f.isOutOfScope ? (
-                          <StatusTag>Ngoài phạm vi</StatusTag>
-                        ) : f.hasCompletedUseCase ? (
-                          <StatusTag tone="strong">Đã chứng minh</StatusTag>
-                        ) : (
-                          <StatusTag tone="alert">Chưa chứng minh</StatusTag>
-                        )}
-                      </div>
-                      {f.useCases.length === 0 ? (
-                        <p className="text-muted-foreground pt-1 text-sm">
-                          Chưa có use case nào gắn với tính năng này.
-                        </p>
-                      ) : (
-                        <div className="border-border ml-1 border-l pl-3 sm:ml-0 sm:border-l-0 sm:pl-6">
-                          <UseCaseLines list={f.useCases} />
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                </ol>
+            {/* Hai danh sách đặt cạnh nhau để nối tính năng với use case còn mồ côi. */}
+            <div
+              className={cn(
+                'grid grid-cols-1 items-start gap-6',
+                m.unlinkedUseCases.length > 0 && 'xl:grid-cols-2',
               )}
-            </Section>
-
-            {m.unlinkedUseCases.length > 0 && (
+            >
               <Section
-                id="unlinked"
-                title="Use case chưa gắn tính năng"
-                aside={formatCount(m.unlinkedUseCases.length)}
+                id="features"
+                title="Tính năng → use case → workflow"
+                aside={
+                  <>
+                    {m.baselineVersionLabel
+                      ? `baseline v${m.baselineVersionLabel}`
+                      : 'chưa baseline'}{' '}
+                    · tính lúc {formatDateTime(m.generatedAt)}
+                  </>
+                }
               >
-                <p className="text-muted-foreground pb-2 text-sm">
-                  Không truy được về phiếu — gắn tính năng ở màn khai báo, hoặc bỏ use case kèm lý
-                  do.
-                </p>
-                <div
-                  className="record-scroll"
-                  role="region"
-                  aria-label="Use case chưa liên kết"
-                  tabIndex={0}
-                >
-                  <UseCaseLines list={m.unlinkedUseCases} />
-                </div>
+                {m.features.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">Phiếu chưa có tính năng nào.</p>
+                ) : (
+                  <ol
+                    className="record-scroll space-y-6"
+                    aria-label="Tính năng truy vết"
+                    tabIndex={0}
+                  >
+                    {m.features.map((f) => (
+                      <li
+                        key={f.featureId}
+                        className={cn(
+                          'border-border border-t pt-3',
+                          f.isOutOfScope && 'text-muted-foreground',
+                        )}
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                          <p className="text-sm font-medium">
+                            <span className="figures">{f.code}</span> {f.title}
+                            <span className="text-muted-foreground text-xs font-normal">
+                              {' '}
+                              · {f.actorName} · {PRIORITY_LABEL[f.priority]}
+                            </span>
+                          </p>
+                          {f.isOutOfScope ? (
+                            <StatusTag>Ngoài phạm vi</StatusTag>
+                          ) : f.hasCompletedUseCase ? (
+                            <StatusTag tone="success">Đã chứng minh</StatusTag>
+                          ) : (
+                            <StatusTag tone="alert">Chưa chứng minh</StatusTag>
+                          )}
+                        </div>
+                        {f.useCases.length > 0 && (
+                          <div className="border-border ml-1 border-l pl-3 sm:ml-0 sm:border-l-0 sm:pl-6">
+                            <UseCaseLines list={f.useCases} />
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                )}
               </Section>
-            )}
+
+              {m.unlinkedUseCases.length > 0 && (
+                <Section
+                  id="unlinked"
+                  title="Use case chưa gắn tính năng"
+                  aside={formatCount(m.unlinkedUseCases.length)}
+                >
+                  <p className="text-muted-foreground pb-2 text-sm">
+                    Không truy được về phiếu — gắn tính năng ở màn khai báo, hoặc bỏ use case kèm lý
+                    do.
+                  </p>
+                  <div
+                    className="record-scroll"
+                    role="region"
+                    aria-label="Use case chưa liên kết"
+                    tabIndex={0}
+                  >
+                    <UseCaseLines list={m.unlinkedUseCases} />
+                  </div>
+                </Section>
+              )}
+            </div>
           </div>
         );
       }}

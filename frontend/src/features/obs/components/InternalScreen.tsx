@@ -6,6 +6,7 @@ import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Skeleton } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { SubTabs } from '@/components/common/SubTabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
@@ -282,21 +283,23 @@ export function InternalScreen({ teamId }: { teamId: number }) {
   if (!round.roundId) return <Note>Kỳ của nhóm chưa có mốc nào.</Note>;
 
   const isOverdueLock = lockAt ? Date.parse(lockAt) < now : false;
+  const pending = internal.data?.claims.filter((c) => c.status === null).length ?? 0;
+  const warned = eligibility.data?.filter((e) => !e.isEligible).length ?? 0;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <RoundPicker round={round} />
         <div className="flex flex-wrap items-center gap-2">
           <SourceBadge source="Internal" note="GVHD" />
           {internal.data?.sealedAt ? (
-            <StatusTag tone="neutral">
+            <StatusTag tone="success">
               <Lock className="size-3" aria-hidden="true" />
               Niêm phong {formatShortDateTime(internal.data.sealedAt)}
             </StatusTag>
           ) : (
             lockAt && (
-              <StatusTag tone={isOverdueLock ? 'alert' : 'strong'}>
+              <StatusTag tone={isOverdueLock ? 'alert' : 'warning'}>
                 <Clock className="size-3" aria-hidden="true" />
                 Hạn niêm phong: {formatDateTime(lockAt)}
               </StatusTag>
@@ -305,57 +308,82 @@ export function InternalScreen({ teamId }: { teamId: number }) {
         </div>
       </div>
 
-      <Section
-        id="judgments"
-        title="Nhận định Internal"
-        aside={
-          internal.data?.sealedAt
-            ? `Niêm phong ${formatDateTime(internal.data.sealedAt)}`
-            : undefined
-        }
-      >
-        <Loaded query={internal} rows={6} messages={OBS_MESSAGES}>
-          {(data) => (
-            <div className="space-y-3">
-              {data.isReadOnly && <Note icon={Lock}>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>}
-              <JudgmentTable
-                slots={data.claims}
-                readOnly={data.isReadOnly || !access.isSupervisor}
-                saving={save.isPending}
-                error={save.error}
-                onSave={(input) => save.mutate([input])}
-              />
-            </div>
-          )}
-        </Loaded>
-      </Section>
-
-      <Section
-        id="oga"
-        title="Điểm OGA"
-        hint="Báo cáo 1–6 khoá khi Hội đồng 1.1 bắt đầu; Báo cáo 7 khoá khi Hội đồng 1.2 bắt đầu"
-      >
-        <Loaded query={oga} rows={5} messages={OBS_MESSAGES}>
-          {(data) => (
-            <OgaTable
-              data={data}
-              canEdit={access.isSupervisor}
-              isPm={access.isPm}
-              teamId={teamId}
-            />
-          )}
-        </Loaded>
-      </Section>
-
-      <Section
-        id="eligibility"
-        title="Điều kiện cá nhân"
-        hint="Tính lại mỗi lần đọc từ điểm OGA và tỉ lệ dự họp; sinh viên chưa đạt vẫn dự Hội đồng 1.1 để xét chính thức (BR-39)"
-      >
-        <Loaded query={eligibility} rows={4} messages={OBS_MESSAGES}>
-          {(list) => <EligibilityTable list={list} />}
-        </Loaded>
-      </Section>
+      <SubTabs
+        label="Phần đánh giá Internal"
+        tabs={[
+          {
+            value: 'judgments',
+            label: 'Nhận định',
+            badge: pending ? `${pending} chưa ghi` : '',
+            content: (
+              <Section
+                id="judgments"
+                title="Nhận định Internal"
+                aside={
+                  internal.data?.sealedAt
+                    ? `Niêm phong ${formatDateTime(internal.data.sealedAt)}`
+                    : undefined
+                }
+              >
+                <Loaded query={internal} rows={6} messages={OBS_MESSAGES}>
+                  {(data) => (
+                    <div className="space-y-3">
+                      {data.isReadOnly && (
+                        <Note icon={Lock}>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>
+                      )}
+                      <JudgmentTable
+                        slots={data.claims}
+                        readOnly={data.isReadOnly || !access.isSupervisor}
+                        saving={save.isPending}
+                        error={save.error}
+                        onSave={(input) => save.mutate([input])}
+                      />
+                    </div>
+                  )}
+                </Loaded>
+              </Section>
+            ),
+          },
+          {
+            value: 'oga',
+            label: 'Điểm OGA',
+            content: (
+              <Section
+                id="oga"
+                title="Điểm OGA"
+                hint="Báo cáo 1–6 khoá khi Hội đồng 1.1 bắt đầu; Báo cáo 7 khoá khi Hội đồng 1.2 bắt đầu"
+              >
+                <Loaded query={oga} rows={5} messages={OBS_MESSAGES}>
+                  {(data) => (
+                    <OgaTable
+                      data={data}
+                      canEdit={access.isSupervisor}
+                      isPm={access.isPm}
+                      teamId={teamId}
+                    />
+                  )}
+                </Loaded>
+              </Section>
+            ),
+          },
+          {
+            value: 'eligibility',
+            label: 'Điều kiện cá nhân',
+            badge: warned ? `${warned} cảnh báo` : '',
+            content: (
+              <Section
+                id="eligibility"
+                title="Điều kiện cá nhân"
+                hint="Tính lại mỗi lần đọc từ điểm OGA và tỉ lệ dự họp; sinh viên chưa đạt vẫn dự Hội đồng 1.1 để xét chính thức (BR-39)"
+              >
+                <Loaded query={eligibility} rows={4} messages={OBS_MESSAGES}>
+                  {(list) => <EligibilityTable list={list} />}
+                </Loaded>
+              </Section>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

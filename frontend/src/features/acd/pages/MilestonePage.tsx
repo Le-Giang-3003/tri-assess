@@ -15,6 +15,7 @@ import { COUNCIL_ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 import { fromVnInput, toVnInput } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
+import { statusTone } from '@/lib/status-tone';
 import { cn, formText } from '@/lib/utils';
 import type { CouncilRole, OutcomeMode } from '@/types/auth';
 
@@ -88,7 +89,7 @@ function CheckList({ checks, roundId }: { checks: TransitionCheck[]; roundId: nu
           <span>
             {/* Warning không chặn nút chuyển nhưng vẫn là việc còn thiếu — không vẽ như Passed. */}
             <StatusTag
-              tone={c.status === 'Failed' ? 'alert' : c.status === 'Warning' ? 'strong' : 'neutral'}
+              tone={c.status === 'Failed' ? 'alert' : c.status === 'Warning' ? 'warning' : c.status === 'Passed' ? 'success' : 'neutral'}
             >
               {CHECK_STATUS_LABEL[c.status]}
             </StatusTag>
@@ -478,7 +479,7 @@ function CouncilRoles({ round }: { round: Round }) {
       {round.isConfigurable && (
         <Button
           type="button"
-          variant="outline"
+          variant="default"
           disabled={roles.length === 0 || save.isPending}
           onClick={() => save.mutate(roles)}
         >
@@ -547,7 +548,7 @@ function RequiredArtifacts({ roundId }: { roundId: number }) {
             {t.isConfigurable && t.available.length > 0 && (
               <Button
                 type="button"
-                variant="outline"
+                variant="default"
                 disabled={!picked || save.isPending}
                 onClick={() => save.mutate([...current])}
               >
@@ -602,7 +603,7 @@ export default function MilestonePage() {
             <Section
               id="lifecycle"
               title="Vòng đời"
-              aside={ROUND_STATUS_LABEL[r.status]}
+              aside={<StatusTag tone={statusTone(r.status)}>{ROUND_STATUS_LABEL[r.status]}</StatusTag>}
               className="xl:col-span-12"
             >
               <Transitions round={r} />

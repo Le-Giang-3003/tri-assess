@@ -214,6 +214,7 @@ export function useRound(id: number) {
   return useQuery({
     queryKey: [...ACD, 'round', id],
     queryFn: () => apiRequest<Round>({ method: 'GET', url: `/rounds/${id}` }),
+    enabled: id > 0,
   });
 }
 

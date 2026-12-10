@@ -97,7 +97,7 @@ function CreateTeam({ termId, onCancel }: { termId: number; onCancel: () => void
       </div>
       {create.error && <ProblemNotice error={create.error} messages={TEAM_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={create.isPending || validRows(members).length === 0}>
+        <Button variant="create" type="submit" disabled={create.isPending || validRows(members).length === 0}>
           Tạo nhóm
         </Button>
         <Button type="button" variant="outline" onClick={onCancel}>
@@ -159,7 +159,7 @@ export default function TeamsPage() {
           {term && (
             <Button
               type="button"
-              variant="outline"
+              variant={creating ? 'outline' : 'create'}
               aria-expanded={creating}
               onClick={() => setCreating(!creating)}
             >
@@ -297,7 +297,7 @@ export default function TeamsPage() {
                             <StatusTag tone="alert">Chưa có GVHD</StatusTag>
                           )}
                           {t.status !== 'Active' && (
-                            <StatusTag>{TEAM_STATUS_LABEL[t.status]}</StatusTag>
+                            <StatusTag tone={t.status === 'Suspended' ? 'warning' : 'success'}>{TEAM_STATUS_LABEL[t.status]}</StatusTag>
                           )}
                         </p>
                       </li>

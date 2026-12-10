@@ -96,7 +96,7 @@ export function UserMenu({
             if (navigating.current) e.preventDefault();
             navigating.current = false;
           }}
-          className="bg-popover text-popover-foreground border-border z-50 w-[max(var(--radix-dropdown-menu-trigger-width),16rem)] rounded-md border p-1 shadow-[0_8px_24px_-12px_rgb(20_26_35/0.35)]"
+          className="bg-popover text-popover-foreground border-border z-50 w-[max(var(--radix-dropdown-menu-trigger-width),16rem)] rounded-md border p-1 shadow-[0_8px_24px_-12px_rgb(20_26_35/0.35)] dark:shadow-none"
         >
           <div className="px-2 pt-2 pb-2.5">
             <p className="truncate text-sm font-medium">{user.fullName}</p>

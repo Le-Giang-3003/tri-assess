@@ -108,7 +108,7 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span className="figures font-semibold">{type.code}</span>
-            <StatusTag tone={type.isActive ? 'neutral' : 'alert'}>
+            <StatusTag tone={type.isActive ? 'success' : 'alert'}>
               {type.isActive ? 'Đang dùng' : 'Đã vô hiệu hoá'}
             </StatusTag>
             <span className="figures text-muted-foreground text-xs">Thứ tự {type.sortOrder}</span>
@@ -132,7 +132,7 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
           )}
           <Button
             type="button"
-            variant="outline"
+            variant={type.isActive ? 'destructive' : 'default'}
             size="sm"
             disabled={update.isPending}
             onClick={() => update.mutate({ isActive: !type.isActive })}
@@ -261,7 +261,7 @@ export default function CatalogsPage() {
                   <Input {...a} name="sortOrder" type="number" min={0} placeholder="Tự động" />
                 )}
               </Field>
-              <Button type="submit" disabled={create.isPending}>
+              <Button variant="create" type="submit" disabled={create.isPending}>
                 {create.isPending ? 'Đang thêm…' : 'Thêm tag'}
               </Button>
             </div>

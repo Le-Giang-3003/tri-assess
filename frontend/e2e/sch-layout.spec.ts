@@ -194,11 +194,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('changing round clears pending review dates', async ({ page }) => {
   await page.goto('/pm/schedule/11');
+  // Ô nhập ngày nằm trong ngăn kéo của bước đầu tiên.
+  const slotStep = page.getByRole('list', { name: 'Các bước xếp lịch' }).getByRole('button').first();
+  await slotStep.click();
   await page.getByLabel('Từ ngày', { exact: true }).fill('2026-12-01');
   await page.getByRole('button', { name: 'Thêm vào danh sách' }).click();
   await expect(page.getByRole('button', { name: 'Sinh slot cho 1 ngày' })).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByLabel('Mốc', { exact: true }).selectOption('12');
   await expect(page).toHaveURL(/\/pm\/schedule\/12$/);
+  await slotStep.click();
   await expect(page.getByRole('button', { name: 'Sinh slot cho 1 ngày' })).toHaveCount(0);
   await expect(page.getByLabel('Từ ngày', { exact: true })).toHaveValue('');
 });
@@ -207,11 +212,11 @@ test('team must select exactly the required number of slots', async ({ page }) =
   await page.goto('/team/availability/11');
   const save = page.getByRole('button', { name: 'Lưu lịch rảnh nhóm', exact: true });
   await expect(save).toBeDisabled();
-  const choices = page.locator('#slots input[type=checkbox]');
-  await choices.nth(0).check();
+  const choices = page.getByRole('button', { name: /^Slot / });
+  await choices.nth(0).click();
   await expect(save).toBeDisabled();
-  await choices.nth(1).check();
+  await choices.nth(1).click();
   await expect(save).toBeEnabled();
-  await choices.nth(2).check();
+  await choices.nth(2).click();
   await expect(save).toBeDisabled();
 });

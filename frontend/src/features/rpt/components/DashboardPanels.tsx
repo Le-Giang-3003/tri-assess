@@ -6,6 +6,7 @@ import { ROUTES } from '@/constants/routes';
 import { OUTCOME_LABEL } from '@/features/tri/labels';
 import { useWorkingRound } from '@/hooks/useMilestoneRounds';
 import { formatCount, formatShortDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 
 import { useMyResults, useRoundProgress } from '../api/rpt-api';
 import { RPT_MESSAGES } from '../labels';
@@ -87,10 +88,10 @@ export function MyDecisionsPanel() {
                   <section key={r.roundId} className="space-y-1.5">
                     <p className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="font-medium">{r.roundName}</span>
-                      <StatusTag tone="neutral">
+                      <StatusTag tone={statusTone(r.teamOutcome)}>
                         Nhóm: {r.teamOutcome ? OUTCOME_LABEL[r.teamOutcome] : 'không có kết luận'}
                       </StatusTag>
-                      {mine && <StatusTag tone="strong">Của bạn: {OUTCOME_LABEL[mine]}</StatusTag>}
+                      {mine && <StatusTag tone={statusTone(mine)}>Của bạn: {OUTCOME_LABEL[mine]}</StatusTag>}
                     </p>
                     {open.length > 0 && (
                       <p className="text-sm">

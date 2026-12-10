@@ -67,7 +67,7 @@ function BatchResult({ batch }: { batch: ImportBatch }) {
   return (
     <div className="space-y-3">
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        <StatusTag tone={batch.status === 'Failed' ? 'alert' : 'neutral'}>
+        <StatusTag tone={batch.status === 'Failed' ? 'alert' : batch.status === 'Completed' ? 'success' : 'info'}>
           {IMPORT_STATUS_LABEL[batch.status]}
         </StatusTag>
         <span className="font-medium">{batch.fileName}</span>
@@ -309,7 +309,7 @@ export default function ImportsPage() {
                                       {formatCount(b.succeededRows)}/{formatCount(b.totalRows)} ·{' '}
                                       {formatCount(b.failedRows)} lỗi
                                     </span>
-                                    <StatusTag tone={b.status === 'Failed' ? 'alert' : 'neutral'}>
+                                    <StatusTag tone={b.status === 'Failed' ? 'alert' : b.status === 'Completed' ? 'success' : 'info'}>
                                       {IMPORT_STATUS_LABEL[b.status]}
                                     </StatusTag>
                                     <Button

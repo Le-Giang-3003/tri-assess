@@ -197,6 +197,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             page.getByRole('button', { name: 'Lưu bản nháp', exact: true }),
           ).toBeVisible();
         if (screen === 'declarations') {
+          await page.getByRole('tab', { name: 'Demo workflow' }).click();
           await page.getByRole('button', { name: 'Thêm workflow', exact: true }).click();
           await expect(page.getByLabel('Tên workflow', { exact: true })).toBeVisible();
         }

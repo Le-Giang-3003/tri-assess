@@ -83,7 +83,7 @@ export function CompositionEditor({
             {!(fixedFlag && r.flag) && (
               <Button
                 type="button"
-                variant="ghost"
+                variant="destructive"
                 title={`Bỏ dòng ${i + 1}`}
                 onClick={() => onChange(rows.filter((_, j) => j !== i))}
                 className="h-8 px-2"
@@ -98,7 +98,7 @@ export function CompositionEditor({
       {(max === undefined || rows.length < max) && (
         <Button
           type="button"
-          variant="outline"
+          variant="create"
           onClick={() => onChange([...rows, { userId: '', flag: rows.length === 0 }])}
           className="h-8 px-2.5"
         >

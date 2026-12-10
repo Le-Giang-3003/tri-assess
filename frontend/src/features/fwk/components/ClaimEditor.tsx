@@ -465,7 +465,7 @@ export function ClaimEditor({
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="submit"
-                variant="outline"
+                variant={claim ? 'default' : 'create'}
                 disabled={definition.isPending || (!!claim && !definitionDirty)}
               >
                 {claim ? 'Lưu định nghĩa' : 'Thêm nhận định'}
@@ -493,7 +493,7 @@ export function ClaimEditor({
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="default"
                   disabled={saveSources.isPending || !sourcesDirty}
                   onClick={() =>
                     void saveSources
@@ -524,6 +524,7 @@ export function ClaimEditor({
       <div className="border-border flex flex-wrap items-start gap-2 border-t pt-4">
         {dirty ? (
           <InlineConfirm
+            variant="destructive"
             label="Đóng"
             confirmLabel="Bỏ thay đổi và đóng"
             consequence={`Còn ${unsaved} chưa lưu. Đóng bây giờ sẽ bỏ các thay đổi đó.`}
@@ -536,6 +537,7 @@ export function ClaimEditor({
         )}
         {claim && editable && (
           <InlineConfirm
+            variant="destructive"
             label={
               <>
                 <Trash2 aria-hidden="true" />

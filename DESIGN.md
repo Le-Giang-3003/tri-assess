@@ -2,7 +2,7 @@
 
 ## 1. Project & Design Vision
 
-**Modern Enterprise SaaS + Academic Analytics:** giúp người dùng tìm việc cần làm, hiểu trạng thái và đối chiếu bằng chứng trong đúng kỳ, nhóm, mốc và phiên bản. Bộ token ở §4 **đã triển khai**: `frontend/src/styles/globals.css` hiện thực đúng từng biến (`--canvas`, `--surface`, `--primary`, `--source-*`). Các mục còn lại là đặc tả đích — khi UI lệch file này thì file này đúng. **Đã sửa 2026-12-02**: bảng màu nền/hành động chuyển sang nâu ấm theo quyết định của người dùng, và ba trụ lấy đúng ba màu của dấu tam giác mà `PRODUCT.md` ghi là đã xác nhận 2026-10-26. Trước đó §3 và §4 còn mô tả nền slate + cam/xanh lá/xanh dương, lệch hẳn với CSS đang chạy.
+**Modern Enterprise SaaS + Academic Analytics:** giúp người dùng tìm việc cần làm, hiểu trạng thái và đối chiếu bằng chứng trong đúng kỳ, nhóm, mốc và phiên bản. Bảng màu ở §4 là token đang triển khai trong `frontend/src/styles/globals.css`. Cập nhật 2026-12-10: theme sáng không dùng trắng tuyệt đối (canvas xám rất nhẹ, panel gần trắng, tách khối bằng sắc độ + viền mờ 1px + bóng nhẹ), chữ xám than; action xanh chàm (indigo) tách khỏi ba màu nguồn đã xác nhận trong `PRODUCT.md`. Theme tối dùng nền than trung tính và action sáng rõ.
 
 Ưu tiên: nghiệp vụ/phân quyền thực → usability/accessibility → nhất quán sản phẩm → thẩm mỹ → skill. Không tự điền giả định khi chưa rõ contract.
 
@@ -21,13 +21,13 @@
 
 ## 3. Visual Direction
 
-Canvas nâu ấm nhạt, surface sáng hơn một bậc, action **nâu espresso** độc lập với ba màu nguồn: teal Internal, tím External, cam đất Industry — đúng ba màu của dấu tam giác trong `PRODUCT.md`. Action KHÔNG được cùng họ màu với một trụ: cam đất đã là Industry nên nút chính không dùng cam/terracotta. Căn trái, mật độ vừa; màu nguồn dùng có giới hạn, không biến toàn dashboard thành ba mảng màu. Bản sắc đến từ tiêu chí–nguồn–phiên bản–bằng chứng, traceability và dấu tam giác hiện có. Auth illustration không lấn form trên mobile/màn thấp; không bắt buộc vẽ lại logo.
+Canvas xám rất nhẹ, panel gần trắng có viền mờ và khoảng thở rộng, action **xanh chàm (indigo)** độc lập với ba màu nguồn: teal Internal, tím External, cam đất Industry. Tiêu đề dùng xám than gần đen và weight700; chữ phụ đậm vừa đủ để đọc cả ở cỡ nhỏ; mục điều hướng đang chọn dùng chữ xanh trên nền chọn. Selection có nhãn và marker. Căn trái, mật độ vừa; màu nguồn dùng có giới hạn, không biến toàn dashboard thành ba mảng màu. Bản sắc đến từ tiêu chí–nguồn–phiên bản–bằng chứng và dấu tam giác hiện có. Auth illustration không lấn form trên mobile/màn thấp; không bắt buộc vẽ lại logo.
 
 Panel border 1px/radius8px; section đơn giản có thể chỉ cần heading/whitespace. Tránh quá hai lớp surface bao cùng nội dung. Không bắt buộc vạch2px, một cột dưới1280px, một CTA toàn màn hoặc cấm mọi card/shadow/KPI.
 
 Cấu trúc ưu tiên: page header/context → việc/filter → dữ liệu/bằng chứng → action đúng ngữ cảnh. Không thêm action/filter chưa có.
 
-**Cấp nhìn của nút.** Nút nền đặc (`primary`) dành cho hành động đổi dữ liệu và khó đảo ngược — đăng, lưu, chốt, công bố. Nút lọc / tìm / xem là `outline`: lọc lại một danh sách thì bấm lại là xong, nó không cùng cấp với một nút chặn cả kỳ. Một màn có hai nút nền đặc cạnh nhau cho hai việc lệch hẳn nhau về hậu quả là một lỗi, không phải một lựa chọn.
+**Cấp nhìn của nút.** Thao tác tạo hoặc thêm mới dùng xanh lá `create`; xóa, gỡ, vô hiệu và từ chối dùng đỏ nhạt `destructive`, kể cả nút xác nhận. Lưu, chốt, đăng và công bố dùng indigo `default`. Theme sáng chỉ nhấn bằng indigo (cộng xanh lá/đỏ cho tạo/xóa): outline (lọc/xem/huỷ/quay lại) xám than nhạt, secondary và ghost trung tính, link indigo. Mỗi loại có hover rõ; nút nền/viền nhấc nhẹ khi hover, hạ khi nhấn, tắt chuyển động khi người dùng chọn reduced motion. Khi nút tạo mở form rồi đổi thành “Đóng”, nó trở về `outline`; form dùng xanh lá lúc thêm và màu khác khi lưu sửa.
 
 ## 4. Color System & Semantic Tokens
 
@@ -37,39 +37,54 @@ Semantic token đích theo theme; HEX màu đặc. Không giảm opacity tùy ti
 
 | Token | Light | Dark | Mục đích |
 |---|---|---|---|
-| canvas | #F5E8DC | #241F1C | Nền app |
-| surface | #FFF9F3 | #302822 | Panel/sidebar/form |
-| surface-subtle | #F1E2D5 | #3E322A | Header bảng/hover/track |
-| surface-raised | #FFFCF7 | #382E27 | Menu/dialog |
-| text | #292524 | #F5E9DE | Chữ chính |
-| text-secondary | #665B53 | #CBBCAF | Hint/metadata/planned |
-| text-disabled | #64748B | #94A3B8 | Chỉ control inactive |
-| border-subtle | #D9C6B8 | #57483D | Divider trang trí |
-| control-border | #8A7366 | #A48C79 | Ranh giới input/control |
-| primary | #53392C | #E8D4C4 | Action chính nâu espresso, độc lập với nguồn |
-| on-primary | #FFFFFF | #2B1B17 | Chữ/icon trên primary |
-| primary-hover | #422C22 | #F2E2D5 | Hover |
-| primary-pressed | #30201A | #FBF0E7 | Pressed |
-| selected-bg | #F1E2D5 | #3E322A | Nav/tab/row chọn |
-| selected-fg | #292524 | #F5E9DE | Chữ chọn + marker/weight |
-| link | #53392C | #E8D4C4 | Link có underline trong prose |
-| focus-ring | #7C3AED | #C4B5FD | Outline 2px/offset 2px; chỉ focus, không mã nguồn/trạng thái |
+| canvas | #F5F6F8 | #15191F | Nền app |
+| surface | #FCFCFD | #242A33 | Panel/sidebar/form |
+| surface-subtle | #EEF0F3 | #2E3540 | Header bảng/hover/track |
+| surface-raised | #FEFEFE | #373F4B | Menu/dialog/drawer |
+| text | #222428 | #E4E8EC | Chữ chính, dịu hơn trắng thuần |
+| heading | #18181B | #EEF1F3 | Tiêu đề trang/khu |
+| text-secondary | #4A4F59 | #BAC3CD | Hint/metadata/planned |
+| text-disabled | #676D78 | #929BA7 | Chỉ control inactive |
+| border-subtle | #E2E5EA | #4B5664 | Divider trang trí |
+| control-border | #7D838E | #8995A3 | Ranh giới input/control |
+| primary | #4F46E5 | #A5B4FC | Action chính xanh chàm (indigo), độc lập với nguồn |
+| on-primary | #FFFFFF | #1E1B4B | Chữ/icon trên primary |
+| primary-hover | #4338CA | #BCC6FD | Hover |
+| primary-pressed | #3730A3 | #C7D2FE | Pressed |
+| selected-bg | #EEEEFD | #33365A | Nav/tab/row chọn |
+| selected-fg | #3730A3 | #E0E7FF | Chữ chọn + marker/weight |
+| link | #4338CA | #B4C0FD | Link có underline trong prose |
+| focus-ring | #4F46E5 | #A5B4FC | Outline 2px/offset 2px; chỉ focus, không mã nguồn/trạng thái |
 
 Focus trên nút nền màu có khoảng ngăn surface trung tính; kiểm tra màu liền kề. Border-subtle không là dấu nhận biết control/focus duy nhất.
+
+### Màu nút theo vai trò
+
+| Variant | Light | Dark | Vai trò |
+|---|---|---|---|
+| default | #4F46E5 / #FFFFFF | #A5B4FC / #1E1B4B | Hành động chính, nền đặc; chỉ theme sáng có bóng |
+| create | #187A48 / #FFFFFF | #9FC9AF / #1C382B | Tạo/thêm mới, xanh lá dịu trong theme tối |
+| secondary | #FCFCFD / #222428 | #4A4050 / #DED0E4 | Hành động phụ, trung tính ở theme sáng |
+| outline | #ECEEF2 / #26282E | #363D49 / #E4E8EC | Lọc, xem, huỷ, quay lại; xám than nhạt |
+| ghost | trong suốt / #4A4F59 | trong suốt / #9FC8C0 | Control nhỏ, nền chỉ xuất hiện khi hover |
+| destructive | #FFF0F0 / #A3262C | #493439 / #EAB7BC | Xóa/gỡ/vô hiệu/từ chối, nền đỏ nhạt có viền |
+| link | trong suốt / #4338CA | trong suốt / #C7B9E5 | Hành động dạng chữ, gạch chân khi hover |
+
+Màu nút biểu thị ý nghĩa thao tác, không biểu thị Internal/External/Industry hoặc kết quả nghiệp vụ. Hover của nút nền/viền nhấc 2px rồi hạ 1px khi nhấn; reduced motion bỏ dịch chuyển.
 
 ### Trạng thái
 
 | Token FG / BG | Light FG / BG | Dark FG / BG | Dùng khi |
 |---|---|---|---|
-| status-success / status-success-bg | #334155 / #F1F5F9 | #CBD5E1 / #1E293B | Thành công đã xác nhận: chữ cụ thể + icon tick, không xanh lá |
-| status-warning / status-warning-bg | #92400E / #FFFBEB | #FCD34D / #451A03 | Cảnh báo có nghĩa nghiệp vụ |
-| status-error / status-error-bg | #B91C1C / #FEF2F2 | #FCA5A5 / #450A0A | Lỗi/thất bại/mâu thuẫn thực |
+| status-success / status-success-bg | #166534 / #E7F6EC | #86EFAC / #1E3A2B | Xong, đã công bố, đang bật: chữ cụ thể + màu xanh lá |
+| status-warning / status-warning-bg | #A8430C / #FFF1E8 | #FDBA74 / #43291B | Đang chờ người làm, cảnh báo nghiệp vụ (cam, không dùng hổ phách) |
+| status-error / status-error-bg | #B91C1C / #FEF2F2 | #E9A5A9 / #3B282C | Lỗi/thất bại/mâu thuẫn thực |
 | status-info / status-info-bg | #334155 / #F1F5F9 | #CBD5E1 / #1E293B | Thông tin: nhãn/icon info, không xanh nguồn |
 | status-neutral / status-neutral-bg | #334155 / #F1F5F9 | #CBD5E1 / #1E293B | Trạng thái trung tính |
 
-Dùng FG cho icon/viền mang nghĩa. Success/info chủ động dùng cặp trung tính, phân biệt bằng nhãn rõ và icon tương ứng; không lấy xanh lá External làm dấu “đạt”. Warning giữ amber, error giữ đỏ; không lấy cam Internal làm warning hoặc xanh Industry làm info. Amber và cam cùng họ ấm nên warning luôn có icon cảnh báo + nội dung cảnh báo; nhãn nguồn có tiền tố “Nguồn:” khi đặt cạnh trạng thái. Không suy ra nghĩa chỉ từ sắc độ.
+Dùng FG cho icon/viền mang nghĩa. Success/info chủ động dùng cặp trung tính, phân biệt bằng nhãn rõ và icon tương ứng; không lấy màu External làm dấu “đạt”. Warning giữ amber, error giữ đỏ; không lấy màu nguồn làm warning hay info. Amber và cam cùng họ ấm nên warning luôn có icon cảnh báo + nội dung cảnh báo; nhãn nguồn có tiền tố “Nguồn:” khi đặt cạnh trạng thái. Không suy ra nghĩa chỉ từ sắc độ.
 
-Không tự đổi mapping enum→tone vì có thêm palette. StatusTag hiện có neutral/strong/alert: neutral dùng cặp neutral; strong dùng text trên surface-subtle weight600; alert dùng cặp error. Strong không đồng nghĩa đạt. Đổi màu success/info trong tài liệu không thay enum, verdict hay mapping hiện hữu trong code.
+StatusTag có neutral/success/info/warning/alert/strong (cập nhật 2026-12-10): success = xong/đang bật, info = đang diễn ra hoặc vai, warning = chờ người làm, alert = lỗi/mâu thuẫn, neutral = còn lại. Chữ luôn đứng cùng màu. Nhãn role: Admin hồng đậm, Program Manager chàm, Giảng viên xanh trời, Sinh viên xanh rêu.
 
 ### Ba nguồn tiêu chí
 
@@ -87,9 +102,9 @@ Màu gốc cam/xanh lá trên trắng chỉ đạt khoảng 2.94/2.83:1; không 
 
 | Phương án | Ưu điểm | Hạn chế / quyết định |
 |---|---|---|
-| V2 trước: cyan/violet/slate + cobalt primary | Tách hue khỏi success/warning, dễ đọc | Nhận diện yếu; Industry giống neutral |
-| FPT thích ứng (cam/xanh lá/xanh dương) + graphite primary | Gần ba màu của FPT | Cam Internal trùng họ với nền và action nâu ấm đang chạy; xanh lá External dễ bị đọc là "đạt"; và nó mâu thuẫn với cam kết đã xác nhận ở `PRODUCT.md` |
-| **Ba màu của dấu tam giác + nền nâu ấm + action espresso (chọn)** | Đúng cam kết nhận diện đã xác nhận; ba hue tách hẳn nhau và tách khỏi success/warning/error; action không trùng họ với trụ nào | Cam đất Industry vẫn cùng họ ấm với nền, nên nhãn nguồn luôn kèm chữ và chỉ dùng trên `source-industry-bg`, không tô mảng lớn |
+| V2 trước: cyan/violet/slate + indigo primary | Tách hue khỏi success/warning, dễ đọc | Nhận diện yếu; Industry giống neutral |
+| FPT thích ứng (cam/xanh lá/xanh dương) + graphite primary | Gần ba màu của FPT | Mâu thuẫn với ba màu nguồn đã xác nhận ở `PRODUCT.md` |
+| **Ba màu của dấu tam giác + nền sáng dịu + action nhiều cấp (chọn)** | Giữ nhận diện ba nguồn; nền sạch, action nổi bật nhờ độ bão hòa và bóng nhẹ | Nguồn luôn kèm chữ, không tô mảng lớn |
 
 Cho phép marker/label/badge nguồn/header/legend/tint nhẹ, không chỉ vạch6px; luôn kèm chữ. Không tô toàn vùng dữ liệu. Nguồn không là điểm số; không tự ánh xạ FWK sources một-một sang nhóm khai/GVHD/demo/code REG.
 
@@ -99,9 +114,7 @@ Ví dụ: header tiêu chí có ba nhãn “Nguồn: Internal / External / Indus
 
 Text thường ≥4.5:1, chữ lớn đủ điều kiện ≥3:1; dấu hiệu control/đồ họa có nghĩa ≥3:1 với màu liền kề. Divider trang trí không phải control boundary.
 
-Đã đo lại trên DOM đang chạy sau khi đổi bảng màu (2026-12-02, theme sáng): primary trên on-primary **10.56**; source FG trên `--surface` — Internal **5.24**, External **7.47**, Industry **5.68**. Tất cả ≥4.5:1 cho chữ thường. Theme tối mới chỉ tính tay (Internal ~6.1, External ~5.8, Industry ~6.9 trên surface), **chưa đo trên DOM**. Các cặp status không đổi nên số cũ còn đúng: warning 6.84/10.39, error 5.91/8.51.
-
-Con số token không chứng nhận toàn UI đạt WCAG: vẫn cần test opacity/overlay/hover/forced-colors/nền composited, và mọi màn có dữ liệu thật.
+Cần đo lại cặp foreground/background trên DOM sau khi đổi bảng màu, gồm hover, selected, nút, input và cả hai theme. Con số token không chứng nhận toàn UI đạt WCAG: vẫn cần test opacity/overlay/hover/forced-colors/nền composited, và mọi màn có dữ liệu thật.
 
 ## 5. Typography
 
@@ -110,10 +123,10 @@ Font: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemF
 | Role | Desktop size/line-height | Mobile | Weight | Letter spacing |
 |---|---|---|---|---|
 | Display chỉ auth | 36/44px | 28/36px | 600 | -0.02em |
-| Page Title | 30/38px | 24/32px | 600 | -0.02em |
-| Section Title | 20/28px | 18/26px | 600 | -0.01em |
-| Body | 14/22px; đọc dài16/26px | 16/24px | 400 | 0 |
-| Label | 14/20px | 14/20px | 500 | 0 |
+| Page Title | 30/36px | 30/36px | 700 | -0.02em |
+| Section Title | 20/28px | 20/28px | 700; khu phụ600 | -0.01em |
+| Body | 14/22px; mô tả trang16/24px | 16/24px | 400 | 0 |
+| Label | 14/20px | 14/20px | 600 | 0 |
 | Caption | 12/18px | 12/18px | 400–500 | 0 |
 | Data/table | 14/20px | 14/22px | 400/tổng600 | 0 |
 | Summary number | 24/32px | 24/32px | 600 | -0.01em |
@@ -129,7 +142,7 @@ Sentence case, prose65–75ch. Giữ mã/version/baseline. Flex/grid child min-w
 - Page gutter16px/mobile, 32px/sm, 40px/lg; top24–32px, bottom48–64px. Panel padding16/24px; section gap24–32px, nhóm lớn48px.
 - Grid cục bộ1 cột mobile, 2 khi đủ chỗ, tối đa12 cho dashboard/editor. Không định nghĩa lại .grid/.block hoặc selector SVG toàn cục ghi đè utility; scope/layer rõ.
 - Border1px; radius control6px, panel/menu8px, dialog/auth12px; pill theo nghĩa.
-- Shadow raised: 0 4px 12px rgb(15 23 42 / 0.10); overlay: 0 12px 32px rgb(15 23 42 / 0.18); dark black alpha0.30/0.45, border vẫn rõ. Base không shadow. Scrim #0F172A alpha0.40/0.65 light/dark, test nền thật.
+- Shadow raised: 0 4px 12px rgb(15 23 42 / 0.10); overlay: 0 12px 32px rgb(15 23 42 / 0.18) trong theme sáng. Theme tối tạo chiều sâu bằng canvas #15191F → surface #242A33 → surface-raised #373F4B và viền; không dùng bóng đen cho menu/dialog/nút. Base không shadow. Scrim #0F172A alpha0.40/0.65 light/dark, test nền thật.
 - Z-index đích: base0/sidebar20/header30/scrim40/drawer-dialog50/menu-tooltip60; giữ Radix portal/focus layer, không sửa portal trong visual-only.
 
 ## 7. Navigation & Application Shell
@@ -150,7 +163,7 @@ Mọi nhóm kế thừa default/hover/pressed/focus/disabled/pending khi thích 
 
 | Nhóm có sẵn | Mục đích, style, variants | Interaction/accessibility | Responsive/reuse |
 |---|---|---|---|
-| Button | Primary, outline/secondary, ghost, link, destructive hiện có; 40px, compact36px, auth44–48px, icon16/20px | Button cho action, Link cho nav; pending text/spinner, icon-only có tên; hover token đặc | Actions wrap, touch44px; variant thay override |
+| Button | Default, create, outline/secondary, ghost, link, destructive; 40px, compact36px, auth44–48px, icon16/20px | Button cho action, Link cho nav; pending text/spinner, icon-only có tên; hover token đặc | Actions wrap, touch44px; variant thay override |
 | Input/Select/Textarea | Surface/control-border, error semantic; 40px, textarea min96px resize dọc | Giữ forwardRef/RHF/name/type/autocomplete; native options theme; không chặn paste | Full width, mobile font16px; primitive hiện có |
 | Field/Label | Label→control→hint/error; 14px label, 12px hint | htmlFor/id, aria-invalid/describedby; focus/error theo validation hiện hữu, không đổi rule | 1 cột mobile, 2 khi đủ chỗ; giữ render prop ARIA |
 | Checkbox/radio hiện có | Label/control chung hit area; radio lựa chọn loại trừ | Native checked/disabled/keyboard; legend/group name phù hợp | Label wrap; không thêm Switch chưa xác minh cần trong app |
@@ -239,9 +252,9 @@ Mục tiêu WCAG2.2AA khi triển khai, không tuyên bố đạt từ palette.
 
 ## 14. Dark Mode
 
-Giữ stores/theme.ts, key triassess.theme, system/light/dark, lớp .dark và bootstrap frontend/index.html; không thêm engine. Token§4, color-scheme theo theme resolved; native options/input/scrollbar/SVG/chart theo token.
+Giữ stores/theme.ts, key triassess.theme, system/light/dark, lớp .dark và bootstrap frontend/index.html; không thêm engine. Token§4, color-scheme theo theme resolved; native options/input/scrollbar/SVG/chart theo token. Nền tối là xám than, chữ chính/trang không dùng trắng tuyệt đối; màu action tối giảm bão hòa và vẫn giữ nghĩa tạo/xóa/lưu.
 
-Không để prefers-color-scheme/data-theme prototype ghi đè lựa chọn light; hợp nhất CSS trong đợt test riêng, không đổi preference. Auth/privacy không hard-code trắng/đen rồi kế thừa chữ dark; surface tối có border, shadow hỗ trợ.
+Không để prefers-color-scheme/data-theme prototype ghi đè lựa chọn light; hợp nhất CSS trong đợt test riêng, không đổi preference. Auth/privacy không hard-code trắng/đen rồi kế thừa chữ dark; menu/dialog/drawer dùng surface-raised và border để nổi trên surface.
 
 Test OS sáng/tối×system/light/dark, reload, đổi OS, menu/drawer/error/hover/selected; contrast HEX không thay test composited.
 
@@ -257,8 +270,8 @@ Test OS sáng/tối×system/light/dark, reload, đổi OS, menu/drawer/error/hov
 
 - React18.3.1, TypeScript, Tailwind4, Vite hiện có; CSS variables→@theme inline, class tĩnh, variant sẵn có; không thêm package/kiến trúc.
 - Giữ RHF/Zod, TanStack Query/Axios, Zustand, Radix, Lucide, cva và tiện ích class. Dùng forwardRef/useContext/Context.Provider; không React19 use/ref-as-prop/useEffectEvent/Activity, RSC hoặc Next.js.
-- Mapping đích→shadcn: surface→background/card/sidebar; surface-raised→popover; text→foreground; text-secondary→muted-foreground; surface-subtle→muted/secondary; selected-bg/fg→accent/accent-foreground; control-border→input; border-subtle→border; primary/on-primary→primary/primary-foreground; focus-ring→ring; status-error→destructive. Secondary foreground dùng text; không dùng disabled text làm hint.
-- Source token mới chỉ là tài liệu; code hiện có pillar/internal/external/industry aliases. Chỉ migrate CSS alias khi task UI được giao sau; không rename enum/interface/payload. Giữ alias chuyển tiếp nếu cần.
+- Mapping đích→shadcn: surface→background/card/sidebar; surface-raised→popover; text→foreground; heading→text-heading; text-secondary→muted-foreground; surface-subtle→muted/secondary; selected-bg/fg→accent/accent-foreground; control-border→input; border-subtle→border; primary/on-primary→primary/primary-foreground; focus-ring→ring; status-error→destructive. Secondary foreground dùng text; không dùng disabled text làm hint.
+- Source token đã có trong CSS; code hiện có pillar/internal/external/industry aliases. Giữ alias khi chỉnh component; không rename enum/interface/payload. Giữ alias chuyển tiếp nếu cần.
 - Reuse Page/Section/Field/Loaded/StatusTag/InlineConfirm/Pager/PillarLabel/editor. Giữ Field render prop ARIA; compound context khi thật sự chia sẻ state, không ép pattern.
 - Query giữ server state, Zustand client state, form giữ state hiện có. Không đổi auth/cache architecture. Memo/virtualization/route lazy/error boundary/dependency mới là đề xuất tùy chọn chưa phê duyệt, phải đo và có phạm vi riêng.
 
@@ -283,8 +296,8 @@ Cổng nghiệm thu triển khai: typecheck/lint/test liên quan bằng tool s�
 | Quyết định v2 | Lý do/thay đổi bản nháp |
 |---|---|
 | Enterprise shell + evidence học thuật | Phù hợp AUTH/USR/ACD/FWK/REG hiện có, bản sắc từ quan hệ dữ liệu |
-| Graphite primary, focus violet | Action độc lập với FPT Blue Industry; hover/pressed/selected/link cập nhật cùng hệ, không để cobalt cũ; focus có mục đích riêng |
-| Source FPT cam/xanh lá/xanh dương thích ứng | Internal/External/Industry theo yêu cầu, FG/BG đủ contrast; biến thể UI không đổi màu logo hoặc enum; thay palette cyan/violet/slate |
+| Sáu kiểu nút có màu riêng | Cobalt cho hành động chính, các màu phụ giới hạn trong control; hover, nhấn và focus có phản hồi rõ, giảm chuyển động theo hệ thống |
+| Ba màu của dấu tam giác | Internal teal, External tím, Industry cam đất như PRODUCT.md; không đổi màu logo hoặc enum |
 | Success/info trung tính, warning amber, error đỏ | Không dùng source External làm success hoặc source Industry làm info; nhãn/icon quyết định nghĩa, không hue-only |
 | Một họ Geist | Dependency đã có, giảm lệch bảng/form; không duy trì nhiều font rải rác |
 | Panel/spacing/breakpoint theo tác vụ | Thay Flat Sign Rule, một cột dưới xl, Section vạch2px bắt buộc và cấm mọi KPI |
@@ -294,6 +307,4 @@ Cổng nghiệm thu triển khai: typecheck/lint/test liên quan bằng tool s�
 
 Skill tham chiếu: .agents/skills/ui-ux-pro-max/SKILL.md; .agents/skills/frontend-design/SKILL.md; .agents/skills/web-design-guidelines/SKILL.md; .agents/skills/vercel-react-best-practices/SKILL.md; .agents/skills/vercel-composition-patterns/SKILL.md. Dùng checklist web và quy tắc React18, bỏ React19/Next.js/native-only. Python CLI chưa có PATH trong audit; dùng checklist đã đọc, không cài công cụ. [Web Interface Guidelines](https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md) bổ trợ, không ghi đè nghiệp vụ/InlineConfirm.
 
-Giới hạn xác minh: đã đối chiếu code/tài liệu và tính contrast HEX đặc; chưa user testing, screenshot đa viewport, screen reader, forced-colors hoặc font tiếng Việt thực render. Chưa chứng nhận WCAG toàn UI. Token/pattern v2 chưa áp dụng code; issue hành vi ghi nhận không tự động được phép sửa.
-
-**Điểm dừng:** chỉ cập nhật DESIGN.md, chờ yêu cầu triển khai riêng. Không sửa frontend/backend/API/routing/workflow/phân quyền/package hoặc tạo màn mới.
+Giới hạn xác minh: bảng màu cần kiểm tra trực quan và tương phản trên DOM ở cả hai theme; chưa chứng nhận WCAG toàn UI.

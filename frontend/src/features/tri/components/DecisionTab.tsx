@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useMe } from '@/features/auth/api/auth-api';
 import { formatShortDateTime } from '@/lib/format';
 import { toApiError } from '@/lib/problem-details';
+import { statusTone } from '@/lib/status-tone';
 
 import {
   useClaimResults,
@@ -128,6 +129,7 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
               />
             )}
             <InlineConfirm
+              variant="destructive"
               label="Từ chối"
               confirmLabel="Từ chối"
               consequence="Quyết định quay về bản nháp, mọi chữ ký bị huỷ."
@@ -211,7 +213,7 @@ export function DecisionTab({
     return (
       <div className="space-y-3">
         <p className="text-muted-foreground text-sm">Chưa có quyết định cho lượt này.</p>
-        <Button disabled={create.isPending} onClick={() => create.mutate()}>
+        <Button variant="create" disabled={create.isPending} onClick={() => create.mutate()}>
           Soạn quyết định
         </Button>
         {create.error && <ProblemNotice error={create.error} messages={TRI_MESSAGES} />}
@@ -224,10 +226,10 @@ export function DecisionTab({
       {(d) => (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <StatusTag tone="strong">{DECISION_STATUS_LABEL[d.status]}</StatusTag>
+            <StatusTag tone={d.status === 'Published' || d.status === 'Approved' ? 'success' : 'info'}>{DECISION_STATUS_LABEL[d.status]}</StatusTag>
             {d.suggestedOutcome && (
               <span className="text-sm">
-                Gợi ý của hệ thống: <b>{OUTCOME_LABEL[d.suggestedOutcome]}</b>
+                Gợi ý của hệ thống: <StatusTag tone={statusTone(d.suggestedOutcome)}>{OUTCOME_LABEL[d.suggestedOutcome]}</StatusTag>
                 {d.suggestedOutcomeClaimCodes.length > 0 &&
                   ` (do ${d.suggestedOutcomeClaimCodes.join(', ')})`}
               </span>
@@ -250,11 +252,11 @@ export function DecisionTab({
             <dl className="space-y-1 text-sm">
               <div>
                 Kết luận:{' '}
-                <b>
+                <StatusTag tone={statusTone(d.finalOutcome)}>
                   {d.finalOutcome
                     ? OUTCOME_LABEL[d.finalOutcome]
                     : 'Không có (mốc không ra kết luận)'}
-                </b>
+                </StatusTag>
               </div>
               {d.outcomeNote && <div>Lý do: {d.outcomeNote}</div>}
               <Minutes text={d.minutes} />

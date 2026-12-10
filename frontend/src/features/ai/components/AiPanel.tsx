@@ -26,7 +26,7 @@ import {
 import type { AiClaimResult, AiFinding, AiRun } from '../types';
 
 // NFR-15: nhãn bắt buộc ở mọi nội dung do AI tạo.
-const AiTag = () => <StatusTag>Do AI tạo</StatusTag>;
+const AiTag = () => <StatusTag tone="info">Do AI tạo</StatusTag>;
 
 function claimValue(c: AiClaimResult) {
   if (c.level) return LEVEL_LABEL[c.level];
@@ -212,7 +212,7 @@ export function AiPanel({
           ) : (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <StatusTag tone={latest.status === 'Failed' ? 'alert' : 'neutral'}>
+                <StatusTag tone={latest.status === 'Failed' ? 'alert' : latest.status === 'Succeeded' ? 'success' : 'info'}>
                   {RUN_STATUS_LABEL[latest.status]}
                 </StatusTag>
                 <span className="text-muted-foreground">

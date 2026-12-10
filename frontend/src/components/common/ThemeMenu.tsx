@@ -28,7 +28,7 @@ export function ThemeMenu({ className }: { className?: string }) {
         <DropdownMenu.Content
           align="end"
           sideOffset={6}
-          className="bg-popover text-popover-foreground border-border z-50 min-w-44 rounded-md border p-1 shadow-[0_8px_24px_-12px_rgb(20_26_35/0.35)]"
+          className="bg-popover text-popover-foreground border-border z-50 min-w-44 rounded-md border p-1 shadow-[0_8px_24px_-12px_rgb(20_26_35/0.35)] dark:shadow-none"
         >
           <DropdownMenu.Label className="text-muted-foreground px-2 py-1.5 text-xs">
             Giao diện

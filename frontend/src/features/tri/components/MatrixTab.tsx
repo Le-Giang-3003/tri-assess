@@ -75,7 +75,7 @@ function ResultValue({ row }: { row: TriangulationRow }) {
   const { status, verdict, insufficientEvidence } = row.result;
   return (
     <>
-      <StatusTag tone={status === 'Conflict' ? 'alert' : 'neutral'}>
+      <StatusTag tone={status === 'Conflict' ? 'alert' : status === 'Pending' ? 'warning' : 'success'}>
         {CLAIM_STATUS_LABEL[status]}
       </StatusTag>
       {verdict && (
