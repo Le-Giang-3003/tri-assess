@@ -1,5 +1,4 @@
 import { AlertTriangle, Clock, Lock, Save } from 'lucide-react';
-import { Tabs } from 'radix-ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -7,6 +6,7 @@ import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Skeleton } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { SubTabs } from '@/components/common/SubTabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
@@ -308,85 +308,82 @@ export function InternalScreen({ teamId }: { teamId: number }) {
         </div>
       </div>
 
-      <Tabs.Root defaultValue="judgments" className="space-y-4">
-        <Tabs.List aria-label="Phần đánh giá Internal" className="flex flex-wrap gap-1.5">
-          {(
-            [
-              ['judgments', 'Nhận định', pending ? `${pending} chưa ghi` : ''],
-              ['oga', 'Điểm OGA', ''],
-              ['eligibility', 'Điều kiện cá nhân', warned ? `${warned} cảnh báo` : ''],
-            ] as const
-          ).map(([value, label, badge]) => (
-            <Tabs.Trigger
-              key={value}
-              value={value}
-              className="border-border text-muted-foreground hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary/10 data-[state=active]:text-foreground rounded-lg border px-3 py-2 text-sm font-medium"
-            >
-              {label}
-              {badge && <span className="text-status-warning ml-2 text-xs">{badge}</span>}
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
-
-        {/* forceMount: chuyển tab không được làm mất điểm OGA đang gõ dở. */}
-        <Tabs.Content value="judgments" forceMount className="data-[state=inactive]:hidden">
-          <Section
-            id="judgments"
-            title="Nhận định Internal"
-            aside={
-              internal.data?.sealedAt
-                ? `Niêm phong ${formatDateTime(internal.data.sealedAt)}`
-                : undefined
-            }
-          >
-            <Loaded query={internal} rows={6} messages={OBS_MESSAGES}>
-              {(data) => (
-                <div className="space-y-3">
-                  {data.isReadOnly && <Note icon={Lock}>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>}
-                  <JudgmentTable
-                    slots={data.claims}
-                    readOnly={data.isReadOnly || !access.isSupervisor}
-                    saving={save.isPending}
-                    error={save.error}
-                    onSave={(input) => save.mutate([input])}
-                  />
-                </div>
-              )}
-            </Loaded>
-          </Section>
-        </Tabs.Content>
-
-        <Tabs.Content value="oga" forceMount className="data-[state=inactive]:hidden">
-          <Section
-            id="oga"
-            title="Điểm OGA"
-            hint="Báo cáo 1–6 khoá khi Hội đồng 1.1 bắt đầu; Báo cáo 7 khoá khi Hội đồng 1.2 bắt đầu"
-          >
-            <Loaded query={oga} rows={5} messages={OBS_MESSAGES}>
-              {(data) => (
-                <OgaTable
-                  data={data}
-                  canEdit={access.isSupervisor}
-                  isPm={access.isPm}
-                  teamId={teamId}
-                />
-              )}
-            </Loaded>
-          </Section>
-        </Tabs.Content>
-
-        <Tabs.Content value="eligibility" forceMount className="data-[state=inactive]:hidden">
-          <Section
-            id="eligibility"
-            title="Điều kiện cá nhân"
-            hint="Tính lại mỗi lần đọc từ điểm OGA và tỉ lệ dự họp; sinh viên chưa đạt vẫn dự Hội đồng 1.1 để xét chính thức (BR-39)"
-          >
-            <Loaded query={eligibility} rows={4} messages={OBS_MESSAGES}>
-              {(list) => <EligibilityTable list={list} />}
-            </Loaded>
-          </Section>
-        </Tabs.Content>
-      </Tabs.Root>
+      <SubTabs
+        label="Phần đánh giá Internal"
+        tabs={[
+          {
+            value: 'judgments',
+            label: 'Nhận định',
+            badge: pending ? `${pending} chưa ghi` : '',
+            content: (
+              <Section
+                id="judgments"
+                title="Nhận định Internal"
+                aside={
+                  internal.data?.sealedAt
+                    ? `Niêm phong ${formatDateTime(internal.data.sealedAt)}`
+                    : undefined
+                }
+              >
+                <Loaded query={internal} rows={6} messages={OBS_MESSAGES}>
+                  {(data) => (
+                    <div className="space-y-3">
+                      {data.isReadOnly && (
+                        <Note icon={Lock}>{OBS_MESSAGES.OBSERVATION_SEALED}</Note>
+                      )}
+                      <JudgmentTable
+                        slots={data.claims}
+                        readOnly={data.isReadOnly || !access.isSupervisor}
+                        saving={save.isPending}
+                        error={save.error}
+                        onSave={(input) => save.mutate([input])}
+                      />
+                    </div>
+                  )}
+                </Loaded>
+              </Section>
+            ),
+          },
+          {
+            value: 'oga',
+            label: 'Điểm OGA',
+            content: (
+              <Section
+                id="oga"
+                title="Điểm OGA"
+                hint="Báo cáo 1–6 khoá khi Hội đồng 1.1 bắt đầu; Báo cáo 7 khoá khi Hội đồng 1.2 bắt đầu"
+              >
+                <Loaded query={oga} rows={5} messages={OBS_MESSAGES}>
+                  {(data) => (
+                    <OgaTable
+                      data={data}
+                      canEdit={access.isSupervisor}
+                      isPm={access.isPm}
+                      teamId={teamId}
+                    />
+                  )}
+                </Loaded>
+              </Section>
+            ),
+          },
+          {
+            value: 'eligibility',
+            label: 'Điều kiện cá nhân',
+            badge: warned ? `${warned} cảnh báo` : '',
+            content: (
+              <Section
+                id="eligibility"
+                title="Điều kiện cá nhân"
+                hint="Tính lại mỗi lần đọc từ điểm OGA và tỉ lệ dự họp; sinh viên chưa đạt vẫn dự Hội đồng 1.1 để xét chính thức (BR-39)"
+              >
+                <Loaded query={eligibility} rows={4} messages={OBS_MESSAGES}>
+                  {(list) => <EligibilityTable list={list} />}
+                </Loaded>
+              </Section>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

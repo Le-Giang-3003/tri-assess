@@ -120,7 +120,7 @@ describe('SCR-52 · lịch rảnh nhóm', () => {
   it('leader: chỉ lưu được khi khai ĐÚNG requiredSlotCount, ít hay nhiều đều bị chặn (FR-SCH-04)', () => {
     renderAt('/team/availability', 'Student', seed(true));
     const save = screen.getByRole('button', { name: 'Lưu lịch rảnh nhóm' });
-    const [a, b] = screen.getAllByRole('checkbox');
+    const [a, b] = screen.getAllByRole('button', { name: /^Slot / });
     fireEvent.click(a!);
     expect(save).toBeDisabled(); // 1/2
     fireEvent.click(b!);

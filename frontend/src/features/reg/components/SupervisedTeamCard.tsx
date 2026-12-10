@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { StatusTag } from '@/components/common/DataList';
+import { Tile } from '@/components/common/Tile';
 import { ROUTES } from '@/constants/routes';
 import { useRounds, useTeam } from '@/features/acd/api/acd-api';
 import { useSubmission } from '@/features/evd/api/evd-api';
@@ -13,26 +13,6 @@ import type { Me } from '@/types/auth';
 
 import { useRegistrationVersions, useTraceability } from '../api/reg-api';
 import { VERSION_STATUS_LABEL } from '../labels';
-
-function Tile({
-  to,
-  title,
-  value,
-  note,
-}: {
-  to: string;
-  title: string;
-  value: ReactNode;
-  note: ReactNode;
-}) {
-  return (
-    <Link to={to} className="lift border-border hover:border-primary block rounded-lg border p-3">
-      <span className="text-muted-foreground block text-xs">{title}</span>
-      <span className="figures block text-lg font-semibold">{value}</span>
-      <span className="text-muted-foreground block text-xs">{note}</span>
-    </Link>
-  );
-}
 
 /** Tóm tắt một nhóm hướng dẫn: nhìn thẻ là biết nhóm đang tới đâu, bấm ô nào mở phần đó. */
 export function SupervisedTeamCard({

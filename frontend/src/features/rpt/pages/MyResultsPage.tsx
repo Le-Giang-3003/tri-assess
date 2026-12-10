@@ -44,6 +44,71 @@ function RespondForm({ item }: { item: MyActionItem }) {
   );
 }
 
+type ClaimResult = MyResult['claimResults'][number];
+
+function ClaimLines({ list, label }: { list: ClaimResult[]; label: string }) {
+  return (
+    <ul className="divide-border divide-y" aria-label={label}>
+      {list.map((c) => (
+        <li
+          key={`${c.claimCode}-${c.isPersonal}`}
+          className="flex flex-wrap items-center gap-2 py-2"
+        >
+          <b className="figures w-14 whitespace-nowrap">{c.claimCode}</b>
+          <span className="min-w-0 flex-1">{c.claimName}</span>
+          {c.isPersonal && <StatusTag>Cá nhân</StatusTag>}
+          {c.insufficientEvidence ? (
+            <StatusTag tone="alert">Thiếu bằng chứng</StatusTag>
+          ) : (
+            c.verdict && (
+              <StatusTag
+                tone={
+                  c.verdict === 'Met' ? 'success' : c.verdict === 'NotMet' ? 'alert' : 'warning'
+                }
+              >
+                {CLAIM_VERDICT_LABEL[c.verdict]}
+              </StatusTag>
+            )
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Thứ chưa đạt hiện ngay; phần đã đạt và phần không chấm đạt/trượt thu lại một dòng. */
+function ClaimResults({ list }: { list: ClaimResult[] }) {
+  // Mốc Review không kết luận đạt hay chưa: verdict rỗng KHÔNG phải là "chưa đạt".
+  const failed = list.filter((c) => c.insufficientEvidence || (c.verdict && c.verdict !== 'Met'));
+  const met = list.filter((c) => !c.insufficientEvidence && c.verdict === 'Met');
+  const unjudged = list.filter((c) => !c.insufficientEvidence && !c.verdict);
+  return (
+    <div className="space-y-3">
+      {failed.length > 0 && (
+        <div className="border-status-warning/40 rounded-lg border px-3 py-1">
+          <ClaimLines list={failed} label="Nhận định chưa đạt" />
+        </div>
+      )}
+      {(
+        [
+          [met, 'nhận định đã đạt'],
+          [unjudged, 'nhận định không có kết luận đạt / chưa đạt'],
+        ] as const
+      ).map(
+        ([group, label]) =>
+          group.length > 0 && (
+            <details key={label} className="border-border rounded-lg border px-3 py-2">
+              <summary className="cursor-pointer font-medium">
+                {group.length} {label}
+              </summary>
+              <ClaimLines list={group} label={label} />
+            </details>
+          ),
+      )}
+    </div>
+  );
+}
+
 function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
   // Hiện effectiveOutcome: đó là thứ có hiệu lực sau khi theo dõi hạn sửa.
   const mine = r.myOutcome?.effectiveOutcome ?? r.myOutcome?.outcome ?? null;
@@ -63,7 +128,10 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
           </div>
           {r.myOutcome && (
             <div>
-              Của bạn: <StatusTag tone={statusTone(mine)}>{mine ? OUTCOME_LABEL[mine] : 'Chưa có'}</StatusTag>
+              Của bạn:{' '}
+              <StatusTag tone={statusTone(mine)}>
+                {mine ? OUTCOME_LABEL[mine] : 'Chưa có'}
+              </StatusTag>
             </div>
           )}
           {r.myTotalScore !== null && (
@@ -79,29 +147,7 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
           <Note>Chỉnh sửa không hoàn tất đúng hạn — kết luận đã bị hạ.</Note>
         )}
 
-        {r.claimResults.length > 0 && (
-          <ul
-            className="record-scroll divide-border divide-y"
-            aria-label="Kết quả theo nhận định"
-            tabIndex={0}
-          >
-            {r.claimResults.map((c) => (
-              <li
-                key={`${c.claimCode}-${c.isPersonal}`}
-                className="flex flex-wrap items-center gap-2 py-2"
-              >
-                <b>{c.claimCode}</b>
-                <span>{c.claimName}</span>
-                {c.isPersonal && <StatusTag>Cá nhân</StatusTag>}
-                {c.insufficientEvidence ? (
-                  <StatusTag tone="alert">Thiếu bằng chứng</StatusTag>
-                ) : (
-                  c.verdict && <StatusTag tone="strong">{CLAIM_VERDICT_LABEL[c.verdict]}</StatusTag>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        {r.claimResults.length > 0 && <ClaimResults list={r.claimResults} />}
 
         {r.scoreComponents.length > 0 && (
           <ul

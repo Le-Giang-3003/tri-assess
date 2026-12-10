@@ -75,11 +75,12 @@ export const ZONES: Record<DashboardDef['role'], DashboardZone[]> = {
   ],
 
   Student: [
-    { id: 'todo', title: 'Việc của bạn', tone: 'action', panels: ['todo', 'evidence'] },
+    // Tên khu khác tên panel bên trong, để trang không in một tiêu đề hai lần.
+    { id: 'todo', title: 'Cần làm ngay', tone: 'action', panels: ['todo', 'evidence'] },
     {
       id: 'team',
       title: 'Nhóm & hồ sơ',
-      panels: ['registration', 'team', 'traceability', 'schedule'],
+      panels: ['overview', 'team', 'schedule'],
     },
     { id: 'result', title: 'Kết quả', panels: ['decisions'] },
     { id: 'track', title: 'Theo dõi', tone: 'quiet' },

@@ -130,7 +130,7 @@ export function AvailabilityBoard({
                         'animate-in fade-in-0 zoom-in-90 fill-mode-backwards group flex h-14 w-full items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-medium transition-[background-color,border-color,scale] duration-150 enabled:active:scale-95',
                         on
                           ? 'avail-on border-primary bg-primary text-primary-foreground'
-                          : 'border-border enabled:hover:border-primary enabled:hover:bg-primary/10 border-dashed',
+                          : 'border-muted-foreground/40 enabled:hover:border-primary enabled:hover:bg-primary/10 border-dashed',
                         on && saved && 'avail-saved',
                       )}
                     >

@@ -40,9 +40,8 @@ import {
   InternalAssessmentPanel,
 } from '@/features/obs/components/DashboardPanels';
 import {
-  MyRegistrationPanel,
+  MyOverviewPanel,
   MyTeamPanel,
-  MyTraceabilityPanel,
   StudentTodoPanel,
   SupervisedTeamsPanel,
 } from '@/features/reg/components/DashboardPanels';
@@ -295,15 +294,6 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         Component: StudentEvidencePanel,
       },
       {
-        id: 'traceability',
-        title: 'Truy vết',
-        aside: 'tính năng → use case → workflow',
-        module: 'REG',
-        functions: ['FR-REG-10'],
-        span: 7,
-        Component: MyTraceabilityPanel,
-      },
-      {
         id: 'schedule',
         title: 'Lịch bảo vệ',
         module: 'SCH',
@@ -312,12 +302,12 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         Component: StudentSchedulePanel,
       },
       {
-        id: 'registration',
-        title: 'Phiếu đăng ký',
+        id: 'overview',
+        title: 'Hồ sơ nhóm',
         module: 'REG',
-        functions: ['FR-REG-02', 'FR-REG-03', 'FR-REG-05'],
-        span: 5,
-        Component: MyRegistrationPanel,
+        functions: ['FR-REG-02', 'FR-REG-03', 'FR-REG-05', 'FR-REG-10'],
+        span: 12,
+        Component: MyOverviewPanel,
       },
       {
         id: 'team',

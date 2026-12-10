@@ -212,11 +212,11 @@ test('team must select exactly the required number of slots', async ({ page }) =
   await page.goto('/team/availability/11');
   const save = page.getByRole('button', { name: 'Lưu lịch rảnh nhóm', exact: true });
   await expect(save).toBeDisabled();
-  const choices = page.locator('#slots input[type=checkbox]');
-  await choices.nth(0).check();
+  const choices = page.getByRole('button', { name: /^Slot / });
+  await choices.nth(0).click();
   await expect(save).toBeDisabled();
-  await choices.nth(1).check();
+  await choices.nth(1).click();
   await expect(save).toBeEnabled();
-  await choices.nth(2).check();
+  await choices.nth(2).click();
   await expect(save).toBeDisabled();
 });
