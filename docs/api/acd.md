@@ -2,13 +2,14 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.2.0** · 2026-11-24 |
+| Phiên bản | **2.0.0** · 2026-12-11 |
 | Trạng thái | ✅ Đã hiện thực — 28 endpoint, `FR-ACD-01`…`09` và tra cứu người để phân công |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang, việc chạy nền |
 
 Kỳ học, phần OGA, import, nhóm và chuỗi mốc là **cấu hình nghiệp vụ** nên thuộc `ProgramManager`. Ngoại
 lệ: import danh sách giảng viên và xem lịch sử import thì `Admin` cũng làm được. Các endpoint **đọc** kỳ,
-mốc, phần OGA và một nhóm mở cho mọi người đã đăng nhập.
+mốc, phần OGA và một nhóm mở cho mọi người đã đăng nhập — nhưng ở `GET /teams/{id}` thì **định danh cá
+nhân bị che** với người không có quan hệ với nhóm, xem [`GET /teams/{id}`](#get-teamsid).
 
 ## Tóm tắt
 
@@ -38,7 +39,7 @@ Endpoint này phục vụ chọn thành viên, GVHD và người thay thế tron
 | **Nhóm** | | | | | |
 | `GET` | `/terms/{id}/teams` | `ProgramManager` | Danh sách nhóm của kỳ | `200` `TeamListItem[]` *(phân trang)* | `SCR-21` |
 | `POST` | `/terms/{id}/teams` | `ProgramManager` | Tạo nhóm bằng tay | `201` `TeamDetail` | `SCR-21` |
-| `GET` | `/teams/{id}` | `any` | Một nhóm kèm thành viên, GVHD | `200` `TeamDetail` | `SCR-21` |
+| `GET` | `/teams/{id}` | `any` *(mã và email bị che với người ngoài nhóm)* | Một nhóm kèm thành viên, GVHD | `200` `TeamDetail` | `SCR-21` |
 | `PATCH` | `/teams/{id}` | `ProgramManager` | Sửa tên, trạng thái, thành phần nhóm | `200` `TeamDetail` | `SCR-21` |
 | `PATCH` | `/teams/{id}/description` | `Student +leader(team)` | Leader sửa mô tả đề tài | `200` `TeamDetail` | |
 | **Chuỗi mốc** | | | | | |
@@ -135,11 +136,15 @@ Endpoint này phục vụ chọn thành viên, GVHD và người thay thế tron
 | `id`, `termId`, `projectCode`, `nameEn`, `nameVi`, `status` | | | Như `TeamListItem` |
 | `description` | `string` | ✔ | Leader sửa được |
 | `importBatchId` | `int` | ✔ | Lần import đã tạo nhóm; `null` = PM tạo tay |
-| `members[]` | array | | `{ studentId, studentCode, fullName, email, major (✔), cohort (✔), isLeader }` |
-| `supervisors[]` | array | | `{ lecturerId, lecturerCode, fullName, email, department (✔), isPrimary }` |
+| `members[]` | array | | `{ studentId, studentCode (✔), fullName, email (✔), major (✔), cohort (✔), isLeader }` |
+| `supervisors[]` | array | | `{ lecturerId, lecturerCode (✔), fullName, email (✔), department (✔), isPrimary }` |
 | `createdAt` | `datetime` | | |
 
 `studentId` / `lecturerId` chính là **`id` của người dùng** (như ở `GET /users`).
+
+`studentCode`, `lecturerCode` và `email` là **`null` khi người gọi không có quan hệ với nhóm** — xem
+[`GET /teams/{id}`](#get-teamsid). Ở `PATCH /teams/{id}` và `PATCH /teams/{id}/description` ba field này
+**luôn có giá trị**, vì người gọi hai endpoint đó đã là PM hoặc leader của nhóm.
 
 ### `Round`
 
@@ -450,6 +455,22 @@ nhóm không tạo tài khoản giảng viên.
 ### `GET /teams/{id}`
 
 **Quyền** `any` · **Response `200`** — `TeamDetail`
+
+**Định danh cá nhân bị che với người ngoài nhóm.** Endpoint mở cho mọi người đăng nhập vì thành viên cần
+xem nhóm mình, hội đồng cần xem nhóm mình chấm, và danh sách đề tài của một kỳ không phải thông tin bí mật
+trong trường. Nhưng `id` nhóm là số **tuần tự**, nên một endpoint mở mà trả email là một endpoint xuất được
+danh bạ của cả trường bằng một vòng lặp — đây là lớp 2 của `NFR-05` cho `FR-ACD-03`.
+
+| Người gọi | `studentCode`, `lecturerCode`, `email` |
+| --- | --- |
+| `ProgramManager`, `Admin` | giá trị thật |
+| Thành viên nhóm *(mọi thành viên, không chỉ leader)* | giá trị thật |
+| GVHD của nhóm | giá trị thật |
+| Thành viên hội đồng của một lượt **còn hiệu lực** của nhóm | giá trị thật — `BR-31` **không** áp: mã và email không phải chứng cứ tool |
+| Mọi người khác | **`null`** |
+
+**Che chứ không chặn**: người ngoài vẫn nhận `200` với đủ `projectCode`, `nameEn`, `description`,
+`members[].fullName` và `supervisors[].fullName`. Không có mã lỗi mới, không có `403`.
 
 ```json
 {
@@ -866,12 +887,15 @@ export interface TeamListItem {
   memberCount: number; supervisorCount: number; leaderStudentCode: string | null;
 }
 
+// studentCode / lecturerCode / email = null khi người gọi không có quan hệ với nhóm
+// (chỉ xảy ra ở GET /teams/{id}).
 export interface TeamMember {
-  studentId: number; studentCode: string; fullName: string; email: string;
+  studentId: number; studentCode: string | null; fullName: string; email: string | null;
   major: string | null; cohort: string | null; isLeader: boolean;
 }
 export interface TeamSupervisor {
-  lecturerId: number; lecturerCode: string; fullName: string; email: string; department: string | null; isPrimary: boolean;
+  lecturerId: number; lecturerCode: string | null; fullName: string; email: string | null;
+  department: string | null; isPrimary: boolean;
 }
 export interface TeamDetail {
   id: number; termId: number; projectCode: string; nameEn: string; nameVi: string | null;
@@ -939,6 +963,7 @@ export type AcdErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 2.0.0 | 2026-12-11 | **⚠ Phá vỡ tương thích** — `members[].studentCode`, `members[].email`, `supervisors[].lecturerCode` và `supervisors[].email` của `TeamDetail` đổi kiểu thành **nullable**. Ở `GET /teams/{id}` chúng là `null` với người không có quan hệ với nhóm (không phải PM/Admin, không phải thành viên, không phải GVHD của nhóm, không ngồi hội đồng của một lượt còn hiệu lực của nhóm) — trước đây endpoint trả email và mã của mọi sinh viên cho **bất kỳ** tài khoản đã đăng nhập, mà `id` nhóm là số tuần tự (`NFR-05` lớp 2). Quyền vẫn là `any`, không thêm mã lỗi, không thêm `403`; `fullName` **không** bị che. `PATCH /teams/{id}` và `PATCH /teams/{id}/description` không đổi hành vi | Khai lại bốn field là `string \| null` ở `TeamMember` / `TeamSupervisor`. Màn `SCR-21` phải chịu được `null`: ẩn ô mã và email, hoặc hiện `—`. Chỗ nào dùng `email` để dựng link `mailto:` phải kiểm `null` trước |
 | 1.2.0 | 2026-11-24 | Thêm `GET /people-lookup` — tra cứu người để phân công, chỉ `ProgramManager` *(endpoint này vào `develop` ở PR #33 mà **không** tăng phiên bản; dòng này ghi lại nó khi merge)* | Dùng được cho picker chọn thành viên, GVHD và người thay thế trong hội đồng |
 | 1.1.0 | 2026-11-23 | **Bảy điều kiện của `FR-ACD-08` nay đọc dữ liệu thật** thay vì trả `Deferred` (module SCH và TRI đã hiện thực): năm mục CHẶN (`timeSlots.generated`, `availabilities.none`, `schedule.published`, `reviewSessions.allCompletedOrCancelled`, `milestoneDecisions.allPublished`), hai mục chỉ cảnh báo. Thêm giá trị `CheckStatus = 'Warning'` (chưa đạt nhưng **không** chặn) và field `warningChecks[]` ở `TransitionResult`. `deferredChecks[]` giữ nguyên nhưng **nay luôn rỗng**; `pendingFunction` nay luôn `null`. **`key` của mọi điều kiện KHÔNG đổi** | Thêm nhánh hiển thị cho `status = 'Warning'`: nhãn cảnh báo kèm `detail`, **không** khoá nút chuyển. Đọc `warningChecks[]` thay cho `deferredChecks[]` ở màn kết quả chuyển trạng thái. Mốc chưa sinh slot nay **không** chuyển được sang `SlotRegistration` — màn hình phải dẫn PM sang `POST /rounds/{id}/time-slots` trước |
 | 1.0.0 | 2026-10-25 | Tách từ `triassess-api-v1.0.md` bản 1.5 (§4.2). **Lần đầu có đủ input/output** cho 27 endpoint (bản 1.5 chỉ ở mức signature), viết theo code hiện thực. **Sửa cho khớp code:** `IMPORT_FILE_EMPTY` và `IMPORT_FILE_MISSING_COLUMNS` **không** phải lỗi HTTP mà là `errors[0]` (`rowNumber = 0`) của một `ImportBatch` có `status = Failed`; `TEAM_COMPOSITION_LOCKED` khoá **cả** `PATCH /teams/{id}` khi một mốc bất kỳ của kỳ rời `Draft`; path clone ghi thống nhất là `/terms/{id}/rounds/clone` (`{id}` = kỳ đích) | Không — bắt đầu tích hợp theo bản này |

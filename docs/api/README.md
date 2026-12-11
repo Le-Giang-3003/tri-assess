@@ -22,7 +22,7 @@
 | --- | --- | --- | --- | --- | --- |
 | AUTH — Xác thực | [auth.md](auth.md) | 1.1.0 | ✅ Đã hiện thực | 9 | 2026-11-03 |
 | USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.2.0 | ✅ Đã hiện thực | 25 | 2026-11-20 |
-| ACD — Thiết lập học vụ | [acd.md](acd.md) | 1.2.0 | ✅ Đã hiện thực | 28 | 2026-11-24 |
+| ACD — Thiết lập học vụ | [acd.md](acd.md) | 2.0.0 | ✅ Đã hiện thực | 28 | 2026-12-11 |
 | REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.2.0 | ✅ Đã hiện thực | 20 | 2026-11-23 |
 | FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.1.0 | ✅ Đã hiện thực | 17 | 2026-11-20 |
 | SCH — Xếp lịch | [sch.md](sch.md) | 1.1.0 | ✅ Đã hiện thực | 27 | 2026-11-20 |

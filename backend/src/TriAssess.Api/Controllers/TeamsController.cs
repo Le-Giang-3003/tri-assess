@@ -33,9 +33,18 @@ public sealed class TeamsController(ISender sender) : ApiControllerBase
 {
     /// <summary>FR-ACD-03 · Chi tiết một nhóm kèm thành viên và GVHD.</summary>
     /// <remarks>
+    /// <para>
     /// Mở cho mọi người đăng nhập: thành viên nhóm cần xem nhóm mình, hội đồng cần xem nhóm mình
     /// chấm, và danh sách đề tài của một kỳ không phải thông tin bí mật trong trường.
-    /// Lỗi: NOT_FOUND.
+    /// </para>
+    /// <para>
+    /// <b>Nhưng định danh cá nhân thì có.</b> <c>studentCode</c>, <c>lecturerCode</c> và
+    /// <c>email</c> chỉ trả cho PM, Admin, thành viên nhóm, GVHD của nhóm và thành viên hội đồng
+    /// của một lượt còn hiệu lực của nhóm; người khác nhận <c>null</c> ở ba field đó. Đây là LỚP 2
+    /// của <c>NFR-05</c> cho FR-ACD-03, hiện thực ở <c>TeamIdentifierVisibility</c> — che chứ
+    /// không chặn, nên hợp đồng <c>any</c> của <c>docs/api/acd.md</c> không đổi.
+    /// </para>
+    /// <para>Lỗi: NOT_FOUND.</para>
     /// </remarks>
     [HttpGet("{id:int}")]
     [ProducesResponseType<ApiResponse<TeamDetailDto>>(StatusCodes.Status200OK)]

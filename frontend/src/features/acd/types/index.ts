@@ -76,11 +76,13 @@ export interface TeamListItem {
   leaderStudentCode: string | null;
 }
 
+// studentCode và email là null khi người gọi không có quan hệ với nhóm — backend che định danh
+// cá nhân ở GET /teams/{id} (docs/api/acd.md 2.0.0, NFR-05 lớp 2).
 export interface TeamMember {
   studentId: number;
-  studentCode: string;
+  studentCode: string | null;
   fullName: string;
-  email: string;
+  email: string | null;
   major: string | null;
   cohort: string | null;
   isLeader: boolean;
@@ -88,9 +90,9 @@ export interface TeamMember {
 
 export interface TeamSupervisor {
   lecturerId: number;
-  lecturerCode: string;
+  lecturerCode: string | null;
   fullName: string;
-  email: string;
+  email: string | null;
   department: string | null;
   isPrimary: boolean;
 }

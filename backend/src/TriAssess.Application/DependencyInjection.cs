@@ -70,6 +70,11 @@ public static class DependencyInjection
 
         services.AddScoped<Academic.Common.RoundTransitionPreflight>();
 
+        // TeamIdentifierVisibility là cửa DUY NHẤT che mã sinh viên / mã giảng viên / email của
+        // một nhóm (FR-ACD-03, NFR-05). GET /teams/{id} mở cho mọi người đăng nhập, nên nếu không
+        // có nó thì một endpoint mở trả về danh bạ của cả trường — id nhóm là số tuần tự.
+        services.AddScoped<Academic.Common.TeamIdentifierVisibility>();
+
         // Import (FR-ACD-02, FR-ACD-06). Processor được việc nền lấy ra từ scope riêng của nó, nên
         // cả ba phải đăng ký — không phải interface vì mỗi thứ chỉ có một hiện thực và unit test
         // dựng chúng trực tiếp với SQLite in-memory (CLAUDE.md §2.4).

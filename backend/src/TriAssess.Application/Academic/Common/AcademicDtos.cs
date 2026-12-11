@@ -184,14 +184,24 @@ public sealed record TeamDetailDto
 }
 
 /// <summary>Một thành viên nhóm.</summary>
+/// <remarks>
+/// <see cref="StudentCode"/> và <see cref="Email"/> là <b>định danh cá nhân</b> và chỉ được trả
+/// cho người có quan hệ với nhóm — xem <c>TeamIdentifierVisibility</c>. Người ngoài nhận
+/// <c>null</c> ở hai field này, không phải <c>403</c>: danh sách đề tài của một kỳ vẫn công khai
+/// trong trường, chỉ thông tin liên hệ của từng sinh viên là không.
+/// </remarks>
 public sealed record TeamMemberDto
 {
     /// <summary><c>Students.UserId</c> — khoá chính dùng chung với <c>Users</c>.</summary>
     public required int StudentId { get; init; }
 
-    public required string StudentCode { get; init; }
+    /// <summary><c>null</c> khi người gọi không có quan hệ với nhóm (NFR-05).</summary>
+    public required string? StudentCode { get; init; }
+
     public required string FullName { get; init; }
-    public required string Email { get; init; }
+
+    /// <summary><c>null</c> khi người gọi không có quan hệ với nhóm (NFR-05).</summary>
+    public required string? Email { get; init; }
     public required string? Major { get; init; }
     public required string? Cohort { get; init; }
 
@@ -200,14 +210,19 @@ public sealed record TeamMemberDto
 }
 
 /// <summary>Một GVHD của nhóm.</summary>
+/// <remarks>Cùng luật che định danh với <see cref="TeamMemberDto"/>.</remarks>
 public sealed record TeamSupervisorDto
 {
     /// <summary><c>Lecturers.UserId</c>.</summary>
     public required int LecturerId { get; init; }
 
-    public required string LecturerCode { get; init; }
+    /// <summary><c>null</c> khi người gọi không có quan hệ với nhóm (NFR-05).</summary>
+    public required string? LecturerCode { get; init; }
+
     public required string FullName { get; init; }
-    public required string Email { get; init; }
+
+    /// <summary><c>null</c> khi người gọi không có quan hệ với nhóm (NFR-05).</summary>
+    public required string? Email { get; init; }
     public required string? Department { get; init; }
 
     /// <summary>GVHD chính; tối đa một người mỗi nhóm (BR-13).</summary>

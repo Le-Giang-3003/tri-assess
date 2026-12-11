@@ -112,15 +112,30 @@ internal static class TeamSorting
 public sealed record GetTeamQuery(int TeamId) : IRequest<TeamDetailDto>;
 
 /// <summary>FR-ACD-03 · Một nhóm theo id.</summary>
-/// <remarks>Lỗi: NOT_FOUND.</remarks>
-public sealed class GetTeamQueryHandler(IApplicationDbContext db)
+/// <remarks>
+/// <para>
+/// Endpoint mở cho mọi người đăng nhập, nhưng <b>định danh cá nhân bị che</b> với người không có
+/// quan hệ với nhóm: <c>studentCode</c>, <c>lecturerCode</c> và <c>email</c> về <c>null</c>.
+/// Luật đó sống ở <see cref="TeamIdentifierVisibility"/> — đừng kiểm lại ở đây và đừng thêm phép
+/// kiểm thứ hai ở handler khác, vì <c>ProjectToDetail</c> còn được ba command của PM và của
+/// leader dùng, nơi KHÔNG che gì cả (FR-ACD-03, FR-ACD-05).
+/// </para>
+/// <para>Lỗi: NOT_FOUND.</para>
+/// </remarks>
+public sealed class GetTeamQueryHandler(
+    IApplicationDbContext db,
+    TeamIdentifierVisibility identifierVisibility)
     : IRequestHandler<GetTeamQuery, TeamDetailDto>
 {
-    public async Task<TeamDetailDto> Handle(GetTeamQuery request, CancellationToken cancellationToken) =>
-        await db.Teams
-            .AsNoTracking()
-            .Where(t => t.Id == request.TeamId)
-            .ProjectToDetail()
-            .FirstOrDefaultAsync(cancellationToken)
-        ?? throw new NotFoundException("nhóm", request.TeamId);
+    public async Task<TeamDetailDto> Handle(GetTeamQuery request, CancellationToken cancellationToken)
+    {
+        var team = await db.Teams
+                .AsNoTracking()
+                .Where(t => t.Id == request.TeamId)
+                .ProjectToDetail()
+                .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException("nhóm", request.TeamId);
+
+        return await identifierVisibility.ApplyAsync(team, cancellationToken);
+    }
 }

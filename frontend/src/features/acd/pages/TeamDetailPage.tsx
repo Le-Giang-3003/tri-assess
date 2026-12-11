@@ -29,12 +29,12 @@ function EditTeam({ team }: { team: TeamDetail }) {
   const initialMembers = team.members.map((m) => ({
     userId: String(m.studentId),
     flag: m.isLeader,
-    label: `${m.fullName} · ${m.studentCode}`,
+    label: [m.fullName, m.studentCode].filter(Boolean).join(' · '),
   }));
   const initialSupervisors = team.supervisors.map((s) => ({
     userId: String(s.lecturerId),
     flag: s.isPrimary,
-    label: `${s.fullName} · ${s.lecturerCode}`,
+    label: [s.fullName, s.lecturerCode].filter(Boolean).join(' · '),
   }));
   const [members, setMembers] = useState<CompositionRow[]>(initialMembers);
   const [supervisors, setSupervisors] = useState<CompositionRow[]>(initialSupervisors);
@@ -205,7 +205,7 @@ export default function TeamDetailPage() {
                     <span className="min-w-0">
                       <span className="block font-medium wrap-anywhere">{m.fullName}</span>
                       <span className="text-muted-foreground block text-[13px] wrap-anywhere">
-                        {m.email} · <span className="figures">{m.studentCode}</span>
+                        {m.email ?? '—'} · <span className="figures">{m.studentCode ?? '—'}</span>
                       </span>
                     </span>
                     <span className="text-muted-foreground shrink-0 text-xs">
@@ -218,7 +218,7 @@ export default function TeamDetailPage() {
                     <span className="min-w-0">
                       <span className="block font-medium wrap-anywhere">{s.fullName}</span>
                       <span className="text-muted-foreground block text-[13px] wrap-anywhere">
-                        {s.email} · <span className="figures">{s.lecturerCode}</span>
+                        {s.email ?? '—'} · <span className="figures">{s.lecturerCode ?? '—'}</span>
                       </span>
                     </span>
                     <span className="text-muted-foreground shrink-0 text-xs">

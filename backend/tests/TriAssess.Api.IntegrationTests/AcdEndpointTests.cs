@@ -723,6 +723,60 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
     }
 
     [Fact]
+    public async Task PM_doc_duoc_ma_va_email_cua_nhom()
+    {
+        var pm = await ProgramManagerAsync("visipm");
+        var term = await Factory.CreateTermAsync("VIP26");
+
+        var leader = await Factory.CreateUserAsync(
+            "acd-vis-leader@fpt.edu.vn", roleId: RoleNames.Ids.Student);
+
+        await Factory.AddStudentProfileAsync(leader.Id);
+        var team = await Factory.CreateTeamAsync(term.Id, "VIP26SE001", leader.Id);
+
+        var detail = await (await pm.GetAsync($"/api/v1/teams/{team.Id}")).ReadAsync<JsonElement>();
+
+        var member = detail.GetProperty("members")[0];
+        member.GetProperty("email").GetString().Should().Be("acd-vis-leader@fpt.edu.vn");
+        member.GetProperty("studentCode").GetString().Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Sinh_vien_nhom_khac_doc_duoc_de_tai_nhung_ma_va_email_bi_che()
+    {
+        var term = await Factory.CreateTermAsync("VIS26");
+
+        var leader = await Factory.CreateUserAsync(
+            "acd-vis2-leader@fpt.edu.vn", roleId: RoleNames.Ids.Student);
+
+        var outsider = await Factory.CreateUserAsync(
+            "acd-vis2-outsider@fpt.edu.vn",
+            roleId: RoleNames.Ids.Student,
+            acknowledgePrivacyNotice: true);
+
+        await Factory.AddStudentProfileAsync(leader.Id);
+        await Factory.AddStudentProfileAsync(outsider.Id);
+        var team = await Factory.CreateTeamAsync(term.Id, "VIS26SE001", leader.Id);
+
+        var client = await Factory.CreateAuthenticatedClientAsync(outsider.Id);
+
+        var response = await client.GetAsync($"/api/v1/teams/{team.Id}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK,
+            "endpoint vẫn mở — hợp đồng `any` của docs/api/acd.md không đổi");
+
+        var detail = await response.ReadAsync<JsonElement>();
+        detail.GetProperty("projectCode").GetString().Should().Be("VIS26SE001");
+
+        var member = detail.GetProperty("members")[0];
+        member.GetProperty("email").ValueKind.Should().Be(JsonValueKind.Null,
+            "id nhóm là số tuần tự nên một endpoint mở mà trả email là một endpoint xuất danh bạ "
+            + "của cả trường (NFR-05 lớp 2)");
+        member.GetProperty("studentCode").ValueKind.Should().Be(JsonValueKind.Null);
+        member.GetProperty("fullName").GetString().Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
     public async Task Phan_cong_cua_leader_hien_ra_o_auth_me()
     {
         var term = await Factory.CreateTermAsync("MEA26");
