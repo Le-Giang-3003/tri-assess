@@ -766,8 +766,10 @@ quyết định đã chốt được giải thích bằng các quan sát ghi tro
 Công bố lịch: thông báo cho **mọi** thành viên hội đồng và **mọi** thành viên nhóm, bảo đảm mọi nhóm có
 `LockAt`, rồi chuyển mốc `Scheduling → Submission` — **đây là lúc cửa sổ nộp minh chứng mở ra**.
 
-**Hai điều kiện:** mốc phải có lịch (một lần chạy pha 1 đã áp dụng, hoặc lịch lập tay), và lịch đó phải phủ
+**Điều kiện về lịch:** mốc phải có lịch (một lần chạy pha 1 đã áp dụng, hoặc lịch lập tay), và lịch đó phải phủ
 **mọi** nhóm không bị `Suspended`. Gán phòng **không** phải điều kiện.
+Mọi mốc đứng trước trong cùng kỳ cũng phải `Closed` trước khi công bố lịch; nếu chưa,
+`blockers` có `constraint = "roundChain.previousClosed"`.
 
 **Response `200`** — `SchedulePublishResult`
 
@@ -784,6 +786,7 @@ Công bố lịch: thông báo cho **mọi** thành viên hội đồng và **m�
 | --- | --- |
 | `SCHEDULE_MISSING` | Mốc chưa có lịch nào |
 | `TEAMS_WITHOUT_SESSION` | Còn nhóm chưa có lượt; `message` liệt kê tối đa 10 mã đề tài |
+| `roundChain.previousClosed` | Còn mốc đứng trước trong cùng kỳ chưa đóng |
 
 ## `GET /rooms`
 

@@ -205,6 +205,7 @@ public static class ErrorCodes
 
     /// <summary>409 · Kỳ đã có mốc ở thứ tự này. Khoá nghiệp vụ là (kỳ, thứ tự).</summary>
     public const string RoundSequenceTaken = "ROUND_SEQUENCE_TAKEN";
+    public const string RoundDeleteBlocked = "ROUND_DELETE_BLOCKED";
 
     /// <summary>400 · Khung được chọn chưa <c>Published</c> (FR-ACD-04, BR-21).</summary>
     public const string FrameworkNotPublished = "FRAMEWORK_NOT_PUBLISHED";
