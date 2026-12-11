@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -83,12 +83,13 @@ export function CompositionEditor({
             {!(fixedFlag && r.flag) && (
               <Button
                 type="button"
-                variant="destructive"
+                variant="ghost"
+                size="icon"
                 title={`Bỏ dòng ${i + 1}`}
                 onClick={() => onChange(rows.filter((_, j) => j !== i))}
-                className="h-8 px-2"
+                className="text-destructive hover:text-destructive/80 hover:bg-transparent dark:hover:bg-transparent"
               >
-                <X aria-hidden="true" />
+                <Trash2 aria-hidden="true" />
                 <span className="sr-only">Bỏ dòng {i + 1}</span>
               </Button>
             )}

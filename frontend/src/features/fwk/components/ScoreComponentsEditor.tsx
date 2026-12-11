@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Missing } from '@/components/common/DataList';
@@ -153,12 +153,13 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
                   {editable && (
                     <Button
                       type="button"
-                      variant="destructive"
+                      variant="ghost"
+                      size="icon-lg"
                       title={`Bỏ thành phần dòng ${i + 1}`}
                       onClick={() => setRows(rows.filter((_, j) => j !== i))}
-                      className="h-9 justify-self-start px-2"
+                      className="text-destructive hover:text-destructive/80 justify-self-start hover:bg-transparent dark:hover:bg-transparent"
                     >
-                      <X aria-hidden="true" />
+                      <Trash2 aria-hidden="true" />
                       <span className="sr-only">Bỏ thành phần dòng {i + 1}</span>
                     </Button>
                   )}

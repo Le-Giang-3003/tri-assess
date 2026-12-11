@@ -45,6 +45,7 @@ Endpoint này phục vụ chọn thành viên, GVHD và người thay thế tron
 | **Chuỗi mốc** | | | | | |
 | `GET` | `/terms/{id}/rounds` | `any` | Chuỗi mốc của kỳ | `200` `Round[]` | `SCR-22` |
 | `POST` | `/terms/{id}/rounds` | `ProgramManager` | Thêm một mốc | `201` `Round` | `SCR-22` |
+| `POST` | `/terms/{id}/rounds/delete` | `ProgramManager` | Xóa một hoặc nhiều mốc Nháp | `204` | `SCR-22` |
 | `GET` | `/rounds/{id}` | `any` | Một mốc | `200` `Round` | `SCR-23` |
 | `PATCH` | `/rounds/{id}` | `ProgramManager` | Sửa cấu hình mốc | `200` `Round` | `SCR-23` |
 | `PUT` | `/rounds/{id}/council-roles` | `ProgramManager` | Thay thành phần hội đồng | `200` `Round` | `SCR-23` |
@@ -607,6 +608,16 @@ Loại mốc thường mà thiếu `frameworkId` → `400 VALIDATION_FAILED` v�
 
 **Gợi ý form:** chọn `milestoneType = SecondDefense` thì ẩn ô khung và hiện ô mốc nguồn (chỉ liệt kê
 mốc cùng kỳ có `outcomeMode ≠ None`); loại khác thì ngược lại, và chỉ liệt kê khung `Published` cùng loại.
+
+### `POST /terms/{id}/rounds/delete`
+
+**Quyền** `ProgramManager` · `FR-ACD-09`. Body: `{ "roundIds": [7, 8] }`; một ID cũng hợp lệ.
+Tất cả ID phải thuộc kỳ trên URL và còn `Draft`. Nếu mốc được chọn là nguồn của một mốc khác,
+phải chọn xóa cả mốc phụ thuộc. Xóa cả tập trong một lần lưu, gồm vai hội đồng, tag bắt buộc
+và slot đã sinh. Không xóa mốc đã mở hoặc slot đã có lịch rảnh đăng ký.
+
+**Response `204`**. Lỗi `400 VALIDATION_FAILED` khi danh sách rỗng, `404 NOT_FOUND`
+khi có ID không thuộc kỳ, `409 ROUND_DELETE_BLOCKED` khi vi phạm điều kiện xóa.
 
 ### `GET /rounds/{id}`
 

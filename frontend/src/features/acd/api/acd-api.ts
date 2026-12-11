@@ -254,6 +254,11 @@ export const useCreateRound = (termId: number) =>
     apiRequest<Round>({ method: 'POST', url: `/terms/${termId}/rounds`, data: body }),
   );
 
+export const useDeleteRounds = (termId: number) =>
+  useAcdMutation((roundIds: number[]) =>
+    apiRequest<void>({ method: 'POST', url: `/terms/${termId}/rounds/delete`, data: { roundIds } }),
+  );
+
 export const useUpdateRound = (id: number) =>
   useAcdMutation((body: RoundBody) =>
     apiRequest<Round>({ method: 'PATCH', url: `/rounds/${id}`, data: body }),
