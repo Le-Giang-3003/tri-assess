@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using TriAssess.Api.Authorization;
+using TriAssess.Api.DevTools;   // ⚠ DEV-ONLY — xoá cùng thư mục DevTools/
 using TriAssess.Api.Errors;
 using TriAssess.Api.Identity;
 using TriAssess.Api.Startup;
@@ -112,9 +113,19 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     foreach (var proxy in knownProxies) options.KnownProxies.Add(IPAddress.Parse(proxy));
 });
 
+// ── ⚠ DEV-ONLY — GỠ TRƯỚC KHI NỘP ────────────────────────────────────────────
+// Bộ công cụ CRUD thô dùng khi test tay, KHÔNG thuộc đặc tả. Mặc định TẮT; bật bằng
+// `DevTools:Enabled` ở appsettings.Development.json, và luôn tắt ở Production.
+// Gỡ: xoá dòng này, dòng `app.WarnIfDevToolsEnabled()` bên dưới, using ở đầu file, và
+// thư mục `DevTools/`. Chi tiết: docs/dev-only-crud-endpoints.md.
+builder.Services.AddTriAssessDevTools(builder.Configuration);
+
 builder.Services.AddTriAssessSwagger(builder.Configuration);
 
 var app = builder.Build();
+
+// ⚠ DEV-ONLY — xoá cùng thư mục DevTools/ (docs/dev-only-crud-endpoints.md).
+app.WarnIfDevToolsEnabled();
 
 // ── Pipeline ──────────────────────────────────────────────────────────────────
 // Đứng đầu để bắt được cả lỗi của những middleware sau nó.
