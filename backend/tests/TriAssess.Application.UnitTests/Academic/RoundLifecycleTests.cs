@@ -715,8 +715,16 @@ public sealed class RoundLifecycleTests : IDisposable
 
             if (milestoneType == MilestoneTypes.SecondDefense)
             {
+                // Mốc nguồn phải ĐÃ ĐÓNG: `SecondDefense` đứng ở sequence 2, và mục
+                // `roundChain.previousClosed` chặn mọi bước tiến khi còn một mốc trước chưa Closed.
+                // Test này kiểm tính trung lập theo loại mốc, không kiểm thứ tự chuỗi, nên nó phải
+                // dựng dữ liệu đã thoả luật thứ tự — hệt như một kỳ thật khi Council 2 mở ra.
                 sourceRoundId = db.AddRound(
-                    term.Id, MilestoneTypes.DefenseCommittee, 1, framework.Id).Id;
+                    term.Id,
+                    MilestoneTypes.DefenseCommittee,
+                    1,
+                    framework.Id,
+                    status: RoundStatuses.Closed).Id;
             }
 
             var round = db.AddRound(
