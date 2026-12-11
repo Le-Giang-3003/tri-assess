@@ -1,4 +1,4 @@
-import { FileUp, LoaderCircle } from 'lucide-react';
+import { Download, FileUp, LoaderCircle } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 import { ClientPaged } from '@/components/common/ClientPaged';
@@ -8,7 +8,7 @@ import { Hint } from '@/components/common/Hint';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useMe } from '@/features/auth/api/auth-api';
 import { formatCount, formatDateTime } from '@/lib/format';
@@ -25,6 +25,7 @@ const KINDS = {
     title: 'Giảng viên',
     required: ['email', 'lecturerCode', 'fullName'],
     optional: ['department'],
+    template: 'mau-import-giang-vien.xlsx',
     note: 'Tạo hoặc cập nhật tài khoản giảng viên của kỳ.',
   },
   teams: {
@@ -45,6 +46,7 @@ const KINDS = {
       'supervisorEmail',
       'secondSupervisorEmail',
     ],
+    template: 'mau-import-nhom-sinh-vien.xlsx',
     note: 'Một dòng là một sinh viên; cột của nhóm lặp lại ở mọi dòng của nhóm. isLeader nhận true/false, 1/0, x, có/không.',
   },
 } as const;
@@ -67,7 +69,11 @@ function BatchResult({ batch }: { batch: ImportBatch }) {
   return (
     <div className="space-y-3">
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        <StatusTag tone={batch.status === 'Failed' ? 'alert' : batch.status === 'Completed' ? 'success' : 'info'}>
+        <StatusTag
+          tone={
+            batch.status === 'Failed' ? 'alert' : batch.status === 'Completed' ? 'success' : 'info'
+          }
+        >
           {IMPORT_STATUS_LABEL[batch.status]}
         </StatusTag>
         <span className="font-medium">{batch.fileName}</span>
@@ -164,6 +170,18 @@ function Uploader({
         <dt className="text-muted-foreground">Tuỳ chọn</dt>
         <dd className="figures text-xs leading-5">{info.optional.join(', ')}</dd>
       </dl>
+      <a
+        href={`${import.meta.env.BASE_URL}templates/${info.template}`}
+        download={info.template}
+        className={buttonVariants({ variant: 'outline' })}
+      >
+        <Download aria-hidden="true" />
+        Tải file Excel mẫu
+      </a>
+      <p className="text-muted-foreground text-xs">
+        File có dữ liệu ví dụ để thử import. Sửa hoặc xoá các dòng ví dụ trước khi dùng dữ liệu
+        thật.
+      </p>
       <div className="flex flex-wrap items-center gap-3">
         <FileField
           id={`file-${kind}`}
@@ -309,7 +327,15 @@ export default function ImportsPage() {
                                       {formatCount(b.succeededRows)}/{formatCount(b.totalRows)} ·{' '}
                                       {formatCount(b.failedRows)} lỗi
                                     </span>
-                                    <StatusTag tone={b.status === 'Failed' ? 'alert' : b.status === 'Completed' ? 'success' : 'info'}>
+                                    <StatusTag
+                                      tone={
+                                        b.status === 'Failed'
+                                          ? 'alert'
+                                          : b.status === 'Completed'
+                                            ? 'success'
+                                            : 'info'
+                                      }
+                                    >
                                       {IMPORT_STATUS_LABEL[b.status]}
                                     </StatusTag>
                                     <Button
