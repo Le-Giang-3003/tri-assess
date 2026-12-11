@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { ApiError, toApiError } from '@/lib/problem-details';
 import { cn } from '@/lib/utils';
 
+import { Hint } from './Hint';
+
 /** Thông điệp riêng cho mã lỗi dùng chung — mỗi mã 403 nói một điều khác (README §4.3). */
 const COMMON_MESSAGES: Record<string, string> = {
   FORBIDDEN_ROLE: 'Tài khoản của bạn không có vai trò được dùng chức năng này.',
@@ -50,9 +52,11 @@ export function ProblemNotice({
 
   if (WAITING_CODES.includes(code) || waiting?.includes(code)) {
     return (
-      <div role="status" className={cn('note', className)}>
-        <Clock className="lucide" aria-hidden="true" />
-        <p className="min-w-0">{message}</p>
+      <div role="status" className={cn('inline-flex items-center gap-2', className)}>
+        <span className="sr-only">{message}</span>
+        <Hint icon={Clock} ariaLabel="Thông báo trạng thái">
+          {message}
+        </Hint>
       </div>
     );
   }
@@ -60,21 +64,21 @@ export function ProblemNotice({
   const forbidden = FORBIDDEN[code];
   const Icon = forbidden?.icon ?? CircleAlert;
   return (
-    <div role="alert" className={cn('problem', className)}>
-      <Icon className="lucide shrink-0" aria-hidden="true" />
-      <div className="min-w-0 space-y-1">
-        <p className="text-foreground">{message}</p>
-        {forbidden?.next && <p className="text-muted-foreground text-sm">{forbidden.next}</p>}
-        {/* Mã và traceId chỉ giúp khi lỗi nằm ở phía hệ thống; với lỗi nghiệp vụ, người dùng đã
-            có câu phải làm gì nên hai thứ này chỉ là nhiễu. */}
-        {(status >= 500 || code === 'INTERNAL_ERROR') && (
-          <p className="figures text-muted-foreground text-xs break-all">
-            {code}
-            {traceId && <> · trace {traceId}</>}
-          </p>
-        )}
-        {action}
-      </div>
+    <div role="alert" className={cn('inline-flex items-center gap-2', className)}>
+      <span className="sr-only">{message}</span>
+      <Hint icon={Icon} tone="error" ariaLabel="Xem chi tiết lỗi">
+        <div className="space-y-1">
+          <p>{message}</p>
+          {forbidden?.next && <p>{forbidden.next}</p>}
+          {(status >= 500 || code === 'INTERNAL_ERROR') && (
+            <p className="figures break-all">
+              {code}
+              {traceId && <> · trace {traceId}</>}
+            </p>
+          )}
+        </div>
+      </Hint>
+      {action}
     </div>
   );
 }

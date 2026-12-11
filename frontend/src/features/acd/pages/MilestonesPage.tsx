@@ -12,6 +12,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
+import { Hint } from '@/components/common/Hint';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -152,6 +153,7 @@ function ChainTimeline({ rounds }: { rounds: Round[] }) {
         const last = i === rounds.length - 1;
         const draft = r.status === 'Draft';
         const closed = r.status === 'Closed';
+        const firstOpenBefore = rounds.slice(0, i).find((previous) => previous.status !== 'Closed');
         return (
           <li key={r.id} className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4">
             <div className="relative flex justify-center">
@@ -194,6 +196,21 @@ function ChainTimeline({ rounds }: { rounds: Round[] }) {
                     <StatusTag tone={draft ? 'neutral' : closed ? 'success' : 'info'}>
                       {ROUND_STATUS_LABEL[r.status]}
                     </StatusTag>
+                    {firstOpenBefore && (
+                      <Hint
+                        icon={TriangleAlert}
+                        tone={draft ? 'neutral' : 'warning'}
+                        ariaLabel={
+                          draft
+                            ? `Chờ mốc ${firstOpenBefore.sequence} đóng trước khi mở`
+                            : `Lệch thứ tự: mốc ${firstOpenBefore.sequence} chưa đóng`
+                        }
+                      >
+                        {draft
+                          ? `Chờ mốc ${firstOpenBefore.sequence} · ${firstOpenBefore.name} đóng trước khi mở.`
+                          : `Lệch thứ tự: mốc ${firstOpenBefore.sequence} · ${firstOpenBefore.name} chưa đóng. Hãy đóng các mốc trước theo thứ tự; trạng thái đã lưu không tự thay đổi.`}
+                      </Hint>
+                    )}
                     {r.milestoneType === 'SecondDefense' && <CarryOverLink roundId={r.id} />}
                     {/* Mốc Nháp chưa có gì để theo dõi. */}
                     {!draft && (
@@ -316,16 +333,6 @@ function CloneChain({ target, terms }: { target: Term; terms: Term[] }) {
       <Loaded query={preview} rows={4}>
         {(p) => (
           <div className="space-y-4">
-            {p.blockers.length > 0 && (
-              <ul className="space-y-1 text-sm">
-                {p.blockers.map((b) => (
-                  <li key={b} className="text-destructive flex gap-2">
-                    <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    {b}
-                  </li>
-                ))}
-              </ul>
-            )}
             <ol className="divide-border border-border divide-y border-y">
               {p.rounds.map((r) => (
                 <li
@@ -372,32 +379,47 @@ function CloneChain({ target, terms }: { target: Term; terms: Term[] }) {
                 }}
               />
             )}
-            <InlineConfirm
-              variant="create"
-              label={
-                <>
-                  <CopyPlus aria-hidden="true" />
-                  Clone {p.rounds.length} mốc sang {target.code}
-                </>
-              }
-              confirmLabel="Clone chuỗi mốc"
-              disabled={!p.canClone}
-              consequence={
-                <>
-                  Mọi mốc mới ở trạng thái Nháp.{' '}
-                  <span className="font-medium">Không được clone:</span>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-5">
-                    {p.notCloned.map((n) => (
-                      <li key={n}>{n}</li>
+            <div className="flex flex-wrap items-center gap-2">
+              <InlineConfirm
+                variant="create"
+                label={
+                  <>
+                    <CopyPlus aria-hidden="true" />
+                    Clone {p.rounds.length} mốc sang {target.code}
+                  </>
+                }
+                confirmLabel="Clone chuỗi mốc"
+                disabled={!p.canClone}
+                consequence={
+                  <>
+                    Mọi mốc mới ở trạng thái Nháp.{' '}
+                    <span className="font-medium">Không được clone:</span>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                      {p.notCloned.map((n) => (
+                        <li key={n}>{n}</li>
+                      ))}
+                    </ul>
+                  </>
+                }
+                pending={clone.isPending}
+                onConfirm={() =>
+                  clone.mutateAsync({ sourceTermId: p.sourceTermId, frameworkStrategy: strategy })
+                }
+              />
+              {p.blockers.length > 0 && (
+                <Hint
+                  icon={TriangleAlert}
+                  tone="error"
+                  ariaLabel={`${p.blockers.length} điều kiện chưa đạt để sao chép chuỗi mốc`}
+                >
+                  <ul className="list-inside list-disc space-y-1">
+                    {p.blockers.map((blocker) => (
+                      <li key={blocker}>{blocker}</li>
                     ))}
                   </ul>
-                </>
-              }
-              pending={clone.isPending}
-              onConfirm={() =>
-                clone.mutateAsync({ sourceTermId: p.sourceTermId, frameworkStrategy: strategy })
-              }
-            />
+                </Hint>
+              )}
+            </div>
           </div>
         )}
       </Loaded>
@@ -415,7 +437,7 @@ export default function MilestonesPage() {
     <Page
       className="acd-workspace"
       title="Chuỗi mốc"
-      description="Các mốc đánh giá của kỳ, theo thứ tự. Mỗi mốc gắn một khung đánh giá."
+      description="Mốc sau chỉ mở khi mọi mốc trước trong cùng kỳ đã đóng. Các kỳ có thể diễn ra song song."
       actions={
         <>
           {terms.data && <TermPicker terms={terms.data} term={term} onChange={setTerm} />}

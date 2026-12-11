@@ -106,6 +106,12 @@ public sealed class RoundTransitionPreflight(
             _ => [],
         };
 
+        if (!isRollback)
+        {
+            var chainCheck = await CheckEarlierRoundsClosedAsync(round, cancellationToken);
+            if (chainCheck is not null) checks = [chainCheck, .. checks];
+        }
+
         return new TransitionTargetDto
         {
             To = target,
@@ -116,6 +122,32 @@ public sealed class RoundTransitionPreflight(
             // chú của lớp.
             CanTransition = checks.All(c => c.Status != TransitionCheckStatus.Failed),
         };
+    }
+
+    /// <summary>Mốc chỉ được đi tiếp khi mọi mốc đứng trước trong cùng kỳ đã Closed.</summary>
+    public async Task<TransitionCheckDto?> CheckEarlierRoundsClosedAsync(
+        AssessmentRound round,
+        CancellationToken cancellationToken)
+    {
+        var openEarlierRounds = await db.AssessmentRounds
+            .AsNoTracking()
+            .Where(r => r.TermId == round.TermId
+                        && r.Sequence < round.Sequence
+                        && r.Status != RoundStatuses.Closed)
+            .OrderBy(r => r.Sequence)
+            .Select(r => new { r.Sequence, r.Name })
+            .ToListAsync(cancellationToken);
+
+        if (openEarlierRounds.Count == 0) return null;
+
+        var names = string.Join(", ", openEarlierRounds.Take(ListCap)
+            .Select(r => $"{r.Sequence} · {r.Name}"));
+        if (openEarlierRounds.Count > ListCap) names += ", …";
+
+        return TransitionCheckDto.Failed(
+            "roundChain.previousClosed",
+            "Các mốc trước đã đóng",
+            $"Chưa thể chuyển mốc này khi mốc trước còn mở: {names}. Đóng các mốc đó theo thứ tự trước.");
     }
 
     /// <summary>

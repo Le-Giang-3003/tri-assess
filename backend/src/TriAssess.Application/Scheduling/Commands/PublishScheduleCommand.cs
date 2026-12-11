@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using TriAssess.Application.Academic.Common;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Scheduling.Common;
@@ -46,6 +47,7 @@ public sealed class PublishScheduleCommandHandler(
     IApplicationDbContext db,
     SubmissionLockAt submissionLockAt,
     SchedulePublishReadiness readiness,
+    RoundTransitionPreflight preflight,
     ScheduleNotifier notifier,
     IDateTimeProvider clock)
     : IRequestHandler<PublishScheduleCommand, SchedulePublishResultDto>
@@ -65,7 +67,14 @@ public sealed class PublishScheduleCommandHandler(
 
         // Cùng bộ luật mà mục `schedule.published` của preflight FR-ACD-08 đọc — xem
         // SchedulePublishReadiness.
-        var blockers = await readiness.CollectBlockersAsync(round, cancellationToken);
+        var blockers = (await readiness.CollectBlockersAsync(round, cancellationToken)).ToList();
+        var chainCheck = await preflight.CheckEarlierRoundsClosedAsync(round, cancellationToken);
+        if (chainCheck is not null)
+        {
+            blockers.Insert(0, new ScheduleBlocker(
+                chainCheck.Key,
+                chainCheck.Detail ?? "Các mốc trước phải đóng trước khi công bố lịch mốc này."));
+        }
 
         if (blockers.Count > 0) throw SchedulingErrors.ScheduleNotReadyToPublish(blockers);
 

@@ -688,6 +688,11 @@ Draft → SlotRegistration → Scheduling → Submission → Reviewing → Close
 Mỗi lần chỉ đi **một bước**. `Closed` là trạng thái cuối, chỉ đọc. **Luồng giao diện gợi ý:** gọi
 `preflight` để vẽ nút và danh sách điều kiện → người dùng bấm → gọi `transitions`.
 
+Với mọi bước tiến, tất cả mốc có `sequence` nhỏ hơn **trong cùng kỳ** phải `Closed`.
+Điều kiện này không so sánh ngày kết thúc kỳ và không chặn mốc thuộc kỳ khác; vì vậy mốc cuối
+của kỳ trước có thể còn chạy khi kỳ mới bắt đầu. Bước quay lui `SlotRegistration → Draft`
+không bị điều kiện chuỗi chặn.
+
 ### `GET /rounds/{id}/transitions/preflight`
 
 **Quyền** `ProgramManager` · `FR-ACD-08` — kiểm trước, **không đổi gì**.
@@ -726,6 +731,7 @@ Mỗi lần chỉ đi **một bước**. `Closed` là trạng thái cuối, ch�
 
 | Bước | `key` |
 | --- | --- |
+| Mọi bước tiến nếu còn mốc trước chưa đóng | `roundChain.previousClosed` (`Failed`) |
 | `Draft → SlotRegistration` | `framework.publishedAndMatching` *(hoặc `sourceRound.bindingInSameTerm` với `SecondDefense`)* · `councilRoles.configured` · `slotRegistrationDeadline.set` · `timeSlots.generated` |
 | `SlotRegistration → Scheduling` | `teams.slotQuotaMet` · `lecturers.availabilityDeclared` |
 | `SlotRegistration → Draft` | `availabilities.none` |

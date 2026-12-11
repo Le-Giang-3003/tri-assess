@@ -198,6 +198,69 @@ public sealed class RoundLifecycleTests : IDisposable
     }
 
     [Fact]
+    public async Task Moc_sau_cho_moc_truoc_Closed_o_ca_preflight_va_transition()
+    {
+        var term = _db.AddTerm();
+        var framework = _db.AddFramework();
+        var earlier = _db.AddRound(term.Id, sequence: 1, frameworkId: framework.Id);
+        var later = _db.AddRound(
+            term.Id, sequence: 2, frameworkId: framework.Id,
+            slotRegistrationDeadline: new DateTime(2026, 11, 1, 17, 0, 0, DateTimeKind.Utc));
+        _db.AddTimeSlots(later.Id);
+
+        var preflight = await PreflightQuery().Handle(
+            new PreflightRoundTransitionQuery(later.Id), default);
+        var target = preflight.Targets.Single(t => t.To == RoundStatuses.SlotRegistration);
+        target.CanTransition.Should().BeFalse();
+        target.Checks.Should().Contain(c => c.Key == "roundChain.previousClosed"
+                                            && c.Status == TransitionCheckStatus.Failed);
+
+        var act = () => Transition().Handle(
+            new TransitionRoundCommand(later.Id, RoundStatuses.SlotRegistration, null), default);
+        var error = await act.Should().ThrowAsync<ConflictException>();
+        error.Which.Code.Should().Be(ErrorCodes.TransitionPreconditionsNotMet);
+
+        earlier.Status = RoundStatuses.Closed;
+        await _db.Context.SaveChangesAsync();
+
+        preflight = await PreflightQuery().Handle(
+            new PreflightRoundTransitionQuery(later.Id), default);
+        preflight.Targets.Single(t => t.To == RoundStatuses.SlotRegistration)
+            .CanTransition.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Moc_da_mo_som_khong_duoc_tien_tiep_khi_moc_truoc_chua_dong()
+    {
+        var term = _db.AddTerm();
+        var framework = _db.AddFramework();
+        _db.AddRound(term.Id, sequence: 1, frameworkId: framework.Id, status: RoundStatuses.Submission);
+        var later = _db.AddRound(
+            term.Id, sequence: 2, frameworkId: framework.Id, status: RoundStatuses.Submission);
+
+        var preflight = await PreflightQuery().Handle(
+            new PreflightRoundTransitionQuery(later.Id), default);
+
+        preflight.Targets.Single(t => t.To == RoundStatuses.Reviewing)
+            .Checks.Should().Contain(c => c.Key == "roundChain.previousClosed"
+                                          && c.Status == TransitionCheckStatus.Failed);
+    }
+
+    [Fact]
+    public async Task Moc_cua_ky_khac_khong_chan_chuoi_moc_hien_tai()
+    {
+        var previousTerm = _db.AddTerm();
+        var currentTerm = _db.AddTerm(code: "SP27");
+        var framework = _db.AddFramework();
+        _db.AddRound(previousTerm.Id, sequence: 1, frameworkId: framework.Id);
+        var round = _db.AddRound(currentTerm.Id, sequence: 1, frameworkId: framework.Id);
+
+        var check = await Preflight().CheckEarlierRoundsClosedAsync(round, default);
+
+        check.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Thieu_han_dang_ky_slot_thi_chan_va_LIET_KE_muc_con_thieu()
     {
         var term = _db.AddTerm();
@@ -263,7 +326,9 @@ public sealed class RoundLifecycleTests : IDisposable
     {
         var term = _db.AddTerm();
         var defenseFramework = _db.AddFramework(MilestoneTypes.DefenseCommittee);
-        var binding = _db.AddRound(term.Id, MilestoneTypes.DefenseCommittee, 1, defenseFramework.Id);
+        var binding = _db.AddRound(
+            term.Id, MilestoneTypes.DefenseCommittee, 1, defenseFramework.Id,
+            status: RoundStatuses.Closed);
 
         var secondDefense = _db.AddRound(
             term.Id,

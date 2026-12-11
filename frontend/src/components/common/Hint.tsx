@@ -1,6 +1,6 @@
-import { Info } from 'lucide-react';
+import { Info, type LucideIcon } from 'lucide-react';
 import { Tooltip } from 'radix-ui';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -13,26 +13,37 @@ export function Hint({
   children,
   label,
   className,
+  icon: Icon = Info,
+  tone = 'neutral',
+  ariaLabel,
 }: {
   children: ReactNode;
   /** Chữ ngắn đứng cạnh dấu ⓘ khi nó đứng một mình; để trống thì chỉ còn dấu. */
   label?: string;
   className?: string;
+  icon?: LucideIcon;
+  tone?: 'neutral' | 'warning' | 'error';
+  ariaLabel?: string;
 }) {
+  const [open, setOpen] = useState(false);
   return (
     <Tooltip.Provider delayDuration={150}>
-      <Tooltip.Root>
+      <Tooltip.Root open={open} onOpenChange={setOpen}>
         <Tooltip.Trigger asChild>
           <button
             type="button"
-            aria-label={label ?? 'Ghi chú'}
+            aria-label={ariaLabel ?? label ?? 'Ghi chú'}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
             className={cn(
               'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full align-middle focus-visible:ring-2 focus-visible:outline-none',
               label ? 'h-5 text-xs' : 'size-4',
+              tone === 'warning' && 'text-amber-600 hover:text-amber-700 dark:text-amber-300',
+              tone === 'error' && 'text-destructive hover:text-destructive',
               className,
             )}
           >
-            <Info className="size-3.5" aria-hidden="true" />
+            <Icon className="size-3.5" aria-hidden="true" />
             {label}
           </button>
         </Tooltip.Trigger>
