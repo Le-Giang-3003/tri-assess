@@ -1,4 +1,11 @@
-import { FileUp, LoaderCircle } from 'lucide-react';
+import {
+  Download,
+  FileSpreadsheet,
+  FileUp,
+  GraduationCap,
+  LoaderCircle,
+  UsersRound,
+} from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 import { ClientPaged } from '@/components/common/ClientPaged';
@@ -8,7 +15,7 @@ import { Hint } from '@/components/common/Hint';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useMe } from '@/features/auth/api/auth-api';
 import { formatCount, formatDateTime } from '@/lib/format';
@@ -25,6 +32,7 @@ const KINDS = {
     title: 'Giảng viên',
     required: ['email', 'lecturerCode', 'fullName'],
     optional: ['department'],
+    template: 'mau-import-giang-vien.xlsx',
     note: 'Tạo hoặc cập nhật tài khoản giảng viên của kỳ.',
   },
   teams: {
@@ -45,6 +53,7 @@ const KINDS = {
       'supervisorEmail',
       'secondSupervisorEmail',
     ],
+    template: 'mau-import-nhom-sinh-vien.xlsx',
     note: 'Một dòng là một sinh viên; cột của nhóm lặp lại ở mọi dòng của nhóm. isLeader nhận true/false, 1/0, x, có/không.',
   },
 } as const;
@@ -67,7 +76,11 @@ function BatchResult({ batch }: { batch: ImportBatch }) {
   return (
     <div className="space-y-3">
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        <StatusTag tone={batch.status === 'Failed' ? 'alert' : batch.status === 'Completed' ? 'success' : 'info'}>
+        <StatusTag
+          tone={
+            batch.status === 'Failed' ? 'alert' : batch.status === 'Completed' ? 'success' : 'info'
+          }
+        >
           {IMPORT_STATUS_LABEL[batch.status]}
         </StatusTag>
         <span className="font-medium">{batch.fileName}</span>
@@ -156,34 +169,71 @@ function Uploader({
     );
   };
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <p className="text-muted-foreground max-w-[60ch] text-sm">{info.note}</p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-muted-foreground">Cột bắt buộc</dt>
-        <dd className="figures text-xs leading-5">{info.required.join(', ')}</dd>
-        <dt className="text-muted-foreground">Tuỳ chọn</dt>
-        <dd className="figures text-xs leading-5">{info.optional.join(', ')}</dd>
-      </dl>
-      <div className="flex flex-wrap items-center gap-3">
-        <FileField
-          id={`file-${kind}`}
-          name="file"
-          aria-label={`File ${info.title.toLowerCase()}`}
-          hint={`.xlsx hoặc .csv, tối đa ${MAX_UPLOAD_MB} MB`}
-          required
-          accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-          className="min-w-0 flex-1 basis-64"
-        />
-        <Button type="submit" disabled={start.isPending}>
-          {start.isPending ? (
-            <LoaderCircle className="animate-spin" aria-hidden="true" />
-          ) : (
-            <FileUp aria-hidden="true" />
-          )}
-          Import
-        </Button>
+    <form onSubmit={submit} className="grid gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="min-w-0">
+        <p className="text-primary text-xs font-semibold tracking-widest uppercase">Tệp dữ liệu</p>
+        <h3 className="mt-1 text-lg font-semibold">Import {info.title.toLowerCase()}</h3>
+        <p className="text-muted-foreground mt-1 max-w-[65ch] text-sm leading-6">{info.note}</p>
+
+        <div className="border-border bg-muted/25 mt-5 rounded-xl border p-4 sm:p-5">
+          <FileField
+            id={`file-${kind}`}
+            name="file"
+            aria-label={`File ${info.title.toLowerCase()}`}
+            hint={`.xlsx hoặc .csv · tối đa ${MAX_UPLOAD_MB} MB`}
+            required
+            accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+            className="bg-background h-11"
+          />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground text-xs">Chọn file đã điền dữ liệu để bắt đầu.</p>
+            <Button type="submit" disabled={start.isPending} className="h-10 px-5">
+              {start.isPending ? (
+                <LoaderCircle className="animate-spin" aria-hidden="true" />
+              ) : (
+                <FileUp aria-hidden="true" />
+              )}
+              {start.isPending ? 'Đang gửi file…' : 'Bắt đầu import'}
+            </Button>
+          </div>
+        </div>
+        {start.error && (
+          <div className="mt-4">
+            <ProblemNotice error={start.error} messages={UPLOAD_MESSAGES} />
+          </div>
+        )}
       </div>
-      {start.error && <ProblemNotice error={start.error} messages={UPLOAD_MESSAGES} />}
+
+      <aside className="border-border border-t pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+        <FileSpreadsheet className="text-primary size-6" aria-hidden="true" />
+        <h3 className="mt-3 text-sm font-semibold">Bắt đầu từ file mẫu</h3>
+        <p className="text-muted-foreground mt-1 text-sm leading-6">
+          Mẫu đã có đúng tên cột và dòng ví dụ. Thay dữ liệu ví dụ trước khi import thật.
+        </p>
+        <a
+          href={`${import.meta.env.BASE_URL}templates/${info.template}`}
+          download={info.template}
+          className={buttonVariants({ variant: 'outline', className: 'mt-4' })}
+        >
+          <Download aria-hidden="true" />
+          Tải file Excel mẫu
+        </a>
+        <details className="border-border mt-6 border-t pt-4 text-sm">
+          <summary className="text-foreground hover:text-primary cursor-pointer font-medium">
+            Xem cấu trúc file
+          </summary>
+          <div className="text-muted-foreground mt-3 space-y-2 text-xs leading-5">
+            <p>
+              <span className="text-foreground font-medium">Bắt buộc:</span>{' '}
+              {info.required.join(', ')}
+            </p>
+            <p>
+              <span className="text-foreground font-medium">Tuỳ chọn:</span>{' '}
+              {info.optional.join(', ')}
+            </p>
+          </div>
+        </details>
+      </aside>
     </form>
   );
 }
@@ -204,15 +254,22 @@ export default function ImportsPage() {
   const session = useSession((s) => s.session);
   const roles = useMe().data?.roles ?? session?.user.roles ?? [];
   const isPm = roles.includes('ProgramManager');
+  const [kind, setKind] = useState<Kind>('lecturers');
   const [liveByTerm, setLiveByTerm] = useState<Record<number, Partial<Record<Kind, number>>>>({});
   const live = term ? (liveByTerm[term.id] ?? {}) : {};
+  const selectedKind = isPm ? kind : 'lecturers';
+  const activeBatchId = live[selectedKind];
   const [open, setOpen] = useState<number | null>(null);
 
   return (
     <Page
       className="acd-workspace"
       title="Import"
-      description={`${isPm ? 'Import giảng viên trước — file nhóm chỉ gắn GVHD đã có tài khoản. ' : ''}File .xlsx hoặc .csv, tối đa ${MAX_UPLOAD_MB} MB; tên cột không phân biệt hoa thường, bỏ qua khoảng trắng, _ và -.`}
+      description={
+        isPm
+          ? 'Nhập giảng viên trước, sau đó nhập nhóm và sinh viên để gắn GVHD.'
+          : 'Nhập tài khoản giảng viên từ file Excel hoặc CSV.'
+      }
       actions={terms.data && <TermPicker terms={terms.data} term={term} onChange={setTerm} />}
     >
       <Loaded query={terms} rows={4}>
@@ -224,53 +281,54 @@ export default function ImportsPage() {
           ) : (
             <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
               <Section
-                id="lecturers"
-                title={isPm ? `1 · ${KINDS.lecturers.title}` : KINDS.lecturers.title}
+                id="import-list"
+                title="Nhập dữ liệu"
                 aside={`kỳ ${term.code}`}
-                className={isPm ? 'xl:col-span-6' : 'xl:col-span-12'}
+                className="xl:col-span-12"
               >
+                {isPm && (
+                  <div>
+                    <div
+                      role="group"
+                      aria-label="Loại danh sách"
+                      className="border-border flex gap-3 border-b sm:gap-6"
+                    >
+                      {(['lecturers', 'teams'] as const).map((option) => {
+                        const Icon = option === 'lecturers' ? GraduationCap : UsersRound;
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            aria-label={`Chọn import ${KINDS[option].title}`}
+                            aria-pressed={kind === option}
+                            onClick={() => setKind(option)}
+                            className={`focus-visible:ring-ring -mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none sm:gap-2 sm:text-sm ${kind === option ? 'border-primary text-foreground' : 'text-muted-foreground hover:text-foreground border-transparent'}`}
+                          >
+                            <Icon className="size-4" aria-hidden="true" />
+                            {KINDS[option].title}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
                 <Uploader
-                  key={term.id}
-                  kind="lecturers"
+                  key={`${term.id}-${selectedKind}`}
+                  kind={selectedKind}
                   termId={term.id}
                   onStarted={(id) =>
                     setLiveByTerm((previous) => ({
                       ...previous,
-                      [term.id]: { ...previous[term.id], lecturers: id },
+                      [term.id]: { ...previous[term.id], [selectedKind]: id },
                     }))
                   }
                 />
-                {live.lecturers && (
+                {activeBatchId && (
                   <div className="mt-5">
-                    <LiveBatch id={live.lecturers} />
+                    <LiveBatch id={activeBatchId} />
                   </div>
                 )}
               </Section>
-              {isPm && (
-                <Section
-                  id="teams"
-                  title={`2 · ${KINDS.teams.title}`}
-                  aside={`kỳ ${term.code}`}
-                  className="xl:col-span-6"
-                >
-                  <Uploader
-                    key={term.id}
-                    kind="teams"
-                    termId={term.id}
-                    onStarted={(id) =>
-                      setLiveByTerm((previous) => ({
-                        ...previous,
-                        [term.id]: { ...previous[term.id], teams: id },
-                      }))
-                    }
-                  />
-                  {live.teams && (
-                    <div className="mt-5">
-                      <LiveBatch id={live.teams} />
-                    </div>
-                  )}
-                </Section>
-              )}
               <Section
                 id="history"
                 title="Lịch sử import"
@@ -309,7 +367,15 @@ export default function ImportsPage() {
                                       {formatCount(b.succeededRows)}/{formatCount(b.totalRows)} ·{' '}
                                       {formatCount(b.failedRows)} lỗi
                                     </span>
-                                    <StatusTag tone={b.status === 'Failed' ? 'alert' : b.status === 'Completed' ? 'success' : 'info'}>
+                                    <StatusTag
+                                      tone={
+                                        b.status === 'Failed'
+                                          ? 'alert'
+                                          : b.status === 'Completed'
+                                            ? 'success'
+                                            : 'info'
+                                      }
+                                    >
                                       {IMPORT_STATUS_LABEL[b.status]}
                                     </StatusTag>
                                     <Button
