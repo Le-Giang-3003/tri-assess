@@ -1,0 +1,31 @@
+# RPT — Reporting & Notifications (5 FR)
+
+Căn cứ: `docs/srs/21-fr-rpt.md` (Report 3 §3) · `docs/api/rpt.md` · BR-23, BR-35 · NFR-05, NFR-13, NFR-26.
+Mọi đường dẫn tính từ `backend/`.
+
+| FR | Hành vi SRS yêu cầu | Trạng thái | Hiện thực thật | Thiếu / Gap | Evidence | Pri |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-RPT-01 | PM xem dashboard tiến độ theo mốc: slot, bộ minh chứng, observation, xung đột, quyết định, kết luận | IMPLEMENTED | `GET /rounds/{id}/progress` qua `GetRoundProgressQuery` + `RoundProgressDtos`; đọc chéo SCH, EVD, OBS, TRI nên là một query thật, không phải đếm giả | — | `src/TriAssess.Api/Controllers/RoundsController.cs` · `src/TriAssess.Application/Reporting/Queries/GetRoundProgressQuery.cs` · `src/TriAssess.Application/Reporting/Common/RoundProgressDtos.cs` | — |
+| FR-RPT-02 | PM xuất tóm tắt mốc; file Excel gồm kết luận và action item | IMPLEMENTED | `RoundSummaryReportsController` + `ReportExportCommands` chạy qua `ReportJobRunner`; `RoundSummaryExporter` sinh Excel; dùng lại `GeneratedReports` + `IGeneratedReportStore` đúng kế hoạch | Job chạy trên `BackgroundJobQueue` **trong bộ nhớ**, nên khởi động lại giữa đường để `GeneratedReports` đứng mãi ở `Processing` — `[F6]` | `src/TriAssess.Api/Controllers/RoundSummaryReportsController.cs` · `src/TriAssess.Application/Reporting/Commands/ReportExportCommands.cs` · `src/TriAssess.Infrastructure/Reports/RoundSummaryExporter.cs` | Medium |
+| FR-RPT-03 | Nhóm xem quyết định đã công bố, action item và claim result; **không gì thấy được trước công bố** (BR-23); mỗi sinh viên thấy kết luận nhóm và kết luận của mình, **không** của người khác; ở mốc ma trận điểm mỗi sinh viên thấy điểm thành phần và tổng của mình, **không** thấy điểm từng thành viên hội đồng cho | IMPLEMENTED | `GET /me/results` qua `GetMyResultsQuery`; BR-23 kiểm trong chính query (`Published` mới trả); `MyResultDtos` **không mang** điểm theo từng thành viên hội đồng, chỉ mang trung bình thành phần + tổng + `ScoreFormulaVersion` — đúng yêu cầu che danh tính người cho điểm | Không có quyết định `Published` thì trả **mảng rỗng** — đúng thiết kế, không phải lỗi | `src/TriAssess.Api/Controllers/MeController.cs` · `src/TriAssess.Application/Reporting/Queries/GetMyResultsQuery.cs:103` · `src/TriAssess.Application/Reporting/Common/MyResultDtos.cs:77` | — |
+| FR-RPT-04 | Thông báo trong ứng dụng cho các sự kiện chính: **registration opened · schedule published · 24 h trước LockAt · sealed · decision published · action item due · follow-up result · session cancelled hoặc moved · council member replaced · transfer to Council 2** | **PARTIALLY_IMPLEMENTED** | `Notifications` + `NotificationQueries` + `NotificationCommands` (đánh dấu đã đọc) đầy đủ; `NotificationWriter` là đường GHI DUY NHẤT; `NotificationTypes` là danh mục ĐÓNG có CHECK constraint, khai đủ **12** loại | **5 trong 12 sự kiện không bao giờ sinh thông báo.** Đếm từ code: chỉ `SchedulePublished`, `DecisionPublished`, `RevisionFollowUp`, `SessionCancelled`, `SessionRescheduled`, `CouncilMemberReplaced`, `CarriedOverToCouncil2` có chỗ gọi (7 loại). **`RegistrationOpened`, `LockAtApproaching`, `SubmissionSealed`, `ActionItemDue`, `EarlyWarning` chỉ tồn tại như hằng số** — không file nào trong `src/` tham chiếu chúng. Trong đó `LockAtApproaching` (24 h trước `LockAt`) và `ActionItemDue` là hai sự kiện *có hạn*, tức cần một job quét, mà không job nào làm. Xem `[F15]` | `src/TriAssess.Domain/SystemConfig/Notification.cs:85-118` (12 hằng số) **vs** `grep -rl "NotificationTypes.<Loại>" src/` → 0 cho 5 loại trên · `src/TriAssess.Application/Reporting/Common/NotificationWriter.cs` · `src/TriAssess.Application/Scheduling/Common/ScheduleNotifier.cs:67,180` · `src/TriAssess.Application/Triangulation/Common/DecisionNotifier.cs:98,145,199` | **High** |
+| FR-RPT-05 | PM xuất bộ dữ liệu nghiên cứu **ẩn danh**; mỗi claim: giá trị từng nguồn, trạng thái đồng thuận, giá trị External ban đầu vs cuối, xác nhận của AI; **không tên, không mã**, và **không xuất id tuần tự thô**; chỉ chứa dữ liệu của người **đã đồng ý nghiên cứu** (FR-USR-05), dòng bị loại được **đếm trong báo cáo kèm theo**; mỗi dòng có phiên bản khung, commit đã niêm phong, prompt version và model AI | IMPLEMENTED | `ResearchDatasetReportsController` + `ResearchDatasetBuilder` + `ResearchDatasetExporter`. Cả bốn yêu cầu khó đều làm đúng: (1) `ResearchPseudonymMap("T", seed)` / `("S", seed+1)` thay id tuần tự bằng bút danh, nên id thô không ra ngoài; (2) lọc đồng ý thật từ `PrivacyNoticeAcknowledgement.ResearchConsent`, và **loại cả nhóm** khi một thành viên liên quan chưa đồng ý; (3) `ResearchDatasetExclusionReport` đếm `ExcludedMissingConsent`, `PeopleWithoutConsent`, `TeamsFullyExcluded`; (4) mỗi dòng mang `AlgorithmVersion` | — | `src/TriAssess.Api/Controllers/ResearchDatasetReportsController.cs` · `src/TriAssess.Application/Reporting/Common/ResearchDatasetBuilder.cs:101-200,206-234` · `src/TriAssess.Application/Reporting/Common/ResearchDatasetModels.cs:112` · `src/TriAssess.Infrastructure/Reports/ResearchDatasetExporter.cs` | — |
+
+## Ghi chú riêng của module
+
+**`NotificationWriter` ghi bằng một lần lưu riêng, không đi qua SMTP.** Đó là lý do nó là *đường thứ hai* cho
+5 trong 11 sự kiện email: một đợt SMTP chết không làm mất thông báo trong ứng dụng. Nhưng cơ chế này **không**
+bù được cho `[F9]`, vì bảy sự kiện còn lại chỉ có email.
+
+**`NotificationWriter` dọn `ChangeTracker` khi lỗi, và điều đó đã được kiểm là an toàn.** Khi ghi thất bại nó
+log rồi `db.ChangeTracker.Clear()` và trả 0, nghĩa là nó sẽ **xoá mọi thay đổi chưa lưu** của cùng
+`DbContext`. Mọi chỗ gọi hiện tại đều chạy **SAU** `SaveChangesAsync` — kiểm tận gốc ở
+`PublishScheduleCommand.cs:77` (lưu) rồi `:79` (gọi notifier). Thêm một chỗ gọi **trước** khi lưu là mất dữ
+liệu im lặng. Đây là *rủi ro tiềm ẩn*, không phải lỗi hiện có; xem §7 báo cáo chính.
+
+**`Notifications` được audit như mọi bảng khác**, nên một đợt gửi cho cả kỳ sinh ra một lượng dòng
+`AuditLogs` tương ứng. Đúng NFR-13, nhưng là thứ phải nhớ khi chốt thời hạn lưu dữ liệu (Report 3 §5.4 #11).
+
+**Thêm một sự kiện vào chuông là một migration.** `NotificationTypes` là danh mục ĐÓNG có CHECK constraint;
+hai sự kiện của USR mà `CLAUDE.md` §6 nhắc (gỡ GitHub username, đăng phiên bản thông báo mới) cần đổi
+constraint trước khi gọi được `NotificationWriter.WriteAsync`.
