@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Field } from '@/components/common/Field';
@@ -100,12 +100,13 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
             {editable && (
               <Button
                 type="button"
-                variant="destructive"
+                variant="ghost"
+                size="icon-lg"
                 title={`Bỏ neo dòng ${i + 1}`}
                 onClick={() => setRows(rows.filter((_, j) => j !== i))}
-                className="h-9 px-2"
+                className="text-destructive hover:text-destructive/80 hover:bg-transparent dark:hover:bg-transparent"
               >
-                <X aria-hidden="true" />
+                <Trash2 aria-hidden="true" />
                 <span className="sr-only">Bỏ neo dòng {i + 1}</span>
               </Button>
             )}

@@ -4,6 +4,7 @@ import {
   CopyPlus,
   CornerDownRight,
   Plus,
+  Trash2,
   TriangleAlert,
   Waypoints,
 } from 'lucide-react';
@@ -24,7 +25,13 @@ import { useCarryOverCandidates } from '@/features/tri/api/tri-api';
 import { cn, formText } from '@/lib/utils';
 import type { MilestoneType } from '@/types/auth';
 
-import { useClonePreview, useCloneRounds, useCreateRound, useRounds } from '../api/acd-api';
+import {
+  useClonePreview,
+  useCloneRounds,
+  useCreateRound,
+  useDeleteRounds,
+  useRounds,
+} from '../api/acd-api';
 import { FrameworkSelect } from '../components/FrameworkSelect';
 import { TermPicker } from '../components/TermPicker';
 import { useSelectedTerm } from '../hooks/useSelectedTerm';
@@ -144,7 +151,17 @@ function AddRound({
  * (nháp = vòng rỗng nét đứt, đang chạy = vòng đậm, đã đóng = chấm đặc). Mốc nhận kết quả từ mốc
  * nguồn (Council 2) có thêm dòng "nhận kết quả từ …" để thấy mối nối giữa hai mốc.
  */
-function ChainTimeline({ rounds }: { rounds: Round[] }) {
+function ChainTimeline({
+  rounds,
+  selecting,
+  selectedIds,
+  onToggle,
+}: {
+  rounds: Round[];
+  selecting: boolean;
+  selectedIds: number[];
+  onToggle: (id: number) => void;
+}) {
   const nameOf = new Map(rounds.map((r) => [r.id, r.name]));
   return (
     <ol className="stagger relative" aria-label="Chuỗi mốc của kỳ">
@@ -193,6 +210,18 @@ function ChainTimeline({ rounds }: { rounds: Round[] }) {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    {selecting && draft && (
+                      <label className="flex items-center gap-1.5 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(r.id)}
+                          onChange={() => onToggle(r.id)}
+                          aria-label={`Chọn xóa mốc ${r.name}`}
+                          className="accent-destructive size-4"
+                        />
+                        Chọn
+                      </label>
+                    )}
                     <StatusTag tone={draft ? 'neutral' : closed ? 'success' : 'info'}>
                       {ROUND_STATUS_LABEL[r.status]}
                     </StatusTag>
@@ -432,6 +461,18 @@ export default function MilestonesPage() {
   const { terms, term, setTerm } = useSelectedTerm();
   const rounds = useRounds(term?.id);
   const [adding, setAdding] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const remove = useDeleteRounds(term?.id ?? 0);
+  const changeTerm = (id: number) => {
+    setTerm(id);
+    setSelecting(false);
+    setSelectedIds([]);
+  };
+  const toggleSelected = (id: number) =>
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((selected) => selected !== id) : [...current, id],
+    );
 
   return (
     <Page
@@ -440,7 +481,22 @@ export default function MilestonesPage() {
       description="Mốc sau chỉ mở khi mọi mốc trước trong cùng kỳ đã đóng. Các kỳ có thể diễn ra song song."
       actions={
         <>
-          {terms.data && <TermPicker terms={terms.data} term={term} onChange={setTerm} />}
+          {terms.data && <TermPicker terms={terms.data} term={term} onChange={changeTerm} />}
+          {term && rounds.data?.some((round) => round.status === 'Draft') && (
+            <Button
+              type="button"
+              variant="outline"
+              aria-pressed={selecting}
+              onClick={() => {
+                setSelecting((value) => !value);
+                setSelectedIds([]);
+                remove.reset();
+              }}
+            >
+              <Trash2 aria-hidden="true" />
+              {selecting ? 'Hủy chọn' : 'Xóa mốc'}
+            </Button>
+          )}
           {term && (
             <Button
               type="button"
@@ -478,12 +534,48 @@ export default function MilestonesPage() {
                   aside={`${list.length} mốc`}
                   className={list.length ? 'xl:col-span-12' : 'xl:col-span-6'}
                 >
+                  {selecting && (
+                    <div className="mb-4 flex flex-wrap items-center gap-3">
+                      <p className="text-muted-foreground text-xs">
+                        Chọn mốc Nháp cần xóa ({selectedIds.length} đã chọn).
+                      </p>
+                      <InlineConfirm
+                        variant="destructive"
+                        label={`Xóa ${selectedIds.length} mốc`}
+                        confirmLabel="Xóa mốc đã chọn"
+                        disabled={selectedIds.length === 0}
+                        consequence={
+                          <>
+                            Xóa vĩnh viễn {selectedIds.length} mốc khỏi kỳ {term.code}:{' '}
+                            {list
+                              .filter((round) => selectedIds.includes(round.id))
+                              .map((round) => round.name)
+                              .join(', ')}
+                            .
+                          </>
+                        }
+                        pending={remove.isPending}
+                        onConfirm={() =>
+                          remove.mutateAsync(selectedIds).then(() => {
+                            setSelectedIds([]);
+                            setSelecting(false);
+                          })
+                        }
+                      />
+                      {remove.error && <ProblemNotice error={remove.error} />}
+                    </div>
+                  )}
                   {list.length === 0 ? (
                     <Note>
                       Kỳ này chưa có mốc nào. Clone chuỗi mốc của một kỳ trước, hoặc thêm từng mốc.
                     </Note>
                   ) : (
-                    <ChainTimeline rounds={list} />
+                    <ChainTimeline
+                      rounds={list}
+                      selecting={selecting}
+                      selectedIds={selectedIds}
+                      onToggle={toggleSelected}
+                    />
                   )}
                 </Section>
                 {list.length === 0 && terms.data && (

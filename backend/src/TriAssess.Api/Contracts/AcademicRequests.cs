@@ -253,6 +253,12 @@ public sealed record TransitionRoundRequest
     public string? Reason { get; init; }
 }
 
+/// <summary>Body của <c>POST /terms/{id}/rounds/delete</c>.</summary>
+public sealed record DeleteTermRoundsRequest
+{
+    public IReadOnlyList<int>? RoundIds { get; init; }
+}
+
 /// <summary>Body của <c>POST /terms/{targetTermId}/rounds/clone</c>.</summary>
 public sealed record CloneTermRoundsRequest
 {

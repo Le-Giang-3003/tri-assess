@@ -17,8 +17,10 @@ import { VERSION_STATUS_LABEL } from '../labels';
 /** Tóm tắt một nhóm hướng dẫn: nhìn thẻ là biết nhóm đang tới đâu, bấm ô nào mở phần đó. */
 export function SupervisedTeamCard({
   team,
+  termName,
 }: {
   team: Me['assignments']['supervisedTeams'][number];
+  termName: string;
 }) {
   const id = team.teamId;
   const detail = useTeam(id);
@@ -50,6 +52,7 @@ export function SupervisedTeamCard({
           {detail.data?.nameVi ?? detail.data?.nameEn}
         </span>
         <StatusTag>{team.isPrimary ? 'GVHD chính' : 'GVHD phụ'}</StatusTag>
+        <span className="text-muted-foreground text-xs">Kỳ {termName}</span>
       </div>
       {detail.data && (
         <p className="text-sm">

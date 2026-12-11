@@ -1,5 +1,6 @@
 import { Note } from '@/components/common/DataList';
 import { Loaded, Page } from '@/components/common/Page';
+import { useTerms } from '@/features/acd/api/acd-api';
 import { useMe } from '@/features/auth/api/auth-api';
 
 import { SupervisedTeamCard } from '../components/SupervisedTeamCard';
@@ -7,6 +8,8 @@ import { SupervisedTeamCard } from '../components/SupervisedTeamCard';
 /** SCR-32 · Nhóm hướng dẫn — từ `assignments.supervisedTeams` của `/auth/me`. */
 export default function SupervisedTeamsPage() {
   const me = useMe();
+  const terms = useTerms();
+  const termNames = new Map((terms.data ?? []).map((term) => [term.id, term.code]));
   const teams = [...(me.data?.assignments.supervisedTeams ?? [])].sort(
     (a, b) => b.termId - a.termId || a.projectCode.localeCompare(b.projectCode),
   );
@@ -29,7 +32,11 @@ export default function SupervisedTeamsPage() {
               className="stagger grid grid-cols-1 items-start gap-4 2xl:grid-cols-2"
             >
               {teams.map((t) => (
-                <SupervisedTeamCard key={t.teamId} team={t} />
+                <SupervisedTeamCard
+                  key={t.teamId}
+                  team={t}
+                  termName={termNames.get(t.termId) ?? `#${t.termId}`}
+                />
               ))}
             </ul>
           )

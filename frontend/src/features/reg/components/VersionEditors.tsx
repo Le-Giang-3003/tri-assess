@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 
 import { Select } from '@/components/common/Field';
 import { FileField } from '@/components/common/FileField';
@@ -14,8 +14,15 @@ import { changeMissingReason, type ChangeRow, emptyChange, emptyFeature } from '
 
 function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button type="button" variant="destructive" title={label} onClick={onClick} className="h-8 px-2">
-      <X aria-hidden="true" />
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      title={label}
+      onClick={onClick}
+      className="text-destructive hover:text-destructive/80 hover:bg-transparent dark:hover:bg-transparent"
+    >
+      <Trash2 aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </Button>
   );
