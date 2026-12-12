@@ -12,6 +12,21 @@ export const weekday = (day: string) => {
   return n === 0 ? 'Chủ nhật' : `Thứ ${n + 1}`;
 };
 
+/** Dạng ngắn cho đầu cột lưới tuần: T2 … T7, CN. */
+export const weekdayShort = (day: string) => {
+  const n = new Date(day).getUTCDay();
+  return n === 0 ? 'CN' : `T${n + 1}`;
+};
+
+const DAY_MS = 86_400_000;
+
+/** Ngày cách `day` đúng `count` ngày, vẫn ở dạng yyyy-MM-dd. */
+export const shiftDay = (day: string, count: number) =>
+  new Date(Date.parse(day) + count * DAY_MS).toISOString().slice(0, 10);
+
+/** Thứ Hai của tuần chứa `day` — cột T2 của lưới luôn phải là thứ Hai. */
+export const mondayOf = (day: string) => shiftDay(day, -((new Date(day).getUTCDay() + 6) % 7));
+
 const isMorning = (s: AvailabilitySlot) => formatClock(s.startAt) < '12:00';
 
 /** Nói lại lựa chọn hiện tại, mỗi ngày một dòng: "cả ngày Thứ 5 (28/01)". */
