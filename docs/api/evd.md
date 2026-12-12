@@ -416,7 +416,13 @@ xoá: những commit đã dùng để chấm ở mốc trước phải còn truy
 | 400 | `REPOSITORY_URL_INVALID` | Không tách được `owner/name` | Hiện ví dụ đúng dạng |
 | 400 | `REPOSITORY_NOT_ACCESSIBLE` | Hệ thống không đọc được repository; kèm `repository` | Hướng dẫn cấp quyền cho GitHub App, hoặc sửa đường dẫn |
 | 409 | `REPOSITORY_TAKEN_BY_ANOTHER_TEAM` | Một nhóm **khác** đã khai; kèm `repository` | Hiện *"Liên hệ Program Manager"* — hệ thống **không nói** là nhóm nào |
-| 503 | `DEPENDENCY_UNAVAILABLE` | GitHub đang lỗi hoặc quá hạn mức | Cho **thử lại**; đây không phải lỗi của nhóm |
+| 503 | `DEPENDENCY_UNAVAILABLE` | GitHub đang lỗi **hoặc đã hết hạn mức** | Cho **thử lại**; đây không phải lỗi của nhóm |
+
+GitHub trả `403` cho **cả hai** trường hợp "không có quyền" và "hết hạn mức", nên backend phân biệt
+chúng bằng header `x-ratelimit-remaining` / `Retry-After` chứ không bằng mã HTTP: hết hạn mức ra
+`503 DEPENDENCY_UNAVAILABLE`, không có quyền ra `400 REPOSITORY_NOT_ACCESSIBLE`. Khi chưa khai
+`GitHub:AccessToken` thì hạn mức chỉ là 60 lượt/giờ, nên `503` ở màn này thường có nghĩa là **thiếu
+token**, không phải GitHub sập.
 
 **Hai mã 400 và 503 tách nhau có chủ ý:** "không thấy repository" và "GitHub đang lỗi" dẫn tới hai việc khác
 nhau cho nhóm — một bên phải sửa đường dẫn hoặc cấp quyền, bên kia chỉ cần thử lại sau.

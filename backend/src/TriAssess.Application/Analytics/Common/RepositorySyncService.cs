@@ -141,12 +141,15 @@ public sealed class RepositorySyncService(
             .FirstOrDefaultAsync(r => r.Id == repositoryId, cancellationToken)
             ?? throw new NotFoundException("repository của nhóm", repositoryId);
 
+        var knownShas = await KnownShasAsync(repository.Id, repository.LastSyncedAt, cancellationToken);
+
         var commits = await gitHub.ListCommitsAsync(
             repository.Owner,
             repository.Name,
             repository.DefaultBranch,
             repository.LastSyncedAt,
             _options.MaxCommitsPerSync,
+            knownShas,
             cancellationToken);
 
         if (!commits.IsAvailable)
@@ -154,10 +157,17 @@ public sealed class RepositorySyncService(
             return Unavailable(repository, commits.UnavailableReason, throwOnUnavailable);
         }
 
+        var reviewsReadAt = await db.RepoPullRequests
+            .AsNoTracking()
+            .Where(p => p.RepositoryId == repository.Id)
+            .Select(p => new { p.Number, p.SyncedAt })
+            .ToDictionaryAsync(p => p.Number, p => p.SyncedAt, cancellationToken);
+
         var pullRequests = await gitHub.ListPullRequestsAsync(
             repository.Owner,
             repository.Name,
             _options.MaxPullRequestsPerSync,
+            reviewsReadAt,
             cancellationToken);
 
         // Pull request không đọc được thì commit VẪN được lưu: `pr_review_ratio` chỉ là metric
@@ -178,7 +188,12 @@ public sealed class RepositorySyncService(
             : 0;
 
         // `LastSyncedAt` dời SAU khi dữ liệu đã lưu — xem phần ACID tradeoff ở ghi chú của lớp.
-        repository.LastSyncedAt = clock.UtcNow;
+        // Còn phần chưa đọc thì con trỏ chỉ dời tới commit MỚI NHẤT vừa xử lý, không tới hiện
+        // tại: dời tới hiện tại là bỏ qua vĩnh viễn khúc chưa đọc, và vì mốc đó vẫn cũ hơn chu kỳ
+        // nên repository tự đến hạn ở vòng quét kế tiếp và đi tiếp một lô nữa.
+        repository.LastSyncedAt = commits is { HasMore: true, Items.Count: > 0 }
+            ? commits.Items.Max(c => c.CommittedAt)
+            : clock.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
 
         return new RepositorySyncResultDto(
@@ -189,6 +204,26 @@ public sealed class RepositorySyncService(
             pullRequestCount,
             repository.LastSyncedAt,
             UnavailableReason: null);
+    }
+
+    /// <summary>
+    /// SHA đã lưu của những commit nằm trong cửa sổ sắp đọc — để client bỏ lời gọi chi tiết.
+    /// </summary>
+    /// <remarks>
+    /// Lọc theo <paramref name="since"/> chứ không lấy cả bảng: cửa sổ đọc chỉ bắt đầu từ đó, nên
+    /// phần lịch sử cũ hơn không giúp gì mà lại kéo cả nghìn SHA vào bộ nhớ mỗi lần đồng bộ.
+    /// </remarks>
+    private async Task<IReadOnlySet<string>> KnownShasAsync(
+        int repositoryId,
+        DateTime? since,
+        CancellationToken cancellationToken)
+    {
+        var query = db.RepoCommits.AsNoTracking().Where(c => c.RepositoryId == repositoryId);
+
+        if (since is { } sinceUtc) query = query.Where(c => c.CommittedAt >= sinceUtc);
+
+        return (await query.Select(c => c.Sha).ToListAsync(cancellationToken))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>Thời gian còn phải chờ trước lần đồng bộ theo yêu cầu kế tiếp, hoặc <c>null</c>.</summary>
@@ -358,7 +393,8 @@ public sealed class RepositorySyncService(
             entity.Title = Truncate(incoming.Title, TitleMaxLength) ?? string.Empty;
             entity.AuthorLogin = incoming.AuthorLogin;
             entity.State = incoming.State;
-            entity.ReviewCount = incoming.ReviewCount;
+            // `null` = lần này không đọc lại review vì pull request không đổi; giữ số đã lưu.
+            entity.ReviewCount = incoming.ReviewCount ?? entity.ReviewCount;
             entity.CommentCount = incoming.CommentCount;
             entity.CreatedAt = incoming.CreatedAt;
             entity.MergedAt = incoming.MergedAt;
