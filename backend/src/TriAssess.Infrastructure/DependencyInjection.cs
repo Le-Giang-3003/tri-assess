@@ -190,6 +190,10 @@ public static class DependencyInjection
             client.Timeout = TimeSpan.FromSeconds(15);
         });
 
+        // Hạn mức GitHub tính theo TÀI KHOẢN nên trạng thái của nó là SINGLETON, dùng chung cho
+        // cả hai client: hai bộ đếm riêng không bao giờ biết bên kia đã tiêu bao nhiêu.
+        services.AddSingleton<GitHub.GitHubRateLimitGate>();
+
         // GitHub — timeout và retry nằm trong chính client (NFR-10).
         services.AddHttpClient<IGitHubRepositoryClient, Evidence.GitHubRepositoryClient>();
 

@@ -20,6 +20,11 @@ namespace TriAssess.Application.Evidence.Commands;
 /// (FR-ANL-01) — hai thứ đó chỉ lộ ra ở hạn nộp, quá muộn để nhóm sửa.
 /// </para>
 /// <para>
+/// <b>Một repository chỉ thuộc một nhóm TRONG MỘT KỲ.</b> Cùng repository khai lại ở kỳ sau thì
+/// được: nhóm làm tiếp đề tài cũ là chuyện bình thường, và khoá toàn cục biến nó thành một bức
+/// tường mà không vai nào gỡ được từ giao diện.
+/// </para>
+/// <para>
 /// <b>Mỗi nhóm MỘT repository đang hoạt động.</b> Đăng ký lần nữa thì bản cũ bị
 /// <c>IsActive = 0</c>, không bị xoá: những commit đã dùng để chấm ở mốc trước phải còn truy được.
 /// </para>
@@ -58,7 +63,8 @@ internal sealed class RegisterTeamRepositoryCommandValidator
 /// GitHub được gọi TRƯỚC khi mở đường ghi và KHÔNG trong transaction (CLAUDE.md §2.5): giữ khoá
 /// dòng trong lúc chờ một dịch vụ ngoài là cách làm nghẽn cả đường ghi. Hệ quả là hai lần đăng ký
 /// song song cùng một repository đều qua được phép kiểm — unique index
-/// <c>(Provider, Owner, Name)</c> chặn một bên thành <c>409</c>, và đó là lưới an toàn đúng chỗ.
+/// <c>(TermId, Provider, Owner, Name)</c> chặn một bên thành <c>409</c>, và đó là lưới an toàn
+/// đúng chỗ.
 /// </para>
 /// <para>
 /// <c>DEPENDENCY_UNAVAILABLE</c> (GitHub lỗi) được phép ở ĐÂY nhưng không ở job niêm phong: ở đây
@@ -79,8 +85,16 @@ public sealed class RegisterTeamRepositoryCommandHandler(
 
         var (owner, name) = GitHubRepositoryReference.Parse(request.Repository);
 
+        var termId = await db.Teams
+            .Where(t => t.Id == request.TeamId)
+            .Select(t => t.TermId)
+            .FirstAsync(cancellationToken);
+
+        // Chỉ chặn trong PHẠM VI KỲ: cùng repository ở kỳ khác là nhóm làm tiếp đề tài cũ, không
+        // phải nhóm này chép của nhóm kia.
         var takenByOther = await db.TeamRepositories.AnyAsync(
-            r => r.Provider == RepositoryProviders.GitHub
+            r => r.TermId == termId
+                && r.Provider == RepositoryProviders.GitHub
                 && r.Owner == owner
                 && r.Name == name
                 && r.TeamId != request.TeamId,
@@ -112,7 +126,8 @@ public sealed class RegisterTeamRepositoryCommandHandler(
                     .ToListAsync(ct);
 
                 // Bản của CHÍNH nhóm với cùng (owner, name) thì BẬT LẠI thay vì thêm dòng mới:
-                // khoá nghiệp vụ là (provider, owner, name) nên thêm mới sẽ vi phạm unique index.
+                // khoá nghiệp vụ là (kỳ, provider, owner, name) nên thêm mới sẽ vi phạm unique
+                // index — nhóm nằm trong đúng một kỳ nên hai dòng của nó luôn cùng kỳ.
                 var sameRepository = existing.FirstOrDefault(
                     r => r.Provider == RepositoryProviders.GitHub
                         && r.Owner == owner
@@ -147,6 +162,7 @@ public sealed class RegisterTeamRepositoryCommandHandler(
                     repository = new TeamRepository
                     {
                         TeamId = request.TeamId,
+                        TermId = termId,
                         Provider = RepositoryProviders.GitHub,
                         Owner = owner,
                         Name = name,

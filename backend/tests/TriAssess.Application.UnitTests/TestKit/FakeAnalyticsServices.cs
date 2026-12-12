@@ -37,31 +37,49 @@ public sealed class FakeGitHubActivityClient : IGitHubActivityClient
     /// <summary>Số lần <see cref="ListCommitsAsync"/> được gọi.</summary>
     public int ListCommitsCallCount { get; private set; }
 
+    /// <summary>SHA mà lần gọi gần nhất báo là đã có — bằng chứng client bỏ được lời gọi chi tiết.</summary>
+    public IReadOnlySet<string> KnownShas { get; private set; } = new HashSet<string>();
+
+    /// <summary>Mốc đọc review của lần gọi gần nhất — bằng chứng pull request cũ không bị đọc lại.</summary>
+    public IReadOnlyDictionary<int, DateTime> ReviewsReadAt { get; private set; } =
+        new Dictionary<int, DateTime>();
+
+    /// <summary><c>true</c> = giả lập cửa sổ còn phần chưa đọc (chạm MaxCommitsPerSync).</summary>
+    public bool CommitsHaveMore { get; set; }
+
     public Task<GitHubActivityResult<GitHubCommitRecord>> ListCommitsAsync(
         string owner,
         string name,
         string branch,
         DateTime? since,
         int maxCommits,
+        IReadOnlySet<string> knownShas,
         CancellationToken cancellationToken)
     {
         ListCommitsCallCount++;
         CommitsSince = since;
+        KnownShas = knownShas;
 
         return Task.FromResult(CommitsUnavailable
             ? GitHubActivityResult<GitHubCommitRecord>.Unavailable("GitHub trả 503 (giả lập).")
-            : GitHubActivityResult<GitHubCommitRecord>.Ok(Commits.Take(maxCommits).ToList()));
+            : GitHubActivityResult<GitHubCommitRecord>.Ok(
+                Commits.Take(maxCommits).ToList(), CommitsHaveMore));
     }
 
     public Task<GitHubActivityResult<GitHubPullRequestRecord>> ListPullRequestsAsync(
         string owner,
         string name,
         int maxPullRequests,
-        CancellationToken cancellationToken) =>
-        Task.FromResult(PullRequestsUnavailable
+        IReadOnlyDictionary<int, DateTime> reviewsReadAt,
+        CancellationToken cancellationToken)
+    {
+        ReviewsReadAt = reviewsReadAt;
+
+        return Task.FromResult(PullRequestsUnavailable
             ? GitHubActivityResult<GitHubPullRequestRecord>.Unavailable("GitHub trả 503 (giả lập).")
             : GitHubActivityResult<GitHubPullRequestRecord>.Ok(
                 PullRequests.Take(maxPullRequests).ToList()));
+    }
 
     /// <summary>Một commit thường (không merge) với các đường dẫn đã cho.</summary>
     public static GitHubCommitRecord Commit(

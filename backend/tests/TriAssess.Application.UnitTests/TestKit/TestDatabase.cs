@@ -978,6 +978,7 @@ public sealed class TestDatabase : IDisposable
         var repository = new TeamRepository
         {
             TeamId = teamId,
+            TermId = Context.Teams.Single(t => t.Id == teamId).TermId,
             Provider = RepositoryProviders.GitHub,
             Owner = owner,
             Name = name,

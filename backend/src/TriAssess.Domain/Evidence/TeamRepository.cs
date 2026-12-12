@@ -20,8 +20,11 @@ namespace TriAssess.Domain.Evidence;
 /// <see cref="IsActive"/> = 0, vì những commit đã dùng để chấm ở mốc trước phải còn truy được.
 /// </para>
 /// <para>
-/// Khoá nghiệp vụ là (provider, owner, name) chứ không kèm nhóm: hai nhóm khai cùng một repository
-/// là dấu hiệu một nhóm sao chép sản phẩm của nhóm kia, và đó là thứ hệ thống phải chặn.
+/// Khoá nghiệp vụ là (<b>kỳ</b>, provider, owner, name) chứ không kèm nhóm: hai nhóm khai cùng một
+/// repository <b>trong một kỳ</b> là dấu hiệu một nhóm sao chép sản phẩm của nhóm kia, và đó là
+/// thứ hệ thống phải chặn. Qua kỳ khác thì KHÔNG: một nhóm làm tiếp đề tài của kỳ trước trên đúng
+/// repository cũ là chuyện bình thường, và khoá toàn cục biến nó thành một bức tường không ai gỡ
+/// được từ giao diện.
 /// </para>
 /// </remarks>
 public class TeamRepository : IAuditable
@@ -29,6 +32,16 @@ public class TeamRepository : IAuditable
     public int Id { get; set; }
 
     public int TeamId { get; set; }
+
+    /// <summary>
+    /// Kỳ của <see cref="TeamId"/>, chép xuống đây để nằm trong khoá nghiệp vụ.
+    /// </summary>
+    /// <remarks>
+    /// Dư thừa có chủ ý: unique index chỉ dùng được cột của CHÍNH bảng này, nên muốn "trùng trong
+    /// cùng kỳ" là ràng buộc của database chứ không phải một đoạn <c>if</c> thì kỳ phải có mặt ở
+    /// đây. Nhóm không đổi kỳ nên giá trị này không bao giờ lệch với <c>Teams.TermId</c>.
+    /// </remarks>
+    public int TermId { get; set; }
 
     /// <summary><see cref="RepositoryProviders"/> — hiện chỉ <c>GitHub</c>.</summary>
     public string Provider { get; set; } = RepositoryProviders.GitHub;

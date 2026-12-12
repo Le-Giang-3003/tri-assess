@@ -152,15 +152,15 @@ public static class EvidenceErrors
         new Dictionary<string, object?> { ["repository"] = fullName });
 
     /// <summary>
-    /// 409 · Một nhóm khác đã khai repository này — và hệ thống KHÔNG nói là nhóm nào.
+    /// 409 · Một nhóm khác TRONG CÙNG KỲ đã khai repository này — và hệ thống KHÔNG nói là nhóm nào.
     /// </summary>
     /// <remarks>
     /// Cùng lý do với <c>GITHUB_USERNAME_TAKEN</c> của FR-USR-04: nói ra tên nhóm kia là tiết lộ
     /// dữ liệu của họ cho một người không liên quan.
     /// </remarks>
     public static ConflictException RepositoryTakenByAnotherTeam(string fullName) => new(
-        $"Repository {fullName} đã được một nhóm khác khai. Nếu đó là nhầm lẫn, liên hệ Program "
-        + "Manager.",
+        $"Repository {fullName} đã được một nhóm khác trong kỳ này khai. Nếu đó là nhầm lẫn, liên "
+        + "hệ Program Manager.",
         ErrorCodes.RepositoryTakenByAnotherTeam,
         "Repository đã có nhóm khác khai",
         new Dictionary<string, object?> { ["repository"] = fullName });
