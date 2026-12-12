@@ -7,7 +7,7 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**1 controller class · 9 action.** Mục lục cả 217 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/ai.md`](../ai.md), và **nó đúng khi hai bên lệch**.
+**1 controller class · 9 action.** Mục lục cả 219 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/ai.md`](../ai.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |

@@ -7,7 +7,7 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**5 controller class · 29 action.** Mục lục cả 217 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/acd.md`](../acd.md), và **nó đúng khi hai bên lệch**.
+**5 controller class · 30 action.** Mục lục cả 219 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/acd.md`](../acd.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
@@ -15,7 +15,7 @@
 | [`PeopleLookupController`](#peoplelookupcontroller) | `/api/v1/people-lookup` | 1 |
 | [`RoundsController`](#roundscontroller) | `/api/v1/rounds` | 8 |
 | [`TeamsController`](#teamscontroller) | `/api/v1/teams` | 3 |
-| [`TermsController`](#termscontroller) | `/api/v1/terms` | 16 |
+| [`TermsController`](#termscontroller) | `/api/v1/terms` | 17 |
 
 ---
 
@@ -151,7 +151,11 @@ Controller này có HAI mức phân quyền khác nhau, và đó là chỗ LỚP
 
 FR-ACD-03 · Chi tiết một nhóm kèm thành viên và GVHD.
 
-Mở cho mọi người đăng nhập: thành viên nhóm cần xem nhóm mình, hội đồng cần xem nhóm mình chấm, và danh sách đề tài của một kỳ không phải thông tin bí mật trong trường. Lỗi: NOT_FOUND.
+Mở cho mọi người đăng nhập: thành viên nhóm cần xem nhóm mình, hội đồng cần xem nhóm mình chấm, và danh sách đề tài của một kỳ không phải thông tin bí mật trong trường.
+
+**Nhưng định danh cá nhân thì có.** `studentCode`, `lecturerCode` và `email` chỉ trả cho PM, Admin, thành viên nhóm, GVHD của nhóm và thành viên hội đồng của một lượt còn hiệu lực của nhóm; người khác nhận `null` ở ba field đó. Đây là LỚP 2 của `NFR-05` cho FR-ACD-03, hiện thực ở `TeamIdentifierVisibility` — che chứ không chặn, nên hợp đồng `any` của `docs/api/acd.md` không đổi.
+
+Lỗi: NOT_FOUND.
 
 ### `PATCH /api/v1/teams/{id:int}`
 
@@ -173,7 +177,7 @@ Endpoint ĐẦU TIÊN của hệ thống dùng assignment guard: role `Student` 
 
 ## TermsController
 
-`/api/v1/terms` · `TermsController.cs` · 16 action · lớp 1: `đã đăng nhập`
+`/api/v1/terms` · `TermsController.cs` · 17 action · lớp 1: `đã đăng nhập`
 
 ACD · Kỳ học và những gì khai theo kỳ: các phần OGA, import, nhóm, chuỗi mốc — api doc §4.2 (FR-ACD-01, 02, 03, 04, 06, 07, 09).
 
@@ -310,6 +314,14 @@ Lỗi: VALIDATION_FAILED · NOT_FOUND.
 FR-ACD-04 · Tạo một mốc trong chuỗi mốc của kỳ.
 
 Lỗi: VALIDATION_FAILED · ROUND_SEQUENCE_TAKEN · FRAMEWORK_NOT_PUBLISHED · FRAMEWORK_MILESTONE_TYPE_MISMATCH · FRAMEWORK_NOT_ALLOWED_FOR_SECOND_DEFENSE · SOURCE_ROUND_REQUIRED · SOURCE_ROUND_NOT_ALLOWED · SOURCE_ROUND_NOT_IN_SAME_TERM · SOURCE_ROUND_NOT_BINDING · ARTIFACT_TYPE_INACTIVE · FORBIDDEN_ROLE · NOT_FOUND.
+
+#### `POST /api/v1/terms/{id:int}/rounds/delete`
+
+*Action* `DeleteRounds` · *Quyền* `ProgramManager`
+
+FR-ACD-09 · Xóa một hoặc nhiều mốc Nháp trong kỳ.
+
+Lỗi: VALIDATION_FAILED · ROUND_DELETE_BLOCKED · FORBIDDEN_ROLE · NOT_FOUND.
 
 ### FR-ACD-09 · Clone chuỗi mốc
 

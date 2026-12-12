@@ -7,7 +7,7 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**7 controller class · 31 action.** Mục lục cả 217 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/usr.md`](../usr.md), và **nó đúng khi hai bên lệch**.
+**7 controller class · 32 action.** Mục lục cả 219 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/usr.md`](../usr.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
@@ -17,7 +17,7 @@
 | [`PrivacyNoticeController`](#privacynoticecontroller) | `/api/v1/privacy-notice` | 2 |
 | [`PermissionReportsController`](#permissionreportscontroller) | `/api/v1/reports/permission` | 5 |
 | [`SystemSettingsController`](#systemsettingscontroller) | `/api/v1/settings` | 3 |
-| [`UsersController`](#userscontroller) | `/api/v1/users` | 7 |
+| [`UsersController`](#userscontroller) | `/api/v1/users` | 8 |
 
 ---
 
@@ -279,11 +279,11 @@ Giá trị được KIỂM và CHUẨN HOÁ theo dạng của khoá trước khi
 
 ## UsersController
 
-`/api/v1/users` · `UsersController.cs` · 7 action · lớp 1: `Admin`
+`/api/v1/users` · `UsersController.cs` · 8 action · lớp 1: `Admin`
 
 USR · Quản trị người dùng (FR-USR-01, FR-USR-04 phần gỡ username) — api doc §4.1.2–4.1.6.
 
-Chỉ `Admin`. Không có endpoint tạo, sửa hồ sơ hay xoá: tài khoản và hồ sơ chỉ đến từ import (BR-06, BR-20). Controller không có `if` nghiệp vụ nào — mọi luật nằm trong handler.
+Chỉ `Admin`. Không có endpoint sửa hồ sơ hay xoá: hồ sơ sinh viên và nhóm chỉ đến từ import (BR-06, BR-20). `POST /users` là ngoại lệ HẸP của BR-06 — chỉ hai role vận hành, để database trống thoát khỏi vòng lặp kỳ ⇄ PM ⇄ hồ sơ giảng viên; lý do đầy đủ ở `CreateUserCommandHandler`. Controller không có `if` nghiệp vụ nào — mọi luật nằm trong handler.
 
 ### `GET /api/v1/users`
 
@@ -300,6 +300,14 @@ Lỗi: VALIDATION_FAILED · FORBIDDEN_ROLE.
 FR-USR-01 · Chi tiết một tài khoản.
 
 Lỗi: FORBIDDEN_ROLE · NOT_FOUND.
+
+### `POST /api/v1/users`
+
+*Action* `Create` · *Quyền* kế thừa lớp controller
+
+FR-USR-01 · Tạo tay một tài khoản vận hành (ngoại lệ hẹp của BR-06).
+
+Lỗi: VALIDATION_FAILED · USER_EMAIL_TAKEN · LECTURER_CODE_TAKEN · PROGRAM_MANAGER_REQUIRES_LECTURER · FORBIDDEN_ROLE.
 
 ### `PUT /api/v1/users/{id:int}/roles/{role}`
 

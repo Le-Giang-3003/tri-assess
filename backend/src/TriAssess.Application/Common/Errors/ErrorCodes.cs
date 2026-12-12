@@ -139,6 +139,12 @@ public static class ErrorCodes
     /// <summary>409 · Thao tác làm hệ thống không còn Admin nào đang hoạt động.</summary>
     public const string LastActiveAdmin = "LAST_ACTIVE_ADMIN";
 
+    /// <summary>409 · Tạo tài khoản với email đã có người dùng (<c>Users.Email</c> là khoá nghiệp vụ).</summary>
+    public const string UserEmailTaken = "USER_EMAIL_TAKEN";
+
+    /// <summary>409 · Tạo hồ sơ giảng viên với mã đã có người giữ (<c>Lecturers.LecturerCode</c>).</summary>
+    public const string LecturerCodeTaken = "LECTURER_CODE_TAKEN";
+
     /// <summary>409 · GitHub username đang do một sinh viên khác giữ. Không nói là ai.</summary>
     public const string GitHubUsernameTaken = "GITHUB_USERNAME_TAKEN";
 
