@@ -337,6 +337,11 @@
     border-color 140ms,
     background-color 140ms;
 }
+/* Edge adds its own reveal control inside password fields; the form already has one. */
+.login-shell .login-input[type='password']::-ms-reveal,
+.login-shell .login-input[type='password']::-ms-clear {
+  display: none;
+}
 /* Keep browser autofill warm without changing its value or suppressing the focus outline. */
 .login-shell .login-input:is(:autofill, :-webkit-autofill) {
   box-shadow: inset 0 0 0 1000px var(--login-field-bg);

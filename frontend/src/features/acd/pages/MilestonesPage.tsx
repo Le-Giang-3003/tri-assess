@@ -482,7 +482,7 @@ export default function MilestonesPage() {
       actions={
         <>
           {terms.data && <TermPicker terms={terms.data} term={term} onChange={changeTerm} />}
-          {term && rounds.data?.some((round) => round.status === 'Draft') && (
+          {term && !!rounds.data?.length && (
             <Button
               type="button"
               variant="outline"
@@ -537,13 +537,16 @@ export default function MilestonesPage() {
                   {selecting && (
                     <div className="mb-4 flex flex-wrap items-center gap-3">
                       <p className="text-muted-foreground text-xs">
-                        Chọn mốc Nháp cần xóa ({selectedIds.length} đã chọn).
+                        {list.some((round) => round.status === 'Draft')
+                          ? `Chọn mốc Nháp cần xóa (${selectedIds.length} đã chọn). Mốc đã mở hoặc đóng không thể xóa.`
+                          : 'Kỳ này không còn mốc Nháp để xóa. Backend chỉ cho xóa mốc chưa mở.'}
                       </p>
                       <InlineConfirm
                         variant="destructive"
                         label={`Xóa ${selectedIds.length} mốc`}
                         confirmLabel="Xóa mốc đã chọn"
                         disabled={selectedIds.length === 0}
+                        canConfirm={selectedIds.length > 0}
                         consequence={
                           <>
                             Xóa vĩnh viễn {selectedIds.length} mốc khỏi kỳ {term.code}:{' '}
