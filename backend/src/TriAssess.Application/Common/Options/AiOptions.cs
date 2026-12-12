@@ -29,6 +29,34 @@ public sealed class AiOptions
     public const string SectionName = "Ai";
 
     /// <summary>
+    /// Nhà cung cấp LLM — <see cref="AiProviders"/>. Đổi giá trị này là đổi hiện thực của
+    /// <c>IAiAssessmentClient</c> được nối vào DI.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Đọc MỘT LẦN lúc khởi động (<c>DependencyInjection</c>), nên đổi nó cần khởi động lại API.
+    /// Có chủ ý: một lần chạy AI kéo dài vài chục giây và đổi nhà cung cấp giữa chừng sẽ cho hai
+    /// nửa kết quả không so sánh được.
+    /// </para>
+    /// <para>
+    /// Mặc định là <c>Claude</c> để một cấu hình đã chạy không đổi hành vi khi nâng cấp.
+    /// </para>
+    /// </remarks>
+    public string Provider { get; set; } = AiProviders.Claude;
+
+    /// <summary>
+    /// Địa chỉ gốc của nhà cung cấp; để trống thì dùng mặc định của <see cref="Provider"/>.
+    /// </summary>
+    /// <remarks>
+    /// Chỉ có ý nghĩa thật với <c>OpenAiCompatible</c>, vì cả một họ nhà cung cấp dùng chung giao
+    /// thức đó và khác nhau đúng ở địa chỉ: OpenRouter, Groq, DeepSeek, Together, endpoint tương
+    /// thích OpenAI của Google, hay Ollama ở <c>http://localhost:11434/v1/</c>. Thiếu dấu
+    /// <c>/</c> cuối cũng được — <see cref="ResolveBaseUrl"/> tự thêm, vì không có nó thì
+    /// <see cref="Uri"/> cắt mất đoạn cuối của đường dẫn và lời gọi đi sai chỗ.
+    /// </remarks>
+    public string? BaseUrl { get; set; }
+
+    /// <summary>
     /// Model của nhà cung cấp. Được LƯU vào từng lần chạy, nên đổi nó làm mọi run cũ không còn
     /// dùng lại được (<c>AiAssessmentRun.IsReusableFor</c>) — đúng như mong muốn, vì hai model cho
     /// hai kết quả không so sánh được.
@@ -88,4 +116,39 @@ public sealed class AiOptions
 
     /// <summary>Giá ước tính mỗi triệu token đầu ra, USD.</summary>
     public decimal OutputCostPerMillionTokensUsd { get; set; } = 15m;
+
+    /// <summary>
+    /// Địa chỉ gốc đã chuẩn hoá: <see cref="BaseUrl"/> nếu có khai, nếu không thì
+    /// <paramref name="fallback"/> của chính nhà cung cấp đó.
+    /// </summary>
+    /// <param name="fallback">Địa chỉ mặc định của hiện thực đang gọi.</param>
+    /// <remarks>
+    /// Luôn kết thúc bằng <c>/</c>. Đây không phải chuyện thẩm mỹ: <see cref="Uri"/> ghép một
+    /// đường dẫn tương đối bằng cách BỎ đoạn cuối của base khi base không kết thúc bằng
+    /// <c>/</c>, nên <c>https://openrouter.ai/api/v1</c> + <c>chat/completions</c> ra
+    /// <c>https://openrouter.ai/api/chat/completions</c> — một <c>404</c> mà nhìn config không
+    /// thấy gì sai.
+    /// </remarks>
+    public string ResolveBaseUrl(string fallback)
+    {
+        var url = string.IsNullOrWhiteSpace(BaseUrl) ? fallback : BaseUrl.Trim();
+
+        return url.EndsWith('/') ? url : url + "/";
+    }
+}
+
+/// <summary>Các giá trị hợp lệ của <see cref="AiOptions.Provider"/>.</summary>
+/// <remarks>
+/// Danh mục ĐÓNG và cố tình ngắn. <c>OpenAiCompatible</c> không phải tên một nhà cung cấp mà là
+/// tên một GIAO THỨC: mọi dịch vụ nói <c>chat/completions</c> đều vào đó và chỉ khác nhau ở
+/// <see cref="AiOptions.BaseUrl"/>, nên thêm OpenRouter, Groq hay DeepSeek KHÔNG cần thêm giá trị
+/// nào ở đây.
+/// </remarks>
+public static class AiProviders
+{
+    /// <summary>Anthropic Messages API — <c>ClaudeAiAssessmentClient</c>.</summary>
+    public const string Claude = "Claude";
+
+    /// <summary>Giao thức <c>chat/completions</c> — <c>OpenAiCompatibleAiAssessmentClient</c>.</summary>
+    public const string OpenAiCompatible = "OpenAiCompatible";
 }

@@ -207,7 +207,21 @@ public static class DependencyInjection
         // khoá API đọc từ configuration trong chính client, không qua options (NFR-08). Client
         // KHÔNG BAO GIỜ ném — một lần chạy lỗi là "thiếu bằng chứng", không phải lỗi hệ thống
         // (BR-34).
-        services.AddHttpClient<IAiAssessmentClient, Ai.ClaudeAiAssessmentClient>();
+        //
+        // Chọn hiện thực theo Ai:Provider, đọc thẳng từ configuration chứ không qua IOptions: ở
+        // đây container chưa dựng xong nên chưa resolve được IOptions, và dù resolve được thì
+        // đăng ký DI vẫn phải quyết định MỘT LẦN lúc khởi động. Mặc định là Claude, nên một cấu
+        // hình đã chạy không đổi hành vi khi nâng cấp.
+        var aiProvider = configuration[$"{AiOptions.SectionName}:Provider"];
+
+        if (string.Equals(aiProvider, AiProviders.OpenAiCompatible, StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHttpClient<IAiAssessmentClient, Ai.OpenAiCompatibleAiAssessmentClient>();
+        }
+        else
+        {
+            services.AddHttpClient<IAiAssessmentClient, Ai.ClaudeAiAssessmentClient>();
+        }
 
         // AI · trích nội dung tài liệu đã niêm phong để gửi kèm prompt (FR-AI-02). Ở Infrastructure
         // vì nó cần package đọc .docx và .pdf; nó cũng KHÔNG BAO GIỜ ném — một file hỏng chỉ làm
