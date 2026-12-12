@@ -33,7 +33,9 @@ async function login(key) {
   await call('POST', '/privacy-notice/acknowledge', { version: notice.version ?? notice.id, researchConsent: true }, key).catch(() => {});
   return key;
 }
-const sql = q => execFileSync('sqlcmd', ['-S', process.env.SEED_SQL_SERVER ?? '.\\SQLEXPRESS', '-d', process.env.SEED_DB ?? 'TriAssess', '-E', '-b', '-I', '-Q', q]);
+// Xác thực giống seed.mjs: mặc định Windows auth, khai SEED_SQL_USER + SEED_SQL_PASSWORD thì dùng SQL login.
+const sqlAuth = process.env.SEED_SQL_USER ? ['-U', process.env.SEED_SQL_USER, '-P', process.env.SEED_SQL_PASSWORD ?? '', '-C'] : ['-E'];
+const sql = q => execFileSync('sqlcmd', ['-S', process.env.SEED_SQL_SERVER ?? '.\\SQLEXPRESS', '-d', process.env.SEED_DB ?? 'TriAssess', ...sqlAuth, '-b', '-I', '-Q', q]);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function waitFor(what, fn, max = 8 * 60 * 1000) {
   for (const t0 = Date.now(); ; await sleep(5000)) {
