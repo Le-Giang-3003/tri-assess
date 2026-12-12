@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TriAssess.Domain.Academic;
 using TriAssess.Domain.Evidence;
 
 namespace TriAssess.Infrastructure.Persistence.Configurations;
@@ -141,10 +142,12 @@ internal sealed class TeamRepositoryConfiguration : IEntityTypeConfiguration<Tea
         builder.Property(x => x.Name).HasMaxLength(100).IsRequired();
         builder.Property(x => x.DefaultBranch).HasMaxLength(100).IsRequired();
 
-        // Khoá nghiệp vụ: hai nhóm khai cùng một repository là dấu hiệu sao chép sản phẩm.
-        builder.HasIndex(x => new { x.Provider, x.Owner, x.Name })
+        // Khoá nghiệp vụ: hai nhóm khai cùng một repository TRONG MỘT KỲ là dấu hiệu sao chép sản
+        // phẩm. Có TermId vì khoá phải chặn trong phạm vi kỳ — cùng repository ở kỳ sau là nhóm làm
+        // tiếp đề tài cũ, không phải gian lận.
+        builder.HasIndex(x => new { x.TermId, x.Provider, x.Owner, x.Name })
             .IsUnique()
-            .HasDatabaseName("UX_TeamRepositories_Provider_Owner_Name");
+            .HasDatabaseName("UX_TeamRepositories_Term_Provider_Owner_Name");
 
         // Mỗi nhóm MỘT repository đang hoạt động (FR-EVD-07).
         builder.HasIndex(x => x.TeamId)
@@ -155,6 +158,11 @@ internal sealed class TeamRepositoryConfiguration : IEntityTypeConfiguration<Tea
         builder.HasOne(x => x.Team)
             .WithMany()
             .HasForeignKey(x => x.TeamId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Term>()
+            .WithMany()
+            .HasForeignKey(x => x.TermId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.RegisteredByStudent)

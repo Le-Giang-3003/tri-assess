@@ -118,6 +118,85 @@ public sealed class RepositorySyncTests
         f.Db.Context.RepoPullRequests.Single().ReviewCount.Should().Be(3);
     }
 
+    // ── Tiết kiệm hạn mức GitHub (FR-ANL-01 "aware of rate limits") ─────────────
+
+    [Fact]
+    public async Task Commit_da_luu_duoc_bao_cho_client_de_bo_loi_goi_chi_tiet()
+    {
+        using var f = new AnalyticsFixture();
+
+        // Commit nằm TRONG cửa sổ của lần đồng bộ sau (CommittedAt >= mốc đồng bộ), tức đúng
+        // những commit mà GitHub sẽ trả lại vì `since` là đóng.
+        f.GitHub.Commits =
+        [
+            FakeGitHubActivityClient.Commit("a1", "leader", f.Clock.UtcNow.AddMinutes(1), "backend/A.cs"),
+        ];
+
+        await f.Sync().SyncOneAsync(f.Repository.Id, false, default);
+
+        f.Clock.Advance(TimeSpan.FromHours(7));
+        await f.Sync().SyncOneAsync(f.Repository.Id, false, default);
+
+        // Chi tiết một commit là bất biến: gọi lại chỉ tốn một lượt hạn mức cho một dòng mà tầng
+        // ghi sẽ bỏ qua. Danh sách này là thứ cho phép client bỏ lời gọi đó.
+        f.GitHub.KnownShas.Should().Contain("a1");
+    }
+
+    [Fact]
+    public async Task Pull_request_da_doc_duoc_bao_moc_doc_review_gan_nhat()
+    {
+        using var f = new AnalyticsFixture();
+
+        f.GitHub.PullRequests = [FakeGitHubActivityClient.PullRequest(1, reviewCount: 2, Week1)];
+        await f.Sync().SyncOneAsync(f.Repository.Id, false, default);
+
+        var readAt = f.Clock.UtcNow;
+        f.Clock.Advance(TimeSpan.FromHours(7));
+        await f.Sync().SyncOneAsync(f.Repository.Id, false, default);
+
+        f.GitHub.ReviewsReadAt.Should().ContainKey(1).WhoseValue.Should().Be(readAt);
+    }
+
+    [Fact]
+    public async Task Pull_request_khong_doi_thi_giu_nguyen_so_review_da_luu()
+    {
+        using var f = new AnalyticsFixture();
+
+        f.GitHub.PullRequests = [FakeGitHubActivityClient.PullRequest(1, reviewCount: 2, Week1)];
+        await f.Sync().SyncOneAsync(f.Repository.Id, false, default);
+
+        // `null` là cách client nói "không đọc lại lần này" — khác hẳn 0, thứ sẽ xoá mất tử số
+        // của `pr_review_ratio`.
+        f.GitHub.PullRequests =
+        [
+            FakeGitHubActivityClient.PullRequest(1, reviewCount: 2, Week1) with { ReviewCount = null },
+        ];
+
+        f.Clock.Advance(TimeSpan.FromHours(7));
+        await f.Sync().SyncOneAsync(f.Repository.Id, false, default);
+
+        f.Db.Context.RepoPullRequests.Single().ReviewCount.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Con_phan_chua_doc_thi_moc_dong_bo_chi_doi_toi_commit_moi_nhat_da_xu_ly()
+    {
+        using var f = new AnalyticsFixture();
+
+        f.GitHub.CommitsHaveMore = true;
+        f.GitHub.Commits =
+        [
+            FakeGitHubActivityClient.Commit("a1", "leader", Week1),
+            FakeGitHubActivityClient.Commit("a2", "leader", Week1.AddHours(3)),
+        ];
+
+        await f.Sync().SyncOneAsync(f.Repository.Id, false, default);
+
+        // Dời tới hiện tại là bỏ qua VĨNH VIỄN khúc chưa đọc: `since` chỉ cắt được đầu cũ của cửa
+        // sổ, nên khoảng giữa mốc cũ và commit cũ nhất vừa xử lý sẽ không bao giờ được đọc lại.
+        f.Db.Context.TeamRepositories.Single().LastSyncedAt.Should().Be(Week1.AddHours(3));
+    }
+
     // ── Lỗi nhà cung cấp (NFR-10, BR-34) ────────────────────────────────────────
 
     [Fact]

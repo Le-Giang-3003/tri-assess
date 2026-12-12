@@ -1351,6 +1351,9 @@ namespace TriAssess.Infrastructure.Migrations
                     b.Property<int>("TeamId")
                         .HasColumnType("int");
 
+                    b.Property<int>("TermId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -1363,9 +1366,9 @@ namespace TriAssess.Infrastructure.Migrations
                         .HasDatabaseName("UX_TeamRepositories_TeamId_Active")
                         .HasFilter("[IsActive] = 1");
 
-                    b.HasIndex("Provider", "Owner", "Name")
+                    b.HasIndex("TermId", "Provider", "Owner", "Name")
                         .IsUnique()
-                        .HasDatabaseName("UX_TeamRepositories_Provider_Owner_Name");
+                        .HasDatabaseName("UX_TeamRepositories_Term_Provider_Owner_Name");
 
                     b.ToTable("TeamRepositories", null, t =>
                         {
@@ -4539,6 +4542,12 @@ namespace TriAssess.Infrastructure.Migrations
                     b.HasOne("TriAssess.Domain.Academic.Team", "Team")
                         .WithMany()
                         .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TriAssess.Domain.Academic.Term", null)
+                        .WithMany()
+                        .HasForeignKey("TermId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

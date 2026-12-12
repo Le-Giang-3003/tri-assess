@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Infrastructure.GitHub;
 
 namespace TriAssess.Infrastructure.Evidence;
 
@@ -32,6 +33,24 @@ public sealed class GitHubOptions
 
     /// <summary>Số lần thử lại khi GitHub trả lỗi tạm thời — NFR-10.</summary>
     public int RetryCount { get; set; } = 2;
+
+    /// <summary>
+    /// Phần hạn mức GitHub mà job ĐỒNG BỘ không được chạm tới, để dành cho thao tác của người
+    /// dùng (đăng ký repository, niêm phong).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Hạn mức tính theo tài khoản và dùng chung cho cả hệ thống, nên không có mức dự trữ thì một
+    /// vòng đồng bộ của 50 nhóm hút hết phần mà một leader đang bấm "Đăng ký repository" cần —
+    /// và lỗi họ nhận được sẽ là một lỗi không nói đúng nguyên nhân.
+    /// </para>
+    /// <para>
+    /// Mặc định <c>100</c>. Lưu ý một hệ quả CÓ CHỦ Ý: không khai <see cref="AccessToken"/> thì
+    /// hạn mức chỉ là 60 lượt/giờ, thấp hơn mức dự trữ, nên job đồng bộ sẽ KHÔNG chạy — đúng điều
+    /// mong muốn, vì 60 lượt không đủ cho cả một vòng đồng bộ mà vẫn còn chỗ cho người dùng.
+    /// </para>
+    /// </remarks>
+    public int ReserveRequestsForUserActions { get; set; } = 100;
 }
 
 /// <summary>
@@ -57,14 +76,17 @@ public sealed class GitHubRepositoryClient : IGitHubRepositoryClient
 {
     private readonly HttpClient _http;
     private readonly GitHubOptions _options;
+    private readonly GitHubRateLimitGate _rateLimit;
     private readonly ILogger<GitHubRepositoryClient> _logger;
 
     public GitHubRepositoryClient(
         HttpClient http,
         IOptions<GitHubOptions> options,
+        GitHubRateLimitGate rateLimit,
         ILogger<GitHubRepositoryClient> logger)
     {
         _options = options.Value;
+        _rateLimit = rateLimit;
         _logger = logger;
         _http = http;
 
@@ -97,6 +119,11 @@ public sealed class GitHubRepositoryClient : IGitHubRepositoryClient
 
         using var response = outcome.Response;
 
+        // HẾT HẠN MỨC KHÔNG PHẢI "không có quyền". GitHub trả 403 cho cả hai, và gộp chúng làm
+        // nhóm nhận REPOSITORY_NOT_ACCESSIBLE cho một repository công khai họ khai đúng — rồi đi
+        // sửa quyền trên một repository vốn không có vấn đề gì. Phân biệt bằng header hạn mức.
+        if (outcome.RateLimited) return GitHubAccessResult.Unavailable;
+
         if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Unauthorized
             or HttpStatusCode.Forbidden)
         {
@@ -123,7 +150,15 @@ public sealed class GitHubRepositoryClient : IGitHubRepositoryClient
 
         var outcome = await SendWithRetryAsync(path, cancellationToken);
 
-        if (outcome.Response is null) return null;
+        if (outcome.Response is null)
+        {
+            _logger.LogWarning(
+                "Không lấy được HEAD của {Owner}/{Name}@{Branch}; niêm phong tiếp tục với "
+                + "CommitSha = null (NFR-10).",
+                owner, name, branch);
+
+            return null;
+        }
 
         using var response = outcome.Response;
 
@@ -146,11 +181,19 @@ public sealed class GitHubRepositoryClient : IGitHubRepositoryClient
     /// Gọi GitHub, thử lại với backoff khi lỗi TẠM THỜI. Không bao giờ ném — người gọi quyết định
     /// nghĩa của việc không có kết quả (NFR-10).
     /// </summary>
-    private async Task<(HttpResponseMessage? Response, bool TransientFailure)> SendWithRetryAsync(
-        string path,
-        CancellationToken cancellationToken)
+    private async Task<(HttpResponseMessage? Response, bool TransientFailure, bool RateLimited)>
+        SendWithRetryAsync(string path, CancellationToken cancellationToken)
     {
         var attempts = Math.Max(0, _options.RetryCount) + 1;
+
+        // Đang bị chặn thì KHÔNG gửi: một lời gọi lúc hạn mức đã cạn vừa chắc chắn hỏng, vừa có
+        // thể kéo dài thời gian bị chặn (secondary limit).
+        if (!_rateLimit.TryEnter(background: false, out var blocked))
+        {
+            _logger.LogWarning("Bỏ qua lời gọi GitHub {Path}: {Reason}", path, blocked);
+
+            return (null, true, true);
+        }
 
         for (var attempt = 1; attempt <= attempts; attempt++)
         {
@@ -158,10 +201,14 @@ public sealed class GitHubRepositoryClient : IGitHubRepositoryClient
             {
                 var response = await _http.GetAsync(path, cancellationToken);
 
+                // Hết hạn mức KHÔNG được thử lại: mốc mở lại tính bằng phút tới hàng giờ, còn
+                // backoff ở đây tính bằng mili giây — thử lại chỉ tốn thêm lượt gọi.
+                if (_rateLimit.Observe(response)) return (response, false, true);
+
                 var isTransient = (int)response.StatusCode >= 500
                     || response.StatusCode == HttpStatusCode.TooManyRequests;
 
-                if (!isTransient || attempt == attempts) return (response, false);
+                if (!isTransient || attempt == attempts) return (response, false, false);
 
                 response.Dispose();
             }
@@ -176,7 +223,7 @@ public sealed class GitHubRepositoryClient : IGitHubRepositoryClient
                 if (attempt == attempts)
                 {
                     _logger.LogWarning(ex, "Gọi GitHub {Path} thất bại sau {Attempts} lần.", path, attempts);
-                    return (null, true);
+                    return (null, true, false);
                 }
             }
 
@@ -185,7 +232,7 @@ public sealed class GitHubRepositoryClient : IGitHubRepositoryClient
             await Task.Delay(TimeSpan.FromMilliseconds(200 * attempt), cancellationToken);
         }
 
-        return (null, true);
+        return (null, true, false);
     }
 
     private sealed record RepositoryPayload

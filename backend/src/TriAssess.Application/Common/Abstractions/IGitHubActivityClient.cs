@@ -44,7 +44,13 @@ public interface IGitHubActivityClient
     /// </param>
     /// <param name="maxCommits">
     /// Chặn trên số commit một lần gọi trả về, để một repository lớn không làm một lần đồng bộ
-    /// chạy mãi. Phần còn lại thuộc lần đồng bộ sau.
+    /// chạy mãi. Phần còn lại thuộc lần đồng bộ sau — xem
+    /// <see cref="GitHubActivityResult{T}.HasMore"/>.
+    /// </param>
+    /// <param name="knownShas">
+    /// SHA đã có trong database. Hiện thực KHÔNG gọi endpoint chi tiết cho chúng và cũng không
+    /// trả chúng về: chi tiết của một commit là bất biến, nên đọc lại chỉ tốn một lượt hạn mức
+    /// cho một dòng sẽ bị bỏ qua ở tầng ghi.
     /// </param>
     /// <param name="cancellationToken">Token huỷ.</param>
     Task<GitHubActivityResult<GitHubCommitRecord>> ListCommitsAsync(
@@ -53,6 +59,7 @@ public interface IGitHubActivityClient
         string branch,
         DateTime? since,
         int maxCommits,
+        IReadOnlySet<string> knownShas,
         CancellationToken cancellationToken);
 
     /// <summary>
@@ -66,11 +73,18 @@ public interface IGitHubActivityClient
     /// <param name="owner">Chủ repository.</param>
     /// <param name="name">Tên repository.</param>
     /// <param name="maxPullRequests">Chặn trên số pull request đọc về.</param>
+    /// <param name="reviewsReadAt">
+    /// Số hiệu pull request → thời điểm lần cuối hệ thống đọc review của nó
+    /// (<c>RepoPullRequests.SyncedAt</c>). Pull request mà GitHub báo <c>updated_at</c> cũ hơn mốc
+    /// đó thì KHÔNG đọc lại review — đây là chỗ tốn hạn mức nhất của cả module, một lượt gọi cho
+    /// mỗi pull request ở MỖI lần đồng bộ.
+    /// </param>
     /// <param name="cancellationToken">Token huỷ.</param>
     Task<GitHubActivityResult<GitHubPullRequestRecord>> ListPullRequestsAsync(
         string owner,
         string name,
         int maxPullRequests,
+        IReadOnlyDictionary<int, DateTime> reviewsReadAt,
         CancellationToken cancellationToken);
 }
 
@@ -89,13 +103,19 @@ public interface IGitHubActivityClient
 /// <param name="UnavailableReason">
 /// Lý do để ghi vào <c>AnalyticsSnapshots.ErrorMessage</c>; <c>null</c> khi thành công.
 /// </param>
+/// <param name="HasMore">
+/// Còn bản ghi chưa đọc hết vì chạm chặn trên. Người gọi phải dời con trỏ đồng bộ tới bản ghi
+/// MỚI NHẤT đã xử lý chứ không tới hiện tại, nếu không phần chưa đọc sẽ không bao giờ được đọc.
+/// </param>
 public sealed record GitHubActivityResult<T>(
     bool IsAvailable,
     IReadOnlyList<T> Items,
-    string? UnavailableReason = null)
+    string? UnavailableReason = null,
+    bool HasMore = false)
 {
     /// <summary>Đọc được.</summary>
-    public static GitHubActivityResult<T> Ok(IReadOnlyList<T> items) => new(true, items);
+    public static GitHubActivityResult<T> Ok(IReadOnlyList<T> items, bool hasMore = false) =>
+        new(true, items, null, hasMore);
 
     /// <summary>Không đọc được — kèm lý do để ghi lại, không ném.</summary>
     public static GitHubActivityResult<T> Unavailable(string reason) => new(false, [], reason);
@@ -127,7 +147,10 @@ public sealed record GitHubCommitRecord(
 /// <param name="Title">Tiêu đề.</param>
 /// <param name="AuthorLogin">GitHub username của người mở.</param>
 /// <param name="State">Một giá trị của <c>PullRequestStates</c>.</param>
-/// <param name="ReviewCount">Số review — tử số của <c>pr_review_ratio</c>.</param>
+/// <param name="ReviewCount">
+/// Số review — tử số của <c>pr_review_ratio</c>. <c>null</c> = không đọc lại lần này vì pull
+/// request không đổi kể từ lần đồng bộ trước; người gọi GIỮ giá trị đã lưu.
+/// </param>
 /// <param name="CommentCount">Số bình luận.</param>
 /// <param name="CreatedAt">Thời điểm mở, UTC.</param>
 /// <param name="MergedAt">Thời điểm merge, UTC; <c>null</c> nếu chưa merge.</param>
@@ -137,7 +160,7 @@ public sealed record GitHubPullRequestRecord(
     string Title,
     string? AuthorLogin,
     string State,
-    int ReviewCount,
+    int? ReviewCount,
     int CommentCount,
     DateTime CreatedAt,
     DateTime? MergedAt,

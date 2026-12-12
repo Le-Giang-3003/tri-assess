@@ -107,6 +107,30 @@ describe('SCR-30 · lịch rảnh giảng viên', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /^Slot 1/ })[0]!);
     expect(save).toBeEnabled();
   });
+
+  it('mốc trải nhiều tuần: lưới lật theo tuần chứ không cuộn hết ngày ra một hàng', () => {
+    const acrossWeeks: LecturerAvailability = {
+      ...lecturerAvailability,
+      slots: [
+        { ...slot(1, 1, false), startAt: '2026-11-10T01:00:00Z', endAt: '2026-11-10T03:15:00Z' },
+        { ...slot(2, 1, false), startAt: '2026-11-17T01:00:00Z', endAt: '2026-11-17T03:15:00Z' },
+      ],
+    };
+    renderAt('/me/availability', 'Lecturer', (c) => {
+      c.setQueryData(['acd', 'terms'], [term]);
+      c.setQueryData(['acd', 'rounds', 1], [round]);
+      c.setQueryData(['sch', 'my-availability', 5], acrossWeeks);
+    });
+    const cells = () => screen.getAllByRole('button', { name: /^Slot 1,/ });
+    expect(screen.getByText('Tuần 1')).toBeInTheDocument();
+    expect(cells()).toHaveLength(1);
+    expect(cells()[0]).toHaveAccessibleName(/10\/11/);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sau' }));
+    expect(screen.getByText('Tuần 2')).toBeInTheDocument();
+    expect(cells()).toHaveLength(1);
+    expect(cells()[0]).toHaveAccessibleName(/17\/11/);
+  });
 });
 
 describe('SCR-52 · lịch rảnh nhóm', () => {

@@ -28,6 +28,15 @@ function RemoveButton({ label, onClick }: { label: string; onClick: () => void }
   );
 }
 
+function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button type="button" variant="create" size="icon" title={label} onClick={onClick}>
+      <Plus aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+    </Button>
+  );
+}
+
 /** Tính năng của phiếu — gộp theo `code`: đổi mã là bỏ tính năng cũ, use case đang gắn sẽ mất liên kết. */
 export function FeatureEditor({
   rows,
@@ -39,7 +48,10 @@ export function FeatureEditor({
   const set = (i: number, patch: Partial<FeatureInput>) =>
     onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
+      <div className="flex justify-end">
+        <AddButton label="Thêm tính năng" onClick={() => onChange([...rows, emptyFeature()])} />
+      </div>
       <div
         className="usr-table-scroll record-scroll"
         role="region"
@@ -137,15 +149,6 @@ export function FeatureEditor({
           </tbody>
         </table>
       </div>
-      <Button
-        type="button"
-        variant="create"
-        onClick={() => onChange([...rows, emptyFeature()])}
-        className="h-8 px-2.5"
-      >
-        <Plus aria-hidden="true" />
-        Thêm tính năng
-      </Button>
     </div>
   );
 }
@@ -163,8 +166,13 @@ export function ChangeEditor({
   const set = (i: number, patch: Partial<ChangeRow>) =>
     onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
-    <div className="space-y-3">
-      {rows.length === 0 && <p className="text-muted-foreground text-sm">Chưa có dòng nào.</p>}
+    <div className="space-y-2">
+      <div className="flex items-center justify-end gap-2">
+        {rows.length === 0 && (
+          <p className="text-muted-foreground mr-auto text-sm">Chưa có dòng nào.</p>
+        )}
+        <AddButton label="Thêm dòng" onClick={() => onChange([...rows, emptyChange()])} />
+      </div>
       <ol className="record-scroll space-y-3" aria-label="Các dòng thay đổi" tabIndex={0}>
         {rows.map((r, i) => {
           const missing = changeMissingReason(r) || badRow === i + 1;
@@ -229,15 +237,6 @@ export function ChangeEditor({
           );
         })}
       </ol>
-      <Button
-        type="button"
-        variant="create"
-        onClick={() => onChange([...rows, emptyChange()])}
-        className="h-8 px-2.5"
-      >
-        <Plus aria-hidden="true" />
-        Thêm dòng
-      </Button>
     </div>
   );
 }

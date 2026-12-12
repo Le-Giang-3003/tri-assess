@@ -313,11 +313,16 @@ export function JudgmentTable({
     ),
   ];
 
+  // Cả ô là nút sửa: cây bút đứng riêng bắt người chấm nhắm vào một đích 28px, và ở bảng 3 cột nó
+  // xuống dòng làm mỗi ô cao gấp đôi. Ô chưa ghi để chữ mờ, không đeo thẻ — 30 ô "Chưa ghi" cùng
+  // viền thì cái đã ghi không còn nổi lên nữa.
   const cell = (s: ClaimObservationSlot) => {
     const display = formatSlotDisplay(s);
     const hasDetail = s.note || s.evidenceRefs || s.initialValue !== null || s.recordedAt;
-    return (
-      <div className="flex flex-wrap items-center gap-1.5">
+    const value =
+      s.status === null ? (
+        <span className="text-muted-foreground text-sm">{display.label}</span>
+      ) : (
         <StatusTag
           tone={
             !display.hasValue
@@ -334,6 +339,25 @@ export function JudgmentTable({
           )}
           {display.label}
         </StatusTag>
+      );
+    return (
+      <div className="flex items-center gap-1">
+        {readOnly ? (
+          <span className="py-1">{value}</span>
+        ) : (
+          <button
+            type="button"
+            aria-label={`Chỉnh sửa ${s.claimCode}${s.studentName ? ` — ${s.studentName}` : ''}`}
+            onClick={() => setEditingKey(slotKey(s))}
+            className="group border-border/60 hover:bg-surface-subtle hover:border-border focus-visible:ring-ring flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-dashed px-2 py-1 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          >
+            {value}
+            <Pencil
+              className="text-muted-foreground/60 group-hover:text-foreground size-3.5 shrink-0 transition-colors"
+              aria-hidden="true"
+            />
+          </button>
+        )}
         {hasDetail && (
           <Hint>
             {s.note && <span className="block">Ghi chú: {s.note}</span>}
@@ -343,18 +367,6 @@ export function JudgmentTable({
             )}
             {s.recordedAt && <span className="block">{formatShortDateTime(s.recordedAt)}</span>}
           </Hint>
-        )}
-        {!readOnly && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-7 px-1.5"
-            aria-label={`Chỉnh sửa ${s.claimCode}${s.studentName ? ` — ${s.studentName}` : ''}`}
-            onClick={() => setEditingKey(slotKey(s))}
-          >
-            <Pencil className="size-3.5" aria-hidden="true" />
-          </Button>
         )}
       </div>
     );
@@ -407,7 +419,7 @@ export function JudgmentTable({
           aria-label="Bảng nhận định đánh giá"
           tabIndex={0}
         >
-          <table className="ledger min-w-[34rem]">
+          <table className="ledger obs-judgment min-w-[34rem]">
             <caption className="sr-only">Nhận định theo từng sinh viên</caption>
             <thead>
               <tr>
@@ -416,7 +428,7 @@ export function JudgmentTable({
                   <th scope="col">Kết quả</th>
                 ) : (
                   students.map(([id, name]) => (
-                    <th key={id} scope="col" className="w-32">
+                    <th key={id} scope="col" className="w-40">
                       {name}
                     </th>
                   ))
@@ -428,12 +440,17 @@ export function JudgmentTable({
                 const group = slots.filter((s) => s.claimDefinitionId === claimId);
                 const claim = group[0]!;
                 return (
-                  <tr key={claimId} className="align-top">
-                    <th scope="row" className="min-w-64 text-left font-normal">
+                  <tr key={claimId} className="align-middle">
+                    <th scope="row" className="text-left font-normal">
                       <span className="figures text-muted-foreground font-medium">
                         {claim.claimCode}
                       </span>{' '}
                       · {claim.title}
+                      {students.length > 0 && claim.studentId === null && (
+                        <span className="bg-surface-subtle text-muted-foreground ml-1.5 rounded px-1.5 py-0.5 text-xs whitespace-nowrap">
+                          cả nhóm
+                        </span>
+                      )}
                       {claim.threshold !== null && (
                         <span className="figures text-muted-foreground block text-xs">
                           Ngưỡng{' '}
@@ -445,14 +462,7 @@ export function JudgmentTable({
                       )}
                     </th>
                     {claim.studentId === null ? (
-                      <td colSpan={students.length || 1}>
-                        <div className="flex items-center gap-2">
-                          {cell(claim)}
-                          {students.length > 0 && (
-                            <span className="text-muted-foreground text-xs">cả nhóm</span>
-                          )}
-                        </div>
-                      </td>
+                      <td colSpan={students.length || 1}>{cell(claim)}</td>
                     ) : (
                       students.map(([id]) => {
                         const s = group.find((x) => x.studentId === id);

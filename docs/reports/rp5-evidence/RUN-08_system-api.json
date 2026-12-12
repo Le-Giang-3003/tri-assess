@@ -1,0 +1,715 @@
+{
+  "api": "http://localhost:5086/api/v1",
+  "db": "TriAssess_Rp5",
+  "at": "2026-12-11T03:32:20.497Z",
+  "notes": {
+    "race": "409 CONFLICT / 200 "
+  },
+  "results": [
+    {
+      "id": "TC-F01-02",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "E-mail chưa import bị từ chối",
+          "ok": true,
+          "actual": "401 INVALID_CREDENTIALS"
+        },
+        {
+          "what": "Không lộ e-mail có tồn tại hay không (cùng mã, cùng tiêu đề với sai mật khẩu)",
+          "ok": true,
+          "actual": "INVALID_CREDENTIALS/INVALID_CREDENTIALS"
+        },
+        {
+          "what": "Token của tài khoản vừa vô hiệu bị từ chối với ACCOUNT_INACTIVE",
+          "ok": true,
+          "actual": "403 ACCOUNT_INACTIVE"
+        }
+      ],
+      "at": "2026-12-11T03:29:07.214Z"
+    },
+    {
+      "id": "TC-F02-02",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Xem trước liệt kê những gì được clone",
+          "ok": true,
+          "actual": "200 {\"sourceTermId\":1,\"targetTermId\":2,\"frameworkStrategy\":\"KeepVersion\",\"canClone\":true,\"blockers\":[],\"rounds\":[{\"sourceRoundId\":2,\"sequence\":1,\"milestoneType\":\"ScopeReview\",\"outcomeMode\":\"None\",\"name\":\""
+        },
+        {
+          "what": "Thực thi clone thành công",
+          "ok": true,
+          "actual": "201 "
+        },
+        {
+          "what": "Clone đủ số mốc, đúng loại và thứ tự",
+          "ok": true,
+          "actual": "1:ScopeReview,2:DesignReview,3:EligibilityCommittee,4:DefenseCommittee,5:SecondDefense"
+        },
+        {
+          "what": "Mọi mốc clone đứng ở Draft",
+          "ok": true,
+          "actual": "Draft,Draft,Draft,Draft,Draft"
+        },
+        {
+          "what": "Hạn (deadline) bị bỏ",
+          "ok": true,
+          "actual": "∅,∅,∅,∅,∅"
+        },
+        {
+          "what": "Giữ tham số (số slot) và khung",
+          "ok": true,
+          "actual": "slots 3/3 fw 3/3"
+        },
+        {
+          "what": "Giữ tài liệu bắt buộc",
+          "ok": true,
+          "actual": "{\"roundId\":8,\"required\":[{\"code\":\"Slide\",\"name\":\"Slide trình bày\",\"sortOrder\":1,\"isActive\":true},{\"code\":\"Report5\",\"name\":\"Report 5 — Software Testing Documenta"
+        },
+        {
+          "what": "Clone lần hai bị từ chối",
+          "ok": true,
+          "actual": "409 TARGET_TERM_HAS_ROUNDS"
+        }
+      ],
+      "at": "2026-12-11T03:29:07.461Z"
+    },
+    {
+      "id": "TC-F02-01",
+      "result": "Failed",
+      "checks": [
+        {
+          "what": "Preflight xanh (không điều kiện Failed)",
+          "ok": true,
+          "actual": "framework.publishedAndMatching:Passed, councilRoles.configured:Passed, slotRegistrationDeadline.set:Passed, timeSlots.generated:Passed"
+        },
+        {
+          "what": "Mốc thành SlotRegistration",
+          "ok": true,
+          "actual": "200 → SlotRegistration"
+        },
+        {
+          "what": "Audit ghi lần chuyển kèm danh sách điều kiện",
+          "ok": false,
+          "actual": "{\"type\":\"https://triassess.app/errors/validation-failed\",\"title\":\"Dữ liệu không hợp lệ\",\"status\":400,\"instance\":\"/api/v1/audit-logs\",\"code\":\"VALIDATION_FAILED\",\"source\":\"Validation\",\"traceId\":\"00-50bea7163d543c4d43c3f4b81a403ffb-4b206cde2c166146-00\",\"errors\":{\"action\":[\"action phải là một trong: Cre"
+        }
+      ],
+      "at": "2026-12-11T03:29:07.656Z"
+    },
+    {
+      "id": "TC-NFR21",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Dựng được chuỗi khác độ dài chỉ bằng thao tác của PM",
+          "ok": true,
+          "actual": "SU27=3 mốc, FA26=5 mốc"
+        },
+        {
+          "what": "Thành phần hội đồng đổi được bằng cấu hình",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Số lần sửa code / deploy cần thiết",
+          "ok": true,
+          "actual": "0 thay đổi code, 0 lần deploy (cùng một bản build chạy cả hai chuỗi)"
+        }
+      ],
+      "at": "2026-12-11T03:29:07.737Z"
+    },
+    {
+      "id": "TC-F03-02",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Sửa nhận định của v1 đã Published bị từ chối với 423",
+          "ok": true,
+          "actual": "423 FRAMEWORK_NOT_EDITABLE"
+        },
+        {
+          "what": "Tạo v2 ở Draft",
+          "ok": true,
+          "actual": "201 Draft v2"
+        },
+        {
+          "what": "v2 nhận chỉnh sửa",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Mốc đã đóng vẫn trỏ v1",
+          "ok": true,
+          "actual": "round 2 (Closed) frameworkId=1, v1=1"
+        }
+      ],
+      "at": "2026-12-11T03:29:07.783Z"
+    },
+    {
+      "id": "TC-F03-01",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Preflight không còn lý do chặn",
+          "ok": true,
+          "actual": "canPublish=true, blockers=[]"
+        },
+        {
+          "what": "Khung thành Published, có người và thời điểm publish",
+          "ok": true,
+          "actual": "200 Published at 2026-12-11T03:29:07.9126257Z by 10"
+        },
+        {
+          "what": "Lịch sử có phiên bản mới",
+          "ok": true,
+          "actual": "{\"code\":\"SE-REVIEW-1\",\"versions\":[{\"id\":1,\"version\":1,\"milestoneType\":\"ScopeReview\",\"name\":\"Review 1 — Chốt phạm vi đề tài\",\"status\":\"Published\",\"supersedesFrameworkId\":null,\"publishedAt\":\"2026-12-11T"
+        }
+      ],
+      "at": "2026-12-11T03:29:07.884Z"
+    },
+    {
+      "id": "TC-F04-01",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Phiên bản lưu kèm SHA-256 của file",
+          "ok": true,
+          "actual": "b2860545545d10389555900801ebafdd16718cc0088933d56efe7436f5ab875a"
+        },
+        {
+          "what": "Thành baseline trước hạn",
+          "ok": true,
+          "actual": "Baseline at 2026-12-11T03:29:07.9660717Z, hạn 2027-01-10T03:19:01Z"
+        },
+        {
+          "what": "Use case gắn với tính năng của baseline",
+          "ok": true,
+          "actual": "{\"id\":16,\"teamId\":3,\"code\":\"UC-01\",\"name\":\"Use case 1\",\"featureId\":23,\"featureCode\":\"FR-02\",\"registeredInReport3\":true,\"transactionCount\":3,\"teamStatus\":\"InProgress\",\"changeNote\":null,\"supervisorConfi"
+        },
+        {
+          "what": "Danh sách 5 workflow đã chốt, mỗi workflow có FrozenAt",
+          "ok": true,
+          "actual": "2026-12-11T03:29:08.072967Z,2026-12-11T03:29:08.072967Z,2026-12-11T03:29:08.072967Z,2026-12-11T03:29:08.072967Z,2026-12-11T03:29:08.072967Z"
+        }
+      ],
+      "at": "2026-12-11T03:29:07.939Z"
+    },
+    {
+      "id": "TC-F04-02",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Leader sửa sau khi chốt bị từ chối",
+          "ok": true,
+          "actual": "423 DEMO_WORKFLOWS_FROZEN"
+        },
+        {
+          "what": "GVHD sửa không ghi chú bị từ chối",
+          "ok": true,
+          "actual": "400 DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED"
+        },
+        {
+          "what": "GVHD sửa có ghi chú được nhận",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Giảng viên không được phân công bị từ chối (FORBIDDEN_ASSIGNMENT)",
+          "ok": true,
+          "actual": "403 FORBIDDEN_ASSIGNMENT"
+        }
+      ],
+      "at": "2026-12-11T03:29:08.085Z"
+    },
+    {
+      "id": "TC-F07-01",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "GVHD xác nhận bảng đóng góp",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Lưu điểm OGA của mọi thành phần",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "OGA là trung bình có trọng số của các thành phần đã chấm (BR-36)",
+          "ok": true,
+          "actual": "đọc 7.478, 7.478, 7.478; kỳ vọng Σ(w×s)/Σw = 7.478"
+        },
+        {
+          "what": "Lưu mọi nhận định Internal",
+          "ok": true,
+          "actual": "200  (18 ô)"
+        },
+        {
+          "what": "Mỗi nhận định Internal giữ tác giả là GVHD",
+          "ok": true,
+          "actual": "18/18 ô do user #7 ghi"
+        },
+        {
+          "what": "Bước 4 — hồ sơ minh chứng (sau niêm phong) hiện trụ Internal của GVHD",
+          "ok": true,
+          "actual": "18 quan sát Internal ghi tay (+9 dẫn xuất) trong hồ sơ"
+        }
+      ],
+      "at": "2026-12-11T03:29:08.128Z"
+    },
+    {
+      "id": "TC-F06-01",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Phiên bản mới = phiên bản cao nhất của tag + 1",
+          "ok": true,
+          "actual": "v2, trước đó 1"
+        },
+        {
+          "what": "SHA-256 khớp nội dung",
+          "ok": true,
+          "actual": "6bd10d62b761854c5db8c329a9027ad161ebffd6a5a2a8239861f6a89e68b8ef"
+        },
+        {
+          "what": "Chốt (Finalized)",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Bộ thành Sealed",
+          "ok": true,
+          "actual": "Sealed at 2026-12-11T03:29:56.7323149Z"
+        },
+        {
+          "what": "Tải lên sau niêm phong bị từ chối (MSG-EVD-01)",
+          "ok": true,
+          "actual": "423 SUBMISSION_SEALED"
+        },
+        {
+          "what": "Hồ sơ minh chứng tồn tại",
+          "ok": true,
+          "actual": "200"
+        },
+        {
+          "what": "Bộ lưu HEAD SHA của repository",
+          "ok": true,
+          "actual": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d"
+        },
+        {
+          "what": "Snapshot số đo tồn tại, chụp trên commit đã niêm phong",
+          "ok": true,
+          "actual": "200 {\"snapshotId\":3,\"repositoryId\":1,\"teamId\":3,\"submissionId\":3,\"commitSha\":\"7fd1a60b01f91b314f59955a4e4d4e80d8edf11d\",\"status\":\"Succeeded\",\"collectedAt\":\"2026-12-"
+        }
+      ],
+      "at": "2026-12-11T03:29:08.249Z"
+    },
+    {
+      "id": "TC-F07-02",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Sửa nhận định Internal sau niêm phong bị từ chối (BR-40)",
+          "ok": true,
+          "actual": "423 OBSERVATION_SEALED"
+        },
+        {
+          "what": "Điểm OGA còn sửa được sau niêm phong, trước khi phiên bắt đầu (FR-OBS-03)",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Phiên Council 1.1 bắt đầu thì điểm OGA khoá",
+          "ok": true,
+          "actual": "mở phiên 200; sửa OGA 423 OGA_SCORES_LOCKED"
+        },
+        {
+          "what": "Hồ sơ vẫn trả giá trị Internal ghi trước niêm phong",
+          "ok": true,
+          "actual": "không có giá trị mới trong hồ sơ"
+        }
+      ],
+      "at": "2026-12-11T03:30:59.366Z"
+    },
+    {
+      "id": "TC-F09-01",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Ba thành viên thêm dòng cùng lúc, cả ba dòng được lưu",
+          "ok": true,
+          "actual": "201 (1 lần gửi), 201 (2 lần gửi), 201 (3 lần gửi)"
+        },
+        {
+          "what": "Mỗi dòng giữ đúng tác giả",
+          "ok": true,
+          "actual": "[{\"id\":5,\"content\":\"Chair: nhom can bo sung test (RP5 dong thoi)\",\"author\":2},{\"id\":8,\"content\":\"Thu ky: ghi nhan demo WF01 (RP5 dong thoi)\",\"author\":7},{\"id\":10,\"content\":\"Reviewer: module thanh toan (RP5 dong thoi)\",\"a"
+        },
+        {
+          "what": "Biên bản đọc giống nhau từ mọi client (kể cả client thứ tư)",
+          "ok": true,
+          "actual": "200,200,200,200"
+        }
+      ],
+      "at": "2026-12-11T03:30:59.418Z"
+    },
+    {
+      "id": "TC-F09-02",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Lần lưu thứ hai bị từ chối (MSG-OBS-02 · MINUTE_ENTRY_CONFLICT)",
+          "ok": true,
+          "actual": "200 / 409 MINUTE_ENTRY_CONFLICT"
+        },
+        {
+          "what": "Lỗi trả nội dung hiện tại",
+          "ok": true,
+          "actual": "{\"type\":\"https://triassess.app/errors/minute-entry-conflict\",\"title\":\"Dòng biên bản đã bị sửa\",\"status\":409,\"detail\":\"Dòng biên bản này đã được người khác sửa từ lúc bạn mở nó. Nội dung hiện hành đi k"
+        },
+        {
+          "what": "Nội dung của lần lưu đầu còn nguyên",
+          "ok": true,
+          "actual": "Chu tich sua (RP5)"
+        }
+      ],
+      "at": "2026-12-11T03:30:59.522Z"
+    },
+    {
+      "id": "TC-F08-01",
+      "result": "Failed",
+      "checks": [
+        {
+          "what": "Hội đồng ghi nhận định External khi chưa khoá",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Trước khi khoá, endpoint Industry (dashboard, cảnh báo sớm, snapshot) trả 403 cho Chair gv01",
+          "ok": false,
+          "actual": "200  | 200  | 409 ANALYTICS_SNAPSHOT_NOT_AVAILABLE"
+        },
+        {
+          "what": "Trước khi khoá, endpoint Industry (dashboard, cảnh báo sớm, snapshot) trả 403 cho Reviewer gv07",
+          "ok": true,
+          "actual": "403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK"
+        },
+        {
+          "what": "Trước khi khoá, endpoint Industry (dashboard, cảnh báo sớm, snapshot) trả 403 cho Secretary gv06",
+          "ok": true,
+          "actual": "403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK"
+        },
+        {
+          "what": "Khoá đánh giá",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Khoá lưu InitialValue cho mọi quan sát External",
+          "ok": true,
+          "actual": "23/23 ô có InitialValue"
+        },
+        {
+          "what": "Sau khi khoá, cột Industry mở (không còn 403)",
+          "ok": true,
+          "actual": "200  | 200  | 409 ANALYTICS_SNAPSHOT_NOT_AVAILABLE"
+        },
+        {
+          "what": "Ma trận bỏ che cột Industry",
+          "ok": true,
+          "actual": "industryMasked=false"
+        }
+      ],
+      "at": "2026-12-11T03:30:59.577Z"
+    },
+    {
+      "id": "TC-F08-02",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Đổi sau khoá không ghi chú bị từ chối",
+          "ok": true,
+          "actual": "400 JUDGMENT_NOTE_REQUIRED"
+        },
+        {
+          "what": "Đổi sau khoá có ghi chú được lưu",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "InitialValue không đổi",
+          "ok": true,
+          "actual": "InitialValue 2 → 2, giá trị mới Fail"
+        },
+        {
+          "what": "Khoá lần hai bị từ chối",
+          "ok": true,
+          "actual": "409 JUDGMENTS_ALREADY_LOCKED"
+        }
+      ],
+      "at": "2026-12-11T03:30:59.854Z"
+    },
+    {
+      "id": "TC-F10-01",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Ma trận trả lời trong 2 s",
+          "ok": true,
+          "actual": "8 ms"
+        },
+        {
+          "what": "Mọi nhận định có một kết luận",
+          "ok": true,
+          "actual": "40 dòng: Consistent 11, Conflict 9, SingleSource 20"
+        },
+        {
+          "what": "Mỗi dòng mang đủ các trụ mà nhận định yêu cầu",
+          "ok": true,
+          "actual": "trụ: Internal, External, Industry"
+        },
+        {
+          "what": "Khi đồng thuận, giá trị External là giá trị cuối",
+          "ok": true,
+          "actual": "11 dòng Consistent, finalValueSource=External"
+        },
+        {
+          "what": "Đọc chi tiết kết quả từng nhận định",
+          "ok": true,
+          "actual": "200"
+        }
+      ],
+      "at": "2026-12-11T03:30:59.895Z"
+    },
+    {
+      "id": "TC-F10-02",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Chốt giá trị cuối kèm ghi chú",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Nhận định thành Resolved, có giá trị cuối và ghi chú",
+          "ok": true,
+          "actual": "Resolved · finalValue 1 (Council) · Hoi dong doc lai minh chung va chot (RP5)"
+        }
+      ],
+      "at": "2026-12-11T03:30:59.935Z"
+    },
+    {
+      "id": "TC-F11-02",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Từ chối đưa quyết định về Draft",
+          "ok": true,
+          "actual": "200 → Draft"
+        },
+        {
+          "what": "Mọi chữ ký duyệt bị xoá",
+          "ok": true,
+          "actual": "[[\"Secretary\",\"Rejected\"]]"
+        },
+        {
+          "what": "Giữ bình luận từ chối",
+          "ok": true,
+          "actual": "[\"Can ghi ro han sua (RP5)\"]"
+        },
+        {
+          "what": "Gửi lại bắt đầu ký lại từ đầu",
+          "ok": true,
+          "actual": "200 → PendingApproval"
+        }
+      ],
+      "at": "2026-12-11T03:31:00.011Z"
+    },
+    {
+      "id": "TC-F11-01",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Chỉ thành Approved sau chữ ký cuối",
+          "ok": true,
+          "actual": "PendingApproval → PendingApproval → Approved"
+        },
+        {
+          "what": "Quyết định lưu phiên bản khung",
+          "ok": true,
+          "actual": "frameworkVersion=1"
+        },
+        {
+          "what": "Biên bản kèm tác giả gắn với quyết định",
+          "ok": true,
+          "actual": "200"
+        },
+        {
+          "what": "Trước công bố, sinh viên chưa thấy kết quả mốc này",
+          "ok": true,
+          "actual": "2 kết quả đang hiện"
+        },
+        {
+          "what": "Công bố",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Nhóm nhận thông báo",
+          "ok": true,
+          "actual": "DecisionPublished,DecisionPublished,SchedulePublished,DecisionPublished,SchedulePublished,SchedulePublished"
+        },
+        {
+          "what": "Sinh viên thấy kết quả nhóm và của chính mình",
+          "ok": true,
+          "actual": "team RetakeDefense2, của tôi RetakeDefense2"
+        },
+        {
+          "what": "Kết quả chỉ chứa phần của chính sinh viên đó",
+          "ok": true,
+          "actual": "không có danh sách kết quả của bạn cùng nhóm"
+        },
+        {
+          "what": "Sinh viên nhóm khác không thấy kết quả nhóm B",
+          "ok": true,
+          "actual": "3 kết quả, không cái nào của nhóm B"
+        }
+      ],
+      "at": "2026-12-11T03:31:00.108Z"
+    },
+    {
+      "id": "TC-WF03-E2E",
+      "result": "Failed",
+      "checks": [
+        {
+          "what": "Mở (seed) → điểm danh và demo (seed) → External + biên bản → khoá → ma trận → chốt Conflict",
+          "ok": false,
+          "actual": "TC-F09-01:Passed TC-F08-01:Failed TC-F10-01:Passed TC-F10-02:Passed"
+        },
+        {
+          "what": "Phiên đạt Completed",
+          "ok": true,
+          "actual": "200  → Completed"
+        }
+      ],
+      "at": "2026-12-11T03:31:00.408Z"
+    },
+    {
+      "id": "TC-WF04-E2E",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Nháp → action item → gửi duyệt → ký đủ → công bố → sinh viên đọc",
+          "ok": true,
+          "actual": "TC-F11-02:Passed TC-F11-01:Passed"
+        }
+      ],
+      "at": "2026-12-11T03:31:00.419Z"
+    },
+    {
+      "id": "TC-F05-01",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Đóng đăng ký slot (→ Scheduling)",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Chạy pha 1 hai lần và so được hai lần chạy",
+          "ok": true,
+          "actual": "Succeeded/Succeeded, 2 lần chạy"
+        },
+        {
+          "what": "Áp dụng một lần chạy",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Pha 2 gán phòng",
+          "ok": true,
+          "actual": "Succeeded"
+        },
+        {
+          "what": "Công bố lịch",
+          "ok": true,
+          "actual": "200 "
+        },
+        {
+          "what": "Mỗi nhóm có một phiên",
+          "ok": true,
+          "actual": "4 phiên"
+        },
+        {
+          "what": "Không GVHD nào ngồi hội đồng của nhóm mình",
+          "ok": true,
+          "actual": "đã so thành viên hội đồng với GVHD từng nhóm"
+        },
+        {
+          "what": "Hội đồng đủ các vai đã cấu hình",
+          "ok": true,
+          "actual": "[{\"councilRole\":\"Chair\",\"memberCount\":1},{\"councilRole\":\"Reviewer\",\"memberCount\":1},{\"councilRole\":\"Secretary\",\"memberCo"
+        },
+        {
+          "what": "LockAt = 00:00 UTC+7 của ngày diễn ra phiên",
+          "ok": true,
+          "actual": "2027-01-14T17:00:00Z, 2027-01-14T17:00:00Z, 2027-01-15T17:00:00Z, 2027-01-15T17:00:00Z"
+        },
+        {
+          "what": "Mốc thành Submission",
+          "ok": true,
+          "actual": "Submission"
+        }
+      ],
+      "at": "2026-12-11T03:31:00.419Z"
+    },
+    {
+      "id": "TC-WF01-E2E",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Đóng đăng ký → giải pha 1 → so hai lần chạy, áp dụng → gán phòng → công bố, mọi kỳ vọng của F05-01 đạt",
+          "ok": true,
+          "actual": "Passed"
+        }
+      ],
+      "at": "2026-12-11T03:31:05.144Z"
+    },
+    {
+      "id": "TC-F12-01",
+      "result": "Failed",
+      "error": "PATCH /decisions/12 (gv05) → 400 REVISION_PLAN_REQUIRED {\"type\":\"https://triassess.app/errors/revision-plan-required\",\"title\":\"Thiếu kế hoạch sửa\",\"status\":400,\"detail\":\"Kết luận \\\"đạt có điều kiện\\\" phải có ít nhất một mục bắt buộc (FR-TRI-06). Không có hạn thì việc theo dõi (FR-TRI-10) không có thời điểm nào để chạy; không có mục bắt buộc nào thì nó không có gì để kiểm — và kết luận đó vĩnh viễn không đóng lại được.\",\"instance\":\"/api/v1/decisions/12\"",
+      "checks": [],
+      "at": "2026-12-11T03:31:05.144Z"
+    },
+    {
+      "id": "TC-TR44",
+      "result": "Passed",
+      "checks": [
+        {
+          "what": "Quyết định RetakeDefense2 đã công bố của nhóm D sinh ứng viên chuyển",
+          "ok": true,
+          "actual": "{\"teamId\":4,\"teamCode\":\"FA26SE104\",\"studentId\":null,\"studentName\":null,\"itemKind\":\"Claim\",\"itemCode\":\"B1\",\"reason\":\"EligibilityRetake\",\"sourceDecisionId\":10,\"sourceRoundId\":1,\"sourceRoundName\":\"Counci"
+        },
+        {
+          "what": "Tạo bản chuyển",
+          "ok": true,
+          "actual": "201 "
+        },
+        {
+          "what": "Bản chuyển ghi mã hạng mục, quyết định nguồn, trạng thái Pending",
+          "ok": true,
+          "actual": "[[\"B1\",10,\"Pending\"],[\"B2\",10,\"Pending\"]]"
+        },
+        {
+          "what": "Chuyển trùng bị chặn",
+          "ok": true,
+          "actual": "409 CARRY_OVER_ALREADY_EXISTS"
+        }
+      ],
+      "at": "2026-12-11T03:32:20.330Z"
+    }
+  ]
+}

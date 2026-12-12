@@ -1,0 +1,4 @@
+RUN-11 · 11/12/2026 · develop @ 5191c22 + DEF-06 fix (AnalyticsAccess)
+dotnet build: 0 warnings, 0 errors
+TriAssess.Application.UnitTests: Passed 1182, Failed 0 (new test Hoi_dong_Review_1_da_khoa_KHONG_mo_dashboard_khi_luot_Council_1_1_chua_khoa; fails on the old code, passes on the fix)
+TriAssess.Api.IntegrationTests: Passed 343, Failed 0
