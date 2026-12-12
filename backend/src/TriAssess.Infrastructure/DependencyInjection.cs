@@ -209,6 +209,12 @@ public static class DependencyInjection
         // (BR-34).
         services.AddHttpClient<IAiAssessmentClient, Ai.ClaudeAiAssessmentClient>();
 
+        // AI · trích nội dung tài liệu đã niêm phong để gửi kèm prompt (FR-AI-02). Ở Infrastructure
+        // vì nó cần package đọc .docx và .pdf; nó cũng KHÔNG BAO GIỜ ném — một file hỏng chỉ làm
+        // kiểm tương ứng thiếu bằng chứng (BR-34), không làm cả lần chạy thất bại. Việc LỌC dữ liệu
+        // cá nhân vẫn ở AiPromptBuilder (NFR-26), không ở đây.
+        services.AddScoped<IDocumentTextExtractor, Ai.DocumentTextExtractor>();
+
         // TRI · chu kỳ hai job nền. Cùng ranh giới với AnalyticsJobOptions: tham số hạ tầng ở
         // Infrastructure, ngưỡng nghiệp vụ ở dữ liệu (NFR-21).
         services.AddOptions<Triangulation.TriangulationJobOptions>()

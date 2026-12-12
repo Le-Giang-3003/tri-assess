@@ -86,7 +86,13 @@ public sealed record AiCheckRequest(
 /// <summary>Một tài liệu đã niêm phong, đã lọc dữ liệu cá nhân.</summary>
 /// <param name="ArtifactTypeCode">Tag tài liệu, ví dụ <c>Report3</c>.</param>
 /// <param name="FileName">Tên file — đã lọc, không chứa mã sinh viên.</param>
-/// <param name="Excerpt">Nội dung trích; <c>null</c> khi hệ thống không đọc được định dạng đó.</param>
+/// <param name="Excerpt">
+/// Nội dung trích, ĐÃ lọc dữ liệu cá nhân; <c>null</c> khi hệ thống không đọc được tài liệu đó —
+/// định dạng không trích được (<c>.pptx</c>, <c>.xlsx</c>, <c>.zip</c>), tài liệu là liên kết
+/// ngoài nên không có file, file hỏng, hoặc hạn mức <c>AiOptions.MaxTotalDocumentChars</c> của lần
+/// chạy đã hết. Cả bốn nguyên nhân đi cùng một đường: kiểm dựa vào tài liệu này không có căn cứ và
+/// BR-34 biến nó thành quan sát <i>Unavailable</i>.
+/// </param>
 public sealed record AiDocumentInput(string ArtifactTypeCode, string FileName, string? Excerpt);
 
 /// <summary>Một use case đã đăng ký — đầu vào của kiểm <c>ai.usecase_code_found</c>.</summary>

@@ -1,6 +1,8 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Application.Common.Options;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Registration;
 
@@ -30,7 +32,10 @@ namespace TriAssess.Application.AiAssessment.Common;
 /// được giữ: AI nhìn cấu trúc sản phẩm, không nhìn ai viết dòng nào.
 /// </para>
 /// </remarks>
-public sealed partial class AiPromptBuilder(IApplicationDbContext db)
+public sealed partial class AiPromptBuilder(
+    IApplicationDbContext db,
+    IDocumentTextExtractor textExtractor,
+    IOptions<AiOptions> options)
 {
     /// <summary>Số đường dẫn file tối đa đưa vào danh sách code của một lần chạy.</summary>
     /// <remarks>
@@ -137,12 +142,17 @@ public sealed partial class AiPromptBuilder(IApplicationDbContext db)
     /// cả lịch sử cho model nghĩa là nó đối chiếu tài liệu với một bản nhóm đã thay.
     /// </para>
     /// <para>
-    /// <see cref="AiDocumentInput.Excerpt"/> luôn <c>null</c> ở phiên bản này: hệ thống chưa trích
-    /// nội dung <c>.docx</c> / <c>.pdf</c>. Hệ quả phải biết: các kiểm cần đọc nội dung tài liệu
-    /// (ví dụ <c>ai.report_language_english</c>) sẽ không có căn cứ, và nhà cung cấp trả về một
-    /// kết quả không kết luận được — đúng theo BR-34, quan sát Industry khi đó là
-    /// <i>Unavailable</i>, không phải một con số đoán. Khi thêm phần trích nội dung thì chỉ hàm
-    /// này đổi.
+    /// <b>Nội dung được trích qua <see cref="IDocumentTextExtractor"/>, và CẮT theo hai trần.</b>
+    /// <c>AiOptions.MaxDocumentChars</c> giới hạn từng tài liệu, <c>MaxTotalDocumentChars</c> giới
+    /// hạn cả lần chạy; tài liệu được xét theo thứ tự tag nên hai lần chạy trên cùng dữ liệu nhận
+    /// cùng một hồ sơ. Tài liệu không trích được — định dạng không đọc được, file hỏng, hoặc tổng
+    /// đã chạm trần — đi tiếp với <c>Excerpt = null</c>: kiểm tương ứng khi đó không có căn cứ và
+    /// BR-34 biến nó thành quan sát <i>Unavailable</i>, chứ không phải một con số đoán.
+    /// </para>
+    /// <para>
+    /// <b>Trích rồi mới <see cref="Scrub"/>.</b> Phần trích là NỘI DUNG tài liệu nên nó chứa nhiều
+    /// email và mã sinh viên hơn cả tên file; bỏ bước lọc ở đây là con đường rò rỉ dữ liệu cá nhân
+    /// lớn nhất của cả module (NFR-26).
     /// </para>
     /// </remarks>
     private async Task<IReadOnlyList<AiDocumentInput>> ReadDocumentsAsync(
@@ -152,18 +162,58 @@ public sealed partial class AiPromptBuilder(IApplicationDbContext db)
         var artifacts = await db.SubmissionArtifacts
             .AsNoTracking()
             .Where(a => a.SubmissionId == submissionId)
-            .Select(a => new { a.ArtifactTypeCode, a.Version, a.FileName })
+            .Select(a => new { a.ArtifactTypeCode, a.Version, a.FileName, a.StorageKey })
             .ToListAsync(cancellationToken);
 
-        return artifacts
+        var latest = artifacts
             .GroupBy(a => a.ArtifactTypeCode)
             .Select(g => g.OrderByDescending(a => a.Version).First())
             .OrderBy(a => a.ArtifactTypeCode, StringComparer.Ordinal)
-            .Select(a => new AiDocumentInput(
-                a.ArtifactTypeCode,
-                Scrub(a.FileName ?? "(không có tên file)"),
-                Excerpt: null))
             .ToList();
+
+        var limits = options.Value;
+        var remainingChars = limits.MaxTotalDocumentChars;
+        var documents = new List<AiDocumentInput>(latest.Count);
+
+        foreach (var artifact in latest)
+        {
+            var excerpt = await ReadExcerptAsync(
+                artifact.StorageKey,
+                artifact.FileName,
+                Math.Min(limits.MaxDocumentChars, remainingChars),
+                cancellationToken);
+
+            if (excerpt is not null) remainingChars -= excerpt.Length;
+
+            documents.Add(new AiDocumentInput(
+                artifact.ArtifactTypeCode,
+                Scrub(artifact.FileName ?? "(không có tên file)"),
+                excerpt));
+        }
+
+        return documents;
+    }
+
+    /// <summary>
+    /// Trích nội dung một tài liệu rồi LỌC dữ liệu cá nhân; <c>null</c> khi không đọc được.
+    /// </summary>
+    /// <remarks>
+    /// <c>StorageKey</c> rỗng nghĩa là nhóm khai một đường dẫn ngoài (<c>ExternalUrl</c>) chứ không
+    /// tải file lên — hệ thống không giữ bản nào để đọc, nên không có gì trích. Đó là trạng thái
+    /// hợp lệ, không phải lỗi.
+    /// </remarks>
+    private async Task<string?> ReadExcerptAsync(
+        string? storageKey,
+        string? fileName,
+        int maxChars,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(storageKey) || maxChars <= 0) return null;
+
+        var extracted = await textExtractor.ExtractAsync(
+            storageKey, Path.GetExtension(fileName), maxChars, cancellationToken);
+
+        return extracted is null ? null : Scrub(extracted);
     }
 
     /// <summary>

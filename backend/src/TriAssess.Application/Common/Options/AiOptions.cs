@@ -52,6 +52,35 @@ public sealed class AiOptions
     public int RequestTimeoutSeconds { get; set; } = 120;
 
     /// <summary>
+    /// Số ký tự tối đa trích từ MỘT tài liệu để gửi cho model (FR-AI-02).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Chặn trên HẠ TẦNG, không phải ngưỡng nghiệp vụ (cùng ranh giới với
+    /// <c>AiPromptBuilder.MaxCodeInventoryPaths</c>): nó nói <i>gửi được bao nhiêu</i>, không nói
+    /// <i>đạt hay không đạt</i>. Ngưỡng đạt vẫn ở <c>ClaimSources.PassThreshold</c> (NFR-21).
+    /// </para>
+    /// <para>
+    /// 40 000 ký tự ≈ 10 000 token, tức khoảng 15–20 trang A4. Một Report 3 dài hơn thế nhiều, nên
+    /// phần trích là <b>phần đầu</b> tài liệu — chỗ chứa mục tiêu, phạm vi và danh sách yêu cầu,
+    /// cũng là chỗ bốn kiểm <c>ai.*</c> cần đọc. Không cắt thì một tài liệu duy nhất đủ ăn hết hạn
+    /// mức mốc của <see cref="RoundTokenBudget"/> trong vài lần chạy.
+    /// </para>
+    /// </remarks>
+    public int MaxDocumentChars { get; set; } = 40_000;
+
+    /// <summary>
+    /// Số ký tự tối đa của TẤT CẢ tài liệu trong một lần chạy, cộng dồn.
+    /// </summary>
+    /// <remarks>
+    /// Cần một chặn thứ hai vì <see cref="MaxDocumentChars"/> tính theo từng file: một mốc đòi sáu
+    /// tag tài liệu thì sáu lần 40 000 đã là 240 000 ký tự. Khi tổng chạm trần, tài liệu còn lại
+    /// được gửi với <c>Excerpt = null</c> — y như một định dạng không đọc được, nên BR-34 xử lý nó
+    /// bằng cùng một đường (<i>thiếu bằng chứng</i>), không phải một lỗi mới.
+    /// </remarks>
+    public int MaxTotalDocumentChars { get; set; } = 160_000;
+
+    /// <summary>
     /// Giá ước tính mỗi triệu token đầu vào, USD — chỉ để hiện chi phí ước tính cho người vận
     /// hành, không dùng để chặn gì.
     /// </summary>

@@ -44,6 +44,23 @@
     <PackageVersion Include="ClosedXML" Version="0.104.2" />
 
     <!--
+      Trích văn bản của .docx để gửi cho AI (FR-AI-02). ClosedXML đã kéo package này theo
+      dependency, nhưng khai TƯỜNG MINH vì `DocumentTextExtractor` dùng trực tiếp API của nó:
+      một ngày ClosedXML đổi hoặc bị gỡ thì build phải đỏ ở đây, không phải im lặng mất tính năng.
+      Phiên bản khớp dải ClosedXML 0.104.2 yêu cầu — [3.1.1, 4.0.0). MIT.
+    -->
+    <PackageVersion Include="DocumentFormat.OpenXml" Version="3.1.1" />
+
+    <!--
+      Trích văn bản của .pdf để gửi cho AI (FR-AI-02). Apache-2.0, thuần .NET, không cần
+      native binary nên deploy lên MonsterASP không phải cài gì thêm.
+      ⚠ Nhà phát hành KHÔNG công bố bản stable nào trên NuGet (mọi version đều mang hậu tố
+      prerelease), nên phải ghim CHÍNH XÁC — `dotnet add package` không tự lấy được bản này.
+      Đổi version thì chạy lại test trích .pdf: API `PdfDocument.Open` đã đổi giữa các bản 0.x.
+    -->
+    <PackageVersion Include="UglyToad.PdfPig" Version="1.7.0-custom-5" />
+
+    <!--
       Gửi email (FR-AUTH-05, FR-REG-05, FR-SCH-10, FR-SCH-13). Dùng MailKit chứ không
       System.Net.Mail.SmtpClient: chính Microsoft ghi trong tài liệu của SmtpClient rằng lớp đó
       không nên dùng cho việc mới và giới thiệu MailKit. SmtpClient không hỗ trợ đầy đủ STARTTLS

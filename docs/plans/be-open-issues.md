@@ -23,6 +23,7 @@
 | B7 | 🟠 | `Archived` của khung chưa có endpoint nào đặt | FWK | Không |
 | B8 | 🟠 | `CheckKey` tra bằng hằng số, chưa tra bảng | FWK | Không |
 | B9 | 🟠 | Chưa có job dọn dữ liệu theo thời hạn lưu | Chung | Không |
+| B10 | 🟡 | Trích tài liệu cho AI: `.pptx`/`.xlsx`/`.zip` không đọc, chỉ phần đầu tài liệu | AI | Nhẹ — kết quả AI dựa trên phần đầu |
 | C1 | 🟡 | Khung `SE-DEFENSE-1.2` chưa seed | FWK/TRI | **Có** — không demo được ma trận điểm |
 | C2 | 🟡 | Thay thành viên hội đồng khi lượt `InProgress` bị chặn | SCH | Có nếu kịch bản demo đụng vào |
 | C3 | 🟡 | 4 ngưỡng của khung chờ GVHD chốt (`A1`/`A2`, `TC2`, `C4`, `R2-05`) | FWK | Nhẹ |
@@ -161,6 +162,24 @@ database được — phép tra bảng phải chuyển sang validator ở Applic
 ### B9 🟠 Chưa có job dọn dữ liệu theo thời hạn lưu
 
 Thời hạn lưu audit log và bản xác nhận thông báo chưa chốt (Report 3 §5.4 #11) nên chưa có job dọn.
+
+### B10 🟡 Phần trích tài liệu cho AI: ba giới hạn còn lại
+
+Từ 2026-12-12, `AiPromptBuilder` gửi **nội dung** tài liệu cho model qua `IDocumentTextExtractor`
+(trước đó `Excerpt` luôn `null`, nên bốn kiểm `ai.*` đọc tài liệu không bao giờ có căn cứ). Ba
+giới hạn còn lại, **đều không phải lỗi**, nhưng phải biết khi đọc một kết quả AI:
+
+1. **`.pptx` · `.xlsx` · `.zip` không được trích** — trả `Excerpt = null`, nên kiểm nào chỉ dựa vào
+   slide hoặc bảng tính vẫn là *thiếu bằng chứng* (`BR-34`). Thêm `.pptx` chỉ cần thêm một nhánh
+   `case` trong `DocumentTextExtractor`; `.zip` thì phải quyết định đọc file nào bên trong nên
+   không làm.
+2. **Chỉ PHẦN ĐẦU của tài liệu được gửi** — `Ai:MaxDocumentChars` (mặc định 40 000 ký tự ≈ 15–20
+   trang) và `Ai:MaxTotalDocumentChars` (160 000). Một yêu cầu nằm ở trang 80 của Report 3 không
+   đến tay model. Muốn chính xác hơn thì phải chọn đoạn theo kiểm (trích theo mục, hoặc RAG), chứ
+   **đừng nâng trần**: hạn mức token của một mốc là `NFR-27` và nó có thật.
+3. **`UglyToad.PdfPig` ghim bản prerelease `1.7.0-custom-5`** — nhà phát hành không công bố bản
+   stable nào trên NuGet. Vì vậy `Directory.Packages.props` ghim chính xác; `dotnet add package`
+   không tự lấy được bản này, và nâng version thì phải chạy lại test trích `.pdf`.
 
 ---
 
