@@ -26,6 +26,19 @@ export interface UserRole {
   managedBy: 'Import' | 'Admin';
 }
 
+/**
+ * Body của `POST /users`. Chỉ hai role vận hành — `Lecturer` và `Student` vẫn chỉ đến từ import
+ * (BR-06). Để trống `password` thì tài khoản đăng nhập bằng Google.
+ */
+export interface CreateUserBody {
+  email: string;
+  fullName: string;
+  password?: string;
+  role?: 'Admin' | 'ProgramManager';
+  lecturerCode?: string;
+  department?: string;
+}
+
 export interface UserDetail {
   id: number;
   email: string;

@@ -78,14 +78,8 @@ export const NAV_GROUPS: NavGroup[] = [
             icon: Users,
             status: 'ready',
           },
-          {
-            screen: 'SCR-20',
-            title: 'Import giảng viên',
-            description: 'Nạp danh sách giảng viên của kỳ từ file, xem kết quả từng lần import.',
-            path: ROUTES.pmImports,
-            icon: FileUp,
-            status: 'ready',
-          },
+          // SCR-20 không còn ở khu Admin: đường vào import nay là nút "Thêm người dùng" của SCR-10,
+          // nơi Admin đang đứng khi nhận ra thiếu tài khoản. Route và quyền Admin giữ nguyên.
           {
             screen: 'SCR-12',
             title: 'Báo cáo phân quyền',

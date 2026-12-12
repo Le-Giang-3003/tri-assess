@@ -7,6 +7,7 @@ import type { AccountRole } from '@/types/auth';
 import { isRoutine } from '../audit-routine';
 import type {
   AuditLogItem,
+  CreateUserBody,
   CurrentPrivacyNotice,
   PermissionConflict,
   PermissionConflictQuery,
@@ -270,6 +271,19 @@ function useInvalidateUsers() {
       queryClient.invalidateQueries({ queryKey: usrKeys.accountCounts }),
       queryClient.invalidateQueries({ queryKey: ['usr', 'audit'] }),
     ]);
+}
+
+/**
+ * SCR-10 · Tạo tay một tài khoản vận hành — FR-USR-01, ngoại lệ hẹp của BR-06 để database trống
+ * thoát khỏi vòng lặp kỳ ⇄ Program Manager ⇄ hồ sơ giảng viên.
+ */
+export function useCreateUser() {
+  const invalidate = useInvalidateUsers();
+  return useMutation({
+    mutationFn: (body: CreateUserBody) =>
+      apiRequest<UserDetail>({ method: 'POST', url: '/users', data: body }),
+    onSuccess: invalidate,
+  });
 }
 
 /** Cấp / thu hồi một role Admin hoặc ProgramManager — Lecturer, Student chỉ đến từ import. */

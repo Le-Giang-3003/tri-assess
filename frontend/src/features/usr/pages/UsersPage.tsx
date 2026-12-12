@@ -1,11 +1,19 @@
-import { Search } from 'lucide-react';
-import { type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Search, UserPlus } from 'lucide-react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import {
+  Link,
+  useBeforeUnload,
+  useBlocker,
+  useNavigate,
+  useSearchParams,
+} from 'react-router';
 
 import { ActiveTag, Missing } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
+import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
 import { Pager } from '@/components/common/Pager';
+import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROLE_LABEL } from '@/constants/roles';
@@ -13,8 +21,8 @@ import { ROUTES } from '@/constants/routes';
 import { formatShortDateTime } from '@/lib/format';
 import { parsePageSize } from '@/lib/pagination';
 
-import { ACCOUNT_ROLES, type UserQuery, useUsers } from '../api/usr-api';
-import type { UserListItem } from '../types';
+import { ACCOUNT_ROLES, useCreateUser, type UserQuery, useUsers } from '../api/usr-api';
+import type { CreateUserBody, UserListItem } from '../types';
 
 const SORTS: Array<[string, string]> = [
   ['email', 'Email A → Z'],
@@ -46,6 +54,161 @@ function codes(user: UserListItem) {
   return list.length ? list.join(' · ') : null;
 }
 
+const CREATE_MESSAGES = {
+  USER_EMAIL_TAKEN:
+    'Email này đã có tài khoản. Tra ở bảng dưới rồi cấp role cho tài khoản đó thay vì tạo mới.',
+  LECTURER_CODE_TAKEN: 'Mã giảng viên này đã thuộc một tài khoản khác.',
+  PROGRAM_MANAGER_REQUIRES_LECTURER:
+    'Program Manager phải là giảng viên — khai mã giảng viên ở dưới để tạo kèm hồ sơ.',
+};
+
+/**
+ * SCR-10 · Form tạo tay một tài khoản vận hành — FR-USR-01, ngoại lệ hẹp của BR-06.
+ * Chỉ Admin và Program Manager; Giảng viên và Sinh viên vẫn chỉ đến từ import.
+ *
+ * Còn field đã gõ mà chưa lưu thì mọi đường ra đều phải xác nhận: điều hướng trong app do
+ * `useBlocker` chặn, đóng hoặc tải lại tab do `useBeforeUnload`, và nút Huỷ do `InlineConfirm`.
+ */
+function CreateUser({ onClose }: { onClose: () => void }) {
+  const create = useCreateUser();
+  const navigate = useNavigate();
+  // Ref là nguồn đúng cho blocker — nó phải đọc được giá trị NGAY tại lúc điều hướng, kể cả khi
+  // lệnh điều hướng chạy cùng tick với lúc form vừa lưu xong. State chỉ để đổi hình nút Huỷ.
+  const dirtyRef = useRef(false);
+  const [dirty, setDirty] = useState(false);
+  const markDirty = () => {
+    dirtyRef.current = true;
+    setDirty(true);
+  };
+
+  const blocker = useBlocker(() => dirtyRef.current);
+  useBeforeUnload((e) => {
+    if (dirtyRef.current) e.preventDefault();
+  });
+  const blockedRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (blocker.state === 'blocked') blockedRef.current?.focus();
+  }, [blocker.state]);
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const text = (name: string) => {
+      const value = form.get(name);
+      return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+    };
+
+    void create
+      .mutateAsync({
+        email: text('email') ?? '',
+        fullName: text('fullName') ?? '',
+        password: text('password'),
+        role: text('role') as CreateUserBody['role'],
+        lecturerCode: text('lecturerCode'),
+        department: text('department'),
+      })
+      .then(
+        (user) => {
+          // Đã lưu nên không còn gì để mất: hạ cờ TRƯỚC khi điều hướng, nếu không blocker sẽ
+          // chặn chính cú chuyển sang trang chi tiết của tài khoản vừa tạo.
+          dirtyRef.current = false;
+          void navigate(ROUTES.adminUser(user.id));
+        },
+        () => undefined,
+      );
+  };
+
+  return (
+    <form
+      onSubmit={submit}
+      onChange={markDirty}
+      aria-label="Tạo tài khoản"
+      className="border-border space-y-4 rounded-md border p-4"
+    >
+      <p className="text-sm font-medium">Tài khoản mới</p>
+      <p className="text-muted-foreground max-w-[70ch] text-sm">
+        Chỉ dùng cho tài khoản vận hành. Giảng viên và sinh viên đến từ import danh sách của kỳ.
+      </p>
+
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <Field label="Email" hint="Email Google của trường, dùng để đăng nhập.">
+          {(a) => <Input {...a} name="email" type="email" required maxLength={256} className="h-9" />}
+        </Field>
+        <Field label="Họ tên">
+          {(a) => <Input {...a} name="fullName" required maxLength={150} className="h-9" />}
+        </Field>
+        <Field label="Role" hint="Để trống thì tài khoản chưa dùng được; cấp role sau ở trang chi tiết.">
+          {(a) => (
+            <Select {...a} name="role" defaultValue="">
+              <option value="">Chưa cấp role</option>
+              <option value="Admin">{ROLE_LABEL.Admin}</option>
+              <option value="ProgramManager">{ROLE_LABEL.ProgramManager}</option>
+            </Select>
+          )}
+        </Field>
+        <Field
+          label="Mật khẩu"
+          hint="Để trống thì tài khoản chỉ đăng nhập bằng Google. Khai thì tối thiểu 10 ký tự, có cả chữ và số."
+        >
+          {(a) => (
+            <Input {...a} name="password" type="password" autoComplete="new-password" className="h-9" />
+          )}
+        </Field>
+        <Field label="Mã giảng viên" hint="Bắt buộc khi chọn Program Manager — nó tạo kèm hồ sơ giảng viên.">
+          {(a) => <Input {...a} name="lecturerCode" maxLength={20} className="h-9" />}
+        </Field>
+        <Field label="Bộ môn">
+          {(a) => <Input {...a} name="department" maxLength={100} className="h-9" />}
+        </Field>
+      </div>
+
+      {create.error && <ProblemNotice error={create.error} messages={CREATE_MESSAGES} />}
+
+      {blocker.state === 'blocked' && (
+        <div
+          role="group"
+          aria-label="Thay đổi chưa lưu"
+          className="border-border bg-muted/40 space-y-3 rounded-md border px-3 py-3"
+        >
+          <p ref={blockedRef} tabIndex={-1} className="max-w-[64ch] text-sm outline-none">
+            Form tạo tài khoản còn dữ liệu chưa lưu. Đi tiếp sẽ bỏ những gì đã gõ.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="destructive" onClick={() => blocker.proceed()}>
+              Bỏ và đi tiếp
+            </Button>
+            <Button type="button" variant="outline" onClick={() => blocker.reset()}>
+              Ở lại form
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        <Button variant="create" type="submit" disabled={create.isPending}>
+          Tạo tài khoản
+        </Button>
+        {dirty ? (
+          <InlineConfirm
+            variant="outline"
+            label="Huỷ"
+            confirmLabel="Bỏ và đóng form"
+            consequence="Form còn dữ liệu chưa lưu. Đóng bây giờ sẽ bỏ những gì đã gõ."
+            onConfirm={() => {
+              dirtyRef.current = false;
+              onClose();
+            }}
+          />
+        ) : (
+          <Button type="button" variant="outline" onClick={onClose}>
+            Huỷ
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
 function LastLogin({ value }: { value: string | null }) {
   return value ? (
     <span className="figures">{formatShortDateTime(value)}</span>
@@ -54,11 +217,15 @@ function LastLogin({ value }: { value: string | null }) {
   );
 }
 
-/** SCR-10 · Người dùng & role — FR-USR-01, FR-USR-04. Chỉ tra cứu; thao tác nằm ở SCR-11. */
+/**
+ * SCR-10 · Người dùng & role — FR-USR-01, FR-USR-04. Chỉ tra cứu; thao tác nằm ở SCR-11.
+ * Không có `POST /users` (BR-06: không tự đăng ký), nên "Thêm người dùng" dẫn sang import (SCR-20).
+ */
 export default function UsersPage() {
   const [params, setParams] = useSearchParams();
   const query = readQuery(params);
   const users = useUsers(query);
+  const [creating, setCreating] = useState(false);
 
   const apply = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -88,7 +255,20 @@ export default function UsersPage() {
       className="usr-workspace"
       title="Người dùng & role"
       description="Tài khoản đến từ import, không tự đăng ký."
+      actions={
+        !creating && (
+          <Button type="button" variant="create" onClick={() => setCreating(true)}>
+            <UserPlus aria-hidden="true" />
+            Thêm người dùng
+          </Button>
+        )
+      }
     >
+      {creating && (
+        <div className="mb-10 max-w-3xl">
+          <CreateUser onClose={() => setCreating(false)} />
+        </div>
+      )}
       <form
         key={params.toString()}
         onSubmit={apply}

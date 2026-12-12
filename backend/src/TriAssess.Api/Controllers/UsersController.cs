@@ -13,8 +13,11 @@ namespace TriAssess.Api.Controllers;
 /// USR · Quản trị người dùng (FR-USR-01, FR-USR-04 phần gỡ username) — api doc §4.1.2–4.1.6.
 /// </summary>
 /// <remarks>
-/// Chỉ <c>Admin</c>. Không có endpoint tạo, sửa hồ sơ hay xoá: tài khoản và hồ sơ chỉ đến từ import
-/// (BR-06, BR-20). Controller không có <c>if</c> nghiệp vụ nào — mọi luật nằm trong handler.
+/// Chỉ <c>Admin</c>. Không có endpoint sửa hồ sơ hay xoá: hồ sơ sinh viên và nhóm chỉ đến từ import
+/// (BR-06, BR-20). <c>POST /users</c> là ngoại lệ HẸP của BR-06 — chỉ hai role vận hành, để database
+/// trống thoát khỏi vòng lặp kỳ ⇄ PM ⇄ hồ sơ giảng viên; lý do đầy đủ ở
+/// <c>CreateUserCommandHandler</c>. Controller không có <c>if</c> nghiệp vụ nào — mọi luật nằm trong
+/// handler.
 /// </remarks>
 [ApiController]
 [Route("api/v1/users")]
@@ -48,6 +51,33 @@ public sealed class UsersController(ISender sender) : ApiControllerBase
     public async Task<ActionResult<ApiResponse<UserDetailDto>>> Get(int id, CancellationToken cancellationToken)
     {
         return Payload(await sender.Send(new GetUserDetailQuery(id), cancellationToken));
+    }
+
+    /// <summary>FR-USR-01 · Tạo tay một tài khoản vận hành (ngoại lệ hẹp của BR-06).</summary>
+    /// <remarks>
+    /// Lỗi: VALIDATION_FAILED · USER_EMAIL_TAKEN · LECTURER_CODE_TAKEN ·
+    /// PROGRAM_MANAGER_REQUIRES_LECTURER · FORBIDDEN_ROLE.
+    /// </remarks>
+    [HttpPost]
+    [ProducesResponseType<ApiResponse<UserDetailDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<ApiResponse<UserDetailDto>>> Create(
+        [FromBody] CreateUserRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new CreateUserCommand(
+            request.Email,
+            request.FullName,
+            request.Password,
+            request.Role,
+            request.LecturerCode,
+            request.Department);
+
+        var user = await sender.Send(command, cancellationToken);
+
+        return CreatedPayload($"/api/v1/users/{user.Id}", user);
     }
 
     /// <summary>FR-USR-01 · Cấp một role (<c>Admin</c>, <c>ProgramManager</c>). Idempotent.</summary>

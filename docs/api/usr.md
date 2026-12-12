@@ -2,12 +2,19 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.2.0** · 2026-11-20 |
-| Trạng thái | ✅ Đã hiện thực — 25 endpoint cho `FR-USR-01`…`FR-USR-06` (đủ 6 FR) |
+| Phiên bản | **1.3.0** · 2026-12-12 |
+| Trạng thái | ✅ Đã hiện thực — 26 endpoint cho `FR-USR-01`…`FR-USR-06` (đủ 6 FR) |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
-**Không có API tạo, sửa hồ sơ hay xoá người dùng.** Tài khoản và hồ sơ (họ tên, ngành, khoá, bộ môn) chỉ
-đến từ import ở module ACD. Email, mã sinh viên, mã giảng viên không bao giờ đổi.
+**Không có API sửa hồ sơ hay xoá người dùng.** Hồ sơ sinh viên (ngành, khoá) và nhóm chỉ đến từ import ở
+module ACD. Email, mã sinh viên, mã giảng viên không bao giờ đổi.
+
+**`POST /users` là ngoại lệ HẸP của `BR-06`** (*"tài khoản chỉ sinh ra từ import"*), thêm ở bản 1.3.0. Lý
+do: import cần một kỳ, tạo kỳ cần `ProgramManager`, cấp `ProgramManager` cần hồ sơ giảng viên, và hồ sơ
+giảng viên chỉ do import tạo — một vòng lặp mà database trống không thoát ra được. Phạm vi vì vậy hẹp đúng
+bằng chỗ vòng lặp đi qua: chỉ cấp được `Admin` và `ProgramManager`, và chỉ tạo kèm hồ sơ **giảng viên**.
+Sinh viên, nhóm và phân công vẫn chỉ do import — `BR-06` giữ nguyên hiệu lực cho dữ liệu đánh giá.
+⚠️ Chưa được GVHD chốt; nếu GVHD giữ `BR-06` tuyệt đối thì endpoint này phải gỡ.
 
 Mọi endpoint ở đây đi qua màn chặn `PRIVACY_NOTICE_REQUIRED`, **trừ** `GET /privacy-notice/current` và
 `POST /privacy-notice/acknowledge`.
@@ -17,6 +24,7 @@ Mọi endpoint ở đây đi qua màn chặn `PRIVACY_NOTICE_REQUIRED`, **trừ*
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
 | `GET` | `/users` | `Admin` | Tra cứu người dùng | `200` `UserListItem[]` *(phân trang)* | `SCR-10` |
+| `POST` | `/users` | `Admin` | Tạo tay một tài khoản vận hành | `201` `UserDetail` | `SCR-10` |
 | `GET` | `/users/{id}` | `Admin` | Chi tiết một người | `200` `UserDetail` | `SCR-11` |
 | `PUT` | `/users/{id}/roles/{role}` | `Admin` | Cấp một role | `200` `UserRoles` | `SCR-11` |
 | `DELETE` | `/users/{id}/roles/{role}` | `Admin` | Thu hồi một role | `200` `UserRoles` | `SCR-11` |
@@ -122,6 +130,46 @@ Mọi endpoint ở đây đi qua màn chặn `PRIVACY_NOTICE_REQUIRED`, **trừ*
   }
 ]
 ```
+
+---
+
+## `POST /users`
+
+**Quyền** `Admin` · `FR-USR-01` · ngoại lệ hẹp của `BR-06` (xem đầu file)
+
+**Request**
+
+| Field | Kiểu | Bắt buộc | Ghi chú |
+| --- | --- | --- | --- |
+| `email` | string ≤256 | ✔ | Khoá nghiệp vụ, không đổi được sau khi tạo |
+| `fullName` | string ≤150 | ✔ | |
+| `password` | string | — | Để trống thì tài khoản **chỉ** đăng nhập bằng Google. Khai thì phải đạt `NFR-06`: ≥10 ký tự, có cả chữ và số |
+| `role` | `"Admin"` \| `"ProgramManager"` | — | Để trống thì tài khoản **chưa có role nào** và chưa gọi được endpoint nào; cấp sau ở `SCR-11`. `Lecturer`, `Student` bị từ chối bằng `VALIDATION_FAILED` |
+| `lecturerCode` | string ≤20 | — | Khai thì tạo kèm hồ sơ giảng viên. **Bắt buộc khi `role` là `ProgramManager`** |
+| `department` | string ≤100 | — | Chỉ có nghĩa khi khai `lecturerCode` |
+
+```json
+{
+  "email": "pm@fpt.edu.vn", "fullName": "Lâm Hữu Khánh Phương",
+  "password": "MatKhau2026", "role": "ProgramManager",
+  "lecturerCode": "LEC0042", "department": "SE"
+}
+```
+
+**Response `201`** — `UserDetail`, cùng hình dạng với `GET /users/{id}`. Header `Location` trỏ
+`/api/v1/users/{id}`.
+
+**Lỗi riêng**
+
+| HTTP | `code` | Khi nào | Frontend nên làm |
+| --- | --- | --- | --- |
+| `409` | `USER_EMAIL_TAKEN` | Email đã có tài khoản | Chỉ sang bảng tra cứu: cấp role cho tài khoản đã có thay vì tạo mới |
+| `409` | `LECTURER_CODE_TAKEN` | Mã giảng viên đã thuộc tài khoản khác | Báo ở field `lecturerCode` |
+| `400` | `PROGRAM_MANAGER_REQUIRES_LECTURER` | `role` là `ProgramManager` mà không khai `lecturerCode` | Mở và yêu cầu field `lecturerCode` |
+| `400` | `VALIDATION_FAILED` | Email sai định dạng, mật khẩu không đạt `NFR-06`, hoặc `role` là `Lecturer`/`Student` | `errors` chỉ đúng field |
+
+Tài khoản tạo ra luôn `isActive: true`, `googleLinked: false` (gắn ở lần đăng nhập Google đầu), và
+`assignments` ba mảng rỗng — phân công vẫn chỉ đến từ import và từ xếp lịch.
 
 ---
 
@@ -543,6 +591,12 @@ export interface UserListItem {
 
 export interface UserRole { name: AccountRole; assignedAt: string; managedBy: 'Import' | 'Admin'; }
 
+/** Body của `POST /users`. `lecturerCode` bắt buộc khi `role` là 'ProgramManager'. */
+export interface CreateUserBody {
+  email: string; fullName: string; password?: string;
+  role?: 'Admin' | 'ProgramManager'; lecturerCode?: string; department?: string;
+}
+
 export interface UserDetail {
   id: number; email: string; fullName: string; isActive: boolean; lastLoginAt: string | null;
   roles: UserRole[];
@@ -693,6 +747,7 @@ export interface UpdateSystemSettingRequest {
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.3.0 | 2026-12-12 | **`POST /users`** — tạo tay một tài khoản vận hành, ngoại lệ HẸP của `BR-06` để database trống thoát khỏi vòng lặp kỳ ⇄ PM ⇄ hồ sơ giảng viên. Chỉ cấp `Admin`/`ProgramManager`, chỉ tạo kèm hồ sơ giảng viên. Mã lỗi mới `USER_EMAIL_TAKEN`, `LECTURER_CODE_TAKEN`; object mới `CreateUserBody`. ⚠️ Chưa được GVHD chốt | Thêm form tạo tài khoản ở `SCR-10` (đã làm: nút *Thêm người dùng*, có chặn thoát khi còn dữ liệu chưa lưu). Mục *Import giảng viên* đã được gỡ khỏi khu Admin của thanh bên — Admin vào import qua khu Program Manager hoặc URL `/pm/imports` |
 | 1.2.0 | 2026-11-20 | **`FR-USR-02` cấu hình hệ thống**: 3 endpoint `/settings` (danh mục khoá ĐÓNG, giá trị được chuẩn hoá theo dạng). Object mới `SystemSetting`; mã lỗi mới `SETTING_NOT_FOUND`, `SETTING_VALUE_INVALID`. USR nay đủ 6 FR | Thêm màn cấu hình cho Admin; chọn widget theo `valueType`. Lưu ý `ai.enabled` chỉ là MẶC ĐỊNH cho kỳ mới — công tắc thật ở [ai.md](ai.md) |
 | 1.1.0 | 2026-11-03 | **`FR-USR-06` báo cáo phân quyền**: 5 endpoint `/reports/permission` (xuất bất đồng bộ, poll, tải file ghi `AuditLogs` `Export`, lịch sử xuất, mục xung đột cho Admin và PM). Object mới `PermissionReportExport`, `PermissionConflict`; mã lỗi mới `REPORT_NOT_READY`, `REPORT_FAILED` | Dựng `SCR-12`; thêm khối xung đột vào màn hình xếp lịch của PM |
 | 1.0.0 | 2026-10-25 | Tách từ `triassess-api-v1.0.md` bản 1.5 (§4.1). Hợp đồng **không đổi**. **Sửa cho khớp code:** ví dụ của các endpoint danh sách trước đây còn ghi `{ items, page, … }` trong `data` — thực tế `data` là mảng và phần đếm ở `meta.pagination` (từ bản 1.5); `assignments` **không còn** luôn rỗng — `teams`, `supervisedTeams` đã có dữ liệu thật; ghi rõ `action` của audit log có thể là `Logout`, `RoundTransitioned`, `TermRoundsCloned` dù bộ lọc không nhận ba giá trị này. Endpoint dự kiến của `FR-USR-02`, `06` chuyển sang `planned-endpoints.md` | Nếu đã viết theo ví dụ cũ: đọc danh sách từ `data` (mảng) và `meta.pagination` |

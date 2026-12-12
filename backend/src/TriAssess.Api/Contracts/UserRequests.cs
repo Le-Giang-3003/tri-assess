@@ -17,6 +17,18 @@ public sealed class ListUsersRequest
     public string? Sort { get; init; }
 }
 
+/// <summary>Body của <c>POST /users</c> — <c>docs/api/usr.md</c>.</summary>
+/// <param name="Password">Để trống thì tài khoản chỉ đăng nhập bằng Google.</param>
+/// <param name="Role"><c>Admin</c> hoặc <c>ProgramManager</c>; để trống thì chưa cấp role nào.</param>
+/// <param name="LecturerCode">Khai thì tạo kèm hồ sơ giảng viên; bắt buộc khi <paramref name="Role"/> là <c>ProgramManager</c>.</param>
+public sealed record CreateUserRequest(
+    string Email,
+    string FullName,
+    string? Password,
+    string? Role,
+    string? LecturerCode,
+    string? Department);
+
 /// <summary>Body của <c>POST /users/{id}/github-username/release</c> — api doc §4.1.6.</summary>
 public sealed record ReleaseGitHubUsernameRequest(string? Reason);
 

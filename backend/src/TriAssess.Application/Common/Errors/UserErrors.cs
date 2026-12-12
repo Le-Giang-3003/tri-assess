@@ -32,6 +32,18 @@ public static class UserErrors
         ErrorCodes.LastActiveAdmin,
         "Không thể bỏ Admin cuối cùng");
 
+    /// <summary>409 · Email đã có tài khoản. Nói rõ email vì chỉ Admin gọi được endpoint này.</summary>
+    public static ConflictException UserEmailTaken(string email) => new(
+        $"Email {email} đã có tài khoản. Tra ở danh sách người dùng rồi cấp role cho tài khoản đó.",
+        ErrorCodes.UserEmailTaken,
+        "Email đã có tài khoản");
+
+    /// <summary>409 · Mã giảng viên đã có người giữ.</summary>
+    public static ConflictException LecturerCodeTaken(string lecturerCode) => new(
+        $"Mã giảng viên {lecturerCode} đã thuộc một tài khoản khác.",
+        ErrorCodes.LecturerCodeTaken,
+        "Mã giảng viên đã tồn tại");
+
     // ── FR-USR-04 · GitHub username ──────────────────────────────────────────────
 
     /// <summary>409 · Username đang do sinh viên khác giữ. Không nói là ai — chỉ Admin tra được.</summary>
