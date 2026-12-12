@@ -1,0 +1,6 @@
+▶ TC-F12-01 (phần tiếp) · nhóm FA26SE103 #3 · phiên 3 · {"Reviewer":"gv01","Chair":"gv05","Secretary":"gv08"} · leader sv301
+   (quyết định #12 ở Draft; gợi ý null = không mức trần → chọn PassWithRevisions, không tốt hơn gợi ý — BR-28)
+   (công bố PassWithRevisions với 2 mục bắt buộc; đóng phiên 200)
+   ✔ Phản biện xác nhận cả hai mục — 200 , 200 
+   ✘ lỗi: GET /decisions/12/action-items (sv301) → 405 undefined null
+   = Failed

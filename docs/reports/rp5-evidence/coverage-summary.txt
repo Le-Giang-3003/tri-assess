@@ -1,0 +1,13 @@
+TC-NFR17 — line coverage, run of 11/12/2026 on develop @ 5191c22 (+ one local change to RegistrationVersionTests.cs: a test method made synchronous)
+Command: dotnet test backend/tests/TriAssess.Application.UnitTests/TriAssess.Application.UnitTests.csproj -c Release --collect:"XPlat Code Coverage"
+Tool: coverlet.collector (Cobertura), lines counted once per file:line
+
+Assembly                 Covered   Valid   Line coverage
+TriAssess.Domain          1,985    2,312   85.86%
+TriAssess.Application    14,736   20,870   70.61%
+Domain + Application     16,721   23,182   72.13%   threshold >= 70%  -> met
+TriAssess.Infrastructure  2,590   23,659   10.95%   (not in the NFR-17 scope)
+
+Branch coverage (Cobertura header, all assemblies of the unit run): 59.69%
+Not measured by this run: the architecture-test part and the "app rules with a test" checklist of NFR-17
+(no architecture test project exists in backend/tests).

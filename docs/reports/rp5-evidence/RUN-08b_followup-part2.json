@@ -1,0 +1,29 @@
+{
+  "api": "http://localhost:5086/api/v1",
+  "db": "TriAssess_Rp5",
+  "at": "2026-12-11T03:35:07.424Z",
+  "id": "TC-F12-01",
+  "result": "Passed",
+  "checks": [
+    {
+      "what": "Cả hai mục Verified",
+      "ok": true,
+      "actual": "Verified,Verified"
+    },
+    {
+      "what": "Kết quả theo dõi = Completed",
+      "ok": true,
+      "actual": "Completed"
+    },
+    {
+      "what": "Kết quả hiệu lực vẫn là PassWithRevisions",
+      "ok": true,
+      "actual": "PassWithRevisions"
+    },
+    {
+      "what": "Nhóm và hội đồng được thông báo",
+      "ok": true,
+      "actual": "nhóm: RevisionFollowUp,DecisionPublished,SchedulePublished | hội đồng: RevisionFollowUp,SchedulePublished"
+    }
+  ]
+}
