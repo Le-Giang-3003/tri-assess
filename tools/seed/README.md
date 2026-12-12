@@ -14,6 +14,9 @@ nghiệp vụ và `AuditLogs` đều chạy. Không nằm trong backend (nhóm �
    dotnet run --project backend/src/TriAssess.Api
    ```
 4. `node tools/seed/seed.mjs` (Node 18+, cần `sqlcmd`). Đổi đích bằng `SEED_API`, `SEED_SQL_SERVER`, `SEED_DB`.
+   `sqlcmd` mặc định đăng nhập bằng Windows auth (`-E`). Nếu `ConnectionStrings:Default` dùng SQL login
+   (ví dụ `sa`) mà tài khoản Windows của bạn không có quyền trên database đó, khai thêm `SEED_SQL_USER`
+   và `SEED_SQL_PASSWORD` — không khai thì seed chết ngay ở chặng 1 với `Login failed for user`.
 
 ## Có gì
 

@@ -23,7 +23,12 @@ const day = n => new Date(Date.now() + n * 864e5);
 const ymd = d => d.toISOString().slice(0, 10);
 const iso = d => d.toISOString().replace(/\.\d+Z$/, 'Z');
 
-const sql = q => execFileSync('sqlcmd', ['-S', SQL_SERVER, '-d', SQL_DB, '-E', '-b', '-I', '-h', '-1', '-W', '-Q', `SET NOCOUNT ON; ${q}`], { encoding: 'utf8' }).trim();
+// Xác thực: mặc định Windows auth (-E). Máy nào dùng SQL login thì khai SEED_SQL_USER +
+// SEED_SQL_PASSWORD — `ConnectionStrings:Default` có thể đăng nhập bằng `sa` trong khi tài khoản
+// Windows không có quyền trên database đó, và khi ấy `-E` chết với "Login failed for user".
+const SQL_USER = process.env.SEED_SQL_USER;
+const SQL_AUTH = SQL_USER ? ['-U', SQL_USER, '-P', process.env.SEED_SQL_PASSWORD ?? '', '-C'] : ['-E'];
+const sql = q => execFileSync('sqlcmd', ['-S', SQL_SERVER, '-d', SQL_DB, ...SQL_AUTH, '-b', '-I', '-h', '-1', '-W', '-Q', `SET NOCOUNT ON; ${q}`], { encoding: 'utf8' }).trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const log = (...a) => console.log(...a);
 const stage = t => log(`\n== ${t}`);
