@@ -193,7 +193,7 @@ hai cách đều đúng, đừng sửa cái này cho khớp cái kia.
 | **EVD** | `Partial` | 8 | `FR-EVD-05` là job nền (đủ, idempotent). **`FR-EVD-07` xác minh quyền repository bằng PAT tĩnh, chưa phải GitHub App**; không phân biệt sâu `.docx`/`.pptx`/`.xlsx`/`.zip` (cùng chữ ký `PK`) |
 | **OBS** | `Partial` | 26 | **Thiếu kênh realtime (SignalR hub) → `NFR-03` 2 giây CHƯA ĐẠT.** Thiếu điều kiện khoá biên bản thứ hai (biên bản vẫn ghi được sau khi quyết định `Approved`) |
 | **ANL** | `Partial` | 5 | Chỉ provider **GitHub** có đường ghi. `line_coverage` và mọi metric SonarQube **không có dữ liệu** → `qualityTrend` rỗng |
-| **AI** | `Blocked` | 9 | Code đủ. `Ai:ApiKey` trống ở mặc định dev → `409 AI_PROVIDER_NOT_CONFIGURED` |
+| **AI** | `Partial` + `Blocked` | 9 | `Ai:ApiKey` trống ở mặc định dev → `409 AI_PROVIDER_NOT_CONFIGURED`. **Và kể cả khi có key: prompt KHÔNG chứa nội dung tài liệu** (`AiPromptBuilder` truyền `Excerpt: null`) nên 5/6 phép kiểm `ai.*` chỉ nhận được tên file |
 | **TRI** | `Complete` | 25 | `TriangulationAlgorithm` thuần ở Domain, có test riêng; `DecisionWriteGuard` là cửa duy nhất ép `BR-28`/`BR-32`/`BR-35`/`BR-09` |
 | **RPT** | `Partial` | 8 | `NotificationTypes` là danh mục **ĐÓNG** (8 loại); thiếu thông báo khi gỡ GitHub username và khi đăng privacy notice mới |
 | *DevTools* | `Complete` | 9 | ⚠ **DEV-ONLY**, phải gỡ trước khi nộp — xem `docs/dev-only-crud-endpoints.md` |
@@ -212,6 +212,7 @@ hai cách đều đúng, đừng sửa cái này cho khớp cái kia.
 | 8 | **Trạng thái `Archived` của framework** | Có trong enum + CHECK, **không endpoint nào đặt nó** | `FrameworkStatuses` |
 | 9 | **Framework `SE-DEFENSE-1.2`** | Không có dòng nào được seed; khung `DefenseCommittee` rỗng không publish được | `DatabaseSeeder` + `FrameworkCatalog` |
 | 10 | **Job dọn dữ liệu theo thời hạn lưu** | Chưa chốt thời hạn, chưa có job | Report 3 §5.4 #11 |
+| 11 | ★ **Trích nội dung tài liệu để đưa vào AI** | `AiPromptBuilder` chỉ lấy `ArtifactTypeCode`, `Version`, `FileName` và truyền **`Excerpt: null`** → LLM **chưa bao giờ đọc nội dung** `.docx`/`.pdf` của nhóm. Hệ quả: 5 trong 6 check key `ai.*` (`ai.srs_product_match`, `ai.sdd_code_match`, `ai.test_report_credibility`, `ai.report_language_english`, `ai.usecase_code_found`) **không có dữ liệu để kết luận**, chỉ `ai.usecase_transaction_count` đọc được từ bảng `UseCases`. Có key AI cũng không chữa được chỗ này | `AiPromptBuilder.cs:152-167` — `Select(a => new { a.ArtifactTypeCode, a.Version, a.FileName })`, `new AiDocumentInput(..., Excerpt: null)` |
 
 ### 2.3 Service / handler chưa hoàn chỉnh · placeholder · TODO
 
@@ -1873,7 +1874,12 @@ Trần mỗi lần: 500 commit, 200 PR. ★ **Đây là cách DUY NHẤT nạp d
 
 ### 4.10 AI — AI Assessment Service (9 action)
 
-> ★ **`Blocked` ở cấu hình mặc định dev** (`Ai:ApiKey` trống → `409 AI_PROVIDER_NOT_CONFIGURED`).
+> ★★ **Hai khoảng trống khác nhau, đừng lẫn:**
+> **(a) `Blocked` ở cấu hình** — `Ai:ApiKey` trống ở mặc định dev → `409 AI_PROVIDER_NOT_CONFIGURED`.
+> **(b) `Partial` ở chức năng** — `AiPromptBuilder` dựng prompt chỉ từ `ArtifactTypeCode` + `FileName`
+> và truyền **`Excerpt: null`**, nên **LLM không bao giờ nhận nội dung tài liệu**. Khai key thật thì
+> run chạy `Succeeded`, nhưng 5/6 check key `ai.*` kết luận trên *tên file*, không trên nội dung.
+> **Đọc kết quả AI với đúng nhận thức đó khi test.**
 > `AiAccess` mang **bất đối xứng có chủ ý**: GVHD đọc kết quả ngay (`BR-40` đã đóng trụ của họ),
 > hội đồng **chỉ thấy `status`** tới khi khoá đánh giá (`BR-31`).
 > `AiPromptBuilder.Scrub` là chỗ **DUY NHẤT** lọc email và mã sinh viên trước khi gửi LLM (`NFR-26`).
@@ -2289,7 +2295,7 @@ khứ (`POST /rounds/{id}/time-slots`), hoặc sửa `Submissions.LockAt` qua De
 | 3 | Thành viên ghi phán quyết External theo từng claim **và viết biên bản đồng thời trên một màn hình**, mỗi dòng ghi tên người viết, **đồng bộ trong 2 giây** | `PUT /review-sessions/{id}/external-judgments` · `GET`/`POST /review-sessions/{id}/minutes` · `PATCH`/`DELETE /minutes/{entryId}` (+ `If-Match`) | **`Partial`** | **Một phần** | ★★ **ĐÂY LÀ BƯỚC ĐẦU TIÊN NGĂN WF-02 CHẠY ĐÚNG ĐẶC TẢ.** Ghi/sửa/xoá biên bản qua REST **đầy đủ**, mỗi dòng có `authorUserId` + `rowVersion`, chống ghi đè bằng `If-Match`. **Nhưng không có SignalR hub** (`grep AddSignalR\|MapHub` → 0) → client **phải tự nạp lại** để thấy dòng của người khác, nên ngưỡng **2 giây của `NFR-03` KHÔNG ĐẠT**. `docs/api/planned-endpoints.md` ghi hub *"không thuộc phạm vi giai đoạn 1"* |
 | 4 | Chair khoá phán quyết; hệ thống **chụp giá trị ban đầu** của mọi claim | `POST /review-sessions/{id}/lock-judgments` | `Complete` | **Có** | `FR-OBS-10`, `BR-31`. Đặt `judgmentLockedAt`, trả `snapshotCount` > 0, `isIndustryVisible: true`. **Không có đường mở khoá** |
 | 5 | **Chỉ sau đó** API mới trả cột Industry; hệ thống tính `CLAIM_RESULT` từ ba trụ | `GET /review-sessions/{id}/triangulation-matrix` · `GET /review-sessions/{id}/claim-results` · *(job)* `ClaimResultRecomputeBackgroundService` | `Complete` | **Có** (đọc) · **KHÔNG** (tính) | `FR-TRI-01`, `FR-TRI-02`. ★ Việc **tính** `ClaimResults` là job **5 phút** (`Triangulation:RecomputeIntervalMinutes`) → `pendingCount > 0` ngay sau khi khoá là bình thường, chờ 5 phút |
-| 6 | Hội đồng đọc ma trận claim×nguồn, **xác nhận hoặc bỏ từng nhận định AI**, giải quyết từng `Conflict` kèm giá trị cuối và ghi chú | `GET /ai-runs/{id}/findings` · `POST /ai-findings/{id}/confirm` · `POST /ai-findings/{id}/dismiss` · `POST /claim-results/{id}/resolve` | `Blocked` (phần AI) · `Complete` (phần resolve) | **Một phần** | `FR-AI-04`, `FR-TRI-03`, `FR-TRI-04`. ★ **AI `Blocked` vì `Ai:ApiKey` trống** → `409 AI_PROVIDER_NOT_CONFIGURED`. Phần `resolve` test được độc lập: `rowVersion` **trong body**, `note` bắt buộc |
+| 6 | Hội đồng đọc ma trận claim×nguồn, **xác nhận hoặc bỏ từng nhận định AI**, giải quyết từng `Conflict` kèm giá trị cuối và ghi chú | `GET /ai-runs/{id}/findings` · `POST /ai-findings/{id}/confirm` · `POST /ai-findings/{id}/dismiss` · `POST /claim-results/{id}/resolve` | `Partial` + `Blocked` (phần AI) · `Complete` (phần resolve) | **Một phần** | `FR-AI-04`, `FR-TRI-03`, `FR-TRI-04`. ★ **AI `Blocked` vì `Ai:ApiKey` trống** → `409 AI_PROVIDER_NOT_CONFIGURED`; **và kể cả có key thì nhận định AI dựa trên tên file, không trên nội dung tài liệu** (§2.2 #11) nên bước "xác nhận/bỏ nhận định" demo được về luồng nhưng nội dung nhận định chưa đáng tin. Phần `resolve` test được độc lập: `rowVersion` **trong body**, `note` bắt buộc |
 | 7 | Chair đóng phiên; sửa về sau vẫn giữ giá trị ban đầu và bắt buộc ghi chú | `POST /review-sessions/{id}/close` | `Complete` | **Có** | `InProgress` → `Completed`, **không mở lại được**. Đòi **đã điểm danh** (`409 ATTENDANCE_INCOMPLETE`) **và đã khoá** (`409 JUDGMENTS_NOT_LOCKED`). Sửa External sau khi khoá: `initialValue` giữ nguyên + `400 JUDGMENT_NOTE_REQUIRED` nếu thiếu `note` |
 
 **★ Kiểm tường minh: "blind-then-reveal" có được ép ở SERVER không?**
@@ -2380,7 +2386,7 @@ Hai điều kiện vận hành: (a) phải là mốc `OutcomeMode ≠ None` — 
 | Workflow | Trạng thái hiện thực | Test được trên Swagger | Blocker chính |
 | --- | --- | --- | --- |
 | **WF-01** Nộp và niêm phong bộ minh chứng | **`Complete`** cho cả 7 bước (bước 5 `Partial` ở phần GitHub App) | **Một phần** — bước 1–3, 7 test trực tiếp; bước 4–6 **không gọi được**, phải chờ job | `B5` phải đi hết SCH trước · `B6` `LockAt` là mốc tuyệt đối · `B9` 2 job nền không có endpoint trigger · PAT tĩnh thay GitHub App |
-| **WF-02** Chấm phiên theo khoá-rồi-mở | **`Partial`** — 6/7 bước `Complete`; **bước 3 thiếu kênh realtime → `NFR-03` không đạt** | **Một phần** — mọi đường ghi/đọc REST test được; không kiểm được yêu cầu 2 giây; phần AI `Blocked` | ★ **SignalR hub chưa có** (bước 3) · `B7` `Ai:ApiKey` trống (bước 6) · job recompute 5 phút (bước 5) · thiếu điều kiện khoá biên bản thứ hai |
+| **WF-02** Chấm phiên theo khoá-rồi-mở | **`Partial`** — 6/7 bước `Complete`; **bước 3 thiếu kênh realtime → `NFR-03` không đạt** | **Một phần** — mọi đường ghi/đọc REST test được; không kiểm được yêu cầu 2 giây; phần AI `Blocked` | ★ **SignalR hub chưa có** (bước 3) · `B7` `Ai:ApiKey` trống **và prompt AI không có nội dung tài liệu** (bước 6) · job recompute 5 phút (bước 5) · thiếu điều kiện khoá biên bản thứ hai |
 | **WF-03** Chốt, duyệt và công bố quyết định | **`Complete`** cho cả 6 bước; mọi hạn chế kết luận và quy tắc phê duyệt **đã ép ở server** | **Có** — chạy hết được bằng Swagger nếu có framework `Published` và token của từng thành viên hội đồng | `B1`/`B2` framework chưa publish / `SE-DEFENSE-1.2` chưa seed · `BR-30` auto-`Redo` là job 15 phút |
 
 **Chỉ một kết luận về khả năng chạy đúng đặc tả:** **WF-01 và WF-03 chạy hết được**; **WF-02 KHÔNG
@@ -2424,6 +2430,7 @@ không đạt yêu cầu "đồng thời" của `FR-OBS-11` + `NFR-03`.
 | `POST /auth/google/callback`, `GET /auth/google/start` (end-to-end) | Cần Google client thật + redirect qua trình duyệt |
 | `GET /review-sessions/{id}/defense-scores`, `PUT` cùng route, `/defense-scores/aggregate`, `GET /decisions/{id}/score-sheet` | `SE-DEFENSE-1.2` chưa seed; `passScoreThreshold` chờ GVHD chốt (Report 3 §5.4 #3) → `409 PASS_THRESHOLD_NOT_CONFIGURED` |
 | `POST /submissions/{id}/ai-runs` và 4 endpoint đọc AI (đường thành công) | `Ai:ApiKey` trống → `409 AI_PROVIDER_NOT_CONFIGURED` |
+| 5/6 check key `ai.*` — kiểm **chất lượng** kết luận | Prompt không chứa nội dung tài liệu (`Excerpt: null`) → có key cũng không kiểm được độ đúng của `ai.srs_product_match`, `ai.sdd_code_match`, `ai.test_report_credibility`, `ai.report_language_english`, `ai.usecase_code_found` |
 | `GET /teams/{id}/analytics` — phần `qualityTrend` | SonarQube/Coverage **không có đường ghi** → luôn rỗng |
 | `PUT /councils/{id}/members/{lecturerId}` khi lượt đang `InProgress` | Chặn cứng `409 COUNCIL_NOT_REPLACEABLE` (chờ GVHD chốt) |
 | `POST /teams/{teamId}/repository` với repo riêng tư | `GitHub:AccessToken` trống → `409 REPOSITORY_NOT_ACCESSIBLE` |
@@ -2458,13 +2465,14 @@ lên bảng đã có. Môi trường đã ở `InitMigration` thì chỉ cần `
 
 ### 6.5 Khoảng trống hiện thực quan trọng nhất
 
-1. **SignalR hub của `FR-OBS-11`** — khoảng trống chức năng **duy nhất** ảnh hưởng một workflow (WF-02 bước 3); `NFR-03` không đạt.
-2. **Điều kiện khoá biên bản khi quyết định đã `Approved`** — biên bản vẫn ghi được; luật này chỉ siết nên thiếu nó không mở quyền cho ai, nhưng là lệch so với tiêu chí chấp nhận của `FR-OBS-11`.
-3. **Hàng đợi gửi lại email** — một đợt SMTP chết là một đợt thư mất; 5/11 sự kiện có đường thứ hai qua `Notifications`.
-4. **Xác minh repository và GitHub username bằng GitHub App** — hiện là PAT tĩnh + tự khai.
-5. **Nguồn metric SonarQube / Coverage** — `line_coverage` có định nghĩa, không bao giờ có giá trị.
-6. **Seed framework ở `Draft` + thiếu `SE-DEFENSE-1.2`** — là *dữ liệu*, không phải code, nhưng nó là blocker nặng nhất khi test.
-7. **Danh mục đóng cần migration để mở rộng** — `NotificationTypes` (8 loại), `SystemSettingCatalog`, `FrameworkCheckKeys`, trạng thái `Archived` của framework chưa có endpoint.
+1. **SignalR hub của `FR-OBS-11`** — khoảng trống **duy nhất làm một bước workflow không chạy đúng đặc tả** (WF-02 bước 3); `NFR-03` không đạt.
+2. ★ **Trích nội dung tài liệu cho AI** — `AiPromptBuilder` truyền `Excerpt: null`, nên 5/6 phép kiểm `ai.*` kết luận trên tên file. Đây là khoảng trống chức năng lớn thứ hai sau SignalR hub, và nó **không hiện ra thành lỗi** — run vẫn `Succeeded`.
+3. **Điều kiện khoá biên bản khi quyết định đã `Approved`** — biên bản vẫn ghi được; luật này chỉ siết nên thiếu nó không mở quyền cho ai, nhưng là lệch so với tiêu chí chấp nhận của `FR-OBS-11`.
+4. **Hàng đợi gửi lại email** — một đợt SMTP chết là một đợt thư mất; 5/11 sự kiện có đường thứ hai qua `Notifications`.
+5. **Xác minh repository và GitHub username bằng GitHub App** — hiện là PAT tĩnh + tự khai.
+6. **Nguồn metric SonarQube / Coverage** — `line_coverage` có định nghĩa, không bao giờ có giá trị.
+7. **Seed framework ở `Draft` + thiếu `SE-DEFENSE-1.2`** — là *dữ liệu*, không phải code, nhưng nó là blocker nặng nhất khi test.
+8. **Danh mục đóng cần migration để mở rộng** — `NotificationTypes` (8 loại), `SystemSettingCatalog`, `FrameworkCheckKeys`, trạng thái `Archived` của framework chưa có endpoint.
 
 ---
 
