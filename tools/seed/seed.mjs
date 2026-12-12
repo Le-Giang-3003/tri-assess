@@ -80,7 +80,17 @@ const TEAMS = [
   { code: 'FA26SE103', en: 'HealthTrack Wellness App', vi: 'Ung dung suc khoe', sup: 'gv06', students: ['sv301', 'sv302', 'sv303'], scenario: 'C' },
   { code: 'FA26SE104', en: 'LabBooking Platform', vi: 'Dat lich phong lab', sup: 'gv07', students: ['sv401', 'sv402', 'sv403'], scenario: 'D' },
 ];
-const SCENARIOS = {
+const mode = process.argv[2];
+if (process.argv.length > 3 || (mode && !['--practice', '--seal-wf1'].includes(mode)))
+  throw new Error('Dùng seed.mjs [--practice | --seal-wf1]');
+const practice = mode === '--practice';
+const practiceTerm = 'Fall 2026 - WF practice';
+const SCENARIOS = practice ? {
+  A: 'WF-03 · Đã khóa phán quyết, có biên bản. Mở Decision để soạn, ký và công bố.',
+  B: 'WF-02 · Đã niêm phong. Chair mở phiên, điểm danh, demo, ghi External rồi khóa.',
+  C: 'WF-01 · Draft. Thử nộp lại Report5, chốt và mở lại. Khi sẵn sàng chạy node tools/seed/seed.mjs --seal-wf1',
+  D: 'WF-01 ngoại lệ · Không nộp, tự chốt và niêm phong thiếu tag.',
+} : {
   A: 'Đi tới cùng: niêm phong → phiên họp → khoá đánh giá → quyết định Published → phiên Completed. Còn 1 action item chờ leader trả lời.',
   B: 'Đã niêm phong, phiên hội đồng ĐANG DIỄN RA: đã điểm danh, ghi demo, nhập nhận định External, có biên bản — CHƯA khoá đánh giá.',
   C: 'Nộp dở: mới tải 1/6 tài liệu, chưa chốt. Còn tải thêm + chốt được ngay.',
@@ -92,10 +102,40 @@ const byScenario = s => TEAMS.find(t => t.scenario === s);
 const probe = await fetch(API + '/privacy-notice/current').catch(() => null);
 if (!probe) throw new Error(`Không gọi được API ở ${API}. Khởi động backend trước (xem README).`);
 
+if (mode && !['localhost', '127.0.0.1', '[::1]'].includes(new URL(API).hostname))
+  throw new Error('Chỉ dùng chế độ thực hành với API local.');
+if (mode === '--seal-wf1') {
+  // Chỉ dời hạn của đúng bộ mẫu, job thật vẫn chịu trách nhiệm chốt và chụp SHA.
+  const t = byScenario('C');
+  const ids = sql(`SELECT s.RoundId, s.TeamId, s.Id FROM Submissions s
+    JOIN Teams t ON t.Id=s.TeamId JOIN AssessmentRounds r ON r.Id=s.RoundId
+    JOIN Terms p ON p.Id=r.TermId AND p.Id=t.TermId
+    WHERE p.Code='FA26' AND p.Name=N'${practiceTerm}' AND t.ProjectCode='${t.code}'
+      AND r.MilestoneType='EligibilityCommittee'`);
+  if (!/^\d+\s+\d+\s+\d+$/.test(ids)) throw new Error('Không tìm được duy nhất một bộ WF-01 trên DB practice.');
+  const [round, team, id] = ids.split(/\s+/).map(Number);
+  const leader = t.students[0];
+  await login(leader, leader + '@fpt.edu.vn');
+  const read = async () => (await must('WF-01', leader, 'GET', `/rounds/${round}/teams/${team}/submission`)).data;
+  const before = await read();
+  if (before.id !== id) throw new Error('Kiểm tra lại SEED_API và SEED_DB.');
+  if (before.status !== 'Sealed') {
+    sql(`UPDATE s SET LockAt=DATEADD(minute,-1,SYSUTCDATETIME()) FROM Submissions s
+      WHERE s.Id=${id} AND s.RoundId=${round} AND s.TeamId=${team}
+        AND s.Status IN ('Draft','Finalized') AND s.LockAt>SYSUTCDATETIME()`);
+  }
+  const sealed = await waitFor('WF-01 Sealed', async () => {
+    const current = await read();
+    return current.status === 'Sealed' ? current : null;
+  });
+  log(t.code, sealed.status, { auto: sealed.isAutoFinalized, incomplete: sealed.isIncomplete, sha: sealed.commitSha });
+  process.exit(0);
+}
 stage('1. Admin mượn ProgramManager tạm để dựng kỳ (sẽ trả lại ở chặng 3b)');
 await login('admin', ADMIN_EMAIL);
-if ((await call('admin', 'GET', '/terms')).data?.length || (await call('admin', 'GET', '/terms')).data?.items?.length)
-  throw new Error('Database đã có kỳ học — seed chỉ chạy trên DB TRỐNG. Xoá DB rồi chạy lại.');
+const terms = (await must('terms', 'admin', 'GET', '/terms')).data;
+if ((terms.items ?? terms).length || (practice && sql('SELECT COUNT(*) FROM Terms') !== '0'))
+  throw new Error('Database đã có kỳ học — seed chỉ chạy trên DB TRỐNG. Hãy dùng DB dev mới.');
 // sql: Admin cần hồ sơ giảng viên mới cấp được ProgramManager; hồ sơ chỉ do import tạo; import cần một kỳ (vòng lặp chết).
 sql(`IF NOT EXISTS(SELECT 1 FROM Lecturers WHERE UserId=1) INSERT INTO Lecturers (UserId, LecturerCode, Department, CreatedAt, UpdatedAt) VALUES (1,'ADMIN01',N'SE',SYSUTCDATETIME(),SYSUTCDATETIME())`);
 await must('grant PM', 'admin', 'PUT', '/users/1/roles/ProgramManager');
@@ -103,7 +143,7 @@ await login('admin', ADMIN_EMAIL); // vai nằm trong claim
 
 stage('3. Kỳ học + import giảng viên, nhóm');
 const termId = (await must('term', 'admin', 'POST', '/terms', {
-  code: 'FA26', name: 'Fall 2026', startDate: ymd(day(-70)), endDate: ymd(day(90)), baselineDeadline: iso(day(30)), status: 'Active',
+  code: 'FA26', name: practice ? practiceTerm : 'Fall 2026', startDate: ymd(day(-70)), endDate: ymd(day(90)), baselineDeadline: iso(day(30)), status: 'Active',
 })).data.id;
 const lecCsv = ['email,lecturerCode,fullName,department', ...LECTURERS.map(l => `${l.email},${l.code},${l.name},SE`), 'pm@fpt.edu.vn,PM001,Program Manager,SE'].join('\n');
 const teamCsv = ['projectCode,nameEn,nameVi,studentEmail,studentCode,studentFullName,isLeader,major,cohort,supervisorEmail,secondSupervisorEmail'];
@@ -178,18 +218,18 @@ async function registration(t) {
   await must('REG approve', t.sup, 'POST', `/registration-versions/${v2.id}/approve`);
   await must('REG baseline', t.sup, 'POST', `/registration-versions/${v2.id}/baseline`);
   const ucs = [];
-  for (let i = 1; i <= 5; i++) ucs.push((await must('UC', t.leader, 'POST', `/teams/${t.id}/use-cases`, { code: `UC-0${i}`, name: `Use case ${i}`, registeredInReport3: true, transactionCount: 3, teamStatus: 'InProgress' })).data.id);
+  for (let i = 1; i <= (practice ? 20 : 5); i++) ucs.push((await must('UC', t.leader, 'POST', `/teams/${t.id}/use-cases`, { code: `UC-${String(i).padStart(2, '0')}`, name: `Use case ${i}`, registeredInReport3: true, transactionCount: 3, teamStatus: practice ? 'Completed' : 'InProgress' })).data.id);
   await must('UC confirm', t.sup, 'POST', `/teams/${t.id}/use-cases/confirm`, { useCaseIds: [] });
   const wfs = [];
   for (let i = 1; i <= 4; i++) wfs.push((await must('WF', t.leader, 'POST', `/teams/${t.id}/demo-workflows`, {
-    code: `WF0${i}`, title: `Workflow ${i}`, actors: 'Student', preconditions: 'Co tai khoan', expectedResult: 'Thanh cong', hasExceptionBranch: i === 1,
-    durationMinutes: 8, presenterStudentId: t.members[i % t.members.length].id, sortOrder: i, useCaseIds: [ucs[i - 1], ucs[i]],
+    code: `WF0${i}`, title: practice ? ['Create request', 'Review and approve', 'Process request', 'View results'][i - 1] : `Workflow ${i}`, actors: 'Student', preconditions: 'Co tai khoan', expectedResult: 'Thanh cong', hasExceptionBranch: i === 1,
+    durationMinutes: 8, presenterStudentId: t.members[i % t.members.length].id, sortOrder: i, useCaseIds: practice ? ucs.slice((i - 1) * 5, i * 5) : [ucs[i - 1], ucs[i]],
   })).data.id);
   await must('WF freeze', t.sup, 'POST', `/teams/${t.id}/demo-workflows/freeze`);
   t.ucs = ucs; t.wfs = wfs;
 }
 for (const t of TEAMS) {
-  if ('AB'.includes(t.scenario)) await registration(t);
+  if (practice || 'AB'.includes(t.scenario)) await registration(t);
   else await must('REG v1', t.sup, 'POST', `/teams/${t.id}/registration-versions/v1`, undefined, [201], v1Form()); // C, D: dừng ở v1.0
   log(' ', t.code, 'ok');
 }
@@ -228,26 +268,50 @@ for (const t of TEAMS) {
   t.submissionId = (await must('submission', t.leader, 'GET', `/rounds/${R}/teams/${t.id}/submission`)).data.id;
 }
 
+if (practice) {
+  for (const [i, scenario] of ['C', 'B', 'A'].entries()) {
+    const t = byScenario(scenario);
+    const repository = process.env[`SEED_WF${i + 1}_REPO`]?.trim();
+    if (!repository) continue;
+    const result = await call(t.leader, 'POST', `/teams/${t.id}/repository`, { repository });
+    if (result.status !== 200) console.warn(t.code, 'Chưa liên kết GitHub', result.status, result.code);
+  }
+}
+
 stage('9. Nộp minh chứng (EVD)');
 const upload = async (t, tag, kind) => {
   const f = new FormData(); f.append('artifactTypeCode', tag);
-  if (kind === 'url') f.append('externalUrl', 'https://youtu.be/seed-demo'); else f.append('file', kind === 'zip' ? zip() : pdf(), kind === 'zip' ? 'src.zip' : `${tag}.pdf`);
+  if (practice && kind === 'zip') {
+    // ZIP nhỏ chứa demo.js để có thể tải xuống và giải nén khi tập.
+    f.append('file', new Blob([Buffer.from('UEsDBBQAAAAIALRzjF1Fa7J+SwAAAFAAAAAHAAAAZGVtby5qc0qtKMgvKlFIzs8rLlEoyS9JzFGwVcgsSc0tVrC1gzD0ilJTSpNTNTSKS3N1wEKaILni0lwFbTBXr6AoMzlVR8FAk5cLAAAA//8DAFBLAQIUABQAAAAIALRzjF1Fa7J+SwAAAFAAAAAHAAAAAAAAAAAAAAAAAAAAAABkZW1vLmpzUEsFBgAAAAABAAEANQAAAHAAAAAAAA==', 'base64')], { type: 'application/zip' }), 'src.zip');
+  } else if (practice && tag !== 'DemoVideo') {
+    const content = `# ${t.en} / ${tag}\n\nPractice submission for ${t.code}.\n\n` +
+      t.wfs.map((_, i) => `- WF0${i + 1}: UC ${i * 5 + 1} to ${i * 5 + 5} — verify input, save, check result.`).join('\n');
+    f.append('file', new Blob([content], { type: 'text/markdown' }), tag + '.md');
+  } else if (kind === 'url') f.append('externalUrl', 'https://youtu.be/seed-demo'); else f.append('file', kind === 'zip' ? zip() : pdf(), kind === 'zip' ? 'src.zip' : `${tag}.pdf`);
   await must(`upload ${tag}`, t.leader, 'POST', `/rounds/${R}/teams/${t.id}/submission/artifacts`, undefined, [201], f);
 };
 const TAGS = [['Report5', 'pdf'], ['Report6', 'pdf'], ['TestReport', 'pdf'], ['SourcePackage', 'zip'], ['DemoVideo', 'url'], ['Slide', 'url']];
+if (practice) {
+  for (const tag of ['Report1', 'Report2', 'Report3', 'Report4', 'DemoScript']) TAGS.push([tag, 'pdf']);
+}
 for (const t of TEAMS.filter(t => 'AB'.includes(t.scenario))) {
   for (const [tag, kind] of TAGS) await upload(t, tag, kind);
   await must('finalize', t.leader, 'POST', `/submissions/${t.submissionId}/finalize`);
   log(' ', t.code, 'đã chốt');
 }
 await upload(byScenario('C'), 'Report5', 'pdf');
-log(' ', byScenario('C').code, 'tải dở 1/6');
+if (practice) {
+  // Còn thiếu Slide để thấy cảnh báo khi chốt, tải lại Report5 sẽ tạo v2.
+  for (const [tag, kind] of TAGS)
+    if (!['Report5', 'Slide'].includes(tag)) await upload(byScenario('C'), tag, kind);
+} else log(' ', byScenario('C').code, 'tải dở 1/6');
 
-stage('10. Chấm Internal của GVHD + đóng góp + OGA (nhóm A, B)');
+stage('10. Chấm Internal của GVHD + đóng góp + OGA');
 const claimVal = c => c.valueType === 'YesNo' ? { yesNo: true } : c.valueType === 'Number' ? { number: c.comparator === 'Lte' ? (c.threshold ?? 0) * 0.5 : Math.max((c.threshold ?? 0) * 1.2, 1) } : { level: 'Pass' };
-for (const t of TEAMS.filter(t => 'AB'.includes(t.scenario))) {
+for (const t of TEAMS.filter(t => practice || 'AB'.includes(t.scenario))) {
   const S = t.members.map(m => m.id);
-  await must('contributions', t.leader, 'PUT', `/rounds/${R}/teams/${t.id}/contributions`, { rows: S.map((id, i) => ({ studentId: id, roleTitle: i === 0 ? 'Team Leader' : 'Developer', developmentWork: 'Module ' + (i + 1), documentationWork: 'Report ' + (i + 1), ownedPaths: `src/m${i + 1}/**`, manHours: 100, sharePercent: 100 / S.length, note: null })) });
+  await must('contributions', t.leader, 'PUT', `/rounds/${R}/teams/${t.id}/contributions`, { rows: S.map((id, i) => ({ studentId: id, roleTitle: i === 0 ? 'Team Leader' : 'Developer', developmentWork: 'Module ' + (i + 1), documentationWork: 'Report ' + (i + 1), ownedPaths: `src/m${i + 1}/**`, manHours: 100, sharePercent: Math.floor(100 / S.length) + (i === 0 ? 100 % S.length : 0), note: null })) });
   await must('confirm contributions', t.sup, 'POST', `/rounds/${R}/teams/${t.id}/contributions/confirm`);
   await must('oga', t.sup, 'PUT', `/teams/${t.id}/oga-scores`, { scores: S.flatMap(id => [1, 2, 3, 4, 5, 6].map(n => ({ studentId: id, reportNo: n, score: 8 }))) });
   const cur = (await must('internal get', t.sup, 'GET', `/rounds/${R}/teams/${t.id}/internal-judgments`)).data.claims;
@@ -259,7 +323,7 @@ for (const t of TEAMS.filter(t => 'AB'.includes(t.scenario))) {
 
 stage('11. Niêm phong (đưa LockAt về quá khứ rồi chờ job)');
 // sql: API không có đường dời LockAt về quá khứ; production thì LockAt tới hạn tự nhiên, job niêm phong tự bắt.
-const sealTeams = TEAMS.filter(t => 'AB'.includes(t.scenario));
+const sealTeams = TEAMS.filter(t => (practice ? 'ABD' : 'AB').includes(t.scenario));
 sql(`UPDATE Submissions SET LockAt = DATEADD(minute,-5,SYSUTCDATETIME()) WHERE Id IN (${sealTeams.map(t => t.submissionId).join(',')})`);
 await waitFor('niêm phong', async () => {
   for (const t of sealTeams) if ((await call(t.leader, 'GET', `/rounds/${R}/teams/${t.id}/submission`)).data.status !== 'Sealed') return null;
@@ -267,58 +331,95 @@ await waitFor('niêm phong', async () => {
 }, { every: 10000, max: 8 * 60 * 1000 });
 log('\n đã niêm phong:', sealTeams.map(t => t.code).join(', '));
 
-stage('12. Phiên hội đồng (nhóm A, B): mở, điểm danh, demo, External, biên bản');
+// C2 chưa đạt để luyện PassWithRevisions và kiểm tra điều kiện gửi duyệt.
+function practiceJudgment(c) {
+  if (c.claimCode === 'C2') return { yesNo: false };
+  if (c.claimCode === 'B2') return { number: 20 };
+  return claimVal(c);
+}
+stage('12. Mở phiên, điểm danh, demo, External, biên bản');
 const extVal = (c, n) => c.valueType === 'YesNo' ? { yesNo: n % 4 !== 0 } : c.valueType === 'Number' ? { number: c.comparator === 'Lte' ? (c.threshold ?? 0) * 0.5 : Math.max((c.threshold ?? 0) * 1.2, 1) } : { level: n % 5 === 0 ? 'Fail' : n % 3 === 0 ? 'NeedsRevision' : 'Pass' };
-for (const t of sealTeams) {
+for (const t of practice ? [byScenario('A')] : sealTeams) {
   const sid = t.sessionId, S = t.members.map(m => m.id), { Chair, Secretary, Reviewer } = t.role;
   await must('open', Chair, 'POST', `/review-sessions/${sid}/open`);
-  await must('attendance', Chair, 'PUT', `/review-sessions/${sid}/attendance`, { rows: S.map((id, i) => ({ studentId: id, isPresent: i !== S.length - 1, absenceReason: i === S.length - 1 ? 'Om' : null })) });
+  await must('attendance', Chair, 'PUT', `/review-sessions/${sid}/attendance`, { rows: S.map((id, i) => ({ studentId: id, isPresent: practice || i !== S.length - 1, absenceReason: !practice && i === S.length - 1 ? 'Om' : null })) });
   await must('demo', Chair, 'PUT', `/review-sessions/${sid}/demo-results`, {
     demoBuildSha: '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d',
     workflows: t.wfs.map(w => ({ workflowId: w, demoResult: 'Passed', demoNote: 'ok' })),
-    useCases: t.ucs.slice(0, 4).map(u => ({ useCaseId: u, demoResult: 'Passed', demoTransactionsVerified: true })),
+    useCases: (practice ? t.ucs : t.ucs.slice(0, 4)).map(u => ({ useCaseId: u, demoResult: 'Passed', demoTransactionsVerified: true })),
   });
   await must('demo issue', Reviewer, 'POST', `/review-sessions/${sid}/demo-issues`, { severity: 'LogicError', title: 'Tinh sai tong tien', stepsToReproduce: '1. them 2 sp 2. ap ma', screenshotStorageKey: null, workflowId: t.wfs[0] }, [201]);
   const slots = (await must('ext get', Chair, 'GET', `/review-sessions/${sid}/external-judgments`)).data.claims;
   let n = 0;
   await must('ext put', Reviewer, 'PUT', `/review-sessions/${sid}/external-judgments`, {
-    claims: slots.map(c => ({ claimDefinitionId: c.claimDefinitionId, studentId: c.studentId, unavailable: false, note: 'HD ghi', ...extVal(c, ++n) })),
+    claims: slots.map(c => ({ claimDefinitionId: c.claimDefinitionId, studentId: c.studentId, unavailable: false, note: practice && c.claimCode === 'C2' ? 'Thiếu bước cấu hình khi cài đặt trên máy sạch.' : 'HD ghi', ...(practice ? practiceJudgment(c) : extVal(c, ++n)) })),
   });
-  await must('minute', Secretary, 'POST', `/review-sessions/${sid}/minutes`, { content: 'Hoi dong yeu cau bo sung minh chung kiem thu.' }, [201]);
+  await must('minute', Secretary, 'POST', `/review-sessions/${sid}/minutes`, { content: practice ? 'C2: bổ sung hướng dẫn cài đặt trên máy sạch và minh chứng chạy thử.' : 'Hoi dong yeu cau bo sung minh chung kiem thu.' }, [201]);
   await must('minute', Reviewer, 'POST', `/review-sessions/${sid}/minutes`, { content: 'Reviewer ghi chu them ve module thanh toan.' }, [201]);
   log(' ', t.code, 'phiên', sid, `Chair=${Chair} Secretary=${Secretary} Reviewer=${Reviewer}`);
 }
 
-stage('13. Nhóm A: khoá đánh giá → quyết định → công bố → đóng phiên');
+stage('13. Nhóm A: khóa đánh giá và xử lý xung đột');
 {
   const t = byScenario('A'), sid = t.sessionId, S = t.members.map(m => m.id), { Chair, Secretary, Reviewer } = t.role;
   await must('lock', Chair, 'POST', `/review-sessions/${sid}/lock-judgments`);
-  const pick = r => { const c = r.cells.find(c => c.status === 'Recorded' && c.source !== 'Industry') ?? r.cells.find(c => c.status === 'Recorded'); return r.valueType === 'YesNo' ? { yesNo: c.yesNo } : r.valueType === 'Number' ? { number: c.number } : { level: c.level }; };
+  const pick = r => {
+    const recorded = r.cells.filter(c => c.status === 'Recorded');
+    const c = recorded.find(c => practice && c.source === 'External')
+      ?? recorded.find(c => c.source !== 'Industry') ?? recorded[0];
+    return r.valueType === 'YesNo' ? { yesNo: c.yesNo } : r.valueType === 'Number' ? { number: c.number } : { level: c.level };
+  };
   await waitFor('ma trận chốt hết', async () => {
     const mx = (await must('matrix', Chair, 'GET', `/review-sessions/${sid}/triangulation-matrix`)).data;
     for (const r of mx.rows.filter(r => r.result?.status === 'Conflict'))
       await must('resolve', Chair, 'POST', `/claim-results/${r.result.id}/resolve`, { rowVersion: r.result.rowVersion, ...pick(r), note: 'Hoi dong doc lai minh chung va chot.' });
-    return mx.rows.every(r => !['Pending', 'Conflict'].includes(r.result?.status)) ? true : null;
+    return mx.rows.length && mx.rows.every(r => r.result && !['Pending', 'Conflict'].includes(r.result.status)) ? true : null;
   }, { every: 20000, max: 8 * 60 * 1000 });
   const so = (await must('suggested', Chair, 'GET', `/review-sessions/${sid}/suggested-outcome`)).data;
   const sug = so.teamOutcome;
-  let dec = await call(Chair, 'GET', `/review-sessions/${sid}/decision`);
-  if (dec.status !== 200) dec = await must('create decision', Chair, 'POST', `/review-sessions/${sid}/decision`, {}, [200, 201]);
-  const D = dec.data.id;
-  await must('decision edit', Chair, 'PATCH', `/decisions/${D}`, {
-    finalOutcome: sug, outcomeNote: 'Theo goi y cua he thong', revisionDueAt: sug === 'PassWithRevisions' ? iso(day(14)) : undefined,
-    studentOutcomes: S.map(id => ({ studentId: id, finalOutcome: sug, outcomeNote: 'ok' })),
-  });
-  await must('action item', Chair, 'POST', `/decisions/${D}/action-items`, { priority: 'Mandatory', title: 'Bo sung test module thanh toan', description: 'Them unit test.', claimDefinitionId: null, dueAt: iso(day(14)) }, [201]);
-  await must('submit approval', Chair, 'POST', `/decisions/${D}/submit-for-approval`);
-  for (const k of [Chair, Secretary, Reviewer]) await must('approve', k, 'POST', `/decisions/${D}/approve`);
-  await must('publish', Chair, 'POST', `/decisions/${D}/publish`);
-  await must('close', Chair, 'POST', `/review-sessions/${sid}/close`);
-  log(' kết quả công bố:', sug);
+  if (practice) {
+    log('WF-03 · Kết quả gợi ý', sug, '· Chưa tạo quyết định');
+    if (sug !== 'PassWithRevisions') console.warn('Kiểm tra mức trần trên ma trận trước khi chọn kết quả.');
+  } else {
+    let dec = await call(Chair, 'GET', `/review-sessions/${sid}/decision`);
+    if (dec.status !== 200) dec = await must('create decision', Chair, 'POST', `/review-sessions/${sid}/decision`, {}, [200, 201]);
+    const D = dec.data.id;
+    await must('decision edit', Chair, 'PATCH', `/decisions/${D}`, {
+      finalOutcome: sug, outcomeNote: 'Theo goi y cua he thong', revisionDueAt: sug === 'PassWithRevisions' ? iso(day(14)) : undefined,
+      studentOutcomes: S.map(id => ({ studentId: id, finalOutcome: sug, outcomeNote: 'ok' })),
+    });
+    await must('action item', Chair, 'POST', `/decisions/${D}/action-items`, { priority: 'Mandatory', title: 'Bo sung test module thanh toan', description: 'Them unit test.', claimDefinitionId: null, dueAt: iso(day(14)) }, [201]);
+    await must('submit approval', Chair, 'POST', `/decisions/${D}/submit-for-approval`);
+    for (const k of [Chair, Secretary, Reviewer]) await must('approve', k, 'POST', `/decisions/${D}/approve`);
+    await must('publish', Chair, 'POST', `/decisions/${D}/publish`);
+    await must('close', Chair, 'POST', `/review-sessions/${sid}/close`);
+    log(' kết quả công bố:', sug);
+  }
 }
 
-stage('14. Đủ chuỗi 5 mốc');
-await import('./rounds.mjs');
+if (!practice) {
+  stage('14. Đủ chuỗi 5 mốc');
+  await import('./rounds.mjs');
+} else {
+  stage('14. Kiểm tra các điểm bắt đầu Council 1.1');
+  const sessions = (await must('councils', 'pm', 'GET', `/rounds/${R}/councils`)).data
+    .flatMap(c => c.slots.flatMap(slot => slot.sessions));
+  for (const t of TEAMS) {
+    const sub = (await must('submission', t.leader, 'GET', `/rounds/${R}/teams/${t.id}/submission`)).data;
+    const session = sessions.find(s => s.id === t.sessionId);
+    const ready = t.scenario === 'A';
+    const draft = t.scenario === 'C';
+    const empty = t.scenario === 'D';
+    if (!session || session.status !== (ready ? 'InProgress' : 'Scheduled')
+        || Boolean(session.judgmentLockedAt) !== ready
+        || sub.status !== (draft ? 'Draft' : 'Sealed')
+        || (draft && (!sub.canUpload || !sub.missingRequiredTags.includes('Slide')))
+        || (!draft && sub.isIncomplete !== empty) || (empty && !sub.isAutoFinalized)
+        || !t.role.Chair || !t.role.Secretary || !t.role.Reviewer)
+      throw new Error(`${t.code} chưa sẵn sàng: kiểm tra phiên ${t.sessionId}, submission ${sub.id}`);
+    log(t.code, 'submission', sub.id, sub.status, 'LockAt', sub.lockAt, 'SHA', sub.commitSha ?? '—');
+  }
+}
 
 // ---- kết quả ----
 stage('XONG — tài khoản (mật khẩu chung: giá trị Seed:FirstAdminPassword trong appsettings.Development.json)');
