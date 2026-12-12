@@ -1,0 +1,82 @@
+{
+  "code": "ANL",
+  "name": "Analytics Engine",
+  "doc": "anl.md",
+  "frs": "FR-ANL-01…04",
+  "wave": 8,
+  "pre": "Nhóm đã khai repository (`EVD-11`) và job đồng bộ đã chạy ít nhất một lần (hoặc chạy tay `ANL-02`). Cần `roundId`, `teamId`, `submissionId` của một bộ **đã niêm phong**.",
+  "note": "**Ba điều áp cho cả module:**\n\n1. **Commit merge bị loại khỏi mọi số đo đóng góp** → tổng commit ở đây **không khớp** con số trên GitHub; dashboard trả `mergeCommitCount` riêng để giải thích chỗ lệch.\n2. **`null` không phải `0`** — `null` = chưa đo được, `0` = đo được và bằng 0. Hai thứ dẫn tới hai câu hỏi khác nhau của hội đồng (`BR-34`).\n3. **Thành viên hội đồng bị chặn tới khi lượt khoá đánh giá** (`BR-31`) → `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK`. **GVHD không chịu quy tắc này** — họ xem suốt kỳ, có chủ ý.",
+  "after": "**Hai phần tự động không có endpoint**: đồng bộ định kỳ mỗi **6 giờ** (`FR-ANL-01`) và chụp snapshot sau niêm phong (`FR-ANL-02`, job **5 phút**).\n\n⚠ **Hai khúc mắc đã biết**: `line_coverage` và mọi metric SonarQube **chưa có dữ liệu** (chưa nối SonarQube, chưa có đường nhận Cobertura XML) — chúng **vắng mặt** khỏi response thay vì trả `0`. Và snapshot có thể trả `Succeeded` với `values: []` mà **không nói vì sao** (xem `be-open-issues.md` mục 2).",
+  "endpoints": [
+    {
+      "id": "ANL-01",
+      "name": "Danh mục số đo kèm công thức",
+      "method": "GET",
+      "path": "/metric-definitions",
+      "auth": "token",
+      "role": "any",
+      "fr": "FR-ANL-03",
+      "ok": 200,
+      "in": "Không có tham số",
+      "out": "MetricDefinition[] (6 dòng) { key, name, unit, provider, scope, higherIsBetter, **description = công thức tính**, feedsClaimCodes[] } — **không phân trang**",
+      "err": "— không có mã riêng",
+      "note": "Mở cho mọi người đã đăng nhập **có chủ ý**: đây là thứ cho phép nhóm phản biện một con số trước hội đồng (ISO/IEC/IEEE 15939). 6 `key`: `commit_share` · `owned_path_commit_share` · `commit_week_concentration` · `active_weeks` · `pr_review_ratio` · `line_coverage`. `higherIsBetter` dùng để chọn màu và chiều mũi tên, **không** để kết luận đạt hay không đạt."
+    },
+    {
+      "id": "ANL-02",
+      "name": "Đồng bộ ngay commit và pull request",
+      "method": "POST",
+      "path": "/teams/{{teamId}}/repository/sync",
+      "auth": "pm",
+      "role": "ProgramManager | Lecturer +supervisor(team)",
+      "fr": "FR-ANL-01",
+      "ok": 200,
+      "in": "Không có body",
+      "out": "RepositorySyncResult { repositoryId, fullName, newCommitCount, newCommitFileCount, pullRequestCount, syncedAt, unavailableReason: **luôn `null` ở endpoint này** }",
+      "err": "409 REPOSITORY_NOT_REGISTERED · 429 REPOSITORY_SYNC_TOO_SOON kèm `extensions.retryAfterSeconds` · 503 ANALYTICS_PROVIDER_UNAVAILABLE",
+      "note": "**Hẹp hơn đường đọc có chủ ý**: mỗi lần bấm tiêu hạn mức API GitHub dùng chung cho cả hệ thống — **sinh viên không gọi được**. `newCommitCount: 0` là kết quả bình thường, không phải lỗi. Chạy hai lần liên tiếp để lấy `429`; gọi trên một nhóm chưa chạy `EVD-11` để lấy `REPOSITORY_NOT_REGISTERED`."
+    },
+    {
+      "id": "ANL-03",
+      "name": "Snapshot số đo tại lúc niêm phong",
+      "method": "GET",
+      "path": "/submissions/{{submissionId}}/analytics-snapshot",
+      "auth": "lecturer",
+      "role": "+member(team) | +supervisor(team) | ProgramManager; +council(session) **+judgment-locked**",
+      "fr": "FR-ANL-02",
+      "ok": 200,
+      "in": "path `submissionId`",
+      "out": "AnalyticsSnapshot { snapshotId, commitSha, status (`Running`|`Succeeded`|`Failed`), collectedAt, toolVersions, errorMessage, values[] { metricKey, studentId, value, unit } } — snapshot **mới nhất** của bộ đó",
+      "err": "409 ANALYTICS_SNAPSHOT_NOT_AVAILABLE · 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK",
+      "note": "`ANALYTICS_SNAPSHOT_NOT_AVAILABLE` có **hai nghĩa** — đọc `detail`: bộ chưa niêm phong, hoặc đã niêm phong mà snapshot chưa chụp xong (**tạm thời**, chờ ≤ 5 phút). `commitSha` toàn số `0` nghĩa là niêm phong không lấy được HEAD (GitHub lỗi — `NFR-10`); số đo theo tuần và theo tác giả **vẫn đúng**. ⭐ Chạy bằng `tokenCouncil` trước `OBS-20` để lấy `FORBIDDEN_BEFORE_JUDGMENT_LOCK`."
+    },
+    {
+      "id": "ANL-04",
+      "name": "Dashboard số liệu sống của nhóm",
+      "method": "GET",
+      "path": "/teams/{{teamId}}/analytics?roundId={{roundId}}",
+      "auth": "lecturer",
+      "role": "như `ANL-03`",
+      "fr": "FR-ANL-03",
+      "ok": 200,
+      "in": "query `roundId` (tuỳ chọn) — mốc để đọc bảng đóng góp đã khai; bỏ trống thì `declaredSharePercent` và `deltaPercent` là `null`, mọi số đo GitHub vẫn đầy đủ",
+      "out": "TeamAnalytics { repositoryFullName, lastSyncedAt, contributingCommitCount, mergeCommitCount, weeklyCommits[], students[] { gitHubUsername, declaredSharePercent, commitSharePercent, **deltaPercent** (khai − thật, tính sẵn ở server), ownedPathCommitSharePercent, commitCount, weeklyCommits[] }, pullRequestReviewRatioPercent, pullRequestCount, qualityTrend[] }",
+      "err": "403 FORBIDDEN_BEFORE_JUDGMENT_LOCK",
+      "note": "⚠ **Đừng tự trừ `deltaPercent`** — cùng con số này phải khớp với hồ sơ minh chứng và quan sát của nhận định `C4`. `students[]` **luôn đủ** thành viên kể cả người chưa có số liệu, để nhóm thấy ai chưa khai GitHub username. Nhóm chưa khai repository **không** phải lỗi: `repositoryFullName = null`, mọi số đếm `0`."
+    },
+    {
+      "id": "ANL-05",
+      "name": "Cảnh báo sớm trước một mốc",
+      "method": "GET",
+      "path": "/teams/{{teamId}}/early-warnings?roundId={{roundId}}",
+      "auth": "lecturer",
+      "role": "như `ANL-03`",
+      "fr": "FR-ANL-04 (Should)",
+      "ok": 200,
+      "in": "query `roundId` **BẮT BUỘC** — ngưỡng được tra từ khung của chính mốc này",
+      "out": "EarlyWarningSet { milestoneType, **evaluatedAgainstFrameworkCode**, generatedAt, warnings[] { key, **value**, **threshold**, studentId, studentName } }",
+      "err": "403 FORBIDDEN_BEFORE_JUDGMENT_LOCK · 400 VALIDATION_FAILED (thiếu `roundId`)",
+      "note": "⚠ **`warnings` rỗng KHÔNG có nghĩa nhóm đang ổn** — kiểm `evaluatedAgainstFrameworkCode` trước: `null` = mốc chưa gắn khung nên **không cảnh báo nào tính được**. Quy tắc nào chưa có ngưỡng trong khung thì **không chạy** (`NFR-21`). Luôn hiện cả `value` và `threshold` (`BR-08`). 4 `key`: `commits_concentrated_on_one_person` · `commits_concentrated_in_last_weeks` · `not_enough_medium_use_cases` · `declared_share_gap`."
+    }
+  ]
+}

@@ -165,7 +165,7 @@ public sealed record UpdateTeamDescriptionRequest
 /// <summary>Body của <c>POST /terms/{id}/rounds</c>. Field <c>null</c> = nhận mặc định của loại mốc.</summary>
 public sealed record CreateRoundRequest
 {
-    /// <summary>5 giá trị (SRS §4.1).</summary>
+    /// <summary>5 giá trị (SRS §5.5.1).</summary>
     public string? MilestoneType { get; init; }
 
     public string? Name { get; init; }
@@ -173,7 +173,7 @@ public sealed record CreateRoundRequest
     /// <summary>Thứ tự trong chuỗi mốc của kỳ, ≥ 1. Khoá nghiệp vụ cùng với kỳ.</summary>
     public int Sequence { get; init; }
 
-    /// <summary>Để trống thì lấy theo loại mốc (SRS §4.2).</summary>
+    /// <summary>Để trống thì lấy theo loại mốc (SRS §5.5.3).</summary>
     public string? OutcomeMode { get; init; }
 
     /// <summary>Khung đã <c>Published</c> cùng loại mốc. KHÔNG gửi với mốc <c>SecondDefense</c>.</summary>
@@ -251,6 +251,12 @@ public sealed record TransitionRoundRequest
 
     /// <summary>BẮT BUỘC với bước quay lui về <c>Draft</c>.</summary>
     public string? Reason { get; init; }
+}
+
+/// <summary>Body của <c>POST /terms/{id}/rounds/delete</c>.</summary>
+public sealed record DeleteTermRoundsRequest
+{
+    public IReadOnlyList<int>? RoundIds { get; init; }
 }
 
 /// <summary>Body của <c>POST /terms/{targetTermId}/rounds/clone</c>.</summary>

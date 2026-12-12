@@ -78,7 +78,7 @@ public class RegistrationFormVersion : IAuditable
     public bool IsEditable => !IsInitialVersion && Status == RegistrationVersionStatuses.Draft;
 }
 
-/// <summary>Bốn trạng thái của một phiên bản phiếu — Database Design §4.1, SRS §3.1.6.</summary>
+/// <summary>Bốn trạng thái của một phiên bản phiếu — Database Design §4.1, SRS §3.1.5.</summary>
 /// <remarks>
 /// Đường đi: <c>Draft → Submitted → Approved → Baseline</c>, và <c>Submitted → Draft</c> khi
 /// GVHD trả lại (FR-REG-04). v1.0 vào thẳng <c>Approved</c> (FR-REG-01).

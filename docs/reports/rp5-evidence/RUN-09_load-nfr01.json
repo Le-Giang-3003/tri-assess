@@ -1,0 +1,24 @@
+{
+  "api": "http://localhost:5086/api/v1",
+  "at": "2026-12-11T03:39:50.875Z",
+  "vus": 100,
+  "seconds": 60,
+  "read": {
+    "count": 159938,
+    "p50": 30.9,
+    "p95": 59,
+    "max": 184.3
+  },
+  "write": {
+    "count": 11080,
+    "p50": 38.1,
+    "p95": 78,
+    "max": 213.5
+  },
+  "serverErrors": 0,
+  "statuses": {
+    "200": 171018
+  },
+  "byPath": {},
+  "pass": true
+}

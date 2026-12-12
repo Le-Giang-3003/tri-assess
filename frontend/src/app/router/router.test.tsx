@@ -1,12 +1,31 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { act, render, screen } from '@testing-library/react';
+import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { useSession } from '@/stores/session';
 import type { AccountRole, AuthSession } from '@/types/auth';
 
 import { routes } from './index';
+
+describe('routes retained from develop after merge', () => {
+  it.each([
+    '/notifications',
+    '/pm/progress',
+    '/pm/carry-over',
+    '/pm/research-export',
+    '/cnc/sessions/5/dossier',
+    '/cnc/sessions/5',
+    '/sup/teams/5/internal',
+    '/sup/teams/5/analytics',
+    '/team/results',
+    '/team/analytics',
+  ])('%s resolves to a screen rather than the wildcard', (path) => {
+    const matches = matchRoutes(routes, path);
+    expect(matches?.at(-1)?.route.path).not.toBe('*');
+    expect(matches?.at(-1)?.route.element).toBeTruthy();
+  });
+});
 
 function session(
   overrides: Partial<AuthSession['privacyNotice']> = {},
@@ -77,6 +96,14 @@ describe('route guard', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Kỳ học' })).toBeInTheDocument();
   });
 
+  it('SCR-01 mở ra chỉ có Google; form mật khẩu nằm trong phần sổ xuống', () => {
+    renderAt('/login');
+    const more = screen.getByText('Chọn đăng nhập bằng phương thức khác').closest('details')!;
+    expect(more).not.toHaveAttribute('open');
+    act(() => screen.getByText('Chọn đăng nhập bằng phương thức khác').click());
+    expect(more).toHaveAttribute('open');
+  });
+
   it('đã đăng nhập thì không quay lại trang đăng nhập', () => {
     useSession.setState({ session: session() });
     const router = renderAt('/login');
@@ -141,12 +168,20 @@ describe('trang chủ theo role (SCR-03)', () => {
     );
   });
 
-  it('panel chưa có module gói thành một câu "sẽ có thêm", không thành một khu riêng', () => {
-    useSession.setState({ session: session({}, ['ProgramManager']) });
-    renderAt('/');
-    expect(screen.getByText(/Bảng này sẽ có thêm: Tiến độ mốc/)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Sẽ gắn vào bảng này' })).not.toBeInTheDocument();
-  });
+  // Trước đây bảng PM còn hai panel `planned` nên test này kiểm câu "sẽ có thêm" CÓ hiện. Giờ cả
+  // bốn bảng đã gắn đủ panel, nên thứ phải kiểm là câu đó KHÔNG hiện — `PlannedNote` vẫn còn trong
+  // `RoleDashboard` cho panel tương lai, chỉ là chưa có gì để nói.
+  it.each(['Admin', 'ProgramManager', 'Lecturer', 'Student'] as const)(
+    '%s: mọi panel đã có module nên không còn câu "sẽ có thêm"',
+    (role) => {
+      useSession.setState({ session: session({}, [role]) });
+      renderAt('/');
+      expect(screen.queryByText(/Bảng này sẽ có thêm/)).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'Sẽ gắn vào bảng này' }),
+      ).not.toBeInTheDocument();
+    },
+  );
 });
 
 describe('trang đích sau đăng nhập', () => {
@@ -181,5 +216,34 @@ describe('trang đích sau đăng nhập', () => {
 
   it('một trong nhiều role mở được là đủ', () => {
     expect(landAt('/pm/frameworks', ['Lecturer', 'ProgramManager'])).toBe('/pm/frameworks');
+  });
+});
+
+describe('focus khi đổi trang (DESIGN.md §13)', () => {
+  afterEach(() => useSession.setState({ session: null, endedReason: null }));
+
+  it('đưa focus vào tiêu đề của trang mới, kể cả trang không dùng <Page>', async () => {
+    useSession.setState({ session: session({}, ['Admin']) });
+    const router = renderAt('/');
+
+    await act(() => router.navigate('/account'));
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { level: 1, name: 'Tài khoản của tôi' }),
+    );
+
+    await act(() => router.navigate('/'));
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { level: 1, name: 'Bảng vận hành' }),
+    );
+  });
+
+  it('đích có neo thì để trang tự đặt focus, không giành về tiêu đề', async () => {
+    useSession.setState({ session: session({}, ['Admin']) });
+    const router = renderAt('/');
+
+    await act(() => router.navigate('/account#password'));
+    expect(document.activeElement).not.toBe(
+      screen.getByRole('heading', { level: 1, name: 'Tài khoản của tôi' }),
+    );
   });
 });

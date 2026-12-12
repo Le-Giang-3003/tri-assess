@@ -1,8 +1,8 @@
 import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 
-import { Missing, Note, Row } from '@/components/common/DataList';
+import { ActiveTag,Missing, Note, Row } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
@@ -109,7 +109,11 @@ function Roles({ user }: { user: UserDetail }) {
               className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5"
             >
               <div className="min-w-0 text-sm">
-                <p className="font-medium">{ROLE_LABEL[role]}</p>
+                <p className="font-medium">
+                  <span className="usr-role-chip" data-role={role}>
+                    {ROLE_LABEL[role]}
+                  </span>
+                </p>
                 <p className="text-muted-foreground text-xs">
                   {current ? (
                     <span className="figures">
@@ -126,6 +130,7 @@ function Roles({ user }: { user: UserDetail }) {
               {grantable &&
                 (current ? (
                   <InlineConfirm
+                    variant="destructive"
                     label={`Thu hồi ${ROLE_LABEL[role]}`}
                     confirmLabel="Thu hồi"
                     consequence={`${user.fullName} sẽ mất quyền vào các màn của ${ROLE_LABEL[role]} ngay ở request kế tiếp.`}
@@ -162,10 +167,11 @@ function Activation({ user }: { user: UserDetail }) {
     <div className="space-y-4">
       <p className="text-sm">
         Hiện tại:{' '}
-        <span className="font-medium">{user.isActive ? 'Đang hoạt động' : 'Đã vô hiệu hoá'}</span>
+        <ActiveTag active={user.isActive} />
       </p>
       {user.isActive ? (
         <InlineConfirm
+          variant="destructive"
           label="Vô hiệu hoá tài khoản"
           confirmLabel="Vô hiệu hoá"
           consequence={`${user.fullName} bị đăng xuất khỏi mọi phiên ngay lập tức và không đăng nhập lại được tới khi kích hoạt lại. Phân công hiện có không tự gỡ — Program Manager phải thay người.`}
@@ -183,7 +189,10 @@ function Activation({ user }: { user: UserDetail }) {
       )}
       {setActive.error && <ProblemNotice error={setActive.error} messages={USR_MESSAGES} />}
       {result && !result.isActive && (
-        <Note icon={hasAssignments(result.activeAssignments) ? TriangleAlert : CircleCheck}>
+        <Note
+          dismissible
+          icon={hasAssignments(result.activeAssignments) ? TriangleAlert : CircleCheck}
+        >
           <p>
             Đã vô hiệu hoá,{' '}
             <span className="figures font-semibold">{result.revokedSessionCount}</span> phiên bị
@@ -225,6 +234,7 @@ function GitHubRelease({ user }: { user: UserDetail }) {
       </p>
       {username && (
         <InlineConfirm
+          variant="destructive"
           label="Gỡ username này"
           confirmLabel="Gỡ username"
           consequence={`Gỡ ${username} khỏi ${user.fullName}. Dùng khi username bị người khác chiếm; sinh viên đúng chủ sẽ khai lại ở trang tài khoản.`}
@@ -248,7 +258,11 @@ function GitHubRelease({ user }: { user: UserDetail }) {
         </InlineConfirm>
       )}
       {release.error && <ProblemNotice error={release.error} messages={USR_MESSAGES} />}
-      {release.data && <Note icon={CircleCheck}>Đã gỡ {release.data.releasedGitHubUsername}.</Note>}
+      {release.data && (
+        <Note dismissible icon={CircleCheck}>
+          Đã gỡ {release.data.releasedGitHubUsername}.
+        </Note>
+      )}
     </div>
   );
 }
@@ -259,7 +273,7 @@ function Profile({ user }: { user: UserDetail }) {
   return (
     <dl className="border-border border-t">
       <Row label="Email">{user.email}</Row>
-      <Row label="Trạng thái">{user.isActive ? 'Đang hoạt động' : 'Đã vô hiệu hoá'}</Row>
+      <Row label="Trạng thái"><ActiveTag active={user.isActive} /></Row>
       <Row label="Đăng nhập gần nhất">
         {user.lastLoginAt ? (
           <span className="figures">{formatDateTime(user.lastLoginAt)}</span>
@@ -322,12 +336,19 @@ function Profile({ user }: { user: UserDetail }) {
 export default function UserDetailPage() {
   const id = Number(useParams().id);
   const user = useUser(id);
-  const back = { to: ROUTES.adminUsers, label: 'Người dùng & role' };
+  const location = useLocation();
+  const state = location.state as { usersSearch?: unknown } | null;
+  const search = typeof state?.usersSearch === 'string' ? state.usersSearch : '';
+  const back = {
+    to: `${ROUTES.adminUsers}${search ? `?${search}` : ''}`,
+    label: 'Người dùng & role',
+  };
 
   const u = user.data;
 
   return (
     <Page
+      className="usr-workspace"
       back={back}
       title={u?.fullName ?? 'Người dùng'}
       description={
@@ -353,27 +374,26 @@ export default function UserDetailPage() {
     >
       <Loaded query={user} rows={10} messages={{ NOT_FOUND: 'Không có tài khoản này.' }}>
         {(u) => (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 lg:grid-cols-12">
-            <Section id="profile" title="Hồ sơ" className="lg:col-span-7">
-              <Profile user={u} />
-            </Section>
-            <Section id="roles" title="Role tài khoản" aside="thẻ ra vào" className="lg:col-span-5">
-              <Roles user={u} />
-            </Section>
-            <Section
-              id="assignments"
-              title="Phân công"
-              aside="chìa khoá từng phòng"
-              className="lg:col-span-7"
-            >
-              <AssignmentList assignments={u.assignments} />
-            </Section>
-            <Section id="activation" title="Trạng thái tài khoản" className="lg:col-span-5">
-              <Activation user={u} />
-            </Section>
-            <Section id="github" title="GitHub username" className="lg:col-span-7">
-              <GitHubRelease user={u} />
-            </Section>
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
+            <div className="space-y-6 xl:col-span-7">
+              <Section id="profile" title="Hồ sơ">
+                <Profile user={u} />
+              </Section>
+              <Section id="assignments" title="Phân công" aside="chìa khoá từng phòng">
+                <AssignmentList assignments={u.assignments} />
+              </Section>
+            </div>
+            <div className="space-y-6 xl:col-span-5">
+              <Section id="roles" title="Role tài khoản" aside="Quyền truy cập">
+                <Roles user={u} />
+              </Section>
+              <Section id="activation" title="Trạng thái tài khoản">
+                <Activation user={u} />
+              </Section>
+              <Section id="github" title="GitHub username">
+                <GitHubRelease user={u} />
+              </Section>
+            </div>
           </div>
         )}
       </Loaded>

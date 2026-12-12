@@ -5,9 +5,8 @@
 import {
   CalendarCheck,
   CalendarClock,
-  CalendarRange,
+  ChartColumn,
   ClipboardList,
-  DoorClosed,
   FileCheck,
   FileStack,
   FileUp,
@@ -28,6 +27,7 @@ import {
 
 import type { AccountRole } from '@/types/auth';
 
+import { AUDIT_MAX_RANGE_DAYS } from './limits';
 import { ROUTES } from './routes';
 
 /**
@@ -63,7 +63,7 @@ export interface NavGroup {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Khu Admin',
+    label: 'Admin',
     roles: ['Admin'],
     sections: [
       {
@@ -78,14 +78,8 @@ export const NAV_GROUPS: NavGroup[] = [
             icon: Users,
             status: 'ready',
           },
-          {
-            screen: 'SCR-20',
-            title: 'Import giảng viên',
-            description: 'Nạp danh sách giảng viên của kỳ từ file, xem kết quả từng lần import.',
-            path: ROUTES.pmImports,
-            icon: FileUp,
-            status: 'ready',
-          },
+          // SCR-20 không còn ở khu Admin: đường vào import nay là nút "Thêm người dùng" của SCR-10,
+          // nơi Admin đang đứng khi nhận ra thiếu tài khoản. Route và quyền Admin giữ nguyên.
           {
             screen: 'SCR-12',
             title: 'Báo cáo phân quyền',
@@ -110,8 +104,9 @@ export const NAV_GROUPS: NavGroup[] = [
           },
           {
             screen: 'SCR-14',
-            title: 'Thông báo xử lý dữ liệu',
-            description: 'Đăng phiên bản mới, rút bản chờ, xem ai chưa xác nhận.',
+            title: 'Cài đặt hệ thống',
+            description:
+              'Thông báo xử lý dữ liệu, công tắc AI theo kỳ và các khoá cấu hình hệ thống.',
             path: ROUTES.adminSettings,
             icon: ShieldCheck,
             status: 'ready',
@@ -124,7 +119,7 @@ export const NAV_GROUPS: NavGroup[] = [
           {
             screen: 'SCR-13',
             title: 'Audit log',
-            description: 'Ai đổi gì, lúc nào — giá trị cũ và mới; mỗi lần tra tối đa 31 ngày.',
+            description: `Ai đổi gì, lúc nào — giá trị cũ và mới; mỗi lần tra tối đa ${AUDIT_MAX_RANGE_DAYS} ngày.`,
             path: ROUTES.adminAudit,
             icon: ScrollText,
             status: 'ready',
@@ -190,32 +185,37 @@ export const NAV_GROUPS: NavGroup[] = [
         ],
       },
       {
+        label: 'Theo dõi & báo cáo',
+        sheets: [
+          {
+            screen: 'SCR-27',
+            title: 'Tiến độ mốc',
+            description:
+              'Lịch, minh chứng, nhận định, quyết định và kết luận của một mốc; xuất tổng hợp.',
+            path: ROUTES.pmProgress,
+            icon: ChartColumn,
+            status: 'ready',
+          },
+          {
+            screen: 'SCR-28',
+            title: 'Dữ liệu nghiên cứu',
+            description: 'Xuất bộ dữ liệu ẩn danh của người đã đồng ý nghiên cứu.',
+            path: ROUTES.pmResearchExport,
+            icon: FileUp,
+            status: 'ready',
+          },
+        ],
+      },
+      {
         label: 'Xếp lịch review',
         sheets: [
           {
-            screen: 'SCR-24',
-            title: 'Phòng hội đồng',
-            description: 'Danh mục phòng họp và địa điểm tổ chức review.',
-            path: '/pm/rooms',
-            icon: DoorClosed,
-            status: 'ready',
-          },
-          {
             screen: 'SCR-25',
-            title: 'Lượt xếp lịch',
-            description: 'Sinh slot, chạy thuật toán xếp nhóm pha 1 và gán phòng pha 2.',
+            title: 'Xếp lịch',
+            description: 'Chạy xếp lịch, xem bảng lịch, quản lý phòng và công bố.',
             path: '/pm/schedule',
-            activeWhen: /^\/pm\/schedule(\/\d+)?\/?$/,
+            activeWhen: /^\/pm\/(schedule(\/\d+)?(\/board)?|rooms)\/?$/,
             icon: SlidersHorizontal,
-            status: 'ready',
-          },
-          {
-            screen: 'SCR-26',
-            title: 'Bảng xếp lịch',
-            description: 'Xem bảng lịch, điều chỉnh thủ công, thay người và công bố.',
-            path: '/pm/schedule/board',
-            activeWhen: /^\/pm\/schedule(\/\d+)?\/board\/?$/,
-            icon: CalendarRange,
             status: 'ready',
           },
         ],
@@ -244,17 +244,9 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Lịch review',
         sheets: [
           {
-            screen: 'SCR-30',
-            title: 'Lịch rảnh',
-            description: 'Khai các slot bạn rảnh ở mốc đang mở đăng ký, không giới hạn số slot.',
-            path: '/me/availability',
-            icon: CalendarCheck,
-            status: 'ready',
-          },
-          {
             screen: 'SCR-31',
             title: 'Lịch của tôi',
-            description: 'Các buổi hội đồng bạn được xếp, giờ, phòng, vai trò.',
+            description: 'Xem lịch đã phân công và đăng ký lịch rảnh.',
             path: ROUTES.meSchedule,
             icon: CalendarClock,
             status: 'ready',
@@ -313,6 +305,22 @@ export const NAV_GROUPS: NavGroup[] = [
             description: 'Nộp tài liệu theo tag bắt buộc của mốc, niêm phong.',
             path: '/team/evidence',
             icon: FileCheck,
+            status: 'ready',
+          },
+          {
+            screen: 'SCR-56',
+            title: 'Phân tích đóng góp',
+            description: 'Commit theo tuần và theo người, đặt cạnh tỉ lệ nhóm đã khai.',
+            path: ROUTES.teamAnalytics,
+            icon: ChartColumn,
+            status: 'ready',
+          },
+          {
+            screen: 'SCR-57',
+            title: 'Kết quả của tôi',
+            description: 'Kết luận đã công bố, nhận định, điểm của bạn và mục cần xử lý.',
+            path: ROUTES.teamResults,
+            icon: ClipboardList,
             status: 'ready',
           },
         ],

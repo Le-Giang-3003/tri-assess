@@ -286,6 +286,88 @@ public sealed class RegEndpointTests(ApiTestFixture fixture)
             "không gộp vào VALIDATION_FAILED: Hội đồng 1.1 hỏi đúng câu \"góp ý nào dẫn tới thay đổi nào\"");
     }
 
+    /// <summary>
+    /// FR-REG-02 · <c>reasonActionItemId</c> phải dẫn về một mục cần xử lý THẬT của CHÍNH nhóm này.
+    /// </summary>
+    /// <remarks>
+    /// Khoá ngoại tới <c>ActionItems</c> (thêm cùng module TRI) chỉ chặn id không tồn tại; phép
+    /// kiểm "của nhóm nào" nằm ở tầng Application vì <c>ActionItems</c> chỉ biết quyết định, còn
+    /// quyết định mới biết nhóm.
+    /// </remarks>
+    [Fact]
+    public async Task Can_cu_tro_toi_muc_can_xu_ly_khong_ton_tai_thi_bi_400_ma_rieng()
+    {
+        var scenario = await ScenarioAsync("C05");
+        await Factory.CreateRegistrationVersionAsync(
+            scenario.TeamId, scenario.SupervisorId, featureCodes: "FR-01");
+
+        var draft = await (await scenario.Leader.PostAsync(
+            $"/api/v1/teams/{scenario.TeamId}/registration-versions", content: null))
+            .ReadAsync<JsonElement>();
+
+        var versionId = draft.GetProperty("version").GetProperty("id").GetInt32();
+
+        var response = await scenario.Leader.PatchAsJsonAsync(
+            $"/api/v1/registration-versions/{versionId}",
+            new
+            {
+                changes = new[]
+                {
+                    new
+                    {
+                        changeType = "Modified",
+                        description = "Thu hẹp FR-01",
+                        reasonActionItemId = 999_999,
+                    },
+                },
+            });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Code.Should().Be(
+            "REGISTRATION_CHANGE_REASON_NOT_FOUND",
+            "dòng CÓ căn cứ, nhưng căn cứ đó không dẫn về được — khác REGISTRATION_CHANGE_REASON_REQUIRED");
+    }
+
+    [Fact]
+    public async Task Can_cu_tro_toi_muc_can_xu_ly_that_cua_nhom_thi_duoc_nhan()
+    {
+        var scenario = await ScenarioAsync("C06");
+        await Factory.CreateRegistrationVersionAsync(
+            scenario.TeamId, scenario.SupervisorId, featureCodes: "FR-01");
+
+        var actionItemId = await Factory.CreateActionItemAsync(
+            scenario.TermId, scenario.TeamId, scenario.SupervisorId);
+
+        var draft = await (await scenario.Leader.PostAsync(
+            $"/api/v1/teams/{scenario.TeamId}/registration-versions", content: null))
+            .ReadAsync<JsonElement>();
+
+        var versionId = draft.GetProperty("version").GetProperty("id").GetInt32();
+
+        var response = await scenario.Leader.PatchAsJsonAsync(
+            $"/api/v1/registration-versions/{versionId}",
+            new
+            {
+                changes = new[]
+                {
+                    new
+                    {
+                        changeType = "Modified",
+                        description = "Thu hẹp FR-01 theo góp ý Review 1",
+                        reasonActionItemId = actionItemId,
+                    },
+                },
+            });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var detail = await response.ReadAsync<JsonElement>();
+        var change = detail.GetProperty("changes").EnumerateArray().Single();
+
+        change.GetProperty("reasonActionItemId").GetInt32().Should().Be(
+            actionItemId, "đây là chuỗi truy vết mà Hội đồng 1.1 đối chiếu");
+    }
+
     // ── FR-REG-03, 04, 05 · Gửi, duyệt, chốt baseline ──────────────────────────
 
     [Fact]

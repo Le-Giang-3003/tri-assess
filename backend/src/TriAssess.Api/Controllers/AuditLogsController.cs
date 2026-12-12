@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TriAssess.Api.Contracts;
 using TriAssess.Application.AuditLogs.Queries;
-using TriAssess.Application.Common.Models;
 using TriAssess.Domain.Identity;
 
 namespace TriAssess.Api.Controllers;

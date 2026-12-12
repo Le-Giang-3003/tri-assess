@@ -1,7 +1,7 @@
 namespace TriAssess.Domain.Scheduling;
 
 /// <summary>
-/// Chín ràng buộc CỨNG của pha 1 — SRS §3.2.6.1. Mỗi ràng buộc có một mã ổn định, vì
+/// Chín ràng buộc CỨNG của pha 1 — SRS §5.4. Mỗi ràng buộc có một mã ổn định, vì
 /// FR-SCH-05 đòi <i>"giải thích được khi vô nghiệm"</i>: lời giải thích phải nói ĐÚNG ràng buộc
 /// nào chặn, không phải "không xếp được".
 /// </summary>

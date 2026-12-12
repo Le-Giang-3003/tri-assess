@@ -1,0 +1,8 @@
+▶ TC-F12-01 (phần tiếp) · nhóm FA26SE103 #3 · phiên 3 · {"Reviewer":"gv01","Chair":"gv05","Secretary":"gv08"} · leader sv301
+   (quyết định #12 ở Published; gợi ý null = không mức trần → chọn PassWithRevisions, không tốt hơn gợi ý — BR-28)
+   (quyết định đã Published từ lần chạy trước — dùng lại 2 mục bắt buộc)
+   ✔ Cả hai mục Verified — Verified,Verified
+   ✔ Kết quả theo dõi = Completed — Completed
+   ✔ Kết quả hiệu lực vẫn là PassWithRevisions — PassWithRevisions
+   ✔ Nhóm và hội đồng được thông báo — nhóm: RevisionFollowUp,DecisionPublished,SchedulePublished | hội đồng: RevisionFollowUp,SchedulePublished
+   = Passed

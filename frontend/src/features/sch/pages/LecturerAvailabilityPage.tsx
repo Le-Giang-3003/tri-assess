@@ -1,24 +1,44 @@
-import { CheckCircle2, Clock, Lock } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
+import { ActionSuccess } from '@/components/common/ActionFeedback';
+import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
-import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { useWorkingRound } from '@/hooks/useMilestoneRounds';
-import { formatClock, formatCount, formatDate, formatDateTime } from '@/lib/format';
+import { formatCount, formatDateTime } from '@/lib/format';
 
 import { useMyAvailability, useReplaceMyAvailability } from '../api/sch-api';
+import { describeAvailability, timeLeft } from '../availability-summary';
+import { AvailabilityBoard } from '../components/AvailabilityBoard';
+import { PersonalScheduleNav } from '../components/PersonalScheduleNav';
 import { SCH_MESSAGES } from '../labels';
-import type { SlotAvailability } from '../types';
 
 export default function LecturerAvailabilityPage() {
   const params = useParams();
   const working = useWorkingRound(['SlotRegistration']);
   const roundId = Number(params.roundId) || working.targetRound?.id || 0;
+  return (
+    <LecturerAvailability
+      key={roundId}
+      context={{ working, roundId, explicitRound: !!params.roundId }}
+    />
+  );
+}
+
+function LecturerAvailability({
+  context,
+}: {
+  context: {
+    working: ReturnType<typeof useWorkingRound>;
+    roundId: number;
+    explicitRound: boolean;
+  };
+}) {
+  const { working, roundId, explicitRound } = context;
   const availability = useMyAvailability(roundId);
   const replace = useReplaceMyAvailability(roundId);
 
@@ -26,6 +46,7 @@ export default function LecturerAvailabilityPage() {
   // thì bỏ bản nháp và dữ liệu server (đã làm mới) tự là nguồn — không cần effect để đồng bộ.
   const [draft, setDraft] = useState<Set<number> | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [now] = useState(() => Date.now());
 
   const slots = useMemo(() => availability.data?.slots ?? [], [availability.data]);
   const serverIds = useMemo(
@@ -36,37 +57,10 @@ export default function LecturerAvailabilityPage() {
   const isDirty = draft !== null;
   const isOpen = availability.data?.isOpen ?? false;
 
-  // Gom nhóm slot theo ngày đánh giá
-  const groupedSlots = useMemo(() => {
-    const map = new Map<string, SlotAvailability[]>();
-    for (const slot of slots) {
-      const dateKey = formatDate(slot.startAt);
-      const list = map.get(dateKey) ?? [];
-      list.push(slot);
-      map.set(dateKey, list);
-    }
-    return Array.from(map.entries());
-  }, [slots]);
-
-  const handleToggle = (slotId: number) => {
+  const choose = (next: Set<number>) => {
     if (!isOpen) return;
     setSaveSuccess(false);
-    const next = new Set(selectedIds);
-    if (next.has(slotId)) next.delete(slotId);
-    else next.add(slotId);
     setDraft(next);
-  };
-
-  const handleSelectAll = () => {
-    if (!isOpen) return;
-    setSaveSuccess(false);
-    setDraft(new Set(slots.map((s) => s.timeSlotId)));
-  };
-
-  const handleClearAll = () => {
-    if (!isOpen) return;
-    setSaveSuccess(false);
-    setDraft(new Set());
   };
 
   const handleSave = () => {
@@ -82,16 +76,26 @@ export default function LecturerAvailabilityPage() {
     );
   };
 
-  if (working.isLoading && !params.roundId) {
+  if (working.isLoading && !explicitRound) {
     return (
-      <Page title="Đăng ký lịch rảnh" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="sch-workspace"
+        title="Lịch của tôi"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
+        <PersonalScheduleNav />
         <Skeleton rows={6} />
       </Page>
     );
   }
   if (!roundId) {
     return (
-      <Page title="Đăng ký lịch rảnh" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="sch-workspace"
+        title="Lịch của tôi"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
+        <PersonalScheduleNav />
         {working.error ? (
           <ProblemNotice
             error={working.error}
@@ -106,151 +110,142 @@ export default function LecturerAvailabilityPage() {
 
   return (
     <Page
+      className="sch-workspace"
       title={
         availability.data
           ? `Đăng ký lịch rảnh · ${availability.data.roundName}`
           : 'Đăng ký lịch rảnh'
       }
-      description="Chọn các slot thời gian bạn có thể tham gia chấm hội đồng. Không giới hạn số slot — bạn có thể chọn toàn bộ slot rảnh hoặc để trống nếu bận cả kỳ."
+      description="Bấm hoặc kéo chuột qua các ô bạn rảnh. Bấm vào ngày hay giờ để chọn cả cột, cả hàng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
+      <PersonalScheduleNav />
       <Loaded query={availability} rows={8}>
         {(data) => (
-          <div className="space-y-8">
-            <Section id="info" title="Thông tin mốc & thời hạn">
-              <dl className="border-border border-t">
-                <Row label="Trạng thái">
-                  <StatusTag tone={data.isOpen ? 'strong' : 'neutral'}>
-                    {data.isOpen ? 'Đang mở đăng ký' : 'Đã đóng'}
-                  </StatusTag>
-                </Row>
-                <Row label="Hạn chót đăng ký">
-                  {data.deadline ? (
-                    <span className="figures">{formatDateTime(data.deadline)}</span>
-                  ) : (
-                    <Missing>Chưa đặt hạn</Missing>
-                  )}
-                </Row>
-                <Row label="Slot đã chọn">
-                  <span className="figures">
-                    {formatCount(selectedIds.size)}/{formatCount(slots.length)}
-                  </span>
-                  <span className="text-muted-foreground block text-xs">
-                    Không giới hạn số slot; chọn rỗng là hợp lệ.
-                  </span>
-                </Row>
-              </dl>
-            </Section>
-
-            {!data.isOpen && (
-              <Note icon={Lock}>
-                Cửa sổ đăng ký lịch rảnh hiện đã đóng hoặc quá hạn chung của mốc. Giao diện đang ở
-                chế độ chỉ đọc.
-              </Note>
-            )}
-
-            {saveSuccess && (
-              <Note icon={CheckCircle2}>
-                Đã lưu lịch rảnh thành công. Hệ thống sẽ sử dụng các slot này trong thuật toán xếp
-                lịch.
-              </Note>
-            )}
-
-            {replace.error && <ProblemNotice error={replace.error} messages={SCH_MESSAGES} />}
-
-            <Section
-              id="slots"
-              title="Danh sách slot theo ngày"
-              aside={
-                isOpen ? (
-                  <div className="flex items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={handleSelectAll}>
-                      Chọn tất cả
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={handleClearAll}>
-                      Bỏ chọn tất cả
-                    </Button>
-                  </div>
-                ) : undefined
-              }
-            >
-              {groupedSlots.length === 0 ? (
-                <p className="text-muted-foreground border-border border-t py-6 text-sm">
-                  Mốc này chưa được sinh slot thời gian nào.
-                </p>
-              ) : (
-                <div className="space-y-6">
-                  {groupedSlots.map(([dateKey, daySlots]) => (
-                    <div key={dateKey} className="border-border space-y-3 rounded-md border p-4">
-                      <div className="border-border flex items-center justify-between border-b pb-2">
-                        <span className="flex items-center gap-2 text-sm font-medium">
-                          <Clock className="text-muted-foreground size-4" aria-hidden="true" />
-                          Ngày <span className="figures">{dateKey}</span>
-                        </span>
-                        <span className="figures text-muted-foreground text-xs">
-                          {formatCount(
-                            daySlots.filter((s) => selectedIds.has(s.timeSlotId)).length,
-                          )}
-                          /{formatCount(daySlots.length)} slot đã chọn
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                        {daySlots.map((slot) => {
-                          const isChecked = selectedIds.has(slot.timeSlotId);
-                          return (
-                            <label
-                              key={slot.timeSlotId}
-                              className={`flex items-start gap-2.5 rounded-md border p-3 text-sm transition-colors ${
-                                !isOpen
-                                  ? 'cursor-not-allowed opacity-75'
-                                  : 'hover:bg-muted/50 cursor-pointer'
-                              } ${
-                                isChecked
-                                  ? 'border-primary/50 bg-primary/5'
-                                  : 'border-border bg-background'
-                              }`}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={isChecked}
-                                disabled={!isOpen || replace.isPending}
-                                onChange={() => handleToggle(slot.timeSlotId)}
-                                className="accent-foreground mt-0.5 size-4 shrink-0"
-                              />
-                              <div className="min-w-0 space-y-0.5">
-                                <span className="figures block font-medium">
-                                  Slot {slot.slotNumber}
-                                </span>
-                                <span className="figures text-muted-foreground block text-xs">
-                                  {formatClock(slot.startAt)} – {formatClock(slot.endAt)}
-                                </span>
-                              </div>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            {/* Trái chỉ để chọn; mọi thứ để đọc và lưu gom ở cột phải. */}
+            <div className="min-w-0 space-y-3">
+              {!data.isOpen && (
+                <Note dismissible icon={Lock}>
+                  Cửa sổ đăng ký lịch rảnh hiện đã đóng hoặc quá hạn chung của mốc. Giao diện đang ở
+                  chế độ chỉ đọc.
+                </Note>
               )}
-            </Section>
 
-            {isOpen && (
-              <div className="border-border flex items-center gap-3 border-t pt-4">
-                <Button
-                  type="button"
-                  onClick={handleSave}
-                  disabled={replace.isPending || !isDirty}
-                  className="h-10 px-6 font-medium"
-                >
-                  {replace.isPending ? 'Đang lưu…' : 'Lưu lịch rảnh'}
-                </Button>
-                {isDirty && (
-                  <span className="text-muted-foreground text-xs">Có thay đổi chưa lưu</span>
+              {replace.error && <ProblemNotice error={replace.error} messages={SCH_MESSAGES} />}
+
+              {slots.length === 0 ? (
+                <Note>Mốc này chưa có khung giờ đăng ký.</Note>
+              ) : (
+                <AvailabilityBoard
+                  slots={slots}
+                  selected={selectedIds}
+                  disabled={!isOpen || replace.isPending}
+                  saved={saveSuccess}
+                  onChange={choose}
+                />
+              )}
+            </div>
+
+            <aside
+              aria-label="Lựa chọn của bạn"
+              className="border-border bg-surface-raised space-y-4 rounded-xl border p-4 shadow-sm lg:sticky lg:top-4 dark:shadow-none"
+            >
+              <div className="space-y-1 text-sm">
+                <StatusTag tone={data.isOpen ? 'success' : 'neutral'}>
+                  {data.isOpen ? 'Đang mở đăng ký' : 'Đã đóng'}
+                </StatusTag>
+                {data.deadline ? (
+                  <p className="text-muted-foreground">
+                    <strong className="text-foreground">{timeLeft(data.deadline, now)}</strong> ·
+                    hạn <span className="figures">{formatDateTime(data.deadline)}</span>
+                  </p>
+                ) : (
+                  <p>
+                    <Missing>Chưa đặt hạn</Missing>
+                  </p>
                 )}
               </div>
-            )}
+
+              <div className="border-border border-t pt-3">
+                <p>
+                  <strong className="figures text-2xl">
+                    {formatCount(selectedIds.size)}/{formatCount(slots.length)}
+                  </strong>{' '}
+                  <span className="text-muted-foreground text-sm">slot đã chọn</span>
+                </p>
+                <div className="bg-surface-subtle mt-1.5 h-2 overflow-hidden rounded-full">
+                  <div
+                    className="bg-primary h-full rounded-full transition-[width] duration-300"
+                    style={{
+                      width: `${slots.length ? (selectedIds.size / slots.length) * 100 : 0}%`,
+                    }}
+                  />
+                </div>
+                <ul aria-live="polite" className="mt-2 space-y-1 text-sm">
+                  {selectedIds.size ? (
+                    describeAvailability(slots, selectedIds).map((line) => (
+                      <li key={line} className="first-letter:uppercase">
+                        {line}
+                      </li>
+                    ))
+                  ) : (
+                    <li className="text-muted-foreground">Bạn chưa chọn giờ nào.</li>
+                  )}
+                </ul>
+                <p className="text-muted-foreground mt-2 text-xs">Không giới hạn số slot.</p>
+              </div>
+
+              {isOpen && (
+                <div className="border-border space-y-2 border-t pt-3">
+                  {slots.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => choose(new Set(slots.map((x) => x.timeSlotId)))}
+                      >
+                        Chọn tất cả
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => choose(new Set())}
+                      >
+                        Bỏ chọn tất cả
+                      </Button>
+                    </div>
+                  )}
+                  {isDirty && <p className="text-status-warning text-sm">Có thay đổi chưa lưu</p>}
+                  <Button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={replace.isPending || !isDirty}
+                    className="h-10 w-full font-medium"
+                  >
+                    {replace.isPending ? (
+                      'Đang lưu…'
+                    ) : saveSuccess && !isDirty ? (
+                      <>
+                        <Check className="animate-in zoom-in-50 size-4" aria-hidden="true" />
+                        Đã lưu
+                      </>
+                    ) : (
+                      'Lưu lịch rảnh'
+                    )}
+                  </Button>
+                </div>
+              )}
+
+              {saveSuccess && (
+                <ActionSuccess>
+                  Đã lưu lịch rảnh thành công. Hệ thống sẽ sử dụng các slot này trong thuật toán xếp
+                  lịch.
+                </ActionSuccess>
+              )}
+            </aside>
           </div>
         )}
       </Loaded>

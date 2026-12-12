@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Note, StatusTag } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
+import { Pager } from '@/components/common/Pager';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
@@ -51,13 +52,7 @@ function ExportRow({ report: initial, terms }: { report: PermissionReportExport;
         <StatusTag
           key={report.status}
           className="pop-in"
-          tone={
-            report.status === 'Failed'
-              ? 'alert'
-              : report.status === 'Succeeded'
-                ? 'strong'
-                : 'neutral'
-          }
+          tone={report.status === 'Failed' ? 'alert' : report.status === 'Succeeded' ? 'success' : 'info'}
         >
           {REPORT_STATUS_LABEL[report.status]}
         </StatusTag>
@@ -97,10 +92,11 @@ export default function PermissionReportPage() {
   const [roundId, setRoundId] = useState<number>();
   const [role, setRole] = useState<AccountRole>();
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const terms = useTerms();
   const rounds = useRounds(termId);
-  const exports = usePermissionReportExports(page);
+  const exports = usePermissionReportExports(page, pageSize);
   const start = useStartPermissionReport();
 
   // Không lọc theo nhóm: Admin chưa đọc được danh sách nhóm (GET /terms/{id}/teams chỉ PM), và bắt
@@ -113,13 +109,14 @@ export default function PermissionReportPage() {
 
   return (
     <Page
+      className="usr-workspace"
       title="Báo cáo phân quyền"
       description="Ai giữ role và phân công nào, ở nhóm và mốc nào — kèm kiểm tra xung đột trước buổi review."
     >
       <div
         role="search"
         aria-label="Phạm vi báo cáo"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+        className="usr-filter-panel grid grid-cols-1 items-start gap-4 sm:grid-cols-3"
       >
         <Field label="Kỳ">
           {(a) => (
@@ -175,7 +172,7 @@ export default function PermissionReportPage() {
         </Field>
       </div>
 
-      <Section id="conflicts" title="Kiểm tra xung đột" className="mt-10">
+      <Section id="conflicts" title="Kiểm tra xung đột" className="mt-6">
         {hasScope ? (
           <PermissionConflictList params={scope} />
         ) : (
@@ -189,7 +186,7 @@ export default function PermissionReportPage() {
         id="export"
         title="Xuất file"
         aside="Một dòng cho mỗi cặp người × role hoặc phân công"
-        className="mt-10"
+        className="mt-6"
       >
         <div className="flex flex-wrap gap-3">
           <Button disabled={start.isPending} onClick={() => exportAs('Xlsx')}>
@@ -208,52 +205,47 @@ export default function PermissionReportPage() {
               <Note className="mt-6">Chưa xuất lần nào.</Note>
             ) : (
               <>
-                <table className="ledger mt-6">
-                  <caption className="sr-only">
-                    Các lần xuất báo cáo phân quyền, mới nhất trước
-                  </caption>
-                  <thead>
-                    <tr className="border-border text-muted-foreground border-b text-left text-xs">
-                      <th scope="col">Lần</th>
-                      <th scope="col">Trạng thái</th>
-                      <th scope="col">Định dạng</th>
-                      <th scope="col">Phạm vi</th>
-                      <th scope="col">Lúc yêu cầu</th>
-                      <th scope="col">Người xuất</th>
-                      <th scope="col">
-                        <span className="sr-only">Tải</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {items.map((r) => (
-                      <ExportRow key={r.id} report={r} terms={terms.data} />
-                    ))}
-                  </tbody>
-                </table>
-                {pagination.totalPages > 1 && (
-                  <div className="mt-3 flex items-center gap-3 text-sm">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={page <= 1}
-                      onClick={() => setPage(page - 1)}
-                    >
-                      Trước
-                    </Button>
-                    <span className="figures">
-                      {page} / {pagination.totalPages}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={page >= pagination.totalPages}
-                      onClick={() => setPage(page + 1)}
-                    >
-                      Sau
-                    </Button>
-                  </div>
-                )}
+                <p className="text-muted-foreground mt-4 text-xs sm:hidden">
+                  Vuốt ngang bảng để xem đầy đủ thông tin và nút tải.
+                </p>
+                <div
+                  className="usr-table-scroll record-scroll mt-6"
+                  role="region"
+                  aria-label="Lịch sử xuất báo cáo, cuộn ngang để xem đầy đủ"
+                  tabIndex={0}
+                >
+                  <table className="ledger min-w-[760px]">
+                    <caption className="sr-only">
+                      Các lần xuất báo cáo phân quyền, mới nhất trước
+                    </caption>
+                    <thead>
+                      <tr className="border-border text-muted-foreground border-b text-left text-xs">
+                        <th scope="col">Lần</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Định dạng</th>
+                        <th scope="col">Phạm vi</th>
+                        <th scope="col">Lúc yêu cầu</th>
+                        <th scope="col">Người xuất</th>
+                        <th scope="col">
+                          <span className="sr-only">Tải</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map((r) => (
+                        <ExportRow key={r.id} report={r} terms={terms.data} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <Pager
+                  pagination={pagination}
+                  onPage={setPage}
+                  onPageSize={(size) => {
+                    setPageSize(size);
+                    setPage(1);
+                  }}
+                />
               </>
             )
           }

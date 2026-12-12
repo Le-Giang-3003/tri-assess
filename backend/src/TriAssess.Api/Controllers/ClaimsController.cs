@@ -75,7 +75,7 @@ public sealed class ClaimsController(ISender sender) : ApiControllerBase
     /// Nhận định <c>Individual</c> KHÔNG được có nguồn Industry AI (BR-22) — metric của Analytics
     /// thì được. <c>checkKey</c> phải tồn tại trong danh mục quy tắc, metric hoặc kiểm tra AI;
     /// mã lỗi <c>CLAIM_SOURCE_CHECK_KEY_UNKNOWN</c> kèm <c>knownCheckKeys</c> để frontend hiện
-    /// danh sách chọn ⚠ hai key của C1a và C3 còn là đề xuất (SRS §5.3 #5).
+    /// danh sách chọn ⚠ hai key của C1a và C3 còn là đề xuất (SRS §5.4 #4).
     /// Lỗi: VALIDATION_FAILED · FRAMEWORK_NOT_EDITABLE · CLAIM_SOURCE_CHECK_KEY_REQUIRED ·
     /// CLAIM_SOURCE_CHECK_KEY_UNKNOWN · CLAIM_SOURCE_AI_NOT_ALLOWED_FOR_INDIVIDUAL ·
     /// FORBIDDEN_ROLE · NOT_FOUND.
@@ -98,7 +98,7 @@ public sealed class ClaimsController(ISender sender) : ApiControllerBase
     /// </summary>
     /// <remarks>
     /// Tập dòng này trên toàn hệ thống CHÍNH LÀ <i>standards reference register</i> mà phiếu v1.1
-    /// §3.2f bàn giao ⚠ SRS §5.3 #25 ghi nhận FR-FWK-03 chỉ là <c>Should</c> trong khi register là
+    /// §3.2f bàn giao ⚠ SRS v1.0 §5.3 #25 (Report 3 bỏ) ghi nhận FR-FWK-03 chỉ là <c>Should</c> trong khi register là
     /// cam kết. Nội dung hiện trên màn hình ghi nhận.
     /// Lỗi: VALIDATION_FAILED · FRAMEWORK_NOT_EDITABLE · FORBIDDEN_ROLE · NOT_FOUND.
     /// </remarks>

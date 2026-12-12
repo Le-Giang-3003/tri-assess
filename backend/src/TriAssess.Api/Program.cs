@@ -2,11 +2,13 @@ using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using TriAssess.Api.Authorization;
+using TriAssess.Api.DevTools;   // ⚠ DEV-ONLY — xoá cùng thư mục DevTools/
 using TriAssess.Api.Errors;
 using TriAssess.Api.Identity;
 using TriAssess.Api.Startup;
 using TriAssess.Application;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Application.Common.Options;
 using TriAssess.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -69,6 +71,23 @@ builder.Services.AddProblemDetails();
 const string frontendCorsPolicy = "Frontend";
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
+// Không khai `Cors:AllowedOrigins` thì lấy origin của `Frontend:BaseUrl` — một nguồn duy nhất cho
+// nơi frontend chạy. `Cors:AllowedOrigins` vẫn ghi đè được vì nó là DANH SÁCH: có lúc cần cả http
+// và https, hoặc thêm một origin cho bản staging.
+//
+// Đọc thẳng `configuration[...]` chứ không qua FrontendOptions: phải phân biệt được "người vận
+// hành ĐÃ khai BaseUrl" với "đang dùng default của class". Không khai gì cả thì CORS vẫn đóng —
+// thà frontend báo lỗi rõ ràng còn hơn đoán một origin rồi mở sai chỗ.
+if (allowedOrigins.Length == 0)
+{
+    var frontendBaseUrl = builder.Configuration[$"{FrontendOptions.SectionName}:{nameof(FrontendOptions.BaseUrl)}"];
+
+    if (!string.IsNullOrWhiteSpace(frontendBaseUrl))
+    {
+        allowedOrigins = [FrontendOptions.OriginOf(frontendBaseUrl)];
+    }
+}
+
 builder.Services.AddCors(options => options.AddPolicy(frontendCorsPolicy, policy =>
 {
     // Không cấu hình origin nào thì KHÔNG mở CORS — thà frontend báo lỗi rõ ràng còn hơn mở
@@ -94,9 +113,19 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     foreach (var proxy in knownProxies) options.KnownProxies.Add(IPAddress.Parse(proxy));
 });
 
-builder.Services.AddTriAssessSwagger();
+// ── ⚠ DEV-ONLY — GỠ TRƯỚC KHI NỘP ────────────────────────────────────────────
+// Bộ công cụ CRUD thô dùng khi test tay, KHÔNG thuộc đặc tả. Mặc định TẮT; bật bằng
+// `DevTools:Enabled` ở appsettings.Development.json, và luôn tắt ở Production.
+// Gỡ: xoá dòng này, dòng `app.WarnIfDevToolsEnabled()` bên dưới, using ở đầu file, và
+// thư mục `DevTools/`. Chi tiết: docs/dev-only-crud-endpoints.md.
+builder.Services.AddTriAssessDevTools(builder.Configuration);
+
+builder.Services.AddTriAssessSwagger(builder.Configuration);
 
 var app = builder.Build();
+
+// ⚠ DEV-ONLY — xoá cùng thư mục DevTools/ (docs/dev-only-crud-endpoints.md).
+app.WarnIfDevToolsEnabled();
 
 // ── Pipeline ──────────────────────────────────────────────────────────────────
 // Đứng đầu để bắt được cả lỗi của những middleware sau nó.
@@ -105,14 +134,22 @@ app.UseExceptionHandler();
 // Trước HTTPS redirection và rate limiter: cả hai cần IP và scheme THẬT của người dùng.
 if (knownProxies.Length > 0) app.UseForwardedHeaders();
 
-if (app.Environment.IsDevelopment())
+// Swagger bật ở Development VÀ Staging, tắt ở Production.
+//
+// Staging là môi trường cả nhóm dùng chung để test (docs/guides/deployment.md), nên nó cần
+// đúng bộ công cụ của máy dev: không có Swagger thì mỗi lần hợp đồng API đổi lại phải dựng
+// lại collection Postman. Production thì KHÔNG: Swagger ở đó công bố toàn bộ bề mặt API cho
+// người lạ, kể cả những endpoint mà `NFR-05` đang chặn ở tầng dưới.
+if (!app.Environment.IsProduction())
 {
     app.UseSwagger();
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "TriAssess API v1"));
 }
-else
+
+// NFR-04: chỉ phục vụ qua HTTPS, bật HSTS. Áp cho cả Staging lẫn Production — chỉ máy dev
+// được miễn, vì HSTS trên localhost khoá luôn mọi project khác chạy cùng cổng.
+if (!app.Environment.IsDevelopment())
 {
-    // NFR-04: chỉ phục vụ qua HTTPS, bật HSTS.
     app.UseHsts();
 }
 

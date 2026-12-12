@@ -65,4 +65,50 @@ public sealed class OpenApiDocumentTests(ApiTestFixture fixture)
         document.Components.Schemas[schemaId].Properties.Keys
             .Should().Contain(["success", "data", "meta"]);
     }
+
+    [Fact]
+    public void Mac_dinh_khong_operation_nao_mang_ghi_chu_cua_endpoint()
+    {
+        using var scope = fixture.Factory.Services.CreateScope();
+        var provider = scope.ServiceProvider.GetRequiredService<ISwaggerProvider>();
+
+        var document = provider.GetSwagger("v1");
+
+        var conGhiChu = document.Paths
+            .SelectMany(path => path.Value.Operations.Select(op => new
+            {
+                Label = $"{op.Key.ToString().ToUpperInvariant()} {path.Key}",
+                op.Value.Summary,
+                op.Value.Description,
+            }))
+            .Where(x => !string.IsNullOrWhiteSpace(x.Summary) || !string.IsNullOrWhiteSpace(x.Description))
+            .Select(x => x.Label)
+            .ToList();
+
+        conGhiChu.Should().BeEmpty(
+            "SwaggerNotesFilter gỡ summary và description của mọi operation — ghi chú ở "
+            + "docs/api/endpoint-notes.md, sinh bằng node docs/api/build-endpoint-notes.mjs");
+
+        document.Tags?.Where(tag => !string.IsNullOrWhiteSpace(tag.Description))
+            .Should().BeNullOrEmpty("mô tả của tag cũng đến từ <summary> ở cấp lớp controller");
+    }
+
+    [Fact]
+    public async Task Bat_Swagger_ShowOperationNotes_thi_ghi_chu_hien_lai()
+    {
+        // Công tắc phải thật sự đảo được. Nếu không, cách duy nhất để xem lại ghi chú trên Swagger
+        // là sửa code — và lúc đó người ta sẽ sửa bằng cách xoá hẳn filter.
+        await using var factory = new TriAssessApiFactory(new Dictionary<string, string?>
+        {
+            ["Swagger:ShowOperationNotes"] = "true",
+        });
+
+        using var scope = factory.Services.CreateScope();
+        var provider = scope.ServiceProvider.GetRequiredService<ISwaggerProvider>();
+
+        var document = provider.GetSwagger("v1");
+
+        document.Paths["/api/v1/terms/{id}"].Operations.Values
+            .Should().Contain(op => !string.IsNullOrWhiteSpace(op.Summary));
+    }
 }

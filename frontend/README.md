@@ -2,9 +2,13 @@
 
 React 18 + TypeScript + Vite. Nói chuyện với `backend/` qua REST `api/v1` và (giai đoạn sau) SignalR.
 
-> **Trạng thái: MỚI CHỈ CÓ BỘ KHUNG.** Chưa có màn hình, route, hay lệnh gọi API nào được hiện thực.
-> Những gì đã xong là: cấu hình build, lint, test, cấu trúc thư mục, và `.env.example`.
-> `src/App.tsx` là trang tạm, người làm màn hình đầu tiên sẽ thay nó.
+> **Trạng thái: 43/44 màn đã dựng** (SCR-03 một phần). Router thật ở `src/app/router/`,
+> 12 thư mục `features/` khớp 12 module backend, `lib/api-client.ts` đã viết, bộ token của `/DESIGN.md` v2
+> đã vào `src/styles/globals.css`.
+> **Màn nào xong, màn nào chưa: bảng §7 của `docs/design/frontend-flows.md`** — đó là nơi duy nhất giữ
+> trạng thái từng màn, file này không nhắc lại để khỏi lệch.
+> **Backend xong 12/12 module.** FE đã theo kịp API ngày 2026-11-23 (ACD 1.1.0, OBS 1.1.0, REG 1.2.0,
+> USR 1.2.0, FWK 1.1.0, SCH 1.1.0). Còn thiếu: kênh realtime `FR-OBS-11` (SignalR), SCR-03 dạng 5 mốc.
 
 ---
 
@@ -13,7 +17,7 @@ React 18 + TypeScript + Vite. Nói chuyện với `backend/` qua REST `api/v1` v
 ```bash
 cd frontend
 cp .env.example .env.local     # rồi mở ra điền các field có <...>
-npm install
+npm ci                         # cây đã khoá; thêm package thì dùng npm install <tên>
 npm run dev                    # http://localhost:5173
 ```
 
@@ -21,10 +25,14 @@ Backend phải chạy song song (`dotnet run --project src/TriAssess.Api` ở th
 mọi request sẽ lỗi mạng.
 
 **Cổng 5173 là cố định, đừng đổi.** `vite.config.ts` đặt `strictPort: true` có chủ ý: backend ghim
-cứng origin `http://localhost:5173` ở `Cors:AllowedOrigins` và `Google:AllowedRedirectUris`. Nếu để
-Vite tự nhảy sang 5174 khi 5173 bị chiếm, Google trả `redirect_uri_mismatch` và CORS chặn mọi
-request — mà thông điệp lỗi hiện ra **không hề nhắc tới cổng**, nên sẽ mất rất nhiều thời gian để lần
-ra. Thà để Vite báo "port in use" ngay.
+origin `http://localhost:5173` ở **một** chỗ — `Frontend:BaseUrl` trong
+`appsettings.Development.json` — và cả origin của CORS lẫn allow-list callback của Google đều dẫn
+xuất từ đó. Nếu để Vite tự nhảy sang 5174 khi 5173 bị chiếm, Google trả `redirect_uri_mismatch` và
+CORS chặn mọi request — mà thông điệp lỗi hiện ra **không hề nhắc tới cổng**, nên sẽ mất rất nhiều
+thời gian để lần ra. Thà để Vite báo "port in use" ngay.
+
+Thật sự phải chạy cổng khác thì sửa `Frontend:BaseUrl` cho khớp, rồi thêm URL callback mới vào
+_Authorized redirect URIs_ của OAuth client ở Google Cloud Console.
 
 ---
 
@@ -56,8 +64,7 @@ frontend/
 ├── e2e/                      Playwright spec (.spec.ts). KHÔNG để file test Vitest ở đây.
 ├── public/                   Asset phục vụ nguyên trạng (favicon, robots.txt). Không qua bundler.
 └── src/
-    ├── main.tsx              Điểm vào: tạo root, nạp globals.css
-    ├── App.tsx               Trang tạm — sẽ bị thay bằng <RouterProvider>
+    ├── main.tsx              Điểm vào: tạo root, nạp globals.css, gắn <RouterProvider>
     ├── vite-env.d.ts         Khai kiểu cho biến môi trường (xem §6)
     │
     ├── app/                  Khởi tạo app — KHÔNG chứa logic nghiệp vụ
@@ -107,24 +114,22 @@ Dùng **đúng** mã ba chữ của SRS làm tên thư mục, không tự dịch
 (`features/sch/` chứ không `features/scheduling/`). Nhờ vậy `FR-SCH-04` trong tài liệu tra được ra thư
 mục code chỉ bằng mắt.
 
-| Thư mục          | Module                      | Function | Trạng thái backend                                       |
-| ---------------- | --------------------------- | -------- | -------------------------------------------------------- |
-| `features/auth/` | Xác thực                    | 6        | **Xong** — 9 endpoint, API doc §3 có input/output đầy đủ |
-| `features/usr/`  | Người dùng và hệ thống      | 6        | Chỉ `FR-USR-05` (privacy notice) đã có                   |
-| `features/acd/`  | Thiết lập học vụ            | 9        | Chưa                                                     |
-| `features/reg/`  | Phạm vi và truy vết         | 10       | Chưa                                                     |
-| `features/fwk/`  | Khung đánh giá              | 7        | Chưa                                                     |
-| `features/sch/`  | Xếp lịch                    | 13       | Chưa                                                     |
-| `features/evd/`  | Minh chứng                  | 8        | Chưa                                                     |
-| `features/obs/`  | Ghi nhận của các nguồn      | 11       | Chưa                                                     |
-| `features/ai/`   | AI Assessment Service       | 5        | Chưa                                                     |
-| `features/anl/`  | Analytics Engine            | 4        | Chưa                                                     |
-| `features/tri/`  | Triangulation và quyết định | 14       | Chưa                                                     |
-| `features/rpt/`  | Báo cáo                     | 5        | Chưa                                                     |
+| Thư mục          | Module                      | Function | Trạng thái backend                                                                                                |
+| ---------------- | --------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `features/auth/` | Xác thực                    | 6        | **Xong** — 9 endpoint, API doc §3 có input/output đầy đủ                                                          |
+| `features/usr/`  | Người dùng và hệ thống      | 6        | **Xong** — 25 endpoint; `FR-USR-02` ở SCR-14                                                                      |
+| `features/acd/`  | Thiết lập học vụ            | 9        | **Xong** — 27 endpoint                                                                                            |
+| `features/reg/`  | Phạm vi và truy vết         | 10       | **Xong** — 20 endpoint                                                                                            |
+| `features/fwk/`  | Khung đánh giá              | 7        | **Xong** — 17 mục tài liệu (18 action)                                                                            |
+| `features/sch/`  | Xếp lịch                    | 13       | **Xong** — 27 endpoint                                                                                            |
+| `features/evd/`  | Minh chứng                  | 8        | 7/8 FR xong — 11 endpoint (`EVD-05` là job nền)                                                                   |
+| `features/obs/`  | Ghi nhận của các nguồn      | 11       | **Xong** — 20 mục tài liệu (26 action); chưa có SignalR cho `OBS-11`                                              |
+| `features/ai/`   | AI Assessment Service       | 5        | **Xong** — 9 endpoint; panel ở SCR-42 (hội đồng) và màn minh chứng của GVHD, công tắc theo kỳ ở `/admin/settings` |
+| `features/anl/`  | Analytics Engine            | 4        | **Xong** — 5 endpoint                                                                                             |
+| `features/tri/`  | Triangulation và quyết định | 14       | **Xong** — ma trận, quyết định, điểm, mục cần xử lý ở SCR-42; chuyển hạng mục SCR-29                              |
+| `features/rpt/`  | Báo cáo                     | 5        | **Xong** — tiến độ SCR-27, xuất SCR-28, thông báo SCR-05, kết quả sinh viên SCR-57/58                             |
 
-Chỉ `features/auth/` được dựng sẵn thư mục con, vì nó là module duy nhất backend đã xong. Mười một
-module còn lại hiện chỉ có một thư mục rỗng — **khi bắt đầu làm module nào thì dựng thư mục con theo
-đúng khuôn của `auth/`** ở trên.
+Đã dựng thư mục con cho cả 12 module. Module mới thì dựng theo khuôn của `auth/` ở trên.
 
 ### 3.3 Ba luật về ranh giới thư mục
 
@@ -152,7 +157,7 @@ Phân vai rõ, đừng trộn:
 **Không copy dữ liệu từ Query sang Zustand.** Đó là nguồn của bug "dữ liệu cũ sau khi mutation" —
 cache của Query đã là nguồn sự thật, và nó tự invalidate được.
 
-### 4.1 Những thứ `lib/api-client.ts` phải lo (chưa viết)
+### 4.1 Những thứ `lib/api-client.ts` phải lo
 
 1. `baseURL` lấy từ `config/env.ts`, không hard-code.
 2. Gắn `Authorization: Bearer {accessToken}`.
@@ -273,12 +278,11 @@ Sinh viên. Tài khoản giữ nhiều role chọn bảng bằng tab (`/?view=pm
 
 Mỗi dashboard có hai danh sách:
 
-| | Là gì |
-| --- | --- |
-| `panels` | Panel đã có dữ liệu thật — component nằm trong module của nó, `features/<mã>/components/DashboardPanels.tsx` |
-| `planned` | Panel đã biết sẽ có nhưng module chưa xong — hiện thành dòng "Sẽ gắn vào bảng này" kèm mã FR đang chờ |
+|           | Là gì                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------ |
+| `panels`  | Panel đã có dữ liệu thật — component nằm trong module của nó, `features/<mã>/components/DashboardPanels.tsx` |
+| `planned` | Panel đã biết sẽ có nhưng module chưa xong — hiện thành dòng "Sẽ gắn vào bảng này" kèm mã FR đang chờ        |
 
 **Làm xong một module thì gắn nó vào dashboard** theo ba bước ghi ở đầu `registry.ts`: viết panel trong
 module, chuyển dòng `planned` tương ứng sang `panels`, chạy `npm test` (`registry.test.ts` kiểm id trùng
 và lưới 12 cột không bị lỗ). Không cần sửa router, `HomePage` hay `RoleDashboard`.
-

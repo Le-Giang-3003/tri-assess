@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Common.Models;
+using TriAssess.Domain.Academic;
+using TriAssess.Domain.Scheduling;
 
 namespace TriAssess.Application.Academic.Common;
 
@@ -126,6 +128,17 @@ public sealed class AssignmentGuard(IApplicationDbContext db) : IAssignmentGuard
 
     public Task<bool> IsTeamSupervisorAsync(int userId, int teamId, CancellationToken cancellationToken) =>
         db.TeamSupervisors.AnyAsync(s => s.TeamId == teamId && s.LecturerId == userId, cancellationToken);
+
+    public Task<bool> IsTeamReviewerAsync(int userId, int teamId, CancellationToken cancellationToken) =>
+        db.ReviewSessions
+            .Where(s => s.TeamId == teamId && s.Status != ReviewSessionStatuses.Cancelled)
+            .Join(
+                db.CouncilMembers.Where(
+                    m => m.LecturerId == userId && m.CouncilRole == CouncilRoles.Reviewer),
+                session => session.CouncilSlot.CouncilId,
+                member => member.CouncilId,
+                (_, member) => member.LecturerId)
+            .AnyAsync(cancellationToken);
 
     public async Task EnsureTeamLeaderAsync(int userId, int teamId, CancellationToken cancellationToken)
     {

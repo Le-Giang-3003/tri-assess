@@ -9,34 +9,8 @@ import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
 
 import { DASHBOARD_ORDER, DASHBOARDS } from './registry';
+import { readLastView, rememberView, roleForView, VIEW } from './role-view';
 import { RoleDashboard } from './RoleDashboard';
-
-/** Giá trị `?view=` của từng role — ngắn, đọc được trên URL. */
-const VIEW: Record<AccountRole, string> = {
-  Admin: 'admin',
-  ProgramManager: 'pm',
-  Lecturer: 'lecturer',
-  Student: 'student',
-};
-
-const LAST_VIEW_KEY = 'triassess.home.view';
-
-/** Bảng xem lần trước — tiện riêng của từng trình duyệt; đọc hỏng thì coi như chưa có. */
-function readLastView(): string | null {
-  try {
-    return localStorage.getItem(LAST_VIEW_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function rememberView(view: string) {
-  try {
-    localStorage.setItem(LAST_VIEW_KEY, view);
-  } catch {
-    // Trình duyệt chặn lưu trữ: lần sau mở bảng đầu tiên, không sao.
-  }
-}
 
 /** Hàng tab chữ khi tài khoản giữ nhiều role — nằm TRÊN tiêu đề vì nó đổi cả tiêu đề. */
 function RoleSwitcher({ roles, active }: { roles: AccountRole[]; active: AccountRole }) {
@@ -76,7 +50,7 @@ export function HomePage() {
   const [params] = useSearchParams();
   // Thứ tự: ?view trên URL → bảng xem lần trước → bảng đầu tiên theo thứ tự role.
   const wanted = params.get('view') ?? readLastView();
-  const active = roles.find((r) => VIEW[r] === wanted) ?? roles[0];
+  const active = roleForView(roles, wanted);
   // Ghi nhớ sau khi render, không trong lúc render: render phải không có tác dụng phụ.
   useEffect(() => {
     if (active && roles.length > 1) rememberView(VIEW[active]);

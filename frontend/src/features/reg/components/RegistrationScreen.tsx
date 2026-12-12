@@ -8,9 +8,11 @@ import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
+import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useTeam, useTerms } from '@/features/acd/api/acd-api';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
+import { statusTone } from '@/lib/status-tone';
 import { cn } from '@/lib/utils';
 
 import {
@@ -44,7 +46,7 @@ function Timeline({
   return (
     <ol
       aria-label="Chuỗi phiên bản, mới nhất trước"
-      className="divide-border border-border divide-y border-y"
+      className="record-scroll divide-border border-border divide-y border-y"
     >
       {versions.map((v) => (
         <li key={v.id}>
@@ -60,10 +62,14 @@ function Timeline({
             <span className="figures w-10 shrink-0 text-base font-semibold">{v.versionLabel}</span>
             <span className="min-w-0 flex-1 text-sm">
               <span className="flex flex-wrap items-center gap-2">
-                <StatusTag tone={v.status === 'Baseline' ? 'strong' : 'neutral'}>
+                <StatusTag
+                  tone={
+                    v.status === 'Baseline' ? 'success' : v.status === 'Draft' ? 'warning' : 'info'
+                  }
+                >
                   {VERSION_STATUS_LABEL[v.status]}
                 </StatusTag>
-                {isReturned(v) && <StatusTag>Bị trả lại</StatusTag>}
+                {isReturned(v) && <StatusTag tone="alert">Bị trả lại</StatusTag>}
               </span>
               <span className="figures text-muted-foreground mt-1 block text-xs">
                 {formatCount(v.featureCount)} tính năng · {formatCount(v.changeCount)} thay đổi ·{' '}
@@ -82,7 +88,11 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
     <div className="space-y-8">
       <div>
         <h3 className="text-sm font-semibold">Tính năng</h3>
-        <ul className="divide-border border-border mt-2 divide-y border-y">
+        <ul
+          className="record-scroll divide-border border-border mt-2 divide-y border-y"
+          aria-label="Tính năng của phiên bản"
+          tabIndex={0}
+        >
           {detail.features.map((f) => (
             <li
               key={f.id}
@@ -110,7 +120,11 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
               : 'Chưa có dòng nào.'}
           </p>
         ) : (
-          <ol className="divide-border border-border mt-2 divide-y border-y">
+          <ol
+            className="record-scroll divide-border border-border mt-2 divide-y border-y"
+            aria-label="Thay đổi của phiên bản"
+            tabIndex={0}
+          >
             {detail.changes.map((c) => (
               <li
                 key={c.id}
@@ -159,6 +173,9 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
     })),
   );
   const [file, setFile] = useState<File | null>(null);
+  const snapshot = JSON.stringify({ features, changes });
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+  const unsaved = snapshot !== savedSnapshot;
   const badRow =
     patch.error instanceof ApiError && patch.error.code === 'REGISTRATION_CHANGE_REASON_REQUIRED'
       ? Number(patch.error.problem.sequence)
@@ -183,20 +200,29 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
         <ChangeEditor rows={changes} onChange={setChanges} badRow={badRow} />
       </div>
       {patch.error && <ProblemNotice error={patch.error} messages={REG_MESSAGES} />}
-      {patch.isSuccess && <Note icon={CircleCheck}>Đã lưu bản nháp.</Note>}
+      {patch.isSuccess && (
+        <Note dismissible icon={CircleCheck}>
+          Đã lưu bản nháp.
+        </Note>
+      )}
       <Button
         type="button"
         disabled={invalid || patch.isPending}
         onClick={() =>
-          patch.mutate({
-            features: features.map((f) => ({
-              ...f,
-              code: f.code.trim(),
-              title: f.title.trim(),
-              actorName: f.actorName.trim(),
-            })),
-            changes: changes.map(toChangeInput),
-          })
+          void patch
+            .mutateAsync({
+              features: features.map((f) => ({
+                ...f,
+                code: f.code.trim(),
+                title: f.title.trim(),
+                actorName: f.actorName.trim(),
+              })),
+              changes: changes.map(toChangeInput),
+            })
+            .then(
+              () => setSavedSnapshot(snapshot),
+              () => undefined,
+            )
         }
       >
         Lưu bản nháp
@@ -205,7 +231,7 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
       <div className="border-border space-y-3 border-t pt-6">
         <h3 className="text-sm font-semibold">Gửi GVHD duyệt</h3>
         <p className="text-muted-foreground max-w-[64ch] text-xs">
-          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa 50 MB; server lưu SHA-256 để nhóm
+          Lưu bản nháp trước. File phiếu .docx hoặc .pdf, tối đa {MAX_UPLOAD_MB} MB. Mã SHA-256 giúp
           đối chiếu đúng bản đã gửi.
         </p>
         <label htmlFor="submit-file" className="sr-only">
@@ -216,11 +242,16 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
           variant="default"
           label="Gửi GVHD"
           confirmLabel="Gửi phiên bản"
-          disabled={!file}
+          disabled={!file || invalid || unsaved || patch.isPending}
           consequence={`Gửi v${detail.version.versionLabel} kèm ${file?.name ?? 'file'}. Trong lúc GVHD xem, nhóm không sửa được; bị trả lại thì sửa tiếp.`}
           pending={submit.isPending}
           onConfirm={() => submit.mutateAsync(file!)}
         />
+        {unsaved && (
+          <p role="status" className="text-muted-foreground text-sm">
+            Có thay đổi chưa lưu. Lưu bản nháp trước khi gửi GVHD.
+          </p>
+        )}
         {submit.error && <ProblemNotice error={submit.error} messages={REG_MESSAGES} />}
       </div>
     </div>
@@ -256,6 +287,7 @@ function SupervisorActions({
               onConfirm={() => review.mutateAsync({ action: 'approve' })}
             />
             <InlineConfirm
+              variant="destructive"
               label="Trả lại"
               confirmLabel="Trả lại cho nhóm"
               consequence="Phiên bản về Nháp để nhóm sửa. Nhận xét được giữ lại làm lịch sử."
@@ -335,13 +367,16 @@ function VersionPanel({
           <div className="space-y-8">
             <dl className="border-border border-t">
               <Row label="Trạng thái">
-                {VERSION_STATUS_LABEL[v.status]}
+                <StatusTag tone={statusTone(v.status)}>{VERSION_STATUS_LABEL[v.status]}</StatusTag>
                 {isReturned(v) && ' · bị trả lại'}
               </Row>
               <Row label="File">{v.fileName ?? <Missing>Chưa gửi lần nào</Missing>}</Row>
               <Row label="SHA-256">
                 {v.sha256 ? (
-                  <span className="figures text-xs break-all">{v.sha256}</span>
+                  <details className="text-xs">
+                    <summary className="figures cursor-pointer">{v.sha256.slice(0, 12)}…</summary>
+                    <span className="figures break-all">{v.sha256}</span>
+                  </details>
                 ) : (
                   <Missing />
                 )}
@@ -377,7 +412,7 @@ function VersionPanel({
               </Note>
             )}
             {v.sequence === 1 && (
-              <Note icon={Lock}>
+              <Note dismissible icon={Lock}>
                 Phiếu v1.0 là bản đã đăng ký với Nhà trường — không bao giờ sửa được.
               </Note>
             )}
@@ -422,7 +457,7 @@ function InitialUpload({ teamId }: { teamId: number }) {
       <FeatureEditor rows={features} onChange={setFeatures} />
       {upload.error && <ProblemNotice error={upload.error} messages={REG_MESSAGES} />}
       <InlineConfirm
-        variant="default"
+        variant="create"
         label={
           <>
             <FilePlus2 aria-hidden="true" />
@@ -469,7 +504,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
       messages={{ FORBIDDEN_ASSIGNMENT: 'Bạn không thuộc nhóm này và không phải GVHD của nhóm.' }}
     >
       {(list) => {
-        const current = selected ?? list[0]?.id ?? null;
+        const current = list.some((v) => v.id === selected) ? selected : (list[0]?.id ?? null);
         const pending = list.find((v) => v.status === 'Draft' || v.status === 'Submitted');
         const baseline = list.find((v) => v.status === 'Baseline');
         const isMemberOnly = !access.isLeader && !access.isSupervisor && !access.isPm;
@@ -484,7 +519,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 </p>
               </div>
             )}
-            <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+            <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
               <Section
                 id="versions"
                 title="Phiên bản"
@@ -508,7 +543,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                   <div className="mt-4 space-y-2">
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="create"
                       disabled={!!pending || !!baseline || create.isPending}
                       onClick={() =>
                         void create.mutateAsync().then(

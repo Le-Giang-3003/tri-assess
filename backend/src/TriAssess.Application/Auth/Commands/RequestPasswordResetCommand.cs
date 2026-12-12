@@ -49,10 +49,12 @@ public sealed class RequestPasswordResetCommandHandler(
     IEmailSender emailSender,
     IDateTimeProvider clock,
     IOptions<AuthOptions> authOptions,
+    IOptions<FrontendOptions> frontendOptions,
     ILogger<RequestPasswordResetCommandHandler> logger)
     : IRequestHandler<RequestPasswordResetCommand>
 {
     private readonly AuthOptions _auth = authOptions.Value;
+    private readonly FrontendOptions _frontend = frontendOptions.Value;
 
     public async Task Handle(RequestPasswordResetCommand request, CancellationToken cancellationToken)
     {
@@ -93,8 +95,9 @@ public sealed class RequestPasswordResetCommandHandler(
 
         await db.SaveChangesAsync(cancellationToken);
 
-        var resetLink = _auth.PasswordResetLinkTemplate.Replace(
-            "{token}", Uri.EscapeDataString(tokenValue), StringComparison.Ordinal);
+        // Link trỏ tới route của FRONTEND, không tới endpoint của API — dựng từ `Frontend:BaseUrl`
+        // để không phải khai lại origin lần thứ ba (xem <remarks> của FrontendOptions).
+        var resetLink = _frontend.BuildPasswordResetLink(tokenValue);
 
         await emailSender.SendPasswordResetAsync(
             user.Email, user.FullName, resetLink, validFor, cancellationToken);

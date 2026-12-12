@@ -52,7 +52,7 @@ lúc đó DTO chuyển sang `Common/Models/` (ví dụ `AuthSessionDto` dùng b�
 | **Query** không bao giờ đổi dữ liệu | Query có side effect là bug chờ nổ |
 | Một handler làm **một việc** | Handler 300 dòng là dấu hiệu nên tách command |
 | Handler **không gọi handler khác** | Dùng chung thì tách ra service ở Application hoặc method ở Domain |
-| Validator chỉ kiểm **hình dạng đầu vào** | Quy tắc cần truy vấn database thuộc handler (xem SRS §2.3 cột Tầng) |
+| Validator chỉ kiểm **hình dạng đầu vào** | Quy tắc cần truy vấn database thuộc handler (xem SRS §5.1 cột Tầng) |
 
 ### 2.2 Bắt buộc có comment trên mỗi Command, Query và Handler
 
@@ -181,6 +181,85 @@ của hệ thống là hằng số chuỗi của Domain nên không cần conver
 điều kiện chuyển trạng thái mốc). Để mặc định thì frontend nhận `0`, `1`, `2` và mọi thứ lệch ngay khi ai đó
 thêm một giá trị vào giữa.
 
+### 2.7 Controller — đặt tên theo TÀI NGUYÊN, một controller một file
+
+Controller là tầng mỏng nhất của hệ thống nhưng là chỗ người mới mở ra đầu tiên. Bốn luật dưới đây có vì
+12 module hiện thực qua 12 đợt, và mỗi đợt không có luật là một đợt trôi theo gu của người viết — đã phải
+dọn một lần: ba file `SchedulingController.cs`, `RegistrationController.cs`, `ReportsController.cs` từng
+**không chứa class nào cùng tên**, mở ra tìm class trùng tên thì không có.
+
+| # | Luật | Vì sao |
+| --- | --- | --- |
+| 1 | **Tên controller = đoạn TÀI NGUYÊN của route**, không phải tên module SRS | Đây là quy ước của ASP.NET Core. `api/v1/councils` → `CouncilsController`. `Scheduling`, `Registration`, `Triangulation` là tên **module**, không phải tài nguyên HTTP — đọc tên không biết nó phục vụ đường nào |
+| 2 | **Một controller một file, tên file = tên class** | Quy ước C#. Vi phạm là người đọc không tìm được class bằng tên file, và `git log --follow` trên một controller kéo theo lịch sử của ba controller khác |
+| 3 | **`[Route]` khai tường minh tới đoạn tài nguyên**, không dừng ở `[Route("api/v1")]` | Prefix trần làm hình dạng route vô hình ở mức class; phải đọc từng `[HttpGet("...")]` mới biết controller phục vụ gì |
+| 4 | **Module SRS ghi ở `<summary>`**, không ghi vào tên class | Một tài nguyên có thể nhận endpoint của nhiều module (xem `MeController` dưới đây). Tên phản ánh **route**, doc comment phản ánh **truy vết FR** |
+
+**`MeController` là mẫu của luật 1 và 4.** Nó phục vụ `api/v1/me` và gom endpoint của **ba module**:
+`PUT /me/research-consent` + `PUT /me/github-username` (USR), `GET /me/schedule` (SCH),
+`GET /me/results` + `/me/notifications*` (RPT). Gom theo route là **đúng**, vì chính hợp đồng API chọn
+`/me/*` làm prefix cho mọi thao tác "lên chính mình" (`docs/api/usr.md`, `sch.md`, `rpt.md` đều ghi vậy).
+Tách thành `MeUsrController` / `MeSchController` / `MeRptController` thì ba class tranh một prefix, Swagger
+loãng ra mà không được gì. Module nằm ở `<summary>`: `/// USR · Các thao tác của người dùng lên CHÍNH MÌNH`.
+
+**Hai controller ĐƯỢC chia một tài nguyên** khi chúng khác nhau về vai hoặc về phân quyền — hiện có bốn
+chỗ như vậy, và `review-sessions` đã lên **bốn** class chứ không còn là một cặp:
+
+| Tài nguyên | Hai controller | Ranh giới |
+| --- | --- | --- |
+| `api/v1/teams` | `TeamsController` + `TeamRegistrationController` | Nhóm (ACD) vs phiếu đăng ký của nhóm (REG) |
+| `api/v1/rounds` | `RoundsController` + `RoundSchedulingController` | Vòng đời mốc (ACD) vs xếp lịch cho mốc (SCH) |
+| `api/v1/privacy-notice` | `PrivacyNoticeController` + `PrivacyNoticeAdminController` | Người dùng xác nhận vs ADM đăng phiên bản |
+| `api/v1/review-sessions` | `ReviewSessionsController` + `CouncilSessionController`, và `TriangulationController` + `DecisionsController` trỏ vào | PM dời/huỷ lượt (SCH) vs hội đồng chấm trong lượt (OBS). Hai class sau phục vụ tài nguyên riêng của mình nhưng có action neo vào lượt (TRI), vì lúc tạo thì quyết định chưa có id |
+
+Khi làm vậy thì `<summary>` của **cả hai** phải nói rõ ranh giới. `ReviewSessionsController` là mẫu:
+*"Các thao tác MỞ, KHOÁ và ĐÓNG một lượt thuộc FR-OBS-10 (module OBS), không ở đây: chúng do thành viên
+hội đồng thực hiện, còn mọi thứ ở controller này là của PM."* Thiếu câu đó thì người sau thêm endpoint vào
+sai controller, và sai controller nghĩa là sai `[Authorize]` — một lỗ phân quyền, không phải một lỗi thẩm mỹ.
+**Đổi tên file và class KHÔNG đổi route.** Mọi controller khai `[Route]` bằng **chuỗi literal**; không chỗ
+nào dùng token `[controller]`, và không có `CreatedAtAction` hay `nameof(XController)` nào. Nên tách file
+hay đổi tên class là refactor an toàn: hợp đồng API, `docs/api/*.md` và collection Postman không bị ảnh
+hưởng. Kiểm lại trước khi tin:
+
+```bash
+grep -rn '\[controller\]' src/TriAssess.Api/          # phải không có kết quả
+grep -rnE 'nameof\([A-Za-z]+Controller\)|CreatedAtAction' src/TriAssess.Api/Controllers/
+```
+
+**Nợ đã biết, đừng thêm vào:** năm controller còn khai `[Route("api/v1")]` trần — `AiRunsController`,
+`AnalyticsController`, `ObservationsController`, `SubmissionsController`, `TriangulationController`.
+Sửa chúng khi có việc đi ngang qua; **controller mới thì theo đủ bốn luật ngay**.
+
+**`DecisionsController` đã sửa, và nó là mẫu cho năm cái còn lại.** Prefix thành `api/v1/decisions`;
+tám action bỏ đoạn `decisions/` khỏi template vì prefix đã mang nó; hai action của tài nguyên **khác**
+— `GET` + `POST /review-sessions/{id}/decision` — khai **template tuyệt đối** `"/api/v1/…"`, dạng mà
+ASP.NET Core hiểu là bỏ qua prefix của class (precedent: `FrameworksController` với
+`/api/v1/framework-codes/{code}/history`). Đây là chỗ dễ làm hỏng hợp đồng API nhất trong cả §2.7, nên
+**đừng sửa mà không đo**: tính route hiệu lực của cả 217 action từ source, so trước/sau, sửa đúng thì
+không một route nào đổi.
+
+**Luật 2 nay đã sạch, và không quay lại im lặng được nữa.** Bốn file từng chứa hai controller đã được
+tách ở commit `6247fa6` (2026-12-05) thành `MinutesController.cs`, `ImportBatchesController.cs`,
+`RoomsController.cs`, `TeamRepositoryController.cs` — không đổi một dòng logic nào, nên route không
+đụng tới. Từ cùng commit đó `docs/api/build-endpoint-notes.mjs` kiểm luôn §7c bằng đúng một phép so
+`c.file !== c.name + '.cs'`, nên một controller khai sai file hiện ngay ở bảng *Chỗ chưa chuẩn* của
+`docs/api/endpoint-notes.md` **và** của `endpoint-notes/<module>.md` ở lần sinh lại kế tiếp.
+
+Đếm lại hiện trạng từ code — hiện **40 controller class trong 41 file, 217 action**. Hai số đầu lệch
+nhau một là ĐÚNG: file thứ 41 là `ApiControllerBase.cs`, nó không chứa controller nào nên vòng lặp
+dưới đây bỏ qua nó.
+
+```bash
+ls src/TriAssess.Api/Controllers/*.cs | wc -l
+grep -hoE 'public sealed class [A-Za-z]+Controller' src/TriAssess.Api/Controllers/*.cs | wc -l
+
+# file nào có tên KHÔNG khớp class nào bên trong (phải không in ra gì)
+for f in src/TriAssess.Api/Controllers/*.cs; do
+  b=$(basename "$f" .cs); [ "$b" = ApiControllerBase ] && continue
+  grep -qE "class $b\b" "$f" || echo "LỆCH: $f"
+done
+```
+
 ---
 
 ## 3. Xử lý lỗi — mã lỗi phải chuẩn xác
@@ -278,7 +357,8 @@ dotnet run --project src/TriAssess.Api          # chạy API, Swagger ở /swagg
 # EF Core — luôn chạy từ thư mục backend/
 dotnet ef migrations add <Tên> \
   --project src/TriAssess.Infrastructure \
-  --startup-project src/TriAssess.Api
+  --startup-project src/TriAssess.Api \
+  --output-dir Persistence/Migrations
 dotnet ef database update \
   --project src/TriAssess.Infrastructure \
   --startup-project src/TriAssess.Api
@@ -319,7 +399,7 @@ dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
 | 4 | **Fake sinh giá trị theo bộ đếm phải dùng CHUNG trong một test** | `SqliteException: UNIQUE constraint failed: RefreshTokens.TokenHash` trong test có hai lần đăng nhập | Hai instance `FakeSecureTokenService` riêng đều sinh `token-0001`. Nâng fake lên field của test class |
 | 5 | **`PrivacyNoticeContent` không được đặt tên `PrivacyNotice`** | `CS0118: 'PrivacyNotice' is a namespace but is used like a type` | Trùng với namespace `TriAssess.Application.PrivacyNotice`. Đừng đặt tên type trùng tên namespace của module |
 | 6 | **Thử lại sau `DbUpdateConcurrencyException` phải `ChangeTracker.Clear()` rồi đọc lại**, không chỉ `Reload` | `AuditLogs` có hai dòng cho một thay đổi; dòng thừa mang giá trị cũ đã sai | `AuditLogInterceptor` thêm dòng audit vào ChangeTracker **trước** khi lưu; lần lưu hỏng để lại chúng ở trạng thái `Added`. Mẫu đúng: `RecordFailedAttemptAsync` trong `SignInWithPasswordCommand`, vòng thử lại trong `SessionIssuer.IssueAsync`, nhánh xung đột của `RefreshSessionCommand` |
-| 7 | **Đổi kiểu một cột thuộc khoá chính trong migration** | `dotnet ef migrations add` sinh `AlterColumn` trơn; trên SQL Server lệnh đó lỗi vì khoá chính phụ thuộc cột | Sửa tay migration: `DropPrimaryKey` → `AlterColumn` → `AddPrimaryKey`. Dữ liệu cũ không chuyển kiểu được thì phải xử lý **trước** — xem `PrivacyNoticeVersions` (và comment `ACID tradeoff` của nó: xoá dữ liệu chỉ được vì chưa deploy). Luôn xem `dotnet ef migrations script` trước khi commit |
+| 7 | **Đổi kiểu một cột thuộc khoá chính trong migration** | `dotnet ef migrations add` sinh `AlterColumn` trơn; trên SQL Server lệnh đó lỗi vì khoá chính phụ thuộc cột | Sửa tay migration: `DropPrimaryKey` → `AlterColumn` → `AddPrimaryKey`. Dữ liệu cũ không chuyển kiểu được thì phải xử lý **trước** — xem migration `PrivacyNoticeVersions` trong `git log` — nó không còn trong cây sau khi lịch sử migration được gộp ngày 2026-12-01 — và comment `ACID tradeoff` của nó: xoá dữ liệu chỉ được vì chưa deploy. Luôn xem `dotnet ef migrations script` trước khi commit |
 | 8 | **Mọi request của TestServer chung một "IP"** | Test gọi `/auth/login` nhận `429 RATE_LIMITED` khi chạy cả bộ, nhưng xanh khi chạy riêng | Host chung của collection đặt hạn mức theo IP rất cao. Test về hạn mức dựng host riêng: `new TriAssessApiFactory(new Dictionary<string, string?> { ["Auth:LoginRequestsPerMinutePerIp"] = "3" })` — xem `RateLimitingTests` |
 | 9 | **`ExecuteInTransactionAsync` có thể chạy operation NHIỀU lần** | Hai lần đăng phiên bản thông báo song song: một bên `500` với `Violation of PRIMARY KEY … duplicate key value is (4)` dù transaction là `Serializable` | `EnableRetryOnFailure` coi deadlock `1205` là lỗi tạm thời và chạy lại lambda; entity `Added` của lần hỏng vẫn nằm trong ChangeTracker nên lần sau lưu cả hai. `ExecuteInTransactionAsync` đã `ChangeTracker.Clear()` trước mỗi lần chạy lại — vì vậy operation **phải tự đọc trong lambda** mọi entity nó sửa; entity đọc trước khi gọi sẽ bị tách khỏi context ở lần chạy lại. Chỉ lộ trên SQL Server thật (SQLite của integration test không deadlock) |
 | 10 | **`datetime2` không lưu `DateTimeKind`** | Response trả `"2026-10-21T06:41:39.04"` không có `Z` khi giá trị đọc từ DB, nhưng có `Z` khi vừa tạo trong request — frontend hiểu nhầm thành giờ địa phương | `ApplicationDbContext.ConfigureConventions` gắn `UtcDateTimeConverter` cho mọi `DateTime`/`DateTime?`; đừng gỡ. Test hồi quy `Thoi_gian_doc_tu_database_luon_co_hau_to_Z` |
@@ -327,3 +407,4 @@ dotnet test  tests/TriAssess.Api.IntegrationTests --no-build
 | 12 | **Khoá ngoại TỰ THAM CHIẾU trong một lần ghi phải gán NAVIGATION, không gán Id** | `CHECK constraint failed: CK_AssessmentRounds_FrameworkOrSourceRound` khi clone chuỗi mốc (`FR-ACD-09`) | Mốc đích chưa có `Id` trước `SaveChanges`, nên mẫu "ghi với `SourceRoundId = null` rồi sửa sau" bị CHECK từ chối ngay ở lệnh INSERT đầu. Gán `cloned.SourceRound = clonedBinding` để EF tự sắp thứ tự insert và tự điền khoá ngoại trong **cùng một** lần lưu |
 | 13 | **Test double của hàng đợi việc nền KHÔNG được chạy việc ngay trong request** | `dotnet test` **treo** (không đỏ) ở test import | Host test dùng **một** `SqliteConnection` cho cả host; chạy việc nền lồng trong request làm hai `DbContext` cùng mở trên một connection và chặn nhau. Production không có vấn đề đó vì việc chạy SAU request với connection riêng từ pool. `ImmediateBackgroundJobQueue` **giữ việc lại**; test gọi `Factory.RunPendingJobsAsync()` trước khi poll |
 | 14 | **Enum C# trong response ra JSON là SỐ nếu không đăng ký converter** | Test đọc `GetString()` trên field enum nhận `InvalidOperationException: ... target element has type 'Number'` | `Program.cs` đã `AddJsonOptions` với `JsonStringEnumConverter` (`docs/api/README.md` §1.2). Đừng gỡ; và khi thêm enum mới vào DTO thì không cần làm gì thêm |
+| 15 | **Repo KHÔNG ghim SDK, nên mỗi máy build bằng một compiler khác** | `dotnet build` đỏ ở máy mình mà CI xanh trên đúng commit đó, với lỗi không liên quan gì tới thay đổi của mình | Không có `global.json`, nên `dotnet` lấy SDK **mới nhất đã cài**; CI thì `setup-dotnet` ghim `8.0.x` → `8.0.428`. Đã gặp hai kiểu: SDK 9.0.321 báo `CS1998` ở một test `async` không `await` (`TreatWarningsAsErrors` biến nó thành lỗi), và SDK 8.0.1xx báo `CS0121` ambiguous cho `string.Split` khi đối số là **collection expression**. Cả hai đã chữa tại gốc nên cây build xanh trên 8.0.134, 9.x, 11.x và 8.0.428 của CI — **đừng chữa bằng cách thêm `global.json`**: ghim một phiên bản mà máy khác không có thì `dotnet` không chạy nổi. Trước khi kết luận "CI hỏng", chạy `dotnet --version` và so với `dotnet-version` trong `.github/workflows/ci.yml` |

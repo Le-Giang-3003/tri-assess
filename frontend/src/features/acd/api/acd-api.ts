@@ -214,6 +214,7 @@ export function useRound(id: number) {
   return useQuery({
     queryKey: [...ACD, 'round', id],
     queryFn: () => apiRequest<Round>({ method: 'GET', url: `/rounds/${id}` }),
+    enabled: id > 0,
   });
 }
 
@@ -251,6 +252,11 @@ export function usePublishedFrameworks(milestoneType: MilestoneType | undefined)
 export const useCreateRound = (termId: number) =>
   useAcdMutation((body: RoundBody) =>
     apiRequest<Round>({ method: 'POST', url: `/terms/${termId}/rounds`, data: body }),
+  );
+
+export const useDeleteRounds = (termId: number) =>
+  useAcdMutation((roundIds: number[]) =>
+    apiRequest<void>({ method: 'POST', url: `/terms/${termId}/rounds/delete`, data: { roundIds } }),
   );
 
 export const useUpdateRound = (id: number) =>

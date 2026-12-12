@@ -96,7 +96,7 @@ public sealed class FrameworkPublishTests : IDisposable
     [Fact]
     public async Task Nhan_dinh_Number_thieu_nguong_thi_bi_chan_CLAIM_MISSING_THRESHOLD()
     {
-        // Đây đúng là tình trạng của R2-05 và C4 trong bộ seed: ngưỡng chưa chốt (SRS §5.3 #4),
+        // Đây đúng là tình trạng của R2-05 và C4 trong bộ seed: ngưỡng chưa chốt (SRS §5.4 #4),
         // nên preflight liệt kê đúng hai ô đó cho PM.
         var framework = _db.AddFramework(
             MilestoneTypes.DesignReview, "SE-REVIEW-2", status: FrameworkStatuses.Draft);
@@ -322,7 +322,7 @@ public sealed class FrameworkPublishTests : IDisposable
 
     /// <summary>
     /// Bỏ trống ngưỡng của một nhận định đã dựng sẵn — đúng tình trạng của R2-05 và C4 trong bộ
-    /// seed (SRS §5.3 #4). Phải sửa entity rồi lưu, vì tham số <c>threshold: null</c> của
+    /// seed (SRS §5.4 #4). Phải sửa entity rồi lưu, vì tham số <c>threshold: null</c> của
     /// <c>AddClaim</c> mang nghĩa "dùng giá trị mặc định hợp lệ", không phải "để trống".
     /// </summary>
     private void ClearThreshold(ClaimDefinition claim)

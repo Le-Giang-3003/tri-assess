@@ -95,9 +95,11 @@ internal sealed class UpdateDemoWorkflowCommandValidator : AbstractValidator<Upd
 /// giá trị cũ/mới, đúng tiêu chí chấp nhận của FR-REG-09.
 /// </para>
 /// <para>
-/// <b>Phản biện (REV) chưa được tính vào nhánh sau khi chốt:</b> <c>CouncilMembers</c> thuộc
-/// module SCH và chưa hiện thực, nên hiện chỉ GVHD của nhóm sửa được. Khi SCH lên, thêm một nhánh
-/// ở <see cref="EnsureCanEditAsync"/>; hợp đồng API và mã lỗi không đổi.
+/// <b>Sau khi chốt, GVHD <i>hoặc</i> phản biện sửa được</b> — đúng chữ của FR-REG-09. Hai vai được
+/// hỏi ở <see cref="EnsureCanEditAsync"/> theo thứ tự GVHD trước, phản biện sau, vì GVHD là đường
+/// đi thường xuyên và chỉ nhánh phản biện mới phải join tới <c>CouncilMembers</c>. Phép kiểm phản
+/// biện hỏi theo <b>NHÓM</b> chứ không theo một lượt (<c>IAssignmentGuard.IsTeamReviewerAsync</c>):
+/// FR-REG-09 nói về con người của nhóm, không về một buổi cụ thể.
 /// </para>
 /// <para>
 /// Tập use case được thay bằng cách GỘP theo <c>UseCaseId</c> chứ không xoá sạch rồi thêm lại:
@@ -162,8 +164,14 @@ public sealed class UpdateDemoWorkflowCommandHandler(
     }
 
     /// <summary>
-    /// Chưa chốt → chỉ leader. Đã chốt → chỉ GVHD của nhóm, và phải có ghi chú (FR-REG-09).
+    /// Chưa chốt → chỉ leader. Đã chốt → GVHD <b>hoặc phản biện</b> của nhóm, và phải có ghi chú
+    /// (FR-REG-09).
     /// </summary>
+    /// <remarks>
+    /// Hai vai chứ không một: FR-REG-09 ghi actor là <c>SYS, SUP, REV</c> và tiêu chí chấp nhận là
+    /// <i>"changes need a note from the supervisor or a reviewer"</i>. Phạm vi của phản biện là
+    /// NHÓM, không phải một lượt — xem <c>IAssignmentGuard.IsTeamReviewerAsync</c>.
+    /// </remarks>
     private async Task EnsureCanEditAsync(
         DemoWorkflow workflow,
         string? changeNote,
@@ -184,7 +192,16 @@ public sealed class UpdateDemoWorkflowCommandHandler(
             throw RegistrationErrors.DemoWorkflowsFrozen(workflow.FrozenAt!.Value);
         }
 
-        await assignmentGuard.EnsureTeamSupervisorAsync(userId, workflow.TeamId, cancellationToken);
+        // GVHD được hỏi TRƯỚC vì đó là đường đi thường xuyên; chỉ khi không phải GVHD mới tra
+        // CouncilMembers, nên lần sửa của GVHD không phải trả giá cho một truy vấn join ba bảng.
+        var isSupervisor = await assignmentGuard.IsTeamSupervisorAsync(
+            userId, workflow.TeamId, cancellationToken);
+
+        if (!isSupervisor
+            && !await assignmentGuard.IsTeamReviewerAsync(userId, workflow.TeamId, cancellationToken))
+        {
+            throw RegistrationErrors.DemoWorkflowEditorNotAssigned(userId, workflow.TeamId);
+        }
 
         if (string.IsNullOrWhiteSpace(changeNote))
         {

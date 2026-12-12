@@ -15,7 +15,7 @@ namespace TriAssess.Application.Registration.Common;
 /// hẳn sang SQL. Ở đây <see cref="ToDto(UseCase)"/> và <see cref="ToDto(DemoWorkflow)"/> nhận
 /// entity ĐÃ LOAD, vì ba cờ <c>isCompleted</c> / <c>isClaimedButNotVerified</c> /
 /// <c>isContradictedByDemo</c> phải đi qua <see cref="UseCaseCompletion"/> — BR-33 sống ở Domain
-/// (SRS §2.3 cột Tầng), và viết lại nó thành biểu thức SQL ở đây là tạo ra bản thứ hai của chính
+/// (SRS §5.1 cột Tầng), và viết lại nó thành biểu thức SQL ở đây là tạo ra bản thứ hai của chính
 /// quy tắc mà BR-33 tồn tại để giữ cho nhất quán. Điều đó an toàn vì mọi danh sách của REG đều
 /// giới hạn theo MỘT NHÓM: vài chục use case, vài workflow — không phải tập mở.
 /// </para>

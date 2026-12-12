@@ -152,7 +152,7 @@ route('/map', { scr: null, title: 'Bản đồ FR' }, () => {
       { caption: mod }), { aside: `${list.length} function` });
   }).join('');
   return page({
-    title: 'Bản đồ FR', desc: 'Mỗi function của SRS §3.2 dẫn tới đúng màn và đúng vai. Bấm một ô để chuyển vai và mở màn đó.',
+    title: 'Bản đồ FR', desc: 'Mỗi function của SRS §3 dẫn tới đúng màn và đúng vai. Bấm một ô để chuyển vai và mở màn đó.',
     body: `${intro}<div class="mt6" style="max-width:24rem">${field('Lọc function', input({ inp: 'frq', value: ui('frq', ''), ph: 'Mã hoặc tên, ví dụ TRI-04' }), 'Gõ rồi bấm Lọc')}<div class="mt2">${btn('Lọc', { act: 'ui', arg: 'noop|1', icon: 'search' })}</div></div><div class="stack mt6" style="--gap:3rem">${groups || '<p class="empty">Không có function nào khớp.</p>'}</div>`,
   });
 });

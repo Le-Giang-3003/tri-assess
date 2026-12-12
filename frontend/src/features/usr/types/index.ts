@@ -26,6 +26,19 @@ export interface UserRole {
   managedBy: 'Import' | 'Admin';
 }
 
+/**
+ * Body của `POST /users`. Chỉ hai role vận hành — `Lecturer` và `Student` vẫn chỉ đến từ import
+ * (BR-06). Để trống `password` thì tài khoản đăng nhập bằng Google.
+ */
+export interface CreateUserBody {
+  email: string;
+  fullName: string;
+  password?: string;
+  role?: 'Admin' | 'ProgramManager';
+  lecturerCode?: string;
+  department?: string;
+}
+
 export interface UserDetail {
   id: number;
   email: string;
@@ -177,4 +190,18 @@ export interface PermissionConflictQuery {
   termId?: number;
   roundId?: number;
   teamId?: number;
+}
+
+/** FR-USR-02 — một khoá của danh mục ĐÓNG (docs/api/usr.md 1.2.0). Không khoá nào là secret. */
+export interface SystemSetting {
+  key: string;
+  /** Giá trị đang có hiệu lực — đã lưu, hoặc mặc định của danh mục. */
+  value: string;
+  valueType: 'Boolean' | 'Integer' | 'String';
+  description: string;
+  isRequired: boolean;
+  /** false = chưa ai sửa, đang dùng giá trị mặc định. */
+  isStored: boolean;
+  updatedByUserId: number | null;
+  updatedAt: string | null;
 }

@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import { ClientPaged } from '@/components/common/ClientPaged';
 import { Missing, StatusTag } from '@/components/common/DataList';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -30,7 +31,7 @@ function CreateTerm() {
       <p className="text-sm font-medium">Kỳ mới — tạo sẵn 7 phần OGA theo syllabus</p>
       <TermFields />
       {create.error && <ProblemNotice error={create.error} messages={TERM_MESSAGES} />}
-      <Button type="submit" disabled={create.isPending}>
+      <Button variant="create" type="submit" disabled={create.isPending}>
         Tạo kỳ
       </Button>
     </form>
@@ -44,12 +45,13 @@ export default function TermsPage() {
 
   return (
     <Page
+      className="acd-workspace"
       title="Kỳ học & OGA"
-      description="Một kỳ gom nhóm, chuỗi mốc và bảy phần điểm OGA. Hạn chốt baseline đặt ở đây; GVHD chốt phiếu đăng ký trước hạn đó."
+      description="Một kỳ gom nhóm, chuỗi mốc và bảy phần điểm OGA. Hạn chốt baseline đặt ở đây."
       actions={
         <Button
           type="button"
-          variant="outline"
+          variant={creating ? 'outline' : 'create'}
           aria-expanded={creating}
           onClick={() => setCreating(!creating)}
         >
@@ -71,56 +73,67 @@ export default function TermsPage() {
             </p>
           ) : (
             <Section id="terms" title="Các kỳ" aside="mới nhất trước">
-              <div className="relative -mx-4 overflow-x-auto px-4">
-                <table className="ledger min-w-[720px]">
-                  <caption className="sr-only">Các kỳ học; mở một kỳ để sửa kỳ và phần OGA</caption>
-                  <thead>
-                    <tr className="border-border text-muted-foreground border-b text-left text-xs">
-                      <th scope="col">Kỳ</th>
-                      <th scope="col">Thời gian</th>
-                      <th scope="col">Hạn baseline</th>
-                      <th scope="col">Trạng thái</th>
-                      <th scope="col" className="num">
-                        Nhóm
-                      </th>
-                      <th scope="col" className="num">
-                        Mốc
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {list.map((t) => (
-                      <tr key={t.id} className="border-border border-b">
-                        <td>
-                          <Link
-                            to={ROUTES.pmTerm(t.id)}
-                            className="font-medium underline-offset-2 hover:underline"
-                          >
-                            <span className="figures">{t.code}</span> · {t.name}
-                          </Link>
-                        </td>
-                        <td className="figures whitespace-nowrap">
-                          {formatDate(t.startDate)} – {formatDate(t.endDate)}
-                        </td>
-                        <td className="figures whitespace-nowrap">
-                          {t.baselineDeadline ? (
-                            formatDateTime(t.baselineDeadline)
-                          ) : (
-                            <Missing>Chưa đặt</Missing>
-                          )}
-                        </td>
-                        <td>
-                          <StatusTag tone={t.status === 'Active' ? 'strong' : 'neutral'}>
-                            {TERM_STATUS_LABEL[t.status]}
-                          </StatusTag>
-                        </td>
-                        <td className="figures num">{formatCount(t.teamCount)}</td>
-                        <td className="figures num">{formatCount(t.roundCount)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ClientPaged items={list}>
+                {(rows) => (
+                  <div
+                    className="usr-table-scroll record-scroll"
+                    role="region"
+                    aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"
+                    tabIndex={0}
+                  >
+                    <table className="ledger min-w-[720px]">
+                      <caption className="sr-only">
+                        Các kỳ học; mở một kỳ để sửa kỳ và phần OGA
+                      </caption>
+                      <thead>
+                        <tr className="border-border text-muted-foreground border-b text-left text-xs">
+                          <th scope="col">Kỳ</th>
+                          <th scope="col">Thời gian</th>
+                          <th scope="col">Hạn baseline</th>
+                          <th scope="col">Trạng thái</th>
+                          <th scope="col" className="num">
+                            Nhóm
+                          </th>
+                          <th scope="col" className="num">
+                            Mốc
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((t) => (
+                          <tr key={t.id} className="border-border border-b">
+                            <td>
+                              <Link
+                                to={ROUTES.pmTerm(t.id)}
+                                className="font-medium underline-offset-2 hover:underline"
+                              >
+                                <span className="figures">{t.code}</span> · {t.name}
+                              </Link>
+                            </td>
+                            <td className="figures whitespace-nowrap">
+                              {formatDate(t.startDate)} – {formatDate(t.endDate)}
+                            </td>
+                            <td className="figures whitespace-nowrap">
+                              {t.baselineDeadline ? (
+                                formatDateTime(t.baselineDeadline)
+                              ) : (
+                                <Missing>Chưa đặt</Missing>
+                              )}
+                            </td>
+                            <td>
+                              <StatusTag tone={t.status === 'Active' ? 'success' : 'neutral'}>
+                                {TERM_STATUS_LABEL[t.status]}
+                              </StatusTag>
+                            </td>
+                            <td className="figures num">{formatCount(t.teamCount)}</td>
+                            <td className="figures num">{formatCount(t.roundCount)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </ClientPaged>
             </Section>
           )
         }

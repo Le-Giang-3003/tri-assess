@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace TriAssess.Application.Scheduling.Common;
 
 /// <summary>
-/// Trọng số của các MỤC TIÊU MỀM mà pha 1 tối ưu hoá (SRS §3.2.6.1) và của pha 2.
+/// Trọng số của các MỤC TIÊU MỀM mà pha 1 tối ưu hoá (SRS §5.4) và của pha 2.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -12,7 +12,7 @@ namespace TriAssess.Application.Scheduling.Common;
 /// vào <c>ScheduleRuns.Parameters</c>, nên một lần chạy cũ vẫn giải thích được về sau.
 /// </para>
 /// <para>
-/// Ràng buộc CỨNG không có trọng số — chúng không đánh đổi được (SRS §3.2.6.1). Chỉ mục tiêu mềm
+/// Ràng buộc CỨNG không có trọng số — chúng không đánh đổi được (SRS §5.4). Chỉ mục tiêu mềm
 /// ở đây.
 /// </para>
 /// </remarks>

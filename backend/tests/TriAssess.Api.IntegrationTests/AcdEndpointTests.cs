@@ -410,6 +410,9 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
             frameworkId: framework.Id,
             slotRegistrationDeadline: new DateTime(2026, 11, 1, 17, 0, 0, DateTimeKind.Utc));
 
+        // `timeSlots.generated` đọc dữ liệu thật từ đợt SCH nên nó CHẶN khi mốc chưa có slot nào.
+        await Factory.CreateTimeSlotsAsync(round.Id);
+
         var preflight = await (await pm.GetAsync($"/api/v1/rounds/{round.Id}/transitions/preflight"))
             .ReadAsync<JsonElement>();
 
@@ -420,13 +423,14 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
         target.GetProperty("to").GetString().Should().Be(RoundStatuses.SlotRegistration);
         target.GetProperty("canTransition").GetBoolean().Should().BeTrue();
 
-        // Mục thuộc module SCH chưa hiện thực được báo cáo nguyên hình, kèm FR sẽ cấp dữ liệu.
-        var deferred = target.GetProperty("checks").EnumerateArray()
-            .Where(c => c.GetProperty("status").GetString() == "Deferred")
-            .ToList();
+        // SCH và TRI đã hiện thực nên MỌI điều kiện đọc được dữ liệu thật: không mục nào còn
+        // `Deferred`, và `status` của enum ra JSON là chuỗi PascalCase (NFR của §1.2 api doc).
+        target.GetProperty("checks").EnumerateArray()
+            .Should().OnlyContain(c => c.GetProperty("status").GetString() == "Passed");
 
-        deferred.Should().ContainSingle();
-        deferred[0].GetProperty("pendingFunction").GetString().Should().Be("FR-SCH-02");
+        target.GetProperty("checks").EnumerateArray()
+            .Single(c => c.GetProperty("key").GetString() == "timeSlots.generated")
+            .GetProperty("pendingFunction").ValueKind.Should().Be(JsonValueKind.Null);
 
         var result = await (await pm.PostAsJsonAsync($"/api/v1/rounds/{round.Id}/transitions", new
         {
@@ -435,7 +439,8 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
 
         result.GetProperty("from").GetString().Should().Be(RoundStatuses.Draft);
         result.GetProperty("to").GetString().Should().Be(RoundStatuses.SlotRegistration);
-        result.GetProperty("deferredChecks").GetArrayLength().Should().Be(1);
+        result.GetProperty("deferredChecks").GetArrayLength().Should().Be(0);
+        result.GetProperty("warningChecks").GetArrayLength().Should().Be(0);
         result.GetProperty("round").GetProperty("status").GetString().Should().Be(RoundStatuses.SlotRegistration);
     }
 
@@ -715,6 +720,60 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
 
         (await response.ReadProblemAsync()).Code.Should().Be("FORBIDDEN_ROLE",
             "FR-ACD-05 là của Student Leader");
+    }
+
+    [Fact]
+    public async Task PM_doc_duoc_ma_va_email_cua_nhom()
+    {
+        var pm = await ProgramManagerAsync("visipm");
+        var term = await Factory.CreateTermAsync("VIP26");
+
+        var leader = await Factory.CreateUserAsync(
+            "acd-vis-leader@fpt.edu.vn", roleId: RoleNames.Ids.Student);
+
+        await Factory.AddStudentProfileAsync(leader.Id);
+        var team = await Factory.CreateTeamAsync(term.Id, "VIP26SE001", leader.Id);
+
+        var detail = await (await pm.GetAsync($"/api/v1/teams/{team.Id}")).ReadAsync<JsonElement>();
+
+        var member = detail.GetProperty("members")[0];
+        member.GetProperty("email").GetString().Should().Be("acd-vis-leader@fpt.edu.vn");
+        member.GetProperty("studentCode").GetString().Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Sinh_vien_nhom_khac_doc_duoc_de_tai_nhung_ma_va_email_bi_che()
+    {
+        var term = await Factory.CreateTermAsync("VIS26");
+
+        var leader = await Factory.CreateUserAsync(
+            "acd-vis2-leader@fpt.edu.vn", roleId: RoleNames.Ids.Student);
+
+        var outsider = await Factory.CreateUserAsync(
+            "acd-vis2-outsider@fpt.edu.vn",
+            roleId: RoleNames.Ids.Student,
+            acknowledgePrivacyNotice: true);
+
+        await Factory.AddStudentProfileAsync(leader.Id);
+        await Factory.AddStudentProfileAsync(outsider.Id);
+        var team = await Factory.CreateTeamAsync(term.Id, "VIS26SE001", leader.Id);
+
+        var client = await Factory.CreateAuthenticatedClientAsync(outsider.Id);
+
+        var response = await client.GetAsync($"/api/v1/teams/{team.Id}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK,
+            "endpoint vẫn mở — hợp đồng `any` của docs/api/acd.md không đổi");
+
+        var detail = await response.ReadAsync<JsonElement>();
+        detail.GetProperty("projectCode").GetString().Should().Be("VIS26SE001");
+
+        var member = detail.GetProperty("members")[0];
+        member.GetProperty("email").ValueKind.Should().Be(JsonValueKind.Null,
+            "id nhóm là số tuần tự nên một endpoint mở mà trả email là một endpoint xuất danh bạ "
+            + "của cả trường (NFR-05 lớp 2)");
+        member.GetProperty("studentCode").ValueKind.Should().Be(JsonValueKind.Null);
+        member.GetProperty("fullName").GetString().Should().NotBeNullOrWhiteSpace();
     }
 
     [Fact]

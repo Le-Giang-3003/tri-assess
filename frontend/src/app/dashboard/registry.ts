@@ -14,39 +14,58 @@
 //  2. Ở file này, tìm dòng `planned` của role cần nó, chuyển sang `panels`: giữ `id`, `title`,
 //     `module`, `functions`; thêm `span` (cột trên lưới 12 từ xl) và `Component`. Bỏ `description`.
 //     Chưa có dòng `planned` nào hợp thì thêm thẳng vào `panels`.
-//  3. Chạy `npm test` — `registry.test.ts` kiểm id trùng và mỗi hàng của lưới đủ 12 cột.
+//  3. Xếp panel vào một khu ở `panel-grid.ts` (`ZONES`) — ngữ cảnh / việc cần xử lý / theo dõi /
+//     phụ. Không xếp thì nó rơi vào khu phụ, vẫn hiện nhưng không ai thấy nó đáng làm.
+//  4. Chạy `npm test` — `registry.test.ts` kiểm id trùng, `panel-grid.test.ts` kiểm mỗi KHU
+//     tròn 12 cột và không panel nào lọt ra ngoài.
 //
 // Một panel dùng cho nhiều role thì khai ở từng role — mỗi role một câu hỏi khác nhau, thứ tự
 // và độ rộng cũng khác nhau. Phân quyền vẫn do server kiểm (NFR-05): panel chỉ nằm ở dashboard
 // của role gọi được endpoint của nó, và panel theo phân công tự đọc `assignments` của `/auth/me`.
 
 import { MilestoneChainPanel, PmNextStepsPanel } from '@/features/acd/components/DashboardPanels';
-import { AdminCatalogsPanel, StudentEvidencePanel } from '@/features/evd/components/DashboardPanels';
+import {
+  LecturerAnalyticsPanel,
+  PmEarlyWarningsPanel,
+  StudentAnalyticsPanel,
+} from '@/features/anl/components/DashboardPanels';
+import {
+  AdminCatalogsPanel,
+  StudentEvidencePanel,
+} from '@/features/evd/components/DashboardPanels';
 import { FrameworkReadinessPanel } from '@/features/fwk/components/DashboardPanels';
 import {
-  MyRegistrationPanel,
+  ContributionsPanel,
+  CouncilSessionsPanel,
+  InternalAssessmentPanel,
+} from '@/features/obs/components/DashboardPanels';
+import {
+  MyOverviewPanel,
   MyTeamPanel,
-  MyTraceabilityPanel,
   StudentTodoPanel,
   SupervisedTeamsPanel,
 } from '@/features/reg/components/DashboardPanels';
+import { MyDecisionsPanel, RoundProgressPanel } from '@/features/rpt/components/DashboardPanels';
 import {
   LecturerAvailabilityPanel,
   LecturerSchedulePanel,
   PmSchedulePanel,
   StudentSchedulePanel,
 } from '@/features/sch/components/DashboardPanels';
+import { CarryOverPanel } from '@/features/tri/components/DashboardPanels';
 import {
   AccountsPanel,
   AdminAttentionPanel,
+  PermissionConflictsPanel,
   PrivacyNoticePanel,
   RecentActivityPanel,
+  SystemSettingsPanel,
 } from '@/features/usr/components/DashboardPanels';
 import type { AccountRole } from '@/types/auth';
 import type { DashboardDef } from '@/types/dashboard';
 
 /** Thứ tự bảng trong ô chọn khi một tài khoản giữ nhiều role. */
-export const DASHBOARD_ORDER: AccountRole[] = ['Admin', 'ProgramManager', 'Lecturer', 'Student'];
+export { DASHBOARD_ORDER } from './role-view';
 
 export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
   Admin: {
@@ -98,24 +117,24 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 12,
         Component: AdminCatalogsPanel,
       },
-    ],
-    planned: [
       {
         id: 'permission-report',
-        title: 'Báo cáo phân quyền',
+        title: 'Xung đột phân quyền',
         module: 'USR',
         functions: ['FR-USR-06'],
-        description:
-          'Ai giữ role và phân công nào; xung đột như GVHD ngồi hội đồng của chính nhóm mình.',
+        span: 7,
+        Component: PermissionConflictsPanel,
       },
       {
         id: 'settings',
         title: 'Cấu hình hệ thống & AI',
         module: 'USR',
         functions: ['FR-USR-02', 'FR-AI-05'],
-        description: 'Các khoá cấu hình, kỳ nào đang bật đánh giá bằng AI và ngân sách token.',
+        span: 5,
+        Component: SystemSettingsPanel,
       },
     ],
+    planned: [],
   },
 
   ProgramManager: {
@@ -138,7 +157,7 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         title: 'Chuỗi mốc',
         module: 'ACD',
         functions: ['FR-ACD-04', 'FR-ACD-08'],
-        span: 7,
+        span: 12,
         Component: MilestoneChainPanel,
       },
       {
@@ -154,34 +173,38 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         title: 'Xếp lịch hội đồng',
         module: 'SCH',
         functions: ['FR-SCH-05', 'FR-SCH-06', 'FR-SCH-10'],
-        span: 12,
+        span: 7,
         Component: PmSchedulePanel,
       },
-    ],
-    planned: [
       {
         id: 'progress',
         title: 'Tiến độ mốc',
         module: 'RPT',
         functions: ['FR-RPT-01'],
-        description:
-          'Theo từng mốc: slot đã xếp, bộ minh chứng đã niêm phong, quan sát, xung đột, quyết định, kết luận.',
+        span: 7,
+        Component: RoundProgressPanel,
       },
       {
         id: 'early-warnings',
         title: 'Cảnh báo sớm',
+        aside: 'theo mốc đang làm việc',
         module: 'ANL',
         functions: ['FR-ANL-04'],
-        description: 'Nhóm có dấu hiệu làm dồn hoặc đóng góp lệch trước mốc.',
+        span: 5,
+        Component: PmEarlyWarningsPanel,
       },
       {
+        // `FR-RPT-02` của dòng `planned` cũ đã bỏ: file tổng hợp mốc nằm ở màn Tiến độ mốc, panel
+        // này không hiện dữ liệu nào của nó, và `functions` chỉ được nêu thứ panel thật sự hiện.
         id: 'carry-over',
         title: 'Chuyển sang Council 2',
         module: 'TRI',
-        functions: ['FR-TRI-14', 'FR-RPT-02'],
-        description: 'Hạng mục không đạt chờ chuyển sang lần bảo vệ thứ hai, và file tổng hợp mốc.',
+        functions: ['FR-TRI-14'],
+        span: 12,
+        Component: CarryOverPanel,
       },
     ],
+    planned: [],
   },
 
   Lecturer: {
@@ -201,6 +224,33 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         Component: SupervisedTeamsPanel,
       },
       {
+        id: 'internal-assessment',
+        title: 'Đánh giá Internal',
+        aside: 'mốc chưa đóng của kỳ',
+        module: 'OBS',
+        functions: ['FR-OBS-01', 'FR-OBS-03'],
+        span: 7,
+        Component: InternalAssessmentPanel,
+      },
+      {
+        id: 'analytics',
+        title: 'Phân tích repository',
+        // Panel chỉ hiện cảnh báo sớm (FR-ANL-04); số liệu đóng góp đầy đủ nằm ở màn nó dẫn tới.
+        aside: 'cảnh báo sớm',
+        module: 'ANL',
+        functions: ['FR-ANL-04'],
+        span: 12,
+        Component: LecturerAnalyticsPanel,
+      },
+      {
+        id: 'councils',
+        title: 'Lượt chấm được phân công',
+        module: 'OBS',
+        functions: ['FR-OBS-04', 'FR-OBS-10'],
+        span: 7,
+        Component: CouncilSessionsPanel,
+      },
+      {
         id: 'availability',
         title: 'Lịch rảnh',
         module: 'SCH',
@@ -213,34 +263,11 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         title: 'Lịch của tôi',
         module: 'SCH',
         functions: ['FR-SCH-11'],
-        span: 7,
+        span: 5,
         Component: LecturerSchedulePanel,
       },
     ],
-    planned: [
-      {
-        id: 'councils',
-        title: 'Lượt chấm được phân công',
-        module: 'OBS',
-        functions: ['FR-OBS-04', 'FR-OBS-10'],
-        description: 'Lượt review bạn ngồi hội đồng, lượt nào chưa khoá đánh giá.',
-      },
-      {
-        id: 'internal-assessment',
-        title: 'Đánh giá Internal',
-        module: 'OBS',
-        functions: ['FR-OBS-01', 'FR-OBS-03'],
-        description:
-          'Nhóm hướng dẫn nào còn chưa ghi đánh giá Internal hoặc điểm OGA trước niêm phong.',
-      },
-      {
-        id: 'analytics',
-        title: 'Phân tích repository',
-        module: 'ANL',
-        functions: ['FR-ANL-03', 'FR-ANL-04'],
-        description: 'Đóng góp theo tuần và cảnh báo sớm của các nhóm bạn hướng dẫn.',
-      },
-    ],
+    planned: [],
   },
 
   Student: {
@@ -267,15 +294,6 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         Component: StudentEvidencePanel,
       },
       {
-        id: 'traceability',
-        title: 'Truy vết',
-        aside: 'tính năng → use case → workflow',
-        module: 'REG',
-        functions: ['FR-REG-10'],
-        span: 7,
-        Component: MyTraceabilityPanel,
-      },
-      {
         id: 'schedule',
         title: 'Lịch bảo vệ',
         module: 'SCH',
@@ -284,12 +302,12 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         Component: StudentSchedulePanel,
       },
       {
-        id: 'registration',
-        title: 'Phiếu đăng ký',
+        id: 'overview',
+        title: 'Hồ sơ nhóm',
         module: 'REG',
-        functions: ['FR-REG-02', 'FR-REG-03', 'FR-REG-05'],
-        span: 5,
-        Component: MyRegistrationPanel,
+        functions: ['FR-REG-02', 'FR-REG-03', 'FR-REG-05', 'FR-REG-10'],
+        span: 12,
+        Component: MyOverviewPanel,
       },
       {
         id: 'team',
@@ -299,29 +317,32 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         span: 7,
         Component: MyTeamPanel,
       },
-    ],
-    planned: [
-      {
-        id: 'contribution',
-        title: 'Bảng đóng góp',
-        module: 'OBS',
-        functions: ['FR-OBS-02'],
-        description: 'Ai phụ trách phần nào — khai trước mốc, GVHD xác nhận.',
-      },
       {
         id: 'decisions',
         title: 'Quyết định đã công bố',
         module: 'RPT',
         functions: ['FR-RPT-03', 'FR-TRI-11'],
-        description: 'Kết luận của nhóm và của chính bạn, mục cần xử lý và hạn phản hồi.',
+        span: 12,
+        Component: MyDecisionsPanel,
+      },
+      {
+        id: 'contribution',
+        title: 'Bảng đóng góp',
+        aside: 'mốc chưa đóng của kỳ',
+        module: 'OBS',
+        functions: ['FR-OBS-02'],
+        span: 5,
+        Component: ContributionsPanel,
       },
       {
         id: 'analytics',
         title: 'Phân tích repository',
         module: 'ANL',
         functions: ['FR-ANL-03'],
-        description: 'Commit theo tuần của từng thành viên và tỉ lệ PR có review.',
+        span: 7,
+        Component: StudentAnalyticsPanel,
       },
     ],
+    planned: [],
   },
 };

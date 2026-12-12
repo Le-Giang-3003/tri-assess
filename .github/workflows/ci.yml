@@ -1,0 +1,84 @@
+#  CI — chạy trên MỌI pull request và mọi push vào develop / main.
+#
+#  Đây là cổng chất lượng, KHÔNG deploy gì cả. Hai job chạy song song vì backend và
+#  frontend không phụ thuộc nhau; job nào đỏ thì PR đó không merge được (bật
+#  "Require status checks" ở Settings → Branches của repo).
+#
+#  Vì sao chạy được trên ubuntu: 341 integration test dùng SQLite in-memory
+#  (`TriAssessApiFactory`), KHÔNG cần SQL Server. Runner Linux nhanh hơn và rẻ hơn
+#  windows-latest khoảng 2 lần.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+# Push liên tiếp lên cùng một nhánh thì chỉ giữ lần chạy mới nhất.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — build + test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Chỉ định rõ 8.0.x: `Directory.Build.props` ghim TargetFramework net8.0.
+      # KHÔNG dùng `backend/TriAssess.slnx` ở đây — định dạng .slnx cần SDK mới và
+      # việc trỏ thẳng vào từng .csproj thì không phụ thuộc phiên bản SDK nào cả.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore backend/src/TriAssess.Api/TriAssess.Api.csproj
+
+      # TreatWarningsAsErrors=true trong Directory.Build.props — một warning là build đỏ.
+      - name: Build
+        run: dotnet build backend/src/TriAssess.Api/TriAssess.Api.csproj -c Release --no-restore
+
+      - name: Unit tests
+        run: dotnet test backend/tests/TriAssess.Application.UnitTests/TriAssess.Application.UnitTests.csproj -c Release
+
+      - name: Integration tests
+        run: dotnet test backend/tests/TriAssess.Api.IntegrationTests/TriAssess.Api.IntegrationTests.csproj -c Release
+
+  frontend:
+    name: Frontend — lint + test + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # `npm ci` xoá node_modules rồi cài ĐÚNG cây đã khoá trong package-lock.json,
+      # nên hai lần chạy từ cùng một commit luôn ra cùng một kết quả. Nó cũng thoát
+      # ngay khi package.json và lockfile lệch nhau — lỗi đó phải lộ ở CI, không phải
+      # lúc deploy. `npm install` trước đây từng crash ở runner với
+      # `Cannot read properties of null (reading 'edgesOut')` vì phải giải cây từ đầu.
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      # `npm run build` đã chạy `tsc -b` trước `vite build`, nên bước này phủ luôn typecheck.
+      - name: Build
+        run: npm run build

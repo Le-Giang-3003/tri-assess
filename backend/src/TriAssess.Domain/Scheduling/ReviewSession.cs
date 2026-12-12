@@ -20,7 +20,7 @@ namespace TriAssess.Domain.Scheduling;
 /// này phải bằng mốc của hội đồng.
 /// </para>
 /// <para>
-/// <see cref="JudgmentLockedAt"/> là <b>khoá thứ ba</b> của hệ thống (SRS §4.5): trước mốc này hội
+/// <see cref="JudgmentLockedAt"/> là <b>khoá thứ ba</b> của hệ thống (SRS §5.5.6): trước mốc này hội
 /// đồng không thấy bằng chứng Industry (BR-31) và không nhập điểm được (FR-TRI-13).
 /// </para>
 /// </remarks>
@@ -71,11 +71,11 @@ public class ReviewSession : IAuditable
 }
 
 /// <summary>
-/// Bốn trạng thái của một lượt review — Database Design §6.10, SRS §3.1.6.
+/// Bốn trạng thái của một lượt review — Database Design §6.10, SRS §3.1.5.
 /// </summary>
 /// <remarks>
 /// Chủ sở hữu chuyển trạng thái: <b>FR-OBS-10</b> cho mở / đóng, <b>FR-SCH-12</b> cho huỷ. Không
-/// có FR nào khác được đổi cột này — mọi chuyển trạng thái phải có một FR làm chủ (SRS §3.1.6).
+/// có FR nào khác được đổi cột này — mọi chuyển trạng thái phải có một FR làm chủ (SRS §3.1.5).
 /// </remarks>
 public static class ReviewSessionStatuses
 {

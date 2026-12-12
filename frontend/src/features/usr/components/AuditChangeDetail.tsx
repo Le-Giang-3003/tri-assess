@@ -96,7 +96,7 @@ export function AuditChangeDetail({ item }: { item: AuditLogItem }) {
         <Dialog.Overlay className="bg-foreground/30 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-40 duration-200" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="border-border bg-background data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:animate-in data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-50 flex w-[min(36rem,100vw)] flex-col border-l shadow-xl duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          className="border-border bg-surface-raised data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:animate-in data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-50 flex w-[min(36rem,100vw)] flex-col border-l shadow-xl dark:shadow-none duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
         >
           <header className="border-border flex items-start justify-between gap-3 border-b px-5 py-4">
             <div className="min-w-0 space-y-1">

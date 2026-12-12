@@ -39,13 +39,18 @@ function EditTerm({ term }: { term: Term }) {
     <form onSubmit={submit} className="space-y-4">
       <TermFields term={term} />
       {update.error && <ProblemNotice error={update.error} messages={TERM_MESSAGES} />}
-      {update.isSuccess && <Note icon={CircleCheck}>Đã lưu kỳ {update.data.code}.</Note>}
+      {update.isSuccess && (
+        <Note dismissible icon={CircleCheck}>
+          Đã lưu kỳ {update.data.code}.
+        </Note>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={update.isPending}>
           Lưu kỳ
         </Button>
         {term.teamCount === 0 && (
           <InlineConfirm
+            variant="destructive"
             label="Xoá kỳ"
             confirmLabel={`Xoá ${term.code}`}
             consequence={`Xoá kỳ ${term.code} cùng chuỗi mốc và phần OGA của nó. Kỳ chưa có nhóm nào nên không mất dữ liệu sinh viên.`}
@@ -83,12 +88,17 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
   return (
     <div className="space-y-4">
       {set.isLocked && (
-        <Note icon={Lock}>
+        <Note dismissible icon={Lock}>
           Kỳ đã có <span className="figures font-semibold">{formatCount(set.ogaScoreCount)}</span>{' '}
           điểm OGA nên bộ phần điểm bị khoá — sửa sẽ làm sai điểm đã nhập.
         </Note>
       )}
-      <div className="relative -mx-4 overflow-x-auto px-4">
+      <div
+        className="usr-table-scroll record-scroll"
+        role="region"
+        aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"
+        tabIndex={0}
+      >
         <table className="ledger min-w-[460px]">
           <caption className="sr-only">Phần điểm OGA của kỳ</caption>
           <thead>
@@ -175,7 +185,11 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
           }}
         />
       )}
-      {save.isSuccess && <Note icon={CircleCheck}>Đã lưu bộ phần OGA.</Note>}
+      {save.isSuccess && (
+        <Note dismissible icon={CircleCheck}>
+          Đã lưu bộ phần OGA.
+        </Note>
+      )}
       {!set.isLocked && (
         <Button
           type="button"
@@ -209,6 +223,7 @@ export default function TermDetailPage() {
 
   return (
     <Page
+      className="acd-workspace"
       back={{ to: ROUTES.pmTerms, label: 'Kỳ học & OGA' }}
       title={t ? `${t.code} · ${t.name}` : 'Kỳ học'}
       actions={
@@ -229,11 +244,11 @@ export default function TermDetailPage() {
     >
       <Loaded query={term} rows={8} messages={{ NOT_FOUND: 'Không có kỳ này.' }}>
         {(t) => (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <Section id="info" title="Thông tin" className="xl:col-span-5">
               <dl className="border-border border-t">
                 <Row label="Trạng thái">
-                  <StatusTag tone={t.status === 'Active' ? 'strong' : 'neutral'}>
+                  <StatusTag tone={t.status === 'Active' ? 'success' : 'neutral'}>
                     {TERM_STATUS_LABEL[t.status]}
                   </StatusTag>
                 </Row>
@@ -267,7 +282,7 @@ export default function TermDetailPage() {
             <Section
               id="oga"
               title="Phần điểm OGA"
-              aside="bảy phần theo syllabus"
+              hint="bảy phần theo syllabus"
               className="xl:col-span-12"
             >
               <Loaded query={oga} rows={7}>

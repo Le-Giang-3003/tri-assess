@@ -18,7 +18,7 @@ namespace TriAssess.Application.Academic.Commands;
 /// <remarks>
 /// Đây là điều kiện tiên quyết của mục tiêu thứ hai của đề tài: trường chạy pilot kỳ sau với quy
 /// định có thể đã đổi. Nếu phải sửa code để dựng chuỗi mốc kỳ mới thì hệ thống chết khi nhóm tốt
-/// nghiệp (SRS §3.2.3).
+/// nghiệp (SRS §3.4).
 /// </remarks>
 public sealed record CloneTermRoundsCommand(
     int TargetTermId,

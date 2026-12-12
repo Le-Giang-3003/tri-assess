@@ -31,6 +31,7 @@ public sealed class UsrEndpointTests(ApiTestFixture fixture)
 
     [Theory]
     [InlineData("GET", "/api/v1/users")]
+    [InlineData("POST", "/api/v1/users")]
     [InlineData("GET", "/api/v1/users/1")]
     [InlineData("PUT", "/api/v1/users/1/roles/ProgramManager")]
     [InlineData("POST", "/api/v1/users/1/deactivate")]
@@ -62,6 +63,81 @@ public sealed class UsrEndpointTests(ApiTestFixture fixture)
         item.GetProperty("roles")[0].GetString().Should().Be("Admin");
         item.TryGetProperty("studentCode", out var code).Should().BeTrue("field rỗng trả null chứ không bị bỏ (§1.3)");
         code.ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    // ── POST /users · ngoại lệ hẹp của BR-06 (FR-USR-01) ────────────────────────
+
+    [Fact]
+    public async Task Admin_tao_tai_khoan_ProgramManager_kem_ho_so_giang_vien_nhan_201()
+    {
+        var admin = await ClientFor("usr-create-admin@fpt.edu.vn", RoleNames.Ids.Admin);
+
+        var response = await admin.PostAsJsonAsync("/api/v1/users", new
+        {
+            email = "usr-created-pm@fpt.edu.vn",
+            fullName = "PM Mới",
+            password = "MatKhau2026",
+            role = "ProgramManager",
+            lecturerCode = "GV-USR-CREATE",
+            department = "SE",
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var created = await response.ReadAsync<JsonElement>();
+        created.GetProperty("email").GetString().Should().Be("usr-created-pm@fpt.edu.vn");
+        created.GetProperty("roles")[0].GetProperty("name").GetString().Should().Be("ProgramManager");
+        created.GetProperty("createdAt").GetString().Should().EndWith("Z");
+
+        // Tài khoản vừa tạo phải tra được ngay ở SCR-10 — frontend điều hướng sang chi tiết bằng id này.
+        var id = created.GetProperty("id").GetInt32();
+        (await admin.GetAsync($"/api/v1/users/{id}")).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Tao_tai_khoan_voi_email_da_ton_tai_bi_tu_choi_bang_USER_EMAIL_TAKEN()
+    {
+        var admin = await ClientFor("usr-create-dup@fpt.edu.vn", RoleNames.Ids.Admin);
+
+        var response = await admin.PostAsJsonAsync("/api/v1/users", new
+        {
+            email = "usr-create-dup@fpt.edu.vn",
+            fullName = "Trùng email",
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await response.ReadProblemAsync()).Code.Should().Be("USER_EMAIL_TAKEN");
+    }
+
+    [Fact]
+    public async Task Tao_ProgramManager_khong_khai_ma_giang_vien_bi_tu_choi()
+    {
+        var admin = await ClientFor("usr-create-nolec@fpt.edu.vn", RoleNames.Ids.Admin);
+
+        var response = await admin.PostAsJsonAsync("/api/v1/users", new
+        {
+            email = "usr-create-nolec-target@fpt.edu.vn",
+            fullName = "Thiếu hồ sơ",
+            role = "ProgramManager",
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Code.Should().Be("PROGRAM_MANAGER_REQUIRES_LECTURER");
+    }
+
+    [Fact]
+    public async Task Tao_tai_khoan_voi_role_do_import_quan_bi_tu_choi_bang_VALIDATION_FAILED()
+    {
+        var admin = await ClientFor("usr-create-role@fpt.edu.vn", RoleNames.Ids.Admin);
+
+        var response = await admin.PostAsJsonAsync("/api/v1/users", new
+        {
+            email = "usr-create-role-target@fpt.edu.vn",
+            fullName = "Sinh viên tay",
+            role = "Student",
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Code.Should().Be("VALIDATION_FAILED");
     }
 
     [Fact]

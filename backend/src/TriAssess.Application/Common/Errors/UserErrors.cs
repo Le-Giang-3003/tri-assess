@@ -8,7 +8,7 @@ public static class UserErrors
 {
     // ── FR-USR-01 · Role ─────────────────────────────────────────────────────────
 
-    /// <summary>400 · <c>Lecturer</c>, <c>Student</c> chỉ do import gán (SRS §3.2.2).</summary>
+    /// <summary>400 · <c>Lecturer</c>, <c>Student</c> chỉ do import gán (SRS §3.3).</summary>
     public static BusinessRuleException RoleNotGrantable(string role) => new(
         $"Role {role} chỉ được gán qua import danh sách (FR-ACD-02, FR-ACD-06); Admin chỉ cấp và thu hồi Admin, ProgramManager.",
         ErrorCodes.RoleNotGrantable,
@@ -31,6 +31,18 @@ public static class UserErrors
         "Đây là Admin cuối cùng đang hoạt động. Cấp Admin cho một tài khoản khác trước.",
         ErrorCodes.LastActiveAdmin,
         "Không thể bỏ Admin cuối cùng");
+
+    /// <summary>409 · Email đã có tài khoản. Nói rõ email vì chỉ Admin gọi được endpoint này.</summary>
+    public static ConflictException UserEmailTaken(string email) => new(
+        $"Email {email} đã có tài khoản. Tra ở danh sách người dùng rồi cấp role cho tài khoản đó.",
+        ErrorCodes.UserEmailTaken,
+        "Email đã có tài khoản");
+
+    /// <summary>409 · Mã giảng viên đã có người giữ.</summary>
+    public static ConflictException LecturerCodeTaken(string lecturerCode) => new(
+        $"Mã giảng viên {lecturerCode} đã thuộc một tài khoản khác.",
+        ErrorCodes.LecturerCodeTaken,
+        "Mã giảng viên đã tồn tại");
 
     // ── FR-USR-04 · GitHub username ──────────────────────────────────────────────
 
@@ -75,4 +87,29 @@ public static class UserErrors
         "Lần xuất này đã lỗi nên không có file. Hãy tạo một lần xuất mới.",
         ErrorCodes.ReportFailed,
         "Lần xuất báo cáo đã lỗi");
+
+    // ── FR-USR-02 · Cấu hình hệ thống ───────────────────────────────────────────
+
+    /// <summary>404 · Khoá cấu hình không có trong danh mục.</summary>
+    /// <remarks>
+    /// Danh mục khoá là ĐÓNG (<c>SystemSettingCatalog</c>): không có endpoint tạo khoá mới, vì một
+    /// khoá gõ sai sẽ sống mãi trong bảng mà không code nào đọc nó.
+    /// </remarks>
+    public static NotFoundException SettingNotFound(string key) => new("khoá cấu hình", key);
+
+    /// <summary>400 · Giá trị không đúng dạng của khoá.</summary>
+    public static BusinessRuleException SettingValueInvalid(string key, string valueType) => new(
+        valueType switch
+        {
+            "Boolean" => $"Khoá {key} nhận giá trị `true` hoặc `false`.",
+            "Integer" => $"Khoá {key} nhận một số nguyên không âm.",
+            _ => $"Khoá {key} nhận một chuỗi không rỗng.",
+        },
+        ErrorCodes.SettingValueInvalid,
+        "Giá trị cấu hình không hợp lệ",
+        new Dictionary<string, object?>
+        {
+            ["settingKey"] = key,
+            ["settingValueType"] = valueType,
+        });
 }

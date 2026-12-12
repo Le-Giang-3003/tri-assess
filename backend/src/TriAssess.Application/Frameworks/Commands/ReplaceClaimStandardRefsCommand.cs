@@ -13,7 +13,7 @@ namespace TriAssess.Application.Frameworks.Commands;
 /// Tập dòng của <c>ClaimStandardRefs</c> trên toàn hệ thống CHÍNH LÀ "standards reference
 /// register" mà phiếu v1.1 §3.2f bàn giao, và nó cũng là thứ trả lời RQ1 — <i>trụ "industry
 /// standard" dựa trên chuẩn nào</i>. Vì vậy endpoint này không phải tiện ích phụ: không có nó thì
-/// một sản phẩm bàn giao của đề tài không tồn tại ⚠ SRS §5.3 #25 ghi nhận FR-FWK-03 chỉ là
+/// một sản phẩm bàn giao của đề tài không tồn tại ⚠ SRS v1.0 §5.3 #25 (Report 3 bỏ) ghi nhận FR-FWK-03 chỉ là
 /// <c>Should</c> trong khi register là cam kết.
 /// </remarks>
 public sealed record ReplaceClaimStandardRefsCommand(

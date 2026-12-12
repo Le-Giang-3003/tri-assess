@@ -32,8 +32,22 @@ namespace TriAssess.Api.Controllers;
 public sealed class ArtifactTypesController(ISender sender) : ApiControllerBase
 {
     /// <summary>FR-EVD-06 · Danh mục tag tài liệu.</summary>
+    /// <remarks>
+    /// <para>
+    /// <c>400</c> ở đây chỉ đến từ model binding — <c>includeInactive</c> không phải boolean. Không
+    /// có validator nào khác, vì endpoint không nhận gì ngoài một cờ.
+    /// </para>
+    /// <para>
+    /// Không có <c>FORBIDDEN_ROLE</c> và cũng không có <c>FORBIDDEN_ASSIGNMENT</c>: endpoint mở cho
+    /// mọi người đã đăng nhập nên lớp 1 không chặn ai, và không có phân công nào để kiểm. Ma trận
+    /// allow/deny của NFR-05 cho endpoint này vì vậy chỉ có hai ô, không phải bốn.
+    /// Lỗi: VALIDATION_FAILED · ACCOUNT_INACTIVE · PRIVACY_NOTICE_REQUIRED.
+    /// </para>
+    /// </remarks>
     [HttpGet]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ArtifactTypeDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<ArtifactTypeDto>>>> List(
         [FromQuery] ListArtifactTypesRequest request,
         CancellationToken cancellationToken) =>

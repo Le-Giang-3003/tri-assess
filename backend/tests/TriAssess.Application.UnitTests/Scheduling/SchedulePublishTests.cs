@@ -1,4 +1,6 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.EntityFrameworkCore;
+using TriAssess.Application.Academic.Common;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Scheduling.Commands;
 using TriAssess.Application.Scheduling.Common;
@@ -6,6 +8,8 @@ using TriAssess.Application.Scheduling.Queries;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Scheduling;
+
+using TriAssess.Application.Reporting.Common;
 
 namespace TriAssess.Application.UnitTests.Scheduling;
 
@@ -24,10 +28,21 @@ public sealed class SchedulePublishTests : IDisposable
 
     private SubmissionLockAt LockAt() => new(_fixture.Db.Context, _clock);
 
-    private ScheduleNotifier Notifier() => new(_fixture.Db.Context, _emails);
+    private ScheduleNotifier Notifier() => new(
+        _fixture.Db.Context,
+        _emails,
+        new NotificationWriter(_fixture.Db.Context, _clock, NullLogger<NotificationWriter>.Instance));
 
-    private PublishScheduleCommandHandler Publish() =>
-        new(_fixture.Db.Context, LockAt(), Notifier(), _clock);
+    private PublishScheduleCommandHandler Publish()
+    {
+        var readiness = new SchedulePublishReadiness(_fixture.Db.Context);
+        return new(_fixture.Db.Context,
+            LockAt(),
+            readiness,
+            new RoundTransitionPreflight(_fixture.Db.Context, readiness),
+            Notifier(),
+            _clock);
+    }
 
     private CreateCouncilCommandHandler CreateCouncil() => new(_fixture.Db.Context, LockAt());
 
@@ -74,6 +89,22 @@ public sealed class SchedulePublishTests : IDisposable
 
         (await _fixture.Db.Context.AssessmentRounds.FirstAsync(r => r.Id == _fixture.Round.Id))
             .Status.Should().Be(RoundStatuses.Submission);
+    }
+
+    [Fact]
+    public async Task Khong_cong_bo_lich_moc_sau_khi_moc_truoc_chua_dong()
+    {
+        var framework = _fixture.Db.AddFramework();
+        _fixture.Db.AddRound(_fixture.Term.Id, sequence: 1, frameworkId: framework.Id);
+        await ScheduleAllTeamsAsync();
+
+        var act = () => Publish().Handle(new PublishScheduleCommand(_fixture.Round.Id), default);
+        var error = (await act.Should().ThrowAsync<ConflictException>()).Which;
+
+        error.Code.Should().Be(ErrorCodes.ScheduleNotReadyToPublish);
+        var blockers = error.Extensions!["blockers"] as List<Dictionary<string, object?>>;
+        blockers.Should().Contain(b => (string?)b["constraint"] == "roundChain.previousClosed");
+        _fixture.Round.Status.Should().Be(RoundStatuses.Scheduling);
     }
 
     [Fact]

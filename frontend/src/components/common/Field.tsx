@@ -1,5 +1,6 @@
 import { type ComponentProps, forwardRef, type ReactNode, useId } from 'react';
 
+import { Hint } from '@/components/common/Hint';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
@@ -18,7 +19,7 @@ export const Select = forwardRef<HTMLSelectElement, ComponentProps<'select'>>(fu
       ref={ref}
       className={cn(
         control,
-        'h-9 pr-8 [&_option]:bg-popover [&_option]:text-popover-foreground',
+        '[&_option]:bg-popover [&_option]:text-popover-foreground h-9 pr-8',
         className,
       )}
       {...props}
@@ -58,12 +59,15 @@ export function Field({
     [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   return (
     <div className={cn('min-w-0 space-y-1.5', className)}>
-      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id}>{label}</Label>
+        {hint && <Hint>{hint}</Hint>}
+      </div>
       {children({ id, 'aria-invalid': !!error, 'aria-describedby': describedBy })}
       {hint && (
-        <p id={`${id}-hint`} className="text-muted-foreground text-xs">
+        <span id={`${id}-hint`} className="sr-only">
           {hint}
-        </p>
+        </span>
       )}
       {error && (
         <p id={`${id}-error`} className="text-destructive text-xs">

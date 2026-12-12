@@ -30,7 +30,7 @@ public sealed record PermissionReportParameters(int? TermId, int? RoundId, int? 
 /// <remarks>
 /// <para>
 /// Bất đồng bộ vì báo cáo toàn hệ thống có một dòng cho mỗi role và mỗi phân công của mọi tài khoản
-/// — vượt trần p95 2 s của NFR-01 khi dựng cả file xlsx trong một request. SRS §3.2.14 xếp nó cùng
+/// — vượt trần p95 2 s của NFR-01 khi dựng cả file xlsx trong một request. Report 4 §2 xếp nó cùng
 /// FR-RPT-02, FR-RPT-05 là ba lần xuất cần trạng thái job.
 /// </para>
 /// <para>

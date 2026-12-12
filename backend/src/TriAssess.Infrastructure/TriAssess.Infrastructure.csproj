@@ -37,6 +37,13 @@
 
     <!-- Đọc file Excel của hai endpoint import (FR-ACD-02, FR-ACD-06). -->
     <PackageReference Include="ClosedXML" />
+
+    <!-- Trích văn bản .docx và .pdf để gửi cho AI (FR-AI-02) — xem Directory.Packages.props. -->
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="UglyToad.PdfPig" />
+
+    <!-- Gửi email qua SMTP — xem ghi chú ở Directory.Packages.props. -->
+    <PackageReference Include="MailKit" />
   </ItemGroup>
 
 </Project>

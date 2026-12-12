@@ -96,7 +96,7 @@ internal sealed class UpdateRoundCommandValidator : AbstractValidator<UpdateRoun
 /// </para>
 /// <para>
 /// Vì sao kiểm sau khi gộp: PM có thể chỉ gửi <c>frameworkId</c> mới, và nó hợp lệ hay không phụ
-/// thuộc <c>MilestoneType</c> đang lưu. Kiểm trên request sẽ bỏ sót (SRS §2.3 cột Tầng).
+/// thuộc <c>MilestoneType</c> đang lưu. Kiểm trên request sẽ bỏ sót (SRS §5.1 cột Tầng).
 /// </para>
 /// <para>
 /// Lỗi: VALIDATION_FAILED · ROUND_NOT_CONFIGURABLE · ROUND_CLOSED · ROUND_SEQUENCE_TAKEN ·

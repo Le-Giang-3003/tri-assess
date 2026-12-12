@@ -15,7 +15,7 @@ namespace TriAssess.Domain.Framework;
 /// </para>
 /// <para>
 /// <b>Seed ra trạng thái <see cref="FrameworkStatuses.Draft"/>, KHÔNG phải <c>Published</c>.</b>
-/// Bốn việc còn mở của SRS §5.3 ăn thẳng vào dữ liệu của hai khung Council:
+/// Bốn việc còn mở của SRS §5.4 ăn thẳng vào dữ liệu của hai khung Council:
 /// <b>#2</b> mức trần của A1 và A2 (syllabus nói <c>RetakeDefense2</c>, hướng dẫn 1.1 nói
 /// <c>Redo</c>) · <b>#3</b> bộ thành phần điểm của Council 1.2 · <b>#4</b> ngưỡng quy đổi số → mức
 /// và dung sai của B1, B2, C4 · <b>#5</b> tên <c>CheckKey</c> của C1a và C3. Publish một khung là
@@ -26,18 +26,18 @@ namespace TriAssess.Domain.Framework;
 /// <para>
 /// <b>Không seed <c>SE-DEFENSE-1.2</c>.</b> Khung Council 1.2 ra kết quả bằng
 /// <see cref="ScoreComponent"/>, và bộ thành phần cụ thể chưa có văn bản nào quy định
-/// (SRS §5.3 #3, SRS §4.3.4). Một khung <c>DefenseCommittee</c> rỗng không publish được
+/// (SRS §5.4 #3, SRS §5.5.5). Một khung <c>DefenseCommittee</c> rỗng không publish được
 /// (FR-FWK-04 đòi ≥ 1 thành phần và tổng trọng số = 100), nên seed nó chỉ tạo ra một dòng nháp mà
 /// PM phải xoá. PM tạo khung đó qua <c>POST /frameworks</c> khi có bộ thành phần.
 /// </para>
 /// <para>
 /// Khung <c>SecondDefense</c> KHÔNG tồn tại: mốc Council 2 kế thừa tiêu chí từ mốc nguồn
-/// (SRS §4.1).
+/// (SRS §5.5.1).
 /// </para>
 /// </remarks>
 public static class FrameworkCatalog
 {
-    /// <summary>Dung sai khởi đầu của nhận định Number ⚠ chưa chốt (SRS §5.3 #4).</summary>
+    /// <summary>Dung sai khởi đầu của nhận định Number ⚠ chưa chốt (SRS §5.4 #4).</summary>
     private const decimal NumberTolerance = 0.05m;
 
     /// <summary>
@@ -61,7 +61,7 @@ public static class FrameworkCatalog
 
     // ── SE-REVIEW-1 v1 · 12 nhận định (11 + R1-12 đề xuất) ─────────────────────
 
-    /// <summary>Khung Review 1 — SRS §4.3.1.</summary>
+    /// <summary>Khung Review 1 — SRS §5.5.5.</summary>
     private static FrameworkSeed Review1 => new(
         "SE-REVIEW-1",
         MilestoneTypes.ScopeReview,
@@ -140,7 +140,7 @@ public static class FrameworkCatalog
 
     // ── SE-REVIEW-2 v1 · 13 nhận định ──────────────────────────────────────────
 
-    /// <summary>Khung Review 2 — SRS §4.3.2.</summary>
+    /// <summary>Khung Review 2 — SRS §5.5.5.</summary>
     private static FrameworkSeed Review2 => new(
         "SE-REVIEW-2",
         MilestoneTypes.DesignReview,
@@ -182,12 +182,12 @@ public static class FrameworkCatalog
             {
                 Comparator = ClaimComparators.Lte,
 
-                // ⚠ Ngưỡng CHƯA CHỐT (SRS §5.3 #4) — dùng chung ngưỡng với C4 của khung 1.1. Để null
+                // ⚠ Ngưỡng CHƯA CHỐT (SRS §5.4 #4) — dùng chung ngưỡng với C4 của khung 1.1. Để null
                 // có chủ ý: preflight của FR-FWK-04 sẽ liệt kê đúng ô này, nên PM thấy việc phải làm
                 // thay vì publish một con số nhóm tự đặt.
                 Threshold = null,
                 Tolerance = NumberTolerance,
-                Description = "⚠ Ngưỡng chưa chốt — SRS §5.3 #4. Khung chưa publish được tới khi PM điền.",
+                Description = "⚠ Ngưỡng chưa chốt — SRS §5.4 #4. Khung chưa publish được tới khi PM điền.",
                 Sources =
                 [
                     Manual(ClaimSourcePillars.Internal, hint: "Bảng đóng góp Week 1–8 do nhóm khai."),
@@ -255,7 +255,7 @@ public static class FrameworkCatalog
     // ── SE-COMMITTEE-1.1 v1 · 25 nhận định ─────────────────────────────────────
 
     /// <summary>
-    /// Khung Hội đồng 1.1 — SRS §4.3.3. Khung DUY NHẤT có mức trần (FR-FWK-04): nó là mốc
+    /// Khung Hội đồng 1.1 — SRS §5.5.5. Khung DUY NHẤT có mức trần (FR-FWK-04): nó là mốc
     /// <c>OutcomeMode = ClaimCeiling</c>.
     /// </summary>
     private static FrameworkSeed Committee11 => new(
@@ -278,12 +278,12 @@ public static class FrameworkCatalog
                 // ConsequenceScope ở đúng nhận định này là sai nghiệp vụ nặng nhất của cả khung.
                 ConsequenceScope = ClaimConsequenceScopes.Team,
 
-                // ⚠ SRS §5.3 #2: syllabus xếp "Cannot Prove Project Ownership" vào nhóm phải chờ
+                // ⚠ SRS §5.4 #2: syllabus xếp "Cannot Prove Project Ownership" vào nhóm phải chờ
                 // bảo vệ lần hai (RetakeDefense2), hướng dẫn 1.1 xếp vào nhóm phải làm lại đồ án
                 // (Redo). Đang seed theo hướng dẫn 1.1 vì nó cụ thể hoá cho đúng buổi 1.1 —
                 // chờ GVHD chốt.
                 CeilingOnNotMet = CeilingOutcomes.Redo,
-                Description = "⚠ Mức trần chưa chốt — SRS §5.3 #2: syllabus nói RetakeDefense2, hướng dẫn 1.1 nói Redo.",
+                Description = "⚠ Mức trần chưa chốt — SRS §5.4 #2: syllabus nói RetakeDefense2, hướng dẫn 1.1 nói Redo.",
                 Sources =
                 [
                     Manual(ClaimSourcePillars.Internal, hint: "Bảng đóng góp đã được GVHD xác nhận."),
@@ -303,7 +303,7 @@ public static class FrameworkCatalog
             Condition("A2", "Demo được ít nhất một use case trọn vẹn",
                 [Manual(ClaimSourcePillars.External)],
                 ceilingOnNotMet: CeilingOutcomes.Redo,
-                description: "⚠ Mức trần chưa chốt — SRS §5.3 #2: syllabus xếp điều kiện này vào "
+                description: "⚠ Mức trần chưa chốt — SRS §5.4 #2: syllabus xếp điều kiện này vào "
                     + "\"Failure After Thesis Defense\" (RetakeDefense2), hướng dẫn 1.1 xếp vào Redo."),
 
             Condition("A3", "Không phần OGA nào dưới điểm sàn của kỳ",
@@ -382,7 +382,7 @@ public static class FrameworkCatalog
                 ],
                 ceilingOnNotMet: CeilingOutcomes.PassWithRevisions,
                 description: "Report 1–6, KHÔNG phải 1–7: Report 7 nộp tuần 15, sau Hội đồng 1.1 tuần 14. "
-                    + "⚠ Tên CheckKey của nguồn Industry là đề xuất của nhóm — SRS §5.3 #5.",
+                    + "⚠ Tên CheckKey của nguồn Industry là đề xuất của nhóm — SRS §5.4 #4.",
                 standardRefs: [Ref(SyllabusSep490, "Course Schedule session 15")]),
 
             Condition("C1b", "Report viết bằng tiếng Anh",
@@ -406,7 +406,7 @@ public static class FrameworkCatalog
                         hint: "Quy tắc hệ thống: bộ đã niêm phong có tag Slide và DemoScript."),
                 ],
                 ceilingOnNotMet: CeilingOutcomes.PassWithRevisions,
-                description: "⚠ Tên CheckKey của nguồn Industry là đề xuất của nhóm — SRS §5.3 #5."),
+                description: "⚠ Tên CheckKey của nguồn Industry là đề xuất của nhóm — SRS §5.4 #4."),
 
             new ClaimSeed("C4",
                 ClaimCategories.Condition,
@@ -416,11 +416,11 @@ public static class FrameworkCatalog
             {
                 Comparator = ClaimComparators.Lte,
 
-                // ⚠ Ngưỡng CHƯA CHỐT (SRS §5.3 #4). Để null có chủ ý — xem ghi chú ở R2-05.
+                // ⚠ Ngưỡng CHƯA CHỐT (SRS §5.4 #4). Để null có chủ ý — xem ghi chú ở R2-05.
                 Threshold = null,
                 Tolerance = NumberTolerance,
                 CeilingOnNotMet = CeilingOutcomes.PassWithRevisions,
-                Description = "⚠ Ngưỡng chưa chốt — SRS §5.3 #4. Khung chưa publish được tới khi PM điền.",
+                Description = "⚠ Ngưỡng chưa chốt — SRS §5.4 #4. Khung chưa publish được tới khi PM điền.",
                 Sources =
                 [
                     Manual(ClaimSourcePillars.Internal, hint: "Bảng đóng góp đã được GVHD xác nhận."),
@@ -479,12 +479,12 @@ public static class FrameworkCatalog
                     Manual(ClaimSourcePillars.Internal),
                     Manual(ClaimSourcePillars.External),
 
-                    // ⚠ Ngưỡng quy đổi số → mức CHƯA CHỐT (SRS §5.3 #4): PassThreshold và
+                    // ⚠ Ngưỡng quy đổi số → mức CHƯA CHỐT (SRS §5.4 #4): PassThreshold và
                     // FailThreshold để null, PM điền trước khi publish.
                     Derived(ClaimSourcePillars.Industry, FrameworkCheckKeys.MetricCommitWeekConcentration,
                         isRequired: false,
                         hint: "Tỉ lệ commit rơi vào 3 tuần cuối trước khi niêm phong. "
-                            + "⚠ Ngưỡng quy đổi số → mức chưa chốt (SRS §5.3 #4)."),
+                            + "⚠ Ngưỡng quy đổi số → mức chưa chốt (SRS §5.4 #4)."),
                 ],
                 ceilingOnNeedsRevision: CeilingOutcomes.PassWithRevisions,
                 ceilingOnFail: CeilingOutcomes.RetakeDefense2,
@@ -503,7 +503,7 @@ public static class FrameworkCatalog
                 // Tiêu chí TRỌNG YẾU: hướng dẫn 1.1 §IV nói "chỉ cần một trong ba không ở mức Đạt,
                 // nhóm không thể nhận kết luận Được bảo vệ lần 1" — nghĩa là không được cả kết luận
                 // 1 lẫn 2, nên rơi xuống RetakeDefense2 ngay ở mức Cần sửa. Đây là SUY LUẬN của
-                // nhóm, không phải câu chữ của hướng dẫn (SRS §4.3.3).
+                // nhóm, không phải câu chữ của hướng dẫn (SRS §5.5.5).
                 ceilingOnNeedsRevision: CeilingOutcomes.RetakeDefense2,
                 ceilingOnFail: CeilingOutcomes.RetakeDefense2),
 
@@ -701,7 +701,8 @@ public sealed record ClaimSeed(
 /// <param name="Source"><see cref="ClaimSourcePillars"/>.</param>
 /// <param name="IsRequired">
 /// <c>false</c> nghĩa là nhận định vẫn tính được khi nguồn này chưa có giá trị (BR-34) — dùng cho
-/// mọi nguồn phụ thuộc module chưa hiện thực (Analytics, AI).
+/// nguồn mà hệ thống chưa chắc lấy được số. Analytics và AI đã lên nên nguồn của chúng có dữ liệu
+/// thật; còn lại là các metric chất lượng (<c>line_coverage</c>, nhóm SonarQube) chưa được nối.
 /// </param>
 /// <param name="Origin"><see cref="ClaimSourceOrigins"/>.</param>
 /// <param name="CheckKey">Bắt buộc khi <paramref name="Origin"/> là <c>Derived</c>.</param>

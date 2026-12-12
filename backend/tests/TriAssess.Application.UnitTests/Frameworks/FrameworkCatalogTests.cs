@@ -15,7 +15,7 @@ namespace TriAssess.Application.UnitTests.Frameworks;
 /// quan sát nào cho một nhận định.
 /// </para>
 /// <para>
-/// Bộ seed cố ý CHƯA publish được: ngưỡng của R2-05 và C4 để trống vì SRS §5.3 #4 chưa chốt. Test
+/// Bộ seed cố ý CHƯA publish được: ngưỡng của R2-05 và C4 để trống vì SRS §5.4 #4 chưa chốt. Test
 /// cuối cùng ở đây khoá đúng kỳ vọng đó lại, nên nếu ai điền một con số tự đặt thì test đỏ và
 /// người sửa phải nói rõ con số đó ở đâu ra.
 /// </para>
@@ -37,7 +37,7 @@ public sealed class FrameworkCatalogTests
     [Fact]
     public void Khong_seed_khung_DefenseCommittee_vi_bo_thanh_phan_diem_chua_chot()
     {
-        // SRS §5.3 #3: bộ ScoreComponents của Council 1.2 chưa có văn bản nào quy định, và một
+        // SRS §5.4 #3: bộ ScoreComponents của Council 1.2 chưa có văn bản nào quy định, và một
         // khung DefenseCommittee rỗng thì không publish được (FR-FWK-04 đòi ≥ 1 thành phần).
         FrameworkCatalog.Seed.Should().NotContain(f => f.MilestoneType == MilestoneTypes.DefenseCommittee);
     }
@@ -48,7 +48,7 @@ public sealed class FrameworkCatalogTests
     [InlineData("SE-COMMITTEE-1.1", 25)]
     public void So_nhan_dinh_cua_tung_khung_khop_SRS(string code, int expectedClaimCount)
     {
-        // SRS §4.3: Review 1 có 11 nhận định + R1-12 đề xuất của SRS 1.1 = 12.
+        // SRS §5.5.5: Review 1 có 11 nhận định + R1-12 đề xuất của SRS 1.1 = 12.
         Framework(code).Claims.Should().HaveCount(expectedClaimCount);
     }
 
@@ -206,7 +206,7 @@ public sealed class FrameworkCatalogTests
     [Fact]
     public void Ba_tieu_chi_trong_yeu_cua_khung_1_1_la_TC3_TC7_TC9()
     {
-        // SRS §4.3.3. Cờ trọng yếu chỉ có nghĩa khi có mức trần để nâng lên, nên nó chỉ xuất hiện
+        // SRS §5.5.5. Cờ trọng yếu chỉ có nghĩa khi có mức trần để nâng lên, nên nó chỉ xuất hiện
         // ở khung 1.1.
         Framework("SE-COMMITTEE-1.1").Claims
             .Where(c => c.IsCritical)
@@ -234,7 +234,7 @@ public sealed class FrameworkCatalogTests
     [Fact]
     public void A1_va_TC9_cham_tung_nguoi_nhung_ca_nhom_chiu_he_qua()
     {
-        // BR-35, và là hai cột dễ nhầm nhất của cả module (SRS §4.3.3).
+        // BR-35, và là hai cột dễ nhầm nhất của cả module (SRS §5.5.5).
         foreach (var code in new[] { "A1", "TC9" })
         {
             var claim = Claim("SE-COMMITTEE-1.1", code);
@@ -330,7 +330,7 @@ public sealed class FrameworkCatalogTests
     [Fact]
     public void Hai_nguong_chua_chot_duoc_de_trong_chu_khong_doan()
     {
-        // SRS §5.3 #4. Để trống là có chủ ý: preflight của FR-FWK-04 sẽ liệt kê đúng hai ô này,
+        // SRS §5.4 #4. Để trống là có chủ ý: preflight của FR-FWK-04 sẽ liệt kê đúng hai ô này,
         // nên PM thấy việc phải làm. Điền một con số nhóm tự đặt sẽ làm khung publish được với
         // ngưỡng không ai chốt — và publish là cửa một chiều (BR-21).
         Claim("SE-REVIEW-2", "R2-05").Threshold.Should().BeNull("ngưỡng của R2-05 chưa chốt");

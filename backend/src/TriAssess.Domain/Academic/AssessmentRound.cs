@@ -10,7 +10,7 @@ namespace TriAssess.Domain.Academic;
 /// <remarks>
 /// <para>
 /// <see cref="MilestoneType"/> nói mốc <b>đánh giá cái gì</b>; <see cref="OutcomeMode"/> nói mốc
-/// <b>ra kết quả bằng cách nào</b> (SRS §4.1). Handler đọc <see cref="OutcomeMode"/> và
+/// <b>ra kết quả bằng cách nào</b> (SRS §5.5.1). Handler đọc <see cref="OutcomeMode"/> và
 /// <b>không</b> rẽ nhánh theo <see cref="MilestoneType"/> — nhờ vậy thêm một loại mốc mới là thêm
 /// dữ liệu, không phải sửa code (NFR-21).
 /// </para>
@@ -38,7 +38,7 @@ public class AssessmentRound : IAuditable
     /// <summary>
     /// Khung đánh giá đã <c>Published</c>, cùng <see cref="MilestoneType"/>. <c>null</c> KHI VÀ
     /// CHỈ KHI mốc là <see cref="MilestoneTypes.SecondDefense"/> — mốc đó không khai tiêu chí
-    /// riêng mà kế thừa từ <see cref="SourceRoundId"/> (SRS §4.1, FR-ACD-08).
+    /// riêng mà kế thừa từ <see cref="SourceRoundId"/> (SRS §5.5.1, FR-ACD-08).
     /// </summary>
     public int? FrameworkId { get; set; }
 
@@ -98,7 +98,7 @@ public class AssessmentRound : IAuditable
 }
 
 /// <summary>
-/// Năm loại mốc — Database Design §3.6, SRS §4.1. <b>Không</b> rẽ nhánh nghiệp vụ theo giá trị ở
+/// Năm loại mốc — Database Design §3.6, SRS §5.5.1. <b>Không</b> rẽ nhánh nghiệp vụ theo giá trị ở
 /// đây: thứ quyết định cách ra kết quả là <see cref="OutcomeModes"/>.
 /// </summary>
 public static class MilestoneTypes

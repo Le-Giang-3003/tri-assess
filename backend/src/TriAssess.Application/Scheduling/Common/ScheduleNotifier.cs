@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Application.Reporting.Common;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Scheduling;
+using TriAssess.Domain.SystemConfig;
 
 namespace TriAssess.Application.Scheduling.Common;
 
@@ -22,11 +24,15 @@ namespace TriAssess.Application.Scheduling.Common;
 /// nguồn sự thật là database chứ không phải hộp thư.
 /// </para>
 /// <para>
-/// Hiện thực <see cref="IEmailSender"/> của giai đoạn này ghi ra log; thông báo trong ứng dụng đến
-/// cùng FR-RPT-04 và sẽ dùng chính danh sách người nhận này.
+/// <see cref="IEmailSender"/> gửi thật khi đã khai <c>Email:SmtpHost</c>. Thông báo TRONG ỨNG DỤNG
+/// (FR-RPT-04) dùng chính danh sách người nhận này, qua <see cref="NotificationWriter"/> — nó là
+/// đường thứ hai để người dùng biết khi một đợt SMTP chết.
 /// </para>
 /// </remarks>
-public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emailSender)
+public sealed class ScheduleNotifier(
+    IApplicationDbContext db,
+    IEmailSender emailSender,
+    NotificationWriter notifications)
 {
     /// <summary>
     /// FR-SCH-10 · Thông báo CẢ lịch của một mốc. Trả về số giảng viên và số sinh viên đã gửi, để
@@ -55,15 +61,31 @@ public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emai
                 cancellationToken);
         }
 
+        // FR-RPT-04 · Thông báo trong ứng dụng, cùng người nhận với thư.
+        await notifications.WriteAsync(
+            recipients.Select(r => r.UserId),
+            NotificationTypes.SchedulePublished,
+            $"Lịch của mốc {round.Name} đã được công bố",
+            "Xem giờ, phòng và hội đồng của lượt review của bạn.",
+            "/me/schedule",
+            cancellationToken);
+
         return (
             recipients.Count(r => r.IsLecturer),
             recipients.Count(r => !r.IsLecturer));
     }
 
     /// <summary>FR-SCH-12 · Thông báo một lượt bị xếp lại hoặc bị huỷ. Trả về số người đã gửi.</summary>
+    /// <param name="notificationType">
+    /// <c>SessionRescheduled</c> hoặc <c>SessionCancelled</c> — hai sự kiện riêng của FR-RPT-04. Thư
+    /// dùng chung một mẫu nên <paramref name="changeNote"/> đủ cho email, nhưng thông báo trong ứng
+    /// dụng cần <c>type</c> khác nhau: frontend chọn icon theo nó, và một lượt bị huỷ không được
+    /// hiện như một lượt bị đổi giờ.
+    /// </param>
     public async Task<int> NotifySessionChangedAsync(
         int reviewSessionId,
         string changeNote,
+        string notificationType,
         CancellationToken cancellationToken)
     {
         var round = await db.ReviewSessions
@@ -89,6 +111,14 @@ public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emai
                 changeNote,
                 cancellationToken);
         }
+
+        await notifications.WriteAsync(
+            recipients.Select(r => r.UserId),
+            notificationType,
+            $"Lượt review của mốc {round.Name} đã thay đổi",
+            changeNote,
+            "/me/schedule",
+            cancellationToken);
 
         return recipients.Count;
     }
@@ -117,7 +147,7 @@ public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emai
 
         var lecturers = await db.Users
             .Where(u => u.Id == previousLecturerId || u.Id == newLecturerId)
-            .Select(u => new { u.Email, u.FullName })
+            .Select(u => new { u.Id, u.Email, u.FullName })
             .ToListAsync(cancellationToken);
 
         var students = await db.ReviewSessions
@@ -125,6 +155,7 @@ public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emai
                 && s.Status != ReviewSessionStatuses.Cancelled)
             .SelectMany(s => s.Team.Members.Select(m => new
             {
+                m.Student.User.Id,
                 m.Student.User.Email,
                 m.Student.User.FullName,
             }))
@@ -143,6 +174,14 @@ public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emai
                 person.Email, person.FullName, council.RoundName, council.Code,
                 councilRole, reason, cancellationToken);
         }
+
+        await notifications.WriteAsync(
+            lecturers.Select(l => l.Id).Concat(students.Select(s => s.Id)),
+            NotificationTypes.CouncilMemberReplaced,
+            $"Hội đồng {council.Code} của mốc {council.RoundName} đã thay thành viên",
+            $"Vai {councilRole}. Lý do: {reason}",
+            "/me/schedule",
+            cancellationToken);
 
         return lecturers.Count + students.DistinctBy(s => s.Email).Count();
     }
@@ -169,6 +208,7 @@ public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emai
                 Members = s.CouncilSlot.Council.Members
                     .Select(m => new
                     {
+                        m.Lecturer.User.Id,
                         m.Lecturer.User.Email,
                         m.Lecturer.User.FullName,
                         m.CouncilRole,
@@ -177,6 +217,7 @@ public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emai
                 Students = s.Team.Members
                     .Select(m => new
                     {
+                        m.Student.User.Id,
                         m.Student.User.Email,
                         m.Student.User.FullName,
                         m.IsLeader,
@@ -196,9 +237,10 @@ public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emai
                 teamsPerCouncilSlot);
 
             recipients.AddRange(session.Members.Select(m => new ScheduleRecipient(
-                m.Email, m.FullName, session.ProjectCode, m.CouncilRole, startAt, session.RoomCode, true)));
+                m.Id, m.Email, m.FullName, session.ProjectCode, m.CouncilRole, startAt, session.RoomCode, true)));
 
             recipients.AddRange(session.Students.Select(m => new ScheduleRecipient(
+                m.Id,
                 m.Email,
                 m.FullName,
                 session.ProjectCode,
@@ -212,6 +254,7 @@ public sealed class ScheduleNotifier(IApplicationDbContext db, IEmailSender emai
     }
 
     private sealed record ScheduleRecipient(
+        int UserId,
         string Email,
         string FullName,
         string ProjectCode,

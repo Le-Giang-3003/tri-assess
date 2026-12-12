@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Frameworks.Common;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.Frameworks.Queries;
 
@@ -20,12 +21,15 @@ public sealed record GetFrameworkUsagesQuery(int FrameworkId) : IRequest<Framewo
 /// CHỈ ĐỌC. Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
 /// </para>
 /// <para>
-/// <b>Phần quyết định chưa có dữ liệu.</b> Bảng <c>MilestoneDecisions</c> thuộc module TRI và
-/// chưa được migrate, nên <c>decisions</c> LUÔN rỗng và <c>decisionsNotAvailableYet</c> là
-/// <c>true</c>. Hai field đã có trong hợp đồng ngay từ phiên bản này có chủ ý: frontend phân biệt
-/// được <i>"chưa làm xong phần đó"</i> với <i>"thật sự chưa có quyết định nào"</i>, và khi TRI lên
-/// thì chỉ phần đọc dữ liệu được điền — hợp đồng API không đổi, nên màn hình SCR-19 không phải
-/// sửa.
+/// <b>Phần quyết định đã có dữ liệu thật</b> từ đợt module TRI, nên
+/// <c>decisionsNotAvailableYet</c> nay luôn <c>false</c>. Chỉ đếm quyết định đã
+/// <c>Published</c>: một quyết định còn <c>Draft</c> hay <c>PendingApproval</c> chưa ràng buộc ai
+/// nên không phải bằng chứng rằng phiên bản khung này đã được DÙNG.
+/// </para>
+/// <para>
+/// Lọc theo <c>FrameworkId</c> của chính quyết định, KHÔNG theo mốc: PM đổi được
+/// <c>AssessmentRounds.FrameworkId</c> khi mốc còn <c>Draft</c>/<c>SlotRegistration</c>, nên đi
+/// qua mốc sẽ gán quyết định cũ cho phiên bản khung mới.
 /// </para>
 /// <para>
 /// Đây cũng là nửa còn lại của tiêu chí <i>"từ một quyết định truy ngược về đúng phiên bản khung
@@ -65,14 +69,30 @@ public sealed class GetFrameworkUsagesQueryHandler(IApplicationDbContext db)
             })
             .ToListAsync(cancellationToken);
 
+        var decisions = await db.MilestoneDecisions
+            .AsNoTracking()
+            .Where(d => d.FrameworkId == framework.Id
+                && d.Status == DecisionStatuses.Published)
+            .OrderByDescending(d => d.PublishedAt)
+            .Select(d => new FrameworkUsageDecisionDto
+            {
+                DecisionId = d.Id,
+                RoundId = d.RoundId,
+                TeamId = d.TeamId,
+                TeamProjectCode = d.Team.ProjectCode,
+                FrameworkVersion = d.FrameworkVersion,
+                PublishedAt = d.PublishedAt!.Value,
+            })
+            .ToListAsync(cancellationToken);
+
         return new FrameworkUsageDto
         {
             FrameworkId = framework.Id,
             Code = framework.Code,
             Version = framework.Version,
             Rounds = rounds,
-            Decisions = [],
-            DecisionsNotAvailableYet = true,
+            Decisions = decisions,
+            DecisionsNotAvailableYet = false,
         };
     }
 }

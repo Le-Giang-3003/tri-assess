@@ -12,6 +12,8 @@
 *.sln.docstates
 *.DotSettings.user
 
+*.publishSettings
+
 # ============================================================
 # .NET build output
 # ============================================================
@@ -98,7 +100,24 @@ AGENT.md
 .vercel
 
 # File tạm của draw.io — nó ghi một bản cạnh file gốc mỗi khi mở file đang chỉnh.
-# `docs/.$TriAssess_Diagrams.drawio.dtmp` đã được commit từ trước nên hai dòng này
-# KHÔNG untrack nó; chạy `git rm --cached` nếu muốn bỏ nó khỏi danh sách theo dõi.
+# `docs/.$TriAssess_Diagrams.drawio.dtmp` từng bị commit; đã untrack và xoá ngày
+# 2026-11-16. Hai dòng dưới chặn mọi file tạm mới; không còn file nào cần `git rm --cached`.
 .$*.drawio.bkp
 .$*.drawio.dtmp
+# ============================================================
+# Local AI Skills — Codex / UI UX Tools
+# ============================================================
+.agents/
+skills-lock.json
+
+# Bản export OpenAPI của app đang chạy — SINH RA, không phải nguồn.
+# `docs/plans/postman/check-routes.mjs` đọc nó làm đường dẫn mặc định; lấy lại bằng
+# `curl.exe -sk https://localhost:7209/swagger/v1/swagger.json -o docs/notes/swagger.json`
+# (xem `docs/plans/postman-test-plan.md` §7). Commit thì mỗi lần đổi endpoint là một diff
+# 855 KB mà không ai đọc.
+docs/notes/swagger.json
+# Ghi chú trạng thái deploy của riêng từng người — chứa id database, tên site, bước đang dở
+docs/ops/*.local.md
+
+# File khóa tạm của Word/Excel
+~$*

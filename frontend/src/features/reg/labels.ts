@@ -62,6 +62,8 @@ export const REG_MESSAGES = {
   REGISTRATION_VERSION_NOT_APPROVED: 'Phải duyệt phiên bản trước khi chốt baseline.',
   REGISTRATION_CHANGE_REASON_REQUIRED:
     'Mỗi dòng Record of Changes phải chọn mục cần xử lý hoặc ghi căn cứ.',
+  REGISTRATION_CHANGE_REASON_NOT_FOUND:
+    'Mã mục cần xử lý không tồn tại hoặc không thuộc nhóm này — kiểm lại mã ở màn Kết quả.',
   REGISTRATION_RETURN_COMMENT_REQUIRED: 'Trả lại phải kèm nhận xét.',
   BASELINE_DEADLINE_NOT_SET: 'Kỳ chưa đặt hạn chốt baseline — Program Manager đặt ở màn Kỳ học.',
   BASELINE_DEADLINE_PASSED:
@@ -82,11 +84,14 @@ export const REG_MESSAGES = {
   DEMO_WORKFLOWS_NOT_READY_TO_FREEZE: 'Chưa chốt được. Các điều kiện còn thiếu nằm ngay bên dưới.',
 };
 
-export type TeamScreen = 'registration' | 'declarations' | 'traceability' | 'evidence';
+export type TeamScreen =
+  'registration' | 'declarations' | 'traceability' | 'evidence' | 'analytics' | 'internal';
 
 export const TEAM_SCREEN_TITLE: Record<TeamScreen, string> = {
   registration: 'Phiếu đăng ký',
   declarations: 'Use case & demo',
   traceability: 'Ma trận truy vết',
   evidence: 'Minh chứng',
+  analytics: 'Phân tích',
+  internal: 'Đánh giá Internal',
 };

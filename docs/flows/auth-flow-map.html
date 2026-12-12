@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriAssess · Bản đồ luồng hệ thống — Module AUTH</title>
+<style>
+:root{
+  --bg:#0e1116; --bg-2:#151a21; --bg-3:#1b222b; --line:#2a333f; --line-2:#394554;
+  --fg:#e6edf3; --fg-2:#9aa7b5; --fg-3:#6e7d8d;
+  --accent:#4d9fff; --ok:#3fb950; --warn:#d29922; --err:#f85149; --info:#a371f7; --db:#3dd6c4;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --r:10px;
+}
+html[data-theme="light"]{
+  --bg:#f7f8fa; --bg-2:#ffffff; --bg-3:#eef1f5; --line:#d8dee6; --line-2:#c2cbd6;
+  --fg:#111820; --fg-2:#4c5a68; --fg-3:#73818f;
+  --accent:#0b62d6; --ok:#1a7f37; --warn:#9a6700; --err:#cf222e; --info:#8250df; --db:#0f8f84;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+
+.top{position:sticky;top:0;z-index:20;background:var(--bg-2);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px}
+.top h1 span{color:var(--fg-3);font-weight:400}
+.stat{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.stat b{color:var(--fg);font-variant-numeric:tabular-nums}
+.stat i{color:var(--fg-3);font-style:normal;font-size:12px}
+button.tbtn{background:var(--bg-3);border:1px solid var(--line);color:var(--fg-2);border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit;font-size:12px}
+button.tbtn:hover{border-color:var(--line-2);color:var(--fg)}
+
+.wrap{display:grid;grid-template-columns:286px minmax(0,1fr);min-height:calc(100vh - 47px)}
+nav{border-right:1px solid var(--line);background:var(--bg-2);padding:14px 0 60px;position:sticky;top:47px;align-self:start;max-height:calc(100vh - 47px);overflow:auto}
+nav .grp{padding:14px 16px 6px;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--fg-3);font-weight:700}
+nav a.item{display:block;padding:7px 16px;color:var(--fg-2);text-decoration:none;border-left:2px solid transparent;font-size:13px}
+nav a.item:hover{background:var(--bg-3);color:var(--fg)}
+nav a.item.on{background:var(--bg-3);border-left-color:var(--accent);color:var(--fg);font-weight:600}
+nav a.item .fr{font-family:var(--mono);font-size:11px;color:var(--fg-3);display:block}
+nav a.item.on .fr{color:var(--accent)}
+main{padding:22px 26px 90px;max-width:1120px}
+
+.page{display:none}.page.on{display:block}
+h2.title{font-size:21px;margin:0 0 4px;font-weight:680}
+.sub{color:var(--fg-2);margin:0 0 18px;max-width:78ch}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3);margin:30px 0 10px;font-weight:700}
+.card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:var(--mono);padding:2px 7px;border-radius:5px;border:1px solid var(--line-2);color:var(--fg-2);background:var(--bg-3);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.tag.err{color:var(--err);border-color:color-mix(in srgb,var(--err) 45%,transparent)}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.tag.info{color:var(--info);border-color:color-mix(in srgb,var(--info) 45%,transparent)}
+.tag.db{color:var(--db);border-color:color-mix(in srgb,var(--db) 45%,transparent)}
+.tag.acc{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+
+.m{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:.04em}
+.m.GET{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.m.POST{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.m.PUT,.m.PATCH{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.m.DELETE{background:color-mix(in srgb,var(--err) 18%,transparent);color:var(--err)}
+.path{font-family:var(--mono);font-size:13px}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:0}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--fg-3);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;background:var(--bg-3)}
+tr:last-child td{border-bottom:none}
+td code{color:var(--fg)}
+.tbl{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+
+.flow{position:relative;padding-left:4px}
+.step{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding-bottom:12px}
+.step:not(:last-child)::before{content:"";position:absolute;left:13px;top:26px;bottom:-2px;width:2px;background:var(--line)}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;font-family:var(--mono);background:var(--bg-3);border:1px solid var(--line-2);color:var(--fg-2);z-index:1}
+.step[data-k="gate"] .dot{color:var(--info);border-color:var(--info)}
+.step[data-k="valid"] .dot{color:var(--warn);border-color:var(--warn)}
+.step[data-k="call"] .dot{color:var(--accent);border-color:var(--accent)}
+.step[data-k="db"] .dot{color:var(--db);border-color:var(--db)}
+.step[data-k="ok"] .dot{color:var(--ok);border-color:var(--ok)}
+.body{min-width:0}
+.sl{font-weight:620;font-size:13.5px}
+.sd{color:var(--fg-2);font-size:12.5px;margin-top:2px}
+.sm{margin-top:5px;display:flex;gap:6px;flex-wrap:wrap}
+.branch{margin-top:7px;border-left:2px solid color-mix(in srgb,var(--err) 50%,transparent);padding:2px 0 2px 10px;display:flex;flex-direction:column;gap:5px}
+.bl{font-size:12.5px;color:var(--fg-2);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bl .cond{color:var(--fg);font-family:var(--mono);font-size:11.5px}
+.src{font-family:var(--mono);font-size:11px;color:var(--fg-3);margin-top:4px}
+
+.note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--bg-2));padding:10px 14px;border-radius:0 var(--r) var(--r) 0;margin:0 0 12px;font-size:12.5px}
+.note.bad{border-color:var(--err);background:color-mix(in srgb,var(--err) 8%,var(--bg-2))}
+.note.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg-2))}
+.note b{display:block;margin-bottom:3px}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;font-size:12.5px;margin:0}
+.kv dt{color:var(--fg-3)}
+.kv dd{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--fg-3);margin-bottom:14px}
+.legend span{display:flex;gap:5px;align-items:center}
+.sw{width:9px;height:9px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>TriAssess · Bản đồ luồng hệ thống <span>— sinh từ source code</span></h1>
+  <div class="stat">
+    <span><i>Module</i> <b>AUTH</b></span>
+    <span><i>FR</i> <b>6</b></span>
+    <span><i>Endpoint</i> <b>9</b></span>
+    <span><i>Bảng DB</i> <b>9</b></span>
+    <span><i>Test</i> <b>82</b></span>
+    <span class="tag ok">6/6 FR da hien thuc</span>
+    <button class="tbtn" id="theme">Sáng / Tối</button>
+  </div>
+</div>
+
+<div class="wrap">
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+
+<script>
+/* =======================================================================
+   DU LIEU — moi dong duoi day doc ra tu source code that cua repo.
+   Duong dan file ghi o cuoi tung buoc la cho kiem chung.
+   ======================================================================= */
+
+const MODULE = {
+  code:'AUTH', name:'Authentication',
+  doc:'docs/api/auth.md 1.1.0', srs:'docs/srs/10-fr-auth.md (Report 3 §3.2)',
+  intro:'Google OAuth (OIDC) là đường đăng nhập chính (BR-15); email + mật khẩu chỉ là dự phòng, độ ưu tiên <code>Should</code>. Không có tự đăng ký (BR-06): tài khoản phải được import trước, Google xác thực xong mà email không có trong hệ thống thì vẫn bị từ chối (BR-20). Cả controller được miễn trừ khỏi màn chặn thông báo xử lý dữ liệu (BR-38).'
+};
+
+/* ---- cac nut dung lai o nhieu luong ---- */
+const PIPE = [
+  {k:'fe', n:'1', l:'Frontend gửi request', d:'<code>Authorization: Bearer &lt;accessToken&gt;</code> với endpoint cần đăng nhập.'},
+  {k:'gate', n:'2', l:'UseRateLimiter', d:'Chỉ áp cho endpoint có <code>[EnableRateLimiting]</code>. Phân vùng theo IP, fixed window, <code>QueueLimit = 0</code> → vượt là <code>429</code> ngay.',
+   src:'Api/Startup/RateLimitingSetup.cs'},
+  {k:'gate', n:'3', l:'UseAuthentication', d:'Giải mã JWT HS256. Claim dùng về sau: <code>sub</code> → userId, <code>sid</code> → id của refresh token (phiên hiện tại), <code>role</code>.',
+   fail:[{c:'Token thiếu / sai chữ ký', http:'401', code:'UNAUTHENTICATED'},{c:'Token hết hạn', http:'401', code:'TOKEN_EXPIRED'}],
+   src:'Api/Startup/AuthenticationSetup.cs'},
+  {k:'gate', n:'4', l:'AccountGateMiddleware — lớp [2]', d:'Đứng <b>giữa</b> <code>UseAuthentication</code> và <code>UseAuthorization</code> có chủ ý: <code>[Authorize(Roles)]</code> được kiểm ở <code>UseAuthorization</code>, nên một MVC filter sẽ chạy sau nó và người vừa thiếu role vừa chưa xác nhận notice sẽ nhận sai mã lỗi. Hai phép kiểm: <code>Users.IsActive</code> (BR-20) và đã xác nhận phiên bản notice hiện hành (BR-38).',
+   fail:[{c:'<code>sub</code> trỏ tới tài khoản không tồn tại', http:'401', code:'UNAUTHENTICATED'},{c:'<code>IsActive = false</code>', http:'403', code:'ACCOUNT_INACTIVE'},{c:'Chưa xác nhận notice hiện hành', http:'403', code:'PRIVACY_NOTICE_REQUIRED'}],
+   db:['Users (đọc)','PrivacyNoticeVersions (đọc, có cache)','PrivacyNoticeAcknowledgements (đọc)'],
+   src:'Api/Authorization/AccountGateMiddleware.cs · Application/Auth/Common/AccountGate.cs'},
+  {k:'gate', n:'5', l:'UseAuthorization — lớp [1]', d:'Kiểm account role của <code>[Authorize(Roles = …)]</code>.',
+   fail:[{c:'Role không khớp', http:'403', code:'FORBIDDEN_ROLE'}]},
+  {k:'valid', n:'6', l:'FluentValidation pipeline behavior', d:'Validator của command chạy trước handler.',
+   fail:[{c:'Field sai định dạng / thiếu', http:'400', code:'VALIDATION_FAILED', extra:'kèm <code>errors.&lt;field&gt;[]</code>'}]}
+];
+
+function pipe(idx, patch){
+  const base = JSON.parse(JSON.stringify(PIPE[idx]));
+  return Object.assign(base, patch || {});
+}
+
+const ISSUE = {
+  k:'ok', n:'*', l:'SessionIssuer.IssueAsync — phát phiên',
+  d:'Lớp dùng chung của <b>3</b> command (Google · Password · Refresh), để thời hạn token và trạng thái notice không bao giờ lệch nhau. Một lần <code>SaveChanges</code> duy nhất: insert <code>RefreshTokens</code> → (nếu refresh) thu hồi token cũ + trỏ <code>ReplacedByTokenId</code> → (nếu đăng nhập) <code>RegisterSuccessfulLogin</code> + ghi <code>AuditLogs(Login)</code>. Refresh token phải lưu trước để có <code>Id</code>, vì <code>Id</code> đó đi vào claim <code>sid</code> của access token — nhờ vậy đăng xuất thu đúng phiên và đổi mật khẩu giữ lại được phiên đang gọi.',
+  meta:['access token 15 phút','refresh token 7 ngày','chỉ SHA-256 của refresh token vào DB, bản gốc chỉ trả về client'],
+  db:['UserRoles + Roles (đọc)','RefreshTokens (ghi)','Users (ghi — chỉ khi đăng nhập)','AuditLogs (ghi — chỉ khi đăng nhập)','PrivacyNoticeVersions / Acknowledgements (đọc)'],
+  src:'Application/Auth/Common/SessionIssuer.cs'
+};
+
+const ENDPOINTS = [
+/* ============================ 1 ============================ */
+{
+  id:'google-start', fr:['FR-AUTH-01'], method:'GET', path:'/api/v1/auth/google/start',
+  auth:'public', scr:'SCR-01', title:'Bắt đầu đăng nhập Google',
+  sub:'Trả URL authorize của Google kèm <code>state</code>. Không chạm database.',
+  req:[['redirectUri','query · bắt buộc','URL tuyệt đối http/https, phải trùng <b>chính xác</b> một giá trị trong <code>Google:AllowedRedirectUris</code>']],
+  res:'200 · <code>{ authorizationUrl, state, expiresAt }</code>',
+  steps:[
+    pipe(0,{d:'Không cần token — endpoint <code>[AllowAnonymous]</code>.'}),
+    pipe(5,{d:'<code>StartGoogleSignInCommandValidator</code>: <code>redirectUri</code> không rỗng và là URL tuyệt đối scheme http/https.'}),
+    {k:'call', n:'7', l:'Kiểm allow-list redirectUri', d:'<code>googleClient.IsRedirectUriAllowed()</code>. Allow-list dẫn xuất từ <code>Frontend:BaseUrl</code> — client không được tự chọn nơi Google chuyển hướng về.',
+     fail:[{c:'Không nằm trong allow-list', http:'400', code:'REDIRECT_URI_NOT_ALLOWED'}],
+     src:'Infrastructure/Identity/GoogleOAuthClient.cs'},
+    {k:'call', n:'8', l:'Sinh state + PKCE', d:'<code>state</code> 16 byte, <code>code_verifier</code> 32 byte, cả hai base64url. <code>code_challenge = BASE64URL(SHA256(code_verifier))</code> (RFC 7636 S256). <b><code>code_verifier</code> không bao giờ ra client</b> — chỉ bản băm đi vào URL, server giữ bản gốc để đối chiếu ở bước callback.',
+     src:'Application/Auth/Commands/StartGoogleSignInCommand.cs'},
+    {k:'db', n:'9', l:'Lưu vào kho tạm 10 phút', d:'<code>stateStore.Save(state, { codeVerifier, redirectUri })</code> — <code>IMemoryCache</code> trong tiến trình, TTL <code>Auth:OAuthStateLifetimeMinutes</code>.',
+     meta:['Không phải bảng DB'], src:'Infrastructure/Identity/MemoryCacheOAuthStateStore.cs'},
+    {k:'ok', n:'OK', l:'200 · GoogleStart', d:'Frontend lưu <code>state</code> vào <code>sessionStorage</code> rồi <code>window.location.assign(authorizationUrl)</code> — chuyển hướng cả trang, không iframe.'}
+  ],
+  errors:[['400','REDIRECT_URI_NOT_ALLOWED','<code>redirectUri</code> ngoài allow-list','Lỗi cấu hình — báo dev, không mời người dùng thử lại'],
+          ['400','VALIDATION_FAILED','Thiếu hoặc không phải URL tuyệt đối','Lỗi cấu hình']],
+  db:[], rules:['BR-15 · Google là đường đăng nhập chính','NFR-21 · TTL của state lấy từ cấu hình, không hard-code'],
+  files:['Api/Controllers/AuthController.cs','Application/Auth/Commands/StartGoogleSignInCommand.cs','Infrastructure/Identity/GoogleOAuthClient.cs','Infrastructure/Identity/MemoryCacheOAuthStateStore.cs'],
+  gotcha:{t:'warn', h:'Kho <code>state</code> nằm trong bộ nhớ tiến trình', b:'Chạy nhiều instance mà không có sticky session thì bước callback có thể rơi vào instance khác và nhận <code>INVALID_STATE</code>. Hiện production chạy một instance nên chưa phát sinh; muốn scale ngang thì phải đổi <code>IOAuthStateStore</code> sang kho chia sẻ (Redis / bảng DB) — hợp đồng interface không đổi.'}
+},
+/* ============================ 2 ============================ */
+{
+  id:'google-callback', fr:['FR-AUTH-01','FR-AUTH-02'], method:'POST', path:'/api/v1/auth/google/callback',
+  auth:'public', scr:'SCR-01', title:'Đổi authorization code lấy phiên',
+  sub:'Luồng dài nhất của module: 6 cửa kiểm trước khi phát phiên. Đây là chỗ BR-20 được ép.',
+  req:[['code','body · bắt buộc','Authorization code trên query string của trang callback'],
+       ['state','body · bắt buộc','Đúng giá trị nhận ở bước start. <b>Dùng một lần</b>'],
+       ['redirectUri','body · bắt buộc','Trùng giá trị đã gửi ở bước start']],
+  res:'200 · <code>AuthSession</code> — accessToken, refreshToken, user, privacyNotice',
+  steps:[
+    pipe(0,{d:'<code>[AllowAnonymous]</code>.'}),
+    pipe(5,{d:'<code>SignInWithGoogleCommandValidator</code>: ba field không rỗng. Tính hợp lệ của <code>state</code> và <code>code</code> thuộc handler, không thuộc validator.'}),
+    {k:'call', n:'7', l:'stateStore.Consume(state)', d:'<b>Đọc và xoá</b> cùng lúc — gửi lại cùng một <code>state</code> lần thứ hai sẽ ra <code>INVALID_STATE</code>.',
+     fail:[{c:'Không tìm thấy / hết hạn / đã dùng', http:'400', code:'INVALID_STATE', extra:'internalReason <code>StateNotFoundOrExpiredOrAlreadyUsed</code>'}]},
+    {k:'call', n:'8', l:'Đối chiếu redirectUri hai bước', d:'So sánh <code>Ordinal</code> giữa giá trị lưu ở bước start và giá trị gửi lên. Lệch nghĩa là client có thể đã bị thay đổi giữa đường.',
+     fail:[{c:'<code>stateEntry.RedirectUri != request.RedirectUri</code>', http:'400', code:'INVALID_STATE', extra:'internalReason <code>RedirectUriMismatch…</code>'}]},
+    {k:'call', n:'9', l:'googleClient.ExchangeCodeAsync', d:'Gọi Google token endpoint với <code>code</code> + <code>code_verifier</code> (PKCE). Trả về <code>GoogleIdentity { Subject, Email, EmailVerified, HostedDomain }</code>.',
+     fail:[{c:'Google từ chối <code>code</code>', http:'400', code:'GOOGLE_EXCHANGE_FAILED'},
+           {c:'Google trả <code>invalid_client</code> — sai <code>Google:ClientSecret</code> của chính server', http:'503', code:'DEPENDENCY_UNAVAILABLE', extra:'thử lại vô ích tới khi admin sửa cấu hình'},
+           {c:'Không kết nối được Google', http:'503', code:'DEPENDENCY_UNAVAILABLE'}],
+     src:'Infrastructure/Identity/GoogleOAuthClient.cs'},
+    {k:'call', n:'10', l:'Kiểm email đã xác minh + tên miền', d:'<code>EmailVerified</code> phải <code>true</code>. Nếu <code>Google:AllowedHostedDomain</code> được khai thì claim <code>hd</code> phải khớp; để trống thì không kiểm tên miền — BR-20 vẫn là rào chắn đủ, vì tài khoản phải có trong bản import.',
+     fail:[{c:'<code>EmailVerified = false</code>', http:'400', code:'GOOGLE_EXCHANGE_FAILED'},
+           {c:'<code>hd</code> không khớp tên miền cho phép', http:'403', code:'ACCOUNT_NOT_PROVISIONED'}]},
+    {k:'db', n:'11', l:'Tra tài khoản theo GoogleSubjectId', d:'Lần thứ hai trở đi khớp theo <code>sub</code> <b>chứ không theo email</b>: email Google Workspace có thể bị đổi hoặc cấp lại cho người khác, còn <code>sub</code> là bất biến. Tìm thấy → kiểm <code>IsActive</code> → <code>isFirstSignIn = false</code>, đi tiếp bước *.',
+     db:['Users (đọc)'],
+     fail:[{c:'<code>IsActive = false</code>', http:'403', code:'ACCOUNT_INACTIVE'}]},
+    {k:'db', n:'12', l:'Lần đầu: tra theo email rồi gắn sub', d:'Không có dòng nào khớp <code>sub</code> → tra <code>Users</code> theo email đã lowercase (bản import). Khớp và chưa gắn Google → <code>user.LinkGoogleSubject(sub)</code> + <code>SaveChanges</code>, <code>isFirstSignIn = true</code>.',
+     db:['Users (đọc, ghi <code>GoogleSubjectId</code>)'],
+     fail:[{c:'Email không có trong hệ thống — <b>BR-20</b>: Google xác thực xong vẫn từ chối', http:'403', code:'ACCOUNT_NOT_PROVISIONED'},
+           {c:'Email khớp nhưng tài khoản đã gắn với một <code>sub</code> <b>khác</b> — email được cấp lại cho người mới', http:'403', code:'ACCOUNT_NOT_PROVISIONED', extra:'internalReason <code>EmailLinkedToDifferentGoogleSubject</code>'},
+           {c:'<code>IsActive = false</code>', http:'403', code:'ACCOUNT_INACTIVE'}]},
+    ISSUE,
+    {k:'ok', n:'OK', l:'200 · AuthSession', d:'<code>user.isFirstSignIn = true</code> ở lần đầu → frontend có thể dẫn sinh viên đi khai GitHub username. <code>privacyNotice.acknowledgementRequired = true</code> → chuyển ngay <code>SCR-02</code>, chặn mọi route khác.'}
+  ],
+  errors:[['400','VALIDATION_FAILED','Thiếu <code>code</code> / <code>state</code> / <code>redirectUri</code>','Về SCR-01'],
+          ['400','INVALID_STATE','<code>state</code> sai, đã dùng, quá 10 phút, hoặc <code>redirectUri</code> lệch','Về SCR-01, bắt đầu lại'],
+          ['400','GOOGLE_EXCHANGE_FAILED','Google từ chối <code>code</code>, hoặc email chưa xác minh','Về SCR-01, bắt đầu lại'],
+          ['403','ACCOUNT_NOT_PROVISIONED','Chưa import · ngoài tên miền cho phép · email đã gắn <code>sub</code> khác','“Tài khoản chưa được cấp quyền” + liên hệ Program Manager'],
+          ['403','ACCOUNT_INACTIVE','Tài khoản đã bị vô hiệu hoá','“Tài khoản đã bị vô hiệu hoá”'],
+          ['503','DEPENDENCY_UNAVAILABLE','Không gọi được Google, hoặc Google từ chối chính server','Hiện <code>detail</code>, <b>không</b> mời thử lại ngay']],
+  db:[['Users','đọc + ghi','Tra theo <code>GoogleSubjectId</code>, lần đầu tra theo <code>Email</code> rồi ghi <code>GoogleSubjectId</code>; <code>LastLoginAt</code>, <code>FailedLoginCount</code>, <code>LockoutEndAt</code> đặt lại ở bước *'],
+      ['UserRoles + Roles','đọc','Danh sách role vào claim của access token'],
+      ['RefreshTokens','ghi','Insert một dòng, lưu SHA-256 của token'],
+      ['AuditLogs','ghi','Một dòng <code>Action = Login</code>, ghi tay vì interceptor chỉ biết Create/Update/Delete và người gọi còn ẩn danh'],
+      ['PrivacyNoticeVersions','đọc','Phiên bản hiện hành + phiên bản sắp hiệu lực'],
+      ['PrivacyNoticeAcknowledgements','đọc','Người này đã xác nhận bản nào, và lựa chọn đồng ý nghiên cứu']],
+  rules:['BR-15 · Google là đường đăng nhập chính','BR-20 · chỉ tài khoản đã import và đang hoạt động mới đăng nhập được','BR-38 · trạng thái thông báo xử lý dữ liệu đi kèm mọi phiên','FR-AUTH-02 · access 15 phút / refresh 7 ngày','NFR-13 · mọi thay đổi dữ liệu vào AuditLogs'],
+  files:['Api/Controllers/AuthController.cs','Application/Auth/Commands/SignInWithGoogleCommand.cs','Application/Auth/Common/SessionIssuer.cs','Infrastructure/Identity/GoogleOAuthClient.cs'],
+  gotcha:{t:'good', h:'Vì sao khớp theo <code>sub</code> chứ không theo email', b:'Khớp theo email thì một email Workspace được cấp lại cho sinh viên khoá sau sẽ <b>thừa hưởng toàn bộ tài khoản cũ</b> — hồ sơ, nhóm, kết quả đánh giá. Đó là lý do nhánh “email khớp nhưng đã gắn <code>sub</code> khác” trả <code>ACCOUNT_NOT_PROVISIONED</code> chứ không đăng nhập thành công.'}
+},
+/* ============================ 3 ============================ */
+{
+  id:'refresh', fr:['FR-AUTH-02'], method:'POST', path:'/api/v1/auth/refresh',
+  auth:'public — refresh token là bằng chứng', scr:'—', title:'Xoay vòng refresh token',
+  sub:'Phát access token mới và <b>thu hồi token cũ ngay</b>. Phát hiện token dùng lại thì cắt toàn bộ chuỗi phiên.',
+  req:[['refreshToken','body · bắt buộc','Token <b>mới nhất</b> đang giữ']],
+  res:'200 · <code>AuthSession</code> — <code>user.isFirstSignIn</code> luôn <code>false</code>',
+  steps:[
+    pipe(0,{d:'<code>[AllowAnonymous]</code> — không gửi access token.'}),
+    pipe(5,{d:'<code>refreshToken</code> không rỗng.'}),
+    {k:'db', n:'7', l:'Tra token theo SHA-256', d:'<code>secureTokenService.HashToken()</code> rồi tra <code>RefreshTokens</code> theo <code>TokenHash</code>, kèm <code>Include(User)</code>. DB <b>không bao giờ</b> giữ token dạng rõ.',
+     db:['RefreshTokens + Users (đọc)'],
+     fail:[{c:'Không có dòng nào khớp', http:'401', code:'REFRESH_TOKEN_INVALID', extra:'internalReason <code>TokenNotFound</code>'}]},
+    {k:'call', n:'8', l:'Phát hiện dùng lại — IsRotated', d:'Token đã có <code>ReplacedByTokenId</code> mà vẫn được gửi lên nghĩa là <b>hai bên đang giữ cùng một token</b> — dấu hiệu bị đánh cắp. Khi đó thu hồi <b>mọi</b> refresh token chưa thu hồi của tài khoản, không chỉ token này, rồi ghi <code>LogWarning</code>.',
+     db:['RefreshTokens (ghi — thu hồi cả chuỗi)'],
+     fail:[{c:'<code>IsRotated = true</code>', http:'401', code:'REFRESH_TOKEN_REUSED', extra:'mọi phiên của người dùng bị thu hồi'}]},
+    {k:'call', n:'9', l:'Kiểm token còn dùng được', d:'<code>token.IsUsable(now)</code> — chưa thu hồi và chưa hết hạn. Hai nguyên nhân gộp vào một mã, lý do thật đi vào <code>internalReason</code>.',
+     fail:[{c:'<code>RevokedAt != null</code>', http:'401', code:'REFRESH_TOKEN_INVALID', extra:'<code>TokenRevoked</code>'},
+           {c:'<code>ExpiresAt &lt;= now</code>', http:'401', code:'REFRESH_TOKEN_INVALID', extra:'<code>TokenExpired</code>'}]},
+    {k:'call', n:'10', l:'Kiểm tài khoản còn hoạt động', d:'Tài khoản có thể đã bị vô hiệu hoá <b>sau</b> khi token được phát — đây là lý do <code>IsActive</code> được kiểm ở mỗi request chứ không chỉ lúc đăng nhập.',
+     fail:[{c:'<code>User.IsActive = false</code>', http:'403', code:'ACCOUNT_INACTIVE'}]},
+    Object.assign(JSON.parse(JSON.stringify(ISSUE)), {
+      n:'*', l:'SessionIssuer.IssueAsync(rotatedFrom: token)',
+      d:'Nhánh refresh: insert token mới, thu hồi token cũ và trỏ <code>ReplacedByTokenId</code> sang token mới trong <b>cùng một</b> <code>SaveChanges</code>. <b>Không</b> tính là một lần đăng nhập: không đặt lại bộ đếm sai, không xoá khoá tạm, không đổi <code>LastLoginAt</code>, không ghi <code>AuditLogs(Login)</code> — nếu coi refresh là đăng nhập thì lần refresh nền của frontend sẽ xoá khoá tạm đang chặn kẻ dò mật khẩu (NFR-06).',
+      fail:[{c:'<code>DbUpdateConcurrencyException</code> — một request khác vừa xoay vòng token này', http:'401', code:'REFRESH_TOKEN_REUSED', extra:'<code>ChangeTracker.Clear()</code> rồi thu hồi cả chuỗi'}],
+      db:['RefreshTokens (ghi: insert mới + revoke cũ)','UserRoles + Roles (đọc)','PrivacyNotice* (đọc)']
+    }),
+    {k:'ok', n:'OK', l:'200 · AuthSession', d:'Frontend <b>phải thay</b> <code>refreshToken</code> đang giữ bằng giá trị mới.'}
+  ],
+  errors:[['400','VALIDATION_FAILED','Thiếu <code>refreshToken</code>','Xoá phiên, về SCR-01'],
+          ['401','REFRESH_TOKEN_INVALID','Không tồn tại · hết hạn · đã bị thu hồi','Xoá phiên, về SCR-01'],
+          ['401','REFRESH_TOKEN_REUSED','Token đã xoay vòng nhưng vẫn được gửi lại, hoặc hai lần refresh song song','Xoá phiên, về SCR-01, báo “Phiên đã bị thu hồi vì lý do an toàn”'],
+          ['403','ACCOUNT_INACTIVE','Tài khoản bị vô hiệu hoá sau khi token được phát','Xoá phiên']],
+  db:[['RefreshTokens','đọc + ghi','Tra theo <code>TokenHash</code>; insert token mới; <code>Revoke()</code> token cũ; thu hồi cả chuỗi khi phát hiện dùng lại'],
+      ['Users','đọc','Kiểm <code>IsActive</code> — <b>không</b> ghi gì ở nhánh refresh'],
+      ['UserRoles + Roles','đọc','Role vào claim của access token mới'],
+      ['PrivacyNoticeVersions / Acknowledgements','đọc','Dựng lại <code>privacyNotice</code> mỗi lần refresh']],
+  rules:['FR-AUTH-02 · phát hiện dùng lại token thu hồi cả chuỗi','NFR-06 · refresh không được xoá khoá tạm'],
+  files:['Application/Auth/Commands/RefreshSessionCommand.cs','Application/Auth/Common/SessionIssuer.cs','Infrastructure/Identity/HashingServices.cs'],
+  gotcha:{t:'bad', h:'Hệ quả bắt buộc cho frontend: <b>không gọi <code>/auth/refresh</code> song song</b>', b:'Hai request refresh cùng lúc với cùng một token: một thắng, một nhận <code>REFRESH_TOKEN_REUSED</code> và <b>cả hai</b> bị đẩy ra ngoài, vì nhánh <code>ConcurrentRotation</code> thu hồi toàn bộ chuỗi. Phải dùng <b>một hàng đợi duy nhất</b>: request đầu gặp <code>401 TOKEN_EXPIRED</code> thì gọi refresh, các request khác chờ kết quả rồi thử lại.'}
+},
+/* ============================ 4 ============================ */
+{
+  id:'login', fr:['FR-AUTH-04'], method:'POST', path:'/api/v1/auth/login',
+  auth:'public · 30 req/phút/IP', scr:'SCR-01', title:'Đăng nhập bằng mật khẩu dự phòng',
+  sub:'Độ ưu tiên <code>Should</code>. Thứ tự các phép kiểm ở đây <b>được chọn để không tiết lộ email nào tồn tại</b> — đừng sắp lại.',
+  req:[['email','body · bắt buộc','Định dạng email'],['password','body · bắt buộc','Không rỗng']],
+  res:'200 · <code>AuthSession</code>',
+  steps:[
+    pipe(0,{d:'<code>[AllowAnonymous]</code>.'}),
+    pipe(1,{n:'2', l:'Rate limit theo IP — 30/phút', d:'<code>[EnableRateLimiting(LoginPolicy)]</code>, fixed window 1 phút, <code>PermitLimit = Auth:LoginRequestsPerMinutePerIp</code>. Để rộng <b>có chủ ý</b>: cả campus có thể ra Internet qua một địa chỉ NAT. Chống dò mật khẩu của từng tài khoản là việc của khoá tạm, không phải của hạn mức này.',
+      fail:[{c:'Vượt 30 lần/phút từ một IP', http:'429', code:'RATE_LIMITED', extra:'kèm <code>Retry-After</code>'}]}),
+    pipe(5,{d:'<code>email</code> đúng định dạng, <code>password</code> không rỗng.'}),
+    {k:'db', n:'7', l:'Tra tài khoản theo email (lowercase)', d:'Không tìm thấy → <b>vẫn chạy một phép verify hash giả</b> (<code>DummyHashForTimingEqualisation</code>) để thời gian xử lý của hai nhánh gần bằng nhau; nếu không, kẻ dò phân biệt được email tồn tại qua độ trễ.',
+     db:['Users (đọc)'],
+     fail:[{c:'Email không tồn tại', http:'401', code:'INVALID_CREDENTIALS', extra:'internalReason <code>EmailNotFound</code>'}]},
+    {k:'call', n:'8', l:'Kiểm khoá tạm — TRƯỚC khi verify', d:'<code>user.IsLockedOut(now)</code>. Kiểm trước vì đang bị khoá thì không cho thử tiếp, và người dùng cần biết còn bao lâu.',
+     fail:[{c:'<code>LockoutEndAt &gt; now</code>', http:'423', code:'ACCOUNT_LOCKED', extra:'kèm <code>lockoutEndAt</code> để frontend đếm ngược'}]},
+    {k:'call', n:'9', l:'Kiểm tài khoản đã có mật khẩu', d:'Tài khoản import chưa đặt mật khẩu → verify giả rồi trả cùng một mã lỗi.',
+     fail:[{c:'<code>HasPassword = false</code>', http:'401', code:'INVALID_CREDENTIALS', extra:'<code>NoPasswordSet</code>'}]},
+    {k:'call', n:'10', l:'Verify mật khẩu', d:'<code>PasswordHasher</code> của ASP.NET Core, không tự cài thuật toán.',
+     fail:[{c:'Sai mật khẩu → đi bước 11', http:'401', code:'INVALID_CREDENTIALS', extra:'<code>PasswordMismatch</code>'}]},
+    {k:'db', n:'11', l:'Ghi một lần sai vào bộ đếm (NFR-06)', d:'<code>RegisterFailedLogin</code> → <code>FailedLoginCount++</code>, tới <code>Auth:MaxFailedLoginAttempts = 5</code> thì đặt <code>LockoutEndAt = now + 15 phút</code>. <code>FailedLoginCount</code> là <b>concurrency token</b>: xung đột với một lần sai song song thì <code>ChangeTracker.Clear()</code>, đọc lại và đếm tiếp (tối đa 10 vòng) — để <b>mọi</b> lần sai đều được tính và khoá bật đúng ở lần thứ 5.',
+     db:['Users (ghi <code>FailedLoginCount</code>, <code>LockoutEndAt</code>)'],
+     fail:[{c:'Lần sai này làm đủ 5 lần', http:'423', code:'ACCOUNT_LOCKED'},{c:'Chưa đủ 5 lần', http:'401', code:'INVALID_CREDENTIALS'}]},
+    {k:'call', n:'12', l:'Kiểm IsActive — SAU khi mật khẩu đúng', d:'Thứ tự này <b>có chủ ý</b>: kiểm trước thì kẻ dò phân biệt được “tài khoản tồn tại nhưng bị vô hiệu hoá” với “tài khoản không tồn tại”.',
+     fail:[{c:'<code>IsActive = false</code>', http:'401', code:'INVALID_CREDENTIALS', extra:'<code>AccountInactive</code> — <b>không</b> phải <code>403 ACCOUNT_INACTIVE</code>'}]},
+    ISSUE,
+    {k:'ok', n:'OK', l:'200 · AuthSession', d:'<code>RegisterSuccessfulLogin</code> đặt lại <code>FailedLoginCount = 0</code>, xoá <code>LockoutEndAt</code>, cập nhật <code>LastLoginAt</code>, ghi <code>AuditLogs(Login)</code>.'}
+  ],
+  errors:[['400','VALIDATION_FAILED','Email sai định dạng / mật khẩu rỗng','Báo lỗi dưới ô tương ứng'],
+          ['401','INVALID_CREDENTIALS','<b>Bốn</b> nguyên nhân gộp có chủ ý: email không tồn tại · chưa đặt mật khẩu · sai mật khẩu · tài khoản bị vô hiệu hoá','Hiện đúng “Email hoặc mật khẩu không đúng”, <b>không</b> tự đoán thêm'],
+          ['423','ACCOUNT_LOCKED','Sai 5 lần liên tiếp; kèm <code>lockoutEndAt</code>','Đếm ngược và khoá nút đăng nhập tới <code>lockoutEndAt</code>'],
+          ['429','RATE_LIMITED','Quá 30 lần/phút từ một IP','Chờ <code>Retry-After</code>']],
+  db:[['Users','đọc + ghi','Tra theo email; ghi bộ đếm sai và khoá tạm; bước * ghi <code>LastLoginAt</code>'],
+      ['RefreshTokens','ghi','Insert phiên mới'],
+      ['AuditLogs','ghi','<code>Action = Login</code>'],
+      ['UserRoles + Roles','đọc','—'],['PrivacyNoticeVersions / Acknowledgements','đọc','—']],
+  rules:['FR-AUTH-04 · thông điệp lỗi không tiết lộ email có tồn tại hay không','NFR-06 · sai 5 lần → khoá 15 phút','BR-20 · tài khoản vô hiệu hoá không đăng nhập được','NFR-21 · 5 và 15 lấy từ <code>AuthOptions</code>'],
+  files:['Application/Auth/Commands/SignInWithPasswordCommand.cs','Application/Auth/Common/SessionIssuer.cs','Api/Startup/RateLimitingSetup.cs'],
+  gotcha:{t:'bad', h:'Một mã lỗi cho bốn nguyên nhân là <b>đúng đặc tả</b>, không phải nợ kỹ thuật', b:'Checklist PR §6 nói “mỗi nguyên nhân lỗi có mã riêng” — đây là <b>một trong hai ngoại lệ</b> của cả hệ thống (chỗ còn lại: <code>RESET_TOKEN_INVALID</code>). FR-AUTH-04 yêu cầu thông điệp không tiết lộ email tồn tại. Đừng “sửa” thành bốn mã: lý do thật vẫn debug được qua <code>internalReason</code> trong log.'}
+},
+/* ============================ 5 ============================ */
+{
+  id:'password', fr:['FR-AUTH-03'], method:'POST', path:'/api/v1/auth/password',
+  auth:'any · +self', scr:'SCR-04', title:'Đặt / đổi mật khẩu dự phòng',
+  sub:'Độ ưu tiên <code>Should</code>. Thành công thì thu hồi mọi phiên <b>khác</b> nhưng giữ lại phiên đang gọi.',
+  req:[['currentPassword','body · bắt buộc khi <code>me.user.hasPassword = true</code>','Lần đặt đầu tiên thì bỏ field này'],
+       ['newPassword','body · bắt buộc','>= 10 ký tự, có <b>cả</b> chữ và số, khác <code>currentPassword</code>']],
+  res:'204 · không có body',
+  steps:[
+    pipe(0), pipe(2), pipe(3,{d:'<code>requireActive = true</code>. <code>requirePrivacyNotice = false</code> vì cả <code>AuthController</code> mang <code>[SkipPrivacyNoticeGate]</code>.'}),
+    pipe(4,{d:'<code>[Authorize]</code> không giới hạn role — mọi người đăng nhập được đều đổi được mật khẩu của <b>chính mình</b>. “+self” được ép bằng <code>currentUser.RequireUserId()</code> trong handler, không bằng tham số route, nên không có đường đổi mật khẩu người khác.'}),
+    pipe(5,{d:'<code>SetPasswordCommandValidator</code>: <code>MustMeetPasswordPolicy(AuthOptions.PasswordMinLength)</code> — >= 10 ký tự, có cả chữ và số; <code>newPassword != currentPassword</code> khi có <code>currentPassword</code>. Chính sách viết <b>một lần</b> ở <code>PasswordRules</code> và dùng chung với <code>/password/reset</code>.',
+      fail:[{c:'Không đạt chính sách', http:'400', code:'VALIDATION_FAILED', extra:'<code>errors.newPassword[]</code>'}]}),
+    {k:'db', n:'7', l:'Tra tài khoản của chính người gọi', d:'<code>userId = currentUser.RequireUserId()</code> từ claim <code>sub</code>.', db:['Users (đọc)']},
+    {k:'call', n:'8', l:'Nếu đã có mật khẩu: bắt buộc và kiểm currentPassword', d:'Hai nhánh lỗi <b>khác nhau</b> để frontend biết hiện ô nào.',
+     fail:[{c:'<code>HasPassword = true</code> mà không gửi <code>currentPassword</code>', http:'400', code:'CURRENT_PASSWORD_REQUIRED', extra:'hiện ô mật khẩu hiện tại'},
+           {c:'<code>currentPassword</code> sai', http:'401', code:'INVALID_CREDENTIALS', extra:'báo lỗi dưới ô — <b>đừng</b> xoá phiên'}]},
+    {k:'db', n:'9', l:'Hash và lưu mật khẩu mới', d:'<code>user.SetPassword(passwordHasher.Hash(newPassword), now)</code>.', db:['Users (ghi <code>PasswordHash</code>)']},
+    {k:'db', n:'10', l:'Thu hồi mọi phiên KHÁC', d:'<code>RefreshTokens.Where(UserId = me &amp;&amp; RevokedAt = null &amp;&amp; Id != currentUser.SessionTokenId)</code>. <code>SessionTokenId</code> đến từ claim <code>sid</code> — đây là lý do <code>SessionIssuer</code> phải lưu refresh token <b>trước</b> khi phát access token.',
+     db:['RefreshTokens (ghi <code>RevokedAt</code>)']},
+    {k:'ok', n:'OK', l:'204 · một SaveChanges duy nhất', d:'Mật khẩu mới và việc thu hồi phiên nằm trong cùng một transaction — không có trạng thái “đã đổi mật khẩu nhưng phiên cũ còn sống”.'}
+  ],
+  errors:[['400','VALIDATION_FAILED','<code>newPassword</code> không đạt NFR-06, hoặc trùng mật khẩu hiện tại','Hiện từng dòng của <code>errors.newPassword</code>'],
+          ['400','CURRENT_PASSWORD_REQUIRED','Đã có mật khẩu mà không gửi <code>currentPassword</code>','Hiện ô mật khẩu hiện tại'],
+          ['401','INVALID_CREDENTIALS','<code>currentPassword</code> sai','Báo lỗi dưới ô, giữ phiên'],
+          ['401','UNAUTHENTICATED / TOKEN_EXPIRED','Chưa đăng nhập','Refresh rồi thử lại một lần'],
+          ['403','ACCOUNT_INACTIVE','Tài khoản bị vô hiệu hoá','Đăng xuất']],
+  db:[['Users','đọc + ghi','<code>PasswordHash</code>, <code>PasswordChangedAt</code>'],
+      ['RefreshTokens','ghi','Thu hồi mọi phiên trừ <code>sid</code> hiện tại'],
+      ['AuditLogs','ghi (tự động)','Qua EF interceptor — <code>Update</code> trên <code>Users</code> (NFR-13)']],
+  rules:['NFR-06 · chính sách mật khẩu','NFR-05 lớp 2 bằng <code>RequireUserId()</code> thay vì assignment guard — tài nguyên là chính người gọi','NFR-21 · độ dài tối thiểu từ cấu hình','NFR-13 · đổi mật khẩu vào AuditLogs qua interceptor'],
+  files:['Application/Auth/Commands/SetPasswordCommand.cs','Application/Auth/Common/PasswordRules.cs'],
+  gotcha:{t:'good', h:'Giữ phiên hiện tại ở đây, cắt hết ở <code>/password/reset</code>', b:'Đổi mật khẩu là người dùng đang chủ động, nên đẩy họ ra ngoài ngay sau khi đổi là vô lý. Đặt lại mật khẩu bằng link email thì ngược lại: có thể đang xử lý một vụ chiếm tài khoản, nên <b>không phiên nào đáng tin</b> và cắt sạch.'}
+},
+/* ============================ 6 ============================ */
+{
+  id:'forgot', fr:['FR-AUTH-05'], method:'POST', path:'/api/v1/auth/password/forgot',
+  auth:'public · 20 req/giờ/IP', scr:'SCR-03', title:'Xin link đặt lại mật khẩu',
+  sub:'<b>Luôn trả 202</b> bất kể email có tồn tại hay không. Handler không ném lỗi — nó chỉ im lặng không gửi.',
+  req:[['email','body · bắt buộc','Định dạng email']],
+  res:'202 · <code>{ message: "Nếu email tồn tại và đã có mật khẩu, một liên kết đặt lại đã được gửi." }</code>',
+  steps:[
+    pipe(0,{d:'<code>[AllowAnonymous]</code>.'}),
+    pipe(1,{n:'2', l:'Rate limit theo IP — 20/giờ', d:'<code>[EnableRateLimiting(PasswordResetPolicy)]</code>. Đây là hạn mức <b>duy nhất</b> của endpoint này sinh ra lỗi.',
+      fail:[{c:'Quá 20 lần/giờ từ một IP', http:'429', code:'RATE_LIMITED'}]}),
+    pipe(5,{d:'<code>email</code> không rỗng và đúng định dạng.'}),
+    {k:'db', n:'7', l:'Tra tài khoản, rồi BA cửa bỏ qua im lặng', d:'Không tồn tại · <code>!IsActive</code> · <code>!HasPassword</code> → <code>LogInformation</code> rồi <code>return</code>. Chỉ gửi cho tài khoản <b>đã có mật khẩu</b>: tài khoản chỉ dùng Google không có gì để đặt lại, và gửi link cho họ là mời họ tạo một đường đăng nhập yếu hơn.',
+     db:['Users (đọc)'],
+     meta:['Không có mã lỗi — vẫn trả 202']},
+    {k:'db', n:'8', l:'Hạn mức theo EMAIL — 5/giờ, im lặng', d:'Đếm số dòng <code>PasswordResetTokens</code> của tài khoản trong 1 giờ >= <code>Auth:PasswordResetRequestsPerHourPerEmail</code> → <code>LogWarning</code> rồi <code>return</code>. Chống làm ngập hộp thư của <b>một người cụ thể</b>, khác hạn mức theo IP ở bước 2.',
+     db:['PasswordResetTokens (đọc, đếm)'],
+     meta:['Vượt vẫn trả 202 — một <code>429</code> theo email sẽ cho kẻ dò biết email đó tồn tại, đúng thứ việc luôn trả 202 đang che']},
+    {k:'db', n:'9', l:'Vô hiệu hoá token cũ chưa dùng', d:'<code>MarkUsed()</code> lên mọi token <code>UsedAt = null &amp;&amp; ExpiresAt &gt; now</code> — để mỗi lần yêu cầu chỉ còn đúng <b>một</b> link hiệu lực.',
+     db:['PasswordResetTokens (ghi <code>UsedAt</code>)']},
+    {k:'db', n:'10', l:'Phát token mới, hạn 30 phút', d:'Lưu <b>SHA-256</b> của token; bản gốc chỉ đi vào email.',
+     db:['PasswordResetTokens (insert)']},
+    {k:'call', n:'11', l:'Gửi email', d:'Link trỏ tới route của <b>frontend</b>, dựng từ <code>Frontend:BaseUrl</code> — nguồn duy nhất của URL frontend, để không phải khai origin lần thứ ba. <code>Email:SmtpHost</code> có khai thì <code>SmtpEmailSender</code> gửi thật; để trống (mặc định ở máy dev) thì <code>LoggingEmailSender</code> chỉ ghi ra log.',
+     src:'Infrastructure/Email/SmtpEmailSender.cs · Application/Common/Options/FrontendOptions.cs'},
+    {k:'ok', n:'OK', l:'202 · message cố định', d:'Frontend hiện đúng <code>message</code>, <b>không</b> phân biệt trường hợp.'}
+  ],
+  errors:[['400','VALIDATION_FAILED','Email sai định dạng','Báo lỗi dưới ô email'],
+          ['429','RATE_LIMITED','Quá 20 lần/giờ từ một IP','Chờ <code>Retry-After</code>'],
+          ['202','—','<b>Mọi</b> trường hợp còn lại: email không tồn tại, tài khoản bị vô hiệu hoá, chưa có mật khẩu, vượt hạn mức theo email','Hiện <code>message</code> và dừng']],
+  db:[['Users','đọc','Tra theo email; kiểm <code>IsActive</code>, <code>HasPassword</code>'],
+      ['PasswordResetTokens','đọc + ghi','Đếm hạn mức theo giờ; <code>MarkUsed</code> token cũ; insert token mới (SHA-256, 30 phút)']],
+  rules:['FR-AUTH-05 · link 30 phút, dùng một lần, chỉ cho tài khoản đã có mật khẩu','NFR-08 · token chỉ lưu dạng băm','NFR-21 · 30 phút / 5 lần / 20 lần đều từ <code>AuthOptions</code>'],
+  files:['Application/Auth/Commands/RequestPasswordResetCommand.cs','Infrastructure/Email/SmtpEmailSender.cs'],
+  gotcha:{t:'bad', h:'Chưa có hàng đợi gửi lại — một đợt SMTP chết là một đợt thư mất', b:'Lỗi SMTP chỉ ghi log mức <code>Error</code>, <b>không ném</b>, nên endpoint vẫn trả 202 và người dùng tưởng thư đang trên đường. Đây là khoảng trống đã biết của repo (bảng “FR chưa làm” trong CLAUDE.md), không chặn module nào. Riêng <code>FR-AUTH-05</code> <b>không</b> có đường thứ hai qua <code>Notifications</code> — 5 sự kiện khác của RPT thì có.'}
+},
+/* ============================ 7 ============================ */
+{
+  id:'reset', fr:['FR-AUTH-05'], method:'POST', path:'/api/v1/auth/password/reset',
+  auth:'public — token trong email là bằng chứng', scr:'SCR-03', title:'Đặt lại mật khẩu bằng token',
+  sub:'Thu hồi <b>toàn bộ</b> phiên — khác <code>/auth/password</code> vốn giữ lại phiên đang gọi.',
+  req:[['token','body · bắt buộc','Lấy từ query string của link trong email'],
+       ['newPassword','body · bắt buộc','Cùng chính sách với <code>/auth/password</code>']],
+  res:'204 · không có body',
+  steps:[
+    pipe(0,{d:'<code>[AllowAnonymous]</code> — người dùng đang không đăng nhập được.'}),
+    pipe(5,{d:'<code>token</code> không rỗng; <code>newPassword</code> qua <code>MustMeetPasswordPolicy</code> — <b>cùng</b> <code>PasswordRules</code> với <code>/auth/password</code>.'}),
+    {k:'db', n:'7', l:'Tra token theo SHA-256', d:'<code>PasswordResetTokens</code> theo <code>TokenHash</code>, kèm <code>Include(User)</code>.',
+     db:['PasswordResetTokens + Users (đọc)'],
+     fail:[{c:'Không tìm thấy', http:'400', code:'RESET_TOKEN_INVALID', extra:'<code>TokenNotFound</code>'}]},
+    {k:'call', n:'8', l:'Kiểm token còn dùng được', d:'<code>IsUsable(now)</code> — chưa dùng và chưa hết hạn. Ba nguyên nhân gộp vào <b>một</b> mã có chủ ý: nói rõ “đã dùng” tức là cho biết token đó từng tồn tại.',
+     fail:[{c:'<code>UsedAt != null</code>', http:'400', code:'RESET_TOKEN_INVALID', extra:'<code>TokenAlreadyUsed</code>'},
+           {c:'<code>ExpiresAt &lt;= now</code>', http:'400', code:'RESET_TOKEN_INVALID', extra:'<code>TokenExpired</code>'},
+           {c:'<code>User.IsActive = false</code> — bị vô hiệu hoá sau khi link được gửi', http:'400', code:'RESET_TOKEN_INVALID', extra:'<code>AccountInactive</code> — cùng mã để không cho biết tài khoản tồn tại'}]},
+    {k:'db', n:'9', l:'Đặt mật khẩu mới + đánh dấu token đã dùng', d:'<code>user.SetPassword(hash, now)</code> và <code>resetToken.MarkUsed(now)</code> — token dùng một lần.',
+     db:['Users (ghi <code>PasswordHash</code>)','PasswordResetTokens (ghi <code>UsedAt</code>)']},
+    {k:'db', n:'10', l:'Thu hồi MỌI refresh token', d:'Không giữ lại phiên nào: người đặt lại mật khẩu có thể đang xử lý một vụ chiếm tài khoản.',
+     db:['RefreshTokens (ghi <code>RevokedAt</code>)']},
+    {k:'ok', n:'OK', l:'204 · một SaveChanges duy nhất', d:'Frontend đưa về <code>SCR-01</code> để đăng nhập lại.'}
+  ],
+  errors:[['400','VALIDATION_FAILED','Thiếu <code>token</code>, hoặc <code>newPassword</code> không đạt NFR-06','—'],
+          ['400','RESET_TOKEN_INVALID','<b>Bốn</b> nguyên nhân gộp có chủ ý: không tồn tại · hết hạn · đã dùng · tài khoản bị vô hiệu hoá','Báo link không còn hiệu lực, cho xin link mới']],
+  db:[['PasswordResetTokens','đọc + ghi','Tra theo <code>TokenHash</code>; <code>MarkUsed</code>'],
+      ['Users','đọc + ghi','<code>PasswordHash</code>, <code>PasswordChangedAt</code>; kiểm <code>IsActive</code>'],
+      ['RefreshTokens','ghi','Thu hồi tất cả'],
+      ['AuditLogs','ghi (tự động)','EF interceptor (NFR-13)']],
+  rules:['FR-AUTH-05 · token dùng một lần, 30 phút','NFR-06 · chính sách mật khẩu','NFR-08 · token chỉ lưu dạng băm'],
+  files:['Application/Auth/Commands/ResetPasswordCommand.cs'],
+  gotcha:{t:'warn', h:'Ngoại lệ thứ hai (và cuối) của luật “mỗi nguyên nhân một mã”', b:'Cùng lý do với <code>INVALID_CREDENTIALS</code> ở <code>/auth/login</code>. Lý do thật đi vào <code>internalReason</code> và chỉ ra log, không ra response.'}
+},
+/* ============================ 8 ============================ */
+{
+  id:'logout', fr:['FR-AUTH-06'], method:'POST', path:'/api/v1/auth/logout',
+  auth:'any · +self · <b>cho phép tài khoản đã bị vô hiệu hoá</b>', scr:'mọi màn', title:'Đăng xuất',
+  sub:'Idempotent có chủ ý: gọi lại khi token đã bị thu hồi vẫn trả 204.',
+  req:[['allSessions','query · tuỳ chọn','Mặc định <code>false</code>. <code>true</code> = đăng xuất khỏi <b>mọi</b> thiết bị'],
+       ['refreshToken','body · tuỳ chọn','Có thì thu hồi đúng token đó; không có thì thu hồi phiên đang gọi (theo claim <code>sid</code>)']],
+  res:'204 · không có body',
+  steps:[
+    pipe(0), pipe(2),
+    pipe(3,{l:'AccountGateMiddleware — bỏ qua kiểm IsActive', d:'<code>[AllowInactiveAccount]</code> làm <code>requireActive = false</code>. Đây là endpoint <b>duy nhất</b> của cả hệ thống mang attribute này: tài khoản vừa bị vô hiệu hoá vẫn cần thu hồi được refresh token của mình.',
+      fail:[{c:'<code>sub</code> trỏ tài khoản không tồn tại', http:'401', code:'UNAUTHENTICATED'}]}),
+    pipe(4,{d:'<code>[Authorize]</code>, không giới hạn role.'}),
+    {k:'call', n:'6', l:'Chọn tập token để thu hồi — 4 nhánh', d:'Không có validator; command không có field bắt buộc.',
+     meta:['<code>allSessions = true</code> → mọi token chưa thu hồi',
+           '<code>refreshToken</code> có giá trị → đúng token đó (theo SHA-256)',
+           'claim <code>sid</code> có → đúng phiên hiện tại',
+           'không có gì cả → <b>return, không ném lỗi</b>: không biết thu hồi cái nào, frontend vẫn xoá token phía nó và access token tự hết hạn']},
+    {k:'db', n:'7', l:'Revoke', d:'<code>tokens.Count == 0</code> → <code>return</code> mà <b>không</b> <code>SaveChanges</code> — đây là chỗ tính idempotent được bảo đảm.',
+     db:['RefreshTokens (đọc + ghi <code>RevokedAt</code>)']},
+    {k:'ok', n:'OK', l:'204 · luôn thành công', d:'<b>Access token vẫn sống tới khi hết hạn (<= 15 phút)</b> — nó là JWT tự chứa, không có danh sách thu hồi. Frontend <b>phải tự xoá token khỏi bộ nhớ</b>; đây chính là lý do thời hạn access token để 15 phút chứ không dài hơn.'}
+  ],
+  errors:[['401','UNAUTHENTICATED / TOKEN_EXPIRED','Access token không hợp lệ','Xoá phiên phía client và coi như đã đăng xuất']],
+  db:[['RefreshTokens','đọc + ghi','<code>RevokedAt = now</code> cho tập token đã chọn'],
+      ['Users','đọc','Chỉ khi <code>requireActive</code> — ở đây bị tắt, nên <b>không</b> đọc']],
+  rules:['FR-AUTH-06 · thu hồi refresh token của phiên hiện tại','Idempotent — đăng xuất là nút người dùng bấm khi mạng không ổn định'],
+  files:['Application/Auth/Commands/SignOutCommand.cs','Api/Authorization/AccountGateMiddleware.cs'],
+  gotcha:{t:'warn', h:'Đăng xuất <b>không</b> vô hiệu hoá access token', b:'Trong tối đa 15 phút sau khi bấm đăng xuất, access token cũ vẫn gọi được API nếu ai đó còn giữ nó. Đây là đánh đổi có chủ ý của JWT tự chứa (không phải lỗi): bù lại bằng thời hạn 15 phút và bằng việc <code>AccountGate</code> tra <code>IsActive</code> ở <b>mỗi</b> request.'}
+},
+/* ============================ 9 ============================ */
+{
+  id:'me', fr:['FR-AUTH-01'], method:'GET', path:'/api/v1/auth/me',
+  auth:'any', scr:'mọi màn', title:'Principal hiện tại — role, phân công, privacy notice',
+  sub:'Dữ liệu để <b>vẽ giao diện</b>, không phải để phân quyền. Một client sửa response này không giành được quyền gì.',
+  req:[],
+  res:'200 · <code>Me</code> — <code>{ user, roles, student, lecturer, assignments, privacyNotice }</code>',
+  steps:[
+    pipe(0), pipe(2),
+    pipe(3,{d:'<code>requireActive = true</code> nhưng <code>requirePrivacyNotice = false</code>: endpoint này <b>phải</b> được miễn trừ BR-38, vì nếu bị chặn thì frontend không bao giờ biết mình cần xác nhận gì.'}),
+    pipe(4,{d:'<code>[Authorize]</code>, không giới hạn role.'}),
+    {k:'db', n:'6', l:'Tra tài khoản kèm hồ sơ', d:'<code>AsNoTracking().Include(Student).Include(Lecturer)</code>. <code>student</code> và <code>lecturer</code> là <code>null</code> nếu người này không giữ vai đó.',
+     db:['Users (đọc)','Students (đọc)','Lecturers (đọc)'],
+     fail:[{c:'Không tìm thấy tài khoản', http:'404', code:'NOT_FOUND', extra:'thực tế <code>AccountGate</code> đã trả 401 trước đó'}]},
+    {k:'db', n:'7', l:'Lấy danh sách role', d:'<code>UserRoles</code> join <code>Roles</code>, sắp theo tên. Một người có thể giữ <b>nhiều</b> role (ví dụ <code>["Lecturer","ProgramManager"]</code>).',
+     db:['UserRoles + Roles (đọc)']},
+    {k:'call', n:'8', l:'assignmentGuard.GetAssignmentsAsync', d:'Ba danh sách phân công đi qua <code>IAssignmentGuard</code> — <b>cùng service</b> với lớp 2 của NFR-05, nên thứ frontend thấy ở đây và thứ backend dùng để chặn <b>không bao giờ lệch</b>. Cả ba nguồn nay đã có dữ liệu thật: <code>teams</code> (ACD), <code>supervisedTeams</code> (REG), <code>councilMemberships</code> (SCH).',
+     db:['TeamMembers (đọc)','TeamSupervisors (đọc)','CouncilMembers + Councils + Rounds + ReviewSessions (đọc)'],
+     src:'Application/Academic/Common/AssignmentGuard.cs'},
+    {k:'call', n:'9', l:'SessionIssuer.BuildPrivacyNoticeStateAsync', d:'<b>Cùng</b> hàm mà ba luồng đăng nhập dùng: phiên bản hiện hành, phiên bản đã xác nhận, <code>acknowledgementRequired</code> (BR-38), <code>researchConsent</code> (FR-USR-05), và <code>upcoming</code> — phiên bản sắp hiệu lực, chỉ <b>nhắc</b> chứ không chặn.',
+     db:['PrivacyNoticeVersions (đọc, có cache)','PrivacyNoticeAcknowledgements (đọc)']},
+    {k:'ok', n:'OK', l:'200 · Me', d:'Frontend dựng menu từ <code>roles</code> <b>và</b> <code>assignments</code> — khu vực GVHD hiện theo <code>supervisedTeams</code>, <b>không</b> suy từ role <code>Lecturer</code>.'}
+  ],
+  errors:[['401','UNAUTHENTICATED / TOKEN_EXPIRED','Chưa đăng nhập / token hết hạn','Refresh rồi thử lại một lần'],
+          ['403','ACCOUNT_INACTIVE','Tài khoản bị vô hiệu hoá','Đăng xuất']],
+  db:[['Users · Students · Lecturers','đọc','Hồ sơ cơ bản'],
+      ['UserRoles + Roles','đọc','<code>roles[]</code>'],
+      ['TeamMembers · TeamSupervisors · CouncilMembers (+ Councils, Rounds, ReviewSessions)','đọc','Qua <code>IAssignmentGuard</code>'],
+      ['PrivacyNoticeVersions · PrivacyNoticeAcknowledgements','đọc','<code>privacyNotice</code>']],
+  rules:['FR-AUTH-01 · principal để dựng menu và routing','NFR-05 · đây KHÔNG phải cơ chế phân quyền — backend vẫn kiểm đủ ba lớp ở mọi endpoint','BR-38 · miễn trừ màn chặn'],
+  files:['Application/Auth/Queries/GetCurrentUserQuery.cs','Application/Academic/Common/AssignmentGuard.cs','Application/Auth/Common/SessionIssuer.cs'],
+  gotcha:{t:'good', h:'Một guard duy nhất cho cả hệ thống', b:'<code>IAssignmentGuard</code> là nguồn của <code>assignments</code> ở đây <b>và</b> của lớp 2 trong mọi endpoint có phân công. Viết lại phép kiểm ở từng handler là bảo đảm sẽ lệch với thứ frontend đang hiện. <b>Đừng viết guard thứ hai.</b>'}
+}
+];
+
+/* ---------- trang he thong ---------- */
+const SYSTEM = [
+{
+  id:'pipeline', title:'Pipeline phân quyền — thứ tự đã khoá',
+  sub:'Mọi endpoint của mọi module đi qua đúng dãy này. Thứ tự <b>không được đổi</b>.',
+  render(){ return `
+    ${flowHtml(PIPE.concat([{k:'ok',n:'7',l:'Handler',d:'Lớp [3] của NFR-05 nếu có: kiểm phân công qua <code>IAssignmentGuard</code>, hoặc điều kiện dữ liệu như <code>JudgmentLockedAt</code> (BR-31).',fail:[{c:'Không có phân công tương ứng',http:'403',code:'FORBIDDEN_ASSIGNMENT'}]}]))}
+    <div class="note"><b>Ba mã 403 khác nhau, không gộp</b>
+      <code>FORBIDDEN_ROLE</code> (lớp 1 — sai account role) · <code>FORBIDDEN_ASSIGNMENT</code> (lớp 2 — đúng role nhưng không được phân công) · <code>PRIVACY_NOTICE_REQUIRED</code> (cửa BR-38). Frontend dựa vào mã để biết đưa người dùng đi đâu.</div>
+    <div class="note bad"><b>Đừng đổi <code>AccountGateMiddleware</code> thành MVC filter</b>
+      <code>[Authorize(Roles)]</code> được kiểm ở <code>UseAuthorization</code>, nên filter MVC nào cũng chạy <b>sau</b> nó. Khi đó người vừa thiếu role vừa chưa xác nhận notice nhận <code>FORBIDDEN_ROLE</code> thay vì <code>PRIVACY_NOTICE_REQUIRED</code> — sai thứ tự mà frontend dựa vào.</div>
+    <h3>Hai attribute miễn trừ — toàn hệ thống chỉ dùng ở đây</h3>
+    ${table(['Attribute','Tác dụng','Đang dùng ở'],[
+      ['<code>[SkipPrivacyNoticeGate]</code>','<code>requirePrivacyNotice = false</code>','Cả <code>AuthController</code> (9 endpoint) và <code>PrivacyNoticeController</code> — chặn ở đó thì người dùng không bao giờ đọc hay xác nhận được thứ mình phải xác nhận'],
+      ['<code>[AllowInactiveAccount]</code>','<code>requireActive = false</code>','<b>Chỉ</b> <code>POST /auth/logout</code>']
+    ])}
+    <h3>Sau reverse proxy khác máy</h3>
+    <div class="note"><b>Phải khai <code>ForwardedHeaders:KnownProxies</code></b>
+      Nếu không, hạn mức theo IP của <code>/auth/login</code> và <code>/auth/password/forgot</code> thấy <b>mọi</b> người dùng chung một IP của proxy — một người dò mật khẩu khoá cả trường. <code>Program.cs</code> chỉ gọi <code>UseForwardedHeaders()</code> khi danh sách này không rỗng.</div>`;}
+},
+{
+  id:'config', title:'Ngưỡng cấu hình — NFR-21',
+  sub:'Không con số nào trong bảng này được hard-code trong code. Mặc định là giá trị SRS yêu cầu; test đổi chúng để kiểm hết hạn mà không phải chờ thật.',
+  render(){ return `
+    ${table(['Khoá cấu hình','Mặc định','Căn cứ','Dùng ở'],[
+      ['<code>Auth:AccessTokenLifetimeMinutes</code>','15','FR-AUTH-02','<code>JwtTokenService</code>'],
+      ['<code>Auth:RefreshTokenLifetimeDays</code>','7','FR-AUTH-02','<code>SessionIssuer</code>'],
+      ['<code>Auth:OAuthStateLifetimeMinutes</code>','10','FR-AUTH-01','<code>MemoryCacheOAuthStateStore</code>'],
+      ['<code>Auth:MaxFailedLoginAttempts</code>','5','NFR-06','<code>SignInWithPassword</code>'],
+      ['<code>Auth:LockoutMinutes</code>','15','NFR-06','<code>SignInWithPassword</code>'],
+      ['<code>Auth:PasswordMinLength</code>','10','NFR-06','<code>PasswordRules</code> — dùng chung 2 command'],
+      ['<code>Auth:PasswordResetTokenLifetimeMinutes</code>','30','FR-AUTH-05','<code>RequestPasswordReset</code>'],
+      ['<code>Auth:PasswordResetRequestsPerHourPerEmail</code>','5','FR-AUTH-05','hạn mức im lặng theo email'],
+      ['<code>Auth:PasswordResetRequestsPerHourPerIp</code>','20','FR-AUTH-05','<code>RateLimitingSetup</code> → 429'],
+      ['<code>Auth:LoginRequestsPerMinutePerIp</code>','30','FR-AUTH-04','<code>RateLimitingSetup</code> → 429'],
+      ['<code>Google:AllowedHostedDomain</code>','<i>trống</i>','FR-AUTH-01','để trống = không kiểm tên miền, BR-20 vẫn đủ'],
+      ['<code>Frontend:BaseUrl</code>','<i>bắt buộc</i>','—','<b>nguồn duy nhất</b> → CORS origin + allow-list redirect của Google + link trong email đặt lại mật khẩu']
+    ])}
+    <div class="note"><b><code>Frontend:BaseUrl</code> là chỗ dễ sai nhất khi deploy</b>
+      Ba thứ dẫn xuất từ nó. Trước đây khai riêng ở ba section nên quên một chỗ là một lỗi <b>im lặng</b>: CORS đúng, OAuth đúng, nhưng email gửi link <code>localhost</code> cho sinh viên. Không khai thì CORS <b>đóng</b> và luồng Google bị từ chối — có chủ ý, để không đoán sai origin.</div>`;}
+},
+{
+  id:'data', title:'Bảng dữ liệu & tài sản dùng chung',
+  sub:'9 bảng AUTH đọc hoặc ghi, cộng các bảng của module khác mà <code>/auth/me</code> đọc qua guard.',
+  render(){ return `
+    ${table(['Bảng','AUTH làm gì','Cột quan trọng'],[
+      ['<code>Users</code>','đọc + ghi','<code>Email</code> · <code>GoogleSubjectId</code> (bất biến, khoá khớp từ lần 2) · <code>PasswordHash</code> · <code>IsActive</code> · <code>FailedLoginCount</code> (<b>concurrency token</b>) · <code>LockoutEndAt</code> · <code>LastLoginAt</code>'],
+      ['<code>Roles</code> · <code>UserRoles</code>','đọc','Role vào claim access token và vào <code>roles[]</code>'],
+      ['<code>RefreshTokens</code>','đọc + ghi','<code>TokenHash</code> (SHA-256, <b>không</b> lưu bản rõ) · <code>ExpiresAt</code> · <code>RevokedAt</code> (concurrency token) · <code>ReplacedByTokenId</code> → cơ chế phát hiện dùng lại'],
+      ['<code>PasswordResetTokens</code>','đọc + ghi','<code>TokenHash</code> · <code>ExpiresAt</code> (30 phút) · <code>UsedAt</code> (dùng một lần)'],
+      ['<code>AuditLogs</code>','ghi','<code>Action = Login</code> ghi <b>tay</b> trong <code>SessionIssuer</code> (interceptor chỉ biết Create/Update/Delete, và người gọi lúc đó còn ẩn danh nên không gắn được <code>UserId</code>). Đổi mật khẩu thì interceptor tự ghi'],
+      ['<code>PrivacyNoticeVersions</code>','đọc','Phiên bản hiện hành (có cache) + phiên bản sắp hiệu lực'],
+      ['<code>PrivacyNoticeAcknowledgements</code>','đọc','BR-38 + <code>researchConsent</code>'],
+      ['<code>Students</code> · <code>Lecturers</code>','đọc','Chỉ ở <code>/auth/me</code>']
+    ])}
+    <h3>Bảng của module khác mà <code>/auth/me</code> đọc qua <code>IAssignmentGuard</code></h3>
+    <div class="row">${['TeamMembers (ACD)','TeamSupervisors (REG)','CouncilMembers (SCH)','Councils','Rounds','ReviewSessions'].map(x=>`<span class="tag db">${x}</span>`).join('')}</div>
+    <h3>Tài sản AUTH dựng và cả hệ thống dùng lại</h3>
+    ${table(['Thành phần','Vai trò','Ai dùng'],[
+      ['<code>AccountGateMiddleware</code> + <code>AccountGate</code>','Lớp [2] HTTP: <code>IsActive</code> + BR-38','<b>Mọi</b> request đã xác thực của 12 module'],
+      ['<code>SessionIssuer</code>','Phát phiên + dựng <code>PrivacyNoticeState</code>','3 command đăng nhập + <code>/auth/me</code>'],
+      ['<code>PasswordRules</code>','Chính sách NFR-06, viết một lần','<code>SetPassword</code> + <code>ResetPassword</code>'],
+      ['<code>AuthErrors</code>','Factory của 13 mã lỗi, mang <code>internalReason</code> ra log','AUTH + <code>AccountGate</code>'],
+      ['<code>IJwtTokenService</code> · <code>ISecureTokenService</code> · <code>IPasswordHasher</code>','Hạ tầng mật mã','AUTH, USR, EVD (token repo)'],
+      ['<code>ICurrentUser</code>','<code>sub</code> → <code>UserId</code>, <code>sid</code> → <code>SessionTokenId</code>, <code>IpAddress</code>','Mọi handler của mọi module']
+    ])}`;}
+},
+{
+  id:'gaps', title:'Trạng thái thật — đã làm, chưa làm, đánh đổi có chủ ý',
+  sub:'Phần này nói đúng những gì <b>không</b> có trong code, để không ai đọc bản đồ này rồi tưởng mọi thứ đã xong.',
+  render(){ return `
+    <h3>6/6 FR đã hiện thực</h3>
+    ${table(['FR','Việc','Endpoint','Trạng thái'],[
+      ['<code>FR-AUTH-01</code>','Đăng nhập Google (OIDC)','<code>google/start</code> · <code>google/callback</code> · <code>me</code>','<span class="tag ok">xong</span>'],
+      ['<code>FR-AUTH-02</code>','Phát và xoay vòng token','<code>google/callback</code> · <code>refresh</code>','<span class="tag ok">xong</span> — gồm phát hiện dùng lại'],
+      ['<code>FR-AUTH-03</code>','Đặt / đổi mật khẩu dự phòng','<code>password</code>','<span class="tag ok">xong</span> <span class="tag">Should</span>'],
+      ['<code>FR-AUTH-04</code>','Đăng nhập bằng mật khẩu','<code>login</code>','<span class="tag ok">xong</span> <span class="tag">Should</span> — bộ đếm đúng cả khi gửi song song'],
+      ['<code>FR-AUTH-05</code>','Đặt lại mật khẩu qua email','<code>password/forgot</code> · <code>password/reset</code>','<span class="tag warn">xong, nhưng thư có thể mất</span> <span class="tag">Should</span>'],
+      ['<code>FR-AUTH-06</code>','Đăng xuất','<code>logout</code>','<span class="tag ok">xong</span>']
+    ])}
+    <h3>Chưa làm / khoảng trống đã biết</h3>
+    <div class="note bad"><b>1 · Không có hàng đợi gửi lại thư</b>
+      <code>SmtpEmailSender</code> gửi thật khi khai <code>Email:SmtpHost</code>; để trống thì <code>LoggingEmailSender</code> chỉ ghi log (mặc định ở máy dev). Lỗi SMTP <b>chỉ ghi log mức Error, không ném</b> → một đợt SMTP chết là một đợt thư mất, mà endpoint vẫn trả 202. <code>FR-AUTH-05</code> không có đường thứ hai qua <code>Notifications</code>.</div>
+    <div class="note"><b>2 · Kho <code>state</code> của OAuth nằm trong bộ nhớ tiến trình</b>
+      <code>IMemoryCache</code>. Scale ngang mà không sticky session → <code>INVALID_STATE</code> ngẫu nhiên. Đổi <code>IOAuthStateStore</code> sang kho chia sẻ là đủ; hợp đồng interface không đổi.</div>
+    <div class="note"><b>3 · Chưa chốt thời hạn lưu <code>AuditLogs</code> và bản xác nhận notice</b>
+      Report 3 §5.4 #11 còn mở, nên chưa có job dọn. Bảng chỉ lớn dần.</div>
+    <div class="note"><b>4 · 10/12 module chưa chạy E2E trên SQL Server thật</b>
+      Kịch bản E2E 60 bước đã chạy cho AUTH + USR (2026-10-21). AUTH là một trong hai module <b>đã</b> được phủ.</div>
+    <h3>Đánh đổi có chủ ý — đừng “sửa”</h3>
+    ${table(['Chỗ','Trông như lỗi','Vì sao đúng'],[
+      ['<code>401 INVALID_CREDENTIALS</code> gộp 4 nguyên nhân','Vi phạm “mỗi nguyên nhân một mã”','FR-AUTH-04: thông điệp không được tiết lộ email tồn tại. Lý do thật ở <code>internalReason</code> → log'],
+      ['<code>400 RESET_TOKEN_INVALID</code> gộp 4 nguyên nhân','Như trên','Nói rõ “đã dùng” tức là cho biết token từng tồn tại'],
+      ['Vượt hạn mức theo email vẫn trả <code>202</code>','Nên là 429','Bộ đếm chỉ tồn tại cho tài khoản <b>có thật</b> → một 429 theo email sẽ cho kẻ dò biết email đó tồn tại'],
+      ['Verify hash giả khi email không tồn tại','Code chết','Giữ thời gian xử lý hai nhánh gần bằng nhau — chống dò qua độ trễ'],
+      ['<code>IsActive</code> kiểm ở <b>mỗi</b> request','Hai lần tra khoá chính mỗi request','Access token là JWT tự chứa sống 15 phút. Chỉ kiểm lúc đăng nhập thì tài khoản bị vô hiệu hoá vẫn dùng được tới khi token hết hạn'],
+      ['Đăng xuất không vô hiệu hoá access token','Lỗ bảo mật','JWT tự chứa, không có danh sách thu hồi. Bù bằng thời hạn 15 phút + <code>AccountGate</code> tra <code>IsActive</code> mỗi request'],
+      ['Hạn mức login 30/phút/IP rất rộng','Quá lỏng','Cả campus có thể ra Internet qua một địa chỉ NAT. Chống dò mật khẩu từng tài khoản là việc của khoá tạm (NFR-06)']
+    ])}
+    <h3>Kiểm thử</h3>
+    ${table(['Bộ','File','Số test'],[
+      ['Integration','<code>AuthEndpointTests.cs</code>','21'],
+      ['Integration','<code>AuthorizationLayerTests.cs</code>','15'],
+      ['Unit','<code>SignInWithPasswordCommandHandlerTests.cs</code>','11'],
+      ['Unit','<code>SignInWithGoogleCommandHandlerTests.cs</code>','9'],
+      ['Unit','<code>RefreshSessionCommandHandlerTests.cs</code>','8'],
+      ['Unit','<code>PasswordChangeHandlerTests.cs</code>','5'],
+      ['Unit','<code>FrontendOptionsTests.cs</code>','5'],
+      ['Unit','<code>RequestPasswordResetCommandHandlerTests.cs</code>','4'],
+      ['Unit','<code>GoogleOAuthClientTests.cs</code> · <code>SignInWithPasswordConcurrencyTests.cs</code>','2 + 2'],
+      ['<b>Tổng</b>','—','<b>82</b> trong 1 518 test của repo']
+    ])}`;}
+}
+];
+
+/* =======================================================================
+   RENDER
+   ======================================================================= */
+function table(head, rows){
+  return `<div class="tbl"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`
+   + rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('') + `</tbody></table></div>`;
+}
+function httpTag(h){
+  const c = h.startsWith('2') ? 'ok' : h === '429' ? 'warn' : 'err';
+  return `<span class="tag ${c}">${h}</span>`;
+}
+function stepHtml(s, i){
+  // Đánh số lại theo thứ tự thật của luồng; chỉ giữ ký hiệu riêng (* và OK).
+  if (typeof i === 'number' && s.n !== '*' && s.n !== 'OK') s = Object.assign({}, s, {n: String(i + 1)});
+  const fails = (s.fail||[]).map(f=>`<div class="bl"><span class="cond">${f.c}</span> → ${httpTag(f.http)} <span class="tag err">${f.code}</span>${f.extra?` <span style="color:var(--fg-3)">${f.extra}</span>`:''}</div>`).join('');
+  const meta = (s.meta||[]).map(m=>`<div class="bl">· ${m}</div>`).join('');
+  const dbs = (s.db||[]).map(d=>`<span class="tag db">${d}</span>`).join('');
+  return `<div class="step" data-k="${s.k}">
+    <div class="dot">${s.n}</div>
+    <div class="body">
+      <div class="sl">${s.l}</div>
+      ${s.d?`<div class="sd">${s.d}</div>`:''}
+      ${meta?`<div class="branch" style="border-left-color:var(--line-2)">${meta}</div>`:''}
+      ${dbs?`<div class="sm">${dbs}</div>`:''}
+      ${fails?`<div class="branch">${fails}</div>`:''}
+      ${s.src?`<div class="src">↳ ${s.src}</div>`:''}
+    </div></div>`;
+}
+function flowHtml(steps){ return `<div class="flow">${steps.map((s,i)=>stepHtml(s,i)).join('')}</div>`; }
+
+function epHtml(e){
+  const noteCls = e.gotcha ? (e.gotcha.t==='bad'?'note bad':e.gotcha.t==='good'?'note good':'note') : '';
+  return `
+  <h2 class="title">${e.title}</h2>
+  <p class="sub">${e.sub}</p>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <span class="m ${e.method}">${e.method}</span><span class="path">${e.path}</span>
+      ${e.fr.map(f=>`<span class="tag acc">${f}</span>`).join('')}
+    </div>
+    <dl class="kv">
+      <dt>Quyền</dt><dd>${e.auth}</dd>
+      <dt>Màn hình</dt><dd>${e.scr}</dd>
+      <dt>Response thành công</dt><dd>${e.res}</dd>
+    </dl>
+  </div>
+  ${e.req.length?`<h3>Dữ liệu vào</h3>${table(['Field','Vị trí','Ràng buộc'],e.req)}`:''}
+  <h3>Luồng xử lý — từ frontend tới response</h3>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--fg-3)"></i>frontend</span>
+    <span><i class="sw" style="background:var(--info)"></i>pipeline / cửa chặn</span>
+    <span><i class="sw" style="background:var(--warn)"></i>validator</span>
+    <span><i class="sw" style="background:var(--accent)"></i>logic handler</span>
+    <span><i class="sw" style="background:var(--db)"></i>chạm database</span>
+    <span><i class="sw" style="background:var(--ok)"></i>thành công</span>
+    <span><i class="sw" style="background:var(--err)"></i>nhánh lỗi</span>
+  </div>
+  ${flowHtml(e.steps)}
+  ${e.gotcha?`<div class="${noteCls}"><b>${e.gotcha.h}</b>${e.gotcha.b}</div>`:''}
+  <h3>Ma trận lỗi</h3>
+  ${table(['HTTP','code','Khi nào','Frontend nên làm gì'],e.errors.map(r=>[httpTag(r[0]),`<code>${r[1]}</code>`,r[2],r[3]]))}
+  <h3>Bảng dữ liệu liên quan</h3>
+  ${e.db.length?table(['Bảng','Đọc / ghi','Chi tiết'],e.db.map(r=>[`<code>${r[0]}</code>`,r[1],r[2]])):'<div class="card" style="color:var(--fg-2)">Không chạm database. Chỉ dùng <code>IMemoryCache</code> cho <code>state</code> của OAuth.</div>'}
+  <h3>Quy tắc bị ràng buộc</h3>
+  <div class="row">${e.rules.map(r=>`<span class="tag info">${r}</span>`).join('')}</div>
+  <h3>File nguồn</h3>
+  <div class="card"><div class="mono" style="color:var(--fg-2);line-height:1.9">${e.files.map(f=>`backend/src/TriAssess.${f}`).join('<br>')}</div></div>`;
+}
+
+const nav = document.getElementById('nav'), main = document.getElementById('main');
+let html='', navHtml='';
+
+navHtml += `<div class="grp">Tổng quan</div>`;
+navHtml += `<a class="item" href="#overview">Module AUTH<span class="fr">6 FR · 9 endpoint</span></a>`;
+html += `<section class="page" id="p-overview">
+  <h2 class="title">Module AUTH · Authentication</h2>
+  <p class="sub">${MODULE.intro}</p>
+  <div class="grid2">
+    <div class="card"><dl class="kv">
+      <dt>Đặc tả</dt><dd class="mono">${MODULE.srs}</dd>
+      <dt>Hợp đồng API</dt><dd class="mono">${MODULE.doc}</dd>
+      <dt>Trạng thái</dt><dd><span class="tag ok">6/6 FR · 9/9 endpoint</span></dd>
+      <dt>Test</dt><dd>82 (36 integration + 46 unit)</dd>
+      <dt>E2E SQL Server thật</dt><dd><span class="tag ok">đã chạy</span> — 1 trong 2 module duy nhất</dd>
+    </dl></div>
+    <div class="card"><dl class="kv">
+      <dt>Bảng DB sở hữu</dt><dd class="mono">Users · Roles · UserRoles · RefreshTokens · PasswordResetTokens</dd>
+      <dt>Bảng dùng chung</dt><dd class="mono">AuditLogs · PrivacyNotice* · Students · Lecturers</dd>
+      <dt>Phụ thuộc ra ngoài</dt><dd>Google OAuth (OIDC) · SMTP · <code>IAssignmentGuard</code> (ACD/REG/SCH)</dd>
+    </dl></div>
+  </div>
+  <h3>9 endpoint</h3>
+  ${table(['Method','Path','Quyền','FR','Việc'],ENDPOINTS.map(e=>[`<span class="m ${e.method}">${e.method}</span>`,`<a href="#${e.id}" class="path">${e.path.replace('/api/v1','')}</a>`,e.auth.split('·')[0],e.fr.map(f=>`<code>${f}</code>`).join(' '),e.title]))}
+  <h3>Hai luồng xuyên endpoint</h3>
+  <div class="note good"><b>Vòng đời một phiên</b>
+    <code>google/start</code> → Google → <code>google/callback</code> (phát access 15 phút + refresh 7 ngày) → <code>me</code> (dựng menu) → mỗi 14 phút <code>refresh</code> (xoay vòng, token cũ chết ngay) → <code>logout</code> (thu refresh; access tự hết trong tối đa 15 phút).</div>
+  <div class="note"><b>Vòng đời mật khẩu dự phòng</b>
+    Tài khoản import <b>không có mật khẩu</b> → chỉ đăng nhập Google được. <code>POST /auth/password</code> không gửi <code>currentPassword</code> = lần đặt đầu → từ đó <code>login</code> và <code>password/forgot</code> mới dùng được. <code>password/forgot</code> <b>cố tình</b> bỏ qua tài khoản chưa có mật khẩu.</div>
+</section>`;
+
+navHtml += `<div class="grp">Endpoint — luồng chi tiết</div>`;
+ENDPOINTS.forEach(e=>{
+  navHtml += `<a class="item" href="#${e.id}"><span class="m ${e.method}" style="margin-right:6px">${e.method}</span>${e.path.replace('/api/v1/auth/','')}<span class="fr">${e.fr.join(' · ')}</span></a>`;
+  html += `<section class="page" id="p-${e.id}">${epHtml(e)}</section>`;
+});
+
+navHtml += `<div class="grp">Xuyên suốt hệ thống</div>`;
+SYSTEM.forEach(s=>{
+  navHtml += `<a class="item" href="#${s.id}">${s.title}</a>`;
+  html += `<section class="page" id="p-${s.id}"><h2 class="title">${s.title}</h2><p class="sub">${s.sub}</p>${s.render()}</section>`;
+});
+
+nav.innerHTML = navHtml; main.innerHTML = html;
+
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on', p.id === 'p-' + id));
+  document.querySelectorAll('nav a.item').forEach(a=>a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+  window.scrollTo({top:0});
+}
+function route(){ show((location.hash || '#overview').slice(1)); }
+window.addEventListener('hashchange', route); route();
+
+document.getElementById('theme').onclick = ()=>{
+  const r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === 'light' ? '' : 'light';
+};
+</script>
+</body>
+</html>

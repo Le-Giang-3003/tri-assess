@@ -6,11 +6,13 @@ import { StatusTag } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
 import { Pager } from '@/components/common/Pager';
-import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MAX_SUPERVISORS_PER_TEAM } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
 import { formatCount } from '@/lib/format';
+import { parsePageSize } from '@/lib/pagination';
 import { formText } from '@/lib/utils';
 
 import { type TeamQuery, useCreateTeam, useTeams } from '../api/acd-api';
@@ -78,22 +80,24 @@ function CreateTeam({ termId, onCancel }: { termId: number; onCancel: () => void
       </div>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <CompositionEditor
-          legend="Thành viên (ID sinh viên)"
+          kind="Student"
+          legend="Thành viên"
           flagLabel="Leader"
           rows={members}
           onChange={setMembers}
         />
         <CompositionEditor
-          legend="GVHD (ID giảng viên, tối đa 2)"
+          kind="Lecturer"
+          legend={`GVHD (tối đa ${MAX_SUPERVISORS_PER_TEAM})`}
           flagLabel="GVHD chính"
           rows={supervisors}
           onChange={setSupervisors}
-          max={2}
+          max={MAX_SUPERVISORS_PER_TEAM}
         />
       </div>
       {create.error && <ProblemNotice error={create.error} messages={TEAM_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={create.isPending || validRows(members).length === 0}>
+        <Button variant="create" type="submit" disabled={create.isPending || validRows(members).length === 0}>
           Tạo nhóm
         </Button>
         <Button type="button" variant="outline" onClick={onCancel}>
@@ -109,13 +113,14 @@ export default function TeamsPage() {
   const { terms, term, setTerm } = useSelectedTerm();
   const [params, setParams] = useSearchParams();
   const [creating, setCreating] = useState(false);
+  const page = Number(params.get('page'));
   const query: TeamQuery = {
     q: params.get('q') || undefined,
-    status: (params.get('status') as TeamStatus | null) || undefined,
+    status: STATUSES.find((value) => value === params.get('status')),
     missingLeader: params.get('missingLeader') === 'true' || undefined,
     missingSupervisor: params.get('missingSupervisor') === 'true' || undefined,
-    page: Number(params.get('page')) || 1,
-    pageSize: 30,
+    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+    pageSize: parsePageSize(params.get('pageSize')),
   };
   const teams = useTeams(term?.id, query);
 
@@ -124,6 +129,9 @@ export default function TeamsPage() {
     const f = new FormData(e.currentTarget);
     const next = new URLSearchParams();
     if (term) next.set('term', String(term.id));
+    // Lọc lại thì về trang 1 nhưng giữ số dòng người dùng đã chọn.
+    const size = params.get('pageSize');
+    if (size) next.set('pageSize', size);
     for (const [k, v] of f)
       if (typeof v === 'string' && v.trim()) next.set(k, v === 'on' ? 'true' : v.trim());
     setParams(next);
@@ -133,9 +141,16 @@ export default function TeamsPage() {
     next.set('page', String(page));
     setParams(next);
   };
+  const goPageSize = (pageSize: number) => {
+    const next = new URLSearchParams(params);
+    next.set('pageSize', String(pageSize));
+    next.delete('page');
+    setParams(next);
+  };
 
   return (
     <Page
+      className="acd-workspace"
       title="Nhóm"
       description="Nhóm, thành viên và GVHD của kỳ. Thành phần nhóm chỉ sửa được khi mọi mốc của kỳ còn ở trạng thái Nháp."
       actions={
@@ -144,7 +159,7 @@ export default function TeamsPage() {
           {term && (
             <Button
               type="button"
-              variant="outline"
+              variant={creating ? 'outline' : 'create'}
               aria-expanded={creating}
               onClick={() => setCreating(!creating)}
             >
@@ -155,61 +170,81 @@ export default function TeamsPage() {
         </>
       }
     >
-      {creating && term && <CreateTeam termId={term.id} onCancel={() => setCreating(false)} />}
+      {creating && term && (
+        <CreateTeam key={term.id} termId={term.id} onCancel={() => setCreating(false)} />
+      )}
       <form
         key={params.toString()}
         onSubmit={apply}
         role="search"
         aria-label="Lọc nhóm"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto_auto] xl:items-end"
+        className="usr-filter-panel"
       >
-        <Field label="Tìm" className="sm:col-span-3 xl:col-span-1">
-          {(a) => (
-            <Input
-              {...a}
-              name="q"
-              defaultValue={query.q}
-              placeholder="Mã đề tài hoặc tên đề tài"
-              className="h-9"
-            />
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+          <Field label="Tìm" className="sm:col-span-2">
+            {(a) => (
+              <Input
+                {...a}
+                name="q"
+                defaultValue={query.q}
+                placeholder="Mã đề tài hoặc tên đề tài"
+                className="h-9"
+              />
+            )}
+          </Field>
+          <Field label="Trạng thái">
+            {(a) => (
+              <Select {...a} name="status" defaultValue={query.status ?? ''}>
+                <option value="">Mọi trạng thái</option>
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {TEAM_STATUS_LABEL[s]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
+        <div className="usr-filter-actions">
+          <Checkbox
+            name="missingLeader"
+            defaultChecked={query.missingLeader}
+            label="Chỉ nhóm thiếu leader"
+            className="min-h-10 items-center"
+          />
+          <Checkbox
+            name="missingSupervisor"
+            defaultChecked={query.missingSupervisor}
+            label="Chỉ nhóm thiếu GVHD"
+            className="min-h-10 items-center"
+          />
+          <Button type="submit" variant="outline" className="h-10 px-4">
+            <Search aria-hidden="true" />
+            Lọc
+          </Button>
+          {(query.q ||
+            query.status ||
+            query.missingLeader ||
+            query.missingSupervisor ||
+            query.page !== 1) && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setParams(term ? { term: String(term.id) } : {})}
+            >
+              Xóa bộ lọc
+            </Button>
           )}
-        </Field>
-        <Field label="Trạng thái">
-          {(a) => (
-            <Select {...a} name="status" defaultValue={query.status ?? ''}>
-              <option value="">Mọi trạng thái</option>
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {TEAM_STATUS_LABEL[s]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Checkbox
-          name="missingLeader"
-          defaultChecked={query.missingLeader}
-          label="Chỉ nhóm thiếu leader"
-          className="xl:h-9 xl:items-center"
-        />
-        <Checkbox
-          name="missingSupervisor"
-          defaultChecked={query.missingSupervisor}
-          label="Chỉ nhóm thiếu GVHD"
-          className="xl:h-9 xl:items-center"
-        />
-        <Button
-          type="submit"
-          variant="outline"
-          className="h-9 px-3 sm:col-span-3 sm:justify-self-start xl:col-span-1"
-        >
-          <Search aria-hidden="true" />
-          Lọc
-        </Button>
+        </div>
       </form>
 
-      <div className="mt-8">
-        {terms.data?.length === 0 ? (
+      <div className="usr-results mt-6">
+        {terms.error ? (
+          <ProblemNotice
+            error={terms.error}
+            action={<RetryButton onRetry={() => void terms.refetch()} what="tải danh sách kỳ" />}
+          />
+        ) : terms.data?.length === 0 ? (
           <p className="text-muted-foreground text-sm">Chưa có kỳ nào.</p>
         ) : (
           <Loaded query={teams} rows={8}>
@@ -220,7 +255,17 @@ export default function TeamsPage() {
                 </p>
               ) : (
                 <>
-                  <ul className="divide-border border-border divide-y border-y">
+                  <div className="usr-results-heading">
+                    <h2>Danh sách nhóm</h2>
+                    <span className="figures">
+                      {formatCount(pagination.totalItems)} nhóm khớp bộ lọc
+                    </span>
+                  </div>
+                  <ul
+                    className="record-scroll divide-border border-border divide-y border-y"
+                    aria-label="Danh sách nhóm khớp bộ lọc"
+                    tabIndex={0}
+                  >
                     {items.map((t) => (
                       <li
                         key={t.id}
@@ -228,14 +273,17 @@ export default function TeamsPage() {
                       >
                         <Link
                           to={ROUTES.pmTeam(t.id)}
+                          state={{ teamSearch: params.toString() }}
                           className="figures font-medium underline-offset-2 hover:underline"
                         >
                           {t.projectCode}
                         </Link>
                         <div className="min-w-0">
-                          <p className="truncate">{t.nameEn}</p>
+                          <p className="font-medium wrap-anywhere">{t.nameEn}</p>
                           {t.nameVi && (
-                            <p className="text-muted-foreground truncate text-xs">{t.nameVi}</p>
+                            <p className="text-muted-foreground text-[13px] wrap-anywhere">
+                              {t.nameVi}
+                            </p>
                           )}
                         </div>
                         <p className="flex flex-wrap items-center gap-2 text-xs">
@@ -249,13 +297,13 @@ export default function TeamsPage() {
                             <StatusTag tone="alert">Chưa có GVHD</StatusTag>
                           )}
                           {t.status !== 'Active' && (
-                            <StatusTag>{TEAM_STATUS_LABEL[t.status]}</StatusTag>
+                            <StatusTag tone={t.status === 'Suspended' ? 'warning' : 'success'}>{TEAM_STATUS_LABEL[t.status]}</StatusTag>
                           )}
                         </p>
                       </li>
                     ))}
                   </ul>
-                  <Pager pagination={pagination} onPage={goPage} />
+                  <Pager pagination={pagination} onPage={goPage} onPageSize={goPageSize} />
                 </>
               )
             }

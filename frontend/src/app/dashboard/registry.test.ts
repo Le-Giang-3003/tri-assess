@@ -14,15 +14,8 @@ describe('sổ đăng ký dashboard (SCR-03)', () => {
     expect(ids).not.toContain('planned');
   });
 
-  it.each(DASHBOARD_ORDER)('%s: panel lấp đủ từng hàng 12 cột, không để lỗ trên lưới', (role) => {
-    let row = 0;
-    for (const p of DASHBOARDS[role].panels) {
-      row += p.span;
-      expect(row, `panel "${p.id}" tràn hàng`).toBeLessThanOrEqual(12);
-      if (row === 12) row = 0;
-    }
-    expect(row, 'hàng cuối chưa đủ 12 cột').toBe(0);
-  });
+  // Lưới 12 cột nay được kiểm theo KHU (`panel-grid.test.ts`), không theo thứ tự khai ở file này:
+  // thứ tự hiển thị do `ZONES` quyết định, nên hàng mà registry xếp không còn là hàng người dùng thấy.
 
   it.each(DASHBOARD_ORDER)('%s: mọi panel nêu mã FR nó hiện', (role) => {
     const def = DASHBOARDS[role];

@@ -50,7 +50,7 @@ public sealed class CouncilAssignmentGuardTests : IDisposable
         membership.RoundId.Should().Be(_fixture.Round.Id);
         membership.CouncilRole.Should().Be(CouncilRoles.Chair);
         membership.MilestoneType.Should().Be(MilestoneTypes.EligibilityCommittee);
-        // Council 1.1 ra kết quả bằng MỨC TRẦN, không bằng ma trận điểm (SRS §4.1) — đây là field
+        // Council 1.1 ra kết quả bằng MỨC TRẦN, không bằng ma trận điểm (SRS §5.5.1) — đây là field
         // mà frontend đọc để biết màn hình buổi hội đồng hiện tab nào.
         membership.OutcomeMode.Should().Be(OutcomeModes.ClaimCeiling);
 

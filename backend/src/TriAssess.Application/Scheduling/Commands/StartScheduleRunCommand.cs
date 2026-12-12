@@ -57,7 +57,7 @@ internal sealed class StartScheduleRunCommandValidator : AbstractValidator<Start
 /// FR-SCH-05 · Tạo bản ghi lần chạy ở <c>Running</c> rồi đẩy thuật toán vào hàng đợi nền.
 /// </summary>
 /// <remarks>
-/// <para>Quy tắc: ràng buộc cứng H1–H9 (SRS §3.2.6.1), áp trong <c>ScheduleRules</c>.
+/// <para>Quy tắc: ràng buộc cứng H1–H9 (SRS §5.4), áp trong <c>ScheduleRules</c>.
 /// Lỗi: VALIDATION_FAILED · ROUND_NOT_SCHEDULING · NOT_FOUND · FORBIDDEN_ROLE.</para>
 /// <para>
 /// Bản ghi được lưu TRƯỚC khi xếp hàng, cùng lý do với import (FR-ACD-02): việc nền đọc bản ghi

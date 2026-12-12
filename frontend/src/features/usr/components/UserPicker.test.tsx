@@ -56,6 +56,19 @@ describe('UserPicker', () => {
     expect(screen.getByText('Hoàng Hoàng Vy')).toBeInTheDocument();
   });
 
+  it('rời ô nhập thì gập danh sách gợi ý lại, quay lại thì mở ra như cũ', async () => {
+    const user = userEvent.setup();
+    renderPicker();
+
+    await user.type(screen.getByRole('combobox'), 'hoàng');
+    await screen.findByRole('option', { name: /Hoàng Hoàng Vy/ });
+
+    await user.tab();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('combobox'));
+    expect(await screen.findByRole('listbox')).toBeInTheDocument();
+  });
   it('gõ thêm rồi Enter ngay thì không chọn theo kết quả cũ', async () => {
     const user = userEvent.setup();
     const { hidden } = renderPicker();

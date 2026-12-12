@@ -108,7 +108,12 @@ public static class ContributionRules
         string.IsNullOrWhiteSpace(ownedPaths)
             ? []
             : ownedPaths
-                .Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                // `new[]` chứ KHÔNG phải collection expression: với collection expression,
+                // Roslyn của SDK 8.0.1xx báo CS0121 ambiguous giữa
+                // `Split(char[]?, StringSplitOptions)` và `Split(string?, StringSplitOptions)`,
+                // nên ai còn SDK 8 đời đầu thì KHÔNG build được Domain. SDK 8.0.428 (CI dùng) và
+                // 9.x đã sửa, nhưng `new[]` thì mọi phiên bản đều bind đúng một overload.
+                .Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
 }

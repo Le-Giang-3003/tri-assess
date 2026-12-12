@@ -362,6 +362,24 @@ public sealed class TermsController(ISender sender) : ApiControllerBase
         return CreatedPayload($"/api/v1/rounds/{round.Id}", round);
     }
 
+    /// <summary>FR-ACD-09 · Xóa một hoặc nhiều mốc Nháp trong kỳ.</summary>
+    /// <remarks>Lỗi: VALIDATION_FAILED · ROUND_DELETE_BLOCKED · FORBIDDEN_ROLE · NOT_FOUND.</remarks>
+    [HttpPost("{id:int}/rounds/delete")]
+    [Authorize(Roles = RoleNames.ProgramManager)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DeleteRounds(
+        int id,
+        [FromBody] DeleteTermRoundsRequest request,
+        CancellationToken cancellationToken)
+    {
+        await sender.Send(new DeleteTermRoundsCommand(id, request.RoundIds ?? []), cancellationToken);
+        return NoContent();
+    }
+
     // ── FR-ACD-09 · Clone chuỗi mốc ──────────────────────────────────────────────
 
     /// <summary>

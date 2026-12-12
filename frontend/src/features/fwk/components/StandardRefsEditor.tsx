@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Field } from '@/components/common/Field';
@@ -55,7 +55,7 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
           Chưa neo vào tiêu chuẩn nào. Ví dụ: ISO/IEC 25010:2023 · 5.1 Functional suitability.
         </p>
       )}
-      <ul className="space-y-3">
+      <ul className="record-scroll space-y-3" aria-label="Tiêu chuẩn tham chiếu" tabIndex={0}>
         {rows.map((r, i) => (
           <li
             key={r.key}
@@ -101,11 +101,12 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
               <Button
                 type="button"
                 variant="ghost"
+                size="icon-lg"
                 title={`Bỏ neo dòng ${i + 1}`}
                 onClick={() => setRows(rows.filter((_, j) => j !== i))}
-                className="h-9 px-2"
+                className="text-destructive hover:text-destructive/80 hover:bg-transparent dark:hover:bg-transparent"
               >
-                <X aria-hidden="true" />
+                <Trash2 aria-hidden="true" />
                 <span className="sr-only">Bỏ neo dòng {i + 1}</span>
               </Button>
             )}
@@ -122,7 +123,7 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="create"
             onClick={() =>
               setRows([...rows, { key: `new-${++nextKey}`, standard: '', reference: '', note: '' }])
             }
@@ -132,7 +133,7 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             disabled={duplicated || incomplete || save.isPending}
             onClick={() =>
               void save

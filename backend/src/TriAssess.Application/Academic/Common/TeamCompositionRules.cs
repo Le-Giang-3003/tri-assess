@@ -48,7 +48,7 @@ public static class TeamCompositionRules
     /// <remarks>
     /// Không ép được bằng unique index: ràng buộc là <c>(TermId, StudentId)</c> nhưng <c>TermId</c>
     /// sống ở <c>Teams</c>, không ở <c>TeamMembers</c>. Vì vậy nó là luật của tầng Application, và
-    /// chỗ gọi phải nằm trong transaction cùng với lệnh ghi (SRS §2.3 cột Tầng).
+    /// chỗ gọi phải nằm trong transaction cùng với lệnh ghi (SRS §5.1 cột Tầng).
     /// </remarks>
     /// <param name="excludeTeamId">Nhóm đang sửa — thành viên của chính nó không tính là xung đột.</param>
     public static async Task EnsureStudentsNotInOtherTeamAsync(

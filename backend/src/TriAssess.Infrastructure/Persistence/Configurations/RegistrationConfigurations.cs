@@ -135,8 +135,13 @@ internal sealed class RegistrationFormChangeConfiguration
             .HasForeignKey(x => x.FormVersionId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // ReasonActionItemId CHƯA có khoá ngoại: bảng ActionItems thuộc module TRI và chưa hiện
-        // thực — xem ghi chú của RegistrationFormChange.ReasonActionItemId và DB doc §15.
+        // Khoá ngoại tới ActionItems của module TRI. Restrict chứ không Cascade: một dòng
+        // Record of Changes là CĂN CỨ của thay đổi phạm vi, nên xoá mục cần xử lý không được
+        // phép xoá kèm câu trả lời cho Hội đồng 1.1 (FR-REG-02).
+        builder.HasOne(x => x.ReasonActionItem)
+            .WithMany()
+            .HasForeignKey(x => x.ReasonActionItemId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -232,7 +237,13 @@ internal sealed class UseCaseConfiguration : IEntityTypeConfiguration<UseCase>
             .HasForeignKey(x => x.FeatureId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        // AiRunId chưa có khoá ngoại: AiAssessmentRuns thuộc module AI, chưa hiện thực.
+        // Restrict: AiRunId là căn cứ của AiCodeEvidence. SetNull sẽ để lại một kết luận AI mà
+        // không truy được nó đến từ lần chạy nào, và Cascade sẽ xoá cả use case của nhóm vì một
+        // lần chạy AI bị dọn — cả hai đều tệ hơn việc chặn lệnh xoá (NFR-13).
+        builder.HasOne(x => x.AiRun)
+            .WithMany()
+            .HasForeignKey(x => x.AiRunId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

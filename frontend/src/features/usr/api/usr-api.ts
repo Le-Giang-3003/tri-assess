@@ -7,6 +7,7 @@ import type { AccountRole } from '@/types/auth';
 import { isRoutine } from '../audit-routine';
 import type {
   AuditLogItem,
+  CreateUserBody,
   CurrentPrivacyNotice,
   PermissionConflict,
   PermissionConflictQuery,
@@ -16,6 +17,7 @@ import type {
   PrivacyNoticeVersionDetail,
   PrivacyNoticeVersionSummary,
   StartPermissionReportRequest,
+  SystemSetting,
   UserActivation,
   UserDetail,
   UserListItem,
@@ -212,13 +214,13 @@ export function useAcknowledgePrivacyNotice() {
         data: body,
       }),
     onSuccess: async () => {
-      const notice = await queryClient.query({
-        // staleTime 0: màn SCR-02 vừa nạp `/current` (acknowledgementRequired = true) vài giây trước, cache
-        // 30s còn "tươi" nên không ép thì nhận lại đúng bản cũ và người dùng kẹt ở màn chặn.
-        staleTime: 0,
+      const notice = await queryClient.fetchQuery({
         queryKey: usrKeys.noticeCurrent,
         queryFn: () =>
           apiRequest<CurrentPrivacyNotice>({ method: 'GET', url: '/privacy-notice/current' }),
+        // The POST changed server state; a fresh cached pre-acknowledgement notice
+        // must not keep the session behind the privacy gate.
+        staleTime: 0,
       });
       const session = useSession.getState().session;
       if (session) {
@@ -269,6 +271,19 @@ function useInvalidateUsers() {
       queryClient.invalidateQueries({ queryKey: usrKeys.accountCounts }),
       queryClient.invalidateQueries({ queryKey: ['usr', 'audit'] }),
     ]);
+}
+
+/**
+ * SCR-10 · Tạo tay một tài khoản vận hành — FR-USR-01, ngoại lệ hẹp của BR-06 để database trống
+ * thoát khỏi vòng lặp kỳ ⇄ Program Manager ⇄ hồ sơ giảng viên.
+ */
+export function useCreateUser() {
+  const invalidate = useInvalidateUsers();
+  return useMutation({
+    mutationFn: (body: CreateUserBody) =>
+      apiRequest<UserDetail>({ method: 'POST', url: '/users', data: body }),
+    onSuccess: invalidate,
+  });
 }
 
 /** Cấp / thu hồi một role Admin hoặc ProgramManager — Lecturer, Student chỉ đến từ import. */
@@ -366,10 +381,10 @@ const PERMISSION = ['usr', 'permission-report'] as const;
 const POLL_MS = 1500;
 
 /** Các lần xuất, mới nhất trước — lịch sử của SCR-12. */
-export function usePermissionReportExports(page: number) {
+export function usePermissionReportExports(page: number, pageSize: number) {
   return useQuery({
-    queryKey: [...PERMISSION, 'exports', page],
-    queryFn: () => apiPaged<PermissionReportExport>('/reports/permission', { page, pageSize: 10 }),
+    queryKey: [...PERMISSION, 'exports', page, pageSize],
+    queryFn: () => apiPaged<PermissionReportExport>('/reports/permission', { page, pageSize }),
     placeholderData: (previous) => previous,
   });
 }
@@ -433,5 +448,27 @@ export function usePermissionConflicts(params: PermissionConflictQuery) {
         params,
       }),
     enabled: hasScope,
+  });
+}
+
+/** FR-USR-02 · Danh mục khoá cấu hình — chỉ sửa giá trị, không tạo hay xoá khoá. */
+export function useSystemSettings() {
+  return useQuery({
+    queryKey: ['usr', 'settings'],
+    queryFn: () => apiRequest<SystemSetting[]>({ method: 'GET', url: '/settings' }),
+  });
+}
+
+/** Server kiểm và chuẩn hoá theo `valueType` (`TRUE` → `"true"`). */
+export function useUpdateSystemSetting() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, value }: { key: string; value: string }) =>
+      apiRequest<SystemSetting>({
+        method: 'PUT',
+        url: `/settings/${encodeURIComponent(key)}`,
+        data: { value },
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['usr', 'settings'] }),
   });
 }

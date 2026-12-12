@@ -25,7 +25,7 @@ import {
 import { DEMO_RESULT_LABEL, REG_MESSAGES } from '../labels';
 import type { DemoWorkflow } from '../types';
 
-/** Thêm / sửa một workflow. Sau khi chốt chỉ GVHD sửa, và bắt buộc ghi chú thay đổi. */
+/** Thêm / sửa một workflow. Sau khi chốt chỉ GVHD hoặc phản biện của nhóm sửa, và bắt buộc ghi chú thay đổi. */
 function WorkflowForm({
   teamId,
   workflow,
@@ -70,7 +70,7 @@ function WorkflowForm({
   };
 
   return (
-    <form onSubmit={submit} className="border-border space-y-3 rounded-md border p-4">
+    <form onSubmit={submit} className="border-border flex flex-col gap-4 rounded-md border p-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {workflow ? (
           <p className="text-sm">
@@ -218,7 +218,7 @@ function WorkflowForm({
       )}
       {mutation.error && <ProblemNotice error={mutation.error} messages={REG_MESSAGES} />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={mutation.isPending || picked.size === 0}>
+        <Button variant={workflow ? 'default' : 'create'} type="submit" disabled={mutation.isPending || picked.size === 0}>
           {workflow ? 'Lưu workflow' : 'Thêm workflow'}
         </Button>
         <Button type="button" variant="outline" onClick={onDone}>
@@ -231,16 +231,18 @@ function WorkflowForm({
 
 /**
  * Demo workflow — FR-REG-08 (leader đăng ký), FR-REG-09 (GVHD chốt). Trước khi chốt là nháp của nhóm;
- * sau khi chốt là hợp đồng demo: nhóm chỉ đọc, GVHD sửa kèm ghi chú, không ai xoá được.
+ * sau khi chốt là hợp đồng demo: nhóm chỉ đọc, GVHD hoặc phản biện sửa kèm ghi chú, không ai xoá được.
  */
 export function WorkflowList({
   teamId,
   isLeader,
   isSupervisor,
+  isReviewer,
 }: {
   teamId: number;
   isLeader: boolean;
   isSupervisor: boolean;
+  isReviewer: boolean;
 }) {
   const set = useDemoWorkflows(teamId);
   const freeze = useFreezeWorkflows(teamId);
@@ -251,17 +253,17 @@ export function WorkflowList({
     <Loaded query={set} rows={6}>
       {(s) => {
         const frozen = s.frozenAt !== null;
-        const canEdit = frozen ? isSupervisor : isLeader;
+        const canEdit = frozen ? isSupervisor || isReviewer : isLeader;
         const blockers =
           freeze.error instanceof ApiError ? freeze.error.problem.blockers : undefined;
         const freezeErrors = Array.isArray(blockers) ? blockers.map(String) : [];
         return (
           <div className="space-y-5">
             {frozen ? (
-              <Note icon={Lock}>
+              <Note dismissible icon={Lock}>
                 Đã chốt lúc <span className="figures">{formatDateTime(s.frozenAt!)}</span> — đây là
                 tập hạng mục hội đồng sẽ đối chiếu.
-                {isLeader && ' Nhóm chỉ đọc; cần sửa thì nhờ GVHD.'}
+                {isLeader && ' Nhóm chỉ đọc; cần sửa thì nhờ GVHD hoặc phản biện.'}
               </Note>
             ) : (
               <div className="space-y-2">
@@ -301,7 +303,7 @@ export function WorkflowList({
 
             <div className="flex flex-wrap gap-2">
               {isLeader && !frozen && editing === null && s.workflows.length < s.maxWorkflows && (
-                <Button type="button" variant="outline" onClick={() => setEditing('new')}>
+                <Button type="button" variant="create" onClick={() => setEditing('new')}>
                   <Plus aria-hidden="true" />
                   Thêm workflow
                 </Button>
@@ -312,7 +314,7 @@ export function WorkflowList({
                   label="Chốt danh sách"
                   confirmLabel="Chốt danh sách workflow"
                   disabled={s.freezeBlockers.length > 0}
-                  consequence="Sau khi chốt, nhóm không thêm, sửa hay xoá workflow được nữa. GVHD vẫn sửa được (kèm ghi chú) nhưng không ai xoá được."
+                  consequence="Sau khi chốt, nhóm không thêm, sửa hay xoá workflow được nữa. GVHD và phản biện của nhóm vẫn sửa được (kèm ghi chú) nhưng không ai xoá được."
                   pending={freeze.isPending}
                   onConfirm={() => freeze.mutateAsync()}
                 />
@@ -336,7 +338,11 @@ export function WorkflowList({
                 Chưa có workflow nào.
               </p>
             ) : (
-              <ol className="divide-border border-border divide-y border-y">
+              <ol
+                className="record-scroll divide-border border-border divide-y border-y"
+                aria-label="Danh sách workflow"
+                tabIndex={0}
+              >
                 {s.workflows.map((w) =>
                   editing === w.id ? (
                     <li key={w.id} className="py-3">
@@ -380,13 +386,7 @@ export function WorkflowList({
                       </div>
                       <div className="flex flex-wrap items-start gap-2">
                         <StatusTag
-                          tone={
-                            w.demoResult === 'Failed'
-                              ? 'alert'
-                              : w.demoResult === 'Passed'
-                                ? 'strong'
-                                : 'neutral'
-                          }
+                          tone={w.demoResult === 'Failed' ? 'alert' : w.demoResult === 'Passed' ? 'success' : 'neutral'}
                         >
                           Demo: {DEMO_RESULT_LABEL[w.demoResult]}
                         </StatusTag>
@@ -403,6 +403,7 @@ export function WorkflowList({
                         )}
                         {isLeader && !frozen && (
                           <InlineConfirm
+                            variant="destructive"
                             label="Xoá"
                             confirmLabel={`Xoá ${w.code}`}
                             consequence={`Xoá workflow ${w.code}. Chỉ xoá được trước khi chốt.`}

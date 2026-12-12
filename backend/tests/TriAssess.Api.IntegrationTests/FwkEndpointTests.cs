@@ -253,7 +253,7 @@ public sealed class FwkEndpointTests(ApiTestFixture fixture)
     [Fact]
     public async Task milestoneType_la_SecondDefense_thi_bi_VALIDATION_FAILED()
     {
-        // Mốc Council 2 KHÔNG có khung riêng — nó kế thừa tiêu chí từ mốc nguồn (SRS §4.1).
+        // Mốc Council 2 KHÔNG có khung riêng — nó kế thừa tiêu chí từ mốc nguồn (SRS §5.5.1).
         var pm = await ProgramManagerAsync("second-defense");
 
         var response = await pm.PostAsJsonAsync("/api/v1/frameworks", new
@@ -720,7 +720,7 @@ public sealed class FwkEndpointTests(ApiTestFixture fixture)
     }
 
     [Fact]
-    public async Task Usages_noi_ro_phan_quyet_dinh_chua_hien_thuc()
+    public async Task Usages_cua_khung_chua_ai_dung_thi_rong_ca_hai_danh_sach()
     {
         var pm = await ProgramManagerAsync("usages");
         var frameworkId = await CreateDraftAsync(pm, Code("usages"));
@@ -732,8 +732,12 @@ public sealed class FwkEndpointTests(ApiTestFixture fixture)
         var usages = await response.ReadAsync<JsonElement>();
         usages.GetProperty("rounds").EnumerateArray().Should().BeEmpty();
         usages.GetProperty("decisions").EnumerateArray().Should().BeEmpty();
-        usages.GetProperty("decisionsNotAvailableYet").GetBoolean().Should().BeTrue(
-            "frontend phải phân biệt 'chưa làm xong phần đó' với 'thật sự chưa có quyết định nào'");
+
+        // Field được GIỮ trong hợp đồng sau khi TRI lên, nhưng nay luôn false: danh sách rỗng
+        // nghĩa là THẬT SỰ chưa có quyết định nào, không còn nghĩa "backend chưa làm phần đó".
+        // Danh sách có dữ liệu thật được nghiệm thu ở TriEndpointTests.
+        usages.GetProperty("decisionsNotAvailableYet").GetBoolean().Should().BeFalse(
+            "module TRI đã hiện thực nên decisions là dữ liệu thật");
     }
 
     [Fact]

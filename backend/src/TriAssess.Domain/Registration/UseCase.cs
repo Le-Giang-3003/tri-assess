@@ -1,4 +1,5 @@
 using TriAssess.Domain.Academic;
+using TriAssess.Domain.Ai;
 using TriAssess.Domain.Common;
 
 namespace TriAssess.Domain.Registration;
@@ -38,7 +39,7 @@ public class UseCase : IAuditable
     /// </remarks>
     public int? FeatureId { get; set; }
 
-    /// <summary>Có đăng ký ở Report 3 — tính vào mẫu số của <c>B1</c> (SRS §4.3).</summary>
+    /// <summary>Có đăng ký ở Report 3 — tính vào mẫu số của <c>B1</c> (SRS §5.5.5).</summary>
     public bool RegisteredInReport3 { get; set; } = true;
 
     /// <summary>Nhóm khai; <c>B2</c> đếm use case 3–7 transaction. Ràng buộc database: ≥ 1.</summary>
@@ -69,8 +70,12 @@ public class UseCase : IAuditable
     /// Lần chạy AI đã sinh <see cref="AiCodeEvidence"/>.
     /// </summary>
     /// <remarks>
-    /// Chưa có khoá ngoại: <c>AiAssessmentRuns</c> thuộc module AI và chưa hiện thực — cùng lý do
-    /// với <see cref="RegistrationFormChange.ReasonActionItemId"/>.
+    /// Khoá ngoại tới <c>AiAssessmentRuns</c> với <c>OnDelete(Restrict)</c> — cùng lựa chọn với
+    /// <see cref="RegistrationFormChange.ReasonActionItemId"/>. <c>Restrict</c> chứ không
+    /// <c>SetNull</c>: cột này là CĂN CỨ của <see cref="AiCodeEvidence"/>, nên bỏ nó về
+    /// <c>null</c> để lại một kết luận AI mà không ai truy được nó đến từ lần chạy nào — đúng thứ
+    /// NFR-13 không cho phép. Hiện không đường nào xoá một lần chạy AI, nên <c>Restrict</c> không
+    /// chặn luồng nào đang có.
     /// </remarks>
     public int? AiRunId { get; set; }
 
@@ -79,6 +84,9 @@ public class UseCase : IAuditable
 
     public Team Team { get; set; } = null!;
     public RegisteredFeature? Feature { get; set; }
+
+    /// <summary>Lần chạy AI đã sinh <see cref="AiCodeEvidence"/>, khi có.</summary>
+    public AiAssessmentRun? AiRun { get; set; }
 
     public ICollection<DemoWorkflowUseCase> WorkflowLinks { get; set; } = new List<DemoWorkflowUseCase>();
 }
@@ -129,12 +137,43 @@ public static class AiCodeEvidenceStates
 }
 
 /// <summary>
+/// Dải transaction định nghĩa một use case cỡ TRUNG — nhận định <c>B2</c> của
+/// <c>SE-COMMITTEE-1.1</c> (SRS §5.5.5).
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Hai con số này KHÔNG phải ngưỡng mà NFR-21 cấm.</b> Chúng là phần ĐỊNH NGHĨA của nhận
+/// định — <i>"≥ 20 use case cỡ trung (3–7 transaction) đã hoàn thành"</i> — còn con số mà PM cấu
+/// hình là chính cái <i>20</i>, và nó sống ở <c>ClaimDefinitions.Threshold</c>. Đổi dải 3–7 là
+/// đổi nghĩa của nhận định, nên nó đi cùng một lần sửa khung ở tài liệu, không phải một lần sửa
+/// dữ liệu.
+/// </para>
+/// <para>
+/// Ở Domain vì ba chỗ phải đếm giống nhau: hồ sơ minh chứng (FR-OBS-08), cảnh báo sớm
+/// (FR-ANL-04) và quan sát dẫn xuất của <c>B2</c> (FR-TRI-01). Ba dải khác nhau là ba con số
+/// khác nhau về cùng một nhóm.
+/// </para>
+/// </remarks>
+public static class UseCaseSizes
+{
+    /// <summary>Số transaction nhỏ nhất để một use case tính là cỡ TRUNG.</summary>
+    public const int MediumMinTransactions = 3;
+
+    /// <summary>Số transaction lớn nhất để một use case tính là cỡ TRUNG.</summary>
+    public const int MediumMaxTransactions = 7;
+
+    /// <summary>Use case này có cỡ TRUNG không — mẫu số của nhận định <c>B2</c>.</summary>
+    public static bool IsMedium(int transactionCount) =>
+        transactionCount is >= MediumMinTransactions and <= MediumMaxTransactions;
+}
+
+/// <summary>
 /// BR-33 · Một use case chỉ tính là HOÀN THÀNH khi demo đạt; khi các trụ nói khác nhau thì
 /// <b>External thắng</b>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Ở Domain vì đây là một quy tắc thuần, không cần truy vấn gì (SRS §2.3 cột Tầng ghi
+/// Ở Domain vì đây là một quy tắc thuần, không cần truy vấn gì (SRS §5.1 cột Tầng ghi
 /// <c>Domain</c> cho BR-33), và vì nó được đọc ở ba nơi khác nhau: ma trận truy vết
 /// (FR-REG-10), các số dẫn xuất <c>B1</c>/<c>B2</c> của Hội đồng 1.1 (FR-OBS-05), và thuật toán
 /// đồng thuận TRI-2 (FR-TRI-02). Ba nơi đó phải cho cùng một câu trả lời.

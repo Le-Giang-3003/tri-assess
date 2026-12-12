@@ -1,0 +1,193 @@
+Kỳ FA26 #1 · Council 1.1 #1 · phiên B #2 (Chair gv01, Secretary gv06, Reviewer gv07)
+
+▶ TC-F01-02
+   ✔ E-mail chưa import bị từ chối — 401 INVALID_CREDENTIALS
+   ✔ Không lộ e-mail có tồn tại hay không (cùng mã, cùng tiêu đề với sai mật khẩu) — INVALID_CREDENTIALS/INVALID_CREDENTIALS
+   ✔ Token của tài khoản vừa vô hiệu bị từ chối với ACCOUNT_INACTIVE — 403 ACCOUNT_INACTIVE
+   = Passed
+
+▶ TC-F02-02
+   ✔ Xem trước liệt kê những gì được clone — 200 {"sourceTermId":1,"targetTermId":2,"frameworkStrategy":"KeepVersion","canClone":true,"blockers":[],"rounds":[{"sourceRoundId":2,"sequence":1,"milestoneType":"ScopeReview","outcomeMode":"None","name":"
+   ✔ Thực thi clone thành công — 201 
+   ✔ Clone đủ số mốc, đúng loại và thứ tự — 1:ScopeReview,2:DesignReview,3:EligibilityCommittee,4:DefenseCommittee,5:SecondDefense
+   ✔ Mọi mốc clone đứng ở Draft — Draft,Draft,Draft,Draft,Draft
+   ✔ Hạn (deadline) bị bỏ — ∅,∅,∅,∅,∅
+   ✔ Giữ tham số (số slot) và khung — slots 3/3 fw 3/3
+   ✔ Giữ tài liệu bắt buộc — {"roundId":8,"required":[{"code":"Slide","name":"Slide trình bày","sortOrder":1,"isActive":true},{"code":"Report5","name":"Report 5 — Software Testing Documenta
+   ✔ Clone lần hai bị từ chối — 409 TARGET_TERM_HAS_ROUNDS
+   = Passed
+
+▶ TC-F02-01
+   ✔ Preflight xanh (không điều kiện Failed) — framework.publishedAndMatching:Passed, councilRoles.configured:Passed, slotRegistrationDeadline.set:Passed, timeSlots.generated:Passed
+   ✔ Mốc thành SlotRegistration — 200 → SlotRegistration
+   ✔ Audit ghi lần chuyển kèm danh sách điều kiện — {"id":5516,"createdAt":"2026-12-11T04:16:01.2888051Z","action":"RoundTransitioned","entityType":"AssessmentRound","entityId":"11","user":{"id":10,"email":"pm@fpt.edu.vn","fullName":"Program Manager"},"ipAddress":"::1","oldValues":{"status":"Draft"},"newValues":{"status":"SlotRegistration","reason":n
+   = Passed
+
+▶ TC-NFR21
+   ✔ Dựng được chuỗi khác độ dài chỉ bằng thao tác của PM — SU27=3 mốc, FA26=5 mốc
+   ✔ Thành phần hội đồng đổi được bằng cấu hình — 200 
+   ✔ Số lần sửa code / deploy cần thiết — 0 thay đổi code, 0 lần deploy (cùng một bản build chạy cả hai chuỗi)
+   = Passed
+
+▶ TC-F03-02
+   ✔ Sửa nhận định của v1 đã Published bị từ chối với 423 — 423 FRAMEWORK_NOT_EDITABLE
+   ✔ Tạo v2 ở Draft — 201 Draft v2
+   ✔ v2 nhận chỉnh sửa — 200 
+   ✔ Mốc đã đóng vẫn trỏ v1 — round 2 (Closed) frameworkId=1, v1=1
+   = Passed
+
+▶ TC-F03-01
+   ✔ Preflight không còn lý do chặn — canPublish=true, blockers=[]
+   ✔ Khung thành Published, có người và thời điểm publish — 200 Published at 2026-12-11T04:16:01.5203641Z by 10
+   ✔ Lịch sử có phiên bản mới — {"code":"SE-REVIEW-1","versions":[{"id":1,"version":1,"milestoneType":"ScopeReview","name":"Review 1 — Chốt phạm vi đề tài","status":"Published","supersedesFrameworkId":null,"publishedAt":"2026-12-11T
+   = Passed
+
+▶ TC-F04-01
+   ✔ Phiên bản lưu kèm SHA-256 của file — b2860545545d10389555900801ebafdd16718cc0088933d56efe7436f5ab875a
+   ✔ Thành baseline trước hạn — Baseline at 2026-12-11T04:16:01.5767769Z, hạn 2027-01-10T04:04:45Z
+   ✔ Use case gắn với tính năng của baseline — {"id":16,"teamId":3,"code":"UC-01","name":"Use case 1","featureId":23,"featureCode":"FR-02","registeredInReport3":true,"transactionCount":3,"teamStatus":"InProgress","changeNote":null,"supervisorConfi
+   ✔ Danh sách 5 workflow đã chốt, mỗi workflow có FrozenAt — 2026-12-11T04:16:01.707727Z,2026-12-11T04:16:01.707727Z,2026-12-11T04:16:01.707727Z,2026-12-11T04:16:01.707727Z,2026-12-11T04:16:01.707727Z
+   = Passed
+
+▶ TC-F04-02
+   ✔ Leader sửa sau khi chốt bị từ chối — 423 DEMO_WORKFLOWS_FROZEN
+   ✔ GVHD sửa không ghi chú bị từ chối — 400 DEMO_WORKFLOW_CHANGE_NOTE_REQUIRED
+   ✔ GVHD sửa có ghi chú được nhận — 200 
+   ✔ Giảng viên không được phân công bị từ chối (FORBIDDEN_ASSIGNMENT) — 403 FORBIDDEN_ASSIGNMENT
+   = Passed
+
+▶ TC-F07-01
+   ✔ GVHD xác nhận bảng đóng góp — 200 
+   ✔ Lưu điểm OGA của mọi thành phần — 200 
+   ✔ OGA là trung bình có trọng số của các thành phần đã chấm (BR-36) — đọc 7.478, 7.478, 7.478; kỳ vọng Σ(w×s)/Σw = 7.478
+   ✔ Lưu mọi nhận định Internal — 200  (18 ô)
+   ✔ Mỗi nhận định Internal giữ tác giả là GVHD — 18/18 ô do user #7 ghi
+   (hồ sơ trước niêm phong: 409 DOSSIER_NOT_AVAILABLE — FR-OBS-08 sinh hồ sơ SAU niêm phong; bước 4 đọc ở TC-F06-01)
+   = Passed
+
+▶ TC-F06-01
+   (đăng ký repository: 200 )
+   ✔ Phiên bản mới = phiên bản cao nhất của tag + 1 — v2, trước đó 1
+   ✔ SHA-256 khớp nội dung — 6bd10d62b761854c5db8c329a9027ad161ebffd6a5a2a8239861f6a89e68b8ef
+   ✔ Chốt (Finalized) — 200 
+   ✔ Bộ thành Sealed — Sealed at 2026-12-11T04:16:44.5754624Z
+   ✔ Tải lên sau niêm phong bị từ chối (MSG-EVD-01) — 423 SUBMISSION_SEALED
+   ✔ Hồ sơ minh chứng tồn tại — 200
+   ✔ Bộ lưu HEAD SHA của repository — 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+   ✔ Snapshot số đo tồn tại, chụp trên commit đã niêm phong — 200 {"snapshotId":3,"repositoryId":1,"teamId":3,"submissionId":3,"commitSha":"7fd1a60b01f91b314f59955a4e4d4e80d8edf11d","status":"Succeeded","collectedAt":"2026-12-
+   = Passed
+   ✔ [TC-F07-01] Bước 4 — hồ sơ minh chứng (sau niêm phong) hiện trụ Internal của GVHD — 18 quan sát Internal ghi tay (+9 dẫn xuất) trong hồ sơ
+   = [TC-F07-01] Passed
+
+▶ TC-F07-02
+   ✔ Sửa nhận định Internal sau niêm phong bị từ chối (BR-40) — 423 OBSERVATION_SEALED
+   ✔ Điểm OGA còn sửa được sau niêm phong, trước khi phiên bắt đầu (FR-OBS-03) — 200 
+   ✔ Phiên Council 1.1 bắt đầu thì điểm OGA khoá — mở phiên 200; sửa OGA 423 OGA_SCORES_LOCKED
+   ✔ Hồ sơ vẫn trả giá trị Internal ghi trước niêm phong — không có giá trị mới trong hồ sơ
+   = Passed
+
+▶ TC-F09-01
+   ✔ Ba thành viên thêm dòng cùng lúc, cả ba dòng được lưu — 201 (3 lần gửi), 201 (2 lần gửi), 201 (1 lần gửi)
+   ✔ Mỗi dòng giữ đúng tác giả — [{"id":5,"content":"Reviewer: module thanh toan (RP5 dong thoi)","author":8},{"id":8,"content":"Thu ky: ghi nhan demo WF01 (RP5 dong thoi)","author":7},{"id":10,"content":"Chair: nhom can bo sung test (RP5 dong thoi)","a
+   ✔ Biên bản đọc giống nhau từ mọi client (kể cả client thứ tư) — 200,200,200,200
+   = Passed
+
+▶ TC-F09-02
+   ✔ Lần lưu thứ hai bị từ chối (MSG-OBS-02 · MINUTE_ENTRY_CONFLICT) — 200 / 409 MINUTE_ENTRY_CONFLICT
+   ✔ Lỗi trả nội dung hiện tại — {"type":"https://triassess.app/errors/minute-entry-conflict","title":"Dòng biên bản đã bị sửa","status":409,"detail":"Dòng biên bản này đã được người khác sửa từ lúc bạn mở nó. Nội dung hiện hành đi k
+   ✔ Nội dung của lần lưu đầu còn nguyên — Chu tich sua (RP5)
+   (biến thể gửi đồng thời: 200  / 409 CONFLICT)
+   = Passed
+
+▶ TC-F08-01
+   ✔ Hội đồng ghi nhận định External khi chưa khoá — 200 
+   ✔ Trước khi khoá, endpoint Industry (dashboard, cảnh báo sớm, snapshot) trả 403 cho Chair gv01 — 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK
+   ✔ Trước khi khoá, endpoint Industry (dashboard, cảnh báo sớm, snapshot) trả 403 cho Reviewer gv07 — 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK
+   ✔ Trước khi khoá, endpoint Industry (dashboard, cảnh báo sớm, snapshot) trả 403 cho Secretary gv06 — 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK | 403 FORBIDDEN_BEFORE_JUDGMENT_LOCK
+   ✔ Khoá đánh giá — 200 
+   ✔ Khoá lưu InitialValue cho mọi quan sát External — 23/23 ô có InitialValue
+   ✔ Sau khi khoá, cột Industry mở (không còn 403) — 200  | 200  | 409 ANALYTICS_SNAPSHOT_NOT_AVAILABLE
+   ✔ Ma trận bỏ che cột Industry — industryMasked=false
+   = Passed
+
+▶ TC-F08-02
+   ✔ Đổi sau khoá không ghi chú bị từ chối — 400 JUDGMENT_NOTE_REQUIRED
+   ✔ Đổi sau khoá có ghi chú được lưu — 200 
+   ✔ InitialValue không đổi — InitialValue 2 → 2, giá trị mới Fail
+   ✔ Khoá lần hai bị từ chối — 409 JUDGMENTS_ALREADY_LOCKED
+   = Passed
+
+▶ TC-F10-01
+   ✔ Ma trận trả lời trong 2 s — 6 ms
+   ✔ Mọi nhận định có một kết luận — 40 dòng: Consistent 11, Conflict 9, SingleSource 20
+   ✔ Mỗi dòng mang đủ các trụ mà nhận định yêu cầu — trụ: Internal, External, Industry
+   ✔ Khi đồng thuận, giá trị External là giá trị cuối — 11 dòng Consistent, finalValueSource=External
+   ✔ Đọc chi tiết kết quả từng nhận định — 200
+   = Passed
+
+▶ TC-F10-02
+   ✔ Chốt giá trị cuối kèm ghi chú — 200 
+   ✔ Nhận định thành Resolved, có giá trị cuối và ghi chú — Resolved · finalValue 1 (Council) · Hoi dong doc lai minh chung va chot (RP5)
+   = Passed
+
+▶ TC-F11-02
+   ✔ Từ chối đưa quyết định về Draft — 200 → Draft
+   ✔ Mọi chữ ký duyệt bị xoá — [["Secretary","Rejected"]]
+   ✔ Giữ bình luận từ chối — ["Can ghi ro han sua (RP5)"]
+   ✔ Gửi lại bắt đầu ký lại từ đầu — 200 → PendingApproval
+   (sau khi gửi lại, bình luận từ chối còn trong quyết định: true — xem DEF-02)
+   = Passed
+
+▶ TC-F11-01
+   ✔ Chỉ thành Approved sau chữ ký cuối — PendingApproval → PendingApproval → Approved
+   ✔ Quyết định lưu phiên bản khung — frameworkVersion=1
+   ✔ Biên bản kèm tác giả gắn với quyết định — 200
+   ✔ Trước công bố, sinh viên chưa thấy kết quả mốc này — 2 kết quả đang hiện
+   ✔ Công bố — 200 
+   ✔ Nhóm nhận thông báo — DecisionPublished,DecisionPublished,SchedulePublished,DecisionPublished,SchedulePublished,SchedulePublished
+   ✔ Sinh viên thấy kết quả nhóm và của chính mình — team RetakeDefense2, của tôi RetakeDefense2
+   ✔ Kết quả chỉ chứa phần của chính sinh viên đó — không có danh sách kết quả của bạn cùng nhóm
+   ✔ Sinh viên nhóm khác không thấy kết quả nhóm B — 3 kết quả, không cái nào của nhóm B
+   = Passed
+
+▶ TC-WF03-E2E
+   ✔ Mở (seed) → điểm danh và demo (seed) → External + biên bản → khoá → ma trận → chốt Conflict — TC-F09-01:Passed TC-F08-01:Passed TC-F10-01:Passed TC-F10-02:Passed
+   ✔ Phiên đạt Completed — 200  → Completed
+   = Passed
+
+▶ TC-WF04-E2E
+   ✔ Nháp → action item → gửi duyệt → ký đủ → công bố → sinh viên đọc — TC-F11-02:Passed TC-F11-01:Passed
+   = Passed
+
+▶ TC-F05-01
+   ✔ Đóng đăng ký slot (→ Scheduling) — 200 
+   ✔ Chạy pha 1 hai lần và so được hai lần chạy — Succeeded/Succeeded, 2 lần chạy
+   ✔ Áp dụng một lần chạy — 200 
+   ✔ Pha 2 gán phòng — Succeeded
+   ✔ Công bố lịch — 200 
+   ✔ Mỗi nhóm có một phiên — 4 phiên
+   ✔ Không GVHD nào ngồi hội đồng của nhóm mình — đã so thành viên hội đồng với GVHD từng nhóm
+   ✔ Hội đồng đủ các vai đã cấu hình — [{"councilRole":"Chair","memberCount":1},{"councilRole":"Reviewer","memberCount":1},{"councilRole":"Secretary","memberCo
+   ✔ LockAt = 00:00 UTC+7 của ngày diễn ra phiên — 2027-01-14T17:00:00Z, 2027-01-14T17:00:00Z, 2027-01-15T17:00:00Z, 2027-01-15T17:00:00Z
+   ✔ Mốc thành Submission — Submission
+   = Passed
+
+▶ TC-WF01-E2E
+   ✔ Đóng đăng ký → giải pha 1 → so hai lần chạy, áp dụng → gán phòng → công bố, mọi kỳ vọng của F05-01 đạt — Passed
+   = Passed
+
+▶ TC-F12-01
+   (nhóm FA26SE103: gợi ý null, chọn PassWithRevisions)
+   ✔ Phản biện xác nhận cả hai mục — 200 , 200 
+   ✔ Cả hai mục Verified — Verified,Verified
+   ✔ Kết quả theo dõi = Completed — Completed
+   ✔ Kết quả hiệu lực vẫn là PassWithRevisions — PassWithRevisions
+   ✔ Nhóm và hội đồng được thông báo — nhóm: RevisionFollowUp,DecisionPublished,SchedulePublished | hội đồng: RevisionFollowUp,SchedulePublished
+   = Passed
+
+▶ TC-TR44
+   ✔ Quyết định RetakeDefense2 đã công bố của nhóm D sinh ứng viên chuyển — {"teamId":4,"teamCode":"FA26SE104","studentId":null,"studentName":null,"itemKind":"Claim","itemCode":"B1","reason":"EligibilityRetake","sourceDecisionId":10,"sourceRoundId":1,"sourceRoundName":"Counci
+   ✔ Tạo bản chuyển — 201 
+   ✔ Bản chuyển ghi mã hạng mục, quyết định nguồn, trạng thái Pending — [["B1",10,"Pending"],["B2",10,"Pending"]]
+   ✔ Chuyển trùng bị chặn — 409 CARRY_OVER_ALREADY_EXISTS
+   = Passed

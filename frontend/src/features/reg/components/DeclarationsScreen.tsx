@@ -4,8 +4,12 @@ import { Missing } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { SubTabs } from '@/components/common/SubTabs';
 import { Button } from '@/components/ui/button';
 import { useTeam, useUpdateTeamDescription } from '@/features/acd/api/acd-api';
+import { ContributionsSection } from '@/features/obs/components/ContributionsSection';
+import { RoundPicker } from '@/features/obs/components/RoundPicker';
+import { useTeamRound } from '@/features/obs/hooks/useTeamRound';
 import { formText } from '@/lib/utils';
 
 import { useTeamAccess } from '../api/reg-api';
@@ -45,7 +49,7 @@ function TeamDescription({ teamId, canWrite }: { teamId: number; canWrite: boole
         )}
       </Field>
       {update.error && <ProblemNotice error={update.error} messages={REG_MESSAGES} />}
-      <Button type="submit" variant="outline" disabled={update.isPending || !team.data}>
+      <Button type="submit" variant="default" disabled={update.isPending || !team.data}>
         Lưu mô tả
       </Button>
     </form>
@@ -58,29 +62,84 @@ function TeamDescription({ teamId, canWrite }: { teamId: number; canWrite: boole
  */
 export function DeclarationsScreen({ teamId }: { teamId: number }) {
   const access = useTeamAccess(teamId);
+  const round = useTeamRound(teamId);
+  const team = useTeam(teamId);
   return (
-    <div className="space-y-12">
-      <Section id="description" title="Đề tài">
-        <TeamDescription teamId={teamId} canWrite={access.isLeader} />
-      </Section>
-      <Section
-        id="use-cases"
-        title="Sổ use case"
-        aside="ba nguồn độc lập — nhóm khai · hội đồng demo · đọc code"
-      >
-        <UseCaseLedger
-          teamId={teamId}
-          canWrite={access.isLeader}
-          canConfirm={access.isSupervisor}
-        />
-      </Section>
-      <Section id="workflows" title="Demo workflow">
-        <WorkflowList
-          teamId={teamId}
-          isLeader={access.isLeader}
-          isSupervisor={access.isSupervisor}
-        />
-      </Section>
-    </div>
+    <SubTabs
+      label="Phần khai báo"
+      tabs={[
+        {
+          value: 'use-cases',
+          label: 'Sổ use case',
+          content: (
+            <Section
+              id="use-cases"
+              title="Sổ use case"
+              hint="ba nguồn độc lập — nhóm khai · hội đồng demo · đọc code"
+            >
+              <UseCaseLedger
+                teamId={teamId}
+                canWrite={access.isLeader}
+                canConfirm={access.isSupervisor}
+              />
+            </Section>
+          ),
+        },
+        {
+          value: 'workflows',
+          label: 'Demo workflow',
+          content: (
+            <Section id="workflows" title="Demo workflow">
+              <WorkflowList
+                teamId={teamId}
+                isLeader={access.isLeader}
+                isSupervisor={access.isSupervisor}
+                isReviewer={access.isReviewer}
+              />
+            </Section>
+          ),
+        },
+        ...(round.roundId
+          ? [
+              {
+                value: 'contributions',
+                label: 'Bảng đóng góp',
+                content: (
+                  <Section
+                    id="contributions"
+                    title="Bảng đóng góp"
+                    hint="Leader khai, GVHD xác nhận"
+                  >
+                    <div className="space-y-6">
+                      <RoundPicker round={round} />
+                      <ContributionsSection
+                        teamId={teamId}
+                        roundId={round.roundId}
+                        canEdit={access.isLeader}
+                        canConfirm={access.isSupervisor}
+                      />
+                    </div>
+                  </Section>
+                ),
+              },
+            ]
+          : []),
+        // Chỉ đọc mà chưa ai viết thì không dựng cả một tab để nói là trống.
+        ...(access.isLeader || team.data?.description
+          ? [
+              {
+                value: 'description',
+                label: 'Đề tài',
+                badge: team.data && !team.data.description ? 'chưa có mô tả' : '',
+                content: (
+                  <Section id="description" title="Đề tài">
+                    <TeamDescription teamId={teamId} canWrite={access.isLeader} />
+                  </Section>
+                ),
+              },
+            ]
+          : []),
+      ]}
+    />
   );
 }

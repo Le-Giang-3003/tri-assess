@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Missing } from '@/components/common/DataList';
@@ -44,7 +44,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
   const err = (i: number, name: string) => fieldError(save.error, `components[${i}].${name}`);
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       {rows.length === 0 && (
         <p className="text-muted-foreground text-sm">
           Chưa có thành phần điểm nào. Khung Hội đồng bảo vệ cần ít nhất một thành phần, tổng trọng
@@ -52,12 +52,16 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
         </p>
       )}
       <fieldset disabled={!editable} className="min-w-0">
-        <ol className="divide-border border-border divide-y border-y empty:hidden">
+        <ol
+          className="record-scroll divide-border border-border divide-y border-y empty:hidden"
+          aria-label="Thành phần điểm"
+          tabIndex={0}
+        >
           {rows.map((r, i) => {
             const problems = rowProblems(r);
             return (
               <li key={r.key} className="space-y-3 py-3">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_6rem_6rem_9rem_6rem_auto] sm:items-end">
+                <div className="fwk-score-fields grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <Field label="Mã" error={err(i, 'code')}>
                     {(a) => (
                       <Input
@@ -150,11 +154,12 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
                     <Button
                       type="button"
                       variant="ghost"
+                      size="icon-lg"
                       title={`Bỏ thành phần dòng ${i + 1}`}
                       onClick={() => setRows(rows.filter((_, j) => j !== i))}
-                      className="h-9 px-2"
+                      className="text-destructive hover:text-destructive/80 justify-self-start hover:bg-transparent dark:hover:bg-transparent"
                     >
-                      <X aria-hidden="true" />
+                      <Trash2 aria-hidden="true" />
                       <span className="sr-only">Bỏ thành phần dòng {i + 1}</span>
                     </Button>
                   )}
@@ -205,7 +210,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="create"
             onClick={() =>
               setRows([
                 ...rows,
@@ -227,7 +232,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             disabled={!canSaveComponents(rows) || save.isPending}
             onClick={() => void save.mutateAsync(toComponentRequests(rows)).catch(() => undefined)}
           >

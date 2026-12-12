@@ -15,6 +15,7 @@ using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.Scheduling;
 using TriAssess.Domain.SystemConfig;
+using TriAssess.Domain.Triangulation;
 using TriAssess.Infrastructure.Persistence;
 
 namespace TriAssess.Api.IntegrationTests.TestKit;
@@ -68,10 +69,15 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:SigningKey", TestSigningKey);
         builder.UseSetting("Google:ClientId", "test-client-id.apps.googleusercontent.com");
         builder.UseSetting("Google:ClientSecret", "test-client-secret");
-        builder.UseSetting("Google:AllowedRedirectUris:0", AllowedRedirectUri);
         builder.UseSetting("Google:AllowedHostedDomain", string.Empty);
         builder.UseSetting("Seed:FirstAdminEmail", string.Empty);
-        builder.UseSetting("Cors:AllowedOrigins:0", "http://localhost:5173");
+
+        // Khai ĐÚNG MỘT origin và để allow-list callback của Google cùng origin của CORS dẫn xuất
+        // từ nó — giống hệt cách production được cấu hình. Khai thẳng hai key dẫn xuất ở đây sẽ
+        // làm mọi test đi vòng qua đường dẫn xuất, tức phần dễ hỏng nhất lại là phần không ai thử:
+        // `AllowedRedirectUri` dưới đây phải khớp giá trị dẫn xuất, nên luồng Google của
+        // `SignInWithGoogleCommand` sẽ đỏ ngay nếu dẫn xuất sai.
+        builder.UseSetting("Frontend:BaseUrl", FrontendBaseUrl);
 
         // Mọi request của TestServer chung một "IP", và cả collection dùng chung một host — hạn mức
         // thật sẽ làm test sau bị 429 vì test trước. Test về hạn mức dựng host riêng với ngưỡng thấp.
@@ -83,6 +89,17 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         // chặn nhau (CLAUDE.md bẫy #13). Nghiệp vụ niêm phong được nghiệm thu ở unit test, nơi gọi
         // thẳng SubmissionSealer và điều khiển được đồng hồ.
         builder.UseSetting("Sealing:Enabled", "false");
+
+        // FR-ANL-01, FR-ANL-02 · TẮT hai job của Analytics trong test, cùng lý do bẫy #13 với job
+        // niêm phong. Thêm một lý do nữa ở đây: job đồng bộ gọi GitHub THẬT qua mạng, nên để nó
+        // chạy trong test là một lời gọi ra ngoài không ai muốn và nó tiêu hạn mức API.
+        builder.UseSetting("Analytics:JobsEnabled", "false");
+
+        // TRI · hai job nền (tính lại kết quả nhận định, theo dõi hạn sửa) bị TẮT: chúng ghi vào
+        // ClaimObservations, ClaimResults và MilestoneDecisions theo chu kỳ, nên để chúng chạy sẽ
+        // làm dữ liệu đổi dưới chân test. Nghiệp vụ của chúng được nghiệm thu ở unit test, nơi
+        // đồng hồ điều khiển được.
+        builder.UseSetting("Triangulation:JobsEnabled", "false");
 
         foreach (var (key, value) in _settingOverrides)
         {
@@ -137,11 +154,27 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<StubGitHubRepositoryClient>();
             services.AddSingleton<IGitHubRepositoryClient>(
                 sp => sp.GetRequiredService<StubGitHubRepositoryClient>());
+
+            // AI · client thật gọi API của nhà cung cấp qua mạng và tiêu token thật, nên nó được
+            // thay bằng fake. Đăng ký hai lần như StubGitHubRepositoryClient: một lần làm kiểu cụ
+            // thể cho test điều khiển, một lần làm interface cho handler.
+            services.RemoveAll<IAiAssessmentClient>();
+            services.AddSingleton<StubAiAssessmentClient>();
+            services.AddSingleton<IAiAssessmentClient>(
+                sp => sp.GetRequiredService<StubAiAssessmentClient>());
         });
     }
 
     /// <summary>Redirect URI duy nhất được cho phép trong test — dùng để kiểm cả nhánh bị từ chối.</summary>
-    public const string AllowedRedirectUri = "http://localhost:5173/auth/callback";
+    /// <summary>Nơi frontend chạy — nguồn duy nhất của origin trong host test.</summary>
+    public const string FrontendBaseUrl = "http://localhost:5173";
+
+    /// <summary>
+    /// URL callback hợp lệ duy nhất. Phải bằng <see cref="FrontendBaseUrl"/> +
+    /// <c>Frontend:OAuthCallbackPath</c>, vì host test không khai
+    /// <c>Google:AllowedRedirectUris</c> mà để nó dẫn xuất.
+    /// </summary>
+    public const string AllowedRedirectUri = FrontendBaseUrl + "/auth/callback";
 
     /// <summary>Phiên bản thông báo xử lý dữ liệu mà test seed — hiệu lực từ trước khi test chạy.</summary>
     public const int PrivacyNoticeVersion = 1;
@@ -477,6 +510,68 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         round.Status = status;
 
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Một mục cần xử lý THẬT của nhóm: mốc Review 1 đã công bố quyết định, quyết định có một mục.
+    /// </summary>
+    /// <remarks>
+    /// Dùng cho tiêu chí <c>reasonActionItemId</c> của FR-REG-02: dòng Record of Changes phải dẫn
+    /// về một mục cần xử lý của CHÍNH nhóm, nên tiền đề là cả chuỗi mốc → quyết định → mục.
+    /// Ghi thẳng qua DbContext: chuỗi API của TRI đã được nghiệm thu ở <c>TriEndpointTests</c>.
+    /// </remarks>
+    public async Task<int> CreateActionItemAsync(
+        int termId,
+        int teamId,
+        int lecturerId,
+        string priority = ActionItemPriorities.Mandatory)
+    {
+        var framework = await CreateFrameworkAsync(
+            MilestoneTypes.ScopeReview, $"SE-AI-{Guid.NewGuid():N}"[..20]);
+
+        var round = await CreateRoundAsync(
+            termId,
+            MilestoneTypes.ScopeReview,
+            sequence: 9,
+            frameworkId: framework.Id,
+            status: RoundStatuses.Closed);
+
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var decision = new MilestoneDecision
+        {
+            TeamId = teamId,
+            RoundId = round.Id,
+            FrameworkId = framework.Id,
+            FrameworkVersion = framework.Version,
+            Status = DecisionStatuses.Published,
+            PreparedByLecturerId = lecturerId,
+            PublishedByLecturerId = lecturerId,
+            PublishedAt = DateTime.UtcNow.AddDays(-1),
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+        };
+
+        db.MilestoneDecisions.Add(decision);
+        await db.SaveChangesAsync();
+
+        var item = new ActionItem
+        {
+            DecisionId = decision.Id,
+            Code = "AI-01",
+            Priority = priority,
+            Title = "Thu hẹp phạm vi theo góp ý của Hội đồng Review 1",
+            Status = ActionItemStatuses.Open,
+            SortOrder = 1,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+        };
+
+        db.ActionItems.Add(item);
+        await db.SaveChangesAsync();
+
+        return item.Id;
     }
 
     /// <summary>Sinh slot cho một mốc bằng khuôn của BR-10 (FR-SCH-02).</summary>

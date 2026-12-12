@@ -15,7 +15,11 @@ import type { Blocker, Framework } from '../types';
 
 function BlockerList({ blockers }: { blockers: Blocker[] }) {
   return (
-    <ul className="divide-border border-border divide-y border-y">
+    <ul
+      className="record-scroll divide-border border-border divide-y border-y"
+      aria-label="Điều kiện công bố chưa đạt"
+      tabIndex={0}
+    >
       {blockers.map((b, i) => (
         <li
           key={`${b.key}-${b.claimCode ?? ''}-${i}`}
@@ -112,8 +116,8 @@ export function PublishPanel({ framework }: { framework: Framework }) {
             disabled={!p.canPublish}
             consequence={
               <>
-                Sau khi publish, khung là <span className="font-medium">chỉ đọc vĩnh viễn</span>{' '}
-                và gán được cho mốc. Muốn đổi tiêu chí phải tạo phiên bản mới.
+                Sau khi publish, khung là <span className="font-medium">chỉ đọc vĩnh viễn</span> và
+                gán được cho mốc. Muốn đổi tiêu chí phải tạo phiên bản mới.
               </>
             }
             pending={publish.isPending}

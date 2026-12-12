@@ -1,7 +1,7 @@
 namespace TriAssess.Domain.Framework;
 
 /// <summary>
-/// Ba mức của nhận định <see cref="ClaimValueTypes.Level"/> — Database Design §0, SRS §4.4.
+/// Ba mức của nhận định <see cref="ClaimValueTypes.Level"/> — Database Design §0, SRS §3.12.1.
 /// </summary>
 /// <remarks>
 /// Thứ tự trong <see cref="All"/> là từ TỐT xuống XẤU, giống <see cref="CeilingOutcomes"/>, nên

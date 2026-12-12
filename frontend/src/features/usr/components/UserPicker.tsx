@@ -55,6 +55,10 @@ export function UserPicker({
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
+  // Danh sách gợi ý nổi trên nội dung khác (z-20): rời ô nhập mà nó còn mở thì nó che mất phần form
+  // bên dưới và không còn cách nào đóng. Chọn bằng chuột dùng `onMouseDown` + `preventDefault` nên
+  // blur không bắn — chọn xong vẫn vào được.
+  const [focused, setFocused] = useState(false);
   const listId = useId();
 
   // Chờ người dùng ngừng gõ rồi mới tìm — mỗi phím một request là thừa.
@@ -68,7 +72,7 @@ export function UserPicker({
   // chọn nhầm người.
   const fresh = !!q && q === text.trim() && !users.isPlaceholderData;
   const options = fresh ? (users.data?.items ?? []) : [];
-  const open = !userId && !!text.trim();
+  const open = focused && !userId && !!text.trim();
 
   const choose = (index: number) => {
     const picked = options[index];
@@ -115,6 +119,8 @@ export function UserPicker({
             setActive(0);
           }}
           onKeyDown={onKeyDown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           className="h-9"
         />
       )}
@@ -122,7 +128,7 @@ export function UserPicker({
         <ul
           id={listId}
           role="listbox"
-          className="bg-popover text-popover-foreground border-border animate-in fade-in-0 slide-in-from-top-1 absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border p-1 shadow-md"
+          className="bg-popover text-popover-foreground border-border animate-in fade-in-0 slide-in-from-top-1 absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border p-1 shadow-md dark:shadow-none"
         >
           {options.length === 0 && (
             <li className="text-muted-foreground px-2 py-1.5 text-sm">

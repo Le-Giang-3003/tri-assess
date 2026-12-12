@@ -20,7 +20,7 @@ namespace TriAssess.Application.Common.Abstractions;
 /// <para>
 /// ⚠ Hiện thực hiện tại gọi REST API công khai của GitHub với token tuỳ chọn. GitHub App — thứ
 /// FR-EVD-07 nói tới và thứ cho phép xác minh quyền trên repository riêng tư — chưa được cấu hình
-/// (SRS §5.3 #29). Hợp đồng ở đây không đổi khi App lên; chỉ phần xác thực của hiện thực đổi.
+/// (SRS §5.4 #11). Hợp đồng ở đây không đổi khi App lên; chỉ phần xác thực của hiện thực đổi.
 /// </para>
 /// </remarks>
 public interface IGitHubRepositoryClient

@@ -1,9 +1,10 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 
 import { Select } from '@/components/common/Field';
 import { FileField } from '@/components/common/FileField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { cn } from '@/lib/utils';
 
 import type { FeatureInput } from '../api/reg-api';
@@ -13,8 +14,24 @@ import { changeMissingReason, type ChangeRow, emptyChange, emptyFeature } from '
 
 function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button type="button" variant="ghost" title={label} onClick={onClick} className="h-8 px-2">
-      <X aria-hidden="true" />
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      title={label}
+      onClick={onClick}
+      className="text-destructive hover:text-destructive/80 hover:bg-transparent dark:hover:bg-transparent"
+    >
+      <Trash2 aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+    </Button>
+  );
+}
+
+function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button type="button" variant="create" size="icon" title={label} onClick={onClick}>
+      <Plus aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </Button>
   );
@@ -31,20 +48,30 @@ export function FeatureEditor({
   const set = (i: number, patch: Partial<FeatureInput>) =>
     onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
-    <div className="space-y-3">
-      <div className="relative -mx-4 overflow-x-auto px-4">
-        <table className="ledger min-w-[720px]">
+    <div className="space-y-2">
+      <div className="flex justify-end">
+        <AddButton label="Thêm tính năng" onClick={() => onChange([...rows, emptyFeature()])} />
+      </div>
+      <div
+        className="usr-table-scroll record-scroll"
+        role="region"
+        aria-label="Bảng tính năng, cuộn ngang để xem đầy đủ"
+        tabIndex={0}
+      >
+        <table className="ledger min-w-[900px]">
           <caption className="sr-only">Tính năng của phiếu đăng ký</caption>
           <thead>
             <tr className="border-border text-muted-foreground border-b text-left text-xs">
               <th scope="col" className="w-28">
                 Mã
               </th>
-              <th scope="col">Tính năng (theo hành vi của actor)</th>
+              <th scope="col" className="min-w-64">
+                Tính năng (theo hành vi của actor)
+              </th>
               <th scope="col" className="w-36">
                 Actor
               </th>
-              <th scope="col" className="w-28">
+              <th scope="col" className="w-36">
                 Ưu tiên
               </th>
               <th scope="col" className="w-24">
@@ -122,15 +149,6 @@ export function FeatureEditor({
           </tbody>
         </table>
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => onChange([...rows, emptyFeature()])}
-        className="h-8 px-2.5"
-      >
-        <Plus aria-hidden="true" />
-        Thêm tính năng
-      </Button>
     </div>
   );
 }
@@ -148,9 +166,14 @@ export function ChangeEditor({
   const set = (i: number, patch: Partial<ChangeRow>) =>
     onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
-    <div className="space-y-3">
-      {rows.length === 0 && <p className="text-muted-foreground text-sm">Chưa có dòng nào.</p>}
-      <ol className="space-y-3">
+    <div className="space-y-2">
+      <div className="flex items-center justify-end gap-2">
+        {rows.length === 0 && (
+          <p className="text-muted-foreground mr-auto text-sm">Chưa có dòng nào.</p>
+        )}
+        <AddButton label="Thêm dòng" onClick={() => onChange([...rows, emptyChange()])} />
+      </div>
+      <ol className="record-scroll space-y-3" aria-label="Các dòng thay đổi" tabIndex={0}>
         {rows.map((r, i) => {
           const missing = changeMissingReason(r) || badRow === i + 1;
           return (
@@ -214,20 +237,11 @@ export function ChangeEditor({
           );
         })}
       </ol>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => onChange([...rows, emptyChange()])}
-        className="h-8 px-2.5"
-      >
-        <Plus aria-hidden="true" />
-        Thêm dòng
-      </Button>
     </div>
   );
 }
 
-/** File phiếu: .docx hoặc .pdf, ≤ 50 MB. */
+/** File phiếu: .docx hoặc .pdf, ≤ MAX_UPLOAD_MB. */
 export function RegistrationFileInput({
   id,
   onChange,
@@ -238,7 +252,7 @@ export function RegistrationFileInput({
   return (
     <FileField
       id={id}
-      hint=".docx hoặc .pdf, tối đa 50 MB"
+      hint={`.docx hoặc .pdf, tối đa ${MAX_UPLOAD_MB} MB`}
       accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       onChange={(e) => onChange(e.target.files?.[0] ?? null)}
       className="max-w-md"

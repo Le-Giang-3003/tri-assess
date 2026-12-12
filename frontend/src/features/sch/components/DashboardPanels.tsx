@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/common/Page';
 import { PanelLink } from '@/components/common/PanelLink';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { ROUTES } from '@/constants/routes';
+import { useDashboardClock } from '@/hooks/useDashboardClock';
 import { useWorkingRound } from '@/hooks/useMilestoneRounds';
 import { useMyTeam } from '@/hooks/useMyTeam';
 import { formatClock, formatCount, formatDateTime } from '@/lib/format';
@@ -45,7 +46,7 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
       <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">{roundName}</span>
-          <StatusTag tone={latestRun?.isApplied ? 'strong' : 'neutral'}>
+          <StatusTag tone={latestRun?.isApplied ? 'success' : 'warning'}>
             {latestRun?.isApplied ? 'Đã áp dụng lịch' : 'Chưa áp dụng'}
           </StatusTag>
         </div>
@@ -68,10 +69,10 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
                 <StatusTag
                   tone={
                     latestRun.status === 'Succeeded'
-                      ? 'strong'
+                      ? 'success'
                       : latestRun.status === 'Infeasible' || latestRun.status === 'Failed'
                         ? 'alert'
-                        : 'neutral'
+                        : 'info'
                   }
                 >
                   {SCHEDULE_RUN_STATUS_LABEL[latestRun.status]}
@@ -106,9 +107,7 @@ function PmScheduleContent({ roundId, roundName }: { roundId: number; roundName:
           </dl>
 
           <div className="pt-1">
-            <PanelLink to={ROUTES.pmSchedule(roundId)}>
-              So sánh các lần chạy & áp dụng
-            </PanelLink>
+            <PanelLink to={ROUTES.pmSchedule(roundId)}>So sánh các lần chạy & áp dụng</PanelLink>
           </div>
         </div>
       )}
@@ -172,7 +171,7 @@ function LecturerAvailabilityContent({
     <div className="space-y-4">
       <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
         <span className="text-sm font-medium">{roundName}</span>
-        <StatusTag tone={data.isOpen ? 'strong' : 'neutral'}>
+        <StatusTag tone={data.isOpen ? 'success' : 'neutral'}>
           {data.isOpen ? 'Đang mở đăng ký' : 'Đã đóng'}
         </StatusTag>
       </div>
@@ -240,12 +239,19 @@ export function LecturerSchedulePanel() {
 
   if (schedule.isLoading) return <Skeleton rows={4} />;
 
-  const items = schedule.data ?? [];
-  const upcoming = items
-    .filter((s) => s.status !== 'Cancelled')
-    .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
+  const items = (schedule.data ?? []).filter((s) => s.status !== 'Cancelled');
+  const active = items
+    .filter((s) => s.status === 'InProgress' || s.status === 'Scheduled')
+    .sort((a, b) => {
+      if (a.status !== b.status) return a.status === 'InProgress' ? -1 : 1;
+      return Date.parse(a.startAt) - Date.parse(b.startAt);
+    });
+  const recent = items
+    .filter((s) => s.status === 'Completed')
+    .sort((a, b) => Date.parse(b.startAt) - Date.parse(a.startAt));
+  const shown = active.length > 0 ? active : recent;
 
-  if (upcoming.length === 0) {
+  if (shown.length === 0) {
     return (
       <div className="space-y-4">
         <Note>Bạn chưa có buổi hội đồng nào được xếp.</Note>
@@ -256,14 +262,20 @@ export function LecturerSchedulePanel() {
 
   return (
     <div className="space-y-4">
+      {active.length === 0 && (
+        <p className="text-muted-foreground text-xs">Không còn buổi sắp tới — các buổi gần nhất:</p>
+      )}
       <ul className="divide-border divide-y text-sm">
-        {upcoming.slice(0, 3).map((item) => (
+        {shown.slice(0, 3).map((item) => (
           <li key={`${item.reviewSessionId}-${item.role}`} className="space-y-1 py-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="figures font-medium">
                 {formatDateTime(item.startAt)} – {formatClock(item.endAt)}
               </span>
-              <StatusTag tone="strong">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
+              <div className="flex items-center gap-1.5">
+                {item.status === 'InProgress' && <StatusTag tone="info">Đang diễn ra</StatusTag>}
+                <StatusTag tone="info">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
+              </div>
             </div>
             <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
               <span>
@@ -285,9 +297,9 @@ export function LecturerSchedulePanel() {
         ))}
       </ul>
 
-      {upcoming.length > 3 && (
+      {shown.length > 3 && (
         <p className="figures text-muted-foreground text-xs">
-          Và {formatCount(upcoming.length - 3)} buổi hội đồng khác
+          Và {formatCount(shown.length - 3)} buổi hội đồng khác
         </p>
       )}
 
@@ -311,6 +323,7 @@ function StudentScheduleContent({
 }) {
   const avail = useTeamAvailability(roundId, teamId);
   const mySchedule = useMySchedule();
+  const now = useDashboardClock();
 
   const failed = avail.error ?? mySchedule.error;
   if (failed) {
@@ -334,7 +347,10 @@ function StudentScheduleContent({
 
   const aData = avail.data;
   const sessions = mySchedule.data ?? [];
-  const teamSession = sessions.find((s) => s.teamId === teamId && s.status !== 'Cancelled');
+  // "Sắp tới" = buổi chưa kết thúc, sớm nhất trước — /me/schedule trả cả buổi đã qua.
+  const teamSession = sessions
+    .filter((s) => s.teamId === teamId && s.status !== 'Cancelled' && Date.parse(s.endAt) >= now)
+    .sort((x, y) => Date.parse(x.startAt) - Date.parse(y.startAt))[0];
 
   return (
     <div className="space-y-4">
@@ -342,7 +358,7 @@ function StudentScheduleContent({
         <div className="border-border space-y-3 border-b pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-medium">Buổi bảo vệ sắp tới</span>
-            <StatusTag tone="strong">{teamSession.councilCode}</StatusTag>
+            <StatusTag tone="info">{teamSession.councilCode}</StatusTag>
           </div>
           <div className="space-y-1 text-xs">
             <div className="flex items-center gap-2">
@@ -379,11 +395,11 @@ function StudentScheduleContent({
             <dd className="figures font-medium">
               {formatCount(aData.selectedCount)}/{formatCount(aData.requiredSlotCount)} slot{' '}
               {aData.selectedCount === aData.requiredSlotCount ? (
-                <StatusTag tone="strong" className="ml-2">
+                <StatusTag tone="success" className="ml-2">
                   Đủ slot
                 </StatusTag>
               ) : (
-                <StatusTag tone="neutral" className="ml-2">
+                <StatusTag tone="warning" className="ml-2">
                   Chưa đủ
                 </StatusTag>
               )}

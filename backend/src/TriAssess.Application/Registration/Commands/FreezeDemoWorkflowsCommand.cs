@@ -22,13 +22,20 @@ public sealed record FreezeDemoWorkflowsCommand(int TeamId) : IRequest<DemoWorkf
 /// Lỗi: DEMO_WORKFLOWS_ALREADY_FROZEN · DEMO_WORKFLOWS_NOT_READY_TO_FREEZE · FORBIDDEN_ROLE ·
 /// FORBIDDEN_ASSIGNMENT · NOT_FOUND · CONFLICT.</para>
 /// <para>
-/// <b>Chỉ nhánh THỦ CÔNG của FR-REG-09 được hiện thực ở đây.</b> Đặc tả nói danh sách được chốt
-/// khi quyết định Review 2 (<c>DesignReview</c>) được công bố, và người thực hiện gồm cả
-/// <c>SYS</c>. Đường tự động đó đọc <c>MilestoneDecisions.Status = Published</c> — bảng của module
-/// TRI, chưa hiện thực. Vì vậy hiện tại GVHD của nhóm chốt bằng tay; khi TRI lên,
-/// <c>FR-TRI-06</c> gọi CHÍNH command này sau khi công bố quyết định, và không có gì ở đây phải
-/// đổi. Phản biện (<c>+council(session)</c>) cũng sẽ mở được khi SCH có <c>CouncilMembers</c> —
-/// thêm một nhánh ở lần kiểm phân công, hợp đồng API không đổi.
+/// <b>Đây là nhánh THỦ CÔNG của FR-REG-09; nhánh tự động nằm ở module TRI và KHÔNG gọi command
+/// này.</b> Đặc tả nói danh sách được chốt khi quyết định Review 2 (<c>DesignReview</c>) công bố,
+/// người thực hiện gồm cả <c>SYS</c>. Đường đó là <c>FreezeDemoWorkflowsAsync</c> riêng của
+/// <c>PublishDecisionCommandHandler</c>, và nó cố tình <b>KHÔNG</b> kiểm <c>BR-26</c>: hội đồng đã
+/// công bố quyết định rồi, nên chặn vì danh sách chưa đủ 4–7 workflow sẽ làm quyết định không công
+/// bố được — hệ quả tệ hơn một danh sách thiếu. Hai nhánh vì vậy không dùng chung được thân hàm,
+/// chỉ dùng chung ý nghĩa của <c>FrozenAt</c>: dấu của MỘT lần chốt.
+/// </para>
+/// <para>
+/// <b>Chốt bằng tay chỉ GVHD của nhóm làm được</b> (<c>EnsureTeamSupervisorAsync</c>), không mở cho
+/// phản biện — khác với <c>UpdateDemoWorkflowCommand</c>, nơi FR-REG-09 nói thẳng <i>"ghi chú của
+/// GVHD hoặc phản biện"</i> cho việc SỬA sau khi chốt. Đặc tả không nói ai được CHỐT ngoài GVHD và
+/// <c>SYS</c>, nên chỗ này giữ hẹp có chủ ý; mở cho phản biện là một quyết định nghiệp vụ cần GVHD
+/// chốt, không phải một nhánh còn thiếu.
 /// </para>
 /// <para>
 /// <b>Transaction <c>Serializable</c></b> vì chốt là <i>kiểm rồi ghi</i> trên cả tập: BR-13 cho

@@ -1,4 +1,4 @@
-import { ArrowRight, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
@@ -10,7 +10,13 @@ function GoogleG() {
       height="16"
       viewBox="0 0 48 48"
       className="shrink-0"
-      style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px', display: 'block' }}
+      style={{
+        width: '16px',
+        height: '16px',
+        minWidth: '16px',
+        minHeight: '16px',
+        display: 'block',
+      }}
       aria-hidden="true"
     >
       <path
@@ -49,36 +55,22 @@ export function GoogleSignInButton({
       onClick={onClick}
       disabled={pending}
       aria-busy={pending}
-      style={{ height: '52px' }}
-      className={cn(
-        'group figma-btn-google flex w-full items-center justify-between px-4 text-white shadow-xs transition-all active:translate-y-px disabled:cursor-progress disabled:opacity-70 cursor-pointer',
-        className,
-      )}
+      className={cn('login-google-button', className)}
     >
-      <div className="flex items-center gap-3 min-w-0">
-        <span
-          className="flex shrink-0 items-center justify-center rounded-full bg-white shadow-xs"
-          style={{ width: '28px', height: '28px', minWidth: '28px', minHeight: '28px' }}
-        >
-          {pending ? (
-            <LoaderCircle
-              className="animate-spin text-[#FB923C]"
-              style={{ width: '14px', height: '14px' }}
-              aria-hidden="true"
-            />
-          ) : (
-            <GoogleG />
-          )}
-        </span>
-        <span className="text-sm font-bold tracking-tight text-white truncate">
-          {pending ? 'Đang chuyển sang Google…' : 'Đăng nhập bằng Google Workspace'}
-        </span>
-      </div>
-      <ArrowRight
-        className="text-white transition-transform group-hover:translate-x-1 shrink-0"
-        style={{ width: '16px', height: '16px' }}
-        aria-hidden="true"
-      />
+      <span className="login-google-mark">
+        {pending ? (
+          <LoaderCircle
+            className="animate-spin"
+            style={{ width: '14px', height: '14px' }}
+            aria-hidden="true"
+          />
+        ) : (
+          <GoogleG />
+        )}
+      </span>
+      <span aria-live="polite">
+        {pending ? 'Đang chuyển sang Google…' : 'Đăng nhập bằng Google'}
+      </span>
     </button>
   );
 }

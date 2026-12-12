@@ -1,5 +1,7 @@
 // Nhãn hiển thị của enum và mã lỗi EVD — docs/api/evd.md.
 
+import { MAX_UPLOAD_MB } from '@/constants/limits';
+
 import type { RepositoryProvider, SubmissionStatus } from './types';
 
 export const SUBMISSION_STATUS_LABEL: Record<SubmissionStatus, string> = {
@@ -20,7 +22,7 @@ export const EVD_MESSAGES: Record<string, string> = {
   SUBMISSION_NOT_DRAFT: 'Bộ minh chứng đã được chốt (Finalized). Cần huỷ chốt nếu muốn tải thêm.',
   SUBMISSION_WINDOW_NOT_OPEN:
     'Cửa sổ nộp minh chứng chưa mở — chờ Program Manager công bố lịch review.',
-  PAYLOAD_TOO_LARGE: 'Dung lượng file vượt quá giới hạn cho phép (tối đa 50 MB).',
+  PAYLOAD_TOO_LARGE: `Dung lượng file vượt quá giới hạn cho phép (tối đa ${MAX_UPLOAD_MB} MB).`,
   UNSUPPORTED_MEDIA_TYPE:
     'Định dạng file không được hỗ trợ. Chỉ chấp nhận .pdf, .docx, .pptx, .xlsx, .md, .zip.',
   ARTIFACT_SIGNATURE_MISMATCH:

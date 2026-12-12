@@ -1,8 +1,9 @@
-import { CheckCircle2, FolderGit2, GitBranch, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FolderGit2, GitBranch, ShieldAlert } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { Missing, Note, StatusTag } from '@/components/common/DataList';
+import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Field } from '@/components/common/Field';
+import { Hint } from '@/components/common/Hint';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
@@ -52,7 +53,11 @@ export default function TeamRepositoryPage() {
 
   if (me.isLoading) {
     return (
-      <Page title="Repository GitHub của nhóm" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="evd-workspace"
+        title="Repository GitHub của nhóm"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
         <Skeleton rows={6} />
       </Page>
     );
@@ -60,7 +65,11 @@ export default function TeamRepositoryPage() {
 
   if (!team) {
     return (
-      <Page title="Repository GitHub của nhóm" back={{ to: ROUTES.home, label: 'Trang chủ' }}>
+      <Page
+        className="evd-workspace"
+        title="Repository GitHub của nhóm"
+        back={{ to: ROUTES.home, label: 'Trang chủ' }}
+      >
         <Note>Bạn chưa thuộc nhóm nào trong kỳ hiện tại.</Note>
       </Page>
     );
@@ -68,22 +77,23 @@ export default function TeamRepositoryPage() {
 
   return (
     <Page
+      className="evd-workspace"
       title={`Repository GitHub · ${team.projectCode}`}
-      description="Quản lý repository mã nguồn của nhóm. Hệ thống sẽ lấy commit SHA tại hạn nộp từ nhánh mặc định của repository đang hoạt động để làm căn cứ đánh giá và đối chiếu code."
+      description="Commit trên nhánh mặc định tại hạn nộp là căn cứ đánh giá."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={repository} rows={5}>
         {(repo) => (
-          <div className="space-y-8">
+          <div className="space-y-6">
             <Section id="current" title="Repository đang hoạt động">
               {!repo ? (
                 <div className="border-border space-y-4 border-t pt-4">
                   <Note>
-                    Nhóm chưa đăng ký repository GitHub nào. Hãy đăng ký repository để hệ thống có
-                    thể đồng bộ phân tích mã nguồn và chụp commit khi niêm phong.
+                    Chưa đăng ký repository GitHub. Hãy đăng ký để hệ thống đồng bộ và chụp commit
+                    khi niêm phong.
                   </Note>
                   {isLeader && !showForm && (
-                    <Button
+                    <Button variant="create"
                       type="button"
                       onClick={() => setShowForm(true)}
                       className="h-9 px-4 font-medium"
@@ -93,68 +103,57 @@ export default function TeamRepositoryPage() {
                   )}
                 </div>
               ) : (
-                <div className="border-border space-y-4 rounded-lg border p-5">
-                  <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-                    <div className="flex items-center gap-2">
-                      <FolderGit2 className="text-muted-foreground size-5" aria-hidden="true" />
-                      <span className="figures text-base font-semibold">{repo.fullName}</span>
-                      <StatusTag tone={repo.isActive ? 'strong' : 'neutral'}>
-                        {repo.isActive ? 'Đang hoạt động' : 'Không hoạt động'}
-                      </StatusTag>
-                    </div>
-
-                    <a
-                      href={`https://github.com/${repo.fullName}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary text-xs underline underline-offset-2 hover:no-underline"
-                    >
-                      Mở trên GitHub
-                    </a>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="space-y-1">
-                      <span className="text-muted-foreground block text-xs">Nhánh mặc định</span>
-                      <p className="figures flex items-center gap-1.5 font-medium">
+                <div className="space-y-4">
+                  <dl className="border-border border-t">
+                    <Row label="Repository">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex min-w-0 flex-wrap items-center gap-2">
+                          <FolderGit2
+                            className="text-muted-foreground size-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="figures font-semibold break-all">{repo.fullName}</span>
+                          <StatusTag tone={repo.isActive ? 'success' : 'neutral'}>
+                            {repo.isActive ? 'Đang hoạt động' : 'Không hoạt động'}
+                          </StatusTag>
+                        </span>
+                        <a
+                          href={`https://github.com/${repo.fullName}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary inline-flex items-center gap-1 text-xs underline underline-offset-2 hover:no-underline"
+                        >
+                          Mở trên GitHub
+                          <ExternalLink className="size-3" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </Row>
+                    <Row label="Nhánh mặc định">
+                      <span className="figures inline-flex items-center gap-1.5 font-medium">
                         <GitBranch className="text-muted-foreground size-3.5" aria-hidden="true" />
                         {repo.defaultBranch}
-                      </p>
-                    </div>
-
-                    <div className="space-y-1">
-                      <span className="text-muted-foreground block text-xs">
-                        Chủ sở hữu (Owner)
                       </span>
-                      <p className="figures font-medium">{repo.owner}</p>
-                    </div>
-
-                    <div className="space-y-1">
-                      <span className="text-muted-foreground block text-xs">Thời điểm đăng ký</span>
-                      <p className="figures text-muted-foreground text-xs">
-                        {formatDateTime(repo.createdAt)}
-                      </p>
-                    </div>
-
-                    <div className="space-y-1">
-                      <span className="text-muted-foreground block text-xs">
-                        Lần đồng bộ gần nhất
-                      </span>
-                      <p className="figures text-muted-foreground text-xs">
-                        {repo.lastSyncedAt ? (
-                          formatDateTime(repo.lastSyncedAt)
-                        ) : (
-                          <Missing>Chưa đồng bộ</Missing>
-                        )}
-                      </p>
-                    </div>
-                  </div>
+                    </Row>
+                    <Row label="Chủ sở hữu (Owner)">
+                      <span className="figures">{repo.owner}</span>
+                    </Row>
+                    <Row label="Thời điểm đăng ký">
+                      <span className="figures">{formatDateTime(repo.createdAt)}</span>
+                    </Row>
+                    <Row label="Lần đồng bộ gần nhất">
+                      {repo.lastSyncedAt ? (
+                        <span className="figures">{formatDateTime(repo.lastSyncedAt)}</span>
+                      ) : (
+                        <Missing>Chưa đồng bộ</Missing>
+                      )}
+                    </Row>
+                  </dl>
 
                   {isLeader && !showForm && (
-                    <div className="border-border border-t pt-2">
+                    <div className="pt-1">
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="create"
                         size="sm"
                         onClick={() => {
                           setShowForm(true);
@@ -170,31 +169,27 @@ export default function TeamRepositoryPage() {
             </Section>
 
             {!isLeader && (
-              <Note icon={ShieldAlert}>
-                Bạn đang xem với tư cách thành viên nhóm (Member). Chỉ Trưởng nhóm (Leader) mới có
-                quyền đăng ký hoặc thay đổi repository GitHub của nhóm.
+              <Note dismissible icon={ShieldAlert}>
+                Chế độ chỉ đọc (Member) — chỉ Trưởng nhóm mới được cấu hình repository GitHub.
               </Note>
             )}
 
             {successMessage && (
-              <Note icon={CheckCircle2}>
-                Đăng ký repository GitHub thành công. Hệ thống đã xác thực quyền truy cập
-                repository.
-              </Note>
+              <div role="status">
+                <Note dismissible icon={CheckCircle2}>
+                  Đã xác thực và lưu repository GitHub cho nhóm.
+                </Note>
+              </div>
             )}
 
             {/* Form đăng ký repository mới */}
             {isLeader && showForm && (
               <Section id="register" title="Đăng ký repository GitHub">
-                <form
-                  onSubmit={handleSubmit}
-                  className="border-border max-w-[700px] space-y-4 rounded-lg border p-5"
-                >
-                  <p className="text-muted-foreground text-xs">
-                    Mỗi nhóm có đúng <strong>một</strong> repository hoạt động. Đăng ký repository
-                    mới sẽ lưu bản cũ vào lịch sử (không bị xoá). Hệ thống sẽ kiểm tra quyền truy
-                    cập của repository trước khi chấp nhận.
-                  </p>
+                <form onSubmit={handleSubmit} className="max-w-[700px] space-y-4">
+                  <Hint label="Quy tắc repository">
+                    Mỗi nhóm giữ <strong>một</strong> repository hoạt động; bản cũ được lưu vào lịch
+                    sử. Hệ thống sẽ kiểm tra quyền truy cập trước khi lưu.
+                  </Hint>
 
                   <Field
                     label="Đường dẫn hoặc tên repository"
@@ -232,7 +227,7 @@ export default function TeamRepositoryPage() {
                   )}
 
                   <div className="flex items-center gap-2 pt-2">
-                    <Button
+                    <Button variant="create"
                       type="submit"
                       disabled={register.isPending}
                       className="h-9 px-4 font-medium"

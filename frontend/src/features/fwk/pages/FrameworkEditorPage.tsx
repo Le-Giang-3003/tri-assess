@@ -22,6 +22,7 @@ import { formText } from '@/lib/utils';
 
 import { useClaims, useFramework, useScoreComponents, useUpdateFramework } from '../api/fwk-api';
 import { fieldError, parseDecimal } from '../claim-form';
+import { ClaimDialog } from '../components/ClaimDialog';
 import { ClaimEditor } from '../components/ClaimEditor';
 import { ClaimLedger } from '../components/ClaimLedger';
 import { FrameworkStatusTag } from '../components/FrameworkStatusTag';
@@ -57,7 +58,7 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <dl className="border-border border-t">
         <Row label="Mã">
           <span className="figures">
@@ -83,7 +84,7 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
       </dl>
       <fieldset
         disabled={!framework.isEditable}
-        className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2"
+        className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2"
       >
         <Field label="Tên" error={fieldError(update.error, 'name')} className="sm:col-span-2">
           {(a) => (
@@ -138,7 +139,7 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
       {update.error && <ProblemNotice error={update.error} messages={FWK_MESSAGES} />}
       {framework.isEditable && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" variant="outline" disabled={update.isPending}>
+          <Button type="submit" variant="default" disabled={update.isPending}>
             Lưu thông tin khung
           </Button>
           {update.isSuccess && !update.isPending && (
@@ -179,6 +180,27 @@ function Claims({ framework }: { framework: Framework }) {
     setParams(next, { replace: true });
   };
 
+  // Đặt trong popup đang mở: popup modal chặn mọi thứ phía sau, để ở trang thì không bấm được.
+  const notice = blocker.state === 'blocked' && (
+    <div
+      role="group"
+      aria-label="Thay đổi chưa lưu"
+      className="border-border bg-background space-y-3 rounded-md border px-3 py-3"
+    >
+      <p ref={blockedRef} tabIndex={-1} className="max-w-[64ch] text-sm outline-none">
+        Còn nhận định đang sửa mà chưa lưu. Đi tiếp sẽ bỏ các thay đổi đó.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="destructive" onClick={() => blocker.proceed()}>
+          Bỏ thay đổi và đi tiếp
+        </Button>
+        <Button type="button" variant="outline" onClick={() => blocker.reset()}>
+          Ở lại sửa tiếp
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <Section
       id="claims"
@@ -187,41 +209,30 @@ function Claims({ framework }: { framework: Framework }) {
       className="xl:col-span-12"
     >
       <div className="space-y-4">
-        {blocker.state === 'blocked' && (
-          <div
-            role="group"
-            aria-label="Thay đổi chưa lưu"
-            className="border-border bg-background sticky bottom-4 z-10 space-y-3 rounded-md border px-3 py-3"
-          >
-            <p ref={blockedRef} tabIndex={-1} className="max-w-[64ch] text-sm outline-none">
-              Còn nhận định đang sửa mà chưa lưu. Đi tiếp sẽ bỏ các thay đổi đó.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={() => blocker.proceed()}>
-                Bỏ thay đổi và đi tiếp
-              </Button>
-              <Button type="button" variant="outline" onClick={() => blocker.reset()}>
-                Ở lại sửa tiếp
-              </Button>
-            </div>
-          </div>
-        )}
-        {framework.isEditable && !adding && (
-          <Button type="button" variant="outline" onClick={() => setAdding(true)}>
+        {framework.isEditable && (
+          <Button type="button" variant="create" onClick={() => setAdding(true)}>
             <Plus aria-hidden="true" />
             Thêm nhận định
           </Button>
         )}
         {adding && (
-          <ClaimEditor
-            framework={framework}
-            onDirtyChange={reportDirty('new')}
-            onClose={() => setAdding(false)}
-            onCreated={(code) => {
-              setAdding(false);
-              open(code);
+          <ClaimDialog
+            title="Thêm nhận định"
+            onClose={() => {
+              if (!dirty.get('new')) setAdding(false);
             }}
-          />
+          >
+            {notice}
+            <ClaimEditor
+              framework={framework}
+              onDirtyChange={reportDirty('new')}
+              onClose={() => setAdding(false)}
+              onCreated={(code) => {
+                setAdding(false);
+                open(code);
+              }}
+            />
+          </ClaimDialog>
         )}
         <Loaded query={claims} rows={8} messages={FWK_MESSAGES}>
           {(list) =>
@@ -234,6 +245,7 @@ function Claims({ framework }: { framework: Framework }) {
                 framework={framework}
                 claims={list}
                 openCode={openCode}
+                notice={adding ? null : notice}
                 onToggle={(code) => open(openCode === code ? null : code)}
                 editor={(c) => (
                   <ClaimEditor
@@ -272,12 +284,16 @@ function ScoreMatrix({ frameworkId }: { frameworkId: number }) {
 function Editor({ framework }: { framework: Framework }) {
   const copied = (useLocation().state as { copied?: string } | null)?.copied;
   return (
-    <div className="space-y-12">
+    <div className="space-y-6">
       {(copied || !framework.isEditable || framework.usedByRoundCount > 0) && (
         <div className="max-w-3xl space-y-3">
-          {copied && <Note icon={CircleCheck}>{copied}</Note>}
+          {copied && (
+            <Note icon={CircleCheck} dismissible>
+              {copied}
+            </Note>
+          )}
           {!framework.isEditable && (
-            <Note icon={Lock}>
+            <Note icon={Lock} dismissible>
               {framework.status === 'Published' ? 'Đã publish' : 'Đã lưu trữ'}
               {framework.publishedAt && (
                 <>
@@ -290,7 +306,7 @@ function Editor({ framework }: { framework: Framework }) {
             </Note>
           )}
           {framework.usedByRoundCount > 0 && (
-            <Note>
+            <Note dismissible>
               Đang được <span className="figures">{framework.usedByRoundCount}</span> mốc dùng — xem
               ở{' '}
               <Link
@@ -305,14 +321,14 @@ function Editor({ framework }: { framework: Framework }) {
           {!framework.isEditable && <NewVersionAction framework={framework} />}
         </div>
       )}
-      <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
         <Section id="info" title="Thông tin khung" className="xl:col-span-7">
           <FrameworkInfo key={framework.id} framework={framework} />
         </Section>
         <Section
           id="publish"
           title="Publish"
-          aside={framework.status === 'Draft' ? 'cửa một chiều' : undefined}
+          hint={framework.status === 'Draft' ? 'cửa một chiều' : undefined}
           className="xl:col-span-5"
         >
           <PublishPanel framework={framework} />
@@ -329,10 +345,13 @@ export default function FrameworkEditorPage() {
   const id = Number(useParams().id);
   const framework = useFramework(id);
   const f = framework.data;
+  const state = useLocation().state as { frameworkSearch?: unknown } | null;
+  const search = typeof state?.frameworkSearch === 'string' ? state.frameworkSearch : '';
 
   return (
     <Page
-      back={{ to: ROUTES.pmFrameworks, label: 'Khung đánh giá' }}
+      className="fwk-workspace"
+      back={{ to: `${ROUTES.pmFrameworks}${search ? `?${search}` : ''}`, label: 'Khung đánh giá' }}
       title={
         f ? (
           <span className="figures">

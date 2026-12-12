@@ -4,7 +4,6 @@ import { Page } from '@/components/common/Page';
 import { ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 import { useMe, useSignOut } from '@/features/auth/api/auth-api';
-import { DashboardHub } from '@/features/usr/components/DashboardHub';
 import PrivacyNoticePage from '@/features/usr/pages/PrivacyNoticePage';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
@@ -71,15 +70,12 @@ export function RequireRole({ roles }: { roles: AccountRole[] }) {
   );
 }
 
-/** SCR-03: Bảng vận hành theo role (Student Leader/Member, GVHD, PM, Admin). */
-export function HomePage() {
-  return <DashboardHub />;
-}
-
 export function NotFound() {
   return (
     <div className="px-4 pt-8 pb-16 sm:px-8 lg:px-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Không tìm thấy trang</h1>
+      <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
+        Không tìm thấy trang
+      </h1>
       <p className="text-muted-foreground mt-2 text-sm">
         Đường dẫn này không có, hoặc màn hình chưa được dựng.
       </p>

@@ -780,3 +780,13 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
+
+/* Logo-only source colors; independent from the prototype's UI palette. */
+:root[data-theme='dark'] .logo-source-internal { fill: #FDBA74; }
+:root[data-theme='dark'] .logo-source-external { fill: #86E5A8; }
+:root[data-theme='dark'] .logo-source-industry { fill: #80C7FF; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .logo-source-internal { fill: #FDBA74; }
+  :root:not([data-theme='light']) .logo-source-external { fill: #86E5A8; }
+  :root:not([data-theme='light']) .logo-source-industry { fill: #80C7FF; }
+}

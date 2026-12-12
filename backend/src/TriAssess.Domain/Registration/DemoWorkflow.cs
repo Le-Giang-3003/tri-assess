@@ -13,7 +13,7 @@ namespace TriAssess.Domain.Registration;
 /// <para>
 /// Danh sách workflow được CHỐT khi quyết định Review 2 công bố (<see cref="FrozenAt"/>), và từ
 /// lúc đó nó là hợp đồng demo: tính năng bắt buộc của Hội đồng 1.1 chính là tính năng của các
-/// use case thuộc workflow đã chốt (SRS §4.2.1). Vì vậy chốt rồi mà danh sách còn đổi tự do thì
+/// use case thuộc workflow đã chốt (SRS §5.5.4). Vì vậy chốt rồi mà danh sách còn đổi tự do thì
 /// phạm vi demo trôi đi và hội đồng không còn gì để đối chiếu.
 /// </para>
 /// </remarks>

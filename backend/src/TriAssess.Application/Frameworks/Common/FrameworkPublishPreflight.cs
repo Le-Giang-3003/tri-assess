@@ -77,7 +77,7 @@ public sealed class FrameworkPublishPreflight(IApplicationDbContext db)
         {
             // FR-FWK-04 [v1.1]: khung DefenseCommittee ra kết quả bằng ma trận điểm, nên nó phải
             // có ít nhất một thành phần và tổng trọng số đúng 100 ⚠ bộ thành phần cụ thể chưa
-            // được văn bản nào quy định (SRS §5.3 #3).
+            // được văn bản nào quy định (SRS §5.4 #3).
             if (framework.ScoreComponents.Count == 0)
             {
                 blockers.Add(Blocker(
@@ -141,7 +141,7 @@ public sealed class FrameworkPublishPreflight(IApplicationDbContext db)
         }
 
         // FR-FWK-04: "nhận định Number/YesNo có toán tử và ngưỡng". Không có chúng thì TRI-2
-        // không biết giá trị nào là đạt ⚠ một số ngưỡng chưa chốt (SRS §5.3 #4).
+        // không biết giá trị nào là đạt ⚠ một số ngưỡng chưa chốt (SRS §5.4 #4).
         if (claim.NeedsComparatorAndThreshold)
         {
             if (claim.Comparator is null)

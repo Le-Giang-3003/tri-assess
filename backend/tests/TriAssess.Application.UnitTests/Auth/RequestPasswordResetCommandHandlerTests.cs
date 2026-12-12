@@ -23,6 +23,7 @@ public sealed class RequestPasswordResetCommandHandlerTests : IDisposable
     private RequestPasswordResetCommandHandler CreateHandler(int perHourPerEmail = 5) => new(
         _db.Context, _tokens, _email, _clock,
         TestOptions.Auth(o => o.PasswordResetRequestsPerHourPerEmail = perHourPerEmail),
+        TestOptions.Frontend(o => o.BaseUrl = "http://localhost:5173"),
         NullLogger<RequestPasswordResetCommandHandler>.Instance);
 
     [Fact]

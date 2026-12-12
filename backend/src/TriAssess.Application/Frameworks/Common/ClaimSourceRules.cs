@@ -87,8 +87,9 @@ internal static class ClaimSourceRules
 /// </summary>
 /// <param name="Source"><see cref="ClaimSourcePillars"/>.</param>
 /// <param name="IsRequired">
-/// <c>false</c> = nhận định vẫn tính được khi nguồn này chưa có giá trị (BR-34). Dùng cho nguồn
-/// phụ thuộc module chưa hiện thực.
+/// <c>false</c> = nhận định vẫn tính được khi nguồn này chưa có giá trị (BR-34). Dùng cho nguồn mà
+/// hệ thống chưa chắc lấy được số: hiện là các metric chất lượng (<c>line_coverage</c> và nhóm
+/// SonarQube), vì hai nguồn đó chưa được nối (SRS §4.1 interface 3 và 4).
 /// </param>
 /// <param name="Origin"><see cref="ClaimSourceOrigins"/>.</param>
 /// <param name="CheckKey">Bắt buộc khi <paramref name="Origin"/> là <c>Derived</c>.</param>

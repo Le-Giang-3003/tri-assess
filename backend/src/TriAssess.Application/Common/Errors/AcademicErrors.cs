@@ -145,16 +145,16 @@ public static class AcademicErrors
         ErrorCodes.FrameworkMilestoneTypeMismatch,
         "Khung không cùng loại mốc");
 
-    /// <summary>400 · Mốc <c>SecondDefense</c> không có khung riêng (SRS §4.1).</summary>
+    /// <summary>400 · Mốc <c>SecondDefense</c> không có khung riêng (SRS §5.5.1).</summary>
     public static BusinessRuleException FrameworkNotAllowedForSecondDefense() => new(
         "Mốc SecondDefense không khai khung riêng: tiêu chí của từng hạng mục lấy từ khung mà quyết định "
-        + "nguồn đã dùng (SRS §4.1). Gửi `sourceRoundId` thay cho `frameworkId`.",
+        + "nguồn đã dùng (SRS §5.5.1). Gửi `sourceRoundId` thay cho `frameworkId`.",
         ErrorCodes.FrameworkNotAllowedForSecondDefense,
         "Mốc SecondDefense không có khung riêng");
 
     /// <summary>400 · Mốc <c>SecondDefense</c> phải có mốc nguồn.</summary>
     public static BusinessRuleException SourceRoundRequired() => new(
-        "Mốc SecondDefense phải trỏ `sourceRoundId` tới một mốc binding cùng kỳ (FR-ACD-08, SRS §4.1).",
+        "Mốc SecondDefense phải trỏ `sourceRoundId` tới một mốc binding cùng kỳ (FR-ACD-08, SRS §5.5.1).",
         ErrorCodes.SourceRoundRequired,
         "Thiếu mốc nguồn");
 
@@ -173,7 +173,7 @@ public static class AcademicErrors
 
     /// <summary>400 · Mốc nguồn phải là mốc binding, tức <c>OutcomeMode ≠ None</c>.</summary>
     public static BusinessRuleException SourceRoundNotBinding(string sourceOutcomeMode) => new(
-        $"Mốc nguồn phải là mốc binding — mốc có ra kết luận, tức OutcomeMode khác None (SRS §4.1). "
+        $"Mốc nguồn phải là mốc binding — mốc có ra kết luận, tức OutcomeMode khác None (SRS §5.5.1). "
         + $"Mốc đã chọn có OutcomeMode = {sourceOutcomeMode}, nên không có hạng mục nào để chuyển sang Council 2.",
         ErrorCodes.SourceRoundNotBinding,
         "Mốc nguồn không phải mốc binding");

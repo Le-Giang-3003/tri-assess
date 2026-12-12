@@ -17,7 +17,7 @@ namespace TriAssess.Application.Academic.Commands;
 /// là hai cấu hình khác nhau của cùng một thứ, không phải ba thao tác sửa lẻ.
 /// <para>
 /// ⚠ Thành phần hội đồng của Council 1.2 và Council 2 chưa được văn bản nào quy định
-/// (SRS §5.3 #1). Mặc định hiện tại là ĐỀ XUẤT của nhóm; chính vì nó là dữ liệu nên khi GVHD chốt
+/// (SRS §5.4 #1). Mặc định hiện tại là ĐỀ XUẤT của nhóm; chính vì nó là dữ liệu nên khi GVHD chốt
 /// khác thì PM sửa qua endpoint này, không ai phải sửa code (NFR-21).
 /// </para>
 /// </remarks>
@@ -124,7 +124,7 @@ public sealed class ReplaceRoundCouncilRolesCommandHandler(IApplicationDbContext
 /// Phiếu v1.1: <i>"each milestone declares its type, order, required documents, council roles,
 /// deadlines and one version of the assessment framework"</i>.
 /// <para>
-/// ⚠ Bộ tag mặc định cho từng mốc chưa chốt (SRS §5.3 #22), nên mốc mới KHÔNG tự có tag nào: ép
+/// ⚠ Bộ tag mặc định cho từng mốc chưa chốt (SRS §5.4 #6), nên mốc mới KHÔNG tự có tag nào: ép
 /// một bộ tag đoán trước lên mọi mốc sẽ làm mọi bộ minh chứng bị đánh dấu thiếu tài liệu một cách
 /// sai lệch (<c>Submissions.IsIncomplete</c>).
 /// </para>

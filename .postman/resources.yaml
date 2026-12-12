@@ -1,0 +1,12 @@
+# Use this workspace to collaborate
+workspace:
+  id: aef159e8-9e95-40e4-8ffe-177bd838298a
+
+localResources:
+  collections:
+    - ../docs/plans/postman/TriAssess.postman_collection.json
+  environments:
+    - ../docs/plans/postman/TriAssess.postman_environment.json
+  specs:
+    - ../docs/notes/swagger.json
+    - ../backend/src/TriAssess.Api/obj/Debug/net8.0/EndpointInfo/TriAssess.Api.json

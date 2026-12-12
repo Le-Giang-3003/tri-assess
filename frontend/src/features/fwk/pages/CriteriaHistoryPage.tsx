@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
-import { Missing, Note } from '@/components/common/DataList';
+import { ClientPaged } from '@/components/common/ClientPaged';
+import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
 import { Section } from '@/components/common/Section';
 import { ROUTES } from '@/constants/routes';
 import { formatShortDateTime } from '@/lib/format';
+import { statusTone } from '@/lib/status-tone';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 
@@ -39,7 +41,7 @@ function Versions({
 }) {
   const versionOf = (id: number | null) => versions.find((v) => v.id === id)?.version;
   return (
-    <ol aria-label="Các phiên bản" className="space-y-1">
+    <ol aria-label="Các phiên bản" className="record-scroll space-y-1" tabIndex={0}>
       {versions.map((v) => {
         const here = v.id === current.id;
         const superseded = versionOf(v.supersedesFrameworkId);
@@ -48,8 +50,8 @@ function Versions({
             key={v.id}
             aria-current={here ? 'page' : undefined}
             className={cn(
-              'border-l-2 py-2.5 pl-4 text-sm',
-              v.version <= current.version ? 'border-foreground' : 'border-border',
+              'border-border rounded-md border p-3 text-sm break-words',
+              here && 'bg-accent',
             )}
           >
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -159,7 +161,11 @@ function Group({ title, count, children }: { title: string; count: number; child
 
 function ClaimList({ claims }: { claims: ClaimSummary[] }) {
   return (
-    <ul className="divide-border border-border divide-y border-y">
+    <ul
+      className="record-scroll divide-border border-border divide-y border-y"
+      aria-label="Danh sách nhận định"
+      tabIndex={0}
+    >
       {claims.map((c) => (
         <li key={c.code} className="grid gap-x-3 py-2 text-sm sm:grid-cols-[5rem_minmax(0,1fr)]">
           <span className="figures font-semibold">{c.code}</span>
@@ -180,8 +186,10 @@ function Compare({ versions, current }: { versions: HistoryVersion[]; current: F
   const [params, setParams] = useSearchParams();
   const at = versions.findIndex((v) => v.id === current.id);
   const fallback = (versions[at - 1] ?? versions[at + 1])?.id;
-  const fromId = Number(params.get('from')) || fallback;
-  const toId = Number(params.get('to')) || current.id;
+  const from = Number(params.get('from'));
+  const to = Number(params.get('to'));
+  const fromId = versions.some((v) => v.id === from) ? from : fallback;
+  const toId = versions.some((v) => v.id === to) ? to : current.id;
   const diff = useFrameworkDiff(toId, fromId);
 
   if (versions.length < 2) {
@@ -264,7 +272,11 @@ function Compare({ versions, current }: { versions: HistoryVersion[]; current: F
                     )}
                     {d.changedClaims.length > 0 && (
                       <Group title="Đổi nhận định" count={d.changedClaims.length}>
-                        <ul className="space-y-5">
+                        <ul
+                          className="record-scroll space-y-5"
+                          aria-label="Nhận định đã thay đổi"
+                          tabIndex={0}
+                        >
                           {d.changedClaims.map((c) => (
                             <li key={c.code} className="space-y-1.5">
                               <p className="text-sm">
@@ -310,7 +322,11 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
           {u.rounds.length === 0 ? (
             <p className="text-muted-foreground text-sm">Chưa mốc nào dùng phiên bản này.</p>
           ) : (
-            <ul className="divide-border border-border divide-y border-y">
+            <ul
+              className="record-scroll divide-border border-border divide-y border-y"
+              aria-label="Mốc sử dụng phiên bản"
+              tabIndex={0}
+            >
               {u.rounds.map((r) => (
                 <li
                   key={r.roundId}
@@ -331,25 +347,42 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
                       <span className="font-medium">{r.name}</span>
                     )}
                   </span>
-                  <span className="text-muted-foreground text-xs">
+                  <StatusTag tone={statusTone(r.status)}>
                     {ROUND_STATUS_LABEL[r.status] ?? r.status}
-                  </span>
+                  </StatusTag>
                 </li>
               ))}
             </ul>
           )}
-          {/* "Chưa hiện thực" khác "chưa có quyết định" — nói sai câu này là nói dối người đọc. */}
-          {u.decisionsNotAvailableYet ? (
-            <Note>
-              Danh sách quyết định đã công bố dựa trên phiên bản này chưa có — module Triangulation
-              (TRI) chưa hiện thực.
-            </Note>
+          {u.decisions.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              Chưa có quyết định nào dùng phiên bản này.
+            </p>
           ) : (
-            u.decisions.length === 0 && (
-              <p className="text-muted-foreground text-sm">
-                Chưa có quyết định nào dùng phiên bản này.
-              </p>
-            )
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Quyết định đã công bố</p>
+              <ClientPaged items={u.decisions} initialPageSize={10}>
+                {(rows) => (
+                  <ul
+                    className="record-scroll divide-border border-border divide-y border-y"
+                    aria-label="Quyết định đã công bố"
+                    tabIndex={0}
+                  >
+                    {rows.map((d) => (
+                      <li
+                        key={d.decisionId}
+                        className="grid gap-x-3 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto]"
+                      >
+                        <span className="figures font-medium">{d.teamProjectCode}</span>
+                        <span className="text-muted-foreground text-xs">
+                          v{d.frameworkVersion} · công bố {formatShortDateTime(d.publishedAt)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </ClientPaged>
+            </div>
           )}
         </div>
       )}
@@ -360,7 +393,7 @@ function Usages({ frameworkId, canEdit }: { frameworkId: number; canEdit: boolea
 function History({ framework, canEdit }: { framework: Framework; canEdit: boolean }) {
   const history = useFrameworkHistory(framework.code);
   return (
-    <div className="grid grid-cols-1 gap-x-10 gap-y-12 xl:grid-cols-12">
+    <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
       <Section
         id="versions"
         title="Các phiên bản"
@@ -371,7 +404,7 @@ function History({ framework, canEdit }: { framework: Framework; canEdit: boolea
           {(h) => <Versions versions={h.versions} current={framework} canEdit={canEdit} />}
         </Loaded>
       </Section>
-      <div className="space-y-12 xl:col-span-8">
+      <div className="min-w-0 space-y-6 xl:col-span-8">
         <Section id="diff" title="So sánh hai phiên bản">
           <Loaded query={history} rows={4} messages={FWK_MESSAGES}>
             {(h) => <Compare versions={h.versions} current={framework} />}
@@ -394,6 +427,7 @@ export default function CriteriaHistoryPage() {
 
   return (
     <Page
+      className="fwk-workspace"
       back={
         canEdit
           ? { to: f ? ROUTES.pmFramework(f.id) : ROUTES.pmFrameworks, label: 'Soạn khung' }

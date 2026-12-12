@@ -64,7 +64,7 @@ internal sealed class UpdateTermCommandValidator : AbstractValidator<UpdateTermC
 /// <para>
 /// Hai bất biến phải kiểm SAU khi gộp thay đổi, không phải trên request: PM có thể chỉ gửi
 /// <c>startDate</c> mới, và nó hợp lệ hay không phụ thuộc <c>endDate</c> đang lưu trong database.
-/// Validator không làm được việc này nên nó ở handler (SRS §2.3 cột Tầng).
+/// Validator không làm được việc này nên nó ở handler (SRS §5.1 cột Tầng).
 /// </para>
 /// <para>
 /// Rút ngắn kỳ khiến hạn baseline đã đặt rơi ra ngoài thì request bị từ chối NGUYÊN KHỐI, không

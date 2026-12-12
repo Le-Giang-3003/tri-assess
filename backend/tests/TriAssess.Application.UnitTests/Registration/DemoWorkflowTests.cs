@@ -5,6 +5,7 @@ using TriAssess.Application.Registration.Commands;
 using TriAssess.Application.Registration.Common;
 using TriAssess.Application.Registration.Queries;
 using TriAssess.Application.UnitTests.TestKit;
+using TriAssess.Domain.Academic;
 using TriAssess.Domain.Identity;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.SystemConfig;
@@ -19,7 +20,7 @@ namespace TriAssess.Application.UnitTests.Registration;
 /// chỉ được áp LÚC CHỐT. Áp sớm hơn thì nhóm không tạo được workflow thứ nhất; không áp thì
 /// danh sách demo có thể gồm một workflow đường thuận lợi duy nhất, và buổi demo không kiểm được
 /// gì. Sau khi chốt, danh sách là hợp đồng demo: tính năng bắt buộc của Hội đồng 1.1 được suy ra
-/// từ chính tập đó (SRS §4.2.1).
+/// từ chính tập đó (SRS §5.5.4).
 /// </remarks>
 public sealed class DemoWorkflowTests : IDisposable
 {
@@ -75,6 +76,38 @@ public sealed class DemoWorkflowTests : IDisposable
         var team = _db.AddTeam(term.Id, "FA26SE121", leader.UserId, supervisor.UserId);
 
         return (team.Id, leader.UserId, supervisor.UserId, term.Id);
+    }
+
+    /// <summary>
+    /// Đặt một giảng viên vào hội đồng của một lượt review của nhóm, ở vai cho trước — tiền đề
+    /// của nhánh phản biện trong FR-REG-09.
+    /// </summary>
+    /// <returns><c>UserId</c> của giảng viên vừa dựng.</returns>
+    private int LecturerOnCouncilOfTeam(
+        int termId,
+        int teamId,
+        string email,
+        string lecturerCode,
+        string councilRole = CouncilRoles.Reviewer)
+    {
+        var lecturer = _db.AddLecturer(email, lecturerCode);
+
+        var framework = _db.AddFramework(
+            MilestoneTypes.EligibilityCommittee, code: $"SE-REG-{lecturerCode}");
+
+        var round = _db.AddRound(
+            termId, MilestoneTypes.EligibilityCommittee, sequence: 3, frameworkId: framework.Id);
+
+        var slot = _db.AddTimeSlots(round.Id).First();
+
+        var council = _db.AddCouncil(
+            round.Id, $"C-{lecturerCode}", null, (lecturer.UserId, councilRole));
+
+        var councilSlot = _db.AddCouncilSlot(council.Id, slot.Id);
+
+        _db.AddReviewSession(round.Id, councilSlot.Id, teamId);
+
+        return lecturer.UserId;
     }
 
     /// <summary>Bốn workflow hợp lệ, trong đó một có nhánh ngoại lệ — tập chốt được theo BR-26.</summary>
@@ -372,6 +405,121 @@ public sealed class DemoWorkflowTests : IDisposable
 
         payload.RootElement.GetProperty("changeNote").GetString()
             .Should().Be("Phản biện yêu cầu nói rõ bước xác thực");
+    }
+
+    [Fact]
+    public async Task Sau_khi_chot_PHAN_BIEN_cua_nhom_cung_sua_duoc_kem_ghi_chu()
+    {
+        var (teamId, _, supervisorId, termId) = Scenario();
+        var workflows = SeedFreezableSet(teamId);
+
+        var reviewerId = LecturerOnCouncilOfTeam(termId, teamId, "pb@fpt.edu.vn", "LEC02");
+
+        await Freeze(supervisorId).Handle(new FreezeDemoWorkflowsCommand(teamId), default);
+        _db.Context.ChangeTracker.Clear();
+
+        // FR-REG-09: "changes need a note from the supervisor OR A REVIEWER" — actor của function
+        // là SYS, SUP, REV.
+        var updated = await Update(reviewerId, RoleNames.Lecturer).Handle(
+            new UpdateDemoWorkflowCommand(
+                workflows[0].Id, "Phản biện sửa", null, null, null, null, null, null, false, null,
+                null, "Phản biện yêu cầu tách bước xác thực"),
+            default);
+
+        updated.Title.Should().Be("Phản biện sửa");
+        updated.FrozenAt.Should().NotBeNull("sửa không mở lại khoá chốt");
+    }
+
+    [Fact]
+    public async Task Phan_bien_cung_BAT_BUOC_kem_ghi_chu()
+    {
+        var (teamId, _, supervisorId, termId) = Scenario();
+        var workflows = SeedFreezableSet(teamId);
+
+        var reviewerId = LecturerOnCouncilOfTeam(termId, teamId, "pb@fpt.edu.vn", "LEC02");
+
+        await Freeze(supervisorId).Handle(new FreezeDemoWorkflowsCommand(teamId), default);
+        _db.Context.ChangeTracker.Clear();
+
+        var act = () => Update(reviewerId, RoleNames.Lecturer).Handle(
+            new UpdateDemoWorkflowCommand(
+                workflows[0].Id, "Không ghi chú", null, null, null, null, null, null, false, null,
+                null, null),
+            default);
+
+        (await act.Should().ThrowAsync<BusinessRuleException>()).Which.Code
+            .Should().Be(ErrorCodes.DemoWorkflowChangeNoteRequired);
+    }
+
+    [Fact]
+    public async Task Chu_tich_hoi_dong_KHONG_sua_duoc_danh_sach_da_chot()
+    {
+        var (teamId, _, supervisorId, termId) = Scenario();
+        var workflows = SeedFreezableSet(teamId);
+
+        var chairId = LecturerOnCouncilOfTeam(
+            termId, teamId, "ct@fpt.edu.vn", "LEC03", CouncilRoles.Chair);
+
+        await Freeze(supervisorId).Handle(new FreezeDemoWorkflowsCommand(teamId), default);
+        _db.Context.ChangeTracker.Clear();
+
+        // FR-REG-09 chỉ nhắc GVHD và phản biện. Mở cho Chair là tự ý nới quyền ghi lên dữ liệu
+        // đã chốt.
+        var act = () => Update(chairId, RoleNames.Lecturer).Handle(
+            new UpdateDemoWorkflowCommand(
+                workflows[0].Id, "Chủ tịch sửa", null, null, null, null, null, null, false, null,
+                null, "Có ghi chú đàng hoàng"),
+            default);
+
+        (await act.Should().ThrowAsync<ForbiddenException>()).Which.Code
+            .Should().Be(ErrorCodes.ForbiddenAssignment);
+    }
+
+    [Fact]
+    public async Task Giang_vien_khong_lien_quan_toi_nhom_KHONG_sua_duoc_danh_sach_da_chot()
+    {
+        var (teamId, _, supervisorId, _) = Scenario();
+        var workflows = SeedFreezableSet(teamId);
+
+        var outsider = _db.AddLecturer("ngoai@fpt.edu.vn", "LEC09");
+
+        await Freeze(supervisorId).Handle(new FreezeDemoWorkflowsCommand(teamId), default);
+        _db.Context.ChangeTracker.Clear();
+
+        var act = () => Update(outsider.UserId, RoleNames.Lecturer).Handle(
+            new UpdateDemoWorkflowCommand(
+                workflows[0].Id, "Người ngoài sửa", null, null, null, null, null, null, false, null,
+                null, "Có ghi chú"),
+            default);
+
+        (await act.Should().ThrowAsync<ForbiddenException>()).Which.Code
+            .Should().Be(ErrorCodes.ForbiddenAssignment);
+    }
+
+    [Fact]
+    public async Task Phan_bien_cua_NHOM_KHAC_KHONG_sua_duoc()
+    {
+        var (teamId, _, supervisorId, termId) = Scenario();
+        var workflows = SeedFreezableSet(teamId);
+
+        // Phản biện thật, nhưng của một nhóm khác — lớp 2 của NFR-05 phải chặn theo NHÓM.
+        var otherLeader = _db.AddStudent("leader2@fpt.edu.vn", "SE000002");
+        var otherTeam = _db.AddTeam(termId, "FA26SE122", otherLeader.UserId);
+
+        var otherReviewerId = LecturerOnCouncilOfTeam(
+            termId, otherTeam.Id, "pb2@fpt.edu.vn", "LEC04");
+
+        await Freeze(supervisorId).Handle(new FreezeDemoWorkflowsCommand(teamId), default);
+        _db.Context.ChangeTracker.Clear();
+
+        var act = () => Update(otherReviewerId, RoleNames.Lecturer).Handle(
+            new UpdateDemoWorkflowCommand(
+                workflows[0].Id, "Phản biện nhóm khác sửa", null, null, null, null, null, null,
+                false, null, null, "Có ghi chú"),
+            default);
+
+        (await act.Should().ThrowAsync<ForbiddenException>()).Which.Code
+            .Should().Be(ErrorCodes.ForbiddenAssignment);
     }
 
     // ── FR-REG-08 · Đọc danh sách ──────────────────────────────────────────────

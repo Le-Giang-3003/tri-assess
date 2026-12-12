@@ -33,9 +33,18 @@ public sealed class TeamsController(ISender sender) : ApiControllerBase
 {
     /// <summary>FR-ACD-03 · Chi tiết một nhóm kèm thành viên và GVHD.</summary>
     /// <remarks>
+    /// <para>
     /// Mở cho mọi người đăng nhập: thành viên nhóm cần xem nhóm mình, hội đồng cần xem nhóm mình
     /// chấm, và danh sách đề tài của một kỳ không phải thông tin bí mật trong trường.
-    /// Lỗi: NOT_FOUND.
+    /// </para>
+    /// <para>
+    /// <b>Nhưng định danh cá nhân thì có.</b> <c>studentCode</c>, <c>lecturerCode</c> và
+    /// <c>email</c> chỉ trả cho PM, Admin, thành viên nhóm, GVHD của nhóm và thành viên hội đồng
+    /// của một lượt còn hiệu lực của nhóm; người khác nhận <c>null</c> ở ba field đó. Đây là LỚP 2
+    /// của <c>NFR-05</c> cho FR-ACD-03, hiện thực ở <c>TeamIdentifierVisibility</c> — che chứ
+    /// không chặn, nên hợp đồng <c>any</c> của <c>docs/api/acd.md</c> không đổi.
+    /// </para>
+    /// <para>Lỗi: NOT_FOUND.</para>
     /// </remarks>
     [HttpGet("{id:int}")]
     [ProducesResponseType<ApiResponse<TeamDetailDto>>(StatusCodes.Status200OK)]
@@ -100,35 +109,4 @@ public sealed class TeamsController(ISender sender) : ApiControllerBase
 
         return Payload(await sender.Send(command, cancellationToken));
     }
-}
-
-/// <summary>
-/// ACD · Tra cứu trạng thái một lần import — api doc §4.2 (FR-ACD-02, FR-ACD-06).
-/// </summary>
-/// <remarks>
-/// Tách khỏi <see cref="TermsController"/> vì api doc đặt nó ở <c>/import-batches/{id}</c>: một
-/// lần import danh sách giảng viên không thuộc kỳ nào, nên route theo kỳ sẽ sai với FR-ACD-06.
-/// </remarks>
-[ApiController]
-[Route("api/v1/import-batches")]
-[Authorize(Roles = $"{RoleNames.Admin},{RoleNames.ProgramManager}")]
-public sealed class ImportBatchesController(ISender sender) : ApiControllerBase
-{
-    /// <summary>
-    /// FR-ACD-02, 06 · Trạng thái một lần import kèm LỖI THEO DÒNG. Đây là endpoint client poll
-    /// sau khi nhận <c>202</c>.
-    /// </summary>
-    /// <remarks>
-    /// <c>status = Completed</c> KHÔNG có nghĩa là mọi dòng đều vào được: xem
-    /// <c>succeededRows</c>, <c>failedRows</c> và <c>errors</c>.
-    /// Lỗi: FORBIDDEN_ROLE · NOT_FOUND.
-    /// </remarks>
-    [HttpGet("{id:int}")]
-    [ProducesResponseType<ApiResponse<ImportBatchDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<ImportBatchDto>>> Get(
-        int id,
-        CancellationToken cancellationToken) =>
-        Payload(await sender.Send(new GetImportBatchQuery(id), cancellationToken));
 }
