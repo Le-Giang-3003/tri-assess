@@ -46,20 +46,20 @@ export function FeatureEditor({
         aria-label="Bảng tính năng, cuộn ngang để xem đầy đủ"
         tabIndex={0}
       >
-        <table className="ledger min-w-[900px]">
+        <table className="ledger min-w-[45rem]">
           <caption className="sr-only">Tính năng của phiếu đăng ký</caption>
           <thead>
             <tr className="border-border text-muted-foreground border-b text-left text-xs">
-              <th scope="col" className="w-28">
+              <th scope="col" className="w-24">
                 Mã
               </th>
-              <th scope="col" className="min-w-64">
+              <th scope="col" className="min-w-52">
                 Tính năng (theo hành vi của actor)
               </th>
-              <th scope="col" className="w-36">
+              <th scope="col" className="w-28">
                 Actor
               </th>
-              <th scope="col" className="w-36">
+              <th scope="col" className="w-32">
                 Ưu tiên
               </th>
               <th scope="col" className="w-24">

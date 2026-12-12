@@ -519,12 +519,11 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 </p>
               </div>
             )}
-            <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(15rem,1fr)_minmax(0,3fr)]">
               <Section
                 id="versions"
                 title="Phiên bản"
                 aside={baseline ? `baseline v${baseline.versionLabel}` : 'chưa có baseline'}
-                className="xl:col-span-4"
               >
                 {list.length === 0 ? (
                   access.isPm || access.isSupervisor ? (
@@ -571,7 +570,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 title={
                   current ? `v${list.find((v) => v.id === current)?.versionLabel}` : 'Phiếu gốc'
                 }
-                className="xl:col-span-8"
+                className="min-w-0"
               >
                 {current ? (
                   <VersionPanel

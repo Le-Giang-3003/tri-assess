@@ -1,5 +1,5 @@
-import { Clock, Lock } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ChevronsLeftRight, Clock, Lock } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
 import { Note, StatusTag } from '@/components/common/DataList';
@@ -121,6 +121,32 @@ export function SessionPage() {
   const tab = visibleTabs.find((t) => t.key === params.get('tab'))?.key ?? 'attendance';
 
   const state = useExternalJudgments(sessionId);
+  const tabsRef = useRef<HTMLElement>(null);
+  const [tabsOverflow, setTabsOverflow] = useState(false);
+  const hasSessionError = !!state.error;
+
+  useEffect(() => {
+    const nav = tabsRef.current;
+    const active = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !active) return;
+
+    const fitActiveTab = () => {
+      setTabsOverflow(nav.scrollWidth > nav.clientWidth);
+      const viewport = nav.getBoundingClientRect();
+      const selection = active.getBoundingClientRect();
+      if (selection.left < viewport.left) nav.scrollLeft += selection.left - viewport.left - 4;
+      if (selection.right > viewport.right) nav.scrollLeft += selection.right - viewport.right + 4;
+    };
+    fitActiveTab();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(fitActiveTab);
+    observer.observe(nav);
+    // Số đếm từ API có thể làm các tab đứng trước dài ra trong khi khung cuộn vẫn giữ nguyên.
+    for (const button of nav.children) observer.observe(button);
+    return () => observer.disconnect();
+  }, [tab, hasSessionError, visibleTabs.length]);
+
   const action = useSessionAction(sessionId);
   const submission = useSubmission(state.data?.roundId, state.data?.teamId);
   const attendance = useAttendance(sessionId);
@@ -205,12 +231,18 @@ export function SessionPage() {
           />
         ) : (
           <>
-            <div className="border-border bg-canvas/95 sticky top-0 z-30 -mx-4 space-y-3 border-b px-4 pt-2 pb-3 backdrop-blur-sm sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
+            <div className="border-border bg-canvas/95 sticky top-14 z-20 -mx-4 space-y-3 border-b px-4 pt-2 pb-3 backdrop-blur-sm sm:-mx-8 sm:px-8 lg:top-0 lg:-mx-10 lg:px-10">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   {status && (
                     <StatusTag
-                      tone={status === 'Cancelled' ? 'alert' : status === 'Completed' ? 'success' : 'info'}
+                      tone={
+                        status === 'Cancelled'
+                          ? 'alert'
+                          : status === 'Completed'
+                            ? 'success'
+                            : 'info'
+                      }
                     >
                       {SESSION_STATUS_LABEL[status]}
                     </StatusTag>
@@ -260,8 +292,10 @@ export function SessionPage() {
               {/* Chín tab không vừa bề ngang điện thoại: cho cuộn ngang thay vì để nhãn vỡ dòng giữa chữ.
                   overflow-y phải khai tường minh — đặt overflow-x khiến CSS tự nâng trục kia lên `auto`. */}
               <nav
+                ref={tabsRef}
                 className="border-border bg-surface-subtle/80 flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border p-1"
                 aria-label="Các phần của phiên"
+                aria-describedby={tabsOverflow ? 'session-tabs-overflow' : undefined}
               >
                 {visibleTabs.map((t) => {
                   const badge = tabCount[t.key];
@@ -294,6 +328,15 @@ export function SessionPage() {
                   );
                 })}
               </nav>
+              {tabsOverflow && (
+                <p
+                  id="session-tabs-overflow"
+                  className="text-muted-foreground flex items-center gap-1.5 text-xs"
+                >
+                  <ChevronsLeftRight className="size-3.5" aria-hidden="true" />
+                  Cuộn ngang để xem các mục khác
+                </p>
+              )}
             </div>
 
             {action.error && (

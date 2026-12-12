@@ -68,11 +68,11 @@ export function SubmissionStatusList({ data, columns = 4 }: { data: Submission; 
   const progressPct = totalRequired > 0 ? Math.round((submittedRequired / totalRequired) * 100) : 0;
 
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <div
         className={
           columns === 2
-            ? 'grid grid-cols-1 gap-3 sm:grid-cols-2'
+            ? 'grid grid-cols-1 gap-3 @sm:grid-cols-2'
             : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'
         }
       >

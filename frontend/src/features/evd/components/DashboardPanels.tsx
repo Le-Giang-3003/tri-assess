@@ -6,12 +6,12 @@ import { Skeleton } from '@/components/common/Page';
 import { PanelLink } from '@/components/common/PanelLink';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { ROUTES } from '@/constants/routes';
-import { useWorkingRound } from '@/hooks/useMilestoneRounds';
 import { useMyTeam } from '@/hooks/useMyTeam';
 import { useSlotTemplatesSummary } from '@/hooks/useSlotTemplates';
 import { formatCount, formatDateTime } from '@/lib/format';
 
 import { useArtifactTypes, useSubmission, useTeamRepository } from '../api/evd-api';
+import { useTeamEvidenceRound } from '../hooks/useTeamEvidenceRound';
 import { EVD_MESSAGES, SUBMISSION_STATUS_LABEL } from '../labels';
 
 // ---- Admin: Tag tài liệu & khuôn slot (FR-EVD-06, FR-SCH-01) ----
@@ -248,18 +248,16 @@ function StudentEvidenceContent({
 
 export function StudentEvidencePanel() {
   const { me, team } = useMyTeam();
-  // Tìm mốc đang ở Submission, nếu không có thì mốc Scheduling hoặc SlotRegistration
-  const { matchedRound, roundList, isLoading, error, refetch } = useWorkingRound([
-    'Submission',
-    'Scheduling',
-    'SlotRegistration',
-  ]);
+  const { rounds, targetRound } = useTeamEvidenceRound(team?.termId);
 
-  if (me.isLoading || isLoading) return <Skeleton rows={4} />;
+  if (me.isLoading || rounds.isLoading) return <Skeleton rows={4} />;
   if (me.error) return <ProblemNotice error={me.error} />;
-  if (error) {
+  if (rounds.error) {
     return (
-      <ProblemNotice error={error} action={<RetryButton what="mốc đánh giá" onRetry={refetch} />} />
+      <ProblemNotice
+        error={rounds.error}
+        action={<RetryButton what="mốc đánh giá" onRetry={() => void rounds.refetch()} />}
+      />
     );
   }
 
@@ -268,9 +266,6 @@ export function StudentEvidencePanel() {
       <Note>Bạn chưa thuộc nhóm nào. Program Manager sẽ xếp nhóm khi import danh sách kỳ.</Note>
     );
   }
-
-  // Chọn mốc: mốc Submission đầu tiên, hoặc mốc đầu tiên chưa Closed
-  const targetRound = matchedRound ?? roundList.find((r) => r.status !== 'Closed') ?? roundList[0];
 
   if (!targetRound) {
     return (

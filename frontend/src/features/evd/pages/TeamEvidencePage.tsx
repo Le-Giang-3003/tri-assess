@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
-import { useWorkingRound } from '@/hooks/useMilestoneRounds';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useMyTeam } from '@/hooks/useMyTeam';
 import { formatDateTime } from '@/lib/format';
 import { formText } from '@/lib/utils';
@@ -26,15 +26,17 @@ import {
   useUploadArtifact,
 } from '../api/evd-api';
 import { SubmissionArtifactsSection, SubmissionStatusList } from '../components/SubmissionDetails';
+import { useTeamEvidenceRound } from '../hooks/useTeamEvidenceRound';
 import { EVD_MESSAGES } from '../labels';
 import { ALLOWED_ARTIFACT_EXTENSIONS } from '../types';
 
 export default function TeamEvidencePage() {
   const params = useParams();
   const navigate = useNavigate();
-  const working = useWorkingRound(['Submission', 'Scheduling', 'SlotRegistration']);
-  const roundId = Number(params.roundId) || working.targetRound?.id || 0;
+  const wide = useMediaQuery('(min-width: 640px)');
   const { me, team } = useMyTeam();
+  const { rounds, roundList, targetRound } = useTeamEvidenceRound(team?.termId);
+  const roundId = Number(params.roundId) || targetRound?.id || 0;
 
   const submission = useSubmission(roundId, team?.teamId);
   const artifactTypes = useArtifactTypes(false);
@@ -50,6 +52,14 @@ export default function TeamEvidencePage() {
   const isLeader = team?.isLeader ?? false;
   const sub = submission.data;
   const canUpload = (sub?.canUpload ?? false) && isLeader;
+  const compactSealed = !wide && sub?.status === 'Sealed';
+  const sealNote = sub?.status === 'Sealed' && (
+    <Note dismissible icon={Lock}>
+      Đã niêm phong
+      {sub.sealedAt && <span className="figures"> lúc {formatDateTime(sub.sealedAt)}</span>} — mọi
+      thay đổi đã bị khoá.
+    </Note>
+  );
 
   const handleUploadSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -137,12 +147,12 @@ export default function TeamEvidencePage() {
         title="Nộp minh chứng"
         back={{ to: ROUTES.home, label: 'Trang chủ' }}
       >
-        {working.isLoading ? (
+        {rounds.isLoading ? (
           <Skeleton rows={6} />
-        ) : working.error ? (
+        ) : rounds.error ? (
           <ProblemNotice
-            error={working.error}
-            action={<RetryButton what="mốc đánh giá" onRetry={working.refetch} />}
+            error={rounds.error}
+            action={<RetryButton what="mốc đánh giá" onRetry={() => void rounds.refetch()} />}
           />
         ) : (
           <Note>Kỳ hiện tại chưa có mốc nào. Program Manager tạo chuỗi mốc ở màn Chuỗi mốc.</Note>
@@ -155,10 +165,14 @@ export default function TeamEvidencePage() {
     <Page
       className="evd-workspace"
       title={sub ? `Minh chứng · ${sub.projectCode} · ${sub.roundName}` : 'Nộp minh chứng'}
-      description="Nộp tài liệu theo tag bắt buộc trước hạn niêm phong."
+      description={
+        sub?.status === 'Sealed'
+          ? undefined
+          : 'Nộp tài liệu theo tag bắt buộc trước hạn niêm phong.'
+      }
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
       actions={
-        working.roundList.length > 0 ? (
+        roundList.length > 0 ? (
           <div className="flex items-center gap-2">
             <label htmlFor="evd-round-picker" className="text-muted-foreground text-xs font-medium">
               Mốc:
@@ -169,7 +183,7 @@ export default function TeamEvidencePage() {
               onChange={(e) => void navigate(ROUTES.teamEvidence(Number(e.target.value)))}
               className="h-9 w-auto min-w-[13rem] text-sm"
             >
-              {working.roundList.map((r) => (
+              {roundList.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
                 </option>
@@ -216,35 +230,42 @@ export default function TeamEvidencePage() {
                   ) : undefined
                 }
               >
-                <SubmissionStatusList data={data} columns={2} />
+                {compactSealed ? (
+                  <details className="space-y-3">
+                    <summary className="cursor-pointer py-3 text-sm font-medium">
+                      Đã niêm phong · Xem chi tiết
+                    </summary>
+                    <SubmissionStatusList data={data} columns={2} />
+                    {sealNote}
+                  </details>
+                ) : (
+                  <SubmissionStatusList data={data} columns={2} />
+                )}
 
-                <div className="mt-4 space-y-2.5">
-                  {data.missingRequiredTags.length > 0 && (
-                    <Note dismissible icon={AlertTriangle}>
-                      Thiếu tag bắt buộc:{' '}
-                      <span className="font-medium">{data.missingRequiredTags.join(', ')}</span>.{' '}
-                      {data.status === 'Sealed'
-                        ? 'Bộ đã niêm phong với cờ thiếu tài liệu.'
-                        : 'Vẫn chốt được, nhưng sẽ niêm phong với cờ thiếu tài liệu nếu chưa bổ sung.'}
-                    </Note>
-                  )}
+                {(data.missingRequiredTags.length > 0 ||
+                  !isLeader ||
+                  (sealNote && !compactSealed)) && (
+                  <div className="mt-4 space-y-2.5">
+                    {data.missingRequiredTags.length > 0 && (
+                      <Note dismissible icon={AlertTriangle}>
+                        Thiếu tag bắt buộc:{' '}
+                        <span className="font-medium">{data.missingRequiredTags.join(', ')}</span>.{' '}
+                        {data.status === 'Sealed'
+                          ? 'Bộ đã niêm phong với cờ thiếu tài liệu.'
+                          : 'Vẫn chốt được, nhưng sẽ niêm phong với cờ thiếu tài liệu nếu chưa bổ sung.'}
+                      </Note>
+                    )}
 
-                  {!isLeader && (
-                    <Note dismissible icon={ShieldAlert}>
-                      Chế độ chỉ đọc (Member) — chỉ Trưởng nhóm mới được tải lên và chốt niêm phong.
-                    </Note>
-                  )}
+                    {!isLeader && (
+                      <Note dismissible icon={ShieldAlert}>
+                        Chế độ chỉ đọc (Member) — chỉ Trưởng nhóm mới được tải lên và chốt niêm
+                        phong.
+                      </Note>
+                    )}
 
-                  {data.status === 'Sealed' && (
-                    <Note dismissible icon={Lock}>
-                      Đã niêm phong lúc{' '}
-                      <span className="figures">
-                        {data.sealedAt ? formatDateTime(data.sealedAt) : ''}
-                      </span>{' '}
-                      — mọi thay đổi đã bị khoá.
-                    </Note>
-                  )}
-                </div>
+                    {!compactSealed && sealNote}
+                  </div>
+                )}
 
                 {finalize.error && (
                   <div className="mt-4">
@@ -351,7 +372,8 @@ export default function TeamEvidencePage() {
                       )}
 
                       <div className="flex items-center gap-2 pt-2">
-                        <Button variant="create"
+                        <Button
+                          variant="create"
                           type="submit"
                           disabled={upload.isPending}
                           className="h-9 px-4 font-medium"

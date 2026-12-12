@@ -1,12 +1,6 @@
 import { Search, UserPlus } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import {
-  Link,
-  useBeforeUnload,
-  useBlocker,
-  useNavigate,
-  useSearchParams,
-} from 'react-router';
+import { Link, useBeforeUnload, useBlocker, useNavigate, useSearchParams } from 'react-router';
 
 import { ActiveTag, Missing } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
@@ -18,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatShortDateTime } from '@/lib/format';
 import { parsePageSize } from '@/lib/pagination';
 
@@ -132,12 +127,17 @@ function CreateUser({ onClose }: { onClose: () => void }) {
 
       <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
         <Field label="Email" hint="Email Google của trường, dùng để đăng nhập.">
-          {(a) => <Input {...a} name="email" type="email" required maxLength={256} className="h-9" />}
+          {(a) => (
+            <Input {...a} name="email" type="email" required maxLength={256} className="h-9" />
+          )}
         </Field>
         <Field label="Họ tên">
           {(a) => <Input {...a} name="fullName" required maxLength={150} className="h-9" />}
         </Field>
-        <Field label="Role" hint="Để trống thì tài khoản chưa dùng được; cấp role sau ở trang chi tiết.">
+        <Field
+          label="Role"
+          hint="Để trống thì tài khoản chưa dùng được; cấp role sau ở trang chi tiết."
+        >
           {(a) => (
             <Select {...a} name="role" defaultValue="">
               <option value="">Chưa cấp role</option>
@@ -151,10 +151,19 @@ function CreateUser({ onClose }: { onClose: () => void }) {
           hint="Để trống thì tài khoản chỉ đăng nhập bằng Google. Khai thì tối thiểu 10 ký tự, có cả chữ và số."
         >
           {(a) => (
-            <Input {...a} name="password" type="password" autoComplete="new-password" className="h-9" />
+            <Input
+              {...a}
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              className="h-9"
+            />
           )}
         </Field>
-        <Field label="Mã giảng viên" hint="Bắt buộc khi chọn Program Manager — nó tạo kèm hồ sơ giảng viên.">
+        <Field
+          label="Mã giảng viên"
+          hint="Bắt buộc khi chọn Program Manager — nó tạo kèm hồ sơ giảng viên."
+        >
           {(a) => <Input {...a} name="lecturerCode" maxLength={20} className="h-9" />}
         </Field>
         <Field label="Bộ môn">
@@ -223,6 +232,7 @@ function LastLogin({ value }: { value: string | null }) {
  */
 export default function UsersPage() {
   const [params, setParams] = useSearchParams();
+  const wide = useMediaQuery('(min-width: 1280px)');
   const query = readQuery(params);
   const users = useUsers(query);
   const [creating, setCreating] = useState(false);
@@ -276,85 +286,103 @@ export default function UsersPage() {
         aria-label="Lọc người dùng"
         className="usr-filter-panel"
       >
-        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          <Field label="Tìm" className="sm:col-span-2">
-            {(a) => (
-              <Input
-                {...a}
-                name="q"
-                defaultValue={query.q}
-                maxLength={100}
-                placeholder="Email, họ tên, mã SV hoặc mã GV"
-                className="h-9"
-              />
-            )}
-          </Field>
-          <Field label="Role">
-            {(a) => (
-              <Select {...a} name="role" defaultValue={query.role ?? ''}>
-                <option value="">Mọi role</option>
-                {ACCOUNT_ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {ROLE_LABEL[r]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field label="Trạng thái">
-            {(a) => (
-              <Select
-                {...a}
-                name="isActive"
-                defaultValue={query.isActive === undefined ? '' : String(query.isActive)}
-              >
-                <option value="">Cả hai</option>
-                <option value="true">Đang hoạt động</option>
-                <option value="false">Đã vô hiệu hoá</option>
-              </Select>
-            )}
-          </Field>
-          <Field label="Sắp xếp">
-            {(a) => (
-              <Select {...a} name="sort" defaultValue={query.sort ?? 'email'}>
-                {SORTS.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        </div>
-        <details className="usr-advanced" open={query.gitHubUsername ? true : undefined}>
-          <summary>Tra cứu GitHub username</summary>
-          <Field
-            label="Ai đang giữ GitHub username"
-            hint="Khớp chính xác — dùng khi sinh viên báo username của mình bị chiếm"
-            className="mt-4 max-w-xl"
+        <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-4">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+            <Field label="Tìm">
+              {(a) => (
+                <Input
+                  {...a}
+                  name="q"
+                  defaultValue={query.q}
+                  maxLength={100}
+                  placeholder="Email, tên hoặc mã"
+                  className="h-9"
+                />
+              )}
+            </Field>
+            <Button type="submit" variant="outline" className="h-11 px-4 xl:h-10">
+              <Search aria-hidden="true" />
+              Lọc
+            </Button>
+          </div>
+          <details
+            open={wide || undefined}
+            className="border-border min-w-0 border-t pt-2 xl:border-0 xl:pt-0"
           >
-            {(a) => (
-              <Input
-                {...a}
-                name="gitHubUsername"
-                defaultValue={query.gitHubUsername}
-                spellCheck={false}
-                className="h-9"
-              />
-            )}
-          </Field>
-        </details>
-        <div className="usr-filter-actions">
-          <Button type="submit" variant="outline" className="h-10 px-4">
-            <Search aria-hidden="true" />
-            Lọc
-          </Button>
-          {params.size > 0 && (
+            <summary className="cursor-pointer py-3 text-sm font-medium xl:hidden">
+              Bộ lọc mở rộng
+              {(query.role ||
+                query.isActive !== undefined ||
+                query.gitHubUsername ||
+                (query.sort && query.sort !== 'email')) && (
+                <span className="text-muted-foreground ml-2 text-xs">Đang áp dụng</span>
+              )}
+            </summary>
+            <div className="grid gap-3 pt-3 sm:grid-cols-3 xl:pt-0">
+              <Field label="Role">
+                {(a) => (
+                  <Select {...a} name="role" defaultValue={query.role ?? ''}>
+                    <option value="">Mọi role</option>
+                    {ACCOUNT_ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        {ROLE_LABEL[r]}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <Field label="Trạng thái">
+                {(a) => (
+                  <Select
+                    {...a}
+                    name="isActive"
+                    defaultValue={query.isActive === undefined ? '' : String(query.isActive)}
+                  >
+                    <option value="">Cả hai</option>
+                    <option value="true">Đang hoạt động</option>
+                    <option value="false">Đã vô hiệu hoá</option>
+                  </Select>
+                )}
+              </Field>
+              <Field label="Sắp xếp">
+                {(a) => (
+                  <Select {...a} name="sort" defaultValue={query.sort ?? 'email'}>
+                    {SORTS.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            </div>
+            <details className="usr-advanced" open={query.gitHubUsername ? true : undefined}>
+              <summary>Tra cứu GitHub username</summary>
+              <Field
+                label="Ai đang giữ GitHub username"
+                hint="Khớp chính xác — dùng khi sinh viên báo username của mình bị chiếm"
+                className="mt-4 max-w-xl"
+              >
+                {(a) => (
+                  <Input
+                    {...a}
+                    name="gitHubUsername"
+                    defaultValue={query.gitHubUsername}
+                    spellCheck={false}
+                    className="h-9"
+                  />
+                )}
+              </Field>
+            </details>
+          </details>
+        </div>
+        {params.size > 0 && (
+          <div className="usr-filter-actions">
             <Button type="button" variant="ghost" className="h-10" onClick={() => setParams({})}>
               Xóa bộ lọc và về trang đầu
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </form>
 
       <div className="usr-results mt-6">
@@ -458,7 +486,9 @@ export default function UsersPage() {
                           <td className="figures max-w-[12rem] wrap-anywhere">
                             {u.gitHubUsername ?? <Missing>—</Missing>}
                           </td>
-                          <td><ActiveTag active={u.isActive} /></td>
+                          <td>
+                            <ActiveTag active={u.isActive} />
+                          </td>
                           <td className="whitespace-nowrap">
                             <LastLogin value={u.lastLoginAt} />
                           </td>
