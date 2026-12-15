@@ -1,3 +1,4 @@
+using TriAssess.Application.Common.Options;
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Academic.Commands;
 using TriAssess.Application.Academic.Common;
@@ -23,8 +24,8 @@ public sealed class TeamManagementTests : IDisposable
     private readonly FakeClock _clock = FakeClock.At(2026, 10, 23, 9);
 
     private AssignmentGuard Guard() => new(_db.Context);
-    private CreateTeamCommandHandler Create() => new(_db.Context, _clock);
-    private UpdateTeamCommandHandler Update() => new(_db.Context, _clock);
+    private CreateTeamCommandHandler Create() => new(_db.Context, _clock, TestOptions.Academic());
+    private UpdateTeamCommandHandler Update() => new(_db.Context, _clock, TestOptions.Academic());
     private ListTeamsQueryHandler List() => new(_db.Context);
 
     private UpdateTeamDescriptionCommandHandler UpdateDescription(int callerUserId) =>
@@ -102,7 +103,7 @@ public sealed class TeamManagementTests : IDisposable
 
         var error = await act.Should().ThrowAsync<BusinessRuleException>();
         error.Which.Code.Should().Be(ErrorCodes.TeamTooManySupervisors);
-        error.Which.Extensions!["maxSupervisors"].Should().Be(AcademicDefaults.MaxSupervisorsPerTeam);
+        error.Which.Extensions!["maxSupervisors"].Should().Be(new AcademicOptions().MaxSupervisorsPerTeam);
     }
 
     [Fact]

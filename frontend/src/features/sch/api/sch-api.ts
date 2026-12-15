@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiRequest } from '@/lib/api-client';
 
@@ -55,6 +55,17 @@ export const useReplaceSlotTemplates = () =>
   );
 
 // ---- Sinh slot cho mốc — FR-SCH-02 ----
+
+/** Slot của nhiều mốc một lượt (dải timeline ở thanh bên) — cùng query key với `useRoundTimeSlots` nên chung cache. */
+export function useRoundsTimeSlots(roundIds: number[]) {
+  return useQueries({
+    queries: roundIds.map((roundId) => ({
+      queryKey: [...SCH, 'time-slots', roundId],
+      queryFn: () =>
+        apiRequest<TimeSlot[]>({ method: 'GET', url: `/rounds/${roundId}/time-slots` }),
+    })),
+  });
+}
 
 export function useRoundTimeSlots(roundId: number | undefined) {
   return useQuery({

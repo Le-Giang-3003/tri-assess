@@ -1,6 +1,8 @@
 import { Check, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 
+import { ROUTES } from '@/constants/routes';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -32,6 +34,7 @@ export function AvailabilityBoard({
   disabled,
   saved,
   onChange,
+  sessions,
 }: {
   slots: Slot[];
   selected: Set<number>;
@@ -39,6 +42,8 @@ export function AvailabilityBoard({
   /** Vừa lưu xong: các ô đã chọn nảy lần lượt. */
   saved: boolean;
   onChange: (next: Set<number>) => void;
+  /** Phiên được phân công, khoá theo giờ bắt đầu: ô trùng giờ hiện phiên thay cho ô chọn. */
+  sessions?: Map<number, { id: number; label: string; title: string; done: boolean }>;
 }) {
   // Đang kéo thì tô (true) hay xoá (false) — quyết định bởi ô bấm đầu tiên.
   const [painting, setPainting] = useState<boolean | null>(null);
@@ -160,6 +165,24 @@ export function AvailabilityBoard({
                   const slot = slots.find((s) => dayOf(s) === day && timeOf(s) === time);
                   if (!slot) return <td key={day} />;
                   const on = selected.has(slot.timeSlotId);
+                  const session = sessions?.get(Date.parse(slot.startAt));
+                  if (session)
+                    return (
+                      <td key={day}>
+                        <Link
+                          to={ROUTES.cncSession(session.id)}
+                          title={session.title}
+                          className={cn(
+                            'flex h-14 w-full items-center justify-center rounded-xl border-2 px-1 text-center text-xs font-medium',
+                            session.done
+                              ? 'bg-muted text-muted-foreground border-transparent'
+                              : 'border-primary bg-primary text-primary-foreground',
+                          )}
+                        >
+                          {session.label}
+                        </Link>
+                      </td>
+                    );
                   return (
                     <td key={day}>
                       <button
@@ -193,7 +216,7 @@ export function AvailabilityBoard({
                           'animate-in fade-in-0 zoom-in-90 fill-mode-backwards group flex h-14 w-full items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-medium transition-[background-color,border-color,scale] duration-150 enabled:active:scale-95',
                           on
                             ? 'avail-on border-primary bg-primary text-primary-foreground'
-                            : 'border-muted-foreground/40 enabled:hover:border-primary enabled:hover:bg-primary/10 border-dashed',
+                            : 'border-muted-foreground/40 enabled:hover:border-primary enabled:hover:bg-primary/10 disabled:bg-muted/60 border-dashed disabled:border-transparent',
                           on && saved && 'avail-saved',
                         )}
                       >

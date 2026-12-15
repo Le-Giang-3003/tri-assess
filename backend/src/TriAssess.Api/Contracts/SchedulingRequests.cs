@@ -1,3 +1,4 @@
+using TriAssess.Application.Common.Options;
 using TriAssess.Application.Scheduling.Commands;
 using TriAssess.Application.Scheduling.Common;
 
@@ -225,9 +226,10 @@ internal static class SchedulingRequestMapping
     /// <summary>
     /// Bộ trọng số: field nào bỏ trống thì lấy giá trị mặc định, nên client gửi một phần cũng được.
     /// </summary>
-    public static SchedulingParameters ToParameters(this StartScheduleRunRequest? request)
+    public static SchedulingParameters ToParameters(
+        this StartScheduleRunRequest? request, SchedulingOptions options)
     {
-        var defaults = SchedulingParameters.Default;
+        var defaults = options.ToParameters();
 
         if (request is null) return defaults;
 

@@ -8,13 +8,17 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 
-import type { useChangePassword } from '../api/auth-api';
-import { newPasswordField, PASSWORD_HINT } from '../validation';
+import { type useChangePassword, usePasswordPolicy } from '../api/auth-api';
+import { newPasswordField, passwordHint } from '../validation';
 import { PasswordInput } from './PasswordInput';
 
-const makeSchema = (hasPassword: boolean) =>
+const makeSchema = (hasPassword: boolean, minLength?: number) =>
   z
-    .object({ currentPassword: z.string(), newPassword: newPasswordField, confirm: z.string() })
+    .object({
+      currentPassword: z.string(),
+      newPassword: newPasswordField(minLength),
+      confirm: z.string(),
+    })
     .superRefine((v, ctx) => {
       if (hasPassword && !v.currentPassword) {
         ctx.addIssue({
@@ -85,8 +89,9 @@ export function ChangePasswordForm({
   hasPassword: boolean;
   change: ReturnType<typeof useChangePassword>;
 }) {
+  const minLength = usePasswordPolicy().data?.minLength;
   const form = useForm<Values>({
-    resolver: zodResolver(makeSchema(hasPassword)),
+    resolver: zodResolver(makeSchema(hasPassword, minLength)),
     defaultValues: { currentPassword: '', newPassword: '', confirm: '' },
   });
   const errors = form.formState.errors;
@@ -121,7 +126,7 @@ export function ChangePasswordForm({
         id="new-password"
         label="Mật khẩu mới"
         autoComplete="new-password"
-        hint={PASSWORD_HINT}
+        hint={passwordHint(minLength)}
         error={errors.newPassword?.message ?? change.error?.problem.errors?.newPassword?.[0]}
         {...form.register('newPassword')}
       />

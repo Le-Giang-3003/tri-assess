@@ -1,3 +1,4 @@
+using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Application.Scheduling.Common;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Scheduling;
@@ -20,7 +21,7 @@ public sealed class Phase1SchedulerTests : IDisposable
         return Phase1Scheduler.Run(
             data,
             data.LecturerAvailability.Keys.OrderBy(id => id).ToList(),
-            parameters ?? SchedulingParameters.Default);
+            parameters ?? TestOptions.Scheduling().Value.ToParameters());
     }
 
     [Fact]
@@ -195,7 +196,7 @@ public sealed class Phase1SchedulerTests : IDisposable
         _fixture.WithFullAvailability();
 
         var withWeights = await RunAsync();
-        var withoutWeights = await RunAsync(new SchedulingParameters(0, 0, 0, 0));
+        var withoutWeights = await RunAsync(new SchedulingParameters(0, 0, 0, 0, 0, 0));
 
         withoutWeights.ObjectiveValue.Should().Be(0m);
         withWeights.ObjectiveValue.Should().BeGreaterThanOrEqualTo(0m);

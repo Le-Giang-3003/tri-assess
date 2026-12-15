@@ -8,6 +8,7 @@ import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded } from '@/components/common/Page';
 import { PillarLabel } from '@/components/common/PillarLabel';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { SelectAllCheckbox } from '@/components/common/SelectAllCheckbox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatCount, formatShortDateTime } from '@/lib/format';
@@ -223,6 +224,8 @@ export function UseCaseLedger({
   const confirm = useConfirmUseCases(teamId);
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
+  // Use case đã bỏ không xác nhận được (checkbox của dòng bị khoá), nên "tất cả" chỉ tính phần còn lại.
+  const selectable = (useCases.data ?? []).filter((uc) => uc.teamStatus !== 'Dropped');
 
   return (
     <div className="space-y-4">
@@ -296,7 +299,12 @@ export function UseCaseLedger({
                       <tr className="border-border text-muted-foreground border-b text-left align-bottom text-xs">
                         {canConfirm && (
                           <th scope="col" className="w-8">
-                            <span className="sr-only">Chọn</span>
+                            <SelectAllCheckbox
+                              total={selectable.length}
+                              selected={selectable.filter((uc) => picked.has(uc.id)).length}
+                              onSelectAll={() => setPicked(new Set(selectable.map((uc) => uc.id)))}
+                              onClear={() => setPicked(new Set())}
+                            />
                           </th>
                         )}
                         <th scope="col" className="min-w-64">

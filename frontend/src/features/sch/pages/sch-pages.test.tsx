@@ -227,16 +227,31 @@ describe('SCR-31 · lọc "Lịch của tôi"', () => {
   });
 
   it('bấm một ô số thì chỉ còn buổi thuộc mục đó', () => {
-    renderAt('/me/schedule', 'Lecturer', (c) => {
+    renderAt('/me/schedule', 'Student', (c) => {
       c.setQueryData(
         ['sch', 'my-schedule', { includeCancelled: false }],
         [item(1, 'Chair', 'Completed'), item(2, 'Reviewer', 'Scheduled')],
       );
     });
-    expect(screen.getAllByText('Mốc 1').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: /chưa diễn ra/ }));
+    // Mặc định chỉ buổi còn phải tham gia — buổi đã hoàn thành không lẫn vào danh sách.
     expect(screen.queryByText('Mốc 1')).not.toBeInTheDocument();
     expect(screen.getAllByText('Mốc 2').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /đã hoàn thành/ }));
+    expect(screen.getAllByText('Mốc 1').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Mốc 2')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /tất cả buổi/ }));
+    expect(screen.getAllByText('Mốc 1').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Mốc 2').length).toBeGreaterThan(0);
+  });
+
+  it('hết buổi sắp tới thì rơi về tất cả, không để trang trống', () => {
+    renderAt('/me/schedule', 'Student', (c) => {
+      c.setQueryData(
+        ['sch', 'my-schedule', { includeCancelled: false }],
+        [item(1, 'Chair', 'Completed')],
+      );
+    });
+    expect(screen.getAllByText('Mốc 1').length).toBeGreaterThan(0);
   });
 });
 

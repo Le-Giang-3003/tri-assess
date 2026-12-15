@@ -1,3 +1,5 @@
+using TriAssess.Application.Common.Options;
+using Microsoft.Extensions.Options;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -29,7 +31,7 @@ namespace TriAssess.Api.Controllers;
 [ApiController]
 [Route("api/v1/rounds")]
 [Authorize]
-public sealed class RoundSchedulingController(ISender sender) : ApiControllerBase
+public sealed class RoundSchedulingController(ISender sender, IOptions<SchedulingOptions> weights) : ApiControllerBase
 {
     /// <summary>FR-SCH-02 · Slot của một mốc. Mọi người đăng nhập đọc được.</summary>
     /// <remarks>Lỗi: NOT_FOUND.</remarks>
@@ -166,7 +168,7 @@ public sealed class RoundSchedulingController(ISender sender) : ApiControllerBas
         [FromBody] StartScheduleRunRequest? request,
         CancellationToken cancellationToken) =>
         AcceptedPayload(await sender.Send(
-            new StartScheduleRunCommand(id, request.ToParameters()), cancellationToken));
+            new StartScheduleRunCommand(id, request.ToParameters(weights.Value)), cancellationToken));
 
     /// <summary>
     /// FR-SCH-09 · Chạy gán phòng pha 2. BẤT ĐỒNG BỘ như pha 1.
@@ -187,7 +189,7 @@ public sealed class RoundSchedulingController(ISender sender) : ApiControllerBas
         [FromBody] StartScheduleRunRequest? request,
         CancellationToken cancellationToken) =>
         AcceptedPayload(await sender.Send(
-            new StartRoomAssignmentRunCommand(id, request.ToParameters()), cancellationToken));
+            new StartRoomAssignmentRunCommand(id, request.ToParameters(weights.Value)), cancellationToken));
 
     /// <summary>FR-SCH-05, FR-SCH-07 · Hội đồng của một mốc kèm thành viên, slot, phòng và lượt.</summary>
     /// <remarks>Lỗi: NOT_FOUND · FORBIDDEN_ROLE.</remarks>

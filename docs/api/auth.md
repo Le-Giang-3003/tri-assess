@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.0** · 2026-11-03 |
-| Trạng thái | ✅ Đã hiện thực — 9/9 endpoint |
+| Phiên bản | **1.2.0** · 2026-12-15 |
+| Trạng thái | ✅ Đã hiện thực — 10/10 endpoint |
 | FR | `FR-AUTH-01`…`06` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, kiểu dữ liệu |
 
@@ -14,6 +14,7 @@ bị** màn chặn `PRIVACY_NOTICE_REQUIRED`.
 
 | Method | Path | Quyền | Việc | Response |
 | --- | --- | --- | --- | --- |
+| `GET` | `/auth/password-policy` | `public` | Ngưỡng mật khẩu đang hiệu lực | `200` `PasswordPolicy` |
 | `GET` | `/auth/google/start` | `public` | Lấy URL đăng nhập Google | `200` `GoogleStart` |
 | `POST` | `/auth/google/callback` | `public` | Đổi `code` của Google lấy phiên | `200` `AuthSession` |
 | `POST` | `/auth/refresh` | `public` | Xin access token mới | `200` `AuthSession` |
@@ -81,6 +82,24 @@ Phân công hiện tại của một người. Dùng ở `GET /auth/me` và ở 
 | `outcomeMode` | `enum` | | `None` · `ClaimCeiling` · `ScoreMatrix` — quyết định `SCR-42` có tab Scores hay không |
 | `councilRole` | `enum` | | `Chair` · `Reviewer` · `Secretary` |
 | `sessions[]` | array | | `{ sessionId, teamId, projectCode, status, judgmentLockedAt }` — `status`: `Scheduled` · `InProgress` · `Completed` · `Cancelled`; `judgmentLockedAt = null` → **ẩn tab Industry** |
+
+---
+
+## `GET /auth/password-policy`
+
+**Quyền** `public` · `NFR-06` · `SCR-03`, `SCR-04`
+
+Ngưỡng mật khẩu đang hiệu lực (`Auth:PasswordMinLength`). Frontend dùng để kiểm trước và hiện gợi ý, **không
+tự giữ một con số**: đổi cấu hình ở server thì form tự theo. Luật còn lại — có cả chữ và số — là cố định.
+
+**Response `200`** — `PasswordPolicy`
+
+| Field | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `minLength` | `int` | Số ký tự tối thiểu của mật khẩu |
+
+Không có lỗi riêng. Chưa lấy được (đang tải, mất mạng) thì bỏ kiểm độ dài ở client — server vẫn kiểm và trả
+`400 VALIDATION_FAILED` kèm `errors.newPassword`.
 
 ---
 
@@ -349,6 +368,8 @@ email có hiệu lực 30 phút, dùng một lần.
 ## TypeScript
 
 ```ts
+export interface PasswordPolicy { minLength: number }
+
 export type AccountRole = 'Admin' | 'ProgramManager' | 'Lecturer' | 'Student';
 export type MilestoneType = 'ScopeReview' | 'DesignReview' | 'EligibilityCommittee' | 'DefenseCommittee' | 'SecondDefense';
 export type OutcomeMode = 'None' | 'ClaimCeiling' | 'ScoreMatrix';
@@ -409,5 +430,6 @@ export type AuthErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.2.0 | 2026-12-15 | Thêm `GET /auth/password-policy` (public): trả `minLength` của mật khẩu để frontend không viết cứng ngưỡng (NFR-21). Các endpoint khác **không đổi** | Nên làm — thay `min(10)` viết cứng bằng `usePasswordPolicy()`; chưa làm thì form vẫn chạy vì server kiểm lại |
 | 1.1.0 | 2026-11-03 | `POST /auth/google/callback`: thêm 503 `DEPENDENCY_UNAVAILABLE` vào bảng lỗi riêng. Google trả `invalid_client` (cấu hình server sai) trước đây ra 400 `GOOGLE_EXCHANGE_FAILED` mời người dùng thử lại, nay ra 503. Sửa mô tả `councilMemberships` — đã có dữ liệu thật từ SCH | Không bắt buộc — `ProblemNotice` đã hiện `detail` của 503 |
 | 1.0.0 | 2026-10-25 | Tách từ `triassess-api-v1.0.md` bản 1.5 (§3). Hợp đồng **không đổi**. Bỏ phần hiện thực phía backend; `Assignments` chuyển về đây làm object dùng chung; ghi rõ `councilMemberships` hiện luôn rỗng | Không |

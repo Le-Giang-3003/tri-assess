@@ -1,4 +1,6 @@
+using Microsoft.Extensions.Options;
 using TriAssess.Application.AuditLogs.Queries;
+using TriAssess.Application.Common.Options;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.SystemConfig;
 
@@ -11,13 +13,23 @@ public sealed class ListAuditLogsTests : IDisposable
 
     private readonly TestDatabase _db = new();
 
+    private static ListAuditLogsQueryValidator Validator(int maxDays = 31) =>
+        new(Options.Create(new AuditLogsOptions { MaxRangeDays = maxDays }));
+
     private static ListAuditLogsQuery Query(DateTime? from, DateTime? to, string? entityType = null, string? entityId = null) =>
         new(from, to, null, entityType, entityId, null);
 
     [Fact]
+    public void Doi_cau_hinh_thi_doi_tran_khoang_tra()
+    {
+        Validator(7).Validate(Query(From, From.AddDays(8))).IsValid.Should().BeFalse();
+        Validator(7).Validate(Query(From, From.AddDays(7))).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
     public void Thieu_khoang_thoi_gian_thi_khong_hop_le()
     {
-        var result = new ListAuditLogsQueryValidator().Validate(Query(null, null));
+        var result = Validator().Validate(Query(null, null));
 
         result.Errors.Select(e => e.PropertyName).Should().Contain(["FromAt", "ToAt"]);
     }
@@ -25,14 +37,14 @@ public sealed class ListAuditLogsTests : IDisposable
     [Fact]
     public void Khoang_qua_31_ngay_thi_khong_hop_le()
     {
-        new ListAuditLogsQueryValidator().Validate(Query(From, From.AddDays(32))).IsValid.Should().BeFalse();
-        new ListAuditLogsQueryValidator().Validate(Query(From, From.AddDays(31))).IsValid.Should().BeTrue();
+        Validator().Validate(Query(From, From.AddDays(32))).IsValid.Should().BeFalse();
+        Validator().Validate(Query(From, From.AddDays(31))).IsValid.Should().BeTrue();
     }
 
     [Fact]
     public void EntityId_can_di_kem_EntityType()
     {
-        new ListAuditLogsQueryValidator().Validate(Query(From, From.AddDays(1), entityId: "17")).IsValid.Should().BeFalse();
+        Validator().Validate(Query(From, From.AddDays(1), entityId: "17")).IsValid.Should().BeFalse();
     }
 
     [Fact]

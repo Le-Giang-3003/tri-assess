@@ -23,16 +23,13 @@ namespace TriAssess.Application.Scheduling.Common;
 /// <param name="RoomChangeWeight">Pha 2: phạt mỗi lần hội đồng đổi phòng giữa hai slot liên tiếp.</param>
 /// <param name="SameBuildingWeight">Pha 2: phạt khi hai slot liên tiếp của một hội đồng khác toà nhà.</param>
 public sealed record SchedulingParameters(
-    decimal WorkloadBalanceWeight = 1.0m,
-    decimal SlotFillWeight = 0.5m,
-    decimal ConsecutiveSlotWeight = 0.3m,
-    decimal ReviewDaySpreadWeight = 0.8m,
-    decimal RoomChangeWeight = 1.0m,
-    decimal SameBuildingWeight = 0.4m)
+    decimal WorkloadBalanceWeight,
+    decimal SlotFillWeight,
+    decimal ConsecutiveSlotWeight,
+    decimal ReviewDaySpreadWeight,
+    decimal RoomChangeWeight,
+    decimal SameBuildingWeight)
 {
-    /// <summary>Bộ trọng số dùng khi PM không gửi gì — điểm khởi đầu, không phải giá trị cố định.</summary>
-    public static SchedulingParameters Default { get; } = new();
-
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = false };
 
     /// <summary>Dạng lưu vào <c>ScheduleRuns.Parameters</c>.</summary>

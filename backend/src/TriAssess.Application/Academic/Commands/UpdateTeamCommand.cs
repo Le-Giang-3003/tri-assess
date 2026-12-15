@@ -1,3 +1,5 @@
+using TriAssess.Application.Common.Options;
+using Microsoft.Extensions.Options;
 using System.Data;
 using FluentValidation;
 using MediatR;
@@ -77,7 +79,7 @@ internal sealed class UpdateTeamCommandValidator : AbstractValidator<UpdateTeamC
 /// buộc database nào ép được.
 /// </para>
 /// </remarks>
-public sealed class UpdateTeamCommandHandler(IApplicationDbContext db, IDateTimeProvider clock)
+public sealed class UpdateTeamCommandHandler(IApplicationDbContext db, IDateTimeProvider clock, IOptions<AcademicOptions> academic)
     : IRequestHandler<UpdateTeamCommand, TeamDetailDto>
 {
     public async Task<TeamDetailDto> Handle(UpdateTeamCommand request, CancellationToken cancellationToken)
@@ -103,7 +105,8 @@ public sealed class UpdateTeamCommandHandler(IApplicationDbContext db, IDateTime
         {
             TeamCompositionRules.EnsureSupervisorShape(
                 request.Supervisors.Count,
-                request.Supervisors.Count(s => s.IsPrimary));
+                request.Supervisors.Count(s => s.IsPrimary),
+                academic.Value.MaxSupervisorsPerTeam);
 
             await TeamCompositionRules.EnsureLecturersExistAsync(
                 db, request.Supervisors.Select(s => s.LecturerId).ToList(), cancellationToken);

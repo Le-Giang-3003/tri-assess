@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TriAssess.Application.Academic.Common;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
+using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Academic;
 
 namespace TriAssess.Application.Academic.Commands;
@@ -76,7 +77,7 @@ public sealed class StartImportCommandHandler(
     /// Trần dung lượng file import. NFR-07 đặt trần 50 MB cho file minh chứng; một file danh sách
     /// lớn hơn thế gần như chắc chắn là file sai, nên dùng chung con số đó.
     /// </summary>
-    private const long MaxFileBytes = 50L * 1024 * 1024;
+    private const long MaxFileBytes = ArtifactFileRules.MaxFileBytes;
 
     /// <summary>Phần mở rộng được hỗ trợ — khớp với <c>ISpreadsheetReader</c>.</summary>
     private static readonly string[] AllowedExtensions = [".xlsx", ".csv"];

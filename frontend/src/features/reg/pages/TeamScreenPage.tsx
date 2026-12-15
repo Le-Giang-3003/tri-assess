@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 
 import { Loaded, Page } from '@/components/common/Page';
 import { ROUTES } from '@/constants/routes';
@@ -72,7 +72,7 @@ export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
     access.isPm && !access.isSupervisor
       ? { to: ROUTES.pmTeam(teamId), label: 'Chi tiết nhóm' }
       : { to: ROUTES.supTeams, label: 'Nhóm hướng dẫn' };
-  const tabs = {
+  const allTabs = {
     registration: ROUTES.supRegistration(teamId),
     declarations: ROUTES.supDeclarations(teamId),
     traceability: ROUTES.supTraceability(teamId),
@@ -80,6 +80,15 @@ export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
     internal: ROUTES.supInternal(teamId),
     analytics: ROUTES.supAnalytics(teamId),
   };
+  // Lớp 2 của NFR-05 ở phía giao diện: router chỉ biết account role. GVHD và PM thấy đủ khu này;
+  // phản biện chỉ có demo workflow (FR-REG-09); chủ tịch/thư ký/người khác không có việc ở đây —
+  // backend vẫn chặn từng endpoint, đây là để họ không rơi vào khung GVHD.
+  const full = access.isSupervisor || access.isPm;
+  if (access.ready && !full) {
+    if (!access.isReviewer) return <Navigate to={ROUTES.cncSessions} replace />;
+    if (screen !== 'declarations') return <Navigate to={ROUTES.supDeclarations(teamId)} replace />;
+  }
+  const tabs = full ? allTabs : { declarations: allTabs.declarations };
   return (
     <Frame screen={screen} code={team.data?.projectCode} back={back} tabs={tabs}>
       <Loaded query={team} rows={6}>

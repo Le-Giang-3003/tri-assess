@@ -5,6 +5,7 @@ import { Note, StatusTag } from '@/components/common/DataList';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { SelectAllCheckbox } from '@/components/common/SelectAllCheckbox';
 import { Button } from '@/components/ui/button';
 import { useRoundPicker } from '@/hooks/useRoundPicker';
 import { formatCount } from '@/lib/format';
@@ -117,6 +118,12 @@ function Candidates({ roundId, rows }: { roundId: number; rows: CarryOverCandida
           ))}
         </div>
       )}
+      <SelectAllCheckbox
+        total={shown.length}
+        selected={selected.length}
+        onSelectAll={() => setMany(shown.map(keyOf), true)}
+        onClear={() => setMany(shown.map(keyOf), false)}
+      />
       <ul
         aria-label="Hạng mục cần chuyển"
         className="stagger grid grid-cols-[repeat(auto-fill,minmax(min(24rem,100%),1fr))] items-start gap-4"

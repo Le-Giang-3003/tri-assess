@@ -29,6 +29,12 @@ public sealed class AiOptions
     public const string SectionName = "Ai";
 
     /// <summary>
+    /// Địa chỉ gốc của API tương thích Anthropic (<c>POST /v1/messages</c>). Đổi khi đi qua một
+    /// cổng trung gian (proxy/router) thay vì gọi thẳng nhà cung cấp.
+    /// </summary>
+    public string BaseUrl { get; set; } = "https://api.anthropic.com/";
+
+    /// <summary>
     /// Model của nhà cung cấp. Được LƯU vào từng lần chạy, nên đổi nó làm mọi run cũ không còn
     /// dùng lại được (<c>AiAssessmentRun.IsReusableFor</c>) — đúng như mong muốn, vì hai model cho
     /// hai kết quả không so sánh được.

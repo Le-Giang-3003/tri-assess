@@ -72,7 +72,7 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
 
         if (string.IsNullOrWhiteSpace(_apiKey)) return;
 
-        _httpClient.BaseAddress ??= new Uri("https://api.anthropic.com/");
+        _httpClient.BaseAddress ??= new Uri(_options.BaseUrl);
         _httpClient.Timeout = TimeSpan.FromSeconds(_options.RequestTimeoutSeconds);
         _httpClient.DefaultRequestHeaders.Add("x-api-key", _apiKey);
         _httpClient.DefaultRequestHeaders.Add("anthropic-version", AnthropicVersion);

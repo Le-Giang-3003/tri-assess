@@ -18,6 +18,7 @@ import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { SelectAllCheckbox } from '@/components/common/SelectAllCheckbox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
@@ -541,6 +542,18 @@ export default function MilestonesPage() {
                           ? `Chọn mốc Nháp cần xóa (${selectedIds.length} đã chọn). Mốc đã mở hoặc đóng không thể xóa.`
                           : 'Kỳ này không còn mốc Nháp để xóa. Backend chỉ cho xóa mốc chưa mở.'}
                       </p>
+                      <SelectAllCheckbox
+                        total={list.filter((round) => round.status === 'Draft').length}
+                        selected={selectedIds.length}
+                        onSelectAll={() =>
+                          setSelectedIds(
+                            list
+                              .filter((round) => round.status === 'Draft')
+                              .map((round) => round.id),
+                          )
+                        }
+                        onClear={() => setSelectedIds([])}
+                      />
                       <InlineConfirm
                         variant="destructive"
                         label={`Xóa ${selectedIds.length} mốc`}

@@ -383,7 +383,7 @@ public sealed class TermCloneTests : IDisposable
 
         // (2) Một chuỗi KHÁC SỐ MỐC — hai mốc — dựng bằng chính endpoint tạo mốc, không sửa code.
         var summer = _db.AddTerm("SU27");
-        var createRound = new CreateRoundCommandHandler(_db.Context);
+        var createRound = new CreateRoundCommandHandler(_db.Context, TestOptions.Academic());
 
         var scopeFramework = await _db.Context.AssessmentFrameworks
             .AsNoTracking()
