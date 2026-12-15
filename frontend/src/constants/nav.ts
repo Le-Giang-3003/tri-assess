@@ -92,28 +92,6 @@ export const NAV_GROUPS: NavGroup[] = [
         ],
       },
       {
-        label: 'Cấu hình',
-        sheets: [
-          {
-            screen: 'SCR-16',
-            title: 'Tag tài liệu & khuôn slot',
-            description: 'Danh mục tag minh chứng và khuôn giờ của slot hội đồng.',
-            path: '/admin/catalogs',
-            icon: Tags,
-            status: 'ready',
-          },
-          {
-            screen: 'SCR-14',
-            title: 'Cài đặt hệ thống',
-            description:
-              'Thông báo xử lý dữ liệu, công tắc AI theo kỳ và các khoá cấu hình hệ thống.',
-            path: ROUTES.adminSettings,
-            icon: ShieldCheck,
-            status: 'ready',
-          },
-        ],
-      },
-      {
         label: 'Giám sát',
         sheets: [
           {
@@ -126,6 +104,28 @@ export const NAV_GROUPS: NavGroup[] = [
           },
         ],
       },
+      {
+        label: 'Cấu hình',
+        sheets: [
+          {
+            screen: 'SCR-14',
+            title: 'Cài đặt hệ thống',
+            description:
+              'Thông báo xử lý dữ liệu, công tắc AI theo kỳ và các khoá cấu hình hệ thống.',
+            path: ROUTES.adminSettings,
+            icon: ShieldCheck,
+            status: 'ready',
+          },
+          {
+            screen: 'SCR-16',
+            title: 'Tag tài liệu & khuôn slot',
+            description: 'Danh mục tag minh chứng và khuôn giờ của slot hội đồng.',
+            path: '/admin/catalogs',
+            icon: Tags,
+            status: 'ready',
+          },
+        ],
+      },
     ],
   },
   {
@@ -133,23 +133,42 @@ export const NAV_GROUPS: NavGroup[] = [
     roles: ['ProgramManager'],
     sections: [
       {
+        label: 'Theo dõi & báo cáo',
+        sheets: [
+          {
+            screen: 'SCR-27',
+            title: 'Tiến độ mốc',
+            description:
+              'Lịch, minh chứng, nhận định, quyết định và kết luận của một mốc; xuất tổng hợp.',
+            path: ROUTES.pmProgress,
+            icon: ChartColumn,
+            status: 'ready',
+          },
+        ],
+      },
+      {
+        label: 'Xếp lịch review',
+        sheets: [
+          {
+            screen: 'SCR-25',
+            title: 'Xếp lịch',
+            description: 'Chạy xếp lịch, xem bảng lịch, quản lý phòng và công bố.',
+            path: '/pm/schedule',
+            activeWhen: /^\/pm\/(schedule(\/\d+)?(\/board)?|rooms)\/?$/,
+            icon: SlidersHorizontal,
+            status: 'ready',
+          },
+        ],
+      },
+      {
         label: 'Thiết lập kỳ',
         sheets: [
           {
-            screen: 'SCR-15',
-            title: 'Kỳ học & OGA',
-            description: 'Tạo kỳ, hạn chốt baseline, bảy phần điểm OGA của kỳ.',
-            path: ROUTES.pmTerms,
-            icon: Landmark,
-            status: 'ready',
-          },
-          {
-            screen: 'SCR-20',
-            title: 'Import',
-            description:
-              'Nạp giảng viên, rồi nhóm và sinh viên của kỳ; xem lỗi theo từng dòng file.',
-            path: ROUTES.pmImports,
-            icon: FileUp,
+            screen: 'SCR-22',
+            title: 'Chuỗi mốc',
+            description: 'Các mốc của kỳ, cấu hình, vòng đời; clone chuỗi mốc từ kỳ trước.',
+            path: ROUTES.pmMilestones,
+            icon: Milestone,
             status: 'ready',
           },
           {
@@ -162,11 +181,20 @@ export const NAV_GROUPS: NavGroup[] = [
             status: 'ready',
           },
           {
-            screen: 'SCR-22',
-            title: 'Chuỗi mốc',
-            description: 'Các mốc của kỳ, cấu hình, vòng đời; clone chuỗi mốc từ kỳ trước.',
-            path: ROUTES.pmMilestones,
-            icon: Milestone,
+            screen: 'SCR-20',
+            title: 'Import',
+            description:
+              'Nạp giảng viên, rồi nhóm và sinh viên của kỳ; xem lỗi theo từng dòng file.',
+            path: ROUTES.pmImports,
+            icon: FileUp,
+            status: 'ready',
+          },
+          {
+            screen: 'SCR-15',
+            title: 'Kỳ học & OGA',
+            description: 'Tạo kỳ, hạn chốt baseline, bảy phần điểm OGA của kỳ.',
+            path: ROUTES.pmTerms,
+            icon: Landmark,
             status: 'ready',
           },
         ],
@@ -185,37 +213,14 @@ export const NAV_GROUPS: NavGroup[] = [
         ],
       },
       {
-        label: 'Theo dõi & báo cáo',
+        label: 'Nghiên cứu',
         sheets: [
-          {
-            screen: 'SCR-27',
-            title: 'Tiến độ mốc',
-            description:
-              'Lịch, minh chứng, nhận định, quyết định và kết luận của một mốc; xuất tổng hợp.',
-            path: ROUTES.pmProgress,
-            icon: ChartColumn,
-            status: 'ready',
-          },
           {
             screen: 'SCR-28',
             title: 'Dữ liệu nghiên cứu',
             description: 'Xuất bộ dữ liệu ẩn danh của người đã đồng ý nghiên cứu.',
             path: ROUTES.pmResearchExport,
             icon: FileUp,
-            status: 'ready',
-          },
-        ],
-      },
-      {
-        label: 'Xếp lịch review',
-        sheets: [
-          {
-            screen: 'SCR-25',
-            title: 'Xếp lịch',
-            description: 'Chạy xếp lịch, xem bảng lịch, quản lý phòng và công bố.',
-            path: '/pm/schedule',
-            activeWhen: /^\/pm\/(schedule(\/\d+)?(\/board)?|rooms)\/?$/,
-            icon: SlidersHorizontal,
             status: 'ready',
           },
         ],
@@ -289,22 +294,35 @@ export const NAV_GROUPS: NavGroup[] = [
         ],
       },
       {
-        label: 'Mã nguồn & minh chứng',
+        label: 'Lịch review',
         sheets: [
           {
-            screen: 'SCR-54',
-            title: 'Repository GitHub',
-            description: 'Đăng ký và quản lý repository mã nguồn của nhóm.',
-            path: ROUTES.teamRepository,
-            icon: FolderGit2,
+            screen: 'SCR-52',
+            title: 'Lịch rảnh nhóm',
+            description: 'Đăng ký các slot rảnh của nhóm cho mốc bảo vệ.',
+            path: '/team/availability',
+            icon: CalendarCheck,
             status: 'ready',
           },
+        ],
+      },
+      {
+        label: 'Mã nguồn & minh chứng',
+        sheets: [
           {
             screen: 'SCR-53',
             title: 'Minh chứng',
             description: 'Nộp tài liệu theo tag bắt buộc của mốc, niêm phong.',
             path: '/team/evidence',
             icon: FileCheck,
+            status: 'ready',
+          },
+          {
+            screen: 'SCR-54',
+            title: 'Repository GitHub',
+            description: 'Đăng ký và quản lý repository mã nguồn của nhóm.',
+            path: ROUTES.teamRepository,
+            icon: FolderGit2,
             status: 'ready',
           },
           {
@@ -321,19 +339,6 @@ export const NAV_GROUPS: NavGroup[] = [
             description: 'Kết luận đã công bố, nhận định, điểm của bạn và mục cần xử lý.',
             path: ROUTES.teamResults,
             icon: ClipboardList,
-            status: 'ready',
-          },
-        ],
-      },
-      {
-        label: 'Lịch review',
-        sheets: [
-          {
-            screen: 'SCR-52',
-            title: 'Lịch rảnh nhóm',
-            description: 'Đăng ký các slot rảnh của nhóm cho mốc bảo vệ.',
-            path: '/team/availability',
-            icon: CalendarCheck,
             status: 'ready',
           },
         ],

@@ -311,6 +311,20 @@ export function AppShell() {
   };
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   const toggleLabel = collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên';
+  // Chỉ là icon: khuôn nút có viền, nền không thêm thông tin gì cho một thao tác đã có tooltip.
+  const toggleButton = (
+    <Tip direct content={toggleLabel}>
+      <button
+        type="button"
+        onClick={toggleCollapsed}
+        aria-label={toggleLabel}
+        aria-expanded={!collapsed}
+        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded-md p-1 focus-visible:ring-2 focus-visible:outline-none"
+      >
+        <ToggleIcon className="size-4" aria-hidden="true" />
+      </button>
+    </Tip>
+  );
 
   return (
     <Tooltip.Provider delayDuration={200}>
@@ -333,13 +347,15 @@ export function AppShell() {
               <div
                 className={cn(
                   'flex h-16 shrink-0 items-center',
-                  collapsed ? 'justify-center' : 'px-6',
+                  collapsed ? 'justify-center' : 'justify-between pr-4 pl-6',
                 )}
               >
                 <NavLink to={home} aria-label="TriAssess — Trang chủ">
                   {collapsed ? <BrandMark className="size-7" /> : <BrandLogo className="h-7" />}
                 </NavLink>
+                {!collapsed && toggleButton}
               </div>
+              {collapsed && <div className="flex justify-center pb-2">{toggleButton}</div>}
 
               <div className="flex-1 overflow-y-auto py-4">
                 <SideNav roles={navRoles} collapsed={collapsed} />
@@ -354,19 +370,6 @@ export function AppShell() {
                   <NotificationBell />
                 </div>
               </div>
-
-              {/* Tay nắm nhỏ trên mép phải, ngang hàng logo — không chiếm chỗ của điều hướng hay thanh người dùng. */}
-              <Tip direct content={toggleLabel}>
-                <button
-                  type="button"
-                  onClick={toggleCollapsed}
-                  aria-label={toggleLabel}
-                  aria-expanded={!collapsed}
-                  className="border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground absolute top-5 -right-3 grid size-6 place-items-center rounded-md border"
-                >
-                  <ToggleIcon className="size-3.5" aria-hidden="true" />
-                </button>
-              </Tip>
             </aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
@@ -411,7 +414,7 @@ export function AppShell() {
                       onClick={toggleTimeline}
                       aria-label="Mở mốc thời gian của kỳ"
                       aria-expanded={false}
-                      className="border-border bg-surface text-muted-foreground hover:bg-accent hover:text-foreground grid size-9 place-items-center rounded-lg border"
+                      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded-md p-1 focus-visible:ring-2 focus-visible:outline-none"
                     >
                       <Milestone className="size-4" aria-hidden="true" />
                     </button>
@@ -425,7 +428,7 @@ export function AppShell() {
                           onClick={toggleTimeline}
                           aria-label="Thu gọn mốc thời gian"
                           aria-expanded
-                          className="text-muted-foreground hover:bg-accent hover:text-foreground grid size-6 place-items-center rounded-md"
+                          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded-md p-1 focus-visible:ring-2 focus-visible:outline-none"
                         >
                           <ChevronsRight className="size-3.5" aria-hidden="true" />
                         </button>
