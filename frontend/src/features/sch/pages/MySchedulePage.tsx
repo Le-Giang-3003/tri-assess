@@ -12,20 +12,29 @@ import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 
 import { useMySchedule } from '../api/sch-api';
-import { PersonalScheduleNav } from '../components/PersonalScheduleNav';
 import { ScheduleGrid } from '../components/ScheduleGrid';
 import { COUNCIL_ROLE_LABEL, REVIEW_SESSION_STATUS_LABEL, SCHEDULE_ROLE_LABEL } from '../labels';
 import type { MyScheduleItem } from '../types';
+import LecturerAvailabilityPage from './LecturerAvailabilityPage';
 
+/** Giảng viên: một lưới duy nhất — đăng ký lịch rảnh khi mốc mở, hiện phiên được phân công khi tới đợt. */
 export default function MySchedulePage() {
+  const lecturer = useSession((state) => state.session?.user.roles.includes('Lecturer'));
+  return lecturer ? <LecturerAvailabilityPage /> : <StudentSchedule />;
+}
+
+function StudentSchedule() {
   const [includeCancelled, setIncludeCancelled] = useState(false);
   const schedule = useMySchedule({ includeCancelled });
 
-  const lecturer = useSession((state) => state.session?.user.roles.includes('Lecturer'));
   const items = schedule.data ?? [];
 
   // Ô lọc ở đầu trang: tất cả, sắp tới / đã xong, và từng vai người này đang giữ.
-  const [filter, setFilter] = useState('all');
+  // Mặc định chỉ buổi còn phải tham gia: một danh sách lẫn cả các đợt đã xong làm người xem tưởng
+  // vẫn còn đợt cần dự. Hết buổi sắp tới thì rơi về "tất cả" để trang không trống.
+  const [picked, setFilter] = useState<string | null>(null);
+  const hasOpen = items.some((x) => x.status === 'Scheduled' || x.status === 'InProgress');
+  const filter = picked ?? (hasOpen ? 'open' : 'all');
   const matches = (item: MyScheduleItem, key: string) =>
     key === 'all' ||
     (key === 'open'
@@ -55,7 +64,6 @@ export default function MySchedulePage() {
       description="Các buổi hội đồng và bảo vệ của bạn, kèm vai trò, thời gian, phòng họp và thành phần hội đồng."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
-      {lecturer && <PersonalScheduleNav />}
       <div className="space-y-6">
         <div className="border-border flex flex-wrap items-center justify-between gap-4 border-b pb-4">
           <Checkbox
@@ -79,6 +87,7 @@ export default function MySchedulePage() {
                 label="Lịch đã phân công"
                 render={(item) => {
                   const cancelled = item.status === 'Cancelled';
+                  const done = item.status === 'Completed';
                   const canOpen =
                     item.role !== 'TeamLeader' && item.role !== 'TeamMember' && !cancelled;
                   return (
@@ -87,6 +96,8 @@ export default function MySchedulePage() {
                       className={cn(
                         'border-border bg-card space-y-2 rounded-lg border p-3 text-sm',
                         cancelled && 'opacity-70',
+                        // Buổi đã xong là lịch sử, không phải việc phải làm: xám đi để không tranh mắt với buổi sắp tới.
+                        done && 'bg-muted/50 text-muted-foreground opacity-75',
                       )}
                     >
                       <p className="font-semibold">{item.roundName}</p>
@@ -99,18 +110,23 @@ export default function MySchedulePage() {
                         )}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        <StatusTag tone="info">{SCHEDULE_ROLE_LABEL[item.role]}</StatusTag>
-                        <StatusTag
-                          tone={
-                            cancelled ? 'alert' : item.status === 'Completed' ? 'success' : 'info'
-                          }
-                        >
+                        <StatusTag tone={done ? 'neutral' : 'info'}>
+                          {SCHEDULE_ROLE_LABEL[item.role]}
+                        </StatusTag>
+                        <StatusTag tone={cancelled ? 'alert' : done ? 'neutral' : 'info'}>
                           {REVIEW_SESSION_STATUS_LABEL[item.status]}
                         </StatusTag>
                       </div>
                       {canOpen && (
-                        <Button asChild size="sm" className="w-full">
-                          <Link to={ROUTES.cncSession(item.reviewSessionId)}>Vào phiên</Link>
+                        <Button
+                          asChild
+                          size="sm"
+                          variant={done ? 'outline' : 'default'}
+                          className="w-full"
+                        >
+                          <Link to={ROUTES.cncSession(item.reviewSessionId)}>
+                            {done ? 'Xem lại' : 'Vào phiên'}
+                          </Link>
                         </Button>
                       )}
                       {item.meetingUrl && (

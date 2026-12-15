@@ -166,7 +166,9 @@ export function SessionPage() {
     !!round.data &&
     !!myRole &&
     (myRole === 'Chair' || !round.data.councilRoles.some((r) => r.councilRole === 'Chair'));
-  const isReviewer = useTeamAccess(state.data?.teamId ?? 0).isReviewer;
+  // Vai của CHÍNH phiên này: một giảng viên là Chair ở phiên này vẫn có thể là Reviewer của nhóm đó ở
+  // hội đồng khác, và `isReviewer` (theo nhóm) khi ấy sẽ đưa Chair vào khu của GVHD.
+  const isReviewer = useTeamAccess(state.data?.teamId ?? 0).isReviewer && myRole === 'Reviewer';
 
   const attendanceBadge = attendance.data
     ? `${attendance.data.rows.filter((r) => r.isPresent !== null).length}/${attendance.data.rows.length}`

@@ -1,7 +1,9 @@
 import {
+  ChevronsRight,
   LayoutDashboard,
   type LucideIcon,
   Menu,
+  Milestone,
   PanelLeftClose,
   PanelLeftOpen,
   X,
@@ -14,6 +16,7 @@ import { readLastView, roleForView, VIEW } from '@/app/dashboard/role-view';
 import { BrandLogo, BrandMark } from '@/components/common/BrandLogo';
 import { SHEET_STATUS_LABEL, visibleGroups } from '@/constants/nav';
 import { ROUTES } from '@/constants/routes';
+import { MilestoneTimeline } from '@/features/acd/components/MilestoneTimeline';
 import { useMe } from '@/features/auth/api/auth-api';
 import { NotificationBell } from '@/features/rpt/components/NotificationBell';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -24,6 +27,7 @@ import type { AccountRole } from '@/types/auth';
 import { UserMenu } from './UserMenu';
 
 const COLLAPSED_KEY = 'triassess.sidebar-collapsed';
+const TIMELINE_COLLAPSED_KEY = 'triassess.timeline-collapsed';
 
 const itemBase =
   'relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors';
@@ -298,6 +302,13 @@ export function AppShell() {
     setCollapsed(!collapsed);
     localStorage.setItem(COLLAPSED_KEY, collapsed ? '0' : '1');
   };
+  const [timelineCollapsed, setTimelineCollapsed] = useState(
+    () => localStorage.getItem(TIMELINE_COLLAPSED_KEY) === '1',
+  );
+  const toggleTimeline = () => {
+    setTimelineCollapsed(!timelineCollapsed);
+    localStorage.setItem(TIMELINE_COLLAPSED_KEY, timelineCollapsed ? '0' : '1');
+  };
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   const toggleLabel = collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên';
 
@@ -381,6 +392,49 @@ export function AppShell() {
                 <Outlet />
               </main>
             </div>
+
+            {/* Cột phải: thẻ mốc thời gian của kỳ. Chỉ cao bằng nội dung (kỳ một mốc thì thẻ ngắn, không
+                để một cột trống), dính đầu màn hình khi cuộn, thu gọn được thành một nút. Từ xl mới đủ
+                chỗ; dưới đó nằm trong ngăn kéo Menu. */}
+            <aside
+              aria-label="Mốc thời gian của kỳ"
+              className={cn(
+                'hidden shrink-0 transition-[width] duration-200 ease-out xl:block',
+                timelineCollapsed ? 'w-14' : 'w-64',
+              )}
+            >
+              <div className="sticky top-4 max-h-[calc(100svh-2rem)] overflow-y-auto p-3">
+                {timelineCollapsed ? (
+                  <Tip direct content="Mở mốc thời gian">
+                    <button
+                      type="button"
+                      onClick={toggleTimeline}
+                      aria-label="Mở mốc thời gian của kỳ"
+                      aria-expanded={false}
+                      className="border-border bg-surface text-muted-foreground hover:bg-accent hover:text-foreground grid size-9 place-items-center rounded-lg border"
+                    >
+                      <Milestone className="size-4" aria-hidden="true" />
+                    </button>
+                  </Tip>
+                ) : (
+                  <div className="border-border bg-surface rounded-xl border p-4">
+                    <MilestoneTimeline
+                      action={
+                        <button
+                          type="button"
+                          onClick={toggleTimeline}
+                          aria-label="Thu gọn mốc thời gian"
+                          aria-expanded
+                          className="text-muted-foreground hover:bg-accent hover:text-foreground grid size-6 place-items-center rounded-md"
+                        >
+                          <ChevronsRight className="size-3.5" aria-hidden="true" />
+                        </button>
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+            </aside>
           </div>
         </div>
 
@@ -401,6 +455,9 @@ export function AppShell() {
             </div>
             <div className="flex-1 overflow-y-auto py-4">
               <SideNav roles={navRoles} onNavigate={() => setNavOpen(false)} />
+              <div className="border-border mx-3 mt-6 border-t px-3 pt-4">
+                <MilestoneTimeline onNavigate={() => setNavOpen(false)} />
+              </div>
             </div>
             <div className="border-border border-t px-3 py-3">
               <div className="flex items-center gap-1">

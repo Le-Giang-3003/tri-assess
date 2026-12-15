@@ -6,6 +6,11 @@ export interface GoogleStart {
   expiresAt: string;
 }
 
+/** `GET /auth/password-policy` (NFR-06). */
+export interface PasswordPolicy {
+  minLength: number;
+}
+
 export type AuthErrorCode =
   | 'REDIRECT_URI_NOT_ALLOWED'
   | 'INVALID_STATE'

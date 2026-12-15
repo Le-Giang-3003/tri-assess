@@ -6,6 +6,7 @@ import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { SelectAllCheckbox } from '@/components/common/SelectAllCheckbox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTeam } from '@/features/acd/api/acd-api';
@@ -186,6 +187,12 @@ function WorkflowForm({
       </div>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Use case được bao phủ (ít nhất một)</legend>
+        <SelectAllCheckbox
+          total={useCases.data?.length ?? 0}
+          selected={useCases.data?.filter((uc) => picked.has(uc.id)).length ?? 0}
+          onSelectAll={() => setPicked(new Set(useCases.data?.map((uc) => uc.id)))}
+          onClear={() => setPicked(new Set())}
+        />
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {useCases.data?.map((uc) => (
             <Checkbox

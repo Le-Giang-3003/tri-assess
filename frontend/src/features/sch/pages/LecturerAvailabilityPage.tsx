@@ -1,20 +1,21 @@
 import { Check, Lock } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
+import { Select } from '@/components/common/Field';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
+import { ROUND_STATUS_LABEL } from '@/features/acd/labels';
 import { useWorkingRound } from '@/hooks/useMilestoneRounds';
 import { formatCount, formatDateTime } from '@/lib/format';
 
-import { useMyAvailability, useReplaceMyAvailability } from '../api/sch-api';
+import { useMyAvailability, useMySchedule, useReplaceMyAvailability } from '../api/sch-api';
 import { describeAvailability, timeLeft } from '../availability-summary';
 import { AvailabilityBoard } from '../components/AvailabilityBoard';
-import { PersonalScheduleNav } from '../components/PersonalScheduleNav';
 import { SCH_MESSAGES } from '../labels';
 
 export default function LecturerAvailabilityPage() {
@@ -39,8 +40,29 @@ function LecturerAvailability({
   };
 }) {
   const { working, roundId, explicitRound } = context;
+  const navigate = useNavigate();
   const availability = useMyAvailability(roundId);
   const replace = useReplaceMyAvailability(roundId);
+  const mySessions = useMySchedule({ roundId });
+  const sessions = useMemo(
+    () =>
+      new Map(
+        (mySessions.data ?? [])
+          .filter((x) => x.status !== 'Cancelled')
+          .map((x) => [
+            Date.parse(x.startAt),
+            {
+              id: x.reviewSessionId,
+              label: `Nhóm ${x.projectCode}`,
+              title: [x.roomCode ?? 'Chưa gán phòng', x.building, x.councilCode]
+                .filter(Boolean)
+                .join(' · '),
+              done: x.status === 'Completed',
+            },
+          ]),
+      ),
+    [mySessions.data],
+  );
 
   // Bản nháp chỉ tồn tại khi người dùng đã bấm chọn; chưa có thì hiện đúng dữ liệu server. Lưu xong
   // thì bỏ bản nháp và dữ liệu server (đã làm mới) tự là nguồn — không cần effect để đồng bộ.
@@ -83,7 +105,6 @@ function LecturerAvailability({
         title="Lịch của tôi"
         back={{ to: ROUTES.home, label: 'Trang chủ' }}
       >
-        <PersonalScheduleNav />
         <Skeleton rows={6} />
       </Page>
     );
@@ -95,7 +116,6 @@ function LecturerAvailability({
         title="Lịch của tôi"
         back={{ to: ROUTES.home, label: 'Trang chủ' }}
       >
-        <PersonalScheduleNav />
         {working.error ? (
           <ProblemNotice
             error={working.error}
@@ -111,15 +131,27 @@ function LecturerAvailability({
   return (
     <Page
       className="sch-workspace"
-      title={
-        availability.data
-          ? `Đăng ký lịch rảnh · ${availability.data.roundName}`
-          : 'Đăng ký lịch rảnh'
-      }
-      description="Bấm hoặc kéo chuột qua các ô bạn rảnh. Bấm vào ngày hay giờ để chọn cả cột, cả hàng."
+      title={availability.data ? `Lịch của tôi · ${availability.data.roundName}` : 'Lịch của tôi'}
+      description="Khi mốc đang mở đăng ký: bấm hoặc kéo chuột qua các ô bạn rảnh. Hết hạn thì ô xám là không chọn được, ô đặc có tên nhóm là phiên bạn tham gia."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
-      <PersonalScheduleNav />
+      {working.roundList.length > 1 && (
+        <label className="mb-4 flex items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Mốc</span>
+          <Select
+            aria-label="Mốc"
+            value={roundId}
+            onChange={(e) => void navigate(ROUTES.meAvailability(Number(e.target.value)))}
+            className="w-full sm:w-auto sm:min-w-[14rem]"
+          >
+            {working.roundList.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.sequence}. {r.name} · {ROUND_STATUS_LABEL[r.status]}
+              </option>
+            ))}
+          </Select>
+        </label>
+      )}
       <Loaded query={availability} rows={8}>
         {(data) => (
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -143,6 +175,7 @@ function LecturerAvailability({
                   disabled={!isOpen || replace.isPending}
                   saved={saveSuccess}
                   onChange={choose}
+                  sessions={sessions}
                 />
               )}
             </div>

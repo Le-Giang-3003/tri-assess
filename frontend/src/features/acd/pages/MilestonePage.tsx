@@ -9,6 +9,7 @@ import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { SelectAllCheckbox } from '@/components/common/SelectAllCheckbox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { COUNCIL_ROLE_LABEL } from '@/constants/roles';
@@ -510,6 +511,13 @@ function RequiredArtifacts({ roundId }: { roundId: number }) {
                 className="grid grid-cols-1 gap-2 sm:grid-cols-2"
               >
                 <legend className="sr-only">Tài liệu bắt buộc</legend>
+                <SelectAllCheckbox
+                  className="sm:col-span-2"
+                  total={t.available.length}
+                  selected={t.available.filter((a) => current.has(a.code)).length}
+                  onSelectAll={() => setPicked(new Set(t.available.map((a) => a.code)))}
+                  onClear={() => setPicked(new Set())}
+                />
                 {t.available.map((a) => (
                   <Checkbox
                     key={a.code}

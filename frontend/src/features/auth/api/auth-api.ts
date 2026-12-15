@@ -4,7 +4,7 @@ import { apiRequest, publicRequest } from '@/lib/api-client';
 import { useSession } from '@/stores/session';
 import type { AuthSession, Me } from '@/types/auth';
 
-import type { GoogleStart } from '../types';
+import type { GoogleStart, PasswordPolicy } from '../types';
 
 /** Route callback phía frontend — phải trùng `Google:AllowedRedirectUris` của backend. */
 export const googleRedirectUri = () => `${window.location.origin}/auth/callback`;
@@ -49,6 +49,15 @@ export function usePasswordSignIn() {
     mutationFn: (body: { email: string; password: string }) =>
       publicRequest<AuthSession>({ method: 'POST', url: '/auth/login', data: body }),
     onSuccess: setSession,
+  });
+}
+
+/** NFR-06: ngưỡng mật khẩu đang hiệu lực — công khai (trang đặt lại chạy khi chưa có phiên), đổi hiếm nên giữ cả phiên. */
+export function usePasswordPolicy() {
+  return useQuery({
+    queryKey: ['auth', 'password-policy'],
+    queryFn: () => publicRequest<PasswordPolicy>({ method: 'GET', url: '/auth/password-policy' }),
+    staleTime: Infinity,
   });
 }
 

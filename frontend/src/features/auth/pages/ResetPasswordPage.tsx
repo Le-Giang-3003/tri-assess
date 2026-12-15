@@ -9,29 +9,31 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ROUTES } from '@/constants/routes';
 
-import { useResetPassword } from '../api/auth-api';
+import { usePasswordPolicy, useResetPassword } from '../api/auth-api';
 import { AuthLayout } from '../components/AuthLayout';
 import { PasswordInput } from '../components/PasswordInput';
-import { newPasswordField, PASSWORD_HINT } from '../validation';
+import { newPasswordField, passwordHint } from '../validation';
 
-const schema = z
-  .object({
-    newPassword: newPasswordField,
-    confirm: z.string(),
-  })
-  .refine((v) => v.newPassword === v.confirm, {
-    path: ['confirm'],
-    message: 'Hai lần nhập không khớp.',
-  });
-type Values = z.infer<typeof schema>;
+const makeSchema = (minLength?: number) =>
+  z
+    .object({
+      newPassword: newPasswordField(minLength),
+      confirm: z.string(),
+    })
+    .refine((v) => v.newPassword === v.confirm, {
+      path: ['confirm'],
+      message: 'Hai lần nhập không khớp.',
+    });
+type Values = z.infer<ReturnType<typeof makeSchema>>;
 
 /** Route `/auth/reset-password?token=…` — FR-AUTH-05: đặt mật khẩu mới từ link trong email. */
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();
   const token = params.get('token');
   const reset = useResetPassword();
+  const minLength = usePasswordPolicy().data?.minLength;
   const form = useForm<Values>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(makeSchema(minLength)),
     defaultValues: { newPassword: '', confirm: '' },
   });
   const errors = form.formState.errors;
@@ -91,7 +93,7 @@ export default function ResetPasswordPage() {
                 {...form.register('newPassword')}
               />
               <p id="new-password-hint" className="text-muted-foreground text-xs">
-                {PASSWORD_HINT}
+                {passwordHint(minLength)}
               </p>
               {(errors.newPassword?.message ?? serverErrors?.[0]) && (
                 <p className="text-destructive text-xs">

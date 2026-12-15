@@ -4,7 +4,7 @@
 // người đọc tin là nhóm ổn.
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -133,7 +133,9 @@ describe('AnalyticsScreen', () => {
     ]);
     show(<AnalyticsScreen teamId={7} />);
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
-    expect(screen.getByText(/INTERNAL_ERROR/)).toBeInTheDocument();
+    // Mã nằm trong ô chi tiết của ProblemNotice, chỉ hiện khi người dùng mở nó ra.
+    fireEvent.click(screen.getByRole('button', { name: 'Xem chi tiết lỗi' }));
+    expect(await screen.findByText(/INTERNAL_ERROR/)).toBeInTheDocument();
   });
 });
 
