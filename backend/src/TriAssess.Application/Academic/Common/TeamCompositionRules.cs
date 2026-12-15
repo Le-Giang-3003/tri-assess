@@ -25,15 +25,14 @@ public static class TeamCompositionRules
     }
 
     /// <summary>
-    /// Tối đa <c>AcademicDefaults.MaxSupervisorsPerTeam</c> GVHD, và nếu có GVHD thì đúng một
+    /// Tối đa <c>AcademicOptions.MaxSupervisorsPerTeam</c> GVHD, và nếu có GVHD thì đúng một
     /// người là chính (BR-13).
     /// </summary>
-    public static void EnsureSupervisorShape(int supervisorCount, int primaryCount)
+    public static void EnsureSupervisorShape(int supervisorCount, int primaryCount, int maxSupervisors)
     {
-        if (supervisorCount > AcademicDefaults.MaxSupervisorsPerTeam)
+        if (supervisorCount > maxSupervisors)
         {
-            throw AcademicErrors.TeamTooManySupervisors(
-                AcademicDefaults.MaxSupervisorsPerTeam, supervisorCount);
+            throw AcademicErrors.TeamTooManySupervisors(maxSupervisors, supervisorCount);
         }
 
         if (supervisorCount > 0 && primaryCount != 1)

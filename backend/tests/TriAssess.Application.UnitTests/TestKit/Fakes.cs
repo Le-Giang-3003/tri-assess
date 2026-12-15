@@ -332,6 +332,16 @@ public static class TestOptions
         return Microsoft.Extensions.Options.Options.Create(options);
     }
 
+    public static IOptions<SchedulingOptions> Scheduling() =>
+        Microsoft.Extensions.Options.Options.Create(new SchedulingOptions());
+
+    public static IOptions<AcademicOptions> Academic(Action<AcademicOptions>? configure = null)
+    {
+        var options = new AcademicOptions();
+        configure?.Invoke(options);
+        return Microsoft.Extensions.Options.Options.Create(options);
+    }
+
     public static IOptions<FrontendOptions> Frontend(Action<FrontendOptions>? configure = null)
     {
         var options = new FrontendOptions();

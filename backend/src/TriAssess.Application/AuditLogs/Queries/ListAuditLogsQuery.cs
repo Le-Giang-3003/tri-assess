@@ -2,8 +2,10 @@ using System.Text.Json;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Models;
+using TriAssess.Application.Common.Options;
 using TriAssess.Application.Users.Common;
 using TriAssess.Domain.SystemConfig;
 
@@ -47,17 +49,16 @@ public sealed record AuditLogItemDto
 
 public sealed class ListAuditLogsQueryValidator : AbstractValidator<ListAuditLogsQuery>
 {
-    /// <summary>Khoảng tối đa — bảng lớn nhất hệ thống, không giới hạn thì vượt NFR-01 (SRS 1.2).</summary>
-    public static readonly TimeSpan MaxRange = TimeSpan.FromDays(31);
-
     private static readonly string[] Actions =
     [
         AuditActions.Create, AuditActions.Update, AuditActions.Delete,
         AuditActions.Login, AuditActions.Export, AuditActions.GitHubUsernameReleased,
     ];
 
-    public ListAuditLogsQueryValidator()
+    public ListAuditLogsQueryValidator(IOptions<AuditLogsOptions> options)
     {
+        var maxRange = TimeSpan.FromDays(options.Value.MaxRangeDays);
+
         RuleFor(x => x.FromAt).NotNull().WithMessage("fromAt là bắt buộc.");
         RuleFor(x => x.ToAt).NotNull().WithMessage("toAt là bắt buộc.");
 
@@ -65,9 +66,9 @@ public sealed class ListAuditLogsQueryValidator : AbstractValidator<ListAuditLog
             .Must((query, toAt) => toAt > query.FromAt)
             .When(x => x.FromAt.HasValue && x.ToAt.HasValue)
             .WithMessage("toAt phải sau fromAt.")
-            .Must((query, toAt) => toAt - query.FromAt <= MaxRange)
+            .Must((query, toAt) => toAt - query.FromAt <= maxRange)
             .When(x => x.FromAt.HasValue && x.ToAt.HasValue)
-            .WithMessage("Khoảng thời gian tối đa 31 ngày.");
+            .WithMessage($"Khoảng thời gian tối đa {options.Value.MaxRangeDays} ngày.");
 
         RuleFor(x => x.EntityType)
             .NotEmpty().When(x => !string.IsNullOrEmpty(x.EntityId))

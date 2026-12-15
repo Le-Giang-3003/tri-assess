@@ -16,7 +16,7 @@ code (IDE tooltip, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR
 interface vẫn ở `docs/api/<module>.md`; khi hai bên lệch thì file module đúng, vì nó được cập nhật
 từ code trong cùng PR (checklist §5 #12). Ở đây chỉ có ghi chú ngắn kèm ràng buộc phân quyền.
 
-Tính tới 2026-12-12 (commit cuối chạm vào `Controllers/`): **219 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
+Tính tới 2026-12-12 (commit cuối chạm vào `Controllers/`): **220 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
 
 **Ghi chú của từng module nằm ở file riêng** — `docs/api/endpoint-notes/<module>.md`. File này chỉ còn
 mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ cũng đang làm đúng một module, nên 11 phần còn lại chỉ làm trôi thanh cuộn.
@@ -25,7 +25,7 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 
 | Module | Ghi chú | Hợp đồng HTTP | Class | Action | Chỗ chưa chuẩn |
 | --- | --- | --- | ---: | ---: | ---: |
-| **AUTH** | [`endpoint-notes/auth.md`](endpoint-notes/auth.md) | [`auth.md`](auth.md) | 1 | 9 | — |
+| **AUTH** | [`endpoint-notes/auth.md`](endpoint-notes/auth.md) | [`auth.md`](auth.md) | 1 | 10 | — |
 | **USR** | [`endpoint-notes/usr.md`](endpoint-notes/usr.md) | [`usr.md`](usr.md) | 7 | 32 | — |
 | **ACD** | [`endpoint-notes/acd.md`](endpoint-notes/acd.md) | [`acd.md`](acd.md) | 5 | 30 | — |
 | **REG** | [`endpoint-notes/reg.md`](endpoint-notes/reg.md) | [`reg.md`](reg.md) | 4 | 20 | — |
@@ -37,13 +37,13 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 | **AI** | [`endpoint-notes/ai.md`](endpoint-notes/ai.md) | [`ai.md`](ai.md) | 1 | 9 | — |
 | **TRI** | [`endpoint-notes/tri.md`](endpoint-notes/tri.md) | [`tri.md`](tri.md) | 4 | 25 | — |
 | **RPT** | [`endpoint-notes/rpt.md`](endpoint-notes/rpt.md) | [`rpt.md`](rpt.md) | 2 | 8 | — |
-| | | | **40** | **219** | **0** |
+| | | | **40** | **220** | **0** |
 
 ### 40 controller class, tra theo tên
 
 | Module | Controller | Route gốc | Action |
 | --- | --- | --- | ---: |
-| **AUTH** | [`AuthController`](endpoint-notes/auth.md#authcontroller) | `/api/v1/auth` | 9 |
+| **AUTH** | [`AuthController`](endpoint-notes/auth.md#authcontroller) | `/api/v1/auth` | 10 |
 | **USR** | [`AuditLogsController`](endpoint-notes/usr.md#auditlogscontroller) | `/api/v1/audit-logs` | 1 |
 |  | [`MeController`](endpoint-notes/usr.md#mecontroller) | `/api/v1/me` | 8 |
 |  | [`PrivacyNoticeAdminController`](endpoint-notes/usr.md#privacynoticeadmincontroller) | `/api/v1/privacy-notice` | 5 |

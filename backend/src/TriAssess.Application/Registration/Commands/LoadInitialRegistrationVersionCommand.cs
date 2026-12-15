@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Registration.Common;
+using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Registration;
 
 namespace TriAssess.Application.Registration.Commands;
@@ -220,7 +221,7 @@ internal static class RegistrationFormUpload
     /// văn bản nên lớn hơn thế gần như chắc chắn là file sai, và dùng chung con số của NFR-07
     /// tránh việc có hai trần khác nhau cho hai loại file cùng là minh chứng.
     /// </summary>
-    public const long MaxFileBytes = 50L * 1024 * 1024;
+    public const long MaxFileBytes = ArtifactFileRules.MaxFileBytes;
 
     /// <summary>Phiếu đăng ký là tài liệu văn bản — Database Design §4.1.</summary>
     public static readonly IReadOnlyList<string> AllowedExtensions = [".docx", ".pdf"];

@@ -13,6 +13,21 @@ public sealed class AuthEndpointTests(ApiTestFixture fixture)
 {
     private TriAssessApiFactory Factory => fixture.Factory;
 
+    // ── NFR-06 · GET /auth/password-policy ────────────────────────────────────
+
+    private sealed record PasswordPolicyResponse(int MinLength);
+
+    [Fact]
+    public async Task Password_policy_khong_can_dang_nhap_va_tra_dung_nguong_cau_hinh()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync("/api/v1/auth/password-policy");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.ReadAsync<PasswordPolicyResponse>()).MinLength.Should().Be(10);
+    }
+
     // ── FR-AUTH-01 · GET /auth/google/start ───────────────────────────────────
 
     [Fact]

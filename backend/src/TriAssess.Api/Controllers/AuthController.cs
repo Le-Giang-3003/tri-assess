@@ -31,6 +31,21 @@ namespace TriAssess.Api.Controllers;
 public sealed class AuthController(ISender sender) : ApiControllerBase
 {
     /// <summary>
+    /// FR-AUTH-03, FR-AUTH-05 · Chính sách mật khẩu đang hiệu lực (<c>minLength</c>, NFR-06) — công khai
+    /// vì trang đặt lại mật khẩu chạy khi chưa có phiên.
+    /// </summary>
+    /// <remarks>
+    /// Lỗi: không có lỗi nghiệp vụ riêng — chỉ INTERNAL_ERROR khi cấu hình hỏng.
+    /// </remarks>
+    [HttpGet("password-policy")]
+    [AllowAnonymous]
+    [ProducesResponseType<ApiResponse<PasswordPolicyDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<ApiResponse<PasswordPolicyDto>>> GetPasswordPolicy(
+        CancellationToken cancellationToken) =>
+        Payload(await sender.Send(new GetPasswordPolicyQuery(), cancellationToken));
+
+    /// <summary>
     /// FR-AUTH-01 · Bắt đầu đăng nhập Google: trả URL authorize và <c>state</c>.
     /// </summary>
     /// <remarks>Lỗi: VALIDATION_FAILED · REDIRECT_URI_NOT_ALLOWED.</remarks>

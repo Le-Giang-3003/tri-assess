@@ -30,13 +30,13 @@ public sealed class ScheduleRunTests : IDisposable
     }
 
     private StartScheduleRunCommandHandler Start() =>
-        new(_fixture.Db.Context, _jobQueue, _currentUser, _clock);
+        new(_fixture.Db.Context, _jobQueue, _currentUser, _clock, TestOptions.Scheduling());
 
     private StartRoomAssignmentRunCommandHandler StartPhase2() =>
-        new(_fixture.Db.Context, _jobQueue, _currentUser, _clock);
+        new(_fixture.Db.Context, _jobQueue, _currentUser, _clock, TestOptions.Scheduling());
 
     private ScheduleRunProcessor Processor() =>
-        new(_fixture.Db.Context, _clock, NullLogger<ScheduleRunProcessor>.Instance);
+        new(_fixture.Db.Context, _clock, NullLogger<ScheduleRunProcessor>.Instance, TestOptions.Scheduling());
 
     private ApplyScheduleRunCommandHandler Apply() =>
         new(_fixture.Db.Context, LockAt(), _clock);

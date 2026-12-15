@@ -1,3 +1,4 @@
+using TriAssess.Application.Common.Options;
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Academic.Commands;
 using TriAssess.Application.Academic.Queries;
@@ -21,7 +22,7 @@ public sealed class RoundConfigurationTests : IDisposable
 {
     private readonly TestDatabase _db = new();
 
-    private CreateRoundCommandHandler Create() => new(_db.Context);
+    private CreateRoundCommandHandler Create() => new(_db.Context, TestOptions.Academic());
     private UpdateRoundCommandHandler Update() => new(_db.Context);
     private ReplaceRoundCouncilRolesCommandHandler ReplaceRoles() => new(_db.Context);
     private ReplaceRoundRequiredArtifactTypesCommandHandler ReplaceTags() => new(_db.Context);
@@ -70,9 +71,9 @@ public sealed class RoundConfigurationTests : IDisposable
         round.CouncilRoles.Should().HaveCount(expectedCouncilRoleCount,
             "mốc không có vai hội đồng nào sẽ bị chặn ngay ở Draft → SlotRegistration");
 
-        round.RequiredTeamSlots.Should().Be(AcademicDefaults.RequiredTeamSlots);
-        round.TeamsPerCouncilSlot.Should().Be(AcademicDefaults.TeamsPerCouncilSlot);
-        round.DecisionPublishHours.Should().Be(AcademicDefaults.DecisionPublishHours);
+        round.RequiredTeamSlots.Should().Be(new AcademicOptions().RequiredTeamSlots);
+        round.TeamsPerCouncilSlot.Should().Be(new AcademicOptions().TeamsPerCouncilSlot);
+        round.DecisionPublishHours.Should().Be(new AcademicOptions().DecisionPublishHours);
     }
 
     [Fact]

@@ -29,7 +29,7 @@ public sealed class ImportTests : IDisposable
     private readonly FakeClock _clock = FakeClock.At(2026, 10, 23, 9);
 
     private LecturerListImporter LecturerImporter() => new(_db.Context, _clock);
-    private TeamListImporter TeamImporter() => new(_db.Context, _clock);
+    private TeamListImporter TeamImporter() => new(_db.Context, _clock, TestOptions.Academic());
 
     /// <summary>Dựng một bảng tính từ tên cột và các dòng giá trị.</summary>
     private static SpreadsheetTable Table(

@@ -1,3 +1,5 @@
+using TriAssess.Application.Common.Options;
+using Microsoft.Extensions.Options;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -104,7 +106,7 @@ internal sealed class CreateRoundCommandValidator : AbstractValidator<CreateRoun
 /// SOURCE_ROUND_NOT_BINDING · ARTIFACT_TYPE_INACTIVE · NOT_FOUND · FORBIDDEN_ROLE.
 /// </para>
 /// </remarks>
-public sealed class CreateRoundCommandHandler(IApplicationDbContext db)
+public sealed class CreateRoundCommandHandler(IApplicationDbContext db, IOptions<AcademicOptions> academic)
     : IRequestHandler<CreateRoundCommand, RoundDto>
 {
     public async Task<RoundDto> Handle(CreateRoundCommand request, CancellationToken cancellationToken)
@@ -146,11 +148,11 @@ public sealed class CreateRoundCommandHandler(IApplicationDbContext db)
             SourceRoundId = request.SourceRoundId,
             SlotRegistrationDeadline = request.SlotRegistrationDeadline,
             FinalizeCutoffHours = request.FinalizeCutoffHours ?? 0,
-            RequiredTeamSlots = request.RequiredTeamSlots ?? AcademicDefaults.RequiredTeamSlots,
-            TeamsPerCouncilSlot = request.TeamsPerCouncilSlot ?? AcademicDefaults.TeamsPerCouncilSlot,
+            RequiredTeamSlots = request.RequiredTeamSlots ?? academic.Value.RequiredTeamSlots,
+            TeamsPerCouncilSlot = request.TeamsPerCouncilSlot ?? academic.Value.TeamsPerCouncilSlot,
             MaxSessionsPerLecturer = request.MaxSessionsPerLecturer,
             ReviewerPolicy = request.ReviewerPolicy ?? defaults.ReviewerPolicy,
-            DecisionPublishHours = request.DecisionPublishHours ?? AcademicDefaults.DecisionPublishHours,
+            DecisionPublishHours = request.DecisionPublishHours ?? academic.Value.DecisionPublishHours,
             Status = RoundStatuses.Draft,
         };
 

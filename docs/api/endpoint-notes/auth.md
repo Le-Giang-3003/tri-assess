@@ -7,23 +7,31 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**1 controller class · 9 action.** Mục lục cả 219 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/auth.md`](../auth.md), và **nó đúng khi hai bên lệch**.
+**1 controller class · 10 action.** Mục lục cả 220 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/auth.md`](../auth.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
-| [`AuthController`](#authcontroller) | `/api/v1/auth` | 9 |
+| [`AuthController`](#authcontroller) | `/api/v1/auth` | 10 |
 
 ---
 
 ## AuthController
 
-`/api/v1/auth` · `AuthController.cs` · 9 action
+`/api/v1/auth` · `AuthController.cs` · 10 action
 
 Module AUTH — 9 endpoint của FR-AUTH-01…06. Hợp đồng đầy đủ ở `docs/api/auth.md`.
 
 Controller chỉ nhận request, gọi `IMediator` và trả kết quả. KHÔNG có `if` nghiệp vụ nào ở đây (CLAUDE.md §2.4) — mọi quy tắc nằm trong handler, mọi lỗi đi qua `AppExceptionHandler`.
 
 Cả controller được miễn trừ khỏi màn chặn BR-38: người chưa có phiên thì chưa xác nhận được, và `/auth/me` là nơi frontend biết mình cần xác nhận gì.
+
+### `GET /api/v1/auth/password-policy`
+
+*Action* `GetPasswordPolicy` · *Quyền* **ẩn danh**
+
+FR-AUTH-03, FR-AUTH-05 · Chính sách mật khẩu đang hiệu lực (`minLength`, NFR-06) — công khai vì trang đặt lại mật khẩu chạy khi chưa có phiên.
+
+Lỗi: không có lỗi nghiệp vụ riêng — chỉ INTERNAL_ERROR khi cấu hình hỏng.
 
 ### `GET /api/v1/auth/google/start`
 

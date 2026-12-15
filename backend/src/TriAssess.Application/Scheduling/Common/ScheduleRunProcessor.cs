@@ -1,3 +1,5 @@
+using TriAssess.Application.Common.Options;
+using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TriAssess.Application.Common.Abstractions;
@@ -24,7 +26,8 @@ namespace TriAssess.Application.Scheduling.Common;
 public sealed class ScheduleRunProcessor(
     IApplicationDbContext db,
     IDateTimeProvider clock,
-    ILogger<ScheduleRunProcessor> logger)
+    ILogger<ScheduleRunProcessor> logger,
+    IOptions<SchedulingOptions> weights)
 {
     public async Task ProcessAsync(int scheduleRunId, CancellationToken cancellationToken)
     {
@@ -133,16 +136,16 @@ public sealed class ScheduleRunProcessor(
     /// Bộ trọng số đã lưu cùng lần chạy. Hỏng JSON thì dùng mặc định thay vì làm lần chạy đổ: đó
     /// là dữ liệu của chính hệ thống, và một lần chạy có kết quả còn hữu ích hơn một lần chạy lỗi.
     /// </summary>
-    private static SchedulingParameters ReadParameters(ScheduleRun run)
+    private SchedulingParameters ReadParameters(ScheduleRun run)
     {
         try
         {
             return System.Text.Json.JsonSerializer.Deserialize<SchedulingParameters>(run.Parameters)
-                ?? SchedulingParameters.Default;
+                ?? weights.Value.ToParameters();
         }
         catch (System.Text.Json.JsonException)
         {
-            return SchedulingParameters.Default;
+            return weights.Value.ToParameters();
         }
     }
 }

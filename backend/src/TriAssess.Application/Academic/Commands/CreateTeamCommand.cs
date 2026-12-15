@@ -1,3 +1,5 @@
+using TriAssess.Application.Common.Options;
+using Microsoft.Extensions.Options;
 using System.Data;
 using FluentValidation;
 using MediatR;
@@ -83,7 +85,7 @@ internal sealed class CreateTeamCommandValidator : AbstractValidator<CreateTeamC
 /// NOT_FOUND · FORBIDDEN_ROLE · CONFLICT.
 /// </para>
 /// </remarks>
-public sealed class CreateTeamCommandHandler(IApplicationDbContext db, IDateTimeProvider clock)
+public sealed class CreateTeamCommandHandler(IApplicationDbContext db, IDateTimeProvider clock, IOptions<AcademicOptions> academic)
     : IRequestHandler<CreateTeamCommand, TeamDetailDto>
 {
     public async Task<TeamDetailDto> Handle(CreateTeamCommand request, CancellationToken cancellationToken)
@@ -97,7 +99,8 @@ public sealed class CreateTeamCommandHandler(IApplicationDbContext db, IDateTime
 
         TeamCompositionRules.EnsureSupervisorShape(
             request.Supervisors.Count,
-            request.Supervisors.Count(s => s.IsPrimary));
+            request.Supervisors.Count(s => s.IsPrimary),
+                academic.Value.MaxSupervisorsPerTeam);
 
         await TeamCompositionRules.EnsureStudentsExistAsync(
             db, request.Members.Select(m => m.StudentId).ToList(), cancellationToken);

@@ -1,3 +1,5 @@
+using TriAssess.Application.Common.Options;
+using Microsoft.Extensions.Options;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -68,7 +70,8 @@ public sealed class StartScheduleRunCommandHandler(
     IApplicationDbContext db,
     IBackgroundJobQueue jobQueue,
     ICurrentUser currentUser,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    IOptions<SchedulingOptions> weights)
     : IRequestHandler<StartScheduleRunCommand, ScheduleRunDto>
 {
     public async Task<ScheduleRunDto> Handle(
@@ -89,7 +92,7 @@ public sealed class StartScheduleRunCommandHandler(
             RoundId = round.Id,
             RunType = ScheduleRunTypes.TeamScheduling,
             Algorithm = ScheduleAlgorithms.Greedy,
-            Parameters = (request.Parameters ?? SchedulingParameters.Default).ToJson(),
+            Parameters = (request.Parameters ?? weights.Value.ToParameters()).ToJson(),
             Status = ScheduleRunStatuses.Running,
             TriggeredByUserId = currentUser.RequireUserId(),
             StartedAt = clock.UtcNow,
@@ -133,7 +136,8 @@ public sealed class StartRoomAssignmentRunCommandHandler(
     IApplicationDbContext db,
     IBackgroundJobQueue jobQueue,
     ICurrentUser currentUser,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    IOptions<SchedulingOptions> weights)
     : IRequestHandler<StartRoomAssignmentRunCommand, ScheduleRunDto>
 {
     public async Task<ScheduleRunDto> Handle(
@@ -156,7 +160,7 @@ public sealed class StartRoomAssignmentRunCommandHandler(
             RoundId = round.Id,
             RunType = ScheduleRunTypes.RoomAssignment,
             Algorithm = ScheduleAlgorithms.Greedy,
-            Parameters = (request.Parameters ?? SchedulingParameters.Default).ToJson(),
+            Parameters = (request.Parameters ?? weights.Value.ToParameters()).ToJson(),
             Status = ScheduleRunStatuses.Running,
             TriggeredByUserId = currentUser.RequireUserId(),
             StartedAt = clock.UtcNow,

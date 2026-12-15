@@ -1,3 +1,5 @@
+using TriAssess.Application.Common.Options;
+using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
@@ -41,7 +43,7 @@ namespace TriAssess.Application.Academic.Common;
 /// gõ sai sẽ sinh ra một giảng viên ảo đủ điều kiện ngồi hội đồng.
 /// </para>
 /// </remarks>
-public sealed class TeamListImporter(IApplicationDbContext db, IDateTimeProvider clock)
+public sealed class TeamListImporter(IApplicationDbContext db, IDateTimeProvider clock, IOptions<AcademicOptions> academic)
 {
     /// <summary>Xử lý cả bảng cho một kỳ; ghi bằng MỘT <c>SaveChangesAsync</c>.</summary>
     public async Task<ImportOutcome> ImportAsync(
@@ -225,7 +227,7 @@ public sealed class TeamListImporter(IApplicationDbContext db, IDateTimeProvider
     /// Kiểm một nhóm như một TẬP: đúng một leader (BR-05), tối đa 2 GVHD (BR-13), GVHD đã được
     /// import. Nhóm không thoả thì mọi dòng của nó nhận cùng một lý do.
     /// </summary>
-    private static AcceptedTeamGroup? ValidateGroup(
+    private AcceptedTeamGroup? ValidateGroup(
         TeamGroup group,
         Dictionary<string, Lecturer> lecturersByEmail,
         List<ImportRowError> errors)
@@ -253,13 +255,13 @@ public sealed class TeamListImporter(IApplicationDbContext db, IDateTimeProvider
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        if (supervisorEmails.Count > AcademicDefaults.MaxSupervisorsPerTeam)
+        if (supervisorEmails.Count > academic.Value.MaxSupervisorsPerTeam)
         {
             RejectGroup(
                 group,
                 errors,
                 $"Nhóm {group.ProjectCode} khai {supervisorEmails.Count} GVHD; "
-                + $"tối đa {AcademicDefaults.MaxSupervisorsPerTeam} (BR-13).");
+                + $"tối đa {academic.Value.MaxSupervisorsPerTeam} (BR-13).");
 
             return null;
         }
