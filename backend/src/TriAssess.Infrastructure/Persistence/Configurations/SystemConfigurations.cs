@@ -104,6 +104,11 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 
         builder.HasIndex(a => new { a.EntityType, a.EntityId }).HasDatabaseName("IX_AuditLogs_Entity");
         builder.HasIndex(a => new { a.UserId, a.CreatedAt }).HasDatabaseName("IX_AuditLogs_UserId_CreatedAt");
+        // FR-USR-03: màn Audit log lọc theo khoảng CreatedAt rồi sắp CreatedAt, Id giảm dần. Thiếu chỉ mục này
+        // SQL Server quét cả bảng (cột JSON nvarchar(max) làm dòng rất nặng) và sắp xếp lại ở cả COUNT lẫn trang.
+        builder.HasIndex(a => new { a.CreatedAt, a.Id })
+            .IsDescending(true, true)
+            .HasDatabaseName("IX_AuditLogs_CreatedAt_Id");
 
         // KHÔNG khai navigation sang User: audit log phải sống sót cả khi dữ liệu liên quan đổi,
         // và UserId = null là hợp lệ (hành động của hệ thống).

@@ -3306,6 +3306,10 @@ namespace TriAssess.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt", "Id")
+                        .IsDescending()
+                        .HasDatabaseName("IX_AuditLogs_CreatedAt_Id");
+
                     b.HasIndex("EntityType", "EntityId")
                         .HasDatabaseName("IX_AuditLogs_Entity");
 
