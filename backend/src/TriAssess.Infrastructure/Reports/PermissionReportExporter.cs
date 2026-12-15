@@ -10,7 +10,8 @@ namespace TriAssess.Infrastructure.Reports;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Excel có ba sheet: <b>Phân quyền</b> (bảng phẳng để lọc), <b>Xung đột</b> (thứ cần sửa trước buổi)
+/// Excel có bốn sheet: <b>Theo người</b> (mỗi người một dòng — đọc cho nhanh), <b>Phân quyền</b> (bảng
+/// phẳng, mỗi cặp người × vai một dòng, để lọc và đúng FR-USR-06), <b>Xung đột</b> (thứ cần sửa trước buổi)
 /// và <b>Thông tin</b> (phạm vi và thời điểm xuất — file rời khỏi hệ thống thì phải tự nói nó là gì).
 /// </para>
 /// <para>
@@ -24,6 +25,11 @@ public sealed class PermissionReportExporter : IPermissionReportExporter
     [
         "Email", "Họ tên", "Mã", "Tài khoản hoạt động", "Loại", "Role / vai",
         "Kỳ", "Mã nhóm", "Mốc", "Hội đồng", "Ngày cấp (UTC)",
+    ];
+
+    private static readonly string[] PersonHeaders =
+    [
+        "Email", "Họ tên", "Mã", "Tài khoản hoạt động", "Role tài khoản", "Thành viên nhóm", "GVHD nhóm", "Hội đồng",
     ];
 
     private static readonly string[] ConflictHeaders =
@@ -50,6 +56,27 @@ public sealed class PermissionReportExporter : IPermissionReportExporter
             r.TermCode, r.ProjectCode, r.RoundName, r.CouncilCode, r.GrantedAt?.ToString("yyyy-MM-dd HH:mm"),
         });
 
+    /// <summary>
+    /// Gộp bảng phẳng về một dòng mỗi người: một email có thể giữ nhiều vai (vừa GVHD vừa hội đồng...) nên
+    /// bảng phẳng lặp email trên nhiều dòng và nhìn như bị trùng. Dòng ở đây chỉ để đọc, không thay bảng phẳng.
+    /// </summary>
+    public static IEnumerable<string?[]> PersonValues(PermissionReportDto report) =>
+        report.Rows.GroupBy(r => r.UserId).Select(g =>
+        {
+            var first = g.First();
+            string Join(string kind, Func<PermissionReportRowDto, string> text) =>
+                string.Join("; ", g.Where(r => r.Kind == kind).Select(text).Distinct());
+
+            return new[]
+            {
+                first.Email, first.FullName, first.PersonCode, first.IsActive ? "Có" : "Không",
+                Join(PermissionAssignmentKinds.AccountRole, r => r.Role),
+                Join(PermissionAssignmentKinds.TeamMember, r => $"{r.ProjectCode} ({r.Role})"),
+                Join(PermissionAssignmentKinds.TeamSupervisor, r => $"{r.ProjectCode} ({r.Role})"),
+                Join(PermissionAssignmentKinds.CouncilMember, r => $"{r.CouncilCode} · {r.RoundName} ({r.Role})"),
+            };
+        });
+
     private static IEnumerable<string?[]> ConflictValues(PermissionReportDto report) =>
         report.Conflicts.Select(c => new[]
         {
@@ -61,6 +88,7 @@ public sealed class PermissionReportExporter : IPermissionReportExporter
     {
         using var workbook = new XLWorkbook();
 
+        WriteTable(workbook.Worksheets.Add("Theo người"), PersonHeaders, PersonValues(report));
         WriteTable(workbook.Worksheets.Add("Phân quyền"), RowHeaders, RowValues(report));
         WriteTable(workbook.Worksheets.Add("Xung đột"), ConflictHeaders, ConflictValues(report));
 

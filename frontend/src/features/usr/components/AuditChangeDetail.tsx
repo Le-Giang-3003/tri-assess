@@ -81,13 +81,14 @@ export function AuditChangeDetail({ item }: { item: AuditLogItem }) {
         <span className="text-muted-foreground min-w-0 truncate" title={names}>
           <span className="figures">{fields.length}</span> trường · {names}
         </span>
-        <Dialog.Trigger className="border-border hover:bg-accent inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border px-2 text-xs transition-colors">
-          <PanelRightOpen className="size-3.5" aria-hidden="true" />
-          Chi tiết
+        <Dialog.Trigger
+          title="Chi tiết"
+          className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors"
+        >
+          <PanelRightOpen className="size-4" aria-hidden="true" />
           <span className="sr-only">
-            {' '}
-            — {ACTION_LABEL[item.action] ?? item.action} {AUDIT_ENTITY_LABEL[item.entityType]} #
-            {item.entityId}
+            Chi tiết — {ACTION_LABEL[item.action] ?? item.action}{' '}
+            {AUDIT_ENTITY_LABEL[item.entityType]} #{item.entityId}
           </span>
         </Dialog.Trigger>
       </span>
@@ -96,7 +97,7 @@ export function AuditChangeDetail({ item }: { item: AuditLogItem }) {
         <Dialog.Overlay className="bg-foreground/30 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-40 duration-200" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="border-border bg-surface-raised data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:animate-in data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-50 flex w-[min(36rem,100vw)] flex-col border-l shadow-xl dark:shadow-none duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          className="border-border bg-surface-raised data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:animate-in data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-50 flex w-[min(36rem,100vw)] flex-col border-l shadow-xl duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] dark:shadow-none"
         >
           <header className="border-border flex items-start justify-between gap-3 border-b px-5 py-4">
             <div className="min-w-0 space-y-1">

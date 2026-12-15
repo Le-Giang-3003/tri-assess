@@ -526,7 +526,7 @@ của người có phân công trong phạm vi đó.
 **Nội dung file** — một dòng cho mỗi cặp *người × (role hoặc phân công)*: email, họ tên, mã SV/GV, tài khoản hoạt
 động, loại (`AccountRole` · `TeamMember` · `TeamSupervisor` · `CouncilMember`), role / vai (`Leader` · `Member` ·
 `Primary` · `Secondary` · vai hội đồng), kỳ, mã nhóm, mốc, hội đồng, ngày cấp (trống với GVHD và hội đồng — hai
-bảng đó không lưu ngày). `.xlsx` có ba sheet *Phân quyền*, *Xung đột*, *Thông tin*; `.csv` (UTF-8 có BOM) ghi
+bảng đó không lưu ngày). `.xlsx` có bốn sheet *Theo người* (một dòng mỗi người, gộp các vai — để đọc), *Phân quyền* (bảng phẳng nói trên), *Xung đột*, *Thông tin*; `.csv` (UTF-8 có BOM) ghi
 bảng xung đột nối sau một dòng `# Xung đột`.
 
 **Lỗi riêng**

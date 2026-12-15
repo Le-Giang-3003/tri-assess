@@ -286,7 +286,7 @@ export default function UsersPage() {
         aria-label="Lọc người dùng"
         className="usr-filter-panel"
       >
-        <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-4">
+        <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-start xl:gap-4">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
             <Field label="Tìm">
               {(a) => (

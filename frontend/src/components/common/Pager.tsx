@@ -63,23 +63,27 @@ export function Pager({
           </span>
         )}
       </div>
-      <div className="flex gap-2">
+      <div className="flex items-center gap-1">
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
+          size="icon"
+          title="Trang trước"
+          aria-label="Trang trước"
           disabled={page <= 1}
           onClick={() => onPage(page - 1)}
         >
           <ChevronLeft aria-hidden="true" />
-          Trang trước
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
+          size="icon"
+          title="Trang sau"
+          aria-label="Trang sau"
           disabled={page >= totalPages}
           onClick={() => onPage(page + 1)}
         >
-          Trang sau
           <ChevronRight aria-hidden="true" />
         </Button>
       </div>

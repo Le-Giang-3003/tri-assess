@@ -208,6 +208,18 @@ public sealed class PermissionReportTests : IDisposable
         report.Rows.Select(r => r.UserId).Should().BeSubsetOf(_fixture.Lecturers.Select(l => l.UserId));
     }
 
+    [Fact]
+    public async Task Sheet_theo_nguoi_gop_nhieu_vai_cua_mot_email_thanh_mot_dong()
+    {
+        ScheduleTeam();
+        var report = await Builder().BuildAsync(new(_fixture.Term.Id, null, null, null), TestDatabase.Now, default);
+
+        var people = PermissionReportExporter.PersonValues(report).ToList();
+
+        people.Select(p => p[0]).Should().OnlyHaveUniqueItems();
+        people.Count.Should().Be(report.Rows.Select(r => r.UserId).Distinct().Count());
+    }
+
     // ── Job xuất file ────────────────────────────────────────────────────────────
 
     private PermissionReportExportProcessor Processor(IGeneratedReportStore store) => new(
