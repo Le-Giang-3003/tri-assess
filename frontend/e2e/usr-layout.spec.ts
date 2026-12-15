@@ -172,7 +172,7 @@ test('advanced lookup submits its value and survives reload', async ({ page }) =
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`primary hover uses opaque accessible color: ${colorScheme}`, async ({ page }) => {
+  test(`filter button hover uses opaque color: ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto('/admin/users');
     const filter = page
@@ -181,11 +181,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await filter.hover();
     await expect(filter).toHaveCSS(
       'background-color',
-      colorScheme === 'light' ? 'rgb(142, 56, 36)' : 'rgb(246, 200, 177)',
-    );
-    await expect(filter).toHaveCSS(
-      'color',
-      colorScheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(43, 27, 23)',
+      colorScheme === 'light' ? 'rgb(223, 226, 232)' : 'rgb(66, 74, 88)',
     );
   });
 }

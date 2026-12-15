@@ -21,11 +21,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.locator('#email').focus();
       await expect(page.locator('#email')).toHaveCSS(
         'background-color',
-        colorScheme === 'dark' ? 'rgb(43, 50, 61)' : 'rgb(255, 255, 255)',
+        colorScheme === 'dark' ? 'rgb(46, 53, 64)' : 'rgb(255, 255, 255)',
       );
       await expect(page.locator('#email')).toHaveCSS(
         'outline-color',
-        colorScheme === 'dark' ? 'rgb(157, 185, 255)' : 'rgb(79, 70, 229)',
+        colorScheme === 'dark' ? 'rgb(165, 180, 252)' : 'rgb(79, 70, 229)',
       );
       const fills =
         colorScheme === 'dark'

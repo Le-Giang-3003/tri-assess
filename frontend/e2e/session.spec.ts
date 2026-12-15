@@ -88,6 +88,8 @@ async function setup(page: Page, opts: { locked: boolean }) {
           industryEvidence: opts.locked ? [] : null,
         }),
       );
+    // Nút Khoá/Đóng phiên chỉ hiện khi biết mốc có khai vai Chair hay không (FR-OBS-10).
+    if (path === '/rounds/2') return route.fulfill(ok({ id: 2, councilRoles: [] }));
     if (path === '/rounds/2/teams/7/submission') return route.fulfill(ok({ id: 19 }));
     if (path === '/review-sessions/5/attendance')
       return route.fulfill(
