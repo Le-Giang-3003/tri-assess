@@ -30,12 +30,11 @@ const COLLAPSED_KEY = 'triassess.sidebar-collapsed';
 const TIMELINE_COLLAPSED_KEY = 'triassess.timeline-collapsed';
 
 const itemBase =
-  'relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors';
+  'relative flex min-h-10 items-center gap-3 rounded-full px-3.5 py-2.5 text-sm transition-colors';
 // Mục đang mở: nền chọn + chữ đậm + một vạch mực ở mép trái. Trước đây là cả ô tô đặc màu hành
 // động, nên mục đang đứng kêu to hơn mọi nút thật trên trang — và "đang ở đâu" không phải một
 // hành động. Ba dấu hiệu cùng lúc (nền, đậm, vạch) nên không phụ thuộc riêng màu.
-const itemActive =
-  'bg-accent text-accent-foreground font-semibold before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full';
+const itemActive = 'bg-accent text-accent-foreground font-semibold';
 const itemIdle = 'text-muted-foreground hover:bg-accent/60 hover:text-foreground';
 
 /**
@@ -340,7 +339,8 @@ export function AppShell() {
           <div className="flex min-h-svh flex-1">
             <aside
               className={cn(
-                'border-border bg-sidebar sticky top-0 z-20 hidden h-svh shrink-0 flex-col border-r transition-[width] duration-200 ease-out lg:flex',
+                // Bubble: khối nổi bo tròn, cách mép màn hình; kính mờ chỉ khi trình duyệt hỗ trợ, nền đặc là mặc định.
+                'border-border bg-sidebar supports-[backdrop-filter]:bg-sidebar/85 sticky top-3 z-20 m-3 mr-0 hidden h-[calc(100svh-1.5rem)] shrink-0 flex-col rounded-3xl border shadow-sm transition-[width] duration-200 ease-out supports-[backdrop-filter]:backdrop-blur-xl lg:flex',
                 collapsed ? 'w-16' : 'w-64',
               )}
             >
@@ -390,7 +390,7 @@ export function AppShell() {
                 ref={mainRef}
                 key={pathname}
                 tabIndex={-1}
-                className="min-w-0 flex-1 outline-none"
+                className="border-border bg-surface min-w-0 flex-1 outline-none lg:m-3 lg:rounded-3xl lg:border lg:shadow-sm"
               >
                 <Outlet />
               </main>
@@ -420,7 +420,7 @@ export function AppShell() {
                     </button>
                   </Tip>
                 ) : (
-                  <div className="border-border bg-surface rounded-xl border p-4">
+                  <div className="border-border bg-surface rounded-3xl border p-4 shadow-sm">
                     <MilestoneTimeline
                       action={
                         <button

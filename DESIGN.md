@@ -29,6 +29,8 @@ Cấu trúc ưu tiên: page header/context → việc/filter → dữ liệu/b�
 
 **Cấp nhìn của nút.** Thao tác tạo hoặc thêm mới dùng xanh lá `create`; xóa, gỡ, vô hiệu và từ chối dùng đỏ nhạt `destructive`, kể cả nút xác nhận. Lưu, chốt, đăng và công bố dùng indigo `default`. Theme sáng chỉ nhấn bằng indigo (cộng xanh lá/đỏ cho tạo/xóa): outline (lọc/xem/huỷ/quay lại) xám than nhạt, secondary và ghost trung tính, link indigo. Mỗi loại có hover rõ; nút nền/viền nhấc nhẹ khi hover, hạ khi nhấn, tắt chuyển động khi người dùng chọn reduced motion. Khi nút tạo mở form rồi đổi thành “Đóng”, nó trở về `outline`; form dùng xanh lá lúc thêm và màu khác khi lưu sửa.
 
+**Thử nghiệm bubble (nhánh `experiment/bubble-ui`)**: lớp vỏ (sidebar, vùng nội dung, thẻ timeline) là khối nổi bo 24px có viền + shadow nhẹ trên canvas; mục menu dạng viên thuốc; nút chữ/ô nhập bo 12px, nút icon tròn; `--radius` 8px. Nếu không giữ thì bỏ nhánh, bản mô tả ở trên vẫn là chuẩn.
+
 ## 4. Color System & Semantic Tokens
 
 ### Nền và hành động

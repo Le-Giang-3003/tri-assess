@@ -187,7 +187,7 @@
   --chart-3: var(--source-industry);
   --chart-4: var(--text-secondary);
   --chart-5: var(--primary);
-  --radius: 0.375rem;
+  --radius: 0.5rem;
   --menu-shadow: 0 8px 24px -12px rgb(24 24 27 / 0.14);
   color-scheme: light;
 }
