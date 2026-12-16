@@ -7,6 +7,7 @@ import type {
   AiFinding,
   AiFindingStatus,
   AiRun,
+  AiRunProcess,
   TermAiSettings,
   TriggerAiRunRequest,
 } from '../types';
@@ -42,6 +43,16 @@ export function useAiClaimResults(runId: number, enabled: boolean) {
     retry: false,
     queryFn: () =>
       apiRequest<AiClaimResult[]>({ method: 'GET', url: `/ai-runs/${runId}/claim-results` }),
+  });
+}
+
+/** FR-AI-05. Bị BR-31 che như kết quả nhận định: hội đồng chưa khoá đánh giá nhận 403. */
+export function useAiRunProcess(runId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [...AI, 'process', runId],
+    enabled,
+    retry: false,
+    queryFn: () => apiRequest<AiRunProcess>({ method: 'GET', url: `/ai-runs/${runId}/process` }),
   });
 }
 

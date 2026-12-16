@@ -155,6 +155,41 @@ public sealed class AiPromptDocumentTests : IDisposable
         Assert.Single(_extractor.Calls);
     }
 
+    // ── BR-34 · không hỏi model câu không thể trả lời ────────────────────────────
+
+    [Fact]
+    public async Task Khong_co_noi_dung_tai_lieu_thi_kiem_dua_tren_tai_lieu_bi_bo()
+    {
+        // Không nộp tài liệu nào: hỏi "SRS có khớp sản phẩm không" chỉ mời model bịa.
+        var request = await BuildAsync();
+
+        Assert.Empty(request!.Checks);
+    }
+
+    [Fact]
+    public async Task Co_noi_dung_tai_lieu_thi_giu_kiem_dua_tren_tai_lieu()
+    {
+        AddArtifact(ArtifactTypeCodes.Report3, "Report3.docx");
+
+        var request = await BuildAsync();
+
+        Assert.Equal(FrameworkCheckKeys.AiSrsProductMatch, Assert.Single(request!.Checks).CheckKey);
+    }
+
+    [Fact]
+    public async Task Danh_sach_code_rong_thi_kiem_usecase_co_code_bi_bo()
+    {
+        // Ca đã đo: danh sách file rỗng mà model vẫn trả dương tính vì trích tên tài liệu.
+        var codeClaim = _db.AddClaim(_frameworkId, code: "B1");
+        _db.AddDerivedSource(codeClaim.Id, checkKey: FrameworkCheckKeys.AiUseCaseCodeFound);
+        AddArtifact(ArtifactTypeCodes.Report3, "Report3.docx");
+
+        var request = await BuildAsync();
+
+        Assert.DoesNotContain(request!.Checks, c => c.CheckKey == FrameworkCheckKeys.AiUseCaseCodeFound);
+        Assert.Contains(request.Checks, c => c.CheckKey == FrameworkCheckKeys.AiSrsProductMatch);
+    }
+
     // ── Helper ───────────────────────────────────────────────────────────────────
 
     private void AddArtifact(string artifactTypeCode, string fileName, int? version = null) =>

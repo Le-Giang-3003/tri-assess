@@ -120,6 +120,24 @@ public sealed class AiRunsController(ISender sender) : ApiControllerBase
         CancellationToken cancellationToken) =>
         Payload(await sender.Send(new GetAiClaimResultsQuery(id), cancellationToken));
 
+    /// <summary>FR-AI-05 · "AI đã làm gì": dữ liệu đã gửi, kiểm được hỏi hoặc bị bỏ, và kết luận code từng use case.</summary>
+    /// <remarks>
+    /// Bị BR-31 che giống endpoint kết quả nhận định: nó tiết lộ kết luận của AI về từng use case.
+    /// Chỉ trả mã và cờ, không trả nội dung tài liệu hay đường dẫn code.
+    /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_BEFORE_JUDGMENT_LOCK.
+    /// </remarks>
+    /// <param name="id">Lần chạy.</param>
+    /// <param name="cancellationToken">Token huỷ.</param>
+    [HttpGet("ai-runs/{id:int}/process")]
+    [Authorize(Roles = RoleNames.Lecturer)]
+    [ProducesResponseType<ApiResponse<AiRunProcessDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<AiRunProcessDto>>> GetProcess(
+        int id,
+        CancellationToken cancellationToken) =>
+        Payload(await sender.Send(new GetAiRunProcessQuery(id), cancellationToken));
+
     /// <summary>FR-AI-03 · Nhận xét của một lần chạy, nặng trước.</summary>
     /// <remarks>
     /// Bị BR-31 che giống endpoint kết quả nhận định.

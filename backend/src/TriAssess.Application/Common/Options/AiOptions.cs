@@ -58,6 +58,22 @@ public sealed class AiOptions
     public int RequestTimeoutSeconds { get; set; } = 120;
 
     /// <summary>
+    /// Số lần THỬ LẠI tối đa khi nhà cung cấp trả 429 hoặc 5xx tạm thời (0 = không thử lại).
+    /// </summary>
+    /// <remarks>
+    /// Chỉ thử lại lỗi mà chờ thì hết; lỗi 4xx khác (sai khoá, sai request) thử lại cũng vô ích. Mỗi
+    /// lần thử lại tính thêm vào thời gian chạy, nên tổng chờ tối đa còn bị chặn bởi
+    /// <see cref="RetryMaxDelaySeconds"/>.
+    /// </remarks>
+    public int MaxRetries { get; set; } = 2;
+
+    /// <summary>Thời gian chờ trước lần thử lại đầu, giây; gấp đôi sau mỗi lần.</summary>
+    public int RetryBaseDelaySeconds { get; set; } = 5;
+
+    /// <summary>Chặn trên một lần chờ, giây — kể cả khi nhà cung cấp đòi <c>Retry-After</c> lâu hơn.</summary>
+    public int RetryMaxDelaySeconds { get; set; } = 60;
+
+    /// <summary>
     /// Số ký tự tối đa trích từ MỘT tài liệu để gửi cho model (FR-AI-02).
     /// </summary>
     /// <remarks>

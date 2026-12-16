@@ -1,5 +1,7 @@
 // Nhãn và mã lỗi AI — docs/api/ai.md.
 import type {
+  AiCodeEvidence,
+  AiDroppedReason,
   AiFindingSeverity,
   AiFindingStatus,
   AiFindingType,
@@ -36,6 +38,19 @@ export const LEVEL_LABEL: Record<ClaimLevel, string> = {
   Pass: 'Đạt',
   NeedsRevision: 'Cần chỉnh sửa',
   Fail: 'Không đạt',
+};
+
+/** Vì sao một kiểm KHÔNG được hỏi AI — đều là thiếu dữ liệu đầu vào, không phải lỗi của nhóm (BR-34). */
+export const DROPPED_REASON_LABEL: Record<AiDroppedReason, string> = {
+  NO_CODE_INVENTORY: 'chưa khai hoặc chưa đồng bộ repository',
+  NO_USE_CASES: 'chưa đăng ký use case',
+  NO_DOCUMENT_TEXT: 'chưa có tài liệu nào đọc được nội dung',
+};
+
+export const CODE_EVIDENCE_LABEL: Record<AiCodeEvidence, string> = {
+  Found: 'Có code',
+  NotFound: 'Không thấy code',
+  Unknown: 'Chưa đủ căn cứ',
 };
 
 /** Mã khoá nút chạy: các mã này không phải lỗi của nhóm (docs/api/ai.md). */

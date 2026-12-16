@@ -45,6 +45,9 @@ public sealed partial class AiPromptBuilder(
     /// </remarks>
     public const int MaxCodeInventoryPaths = 2_000;
 
+    /// <summary>Số đường dẫn thô đọc từ database trước khi lọc rác — rộng hơn trần gửi đi.</summary>
+    public const int MaxRawCodePaths = 20_000;
+
     /// <summary>
     /// Dựng hồ sơ cho một lần chạy: các kiểm AI của khung, tài liệu đã niêm phong, danh sách code
     /// và use case đã đăng ký.
@@ -65,16 +68,97 @@ public sealed partial class AiPromptBuilder(
         if (checks.Count == 0) return null;
 
         var documents = await ReadDocumentsAsync(submission.SubmissionId, cancellationToken);
-        var codeInventory = await ReadCodeInventoryAsync(submission.TeamId, cancellationToken);
         var useCases = await ReadUseCasesAsync(submission.TeamId, cancellationToken);
+        var codeInventory = await ReadCodeInventoryAsync(
+            submission.TeamId, useCases.Select(u => u.Name).ToList(), cancellationToken);
+
+        var (answerable, dropped) = KeepAnswerableChecks(checks, documents, codeInventory, useCases);
 
         return new AiAssessmentRequest(
             Domain.Ai.AiRunDefaults.CurrentPromptVersion,
             maxTokens,
-            checks,
+            answerable,
             documents,
             codeInventory,
-            useCases);
+            useCases,
+            BuildCodeHints(useCases, codeInventory),
+            dropped);
+    }
+
+    /// <summary>Số file ứng viên tối đa gợi ý cho mỗi use case.</summary>
+    public const int MaxHintFilesPerUseCase = 5;
+
+    /// <summary>
+    /// Gợi ý file ứng viên theo từng use case (tính xác định); rỗng khi chưa có danh sách code.
+    /// </summary>
+    private static IReadOnlyList<AiUseCaseCodeHint> BuildCodeHints(
+        IReadOnlyList<AiUseCaseInput> useCases,
+        IReadOnlyList<string> codeInventory) =>
+        codeInventory.Count == 0
+            ? []
+            : useCases
+                .Select(u => new AiUseCaseCodeHint(
+                    u.Code, CodeInventory.CandidatesFor(u.Name, codeInventory, MaxHintFilesPerUseCase)))
+                .ToList();
+
+    /// <summary>
+    /// Bỏ những kiểm mà dữ liệu đầu vào cần cho chúng RỖNG — hỏi model là mời nó bịa (BR-34).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Đo trên dữ liệu seed: danh sách file code rỗng mà <c>ai.usecase_code_found</c> vẫn nhận câu
+    /// trả lời dương tính 4/6 lần. Model trích tên tài liệu làm "minh chứng", và phép kiểm vị trí
+    /// minh chứng (<see cref="AiEvidenceVerifier"/>) chỉ xác nhận minh chứng TỒN TẠI, không xác
+    /// nhận nó CHỨNG MINH điều model nói. Chặn ở đầu vào là chỗ duy nhất đáng tin.
+    /// </para>
+    /// <para>
+    /// Kiểm bị bỏ không sinh <c>AiClaimResults</c>, nên quan sát của nó là <i>Unavailable</i> —
+    /// đúng nghĩa "thiếu bằng chứng" của BR-34, và đỡ tốn token cho câu hỏi không thể trả lời.
+    /// </para>
+    /// </remarks>
+    private static (IReadOnlyList<AiCheckRequest> Answerable, IReadOnlyList<AiDroppedCheck> Dropped)
+        KeepAnswerableChecks(
+            IReadOnlyList<AiCheckRequest> checks,
+            IReadOnlyList<AiDocumentInput> documents,
+            IReadOnlyList<string> codeInventory,
+            IReadOnlyList<AiUseCaseInput> useCases)
+    {
+        var hasCode = codeInventory.Count > 0;
+        var hasUseCases = useCases.Count > 0;
+        var hasDocumentText = documents.Any(d => d.Excerpt is not null);
+
+        // Lý do đầu tiên thiếu; null = đủ dữ liệu để hỏi.
+        string? MissingFor(string checkKey) => checkKey switch
+        {
+            FrameworkCheckKeys.AiUseCaseCodeFound =>
+                !hasUseCases ? AiDroppedReasons.NoUseCases
+                : !hasCode ? AiDroppedReasons.NoCodeInventory
+                : null,
+            FrameworkCheckKeys.AiSddCodeMatch =>
+                !hasCode ? AiDroppedReasons.NoCodeInventory
+                : !hasDocumentText ? AiDroppedReasons.NoDocumentText
+                : null,
+            FrameworkCheckKeys.AiUseCaseTransactionCount =>
+                !hasUseCases ? AiDroppedReasons.NoUseCases : null,
+            FrameworkCheckKeys.AiSrsProductMatch
+                or FrameworkCheckKeys.AiTestReportCredibility
+                or FrameworkCheckKeys.AiReportLanguageEnglish =>
+                !hasDocumentText ? AiDroppedReasons.NoDocumentText : null,
+            _ => null,
+        };
+
+        var answerable = new List<AiCheckRequest>();
+        var dropped = new List<AiDroppedCheck>();
+
+        foreach (var check in checks)
+        {
+            var reason = MissingFor(check.CheckKey);
+
+            if (reason is null) answerable.Add(check);
+            else dropped.Add(new AiDroppedCheck(check.CheckKey, check.ClaimCode, reason));
+        }
+
+        return (answerable, dropped);
     }
 
     /// <summary>
@@ -131,7 +215,7 @@ public sealed partial class AiPromptBuilder(
                 r.CheckKey!,
                 r.Code,
                 r.ValueType,
-                Scrub(r.Description ?? r.Title)))
+                AiCheckInstructions.Compose(r.CheckKey!, Scrub(r.Description ?? r.Title))))
             .ToList();
     }
 
@@ -226,6 +310,7 @@ public sealed partial class AiPromptBuilder(
     /// </remarks>
     private async Task<IReadOnlyList<string>> ReadCodeInventoryAsync(
         int teamId,
+        IReadOnlyCollection<string> useCaseNames,
         CancellationToken cancellationToken)
     {
         var repositoryIds = await db.TeamRepositories
@@ -236,14 +321,18 @@ public sealed partial class AiPromptBuilder(
 
         if (repositoryIds.Count == 0) return [];
 
-        return await db.RepoCommitFiles
+        // Lấy RỘNG hơn trần rồi mới lọc rác và xếp theo độ liên quan trong bộ nhớ: cắt ở SQL
+        // theo bảng chữ cái (như trước) để rác như node_modules/ chiếm hết chỗ.
+        var raw = await db.RepoCommitFiles
             .AsNoTracking()
             .Where(f => repositoryIds.Contains(f.RepositoryId))
             .Select(f => f.Path)
             .Distinct()
             .OrderBy(path => path)
-            .Take(MaxCodeInventoryPaths)
+            .Take(MaxRawCodePaths)
             .ToListAsync(cancellationToken);
+
+        return CodeInventory.Select(raw, useCaseNames, MaxCodeInventoryPaths);
     }
 
     /// <summary>Use case nhóm đã đăng ký ở Report 3 — đối tượng của kiểm đối chiếu code.</summary>
