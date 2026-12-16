@@ -194,6 +194,26 @@ public sealed class SessionLifecycleTests
     }
 
     [Fact]
+    public async Task Co_mat_kem_ly_do_vang_thi_bo_ly_do_chu_khong_loi_database()
+    {
+        using var f = new ObservationFixture();
+        f.WithSession();
+        f.OpenSession();
+        f.AsReviewer();
+
+        // Client giữ lý do cũ khi đổi Vắng → Có mặt; CK_AttendanceRecords_AbsenceReason sẽ từ chối nếu ghi nguyên.
+        var result = await f.ReplaceAttendance().Handle(
+            new ReplaceAttendanceCommand(
+                f.Session!.Id, [new AttendanceInput(f.Leader.UserId, true, "Ốm")]),
+            default);
+
+        var row = result.Rows.Single(r => r.StudentId == f.Leader.UserId);
+
+        row.IsPresent.Should().BeTrue();
+        row.AbsenceReason.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Vang_KHONG_co_ly_do_van_ghi_nhan_duoc()
     {
         using var f = new ObservationFixture();

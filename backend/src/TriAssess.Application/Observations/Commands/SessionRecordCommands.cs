@@ -249,7 +249,7 @@ public sealed class ReplaceAttendanceCommandHandler(
                     ReviewSessionId = session.Id,
                     StudentId = input.StudentId,
                     IsPresent = input.IsPresent,
-                    AbsenceReason = input.AbsenceReason,
+                    AbsenceReason = ReasonFor(input),
                     RecordedByLecturerId = userId,
                     RecordedAt = now,
                 });
@@ -258,7 +258,7 @@ public sealed class ReplaceAttendanceCommandHandler(
             }
 
             record.IsPresent = input.IsPresent;
-            record.AbsenceReason = input.AbsenceReason;
+            record.AbsenceReason = ReasonFor(input);
             record.RecordedByLecturerId = userId;
             record.RecordedAt = now;
         }
@@ -267,6 +267,12 @@ public sealed class ReplaceAttendanceCommandHandler(
 
         return await AttendanceReader.ReadAsync(db, ogaReader, session, cancellationToken);
     }
+
+    // CK_AttendanceRecords_AbsenceReason: người có mặt không có lý do vắng. Client có thể còn giữ lý do cũ
+    // khi người dùng đổi Vắng → Có mặt, nên bỏ nó ở đây thay vì để DB từ chối bằng 500. Lý do toàn khoảng
+    // trắng coi như không có (DerivedObservationEngine cũng đếm "vắng không lý do" theo IsNullOrWhiteSpace).
+    private static string? ReasonFor(AttendanceInput input) =>
+        input.IsPresent || string.IsNullOrWhiteSpace(input.AbsenceReason) ? null : input.AbsenceReason.Trim();
 }
 
 /// <summary>Đọc điểm danh của một lượt — dùng chung bởi FR-OBS-07 và điều kiện đóng buổi.</summary>
