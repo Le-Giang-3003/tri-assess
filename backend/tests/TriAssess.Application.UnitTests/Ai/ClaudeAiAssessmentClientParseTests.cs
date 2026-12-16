@@ -20,7 +20,7 @@ public sealed class ClaudeAiAssessmentClientParseTests
         "v1",
         1000,
         [
-            new AiCheckRequest("ai.usecase_code_found", "B1", "Number", "Có code không?"),
+            new AiCheckRequest("ai.srs_product_match", "TC3", "Level", "SRS khớp không?"),
             new AiCheckRequest("ai.report_language_english", "C1b", "YesNo", "Tiếng Anh?"),
         ],
         [new AiDocumentInput("Report3", "SRS_Final.docx", "nội dung")],
@@ -32,12 +32,12 @@ public sealed class ClaudeAiAssessmentClientParseTests
     {
         var result = await RunAsync(
             Model(
-                Check("ai.usecase_code_found", number: 0.5, evidence: ["src/Api/BookingController.cs"]),
+                Check("ai.srs_product_match", level: "Pass", evidence: ["SRS_Final.docx"]),
                 Check("ai.report_language_english", yesNo: true, evidence: [])));
 
         Assert.True(result.IsSuccess);
         var kept = Assert.Single(result.Checks);
-        Assert.Equal("B1", kept.ClaimCode);
+        Assert.Equal("TC3", kept.ClaimCode);
     }
 
     [Fact]
@@ -45,11 +45,11 @@ public sealed class ClaudeAiAssessmentClientParseTests
     {
         var result = await RunAsync(
             Model(
-                Check("ai.usecase_code_found", number: 0.5, evidence: ["src/Api/BookingController.cs"]),
+                Check("ai.srs_product_match", level: "Pass", evidence: ["SRS_Final.docx"]),
                 Check("ai.report_language_english", yesNo: true, evidence: ["Bao_cao_khac.docx"])));
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(["B1"], result.Checks.Select(c => c.ClaimCode));
+        Assert.Equal(["TC3"], result.Checks.Select(c => c.ClaimCode));
     }
 
     [Fact]
@@ -57,11 +57,11 @@ public sealed class ClaudeAiAssessmentClientParseTests
     {
         var result = await RunAsync(
             Model(
-                Check("ai.usecase_code_found", number: null, evidence: []),
+                Check("ai.srs_product_match", level: null, evidence: []),
                 Check("ai.report_language_english", yesNo: null, evidence: [])));
 
         Assert.False(result.IsSuccess);
-        Assert.Contains("B1", result.Error);
+        Assert.Contains("TC3", result.Error);
         Assert.Contains("C1b", result.Error);
     }
 
@@ -73,14 +73,36 @@ public sealed class ClaudeAiAssessmentClientParseTests
         Assert.False(result.IsSuccess);
     }
 
+    [Fact]
+    public async Task Ti_le_use_case_co_code_do_code_tinh_chu_khong_lay_so_model_tu_dem()
+    {
+        var text = """
+            {"checks":[{"checkKey":"ai.usecase_code_found","number":0.99,"rationale":"r","evidenceLocations":[]}],
+             "useCaseMatches":[
+               {"useCaseCode":"UC-05","hasCode":true,"files":["src/Api/BookingController.cs"]},
+               {"useCaseCode":"UC-06","hasCode":false,"files":[]}],
+             "findings":[]}
+            """;
+
+        var result = await RunAsync(text, withUseCases: true);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(0.5m, Assert.Single(result.Checks).Number);
+        Assert.Equal(
+            ["Found", "NotFound"],
+            result.UseCaseCodeVerdicts.Select(v => v.State));
+    }
+
     private static string Check(
         string key,
+        string? level = null,
         double? number = null,
         bool? yesNo = null,
         string[]? evidence = null) =>
         JsonSerializer.Serialize(new
         {
             checkKey = key,
+            level,
             number,
             yesNo,
             confidence = 0.8,
@@ -92,7 +114,7 @@ public sealed class ClaudeAiAssessmentClientParseTests
         $$"""{"checks":[{{string.Join(",", checks)}}],"findings":[]}""";
 
     /// <summary>Gọi client thật với một HTTP handler trả sẵn body cho trước.</summary>
-    private static Task<AiAssessmentResult> RunAsync(string modelText)
+    private static Task<AiAssessmentResult> RunAsync(string modelText, bool withUseCases = false)
     {
         var body = JsonSerializer.Serialize(new
         {
@@ -111,7 +133,17 @@ public sealed class ClaudeAiAssessmentClientParseTests
             configuration,
             NullLogger<ClaudeAiAssessmentClient>.Instance);
 
-        return client.RunAsync(Request, CancellationToken.None);
+        var request = withUseCases
+            ? new AiAssessmentRequest(
+                "v1",
+                1000,
+                [new AiCheckRequest("ai.usecase_code_found", "B1", "Number", "q")],
+                [],
+                ["src/Api/BookingController.cs"],
+                [new AiUseCaseInput("UC-05", "Đặt lịch", 3), new AiUseCaseInput("UC-06", "Thanh toán", 3)])
+            : Request;
+
+        return client.RunAsync(request, CancellationToken.None);
     }
 
     private sealed class StubHandler(string body) : HttpMessageHandler

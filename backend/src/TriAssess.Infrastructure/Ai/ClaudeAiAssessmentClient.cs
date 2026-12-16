@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -9,6 +10,7 @@ using TriAssess.Application.AiAssessment.Common;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Options;
 using TriAssess.Domain.Ai;
+using TriAssess.Domain.Framework;
 
 namespace TriAssess.Infrastructure.Ai;
 
@@ -112,8 +114,7 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
                 ],
             };
 
-            using var response = await _httpClient.PostAsJsonAsync(
-                "v1/messages", payload, JsonOptions, cancellationToken);
+            using var response = await PostWithRetryAsync(payload, cancellationToken);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -169,6 +170,54 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
     }
 
     /// <summary>
+    /// Gửi request; gặp 429 hoặc 5xx tạm thời thì chờ rồi thử lại (NFR-10: lỗi nhà cung cấp là
+    /// "thiếu bằng chứng", nhưng một lỗi chờ vài giây là hết thì không đáng làm mất cả lần chạy).
+    /// </summary>
+    /// <remarks>
+    /// Tôn trọng <c>Retry-After</c> khi có, nhưng chặn ở <c>RetryMaxDelaySeconds</c>. Trả về response
+    /// CUỐI (kể cả khi vẫn là lỗi) để chỗ gọi báo đúng mã. Chỉ thử lại các mã chờ-là-hết: 429, 502, 503,
+    /// 504 — không thử lại 400/401/403 vì thử lại không đổi được kết quả.
+    /// </remarks>
+    private async Task<HttpResponseMessage> PostWithRetryAsync(
+        AnthropicRequest payload,
+        CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var response = await _httpClient.PostAsJsonAsync(
+                "v1/messages", payload, JsonOptions, cancellationToken);
+
+            if (!IsRetryable(response.StatusCode) || attempt >= _options.MaxRetries) return response;
+
+            var delay = RetryDelay(response, attempt);
+
+            _logger.LogWarning(
+                "Nhà cung cấp AI trả {StatusCode}; thử lại lần {Attempt}/{Max} sau {Delay}s.",
+                (int)response.StatusCode, attempt + 1, _options.MaxRetries, (int)delay.TotalSeconds);
+
+            response.Dispose();
+            await Task.Delay(delay, cancellationToken);
+        }
+    }
+
+    private static bool IsRetryable(HttpStatusCode status) =>
+        status is HttpStatusCode.TooManyRequests
+            or HttpStatusCode.BadGateway
+            or HttpStatusCode.ServiceUnavailable
+            or HttpStatusCode.GatewayTimeout;
+
+    private TimeSpan RetryDelay(HttpResponseMessage response, int attempt)
+    {
+        var exponential = TimeSpan.FromSeconds(_options.RetryBaseDelaySeconds * Math.Pow(2, attempt));
+        var asked = response.Headers.RetryAfter?.Delta ?? TimeSpan.Zero;
+        var cap = TimeSpan.FromSeconds(_options.RetryMaxDelaySeconds);
+
+        var wanted = asked > exponential ? asked : exponential;
+
+        return wanted > cap ? cap : wanted;
+    }
+
+    /// <summary>
     /// Phân tích JSON model trả về; KHÔNG khớp schema thì lần chạy là <c>Failed</c> (FR-AI-02).
     /// </summary>
     /// <remarks>
@@ -216,6 +265,7 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
         var requestedKeys = request.Checks.ToDictionary(c => c.CheckKey, StringComparer.Ordinal);
         var checks = new List<AiCheckOutcome>();
         var skipped = new List<string>();
+        IReadOnlyList<AiUseCaseCodeVerdict> verdicts = [];
 
         foreach (var check in payload.Checks)
         {
@@ -223,6 +273,37 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
             {
                 // Model trả về một kiểm không ai hỏi: bỏ qua thay vì làm cả lần chạy thất bại —
                 // phần hỏi đúng vẫn dùng được, và BR-34 lo phần thiếu.
+                continue;
+            }
+
+            // Kiểm "use case có code": model chỉ phán TỪNG use case (`useCaseMatches`), còn tỉ lệ do
+            // code tính và mỗi "có code" phải kèm một file có thật — xem UseCaseCodeResolver.
+            if (asked.CheckKey == FrameworkCheckKeys.AiUseCaseCodeFound)
+            {
+                var resolution = UseCaseCodeResolver.Resolve(
+                    (payload.UseCaseMatches ?? []).Select(m => new UseCaseCodeResolver.RawMatch(
+                        m.UseCaseCode,
+                        m.HasCode,
+                        m.Files?.Where(e => !string.IsNullOrWhiteSpace(e)).ToList() ?? [])),
+                    request);
+
+                if (resolution.Ratio is null)
+                {
+                    skipped.Add(asked.ClaimCode);
+                    continue;
+                }
+
+                verdicts = resolution.Verdicts;
+                checks.Add(new AiCheckOutcome(
+                    asked.CheckKey,
+                    asked.ClaimCode,
+                    null,
+                    null,
+                    resolution.Ratio,
+                    check.Confidence,
+                    check.Rationale,
+                    resolution.Evidence));
+
                 continue;
             }
 
@@ -288,7 +369,7 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
                 completionTokens);
         }
 
-        return AiAssessmentResult.Success(checks, findings, promptTokens, completionTokens);
+        return AiAssessmentResult.Success(checks, findings, promptTokens, completionTokens, verdicts);
     }
 
     /// <summary>Cắt phần bọc markdown nếu có; <c>null</c> khi không tìm thấy JSON nào.</summary>
@@ -334,6 +415,13 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
               "evidenceLocations": ["<vị trí 1>"]
             }
           ],
+          "useCaseMatches": [
+            {
+              "useCaseCode": "<mã use case, chép nguyên văn>",
+              "hasCode": true|false|null,
+              "files": ["<đường dẫn file trong danh sách>"]
+            }
+          ],
           "findings": [
             {
               "findingType": "DocCodeInconsistency|Risk|Recommendation",
@@ -371,6 +459,16 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
                 request.RegisteredUseCases.Select(u =>
                     $"- {u.Code}: {u.Name} ({u.TransactionCount?.ToString() ?? "?"} transaction)"));
 
+        var hints = request.CodeHints is { Count: > 0 }
+            ? string.Join(
+                Environment.NewLine,
+                request.CodeHints.Select(h =>
+                    $"- {h.UseCaseCode}: "
+                    + (h.Files.Count == 0
+                        ? "(chưa có file nào trùng từ khoá)"
+                        : string.Join(", ", h.Files))))
+            : "(không có)";
+
         var code = request.CodeInventory.Count == 0
             ? "(chưa đồng bộ được mã nguồn của nhóm)"
             : string.Join(Environment.NewLine, request.CodeInventory.Select(p => $"- {p}"));
@@ -387,6 +485,14 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
                 ## Use case đã đăng ký
 
                 {useCases}
+
+                ## Gợi ý file ứng viên cho từng use case (so khớp từ khoá, chỉ để tham khảo)
+
+                Danh sách này chỉ trùng TỪ, không hiểu nghĩa: tên use case tiếng Việt thường không có
+                từ chung với tên file tiếng Anh. "Chưa có file nào trùng từ khoá" KHÔNG có nghĩa là
+                use case chưa có code — hãy tự đối chiếu theo nghĩa trên danh sách đầy đủ bên dưới.
+
+                {hints}
 
                 ## Đường dẫn file trong mã nguồn (đã trích sẵn; chỉ đối chiếu với danh sách này)
 
@@ -457,6 +563,19 @@ internal sealed class AiResponsePayload
     public IReadOnlyList<AiCheckPayload>? Checks { get; init; }
 
     public IReadOnlyList<AiFindingPayload>? Findings { get; init; }
+
+    /// <summary>Phán TỪNG use case của kiểm <c>ai.usecase_code_found</c>.</summary>
+    public IReadOnlyList<AiUseCaseMatchPayload>? UseCaseMatches { get; init; }
+}
+
+/// <summary>Câu trả lời của AI cho MỘT use case.</summary>
+internal sealed class AiUseCaseMatchPayload
+{
+    public string? UseCaseCode { get; init; }
+
+    public bool? HasCode { get; init; }
+
+    public IReadOnlyList<string>? Files { get; init; }
 }
 
 /// <summary>Một câu trả lời của AI trong JSON.</summary>

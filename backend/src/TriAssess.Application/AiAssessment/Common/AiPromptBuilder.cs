@@ -45,6 +45,9 @@ public sealed partial class AiPromptBuilder(
     /// </remarks>
     public const int MaxCodeInventoryPaths = 2_000;
 
+    /// <summary>Số đường dẫn thô đọc từ database trước khi lọc rác — rộng hơn trần gửi đi.</summary>
+    public const int MaxRawCodePaths = 20_000;
+
     /// <summary>
     /// Dựng hồ sơ cho một lần chạy: các kiểm AI của khung, tài liệu đã niêm phong, danh sách code
     /// và use case đã đăng ký.
@@ -65,8 +68,9 @@ public sealed partial class AiPromptBuilder(
         if (checks.Count == 0) return null;
 
         var documents = await ReadDocumentsAsync(submission.SubmissionId, cancellationToken);
-        var codeInventory = await ReadCodeInventoryAsync(submission.TeamId, cancellationToken);
         var useCases = await ReadUseCasesAsync(submission.TeamId, cancellationToken);
+        var codeInventory = await ReadCodeInventoryAsync(
+            submission.TeamId, useCases.Select(u => u.Name).ToList(), cancellationToken);
 
         return new AiAssessmentRequest(
             Domain.Ai.AiRunDefaults.CurrentPromptVersion,
@@ -74,8 +78,25 @@ public sealed partial class AiPromptBuilder(
             KeepAnswerableChecks(checks, documents, codeInventory, useCases),
             documents,
             codeInventory,
-            useCases);
+            useCases,
+            BuildCodeHints(useCases, codeInventory));
     }
+
+    /// <summary>Số file ứng viên tối đa gợi ý cho mỗi use case.</summary>
+    public const int MaxHintFilesPerUseCase = 5;
+
+    /// <summary>
+    /// Gợi ý file ứng viên theo từng use case (tính xác định); rỗng khi chưa có danh sách code.
+    /// </summary>
+    private static IReadOnlyList<AiUseCaseCodeHint> BuildCodeHints(
+        IReadOnlyList<AiUseCaseInput> useCases,
+        IReadOnlyList<string> codeInventory) =>
+        codeInventory.Count == 0
+            ? []
+            : useCases
+                .Select(u => new AiUseCaseCodeHint(
+                    u.Code, CodeInventory.CandidatesFor(u.Name, codeInventory, MaxHintFilesPerUseCase)))
+                .ToList();
 
     /// <summary>
     /// Bỏ những kiểm mà dữ liệu đầu vào cần cho chúng RỖNG — hỏi model là mời nó bịa (BR-34).
@@ -170,7 +191,7 @@ public sealed partial class AiPromptBuilder(
                 r.CheckKey!,
                 r.Code,
                 r.ValueType,
-                Scrub(r.Description ?? r.Title)))
+                AiCheckInstructions.Compose(r.CheckKey!, Scrub(r.Description ?? r.Title))))
             .ToList();
     }
 
@@ -265,6 +286,7 @@ public sealed partial class AiPromptBuilder(
     /// </remarks>
     private async Task<IReadOnlyList<string>> ReadCodeInventoryAsync(
         int teamId,
+        IReadOnlyCollection<string> useCaseNames,
         CancellationToken cancellationToken)
     {
         var repositoryIds = await db.TeamRepositories
@@ -275,14 +297,18 @@ public sealed partial class AiPromptBuilder(
 
         if (repositoryIds.Count == 0) return [];
 
-        return await db.RepoCommitFiles
+        // Lấy RỘNG hơn trần rồi mới lọc rác và xếp theo độ liên quan trong bộ nhớ: cắt ở SQL
+        // theo bảng chữ cái (như trước) để rác như node_modules/ chiếm hết chỗ.
+        var raw = await db.RepoCommitFiles
             .AsNoTracking()
             .Where(f => repositoryIds.Contains(f.RepositoryId))
             .Select(f => f.Path)
             .Distinct()
             .OrderBy(path => path)
-            .Take(MaxCodeInventoryPaths)
+            .Take(MaxRawCodePaths)
             .ToListAsync(cancellationToken);
+
+        return CodeInventory.Select(raw, useCaseNames, MaxCodeInventoryPaths);
     }
 
     /// <summary>Use case nhóm đã đăng ký ở Report 3 — đối tượng của kiểm đối chiếu code.</summary>

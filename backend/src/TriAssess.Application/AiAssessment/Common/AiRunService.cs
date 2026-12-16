@@ -235,23 +235,14 @@ public sealed class AiRunService(
         AiAssessmentResult result,
         CancellationToken cancellationToken)
     {
-        var codeCheck = result.Checks.FirstOrDefault(c =>
-            c.CheckKey == FrameworkCheckKeys.AiUseCaseCodeFound);
+        // Chỉ ghi use case mà kiểm đó ĐÃ KẾT LUẬN (Found / NotFound) — Unknown thì giữ nguyên, để
+        // một lần chạy không hỏi về code không xoá kết quả của lần trước. Kết luận nay là THEO TỪNG
+        // use case, không còn "tỉ lệ > 0 thì đánh dấu mọi use case Found".
+        var verdicts = result.UseCaseCodeVerdicts
+            .Where(v => v.State != AiCodeEvidenceStates.Unknown)
+            .ToDictionary(v => v.UseCaseCode, v => v.State, StringComparer.OrdinalIgnoreCase);
 
-        if (codeCheck is null) return;
-
-        // Kiểm này là một nhận định CẤP NHÓM (BR-22): nó trả một tỉ lệ cho cả nhóm, không trả kết
-        // quả từng use case. Vì vậy ở đây chỉ ghi khi AI nói rõ không tìm thấy gì — một tỉ lệ 0
-        // nghĩa là không use case nào có code. Phân giải từng use case cần một kiểm riêng, và nó
-        // chưa có trong danh mục khoá của FR-FWK-02.
-        var state = codeCheck.Number switch
-        {
-            null => AiCodeEvidenceStates.Unknown,
-            0m => AiCodeEvidenceStates.NotFound,
-            _ => AiCodeEvidenceStates.Found,
-        };
-
-        if (state == AiCodeEvidenceStates.Unknown) return;
+        if (verdicts.Count == 0) return;
 
         var useCases = await db.UseCases
             .Where(u => u.TeamId == submission.TeamId
@@ -261,6 +252,8 @@ public sealed class AiRunService(
 
         foreach (var useCase in useCases)
         {
+            if (!verdicts.TryGetValue(useCase.Code, out var state)) continue;
+
             useCase.AiCodeEvidence = state;
             useCase.AiRunId = run.Id;
         }

@@ -109,6 +109,7 @@ for (const [team, t] of Object.entries(raw.teams)) {
       if (!x) { bump(claim, 'omitted'); if (lab.kind === 'exact') bump(claim, 'exactN'); continue; }
       const o = outcome(x); bump(claim, o);
       if (lab.kind === 'exact') { bump(claim, 'exactN'); bump(claim, (lab.number !== undefined ? x.number === lab.number : x.yesNo === lab.yesNo) ? 'hit' : 'bad'); }
+      else if (lab.kind === 'positive' || lab.kind === 'negative') { bump(claim, 'exactN'); bump(claim, o === lab.kind ? 'hit' : 'bad'); } // chỉ chấm HƯỚNG (số > 0 hay = 0), vì ý nghĩa của con số B1 do model quyết
       else if (o === 'positive') bump(claim, 'bad'); // kết luận dương tính khi không có căn cứ
     }
     for (const e of [...r.results, ...r.findings].flatMap(q => q.evidenceLocations ?? [])) { evid.total++; if (verifiable(e, t.knownTokens)) evid.ok++; }

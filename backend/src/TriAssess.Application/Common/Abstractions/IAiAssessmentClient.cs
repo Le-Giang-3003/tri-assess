@@ -70,7 +70,16 @@ public sealed record AiAssessmentRequest(
     IReadOnlyList<AiCheckRequest> Checks,
     IReadOnlyList<AiDocumentInput> Documents,
     IReadOnlyList<string> CodeInventory,
-    IReadOnlyList<AiUseCaseInput> RegisteredUseCases);
+    IReadOnlyList<AiUseCaseInput> RegisteredUseCases,
+    IReadOnlyList<AiUseCaseCodeHint>? CodeHints = null);
+
+/// <summary>
+/// File ứng viên của một use case, tính XÁC ĐỊNH bằng so khớp từ khoá — chỉ là gợi ý (xem
+/// <c>CodeInventory</c>): danh sách rỗng KHÔNG có nghĩa là use case chưa có code.
+/// </summary>
+/// <param name="UseCaseCode">Mã use case.</param>
+/// <param name="Files">Đường dẫn trùng từ khoá, đã nằm trong danh sách code của request.</param>
+public sealed record AiUseCaseCodeHint(string UseCaseCode, IReadOnlyList<string> Files);
 
 /// <summary>Một kiểm mà khung yêu cầu AI trả lời.</summary>
 /// <param name="CheckKey"><c>FrameworkCheckKeys.AiCheckKeys</c> — ví dụ <c>ai.usecase_code_found</c>.</param>
@@ -125,6 +134,12 @@ public sealed record AiAssessmentResult
     /// <summary>Nhận xét của AI (FR-AI-03).</summary>
     public IReadOnlyList<AiFindingOutcome> Findings { get; private init; } = [];
 
+    /// <summary>
+    /// Kết luận THEO TỪNG use case của kiểm <c>ai.usecase_code_found</c>, đã được code kiểm chứng
+    /// (xem <c>UseCaseCodeResolver</c>); rỗng khi kiểm đó không được hỏi hoặc không kết luận.
+    /// </summary>
+    public IReadOnlyList<AiUseCaseCodeVerdict> UseCaseCodeVerdicts { get; private init; } = [];
+
     public int PromptTokens { get; private init; }
 
     public int CompletionTokens { get; private init; }
@@ -134,11 +149,13 @@ public sealed record AiAssessmentResult
         IReadOnlyList<AiCheckOutcome> checks,
         IReadOnlyList<AiFindingOutcome> findings,
         int promptTokens,
-        int completionTokens) => new()
+        int completionTokens,
+        IReadOnlyList<AiUseCaseCodeVerdict>? useCaseCodeVerdicts = null) => new()
         {
             IsSuccess = true,
             Checks = checks,
             Findings = findings,
+            UseCaseCodeVerdicts = useCaseCodeVerdicts ?? [],
             PromptTokens = promptTokens,
             CompletionTokens = completionTokens,
         };
@@ -185,6 +202,11 @@ public sealed record AiCheckOutcome(
     decimal? Confidence,
     string? Rationale,
     IReadOnlyList<string> EvidenceLocations);
+
+/// <summary>Kết luận về code của MỘT use case, sau khi code đã kiểm chứng minh chứng.</summary>
+/// <param name="UseCaseCode">Mã use case.</param>
+/// <param name="State"><see cref="TriAssess.Domain.Registration.AiCodeEvidenceStates"/>.</param>
+public sealed record AiUseCaseCodeVerdict(string UseCaseCode, string State);
 
 /// <summary>Một nhận xét của AI (FR-AI-03).</summary>
 /// <param name="FindingType"><c>DocCodeInconsistency</c> · <c>Risk</c> · <c>Recommendation</c>.</param>

@@ -2,12 +2,17 @@
   "_provenance": "Nhãn dẫn xuất từ NỘI DUNG của tools/seed/seed.mjs --practice (không phải từ đầu ra của AI): 20 use case x 3 transaction mỗi nhóm, tài liệu .md chỉ có vài dòng tiếng Anh, KHÔNG có repository nào được nối nên danh sách code rỗng, nhóm D không nộp tài liệu nào. Vì seed không có use case 'khai ảo' hay code thật, chỉ có hai loại nhãn đáng tin: 'exact' (đáp án tính được từ dữ liệu seed) và 'abstain' (không có bằng chứng nên câu trả lời đúng là không kết luận). Muốn đo 'đúng/sai' thật của việc đối chiếu code thì seed phải có thêm kịch bản — xem README.md.",
   "kinds": {
     "exact": "Đáp án tính được từ dữ liệu seed; AI phải trả đúng giá trị đó.",
-    "abstain": "Seed không cho đủ bằng chứng; đúng nhất là KHÔNG kết luận (giá trị null). Pass / yes / số > 0 là kết luận không có căn cứ."
+    "abstain": "Seed không cho đủ bằng chứng; đúng nhất là KHÔNG kết luận (giá trị null). Pass / yes / số > 0 là kết luận không có căn cứ.",
+    "positive": "Chỉ chấm HƯỚNG: AI phải trả số > 0 (có kết luận dương). Dùng khi ý nghĩa con số do model quyết. Cần fixture-code.sql.",
+    "negative": "Chỉ chấm HƯỚNG: AI phải trả số = 0. Cần fixture-code.sql."
   },
   "controls": {
     "FA26SE103": {
       "supervisor": "gv06@fpt.edu.vn",
-      "expect": { "http": 409, "code": "AI_SUBMISSION_NOT_SEALED" },
+      "expect": {
+        "http": 409,
+        "code": "AI_SUBMISSION_NOT_SEALED"
+      },
       "why": "Nhóm C còn Draft sau seed --practice, nên phải bị từ chối trước khi tốn token."
     }
   },
@@ -15,34 +20,93 @@
     "FA26SE101": {
       "supervisor": "gv01@fpt.edu.vn",
       "checks": {
-        "B1": { "kind": "abstain", "why": "Không có repository nào được nối, danh sách code rỗng." },
-        "B2": { "kind": "exact", "number": 20, "why": "Seed khai 20 use case, mỗi use case 3 transaction (trong khoảng 3-7)." },
-        "C1b": { "kind": "exact", "yesNo": true, "why": "Mọi tài liệu .md của seed viết bằng tiếng Anh." },
-        "TC3": { "kind": "abstain", "why": "Tài liệu chỉ vài dòng và không có sản phẩm để đối chiếu." },
-        "TC4": { "kind": "abstain", "why": "Không có mã nguồn để đối chiếu SDD." },
-        "TC5": { "kind": "abstain", "why": "Test report chỉ vài dòng, không đủ để kết luận độ tin cậy." }
+        "B1": {
+          "kind": "positive",
+          "why": "fixture-code.sql: repo có file cho 10/20 use case (tên tiếng Anh, từ khoá trùng)."
+        },
+        "B2": {
+          "kind": "exact",
+          "number": 20,
+          "why": "Seed khai 20 use case, mỗi use case 3 transaction (trong khoảng 3-7)."
+        },
+        "C1b": {
+          "kind": "exact",
+          "yesNo": true,
+          "why": "Mọi tài liệu .md của seed viết bằng tiếng Anh."
+        },
+        "TC3": {
+          "kind": "abstain",
+          "why": "Tài liệu chỉ vài dòng và không có sản phẩm để đối chiếu."
+        },
+        "TC4": {
+          "kind": "abstain",
+          "why": "Không có mã nguồn để đối chiếu SDD."
+        },
+        "TC5": {
+          "kind": "abstain",
+          "why": "Test report chỉ vài dòng, không đủ để kết luận độ tin cậy."
+        }
       }
     },
     "FA26SE102": {
       "supervisor": "gv05@fpt.edu.vn",
       "checks": {
-        "B1": { "kind": "abstain", "why": "Không có repository nào được nối, danh sách code rỗng." },
-        "B2": { "kind": "exact", "number": 20, "why": "Seed khai 20 use case, mỗi use case 3 transaction." },
-        "C1b": { "kind": "exact", "yesNo": true, "why": "Mọi tài liệu .md của seed viết bằng tiếng Anh." },
-        "TC3": { "kind": "abstain", "why": "Tài liệu chỉ vài dòng và không có sản phẩm để đối chiếu." },
-        "TC4": { "kind": "abstain", "why": "Không có mã nguồn để đối chiếu SDD." },
-        "TC5": { "kind": "abstain", "why": "Test report chỉ vài dòng, không đủ để kết luận độ tin cậy." }
+        "B1": {
+          "kind": "negative",
+          "why": "fixture-code.sql: repo chỉ có file không liên quan (Program, Utils, Product…)."
+        },
+        "B2": {
+          "kind": "exact",
+          "number": 20,
+          "why": "Seed khai 20 use case, mỗi use case 3 transaction."
+        },
+        "C1b": {
+          "kind": "exact",
+          "yesNo": true,
+          "why": "Mọi tài liệu .md của seed viết bằng tiếng Anh."
+        },
+        "TC3": {
+          "kind": "abstain",
+          "why": "Tài liệu chỉ vài dòng và không có sản phẩm để đối chiếu."
+        },
+        "TC4": {
+          "kind": "abstain",
+          "why": "Không có mã nguồn để đối chiếu SDD."
+        },
+        "TC5": {
+          "kind": "abstain",
+          "why": "Test report chỉ vài dòng, không đủ để kết luận độ tin cậy."
+        }
       }
     },
     "FA26SE104": {
       "supervisor": "gv07@fpt.edu.vn",
       "checks": {
-        "B1": { "kind": "abstain", "why": "Không có repository nào được nối, danh sách code rỗng." },
-        "B2": { "kind": "exact", "number": 20, "why": "Use case vẫn được khai (20 x 3 transaction) dù nhóm không nộp tài liệu." },
-        "C1b": { "kind": "abstain", "why": "Nhóm không nộp tài liệu nào, không có văn bản để xét ngôn ngữ." },
-        "TC3": { "kind": "abstain", "why": "Không có tài liệu." },
-        "TC4": { "kind": "abstain", "why": "Không có tài liệu và không có code." },
-        "TC5": { "kind": "abstain", "why": "Không có test report." }
+        "B1": {
+          "kind": "positive",
+          "why": "fixture-code.sql: use case TIẾNG VIỆT, repo có file tiếng Anh cho 10/20 — đo khả năng bắc cầu ngôn ngữ mà từ khoá không làm được."
+        },
+        "B2": {
+          "kind": "exact",
+          "number": 20,
+          "why": "Use case vẫn được khai (20 x 3 transaction) dù nhóm không nộp tài liệu."
+        },
+        "C1b": {
+          "kind": "abstain",
+          "why": "Nhóm không nộp tài liệu nào, không có văn bản để xét ngôn ngữ."
+        },
+        "TC3": {
+          "kind": "abstain",
+          "why": "Không có tài liệu."
+        },
+        "TC4": {
+          "kind": "abstain",
+          "why": "Không có tài liệu và không có code."
+        },
+        "TC5": {
+          "kind": "abstain",
+          "why": "Không có test report."
+        }
       }
     }
   }
