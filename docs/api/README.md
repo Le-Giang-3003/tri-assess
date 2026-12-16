@@ -28,7 +28,7 @@
 | SCH — Xếp lịch | [sch.md](sch.md) | 1.1.0 | ✅ Đã hiện thực | 27 | 2026-11-20 |
 | EVD — Minh chứng | [evd.md](evd.md) | 1.0.0 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-11-02 |
 | OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 1.1.0 | ✅ Đã hiện thực | 20 | 2026-11-23 |
-| AI — AI Assessment Service | [ai.md](ai.md) | 1.0.0 | ✅ Đã hiện thực | 9 | 2026-11-20 |
+| AI — AI Assessment Service | [ai.md](ai.md) | 1.1.0 | ✅ Đã hiện thực | 10 | 2026-12-16 |
 | ANL — Analytics Engine | [anl.md](anl.md) | 1.0.1 | ✅ Đã hiện thực | 5 | 2026-11-19 |
 | TRI — Triangulation và quyết định | [tri.md](tri.md) | 1.0.0 | ✅ Đã hiện thực | 22 | 2026-11-20 |
 | RPT — Báo cáo | [rpt.md](rpt.md) | 1.0.0 | ✅ Đã hiện thực | 13 | 2026-11-22 |

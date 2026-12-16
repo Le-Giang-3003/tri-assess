@@ -72,14 +72,17 @@ public sealed partial class AiPromptBuilder(
         var codeInventory = await ReadCodeInventoryAsync(
             submission.TeamId, useCases.Select(u => u.Name).ToList(), cancellationToken);
 
+        var (answerable, dropped) = KeepAnswerableChecks(checks, documents, codeInventory, useCases);
+
         return new AiAssessmentRequest(
             Domain.Ai.AiRunDefaults.CurrentPromptVersion,
             maxTokens,
-            KeepAnswerableChecks(checks, documents, codeInventory, useCases),
+            answerable,
             documents,
             codeInventory,
             useCases,
-            BuildCodeHints(useCases, codeInventory));
+            BuildCodeHints(useCases, codeInventory),
+            dropped);
     }
 
     /// <summary>Số file ứng viên tối đa gợi ý cho mỗi use case.</summary>
@@ -113,28 +116,49 @@ public sealed partial class AiPromptBuilder(
     /// đúng nghĩa "thiếu bằng chứng" của BR-34, và đỡ tốn token cho câu hỏi không thể trả lời.
     /// </para>
     /// </remarks>
-    private static IReadOnlyList<AiCheckRequest> KeepAnswerableChecks(
-        IReadOnlyList<AiCheckRequest> checks,
-        IReadOnlyList<AiDocumentInput> documents,
-        IReadOnlyList<string> codeInventory,
-        IReadOnlyList<AiUseCaseInput> useCases)
+    private static (IReadOnlyList<AiCheckRequest> Answerable, IReadOnlyList<AiDroppedCheck> Dropped)
+        KeepAnswerableChecks(
+            IReadOnlyList<AiCheckRequest> checks,
+            IReadOnlyList<AiDocumentInput> documents,
+            IReadOnlyList<string> codeInventory,
+            IReadOnlyList<AiUseCaseInput> useCases)
     {
         var hasCode = codeInventory.Count > 0;
         var hasUseCases = useCases.Count > 0;
         var hasDocumentText = documents.Any(d => d.Excerpt is not null);
 
-        return checks
-            .Where(c => c.CheckKey switch
-            {
-                FrameworkCheckKeys.AiUseCaseCodeFound => hasCode && hasUseCases,
-                FrameworkCheckKeys.AiSddCodeMatch => hasCode && hasDocumentText,
-                FrameworkCheckKeys.AiUseCaseTransactionCount => hasUseCases,
-                FrameworkCheckKeys.AiSrsProductMatch
-                    or FrameworkCheckKeys.AiTestReportCredibility
-                    or FrameworkCheckKeys.AiReportLanguageEnglish => hasDocumentText,
-                _ => true,
-            })
-            .ToList();
+        // Lý do đầu tiên thiếu; null = đủ dữ liệu để hỏi.
+        string? MissingFor(string checkKey) => checkKey switch
+        {
+            FrameworkCheckKeys.AiUseCaseCodeFound =>
+                !hasUseCases ? AiDroppedReasons.NoUseCases
+                : !hasCode ? AiDroppedReasons.NoCodeInventory
+                : null,
+            FrameworkCheckKeys.AiSddCodeMatch =>
+                !hasCode ? AiDroppedReasons.NoCodeInventory
+                : !hasDocumentText ? AiDroppedReasons.NoDocumentText
+                : null,
+            FrameworkCheckKeys.AiUseCaseTransactionCount =>
+                !hasUseCases ? AiDroppedReasons.NoUseCases : null,
+            FrameworkCheckKeys.AiSrsProductMatch
+                or FrameworkCheckKeys.AiTestReportCredibility
+                or FrameworkCheckKeys.AiReportLanguageEnglish =>
+                !hasDocumentText ? AiDroppedReasons.NoDocumentText : null,
+            _ => null,
+        };
+
+        var answerable = new List<AiCheckRequest>();
+        var dropped = new List<AiDroppedCheck>();
+
+        foreach (var check in checks)
+        {
+            var reason = MissingFor(check.CheckKey);
+
+            if (reason is null) answerable.Add(check);
+            else dropped.Add(new AiDroppedCheck(check.CheckKey, check.ClaimCode, reason));
+        }
+
+        return (answerable, dropped);
     }
 
     /// <summary>

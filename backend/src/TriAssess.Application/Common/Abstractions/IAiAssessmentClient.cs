@@ -71,7 +71,8 @@ public sealed record AiAssessmentRequest(
     IReadOnlyList<AiDocumentInput> Documents,
     IReadOnlyList<string> CodeInventory,
     IReadOnlyList<AiUseCaseInput> RegisteredUseCases,
-    IReadOnlyList<AiUseCaseCodeHint>? CodeHints = null);
+    IReadOnlyList<AiUseCaseCodeHint>? CodeHints = null,
+    IReadOnlyList<AiDroppedCheck>? DroppedChecks = null);
 
 /// <summary>
 /// File ứng viên của một use case, tính XÁC ĐỊNH bằng so khớp từ khoá — chỉ là gợi ý (xem
@@ -80,6 +81,25 @@ public sealed record AiAssessmentRequest(
 /// <param name="UseCaseCode">Mã use case.</param>
 /// <param name="Files">Đường dẫn trùng từ khoá, đã nằm trong danh sách code của request.</param>
 public sealed record AiUseCaseCodeHint(string UseCaseCode, IReadOnlyList<string> Files);
+
+/// <summary>Một kiểm bị bỏ TRƯỚC khi gọi model vì thiếu dữ liệu đầu vào (BR-34).</summary>
+/// <param name="CheckKey">Khoá kiểm.</param>
+/// <param name="ClaimCode">Nhận định mà kiểm nuôi.</param>
+/// <param name="Reason"><see cref="AiDroppedReasons"/>.</param>
+public sealed record AiDroppedCheck(string CheckKey, string ClaimCode, string Reason);
+
+/// <summary>Mã lý do một kiểm không được hỏi — frontend dịch sang lời, backend chỉ trả mã.</summary>
+public static class AiDroppedReasons
+{
+    /// <summary>Nhóm chưa khai repository hoặc chưa đồng bộ lần nào.</summary>
+    public const string NoCodeInventory = "NO_CODE_INVENTORY";
+
+    /// <summary>Nhóm chưa đăng ký use case nào ở Report 3.</summary>
+    public const string NoUseCases = "NO_USE_CASES";
+
+    /// <summary>Không tài liệu nào trích được nội dung.</summary>
+    public const string NoDocumentText = "NO_DOCUMENT_TEXT";
+}
 
 /// <summary>Một kiểm mà khung yêu cầu AI trả lời.</summary>
 /// <param name="CheckKey"><c>FrameworkCheckKeys.AiCheckKeys</c> — ví dụ <c>ai.usecase_code_found</c>.</param>
@@ -140,6 +160,11 @@ public sealed record AiAssessmentResult
     /// </summary>
     public IReadOnlyList<AiUseCaseCodeVerdict> UseCaseCodeVerdicts { get; private init; } = [];
 
+    /// <summary>
+    /// Mã nhận định của các kiểm model ĐƯỢC hỏi nhưng không kết luận có căn cứ nên bị bỏ riêng.
+    /// </summary>
+    public IReadOnlyList<string> SkippedClaimCodes { get; private init; } = [];
+
     public int PromptTokens { get; private init; }
 
     public int CompletionTokens { get; private init; }
@@ -150,9 +175,11 @@ public sealed record AiAssessmentResult
         IReadOnlyList<AiFindingOutcome> findings,
         int promptTokens,
         int completionTokens,
-        IReadOnlyList<AiUseCaseCodeVerdict>? useCaseCodeVerdicts = null) => new()
+        IReadOnlyList<AiUseCaseCodeVerdict>? useCaseCodeVerdicts = null,
+        IReadOnlyList<string>? skippedClaimCodes = null) => new()
         {
             IsSuccess = true,
+            SkippedClaimCodes = skippedClaimCodes ?? [],
             Checks = checks,
             Findings = findings,
             UseCaseCodeVerdicts = useCaseCodeVerdicts ?? [],
@@ -172,9 +199,11 @@ public sealed record AiAssessmentResult
     public static AiAssessmentResult Failure(
         string error,
         int promptTokens = 0,
-        int completionTokens = 0) => new()
+        int completionTokens = 0,
+        IReadOnlyList<string>? skippedClaimCodes = null) => new()
         {
             IsSuccess = false,
+            SkippedClaimCodes = skippedClaimCodes ?? [],
             Error = error,
             PromptTokens = promptTokens,
             CompletionTokens = completionTokens,

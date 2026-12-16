@@ -100,7 +100,7 @@ public sealed class AiRunService(
         {
             // Mọi kiểm đều thiếu dữ liệu đầu vào (chưa nộp tài liệu, chưa đồng bộ code…). Không gọi
             // model: hỏi một câu không thể trả lời chỉ tốn token và mời nó bịa (BR-34).
-            run.RequestLog = SerialiseRequestLog(request);
+            run.RequestLog = SerialiseRequestLog(request, []);
 
             await CompleteAsFailedAsync(
                 run,
@@ -120,7 +120,7 @@ public sealed class AiRunService(
         // giữa đường để lại một run `Running` mà người vận hành thấy được.
         var result = await client.RunAsync(request, cancellationToken);
 
-        run.RequestLog = SerialiseRequestLog(request);
+        run.RequestLog = SerialiseRequestLog(request, result.SkippedClaimCodes);
 
         if (!result.IsSuccess)
         {
@@ -342,7 +342,9 @@ public sealed class AiRunService(
     /// nhân lên theo từng lần chạy của từng nhóm. Thứ FR-AI-05 cần là <i>loại dữ liệu nào đã được
     /// gửi</i>, và danh sách dưới đây trả lời đúng câu đó.
     /// </remarks>
-    private static string SerialiseRequestLog(AiAssessmentRequest request) =>
+    private static string SerialiseRequestLog(
+        AiAssessmentRequest request,
+        IReadOnlyList<string> skippedClaimCodes) =>
         JsonSerializer.Serialize(new
         {
             promptVersion = request.PromptVersion,
@@ -352,6 +354,19 @@ public sealed class AiRunService(
             codeInventoryPathCount = request.CodeInventory.Count,
             useCaseCount = request.RegisteredUseCases.Count,
             personalDataRemoved = new[] { "studentEmail", "studentCode" },
+
+            // Phần cho màn "AI đã làm gì": cái gì được hỏi, cái gì bị bỏ và vì sao, tài liệu nào đọc
+            // được. Chỉ MÃ và cờ — không có nội dung tài liệu hay đường dẫn code.
+            documents = request.Documents
+                .Select(d => new { type = d.ArtifactTypeCode, contentRead = d.Excerpt is not null })
+                .ToList(),
+            askedChecks = request.Checks
+                .Select(c => new { claimCode = c.ClaimCode, checkKey = c.CheckKey })
+                .ToList(),
+            droppedChecks = (request.DroppedChecks ?? [])
+                .Select(d => new { claimCode = d.ClaimCode, checkKey = d.CheckKey, reason = d.Reason })
+                .ToList(),
+            skippedClaimCodes,
         });
 }
 

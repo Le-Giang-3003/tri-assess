@@ -366,10 +366,12 @@ public sealed class ClaudeAiAssessmentClient : IAiAssessmentClient
                 "AI không đưa ra kết luận có minh chứng kiểm được cho kiểm nào "
                 + $"({string.Join(", ", skipped)}), nên mọi quan sát là \"thiếu bằng chứng\" (BR-34).",
                 promptTokens,
-                completionTokens);
+                completionTokens,
+                skipped);
         }
 
-        return AiAssessmentResult.Success(checks, findings, promptTokens, completionTokens, verdicts);
+        return AiAssessmentResult.Success(
+            checks, findings, promptTokens, completionTokens, verdicts, skipped);
     }
 
     /// <summary>Cắt phần bọc markdown nếu có; <c>null</c> khi không tìm thấy JSON nào.</summary>

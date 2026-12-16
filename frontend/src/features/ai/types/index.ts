@@ -91,3 +91,24 @@ export interface ReviewAiFindingRequest {
 export interface UpdateTermAiSettingsRequest {
   aiEnabled: boolean;
 }
+
+/** FR-AI-05 — `GET /ai-runs/{id}/process`. Chỉ mã và cờ, không có nội dung tài liệu hay đường dẫn code. */
+export type AiDroppedReason = 'NO_CODE_INVENTORY' | 'NO_USE_CASES' | 'NO_DOCUMENT_TEXT';
+export type AiCodeEvidence = 'Found' | 'NotFound' | 'Unknown';
+
+export interface AiRunProcess {
+  runId: number;
+  status: AiRunStatus;
+  promptVersion: string;
+  codeFileCount: number;
+  useCaseCount: number;
+  documents: { type: string; contentRead: boolean }[];
+  askedChecks: { claimCode: string; skipped: boolean }[];
+  droppedChecks: { claimCode: string; reason: AiDroppedReason }[];
+  useCases: {
+    code: string;
+    name: string;
+    codeEvidence: AiCodeEvidence;
+    judgedByThisRun: boolean;
+  }[];
+}

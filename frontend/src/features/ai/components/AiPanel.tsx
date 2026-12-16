@@ -24,6 +24,7 @@ import {
   SEVERITY_LABEL,
 } from '../labels';
 import type { AiClaimResult, AiFinding, AiRun } from '../types';
+import { AiProcessCard } from './AiProcessCard';
 
 // NFR-15: nhãn bắt buộc ở mọi nội dung do AI tạo.
 const AiTag = () => <StatusTag tone="info">Do AI tạo</StatusTag>;
@@ -222,6 +223,9 @@ export function AiPanel({
               </div>
               {latest.status === 'Failed' && (
                 <Note>Thiếu bằng chứng: {latest.error ?? 'AI không đưa ra được kết quả'}.</Note>
+              )}
+              {(latest.status === 'Succeeded' || latest.status === 'Failed') && (
+                <AiProcessCard runId={latest.id} visible={resultsVisible} />
               )}
               {latest.status === 'Succeeded' && (
                 <RunResults run={latest} visible={resultsVisible} />

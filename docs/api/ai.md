@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-11-20 |
-| Trạng thái | ✅ **Đã hiện thực** — 9 endpoint, `FR-AI-01`…`FR-AI-05` |
+| Phiên bản | **1.1.0** · 2026-12-16 |
+| Trạng thái | ✅ **Đã hiện thực** — 10 endpoint, `FR-AI-01`…`FR-AI-05` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
 AI là **tư vấn**, không phải người chấm. Nó chạy theo yêu cầu, chỉ trên bộ minh chứng đã niêm phong,
@@ -34,6 +34,7 @@ một trong ba trụ của nhận định — trụ Industry — không bao gi�
 | `GET` | `/submissions/{id}/ai-runs` | như trên | Các lần chạy, mới nhất trước | `200` `AiRun[]` | `SCR-37` |
 | `GET` | `/ai-runs/{id}` | như trên | Trạng thái một lần chạy | `200` `AiRun` | `SCR-37` |
 | `GET` | `/ai-runs/{id}/claim-results` | `+supervisor(team)` \| `+council(session) +judgment-locked` | Kết quả nhận định | `200` `AiClaimResult[]` | `SCR-37` |
+| `GET` | `/ai-runs/{id}/process` | như `claim-results` | "AI đã làm gì": dữ liệu đã gửi, kiểm được hỏi / bị bỏ, code từng use case | `200` `AiRunProcess` | `SCR-37` |
 | `GET` | `/ai-runs/{id}/findings` | như trên | Nhận xét, nặng trước | `200` `AiFinding[]` | `SCR-37` |
 | `POST` | `/ai-findings/{id}/confirm` | như trên | Xác nhận một nhận xét | `200` `AiFinding` | `SCR-37` |
 | `POST` | `/ai-findings/{id}/dismiss` | như trên | Bỏ qua một nhận xét | `200` `AiFinding` | `SCR-37` |
@@ -212,6 +213,54 @@ rỗng**, không phải lỗi.
 | --- | --- | --- | --- |
 | 403 | `FORBIDDEN_BEFORE_JUDGMENT_LOCK` | Người gọi ở hội đồng và lượt chưa khoá đánh giá (`BR-31`) | Hiện *"kết quả AI mở sau khi khoá đánh giá"*. **Không** hiện như lỗi quyền |
 
+## `GET /ai-runs/{id}/process`
+
+**Quyền** như `claim-results` · `FR-AI-05` · *không phân trang*
+
+Trả lời đúng câu hỏi *"AI đã đọc gì và kết luận thế nào"* mà người xét hay hỏi. **Bị `BR-31` che** như
+`claim-results`: nó tiết lộ kết luận của AI về từng use case, nên thành viên hội đồng nhận
+`403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` cho tới khi lượt của nhóm khoá đánh giá.
+
+**Chỉ trả mã và cờ** — không có nội dung tài liệu hay đường dẫn file code. Frontend tự dịch `reason`
+sang lời. Lần chạy tạo trước `1.1.0` không có các field mới, nên `documents`, `askedChecks`,
+`droppedChecks` rỗng; `useCases` vẫn đọc được vì lấy từ dữ liệu của REG.
+
+```json
+{
+  "runId": 41,
+  "status": "Succeeded",
+  "promptVersion": "v1",
+  "codeFileCount": 142,
+  "useCaseCount": 20,
+  "documents": [
+    { "type": "Report3", "contentRead": true },
+    { "type": "SlideDeck", "contentRead": false }
+  ],
+  "askedChecks": [
+    { "claimCode": "B1", "skipped": false },
+    { "claimCode": "TC3", "skipped": true }
+  ],
+  "droppedChecks": [
+    { "claimCode": "TC4", "reason": "NO_CODE_INVENTORY" }
+  ],
+  "useCases": [
+    { "code": "UC-01", "name": "Đăng ký tài khoản", "codeEvidence": "Found", "judgedByThisRun": true },
+    { "code": "UC-02", "name": "Đăng nhập", "codeEvidence": "NotFound", "judgedByThisRun": true },
+    { "code": "UC-03", "name": "Đăng xuất", "codeEvidence": "Unknown", "judgedByThisRun": false }
+  ]
+}
+```
+
+| Field | Ý nghĩa cho frontend |
+| --- | --- |
+| `documents[].contentRead` | `false` → AI **không** đọc nội dung tài liệu đó (định dạng chưa hỗ trợ, file hỏng, hoặc chạm trần ký tự). Hiện rõ để không ai tưởng AI đã đọc |
+| `askedChecks[].skipped` | `true` → model được hỏi nhưng **không kết luận có căn cứ** nên kiểm đó là *thiếu bằng chứng* (`BR-34`) |
+| `droppedChecks[].reason` | `NO_CODE_INVENTORY` (chưa khai hoặc chưa đồng bộ repo) · `NO_USE_CASES` · `NO_DOCUMENT_TEXT`. Kiểm này **không được hỏi** — hỏi một câu không thể trả lời chỉ mời model bịa |
+| `useCases[].codeEvidence` | `Found` chỉ khi AI dẫn được một file có thật; `Unknown` khác `NotFound` — `Unknown` là *chưa đủ căn cứ*, không phải *không có code* |
+| `useCases[].judgedByThisRun` | `false` → trạng thái này là kết quả của một lần chạy KHÁC (lần chạy này không kết luận về use case đó) |
+
+**Lỗi riêng** — giống `claim-results`.
+
 ## `GET /ai-runs/{id}/findings`
 
 **Quyền** như `claim-results` · `FR-AI-03` · *không phân trang*
@@ -345,6 +394,23 @@ export interface AiRun {
   findingCount: number;
 }
 
+export interface AiRunProcess {
+  runId: number;
+  status: AiRunStatus;
+  promptVersion: string;
+  codeFileCount: number;
+  useCaseCount: number;
+  documents: { type: string; contentRead: boolean }[];
+  askedChecks: { claimCode: string; skipped: boolean }[];
+  droppedChecks: { claimCode: string; reason: 'NO_CODE_INVENTORY' | 'NO_USE_CASES' | 'NO_DOCUMENT_TEXT' }[];
+  useCases: {
+    code: string;
+    name: string;
+    codeEvidence: 'Found' | 'NotFound' | 'Unknown';
+    judgedByThisRun: boolean;
+  }[];
+}
+
 export interface AiClaimResult {
   id: number;
   runId: number;
@@ -412,4 +478,5 @@ export interface UpdateTermAiSettingsRequest {
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-12-16 | Thêm `GET /ai-runs/{id}/process`; không đổi endpoint cũ | Thêm khối "AI đã làm gì" vào `SCR-37`: tài liệu nào đọc được, kiểm nào bị bỏ và vì sao, code từng use case. Gọi endpoint này **cùng lúc** `claim-results` và xử lý `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` giống nhau |
 | 1.0.0 | 2026-11-20 | Hiện thực 9 endpoint của `FR-AI-01`…`FR-AI-05` | Dựng mới `SCR-37`; hiện nhãn `isAiGenerated` ở mọi nội dung AI (`NFR-15`); hiện `error` như nhãn *thiếu bằng chứng*, không như lỗi (`BR-34`) |
