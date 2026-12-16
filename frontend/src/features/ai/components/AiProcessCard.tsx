@@ -75,6 +75,12 @@ export function AiProcessCard({ runId, visible }: { runId: number; visible: bool
             {p.useCases.length > 0 && (
               <section aria-label="Code theo từng use case">
                 <h4 className="mb-1 font-medium">Code theo từng use case</h4>
+                {!p.useCases.some((u) => u.judgedByThisRun) && (
+                  <p className="text-muted-foreground mb-1">
+                    Lần chạy này không kết luận về use case nào; trạng thái dưới đây (nếu có) là kết quả của lần
+                    chạy trước.
+                  </p>
+                )}
                 <ul
                   className="record-scroll divide-border divide-y"
                   aria-label="Trạng thái code của từng use case"
@@ -87,7 +93,7 @@ export function AiProcessCard({ runId, visible }: { runId: number; visible: bool
                       <StatusTag tone={EVIDENCE_TONE[u.codeEvidence]}>
                         {CODE_EVIDENCE_LABEL[u.codeEvidence]}
                       </StatusTag>
-                      {!u.judgedByThisRun && u.codeEvidence !== 'Unknown' && (
+                      {p.useCases.some((x) => x.judgedByThisRun) && !u.judgedByThisRun && u.codeEvidence !== 'Unknown' && (
                         <span className="text-muted-foreground">(từ lần chạy khác)</span>
                       )}
                     </li>

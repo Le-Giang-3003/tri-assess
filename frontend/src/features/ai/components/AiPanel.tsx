@@ -222,7 +222,7 @@ export function AiPanel({
                 </span>
               </div>
               {latest.status === 'Failed' && (
-                <Note>Thiếu bằng chứng: {latest.error ?? 'AI không đưa ra được kết quả'}.</Note>
+                <Note>Thiếu bằng chứng: {(latest.error ?? 'AI không đưa ra được kết quả').replace(/\.+$/, '')}.</Note>
               )}
               {(latest.status === 'Succeeded' || latest.status === 'Failed') && (
                 <AiProcessCard runId={latest.id} visible={resultsVisible} />
