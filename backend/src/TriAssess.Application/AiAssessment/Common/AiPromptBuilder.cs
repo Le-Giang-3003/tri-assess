@@ -71,10 +71,49 @@ public sealed partial class AiPromptBuilder(
         return new AiAssessmentRequest(
             Domain.Ai.AiRunDefaults.CurrentPromptVersion,
             maxTokens,
-            checks,
+            KeepAnswerableChecks(checks, documents, codeInventory, useCases),
             documents,
             codeInventory,
             useCases);
+    }
+
+    /// <summary>
+    /// Bỏ những kiểm mà dữ liệu đầu vào cần cho chúng RỖNG — hỏi model là mời nó bịa (BR-34).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Đo trên dữ liệu seed: danh sách file code rỗng mà <c>ai.usecase_code_found</c> vẫn nhận câu
+    /// trả lời dương tính 4/6 lần. Model trích tên tài liệu làm "minh chứng", và phép kiểm vị trí
+    /// minh chứng (<see cref="AiEvidenceVerifier"/>) chỉ xác nhận minh chứng TỒN TẠI, không xác
+    /// nhận nó CHỨNG MINH điều model nói. Chặn ở đầu vào là chỗ duy nhất đáng tin.
+    /// </para>
+    /// <para>
+    /// Kiểm bị bỏ không sinh <c>AiClaimResults</c>, nên quan sát của nó là <i>Unavailable</i> —
+    /// đúng nghĩa "thiếu bằng chứng" của BR-34, và đỡ tốn token cho câu hỏi không thể trả lời.
+    /// </para>
+    /// </remarks>
+    private static IReadOnlyList<AiCheckRequest> KeepAnswerableChecks(
+        IReadOnlyList<AiCheckRequest> checks,
+        IReadOnlyList<AiDocumentInput> documents,
+        IReadOnlyList<string> codeInventory,
+        IReadOnlyList<AiUseCaseInput> useCases)
+    {
+        var hasCode = codeInventory.Count > 0;
+        var hasUseCases = useCases.Count > 0;
+        var hasDocumentText = documents.Any(d => d.Excerpt is not null);
+
+        return checks
+            .Where(c => c.CheckKey switch
+            {
+                FrameworkCheckKeys.AiUseCaseCodeFound => hasCode && hasUseCases,
+                FrameworkCheckKeys.AiSddCodeMatch => hasCode && hasDocumentText,
+                FrameworkCheckKeys.AiUseCaseTransactionCount => hasUseCases,
+                FrameworkCheckKeys.AiSrsProductMatch
+                    or FrameworkCheckKeys.AiTestReportCredibility
+                    or FrameworkCheckKeys.AiReportLanguageEnglish => hasDocumentText,
+                _ => true,
+            })
+            .ToList();
     }
 
     /// <summary>

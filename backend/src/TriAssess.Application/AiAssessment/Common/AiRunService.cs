@@ -96,6 +96,24 @@ public sealed class AiRunService(
             return;
         }
 
+        if (request.Checks.Count == 0)
+        {
+            // Mọi kiểm đều thiếu dữ liệu đầu vào (chưa nộp tài liệu, chưa đồng bộ code…). Không gọi
+            // model: hỏi một câu không thể trả lời chỉ tốn token và mời nó bịa (BR-34).
+            run.RequestLog = SerialiseRequestLog(request);
+
+            await CompleteAsFailedAsync(
+                run,
+                "Chưa đủ dữ liệu đầu vào cho kiểm AI nào (tài liệu chưa trích được, mã nguồn chưa "
+                + "đồng bộ hoặc chưa có use case), nên không gọi AI. Quan sát Industry do AI cung "
+                + "cấp là \"thiếu bằng chứng\" (BR-34).",
+                promptTokens: 0,
+                completionTokens: 0,
+                cancellationToken);
+
+            return;
+        }
+
         // ACID tradeoff: lời gọi nhà cung cấp nằm NGOÀI transaction — đổi lấy việc không giữ khoá
         // suốt một lời gọi mạng dài (NFR-10 cho nó tới 120 giây). Phần bù: run đã ở `Running` và
         // lưu, nên mọi nhánh kết thúc dưới đây đều ghi được trạng thái cuối; một tiến trình bị kill
