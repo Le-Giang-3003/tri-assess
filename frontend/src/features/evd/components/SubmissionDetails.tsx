@@ -14,6 +14,8 @@ import { Select } from '@/components/common/Field';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
+// ⚠ DEV-ONLY — gỡ dòng này cùng <DevSealButton> bên dưới: docs/dev-only-crud-endpoints.md
+import { DevSealButton } from '@/dev/DevSealButton';
 import { formatCount, formatDateTime, formatShortDateTime } from '@/lib/format';
 
 import { downloadArtifactFile } from '../api/evd-api';
@@ -176,6 +178,9 @@ export function SubmissionStatusList({ data, columns = 4 }: { data: Submission; 
           </ul>
         </div>
       )}
+
+      {/* ⚠ DEV-ONLY — chỉ có trong bản build dev, gỡ cùng bộ công cụ backend. */}
+      <DevSealButton submissionId={data.id} isSealed={data.status === 'Sealed'} />
     </div>
   );
 }

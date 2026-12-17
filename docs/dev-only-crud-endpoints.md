@@ -13,7 +13,7 @@
 
 ---
 
-## 1. Gỡ thế nào — checklist 5 bước
+## 1. Gỡ thế nào — checklist 8 bước
 
 | # | Việc | Lệnh / chỗ sửa |
 | --- | --- | --- |
@@ -22,21 +22,28 @@
 | 3 | Xoá khối đăng ký ở `Program.cs` | khối comment `── ⚠ DEV-ONLY — GỠ TRƯỚC KHI NỘP ──` cùng dòng `builder.Services.AddTriAssessDevTools(builder.Configuration);` |
 | 4 | Xoá dòng cảnh báo lúc khởi động ở `Program.cs` | `app.WarnIfDevToolsEnabled();` và comment ngay trên nó |
 | 5 | Xoá khối hướng dẫn ở file cấu hình mẫu | khối `── ⚠ DEV-ONLY — BỘ CÔNG CỤ CRUD THÔ …` trong `backend/src/TriAssess.Api/appsettings.Example.json`; và khoá `DevTools` trong `appsettings.Development.json` của **từng người** (file đó không nằm trong git) |
+| 6 | Xoá thư mục nút của **frontend** | xoá đệ quy `frontend/src/dev` |
+| 7 | Xoá hai dòng gọi nút ở frontend | `import { DevSealButton }` và thẻ `<DevSealButton …/>` trong `frontend/src/features/evd/components/SubmissionDetails.tsx` — cả hai có comment `⚠ DEV-ONLY` ngay trên |
+| 8 | Xoá spec e2e của nút | xoá `frontend/e2e/dev-seal.spec.ts` |
 
 Rồi xoá chính file này, và dòng trỏ tới nó trong `docs/README.md`.
 
-**Kiểm đã gỡ sạch** — cả bốn lệnh phải **không in ra gì**:
+**Kiểm đã gỡ sạch** — cả bảy lệnh phải **không in ra gì**:
 
 ```bash
 git grep -n "DevTools"                       # code + cấu hình
 git grep -n "api/v1/dev"                     # route
 git grep -rn "dev-only-crud-endpoints"       # tham chiếu tài liệu
+git grep -n "DevSealButton"                  # nút ở frontend
+git grep -n "dev-seal"                       # spec e2e của nút
 ls backend/src/TriAssess.Api/DevTools 2>/dev/null
+ls frontend/src/dev 2>/dev/null
 ```
 
-Sau đó `dotnet build` và `dotnet test` phải vẫn xanh — bộ công cụ **không** được tham chiếu từ
-bất kỳ phần nghiệp vụ nào, nên gỡ nó không làm đỏ test nào. Đó là điều kiện thiết kế của nó, và
-cũng là cách kiểm nhanh rằng nó đã thật sự tách rời.
+Sau đó `dotnet build` · `dotnet test` · `npm run typecheck` · `npm test` · `npm run e2e` phải
+vẫn xanh — bộ công cụ **không** được tham chiếu từ bất kỳ phần nghiệp vụ nào, nên gỡ nó không làm
+đỏ test nào (bước 8 xoá spec duy nhất nói về nó). Đó là điều kiện thiết kế của nó, và cũng là cách
+kiểm nhanh rằng nó đã thật sự tách rời.
 
 ---
 
@@ -56,7 +63,7 @@ vào từng controller nghiệp vụ. Nó bị bỏ vì ba lý do, và cả ba �
 
 ---
 
-## 3. Bề mặt đã thêm — 9 action, tất cả dưới `/api/v1/dev`
+## 3. Bề mặt đã thêm — 10 action, tất cả dưới `/api/v1/dev`
 
 Tất cả: `[Authorize(Roles = "Admin")]`, và **404 khi công cụ tắt**.
 
@@ -71,6 +78,7 @@ Tất cả: `[Authorize(Roles = "Admin")]`, và **404 khi công cụ tắt**.
 | `DELETE` | `/api/v1/dev/entities/{entity}/{id}?cascade=true` | Xoá một dòng. `cascade=true` xoá trước mọi dòng ở bảng khác đang trỏ tới nó (đệ quy, chặn 10 cấp) — cần vì khoá ngoại của hệ thống là `OnDelete(Restrict)` |
 | `DELETE` | `/api/v1/dev/entities/{entity}/all?confirm={tên-bảng}` | Xoá mọi dòng của một bảng. Thiếu `confirm` đúng tên bảng thì 400 |
 | `POST` | `/api/v1/dev/reset` | Xoá sạch dữ liệu test của cả database, giữ `Users` · `UserRoles` · `Roles` · bản thông báo + bản xác nhận, và mọi bảng seed theo migration. Body: `{ "confirm": "RESET" }` |
+| `POST` | `/api/v1/dev/submissions/{id}/lock-at?minutes=-1` | Dời hạn niêm phong của một bộ minh chứng thành `now + minutes`. **`minutes <= 0`**: hạn đã qua → chạy luôn job niêm phong (FR-EVD-05) thay vì chờ 5 phút. **`minutes > 0`**: hạn trong tương lai → đưa bộ về `Draft` và xoá dấu niêm phong + finalize, để nhóm nộp tiếp được |
 
 > `/entities/{entity}/all` và `/entities/{entity}/schema` là **đoạn tĩnh** nên chúng luôn thắng
 > `{id}`; không có bảng nào tên `all` hay `schema`.
@@ -181,6 +189,45 @@ curl -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/js
   "https://localhost:7211/api/v1/dev/entities/Term/1"
 ```
 
+### Ví dụ: đóng / mở hạn niêm phong khi demo
+
+```bash
+# 1. tìm bộ minh chứng của nhóm 7 ở mốc 3
+curl -H "Authorization: Bearer $TOKEN" \
+  "https://localhost:7211/api/v1/dev/entities/Submission?TeamId=7&RoundId=3"
+
+# 2. ĐÓNG ngay — niêm phong luôn, không chờ job 5 phút
+curl -X POST -H "Authorization: Bearer $TOKEN" \
+  "https://localhost:7211/api/v1/dev/submissions/12/lock-at?minutes=-1"
+
+# 3. MỞ lại 2 tiếng — bộ về Draft, nhóm nộp tài liệu tiếp được
+curl -X POST -H "Authorization: Bearer $TOKEN" \
+  "https://localhost:7211/api/v1/dev/submissions/12/lock-at?minutes=120"
+```
+
+Response trả `before` / `after` (trạng thái, `lockAt`, `sealedAt`) và `sealingRun` — kết quả lần
+chạy job. `sealingRun.sealedCount = 0` kèm `skippedCancelledCount = 1` nghĩa là nhóm **chưa có lượt
+review còn hiệu lực**: job thật cũng bỏ qua bộ đó, nên phải công bố lịch cho nhóm trước (FR-SCH-10).
+
+**Nút trên giao diện** (`frontend/src/dev/DevSealButton.tsx`): hai nút *Niêm phong ngay* / *Mở lại
+2 giờ* nằm dưới bảng trạng thái của bộ minh chứng — cả màn của nhóm (SCR-53) lẫn màn của GVHD / PM,
+vì cả hai dùng chung `SubmissionStatusList`. Chỉ có trong bản build `npm run dev`:
+`import.meta.env.DEV` là hằng số lúc build nên `npm run build` loại nó khỏi bundle — đã kiểm:
+không file `.js` nào trong `dist/` chứa nhãn của nút (nguyên văn source vẫn còn trong sourcemap
+`.map`, nhưng đó là văn bản, không phải code chạy). Bấm xong
+nó **nạp lại cả trang** — đổi niêm phong là đổi luôn panel AI và Analytics.
+
+Ba ca e2e ở `frontend/e2e/dev-seal.spec.ts` (API giả lập, không chạm backend) giữ ba tính chất:
+bấm *Niêm phong ngay* gửi `minutes=-1` rồi bộ hiện `Đã niêm phong`; bộ đã niêm phong vẫn mở lại
+được bằng `minutes=120`; và khi `DevTools:Enabled` còn tắt thì 404 **hiện thành lỗi** chứ không im
+lặng. Đây là ngoại lệ DUY NHẤT của luật "thư mục dev-only không có test" ở §7 — nó là test của
+riêng cái nút, nằm ở `e2e/` và xoá được một mình, nên không giữ lại thứ gì sau khi gỡ.
+
+Vì nút sống trên màn mà người demo đang mở với vai Sinh viên / GVHD / PM, `POST
+/dev/submissions/{id}/lock-at` là action DUY NHẤT của bộ công cụ **không** đòi role `Admin` — chỉ
+đòi đã đăng nhập. Hai cửa còn lại giữ nguyên: 404 khi `DevTools:Enabled` tắt hoặc khi chạy
+Production.
+
 ### Ví dụ: về lại database trống rồi chạy lại `tools/seed/`
 
 ```bash
@@ -205,4 +252,6 @@ khi đó dựng lại database bằng migration là đường chắc hơn.
 | `cascade` bỏ qua khoá ngoại trỏ tới **khoá thay thế** | Chỉ xử lý khoá ngoại trỏ tới khoá chính; vài dòng con có thể còn lại và database sẽ chặn |
 | Chỉ chạy trên SQL Server | Dùng `OFFSET/FETCH`, `COUNT_BIG`, `DBCC CHECKIDENT` |
 | Không xoá file trên đĩa | Xoá dòng `Artifacts` / `GeneratedReports` để lại file mồ côi trong `App_Data/` |
-| Không có test tự động | Không có unit / integration test nào cho thư mục này — **có chủ ý**: thêm test là thêm thứ phải gỡ, và nó sẽ tự báo lỗi ngay khi dùng sai |
+| Danh mục bảng phải đọc model **design-time** | `DevToolsController.DevModel` dùng `db.GetService<IDesignTimeModel>().Model`, KHÔNG phải `db.Model`: model lúc chạy đã tối ưu cho đọc nên `GetSeedData()` ném `InvalidOperationException`. Vì danh mục được dựng ngay ở bước tra tên bảng, đổi lại thành `db.Model` sẽ làm **mọi** endpoint `/dev/entities/*` trả 500, không chỉ phần đọc dữ liệu seed (đã gặp và sửa 2026-12-17) |
+| `lock-at` không dọn dữ liệu sinh ra từ lần niêm phong trước | Mở lại chỉ đặt lại dòng `Submissions`; lần chạy AI, snapshot Analytics và quan sát dẫn xuất vẫn còn, nên đóng lại sẽ dùng lại chúng. Muốn chụp lại từ đầu thì xoá kèm `AiAssessmentRuns` / `AnalyticsSnapshots` của bộ đó |
+| Không có test tự động cho phần CRUD | Không có unit / integration test nào cho thư mục `DevTools/` — **có chủ ý**: thêm test là thêm thứ phải gỡ, và nó sẽ tự báo lỗi ngay khi dùng sai. Ngoại lệ duy nhất là `frontend/e2e/dev-seal.spec.ts` (3 ca) cho nút đóng / mở niêm phong, vì nút đó chạy trong tay người demo chứ không trong tay người đọc response |

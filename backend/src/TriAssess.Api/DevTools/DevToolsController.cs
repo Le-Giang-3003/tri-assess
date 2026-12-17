@@ -5,6 +5,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using TriAssess.Api.Authorization;
 using TriAssess.Api.Contracts;
 using TriAssess.Api.Controllers;
@@ -61,7 +63,7 @@ public sealed class DevToolsController(
         [FromQuery] bool counts,
         CancellationToken cancellationToken)
     {
-        var entities = DevEntityCatalog.For(db.Model);
+        var entities = DevEntityCatalog.For(DevModel);
         var result = new List<object>(entities.Count);
 
         foreach (var entity in entities)
@@ -367,7 +369,7 @@ public sealed class DevToolsController(
             throw new DevToolsInputException("confirm", "Gửi \"confirm\": \"RESET\" để xác nhận.");
         }
 
-        var all = DevEntityCatalog.For(db.Model);
+        var all = DevEntityCatalog.For(DevModel);
         var keep = new HashSet<string>(DefaultKeep, StringComparer.OrdinalIgnoreCase);
         foreach (var name in request.Keep ?? []) keep.Add(name);
 
@@ -452,8 +454,16 @@ public sealed class DevToolsController(
         "PrivacyNoticeAcknowledgements",
     ];
 
+    /// <summary>
+    /// Model dùng để dựng danh mục bảng. <b>Phải là model design-time</b>, không phải
+    /// <c>db.Model</c>: model lúc chạy đã được tối ưu cho đọc nên <c>GetSeedData()</c> ném
+    /// <c>InvalidOperationException</c>, và vì danh mục được dựng ở ngay bước tra tên bảng nên
+    /// MỌI endpoint <c>/dev/entities/*</c> sẽ trả 500 chứ không chỉ phần đọc dữ liệu seed.
+    /// </summary>
+    private IModel DevModel => db.GetService<IDesignTimeModel>().Model;
+
     private DevEntity Resolve(string entity) =>
-        DevEntityCatalog.Find(db.Model, entity) ?? throw new NotFoundException("bảng", entity);
+        DevEntityCatalog.Find(DevModel, entity) ?? throw new NotFoundException("bảng", entity);
 
     private object?[] KeyValues(DevEntity target, string id)
     {
@@ -583,9 +593,9 @@ public sealed class DevToolsController(
                 + "hoặc dùng POST /api/v1/dev/reset.");
         }
 
-        foreach (var foreignKey in DevEntityCatalog.ReferencesTo(db.Model, target))
+        foreach (var foreignKey in DevEntityCatalog.ReferencesTo(DevModel, target))
         {
-            var dependent = DevEntityCatalog.Find(db.Model, foreignKey.DeclaringEntityType.ClrType.Name);
+            var dependent = DevEntityCatalog.Find(DevModel, foreignKey.DeclaringEntityType.ClrType.Name);
             if (dependent is null) continue;
 
             // Khoá ngoại có thể trỏ tới một khoá thay thế (alternate key), không nhất thiết khoá
