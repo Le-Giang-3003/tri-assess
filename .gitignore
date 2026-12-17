@@ -65,6 +65,9 @@ secrets.json
 .env
 .env.*
 !.env.example
+# bản sao lưu tay của một file secret vẫn là file secret:
+# `appsettings.Development.json` KHÔNG khớp `appsettings.Development.json.bak`
+*.bak
 
 # ============================================================
 # Frontend (React + Vite)
