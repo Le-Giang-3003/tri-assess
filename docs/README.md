@@ -22,6 +22,7 @@ cập nhật *từ code* trong cùng PR, nhưng hai nguồn gần như không ch
 | --- | --- | --- |
 | `api/` | **Hợp đồng API.** `README.md` (envelope, mã lỗi, phân trang) + một file mỗi module. **Code tham chiếu trực tiếp các đường dẫn này** — đừng đổi tên, đừng di chuyển | Trước khi viết controller hoặc gọi API |
 | `srs/` | **SRS tách nhỏ** — 26 file trích nguyên văn từ Report 3, để nạp đúng phần cần vào context thay vì cả SRS. Bắt đầu ở `00-index.md`: nó có bảng "việc đang làm → nạp file nào" | Trước mọi việc liên quan tới yêu cầu |
+| `vi/` | **Digest tiếng Việt của `srs/`** — 26 file `<base>.vi.md`, mỗi file tóm tắt **đúng một** nguồn tiếng Anh cùng base name. **Để hiểu nhanh, KHÔNG phải căn cứ**: nguồn tiếng Anh thắng khi lệch. Mỗi digest ghi `sha256` của nguồn, và `/check-sync.sh` báo đỏ khi nguồn đổi mà digest chưa viết lại | Khi cần nắm nhanh một phần SRS bằng tiếng Việt |
 | `reports/` | **4 báo cáo nộp trường** đang hiệu lực: Report 1 Project Introduction v1.4, Report 2 Project Management Plan v1.4, Report 3 SRS, Report 4 SDD. `.md` là bản để đọc và grep; `.docx` là bản nộp. **Report 2 chỉ có `.docx`** — bản `.md` duy nhất là v1.3 ở `archive/`, đã bị thay. Link ảnh `media/…image*.png` trong `.md` của Report 1, 3, 4 **chết** vì thư mục `media/` không commit; hình xem ở `diagrams/` | Report 3 = nguồn yêu cầu; Report 4 §2 = nguồn thiết kế DB |
 | `register/` | **Phiếu đăng ký đề tài v1.2** (`.docx` + `.pdf`) và annex **Functional Requirements v2.0** (98 FR) | Khi tranh luận cái gì in/out of scope |
 | `guides/` | Tài liệu của **trường và GVHD**: syllabus SEP490, hướng dẫn chuẩn bị Review và Hội đồng v1.3, student guide Defense 1.1, tài liệu Workflow. `guides/templates/` là **biểu mẫu trống** BM01–BM04 của Review 2 | Khi chuẩn bị một mốc, hoặc cần biết trường yêu cầu gì |
@@ -40,6 +41,13 @@ cập nhật *từ code* trong cùng PR, nhưng hai nguồn gần như không ch
 - **`docs/api/` là đường dẫn công khai.** **107 file** `.cs` / `.ts` ghi `docs/api/<module>.md` trong comment, và 128 comment nữa còn ghi `api doc §x` theo bản một-file cũ (tra ở `api/README.md` §3).
   Đổi chỗ thư mục này là đổi luôn những comment đó.
 - **Bản mới thay bản cũ thì bản cũ vào `archive/`**, không xoá — lịch sử tranh luận với GVHD dựa vào nó.
+- **Tên file có phiên bản:** nguồn tiếng Anh `docs/<base>-v<X.Y>.md`, digest tiếng Việt `docs/vi/<base>-v<X.Y>.vi.md`.
+  Hai file một cặp **phải cùng base name và cùng phiên bản**. **Phiên bản ghi BÊN TRONG tài liệu tiếng Anh là
+  căn cứ** — không tự đặt, không tự tăng; tài liệu **không ghi phiên bản thì giữ nguyên tên** và chỉ báo lại
+  (cả 26 file `srs/` đang ở diện này, nên không file nào mang `-v<X.Y>`).
+  **Chỉ giữ phiên bản hiện tại của mỗi tài liệu trong `srs/` và `vi/`** — lịch sử nằm ở git và `archive/`.
+  Đổi phiên bản một tài liệu tiếng Anh thì **trong CÙNG một thay đổi**: `git mv` nguồn và digest, viết lại
+  digest, cập nhật mọi tham chiếu theo tên file, rồi chạy `./check-sync.sh --write-hashes`.
 - **`.docx` và `.md` của cùng một báo cáo phải cùng nội dung.** Sửa `.md` rồi quên xuất lại `.docx` là cách
   nộp sai bản. Khi lệch, `.docx` là bản đã nộp và `.md` là bản đang sửa.
   **Đang lệch:** `reports/Report4_Software_Design_Document.md` đã thêm toàn bộ sơ đồ mermaid và bỏ các

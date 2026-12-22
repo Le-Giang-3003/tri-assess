@@ -2,6 +2,8 @@
 
 **Nguồn:** `../reports/Report3_Software_Requirement_Specification.docx` (bản `.md` cùng thư mục, để grep), Record of Changes **29/10/2026** (SRS không ghi số phiên bản bên trong). 26 file dưới đây là **bản trích nguyên văn tiếng Anh**, không dịch, không diễn giải, không bổ sung. Nếu một file lệch so với SRS thì SRS đúng và file phải sinh lại.
 
+**Bản tiếng Việt:** mỗi file dưới đây có một digest tóm tắt ở `../vi/<cùng-tên>.vi.md`. Digest là để **hiểu nhanh**, **không phải căn cứ** — file tiếng Anh ở đây thắng khi lệch. Sửa một file ở thư mục này thì **viết lại digest của nó** rồi chạy `./check-sync.sh --write-hashes` ở gốc repo, nếu không script sẽ báo đỏ.
+
 **Mục đích:** nạp đúng phần cần, thay vì nhồi cả SRS 63 trang vào context. Tổng bộ ~208 KB; file lớn nhất 13 KB.
 
 ## Cách nạp cho một phiên làm việc
