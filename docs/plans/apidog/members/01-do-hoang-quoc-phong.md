@@ -74,7 +74,7 @@ Hai cách, và chúng cho hai thứ khác nhau. **Mặc định: cách A.**
 | Dùng khi | **Chạy phần của mình** — tức là 90% thời gian | Một lượt E2E cuối cùng, cả nhóm cùng ngồi |
 
 Cách A dùng được vì mỗi người đã có `appsettings.Development.json` riêng với LocalDB riêng
-(`CLAUDE.md` §0.2) — không ai đạp dữ liệu của ai. Ca `403` và `404` thì **chỉ cách A** cho kết quả
+(`AGENTS.md` §0.2) — không ai đạp dữ liệu của ai. Ca `403` và `404` thì **chỉ cách A** cho kết quả
 sạch: trên database dùng chung, một người vừa xoá `teamId` là ca `404` của người khác thành `200`.
 
 > **Mồi dữ liệu KHÔNG phải test.** Ở §4 bạn chạy request của module người khác chỉ để có `termId`,

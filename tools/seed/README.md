@@ -5,7 +5,7 @@ nghiệp vụ và `AuditLogs` đều chạy. Không nằm trong backend (nhóm �
 
 ## Chạy
 
-1. Điền `appsettings.Development.json` (xem `CLAUDE.md` §0.2). Mật khẩu chung của **mọi** tài khoản seed là
+1. Điền `appsettings.Development.json` (xem `AGENTS.md` §0.2). Mật khẩu chung của **mọi** tài khoản seed là
    `Seed:FirstAdminPassword`, nên field đó phải có giá trị.
 2. Database phải **trống** (xoá rồi để API dựng lại từ migration). Seed thoát ngay nếu đã có kỳ học.
 3. Chạy backend. Muốn seed nhanh (~3 phút thay vì ~12) thì bật job nền chạy mỗi phút:

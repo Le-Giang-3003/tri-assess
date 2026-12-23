@@ -118,7 +118,7 @@ public static class DependencyInjection
                 var connectionString = configuration.GetConnectionString("Default")
                     ?? throw new InvalidOperationException(
                         "Thiếu ConnectionStrings:Default. Copy appsettings.Example.json thành "
-                        + "appsettings.Development.json và điền connection string — xem CLAUDE.md §0.2.");
+                        + "appsettings.Development.json và điền connection string — xem AGENTS.md §0.2.");
 
                 options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure());
             }

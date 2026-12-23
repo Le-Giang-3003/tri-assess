@@ -241,7 +241,6 @@ không phải *code để trống*.
 
 | Tài liệu nói | Code nói | Ai đúng |
 | --- | --- | --- |
-| `CLAUDE.md` §6 và `docs/api/README.md`: **217 action** | `grep -rhE '^\s*\[Http(Get\|Post\|Put\|Patch\|Delete)' Controllers/*.cs \| wc -l` → **218** | **Code**. Tài liệu chậm một action (`POST /terms/{id}/rounds/delete`) |
 | Tự nhận xét Review 2 (D-01…D-05, trích trong file workflow): *`ObservationsController`/`TriangulationController` không tồn tại · không có SignalR hub · chỉ có `SubmissionSealingService` · thiếu 17/70 bảng gồm `ClaimResults`, `MilestoneDecisions`, `DecisionApprovals`, `ActionItems` · chỉ WF-01 demo được* | `ObservationsController`, `CouncilSessionController`, `MinutesController`, `TriangulationController`, `DecisionsController`, `ActionItemsController` **đều tồn tại**; 4 bảng đó **đều có trong `InitMigration`**; có **5** background service định kỳ, không phải 1 | **Code.** Bản tự nhận xét đó đã **lạc hậu**; chỉ còn **một** mục của nó vẫn đúng: **SignalR hub thật sự chưa có** |
 | `docs/archive/triassess-database-design-v3.8.md` §15 | `SystemSettings.IsRequired`; `AuditLogs.UserId` và `SystemSettings.UpdatedByUserId` không có FK | Code đúng, lệch đã được ghi lại |
 
@@ -970,7 +969,7 @@ mô tả **nội dung của `data`**. Mã lỗi ghi ở từng endpoint là **m�
 
 **Input:** `{ "roundIds": [3, 4] }`. Role `ProgramManager`.
 **Output:** `204 No Content`.
-**Notes:** Dùng `POST` chứ không `DELETE` vì có body. Lỗi riêng `409 ROUND_DELETE_BLOCKED` (mốc đã có lịch/minh chứng/quyết định). ⚠ **Đây là action làm tài liệu lệch**: `CLAUDE.md` và `docs/api/README.md` đếm 217, code có 218.
+**Notes:** Dùng `POST` chứ không `DELETE` vì có body. Lỗi riêng `409 ROUND_DELETE_BLOCKED` (mốc đã có lịch/minh chứng/quyết định).
 
 #### Xem trước clone mốc
 - **Method:** GET · **URL:** `/terms/{id}/rounds/clone-preview?sourceTermId=&frameworkStrategy=` · **Status:** `Complete`

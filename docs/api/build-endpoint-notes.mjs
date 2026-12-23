@@ -253,7 +253,7 @@ const grouped = Object.keys(MODULES)
 // 11 phần còn lại chỉ làm trôi thanh cuộn. Tách theo module cũng khớp cách đánh số của `docs/api/`:
 // mỗi module đã có một file hợp đồng HTTP, nay có thêm một file ghi chú đứng cạnh nó.
 //
-// `endpoint-notes.md` GIỮ NGUYÊN TÊN và vẫn là cửa vào: mọi link đã trỏ tới nó (CLAUDE.md,
+// `endpoint-notes.md` GIỮ NGUYÊN TÊN và vẫn là cửa vào: mọi link đã trỏ tới nó (AGENTS.md,
 // docs/api/README.md) không phải sửa.
 
 const anchor = (s) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');

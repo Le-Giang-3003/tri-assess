@@ -55,7 +55,7 @@ public static class DatabaseStartupExtensions
             // Host ghi log mọi exception thoát khỏi startup, nên bọc thêm ngữ cảnh thay vì log rồi throw lại.
             throw new InvalidOperationException(
                 "Không áp được migration hoặc seed. Kiểm ConnectionStrings:Default trong "
-                + "appsettings.Development.json — xem CLAUDE.md §0.2.",
+                + "appsettings.Development.json — xem AGENTS.md §0.2.",
                 ex);
         }
     }

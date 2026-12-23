@@ -357,7 +357,7 @@ assertion cho khớp hành vi hiện tại.
 | `AUTH-09.C5` | `POST /auth/google/callback` | `code` của Google chỉ lấy được qua trình duyệt thật — không dựng lại được bằng client HTTP | cấu hình `Google:*` |
 | `EVD-07.X-PRIVATE-REPO` | `GET /artifacts/{{artifactId}}/file` | Chỉ chạy được nếu `GitHub:AccessToken` có quyền đọc repository riêng tư đó | B3 |
 | `OBS-22.X-REALTIME` | `GET /review-sessions/{{reviewSessionId}}/minutes` | `FR-OBS-11` chưa có SignalR hub, nên ngưỡng 2 giây của `NFR-03` không đạt được bằng REST | B1 · `docs/api/planned-endpoints.md` (OBS — Realtime) |
-| `OBS-23.X-DECISION-APPROVED` | `POST /review-sessions/{{reviewSessionId}}/minutes` | Điều kiện khoá thứ hai của `FR-OBS-11` chưa được hiện thực — ca này ghi nhận chênh lệch, chưa phải ca PASS/FAIL | `CLAUDE.md` §6 (FR chưa làm) · `SessionMinuteEntry.cs` |
+| `OBS-23.X-DECISION-APPROVED` | `POST /review-sessions/{{reviewSessionId}}/minutes` | Điều kiện khoá thứ hai của `FR-OBS-11` chưa được hiện thực — ca này ghi nhận chênh lệch, chưa phải ca PASS/FAIL | `AGENTS.md` §6 (FR chưa làm) · `SessionMinuteEntry.cs` |
 | `ANL-03.X-EMPTY-SNAPSHOT` | `GET /submissions/{{submissionId}}/analytics-snapshot` | Phân biệt được hai nguyên nhân rỗng là việc chưa làm; ca này chỉ để GHI NHẬN hiện trạng | A2 · B4 |
 | `AI-01.OK` | `POST /submissions/{{submissionId}}/ai-runs` | `Ai:ApiKey` để trống là MẶC ĐỊNH ở máy dev, nên mọi lần gọi trả `409 AI_PROVIDER_NOT_CONFIGURED` thay vì `202` | cấu hình `Ai:ApiKey` · `be-manual-test-plan.md` B.0 |
 | `AI-02.OK` | `GET /submissions/{{submissionId}}/ai-runs` | Không có lần chạy AI nào `Succeeded` khi `Ai:ApiKey` trống | cấu hình `Ai:ApiKey` |

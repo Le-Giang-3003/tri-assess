@@ -720,7 +720,7 @@ Hai người sửa cùng một dòng: **người thứ hai bị TỪ CHỐI kèm
 
 ### 7.3 Năm cửa phân quyền của OBS — ba cửa chủ sở hữu + hai cửa phụ
 
-`ObservationAccess` có **ba cửa chủ sở hữu** (`/CLAUDE.md` §6 đếm ba cửa này), **hai cửa phụ** và **hai
+`ObservationAccess` có **ba cửa chủ sở hữu** (`/AGENTS.md` §6 đếm ba cửa này), **hai cửa phụ** và **hai
 phép kiểm trạng thái**, vì OBS có nhiều chủ sở hữu hơn bất kỳ module nào:
 
 ```
@@ -1363,7 +1363,7 @@ Dùng trong buổi review nội bộ, hoặc tự hỏi trước khi code một 
 
 ## 14. Phần CHƯA LÀM / CHƯA CHỐT — đọc trước khi test hoặc hứa với GVHD
 
-Chi tiết đầy đủ ở `/CLAUDE.md` §6 và `docs/plans/be-open-issues.md`. Những mục ảnh hưởng trực tiếp tới
+Chi tiết đầy đủ ở `/AGENTS.md` §6 và `docs/plans/be-open-issues.md`. Những mục ảnh hưởng trực tiếp tới
 8 module này:
 
 | Mục | Ảnh hưởng tới |
@@ -1389,7 +1389,7 @@ Chi tiết đầy đủ ở `/CLAUDE.md` §6 và `docs/plans/be-open-issues.md`.
 | --- | --- |
 | Đặc tả chính xác một FR | `docs/srs/1x-`/`2x-fr-<module>.md` — **đọc cả cột Acceptance criteria** |
 | Gọi API | `docs/api/README.md` một lần, rồi `docs/api/<module>.md` |
-| Ghi chú của một endpoint cụ thể | `docs/api/endpoint-notes/<module>.md` — **bản sinh ra** từ XML doc comment của cả 217 action (`node docs/api/build-endpoint-notes.mjs`). Tra nó thay Swagger: từ 2026-12-02 `SwaggerNotesFilter` đã gỡ ghi chú khỏi OpenAPI. `endpoint-notes.md` ở ngoài **chỉ là mục lục** |
+| Ghi chú của một endpoint cụ thể | `docs/api/endpoint-notes/<module>.md` — **bản sinh ra** từ XML doc comment của mọi action (`node docs/api/build-endpoint-notes.mjs`). Tra nó thay Swagger: từ 2026-12-02 `SwaggerNotesFilter` đã gỡ ghi chú khỏi OpenAPI. `endpoint-notes.md` ở ngoài **chỉ là mục lục** |
 | Cột và kiểu dữ liệu chính xác | Report 4 §2.3 (mô tả bảng) · `docs/archive/triassess-database-design-v3.8.md` (kiểu từng cột, **đã đóng băng**). **Bảng đã migrate thì migration thắng cả hai** |
 | Bảng nào lên cùng đợt nào | `git log` **trước** commit gộp (2026-12-01): 15 migration cũ đã bị thay bằng một `InitMigration` dựng cả 71 bảng, snapshot trùng từng byte nên schema không đổi. Môi trường còn lịch sử cũ phải **xoá database rồi dựng lại**; môi trường đã ở `InitMigration` chỉ cần `dotnet ef database update` cho migration FK xuất xứ (2026-12-04) |
 | 42 business rule, nguyên văn | `docs/srs/31-business-rules.md` |

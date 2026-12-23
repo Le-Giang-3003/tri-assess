@@ -25,7 +25,7 @@ EN_DIR="docs/srs"
 VI_DIR="docs/vi"
 
 # docs/archive/ cố ý giữ nhiều phiên bản của cùng một tài liệu (lịch sử đã đóng
-# băng, CLAUDE.md trỏ thẳng vào các bản cũ), nên kiểm "hai phiên bản" chỉ áp cho
+# băng, AGENTS.md trỏ thẳng vào các bản cũ), nên kiểm "hai phiên bản" chỉ áp cho
 # hai thư mục mà quy ước này cai quản.
 VERSION_DIRS=("$EN_DIR" "$VI_DIR")
 

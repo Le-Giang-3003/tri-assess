@@ -52,7 +52,7 @@ public sealed class UpdateSystemSettingCommandValidator : AbstractValidator<Upda
 /// <para>
 /// Ghi qua <c>SaveChangesAsync</c> chứ KHÔNG <c>ExecuteUpdate</c>: interceptor audit chạy ở
 /// <c>SaveChanges</c>, nên một đường ghi đi vòng qua nó sẽ để thay đổi cấu hình hệ thống không có
-/// dấu vết nào (NFR-13 — đúng cái mà <c>CLAUDE.md</c> §0.1 gọi là "dấu hiệu đã làm sai").
+/// dấu vết nào (NFR-13 — đúng cái mà <c>AGENTS.md</c> §0.1 gọi là "dấu hiệu đã làm sai").
 /// </para>
 /// </remarks>
 public sealed class UpdateSystemSettingCommandHandler(

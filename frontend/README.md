@@ -105,7 +105,7 @@ Dự án có **98 function trải 12 module**. Chia theo loại file thì mỗi 
 rải rác 5 thư mục, và không ai nhìn ra được một module gồm những gì. Chia theo module thì **xoá một
 module là xoá một thư mục**, và đọc một module là đọc liền mạch _màn hình → hook → lệnh gọi API_.
 
-Đây là bản sao của **vertical slice** mà backend đang dùng (CLAUDE.md §2.1): ở backend một thao tác là
+Đây là bản sao của **vertical slice** mà backend đang dùng (`backend/CLAUDE.md` §2.1): ở backend một thao tác là
 một file; ở frontend một module là một thư mục.
 
 ### 3.2 Mã module khớp backend
@@ -243,7 +243,7 @@ Playwright cần tải Chromium một lần: `npm run e2e:install`.
 
 | Quyết định                               | Lý do                                                                                                                                                                            |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **React `18.3.1`**, không phải 19        | Phiếu đăng ký v1.1 khai "React 18 + TypeScript". CLAUDE.md coi phiếu là **căn cứ cao nhất về phạm vi**. Nâng lên 19 thì sửa 3 dòng trong `package.json`.                         |
+| **React `18.3.1`**, không phải 19        | Phiếu đăng ký v1.1 khai "React 18 + TypeScript". AGENTS.md coi phiếu là **căn cứ cao nhất về phạm vi**. Nâng lên 19 thì sửa 3 dòng trong `package.json`.                         |
 | **react-router `7.18.4`**, không phải 8  | react-router 8 khai peer `react >=19.2.7`, tức **nâng router là buộc phải nâng React**. Bản 7.18.4 nhận `react >=18`. Mọi package khác trong stack đều nhận cả 18 và 19.         |
 | **TypeScript `5.9.3`**, không phải 7     | `typescript-eslint@8.72.0` khai peer `typescript >=4.8.4 <6.1.0`. Dùng TS 7 thì ESLint vỡ, mà cảnh báo peer của npm rất dễ bị bỏ qua. Nâng TS phải nâng kèm `typescript-eslint`. |
 | **Version ghim CHÍNH XÁC**, không `^`    | 5 người cài ở 5 thời điểm khác nhau sẽ ra 5 cây dependency khác nhau, và bug "chỉ máy em mới lỗi" rất khó lần. Nâng package là một commit có chủ ý, thấy rõ trong diff.          |
@@ -255,7 +255,7 @@ Playwright cần tải Chromium một lần: `npm run e2e:install`.
 
 ## 9. Trước khi mở PR
 
-Checklist của backend ở `CLAUDE.md` §5 vẫn áp dụng; riêng frontend thêm:
+Checklist của backend ở `AGENTS.md` §5 vẫn áp dụng; riêng frontend thêm:
 
 | #   | Việc                                                                                                               |
 | --- | ------------------------------------------------------------------------------------------------------------------ |

@@ -13,7 +13,7 @@
 >
 > Tài liệu này **đếm từ code**, không đếm từ tài liệu. Mỗi endpoint trong bảng dưới đây được trích ra
 > từ attribute `[Route]` + `[HttpGet|Post|Put|Patch|Delete]` + `[Authorize]` của **40 controller class
-> trong 37 file** ở `backend/src/TriAssess.Api/Controllers/`. `CLAUDE.md` §6 đã đồng bộ theo cách đếm này.
+> trong 37 file** ở `backend/src/TriAssess.Api/Controllers/`. `AGENTS.md` §6 đã đồng bộ theo cách đếm này.
 >
 > **Hai cách đếm, đều đúng:** ở đây một action là một endpoint; `docs/api/<module>.md` đếm theo **mục tài liệu**
 > và gộp các action cùng chia một hợp đồng — ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues`

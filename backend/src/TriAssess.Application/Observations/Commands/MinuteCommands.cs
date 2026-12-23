@@ -23,7 +23,7 @@ namespace TriAssess.Application.Observations.Commands;
 /// ⚠ <b>Phần đồng thời thật (SignalR) chưa hiện thực.</b> Mọi đường GHI của biên bản đi qua REST
 /// như ở đây — đó là thiết kế, không phải thiếu sót (<c>docs/api/planned-endpoints.md</c>: hub chỉ
 /// PHÁT LẠI thay đổi, không ghi gì). Thiếu hub nghĩa là client phải tự nạp lại để thấy dòng của
-/// người khác, nên ngưỡng 2 giây của NFR-03 chưa đạt được. Xem CLAUDE.md §6.
+/// người khác, nên ngưỡng 2 giây của NFR-03 chưa đạt được. Xem AGENTS.md §6.
 /// </para>
 /// </remarks>
 public sealed record AddMinuteEntryCommand(int ReviewSessionId, string Content)

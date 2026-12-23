@@ -7,17 +7,17 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**1 controller class · 9 action.** Mục lục cả 220 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/ai.md`](../ai.md), và **nó đúng khi hai bên lệch**.
+**1 controller class · 10 action.** Mục lục cả 221 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/ai.md`](../ai.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
-| [`AiRunsController`](#airunscontroller) | `/api/v1` | 9 |
+| [`AiRunsController`](#airunscontroller) | `/api/v1` | 10 |
 
 ---
 
 ## AiRunsController
 
-`/api/v1` · `AiRunsController.cs` · 9 action · lớp 1: `đã đăng nhập`
+`/api/v1` · `AiRunsController.cs` · 10 action · lớp 1: `đã đăng nhập`
 
 AI · AI Assessment — tư vấn, chạy trên bộ minh chứng đã niêm phong, mọi nhận xét do người chốt (`docs/api/ai.md`, FR-AI-01…05).
 
@@ -58,6 +58,14 @@ FR-AI-01 · Trạng thái của một lần chạy.
 FR-AI-02 · Kết quả nhận định của một lần chạy, kèm lý do, độ tự tin và vị trí minh chứng.
 
 **Bị BR-31 che**: thành viên hội đồng nhận `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` tới khi lượt của nhóm khoá đánh giá. GVHD đọc được ngay. Mỗi dòng mang nhãn `isAiGenerated` (NFR-15). Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_BEFORE_JUDGMENT_LOCK.
+
+### `GET /api/v1/ai-runs/{id:int}/process`
+
+*Action* `GetProcess` · *Quyền* `Lecturer`
+
+FR-AI-05 · "AI đã làm gì": dữ liệu đã gửi, kiểm được hỏi hoặc bị bỏ, và kết luận code từng use case.
+
+Bị BR-31 che giống endpoint kết quả nhận định: nó tiết lộ kết luận của AI về từng use case. Chỉ trả mã và cờ, không trả nội dung tài liệu hay đường dẫn code. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_BEFORE_JUDGMENT_LOCK.
 
 ### `GET /api/v1/ai-runs/{id:int}/findings`
 
