@@ -5,7 +5,7 @@
 | Nhóm | FA26SE121 · TriAssess |
 | Mục đích | Khai báo workflow nghiệp vụ end-to-end demo trước hội đồng (form "Workflow demo", Hội đồng 1. · Nhóm GFA26SE12) |
 | Ngày lập | 2026-12-12 |
-| Nguồn tham chiếu | `Report3_Software_Requirement_Specification.docx` §3.8 (EVD/UC-04), §3.9 (OBS/UC-05), §3.12 (TRI/UC-07), §5.3 (messages), §5.5 (entity states, BR-17…BR-42); `Capstone_Huong-dan-chuan-bi-Review-va-Hoi-dong_v1.3.md` (Bảng đăng ký Demo Workflows); `SWP490_FA26SE121_R2_SelfReview.pdf` (D-01…D-05); `Report2_Project_Management_Plan_v1.4.docx` §2.2 |
+| Nguồn tham chiếu | `Report3_Software_Requirement_Specification.docx` §3.8 (EVD/UC-04), §3.9 (OBS/UC-05), §3.12 (TRI/UC-07), §5.3 (messages), §5.5 (entity states, BR-17…BR-42); `Capstone_Huong-dan-chuan-bi-Review-va-Hoi-dong_v1.3.md` (Bảng đăng ký Demo Workflows); `SWP490_FA26SE121_R2_SelfReview.pdf` (D-01…D-05); `Report2_Project_Management_Plan_v1.5.docx` §2.2 |
 | Khung đặc tả | `Workflow_La_Gi_Dinh_Nghia_Va_Dac_Ta.pdf` — W04 (7 thành phần), W05 (5 câu kiểm tra), W08 (3–7 bước), W09 (đặt tên), W10 (mẫu đặc tả), W14 (checklist) |
 
 **Lưu ý về nguồn.** Bộ tài liệu đánh số `triassess-functional-requirements-*.md`, `triassess-business-rules-*.md`, `triassess-database-design-*.md` **không có trong project knowledge** tại thời điểm lập file này. Mọi ID `FR-*`, `BR-*`, `NFR-*`, `MSG-*`, tên trạng thái và tên bảng dưới đây lấy từ SRS (Report 3). Trước khi nộp, đối chiếu lại với bộ tài liệu gốc nếu nó đã được đưa vào project knowledge.
