@@ -1,6 +1,6 @@
 # TriAssess backend — kiến trúc, xử lý lỗi, lệnh
 
-> Mục §2–§4 tách từ `../CLAUDE.md`, giữ nguyên số mục để các tham chiếu `§x` vẫn đúng. Đọc `../CLAUDE.md` (§0 bắt buộc,
+> Mục §2–§4 tách từ `../AGENTS.md`, giữ nguyên số mục để các tham chiếu `§x` vẫn đúng. Đọc `../AGENTS.md` (§0 bắt buộc,
 > §5 checklist PR, §6 trạng thái) trước.
 
 ## 2. Kiến trúc
