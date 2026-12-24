@@ -25,7 +25,7 @@
 4. **`docs/api/sch.md`** và **`docs/api/evd.md`** — hợp đồng của chính hai module này. Đọc bảng *Tóm tắt*, *Giá trị enum*, phần *Object*, phần *TypeScript*, và **mục riêng của từng endpoint bạn gọi** (`## GET /...`) để lấy đúng request, response và mã lỗi.
 5. **`docs/srs/15-fr-sch.md`** và **`docs/srs/16-fr-evd.md`** — grep đúng mã `FR-SCH-nn` / `FR-EVD-nn`, **đọc cả cột *Acceptance criteria***. Mỗi file ~6 KB nên đọc được cả file.
 
-**Thứ tự ưu tiên khi tài liệu nói khác nhau:** SRS → `docs/api/*.md` → `frontend/README.md` → file này. Dãy đầy đủ cho cả dự án ở `/CLAUDE.md` §1.
+**Thứ tự ưu tiên khi tài liệu nói khác nhau:** SRS → `docs/api/*.md` → `frontend/README.md` → file này. Dãy đầy đủ cho cả dự án ở `/AGENTS.md` §1.
 File này **không** là nguồn sự thật về nghiệp vụ; nó là thứ tự công việc.
 
 ### Không có gì tên là `DESIGN.md`

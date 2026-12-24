@@ -1,7 +1,9 @@
 # TriAssess backend — kiến trúc, xử lý lỗi, lệnh
 
 > Mục §2–§4 tách từ `../AGENTS.md`, giữ nguyên số mục để các tham chiếu `§x` vẫn đúng. Đọc `../AGENTS.md` (§0 bắt buộc,
-> §5 checklist PR, §6 trạng thái) trước.
+> §5 checklist PR, §6 trạng thái) trước. Dòng import dưới đây để Claude Code mở thẳng trong `backend/` vẫn nạp nó.
+
+@../AGENTS.md
 
 ## 2. Kiến trúc
 
@@ -235,7 +237,7 @@ tám action bỏ đoạn `decisions/` khỏi template vì prefix đã mang nó; 
 — `GET` + `POST /review-sessions/{id}/decision` — khai **template tuyệt đối** `"/api/v1/…"`, dạng mà
 ASP.NET Core hiểu là bỏ qua prefix của class (precedent: `FrameworksController` với
 `/api/v1/framework-codes/{code}/history`). Đây là chỗ dễ làm hỏng hợp đồng API nhất trong cả §2.7, nên
-**đừng sửa mà không đo**: tính route hiệu lực của cả 217 action từ source, so trước/sau, sửa đúng thì
+**đừng sửa mà không đo**: tính route hiệu lực của mọi action từ source, so trước/sau, sửa đúng thì
 không một route nào đổi.
 
 **Luật 2 nay đã sạch, và không quay lại im lặng được nữa.** Bốn file từng chứa hai controller đã được
@@ -245,8 +247,8 @@ tách ở commit `6247fa6` (2026-12-05) thành `MinutesController.cs`, `ImportBa
 `c.file !== c.name + '.cs'`, nên một controller khai sai file hiện ngay ở bảng *Chỗ chưa chuẩn* của
 `docs/api/endpoint-notes.md` **và** của `endpoint-notes/<module>.md` ở lần sinh lại kế tiếp.
 
-Đếm lại hiện trạng từ code — hiện **40 controller class trong 41 file, 217 action**. Hai số đầu lệch
-nhau một là ĐÚNG: file thứ 41 là `ApiControllerBase.cs`, nó không chứa controller nào nên vòng lặp
+Đếm lại hiện trạng từ code — số action và số controller hiện tại nằm ở `docs/api/endpoint-notes.md`
+(bản sinh ra). Số file nhiều hơn số class đúng một là ĐÚNG: file dư là `ApiControllerBase.cs`, nó không chứa controller nào nên vòng lặp
 dưới đây bỏ qua nó.
 
 ```bash

@@ -36,7 +36,7 @@ public static class AuthenticationSetup
         {
             throw new InvalidOperationException(
                 "Thiếu Jwt:SigningKey. Copy appsettings.Example.json thành "
-                + "appsettings.Development.json và điền các field có dấu <...> — xem CLAUDE.md §0.2.");
+                + "appsettings.Development.json và điền các field có dấu <...> — xem AGENTS.md §0.2.");
         }
 
         services

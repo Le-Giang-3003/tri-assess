@@ -16,7 +16,7 @@ code (IDE tooltip, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR
 interface vẫn ở `docs/api/<module>.md`; khi hai bên lệch thì file module đúng, vì nó được cập nhật
 từ code trong cùng PR (checklist §5 #12). Ở đây chỉ có ghi chú ngắn kèm ràng buộc phân quyền.
 
-Tính tới 2026-12-12 (commit cuối chạm vào `Controllers/`): **220 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
+Tính tới 2026-12-16 (commit cuối chạm vào `Controllers/`): **221 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
 
 **Ghi chú của từng module nằm ở file riêng** — `docs/api/endpoint-notes/<module>.md`. File này chỉ còn
 mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ cũng đang làm đúng một module, nên 11 phần còn lại chỉ làm trôi thanh cuộn.
@@ -34,10 +34,10 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 | **EVD** | [`endpoint-notes/evd.md`](endpoint-notes/evd.md) | [`evd.md`](evd.md) | 3 | 11 | — |
 | **OBS** | [`endpoint-notes/obs.md`](endpoint-notes/obs.md) | [`obs.md`](obs.md) | 3 | 26 | — |
 | **ANL** | [`endpoint-notes/anl.md`](endpoint-notes/anl.md) | [`anl.md`](anl.md) | 1 | 5 | — |
-| **AI** | [`endpoint-notes/ai.md`](endpoint-notes/ai.md) | [`ai.md`](ai.md) | 1 | 9 | — |
+| **AI** | [`endpoint-notes/ai.md`](endpoint-notes/ai.md) | [`ai.md`](ai.md) | 1 | 10 | — |
 | **TRI** | [`endpoint-notes/tri.md`](endpoint-notes/tri.md) | [`tri.md`](tri.md) | 4 | 25 | — |
 | **RPT** | [`endpoint-notes/rpt.md`](endpoint-notes/rpt.md) | [`rpt.md`](rpt.md) | 2 | 8 | — |
-| | | | **40** | **220** | **0** |
+| | | | **40** | **221** | **0** |
 
 ### 40 controller class, tra theo tên
 
@@ -76,7 +76,7 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 |  | [`MinutesController`](endpoint-notes/obs.md#minutescontroller) | `/api/v1/minutes` | 2 |
 |  | [`CouncilSessionController`](endpoint-notes/obs.md#councilsessioncontroller) | `/api/v1/review-sessions/{reviewSessionId:int}` | 15 |
 | **ANL** | [`AnalyticsController`](endpoint-notes/anl.md#analyticscontroller) | `/api/v1` | 5 |
-| **AI** | [`AiRunsController`](endpoint-notes/ai.md#airunscontroller) | `/api/v1` | 9 |
+| **AI** | [`AiRunsController`](endpoint-notes/ai.md#airunscontroller) | `/api/v1` | 10 |
 | **TRI** | [`TriangulationController`](endpoint-notes/tri.md#triangulationcontroller) | `/api/v1` | 7 |
 |  | [`ActionItemsController`](endpoint-notes/tri.md#actionitemscontroller) | `/api/v1/action-items` | 5 |
 |  | [`DecisionsController`](endpoint-notes/tri.md#decisionscontroller) | `/api/v1/decisions` | 10 |

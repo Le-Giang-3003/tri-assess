@@ -25,7 +25,7 @@
 
 ## 0. Chuẩn bị — làm một lần
 
-1. Cấu hình `appsettings.Development.json` theo `CLAUDE.md` §0.2, với **`Seed:DemoData = true`**.
+1. Cấu hình `appsettings.Development.json` theo `AGENTS.md` §0.2, với **`Seed:DemoData = true`**.
 2. Chạy backend và frontend. Chọn `api` và `web` trong `.claude/launch.json`, hoặc chạy tay:
 
    ```powershell

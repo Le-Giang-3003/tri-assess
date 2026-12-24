@@ -102,7 +102,7 @@ public sealed class DatabaseSeeder(
         {
             logger.LogWarning(
                 "Chưa có tài khoản nào nên không seed khung đánh giá (FR-FWK-06). "
-                + "Cấu hình Seed:FirstAdminEmail rồi khởi động lại — xem CLAUDE.md §0.2.");
+                + "Cấu hình Seed:FirstAdminEmail rồi khởi động lại — xem AGENTS.md §0.2.");
             return;
         }
 
@@ -271,7 +271,7 @@ public sealed class DatabaseSeeder(
         {
             logger.LogWarning(
                 "Chưa cấu hình Seed:FirstAdminEmail nên không seed Admin. "
-                + "Không có tài khoản nào đăng nhập được cho tới khi cấu hình nó — xem CLAUDE.md §0.2.");
+                + "Không có tài khoản nào đăng nhập được cho tới khi cấu hình nó — xem AGENTS.md §0.2.");
             return;
         }
 

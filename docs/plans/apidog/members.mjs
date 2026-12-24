@@ -8,7 +8,7 @@
 // `docs/archive/Report2_Project_Management_Plan_v1.3.md` §4 đã chốt chủ sở hữu từng module (cột
 // `D`), và nói nguyên văn rằng mỗi người sở hữu module của mình **end to end — kể cả test**. Chia
 // lại cho đều số ca sẽ đẩy người test vào module họ chưa đọc business rule, tức là đúng thứ
-// `CLAUDE.md` §0.1 gọi là "nguồn lỗi lớn nhất của dự án này". Nên bảng dưới đây **sao lại** cột `D`
+// `AGENTS.md` §0.1 gọi là "nguồn lỗi lớn nhất của dự án này". Nên bảng dưới đây **sao lại** cột `D`
 // của Report 2 §4, không phát minh cách chia mới:
 //
 //   AUTH · USR · EVD · ANL          → Phong    (4 dòng `D` trong RACI)
@@ -74,7 +74,7 @@ Hai cách, và chúng cho hai thứ khác nhau. **Mặc định: cách A.**
 | Dùng khi | **Chạy phần của mình** — tức là 90% thời gian | Một lượt E2E cuối cùng, cả nhóm cùng ngồi |
 
 Cách A dùng được vì mỗi người đã có \`appsettings.Development.json\` riêng với LocalDB riêng
-(\`CLAUDE.md\` §0.2) — không ai đạp dữ liệu của ai. Ca \`403\` và \`404\` thì **chỉ cách A** cho kết quả
+(\`AGENTS.md\` §0.2) — không ai đạp dữ liệu của ai. Ca \`403\` và \`404\` thì **chỉ cách A** cho kết quả
 sạch: trên database dùng chung, một người vừa xoá \`teamId\` là ca \`404\` của người khác thành \`200\`.
 
 > **Mồi dữ liệu KHÔNG phải test.** Ở §4 bạn chạy request của module người khác chỉ để có \`termId\`,
@@ -396,7 +396,7 @@ export const MEMBERS = [
       ],
       [
         'Biên bản vẫn ghi được sau khi quyết định đã `Approved` — **lỗ đã biết**',
-        '`MinuteEntryRights.IsEditable` chỉ đọc trạng thái lượt, chưa kiểm `MilestoneDecisions`. Luật thiếu này chỉ SIẾT nên nó không mở quyền cho ai, nhưng nếu bạn thử `OBS-23` sau khi quyết định đã `Approved` thì nó trả `201` thay vì `423`. Ghi vào Software Test Document, đừng mở issue mới — `CLAUDE.md` §6 đã có mục cho nó.',
+        '`MinuteEntryRights.IsEditable` chỉ đọc trạng thái lượt, chưa kiểm `MilestoneDecisions`. Luật thiếu này chỉ SIẾT nên nó không mở quyền cho ai, nhưng nếu bạn thử `OBS-23` sau khi quyết định đã `Approved` thì nó trả `201` thay vì `423`. Ghi vào Software Test Document, đừng mở issue mới — `AGENTS.md` §6 đã có mục cho nó.',
       ],
       [
         'RPT **chỉ đọc** — mảng rỗng là PASS',

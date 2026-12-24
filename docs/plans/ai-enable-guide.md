@@ -111,6 +111,6 @@ test không gọi mạng) — đừng đổi sang SDK chỉ để "cho đúng ch
 - Mỗi lần chạy tiêu token **thật** trên tài khoản của người cho khoá, **kể cả run `Failed`**
   (`NFR-27` cộng dồn cả run lỗi, đúng như thực tế bị tính phí). Hạ `RoundTokenBudget` khi test.
 - Khoá là bí mật của người khác: chỉ ở `appsettings.Development.json` hoặc biến môi trường. Trước
-  commit đầu tiên chạy lại phép kiểm ở `CLAUDE.md` §0.3.
+  commit đầu tiên chạy lại phép kiểm ở `AGENTS.md` §0.3.
 - `AiAssessmentResult.Failure` đi thẳng vào response API, nên **không bao giờ** nhét nội dung
   response của nhà cung cấp hay prompt vào lý do lỗi — client hiện đang làm đúng, giữ nguyên.

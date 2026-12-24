@@ -10,7 +10,7 @@
 
 **Tài liệu này dành cho frontend.** Mỗi endpoint trả lời đúng ba câu: **gửi gì lên**, **nhận gì về**, và
 **lỗi riêng nào có thể xảy ra — frontend nên làm gì**. Cách backend hiện thực bên trong không nằm ở đây
-(xem `CLAUDE.md` và SRS).
+(xem `AGENTS.md` và SRS).
 
 **Cách đọc:** đọc §1 của file này **một lần**, rồi mở file của module cần làm.
 
@@ -39,16 +39,16 @@ chưa có thì file để trống. Danh sách endpoint *dự kiến* (để back
 
 **Cột *Endpoint* ở bảng trên đếm theo MỤC TÀI LIỆU, không theo action của controller.** Một mục gộp được
 nhiều action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues`
-thành một mục), nên tổng ở đây nhỏ hơn 217 action đếm từ code. Hai cách đếm đều đúng cho việc của mình —
+thành một mục), nên tổng ở đây nhỏ hơn số action đếm từ code ([`endpoint-notes.md`](endpoint-notes.md)). Hai cách đếm đều đúng cho việc của mình —
 **đừng "sửa" cái này cho khớp cái kia**.
 
 ### Ghi chú của endpoint — [endpoint-notes.md](endpoint-notes.md)
 
 **Từ 2026-12-02 Swagger UI không còn hiển thị ghi chú của endpoint.** `SwaggerNotesFilter` gỡ `summary`,
-`description` và mô tả tag khỏi tài liệu OpenAPI, để danh sách 217 action quét được bằng mắt. Ghi chú vẫn
+`description` và mô tả tag khỏi tài liệu OpenAPI, để danh sách action quét được bằng mắt. Ghi chú vẫn
 nằm nguyên trong code — IDE tooltip vẫn thấy, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR.
 
-Bản gom để đối chiếu khi làm là [`endpoint-notes.md`](endpoint-notes.md): ghi chú của **217 action** —
+Bản gom để đối chiếu khi làm là [`endpoint-notes.md`](endpoint-notes.md): ghi chú của **mọi action** —
 mã FR, quy tắc BR, danh sách mã lỗi, phân quyền hai lớp — kèm mục *Chỗ chưa chuẩn* liệt kê điểm lệch so
 với checklist PR §5.
 
@@ -301,7 +301,7 @@ Code và tài liệu khác còn ghi `api doc §x` theo bản một-file cũ (`tr
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
-| **1.0.0** | 2026-10-25 | **Tách tài liệu theo module.** Thay thế `docs/triassess-api-v1.0.md` bản 1.5. Quy ước chung còn ở file này; mỗi module một file với phiên bản riêng; endpoint chưa hiện thực chuyển sang `planned-endpoints.md`. Bỏ khỏi quy ước những thứ server **chưa** hiện thực: header `Accept-Language`, `X-Request-Id`, `If-Match`, `Idempotency-Key` — sẽ thêm lại khi module dùng chúng được hiện thực. Bỏ phần chỉ dành cho backend (code mẫu C#, checklist, biến cấu hình — nay ở `CLAUDE.md` và `appsettings.Example.json`). |
+| **1.0.0** | 2026-10-25 | **Tách tài liệu theo module.** Thay thế `docs/triassess-api-v1.0.md` bản 1.5. Quy ước chung còn ở file này; mỗi module một file với phiên bản riêng; endpoint chưa hiện thực chuyển sang `planned-endpoints.md`. Bỏ khỏi quy ước những thứ server **chưa** hiện thực: header `Accept-Language`, `X-Request-Id`, `If-Match`, `Idempotency-Key` — sẽ thêm lại khi module dùng chúng được hiện thực. Bỏ phần chỉ dành cho backend (code mẫu C#, checklist, biến cấu hình — nay ở `AGENTS.md` và `appsettings.Example.json`). |
 
 <details>
 <summary>Lịch sử của bản một-file cũ (1.0 → 1.5)</summary>

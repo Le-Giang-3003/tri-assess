@@ -317,7 +317,7 @@ hai chuyện khác nhau, và hội đồng cần phân biệt được để bi�
 ## 7. Bảng 44 màn hình — route, quyền, trạng thái
 
 `✔` ghi và xem · `👁` chỉ xem · `—` không có quyền · `⊘` có role nhưng bị chặn bởi assignment hoặc trạng thái.
-Cột **API** và **Màn** là trạng thái hiện tại (theo `CLAUDE.md` §6 và `frontend/src/app/router`).
+Cột **API** và **Màn** là trạng thái hiện tại (theo `AGENTS.md` §6 và `frontend/src/app/router`).
 
 | SCR | Route | Khu | ADM | PM | LEC | SUP | CNC | LDR | MEM | Function chính | API | Màn |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

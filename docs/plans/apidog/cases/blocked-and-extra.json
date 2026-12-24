@@ -103,7 +103,7 @@
         "notes": "`MinuteEntryRights.IsEditable` chỉ đọc trạng thái LƯỢT, và trạng thái lượt không che được luật này: `SignDecisionCommandHandler` chỉ lọc lượt `Status != Cancelled`, không đòi `Completed`. Luật này chỉ SIẾT nên thiếu nó **không mở quyền cho ai**. Khi làm: phép kiểm phải ở **Application** (chỗ truy vấn được `MilestoneDecisions`), đừng nối database vào Domain.",
         "blocked": {
           "why": "Điều kiện khoá thứ hai của `FR-OBS-11` chưa được hiện thực — ca này ghi nhận chênh lệch, chưa phải ca PASS/FAIL",
-          "ref": "`CLAUDE.md` §6 (FR chưa làm) · `SessionMinuteEntry.cs`"
+          "ref": "`AGENTS.md` §6 (FR chưa làm) · `SessionMinuteEntry.cs`"
         }
       }
     ]

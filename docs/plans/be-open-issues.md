@@ -3,7 +3,7 @@
 > **Cập nhật:** 2026-11-29 · **Phạm vi:** 12/12 module, 217 action HTTP, 5 job nền.
 >
 > File này gộp ba nguồn và **đã xác minh lại từ code** ngày 2026-11-29:
-> `be-issues-scenario-a-2026-11-27.md` (chạy tay Kịch bản A) · bảng *FR chưa làm* ở `CLAUDE.md` §6 ·
+> `be-issues-scenario-a-2026-11-27.md` (chạy tay Kịch bản A) · bảng *FR chưa làm* ở `AGENTS.md` §6 ·
 > và một lần quét lại toàn bộ controller khi dựng `postman-test-plan.md`.
 >
 > **Ba mức:** 🔴 **cần sửa** (hành vi sai hoặc mất dữ liệu) · 🟠 **còn khuyết** (thiết kế đã có, chưa làm
@@ -219,7 +219,7 @@ giới hạn còn lại, **đều không phải lỗi**, nhưng phải biết kh
 | Chỗ | Đang ghi | Thực tế |
 | --- | --- | --- |
 | `docs/api/README.md` — Base URL | `https://localhost:7001/api/v1` | **7209** (https) hoặc **5086** (http) theo `Properties/launchSettings.json` |
-| `CLAUDE.md` §6 — khung seed | *3 khung seed đứng ở `Draft`, chưa khung nào `Published`* | **Nay đúng không điều kiện.** Chỗ lệch cũ là `DemoDataSeeder` publish cả ba khi `Seed:DemoData = true`; seeder đó đã bị xoá (2026-11-30), nên khung luôn ở `Draft` cho tới khi PM tự publish |
+| `AGENTS.md` §6 — khung seed | *3 khung seed đứng ở `Draft`, chưa khung nào `Published`* | **Nay đúng không điều kiện.** Chỗ lệch cũ là `DemoDataSeeder` publish cả ba khi `Seed:DemoData = true`; seeder đó đã bị xoá (2026-11-30), nên khung luôn ở `Draft` cho tới khi PM tự publish |
 | `docs/plans/manual-test-by-role.md` dòng 113 (bước A7) | *Tab Nhận định không sửa được nữa* | Sửa nhận định **sau** khi khoá đánh giá là **đúng** `FR-OBS-04` (kèm ghi chú bắt buộc). Câu trong file cần sửa |
 
 ---
@@ -247,5 +247,5 @@ giới hạn còn lại, **đều không phải lỗi**, nhưng phải biết kh
 
 | Ngày | Thay đổi |
 | --- | --- |
-| 2026-11-29 | Gộp `be-issues-scenario-a-2026-11-27.md` với bảng *FR chưa làm* của `CLAUDE.md` §6, **xác minh lại từng mục từ code**, thêm mục E (tài liệu lệch) và D1 (khoảng trống E2E). Đánh mã `A1`…`F` để `postman-test-plan.md` trỏ tới |
+| 2026-11-29 | Gộp `be-issues-scenario-a-2026-11-27.md` với bảng *FR chưa làm* của `AGENTS.md` §6, **xác minh lại từng mục từ code**, thêm mục E (tài liệu lệch) và D1 (khoảng trống E2E). Đánh mã `A1`…`F` để `postman-test-plan.md` trỏ tới |
 | 2026-11-27 | Bản đầu từ lần chạy tay Kịch bản A (3 lỗi BE + 3 lỗi đã biết) |

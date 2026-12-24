@@ -43,7 +43,7 @@ nó trả `409 REPORT_NOT_READY`.
 | `POST` | `/me/notifications/{id}/read` · `/read-all` | `any` +self | Đánh dấu đã đọc | `200` | mọi màn |
 
 > Dòng cuối gộp **hai** action cùng chia một hợp đồng (`{id}/read` và `read-all`), nên bảng này có 13 mục
-> trong khi code có 14 action. Hai cách đếm đều đúng — xem `CLAUDE.md` §6.
+> trong khi code có 14 action. Hai cách đếm đều đúng — xem `AGENTS.md` §6.
 
 ## Giá trị enum
 

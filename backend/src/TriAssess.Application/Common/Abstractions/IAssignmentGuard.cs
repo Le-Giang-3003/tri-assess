@@ -12,7 +12,7 @@ namespace TriAssess.Application.Common.Abstractions;
 /// rất cụ thể: <c>BR-02</c> (GVHD không ngồi hội đồng của nhóm mình), <c>BR-05</c> (chỉ leader ghi)
 /// và <c>BR-12</c> (tính liên tục của phản biện) đều đọc CÙNG BỘ DỮ LIỆU — <c>TeamMembers</c>,
 /// <c>TeamSupervisors</c>, <c>CouncilMembers</c>. Viết lại ở từng handler là bảo đảm ba chỗ sẽ
-/// lệch nhau sau vài tháng (CLAUDE.md §2.4, §6).
+/// lệch nhau sau vài tháng (backend/CLAUDE.md §2.4, AGENTS.md §6).
 /// </para>
 /// <para>
 /// <b>Hiện trạng:</b> cả ba nguồn phân công đã có — <c>TeamMembers</c> và <c>TeamSupervisors</c>

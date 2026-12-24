@@ -58,7 +58,7 @@ vào từng controller nghiệp vụ. Nó bị bỏ vì ba lý do, và cả ba �
 2. **71 bảng mà chỉ một file.** Công cụ đọc model của EF Core nên thêm entity mới là tự có CRUD;
    không ai phải nhớ cập nhật, và không có bảng nào bị bỏ sót.
 3. **Thư mục `DevTools/` nằm NGOÀI `Controllers/`**, nên `docs/api/build-endpoint-notes.mjs` không
-   quét tới. Số đếm *"217 action trên 40 controller"* của tài liệu **không bị lệch**, và
+   quét tới. Số action đếm trong `docs/api/endpoint-notes.md` **không bị lệch**, và
    `docs/api/endpoint-notes/*.md` sinh lại vẫn đúng.
 
 ---
@@ -86,7 +86,7 @@ Tất cả: `[Authorize(Roles = "Admin")]`, và **404 khi công cụ tắt**.
 ### Không có endpoint chạy SQL tuỳ ý
 
 Đã cân nhắc thêm `POST /api/v1/dev/sql` để giải hai vòng lặp chết lúc dựng dữ liệu từ DB trống
-(CLAUDE.md §6, `SET-05` / `SET-14` của postman plan) — **và đã bỏ**. Một endpoint HTTP chạy SQL
+(AGENTS.md §6, `SET-05` / `SET-14` của postman plan) — **và đã bỏ**. Một endpoint HTTP chạy SQL
 bất kỳ là một bề mặt quá rộng để tồn tại trong cùng repo với bản nộp, kể cả sau một cờ tắt. Hai
 câu SQL đó vẫn chạy bằng SSMS / `sqlcmd` ở máy dev như hiện nay; nếu muốn qua API thì
 `PATCH /api/v1/dev/entities/Users/1 {"Email":"…"}` làm đúng việc của câu `UPDATE` thứ nhất.
@@ -117,7 +117,7 @@ câu SQL đó vẫn chạy bằng SSMS / `sqlcmd` ở máy dev như hiện nay; 
 | Ràng buộc của database | Khoá ngoại, UNIQUE, CHECK **không bao giờ bị tắt** — kể cả `POST /dev/reset`, nó xoá theo nhiều lượt chứ không `NOCHECK CONSTRAINT`. Dữ liệu dựng sai sẽ bị chính database từ chối |
 | Chống SQL injection | Tên bảng và tên cột ghép vào câu lệnh **luôn** lấy từ model của EF; đầu vào của người gọi chỉ dùng để *tra* trong danh mục đó, mọi giá trị đi qua tham số |
 | Tắt ở Production | `DevToolsGateAttribute` kiểm `IHostEnvironment.IsProduction()` **độc lập với cờ cấu hình** — copy nhầm một `appsettings` có `Enabled: true` lên production vẫn không mở được gì |
-| Sạch OpenAPI | `DevToolsDocumentFilter` gỡ `/api/v1/dev/*` khỏi mô tả OpenAPI khi công cụ tắt, nên Swagger và `docs/plans/postman` so route vẫn khớp đúng 217 action |
+| Sạch OpenAPI | `DevToolsDocumentFilter` gỡ `/api/v1/dev/*` khỏi mô tả OpenAPI khi công cụ tắt, nên Swagger và `docs/plans/postman` so route không bị lẫn các route dev này |
 
 ---
 
