@@ -37,9 +37,9 @@ Each milestone declares a type (what is assessed) and an outcome mode (how the r
 |---|---|---|---|---|
 | Review 1 | Registration form, Reports 1–2, repository, GitHub usernames | Scope clear, feasible, repository declared: SE-REVIEW-1 v1 (R1-01 to R1-11; R1-12 proposed) | 2 Reviewers | Free |
 | Review 2 | SRS, SDD, use case register, action item responses | Design matches requirements, items closed, code ownership confirmed: SE-REVIEW-2 v1 (R2-01 to R2-13) | 2 Reviewers | KeepAtLeastOne |
-| Council 1.1 | Sealed evidence set with commit | 25 claims: mandatory A1–A3, scope B1–B5, submission C1a–C5, per-student S1–S2, technical TC1–TC9: SE-COMMITTEE-1.1 v1 | Chair, Reviewer, Secretary | AllNew |
-| Council 1.2 | Consolidated record of the team | Configured scoring matrix; each member scores each student: SE-DEFENSE-1.2 v1 | Chair, Reviewer, Secretary (proposed) | Free (proposed) |
-| Council 2 | Failed items with their evidence chain | Criteria of the failed milestone | Chair, Reviewer, Secretary (proposed) | KeepAtLeastOne (proposed) |
+| Council 1.1 | Sealed evidence set with commit | 25 claims: mandatory A1–A3, scope B1–B5, submission C1a–C5, per-student S1–S2, technical TC1–TC9: SE-COMMITTEE-1.1 v1 | 3 Reviewers | AllNew |
+| Council 1.2 | Consolidated record of the team | Configured scoring matrix; each member scores each student: SE-DEFENSE-1.2 v1 | 1 Chair, 1 Secretary, 3 Reviewers | Free (proposed) |
+| Council 2 | Failed items with their evidence chain | Criteria of the failed milestone | 1 Chair, 1 Secretary, 3 Reviewers | KeepAtLeastOne (proposed) |
 
 
 ##### 5.5.4 Results Carried Between Milestones

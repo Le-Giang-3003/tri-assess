@@ -17,13 +17,13 @@ People record their observations here. Without this module there would be nothin
 | FR-OBS-07 | Record attendance | SEC | Must | Record attendance.<br>• The absence reason is optional; feeds claim C5. |
 | FR-OBS-08 | Generate evidence dossier | SYS | Must | Generate the evidence dossier for the council after sealing.<br>• Traceability matrix, use case ratio, contribution share versus commit share, commit timeline, derived observations; AI results only if a run exists.<br>• Readable by the council before the session; the Industry part stays hidden until the lock (BR-31). |
 | FR-OBS-09 | Compute individual eligibility | SYS | Must | Compute the personal conditions (A3, S1, S2) as soon as data exist and warn the supervisor and the student.<br>• Recomputed whenever OGA or attendance changes.<br>• Warns when a condition fails; shown in the evidence dossier (BR-39). |
-| FR-OBS-10 | Open, lock and close session | CNC | Must | Open and close a review session, and lock the initial judgments of the council.<br>• Opening requires a Sealed evidence set and a council member of that session; status becomes InProgress.<br>• At milestones with a Chair (eligibility, defense, second defense) only the Chair opens, locks and closes; at Review 1 and Review 2 any council member, and the action is attributed to that person.<br>• Locking records the lock time, captures the initial value of every manual External observation, then reveals the Industry evidence and computes claim results (BR-31, FR-TRI-02).<br>• Closing requires recorded attendance and locked judgments; a Completed session cannot be reopened; a Cancelled session cannot be opened. |
+| FR-OBS-10 | Open, lock and close session | CNC | Must | Open and close a review session, and lock the initial judgments of the council.<br>• Opening requires a Sealed evidence set and a council member of that session; status becomes InProgress.<br>• At milestones with a Chair (defense, second defense) only the Chair opens, locks and closes; at Review 1, Review 2 and Council 1.1 any council member, and the action is attributed to that person.<br>• Locking records the lock time, captures the initial value of every manual External observation, then reveals the Industry evidence and computes claim results (BR-31, FR-TRI-02).<br>• Closing requires recorded attendance and locked judgments; a Completed session cannot be reopened; a Cancelled session cannot be opened. |
 | FR-OBS-11 | Concurrent minutes | CNC | Must | Several council members write the minutes of one session on one screen at the same time, each line tied to its author.<br>• The minutes are an ordered list of lines, each with author, creation time and last edit time.<br>• Every council member of the session adds, edits and deletes own lines; the Chair and the Secretary may edit and delete every line, and each such edit records who made it.<br>• A change appears on the other members’ screens within 2 s; the people currently in the session are shown.<br>• Two people editing the same line: the second is refused with the current content, never silently overwritten.<br>• On loss of connection the client keeps a local draft and resends it; no line already accepted by the server is lost.<br>• The minutes become read-only when the session is Completed or its decision is Approved; they are loaded into the decision with each author’s name (FR-TRI-06). |
 
 
 ##### 3.9.1 Conduct Council Session (UC-05)
 
-Function trigger: The Chair (or, at Review 1 and Review 2, any council member) opens the session of a team from the Council session workspace (SCR-42).
+Function trigger: The Chair (or, at Review 1, Review 2 and Council 1.1, any council member) opens the session of a team from the Council session workspace (SCR-42).
 
 Function description:
 
@@ -50,7 +50,7 @@ Function description:
 
 Actors/Roles: Council Member (Reviewer, Chair, Secretary).
 
-Purpose: Let several members take notes in real time without blocking each other; at Review 1 and Review 2 there is no Secretary and both reviewers write the minutes.
+Purpose: Let several members take notes in real time without blocking each other; at Review 1, Review 2 and Council 1.1 there is no Secretary and all reviewers write the minutes.
 
 Function Details:
 

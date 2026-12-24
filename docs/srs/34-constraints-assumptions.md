@@ -70,7 +70,7 @@ Open Issues Pending Supervisor Decision:
 
 | # | Issue | Impact |
 |---|---|---|
-| 1 | Council composition and reviewer policy of Council 1.2 and Council 2 (proposed: Chair, Reviewer, Secretary; Free and KeepAtLeastOne). | Configuration data of the two milestones; no code impact. |
+| 1 | Reviewer policy of Council 1.2 and Council 2 (proposed: Free and KeepAtLeastOne). | Configuration data of the two milestones; no code impact. |
 | 2 | Ceiling of claims A1 and A2: the syllabus states RetakeDefense2, the Council 1.1 guideline states Redo (currently Redo). | Blocks seeding of SE-COMMITTEE-1.1. |
 | 3 | Score components and pass threshold of SE-DEFENSE-1.2. | Blocks seeding of the Council 1.2 framework and real use of FR-TRI-13. |
 | 4 | Level conversion thresholds for TC2 and Industry metrics; tolerances of B1, B2 and C4; check keys of C1a and C3. | Blocks publishing SE-COMMITTEE-1.1. |

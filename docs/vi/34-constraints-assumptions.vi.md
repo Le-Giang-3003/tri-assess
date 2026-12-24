@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/34-constraints-assumptions.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `34-constraints-assumptions.md` · sha256 `5841c2fecab28d240bba2647f09dd95e55e4ddd4662ba10150d0eb2752d1ddd7` |
+| Đồng bộ với | `34-constraints-assumptions.md` · sha256 `b3beac84db0b008aaccf60c586bdeee7d1f404b39ab54abac698e47716bbb511` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -56,7 +56,7 @@
 
 | # | Việc | Ảnh hưởng |
 | --- | --- | --- |
-| 1 | Thành phần hội đồng và reviewer policy của **Council 1.2 và Council 2** (đề xuất: Chair, Reviewer, Secretary; `Free` và `KeepAtLeastOne`) | **Dữ liệu cấu hình** của hai mốc; **không ảnh hưởng code** |
+| 1 | Reviewer policy của **Council 1.2 và Council 2** (đề xuất: `Free` và `KeepAtLeastOne`) | **Dữ liệu cấu hình** của hai mốc; **không ảnh hưởng code** |
 | 2 | **Mức trần của nhận định A1 và A2**: syllabus ghi `RetakeDefense2`, hướng dẫn Council 1.1 ghi `Redo` (**hiện đang `Redo`**) | **Chặn seed `SE-COMMITTEE-1.1`** |
 | 3 | **Thành phần điểm và ngưỡng đạt của `SE-DEFENSE-1.2`** | Chặn seed khung Council 1.2 và **chặn dùng thật `FR-TRI-13`** |
 | 4 | Ngưỡng quy đổi mức cho **TC2** và metric Industry; **dung sai B1, B2, C4**; **check key của C1a và C3** | **Chặn công bố `SE-COMMITTEE-1.1`** |

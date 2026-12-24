@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/31-business-rules.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `31-business-rules.md` · sha256 `d7c5115658b4ab7ba377b3e63dbd123b3f7c194e4eb5718307163d431cb33027` |
+| Đồng bộ với | `31-business-rules.md` · sha256 `644a15a8c2707fd612d5d0ad4fc3f1864585c1ea395c1fd0a2d22e90abbb1d49` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -28,7 +28,7 @@
 | --- | --- |
 | `BR-03` | Giảng viên khai lịch rảnh **không giới hạn số slot** |
 | `BR-04` | Mỗi nhóm khai **đúng** số slot yêu cầu (mặc định **10**) cho từng mốc, **trong một transaction**, trước hạn chung; **chỉ Student Leader** |
-| `BR-09` | Thành phần hội đồng cấu hình **theo từng mốc** (Fall 2026: Review 1 và 2 — hai reviewer; Council 1.1 — Chair, Reviewer, Secretary; Council 1.2 và 2 — đề xuất giống vậy, **chờ GVHD xác nhận**). Quyết định chỉ `Approved` khi **mọi** thành viên duyệt |
+| `BR-09` | Thành phần hội đồng cấu hình **theo từng mốc** (Fall 2026: Review 1 và 2 — hai reviewer; Council 1.1 — ba reviewer; Council 1.2 và 2 — một chair, một secretary, ba reviewer). Quyết định chỉ `Approved` khi **mọi** thành viên duyệt |
 | `BR-10` | Mẫu slot ngày: **07:00–09:15 · 09:30–11:45 · 12:30–14:45 · 15:00–17:15 · 18:15–20:30** |
 | `BR-11` | Mỗi hội đồng xét **tối đa 3 nhóm một slot** (45 phút/nhóm) trong **một** phòng; các hội đồng chạy **song song** |
 | `BR-12` | **Liên tục reviewer**, chỉ áp cho vai Reviewer: Review 1 tự do; Review 2 **giữ ít nhất một** reviewer của Review 1; reviewer của Council 1.1 **chưa từng** review nhóm đó |
