@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.0** · 2026-11-23 |
+| Phiên bản | **1.1.1** · 2026-12-24 |
 | Trạng thái | ✅ **Đã hiện thực** — 20 endpoint, `FR-OBS-01`…`FR-OBS-11` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -465,7 +465,7 @@ Không có body. **Thứ tự không đảo được**: mở → khoá đánh gi
 | `lock-judgments` | Lượt `InProgress`; chưa khoá lần nào | Ghi mốc khoá → **chụp `initialValue`** → **mới** mở bằng chứng Industry |
 | `close` | Đã khoá **và** đã điểm danh đủ | → `Completed`. **Không mở lại được** |
 
-Ở Review 1 và Review 2 — hai mốc không khai vai `Chair` — thì **mọi thành viên hội đồng** điều khiển được,
+Ở mốc không khai vai `Chair` (mặc định: Review 1, Review 2, Council 1.1) thì **mọi thành viên hội đồng** điều khiển được,
 và hành động được quy cho chính người đó qua `actedByCouncilRole`.
 
 **Lỗi riêng**
@@ -849,3 +849,4 @@ export interface EvidenceDossier {
 | 1.0.0 | 2026-11-19 | Hiện thực 20 endpoint đầu tiên của module (`FR-OBS-01`…`11`). Kênh realtime của `FR-OBS-11` chưa có — client tự nạp lại biên bản | Không |
 | 1.0.1 | 2026-11-19 | PATCH: sửa cột *Màn hình* của bảng Tóm tắt cho khớp SRS §3.1.2 (trước đó lệch mã SCR) | Không — chỉ đổi mã màn trong tài liệu |
 | 1.1.0 | 2026-11-23 | `aiFindings` của hồ sơ minh chứng (`FR-OBS-08`) **không còn luôn `null`**: nó đọc phát hiện của lần chạy AI `Succeeded` gần nhất của bộ (`FR-AI-03`), bỏ phát hiện đã `Dismissed`. `unavailableReason` nay tách hai phần — số liệu commit và kết quả AI có lý do riêng, vì AI chạy được cả khi nhóm chưa khai repository. `BR-31` không đổi: cả phần `industry` vẫn bị che với hội đồng trước khi khoá đánh giá | Hiện danh sách `aiFindings` ở phần Industry, và phân biệt **mảng rỗng** (*"AI đã chạy, không nêu vấn đề"*) với **`null`** (*hiện `unavailableReason`*). Gộp hai thứ đó là nói sai với hội đồng |
+| 1.1.1 | 2026-12-24 | PATCH: Council 1.1 nay mặc định không có vai `Chair` (`BR-09`), nên mọi thành viên hội đồng mở, khoá và đóng được buổi — như Review 1 và Review 2. Luật không đổi: vẫn đọc `councilRoles` của mốc | Không, nếu nút điều khiển đã ẩn hiện theo `councilRoles` |

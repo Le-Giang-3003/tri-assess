@@ -37,18 +37,26 @@ public sealed class Phase1SchedulerTests : IDisposable
         result.Plan.Sessions.Select(s => s.TeamId).Should().BeEquivalentTo(_fixture.Teams.Select(t => t.Id));
     }
 
-    [Fact]
-    public async Task Moi_hoi_dong_duoc_lap_voi_dung_thanh_phan_ma_moc_khai()
+    [Theory]
+    [InlineData(MilestoneTypes.EligibilityCommittee, 3)]
+    [InlineData(MilestoneTypes.DefenseCommittee, 5)]
+    public async Task Moi_hoi_dong_duoc_lap_voi_dung_thanh_phan_ma_moc_khai(string milestoneType, int memberCount)
     {
+        _fixture.Dispose();
+        _fixture = new SchedulingFixture(milestoneType);
         _fixture.WithFullAvailability();
 
         var result = await RunAsync();
 
-        var expected = AcademicDefaults
-            .ByMilestoneType[MilestoneTypes.EligibilityCommittee].CouncilRoleCounts;
+        var expected = AcademicDefaults.ByMilestoneType[milestoneType].CouncilRoleCounts;
+
+        result.IsFeasible.Should().BeTrue();
+        result.Plan.Councils.Should().NotBeEmpty();
 
         foreach (var council in result.Plan.Councils)
         {
+            council.Members.Should().HaveCount(memberCount);
+
             foreach (var (role, count) in expected)
             {
                 council.Members.Count(m => m.CouncilRole == role).Should().Be(count);
@@ -121,7 +129,7 @@ public sealed class Phase1SchedulerTests : IDisposable
         _fixture = new SchedulingFixture(lecturerCount: 2);
         _fixture.WithFullAvailability();
 
-        // Mốc EligibilityCommittee cần 3 người (Chair + Reviewer + Secretary), chỉ có 2 giảng viên.
+        // Mốc EligibilityCommittee cần 3 phản biện, chỉ có 2 giảng viên.
         var result = await RunAsync();
 
         result.IsFeasible.Should().BeFalse();

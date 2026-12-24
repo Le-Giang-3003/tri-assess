@@ -230,15 +230,14 @@ public sealed class ObservationAccess(
             currentUser.RequireUserId(), reviewSessionId, cancellationToken);
 
     /// <summary>
-    /// FR-OBS-10 · Ở mốc có vai <c>Chair</c>, CHỈ Chair mở, khoá và đóng buổi; ở Review 1 và
-    /// Review 2 thì thành viên hội đồng nào cũng được.
+    /// FR-OBS-10 · Ở mốc có vai <c>Chair</c>, CHỈ Chair mở, khoá và đóng buổi; ở Review 1, Review 2
+    /// và Council 1.1 thì thành viên hội đồng nào cũng được.
     /// </summary>
     /// <remarks>
     /// <para>
     /// Quyết định dựa trên <c>RoundCouncilRoles</c> của mốc, KHÔNG dựa trên loại mốc: thành phần
-    /// hội đồng là dữ liệu PM cấu hình (NFR-21), và việc Council 1.2 với Council 2 có Chair hay
-    /// không còn đang chờ GVHD chốt (Report 3 §5.4 #1). Đọc từ cấu hình nghĩa là khi GVHD chốt
-    /// thì PM sửa dữ liệu, không ai phải sửa code.
+    /// hội đồng là dữ liệu PM cấu hình (NFR-21), nên kỳ nào đổi thành phần thì PM sửa dữ liệu,
+    /// không ai phải sửa code.
     /// </para>
     /// <para>
     /// Hệ quả đúng như đặc tả: mốc nào khai có vai <c>Chair</c> thì chỉ Chair điều khiển buổi; mốc
@@ -259,7 +258,7 @@ public sealed class ObservationAccess(
             ErrorCodes.ForbiddenAssignment,
             "Chỉ Chủ tịch hội đồng điều khiển buổi này",
             "Mốc này có vai Chủ tịch, nên chỉ Chủ tịch mở, khoá đánh giá và đóng buổi "
-            + "(FR-OBS-10). Ở Review 1 và Review 2 — hai mốc không có Chủ tịch — thì thành viên "
+            + "(FR-OBS-10). Ở mốc không có Chủ tịch (Review 1, Review 2, Council 1.1) thì thành viên "
             + "hội đồng nào cũng làm được.",
             internalReason: $"CouncilRole={councilRole} ở RoundId={roundId} có vai Chair");
     }

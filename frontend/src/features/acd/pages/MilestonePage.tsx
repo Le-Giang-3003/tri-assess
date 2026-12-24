@@ -468,8 +468,9 @@ function CouncilRoles({ round }: { round: Round }) {
         ))}
       </fieldset>
       <Hint label="Lưu ý">
-        Để 0 nếu hội đồng của mốc không có vai đó. Thành phần chính thức chờ GVHD chốt (SRS §5.4
-        #1).
+        Để 0 nếu hội đồng của mốc không có vai đó. Thành phần đã chốt cho Fall 2026: Review 1 và
+        Review 2 có 2 phản biện; Hội đồng 1.1 có 3 phản biện; Hội đồng 1.2 và Hội đồng 2 có 1 chủ
+        tịch, 1 thư ký và 3 phản biện.
       </Hint>
       {save.error && <ProblemNotice error={save.error} messages={ROUND_MESSAGES} />}
       {save.isSuccess && (

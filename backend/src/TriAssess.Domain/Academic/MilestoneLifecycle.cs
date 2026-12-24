@@ -96,9 +96,9 @@ public static class AcademicDefaults
     public const int MaxSupervisorsPerTeam = 2;
 
     /// <summary>
-    /// Mặc định theo loại mốc của Fall 2026 (SRS §5.5.3, Database Design §3.6). PM sửa được từng
-    /// mốc sau khi tạo; hai dòng Council 1.2 và Council 2 là ĐỀ XUẤT của nhóm, chờ GVHD duyệt
-    /// (SRS §5.4 #1, #23).
+    /// Mặc định theo loại mốc của Fall 2026 (SRS §5.5.3, BR-09). PM sửa được từng mốc sau khi tạo.
+    /// Thành phần hội đồng đã chốt; riêng <c>ReviewerPolicy</c> của Council 1.2 và Council 2 còn là
+    /// ĐỀ XUẤT của nhóm, chờ GVHD duyệt (SRS §5.4 #1).
     /// </summary>
     public static readonly IReadOnlyDictionary<string, MilestoneTypeDefaults> ByMilestoneType =
         new Dictionary<string, MilestoneTypeDefaults>
@@ -116,24 +116,25 @@ public static class AcademicDefaults
             [MilestoneTypes.EligibilityCommittee] = new(
                 OutcomeModes.ClaimCeiling,
                 ReviewerPolicies.AllNew,
-                FullCouncil),
+                new Dictionary<string, int> { [CouncilRoles.Reviewer] = 3 }),
 
             [MilestoneTypes.DefenseCommittee] = new(
                 OutcomeModes.ScoreMatrix,
                 ReviewerPolicies.Free,
-                FullCouncil),
+                DefenseCouncil),
 
             [MilestoneTypes.SecondDefense] = new(
                 OutcomeModes.ScoreMatrix,
                 ReviewerPolicies.KeepAtLeastOne,
-                FullCouncil),
+                DefenseCouncil),
         };
 
-    private static Dictionary<string, int> FullCouncil => new()
+    /// <summary>Hội đồng bảo vệ 5 người của Council 1.2 và Council 2 (BR-09).</summary>
+    private static Dictionary<string, int> DefenseCouncil => new()
     {
         [CouncilRoles.Chair] = 1,
-        [CouncilRoles.Reviewer] = 1,
         [CouncilRoles.Secretary] = 1,
+        [CouncilRoles.Reviewer] = 3,
     };
 }
 

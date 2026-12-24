@@ -253,7 +253,7 @@ public sealed class CouncilSessionController(ISender sender) : ApiControllerBase
     /// <summary>FR-OBS-10 · Mở buổi review.</summary>
     /// <remarks>
     /// Yêu cầu bộ minh chứng đã NIÊM PHONG (BR-19). Ở mốc có vai Chủ tịch thì chỉ Chủ tịch mở
-    /// được; ở Review 1 và Review 2 thì mọi thành viên hội đồng.
+    /// được; ở mốc không có (Review 1, Review 2, Council 1.1) thì mọi thành viên hội đồng.
     /// Lỗi: REVIEW_SESSION_NOT_OPENABLE · SUBMISSION_NOT_SEALED · NOT_FOUND · FORBIDDEN_ROLE ·
     /// FORBIDDEN_ASSIGNMENT.
     /// </remarks>

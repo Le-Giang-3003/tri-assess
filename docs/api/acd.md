@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **2.0.0** · 2026-12-11 |
+| Phiên bản | **2.1.0** · 2026-12-24 |
 | Trạng thái | ✅ Đã hiện thực — 28 endpoint, `FR-ACD-01`…`09` và tra cứu người để phân công |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang, việc chạy nền |
 
@@ -566,9 +566,12 @@ danh bạ của cả trường bằng một vòng lặp — đây là lớp 2 c�
 | --- | --- | --- | --- |
 | `ScopeReview` | `None` | `Free` | 2 `Reviewer` |
 | `DesignReview` | `None` | `KeepAtLeastOne` | 2 `Reviewer` |
-| `EligibilityCommittee` | `ClaimCeiling` | `AllNew` | 1 `Chair`, 1 `Reviewer`, 1 `Secretary` |
-| `DefenseCommittee` | `ScoreMatrix` | `Free` | 1 `Chair`, 1 `Reviewer`, 1 `Secretary` |
-| `SecondDefense` | `ScoreMatrix` | `KeepAtLeastOne` | 1 `Chair`, 1 `Reviewer`, 1 `Secretary` |
+| `EligibilityCommittee` | `ClaimCeiling` | `AllNew` | 3 `Reviewer` |
+| `DefenseCommittee` | `ScoreMatrix` | `Free` | 1 `Chair`, 1 `Secretary`, 3 `Reviewer` |
+| `SecondDefense` | `ScoreMatrix` | `KeepAtLeastOne` | 1 `Chair`, 1 `Secretary`, 3 `Reviewer` |
+
+Cột *Hội đồng* theo `BR-09`. Mặc định chỉ áp cho mốc **tạo mới**: mốc đã có giữ thành phần đang lưu, và mốc
+clone từ kỳ trước (`FR-ACD-09`) chép thành phần của mốc gốc.
 
 ```json
 { "milestoneType": "ScopeReview", "name": "Review 1", "sequence": 1, "frameworkId": 5 }
@@ -657,7 +660,7 @@ khi có ID không thuộc kỳ, `409 ROUND_DELETE_BLOCKED` khi vi phạm điều
 | `roles[].memberCount` | `int` | ✔ | ≥ 1 |
 
 ```json
-{ "roles": [ { "councilRole": "Chair", "memberCount": 1 }, { "councilRole": "Reviewer", "memberCount": 2 } ] }
+{ "roles": [ { "councilRole": "Chair", "memberCount": 1 }, { "councilRole": "Secretary", "memberCount": 1 }, { "councilRole": "Reviewer", "memberCount": 3 } ] }
 ```
 
 **Response `200`** — `Round`. **Lỗi riêng:** `409 ROUND_NOT_CONFIGURABLE` · `423 ROUND_CLOSED`.
@@ -980,6 +983,7 @@ export type AcdErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 2.1.0 | 2026-12-24 | **Thành phần hội đồng mặc định của mốc mới theo `BR-09`**: `EligibilityCommittee` có 3 `Reviewer` (không còn `Chair`, `Secretary`); `DefenseCommittee` và `SecondDefense` có 1 `Chair`, 1 `Secretary`, 3 `Reviewer`. Hình dạng request và response không đổi; mốc đã tạo giữ nguyên thành phần đang lưu | Không phải sửa kiểu dữ liệu. Đừng giả định Hội đồng 1.1 có Chủ tịch hay Thư ký: đọc `councilRoles` của mốc |
 | 2.0.0 | 2026-12-11 | **⚠ Phá vỡ tương thích** — `members[].studentCode`, `members[].email`, `supervisors[].lecturerCode` và `supervisors[].email` của `TeamDetail` đổi kiểu thành **nullable**. Ở `GET /teams/{id}` chúng là `null` với người không có quan hệ với nhóm (không phải PM/Admin, không phải thành viên, không phải GVHD của nhóm, không ngồi hội đồng của một lượt còn hiệu lực của nhóm) — trước đây endpoint trả email và mã của mọi sinh viên cho **bất kỳ** tài khoản đã đăng nhập, mà `id` nhóm là số tuần tự (`NFR-05` lớp 2). Quyền vẫn là `any`, không thêm mã lỗi, không thêm `403`; `fullName` **không** bị che. `PATCH /teams/{id}` và `PATCH /teams/{id}/description` không đổi hành vi | Khai lại bốn field là `string \| null` ở `TeamMember` / `TeamSupervisor`. Màn `SCR-21` phải chịu được `null`: ẩn ô mã và email, hoặc hiện `—`. Chỗ nào dùng `email` để dựng link `mailto:` phải kiểm `null` trước |
 | 1.2.0 | 2026-11-24 | Thêm `GET /people-lookup` — tra cứu người để phân công, chỉ `ProgramManager` *(endpoint này vào `develop` ở PR #33 mà **không** tăng phiên bản; dòng này ghi lại nó khi merge)* | Dùng được cho picker chọn thành viên, GVHD và người thay thế trong hội đồng |
 | 1.1.0 | 2026-11-23 | **Bảy điều kiện của `FR-ACD-08` nay đọc dữ liệu thật** thay vì trả `Deferred` (module SCH và TRI đã hiện thực): năm mục CHẶN (`timeSlots.generated`, `availabilities.none`, `schedule.published`, `reviewSessions.allCompletedOrCancelled`, `milestoneDecisions.allPublished`), hai mục chỉ cảnh báo. Thêm giá trị `CheckStatus = 'Warning'` (chưa đạt nhưng **không** chặn) và field `warningChecks[]` ở `TransitionResult`. `deferredChecks[]` giữ nguyên nhưng **nay luôn rỗng**; `pendingFunction` nay luôn `null`. **`key` của mọi điều kiện KHÔNG đổi** | Thêm nhánh hiển thị cho `status = 'Warning'`: nhãn cảnh báo kèm `detail`, **không** khoá nút chuyển. Đọc `warningChecks[]` thay cho `deferredChecks[]` ở màn kết quả chuyển trạng thái. Mốc chưa sinh slot nay **không** chuyển được sang `SlotRegistration` — màn hình phải dẫn PM sang `POST /rounds/{id}/time-slots` trước |

@@ -88,9 +88,9 @@ public sealed class RoundsController(ISender sender) : ApiControllerBase
     /// FR-ACD-04 · Thay cả thành phần hội đồng của mốc — chỗ hiện thực <i>"hội đồng động"</i>.
     /// </summary>
     /// <remarks>
-    /// ⚠ Thành phần hội đồng của Council 1.2 và Council 2 chưa được chốt (SRS §5.4 #1); mặc định
-    /// hiện tại là đề xuất của nhóm, và vì nó là dữ liệu nên PM sửa được ở đây mà không cần
-    /// redeploy (NFR-21).
+    /// Mốc mới nhận mặc định của BR-09: Review 1 và Review 2 hai phản biện, Council 1.1 ba phản
+    /// biện, Council 1.2 và Council 2 một Chủ tịch, một Thư ký và ba phản biện. Đó là dữ liệu nên PM
+    /// sửa được ở đây mà không cần redeploy (NFR-21).
     /// Lỗi: VALIDATION_FAILED · ROUND_NOT_CONFIGURABLE · ROUND_CLOSED · FORBIDDEN_ROLE · NOT_FOUND.
     /// </remarks>
     [HttpPut("{id:int}/council-roles")]

@@ -27,7 +27,7 @@ public sealed class PermissionReportTests : IDisposable
 
     private PermissionReportFilter RoundScope => new(null, _fixture.Round.Id, null, null);
 
-    /// <summary>Hội đồng đủ ba vai (giảng viên 0, 1, 2) chấm nhóm 0.</summary>
+    /// <summary>Hội đồng đủ ba phản biện (giảng viên 0, 1, 2) chấm nhóm 0.</summary>
     private (Council Council, ReviewSession Session) ScheduleTeam(
         int teamIndex = 0,
         string code = "C5-01",
@@ -35,7 +35,7 @@ public sealed class PermissionReportTests : IDisposable
     {
         if (members.Length == 0)
         {
-            members = [(0, CouncilRoles.Chair), (1, CouncilRoles.Reviewer), (2, CouncilRoles.Secretary)];
+            members = [(0, CouncilRoles.Reviewer), (1, CouncilRoles.Reviewer), (2, CouncilRoles.Reviewer)];
         }
 
         var council = _fixture.Db.AddCouncil(_fixture.Round.Id, code, null,
@@ -104,7 +104,7 @@ public sealed class PermissionReportTests : IDisposable
     [Fact]
     public async Task So_thanh_vien_moi_vai_lech_RoundCouncilRoles_bi_bao_tung_vai()
     {
-        // Hai Reviewer, không Secretary — mốc yêu cầu mỗi vai một người.
+        // Một Chair mà mốc không khai, và chỉ hai trong ba Reviewer mà mốc yêu cầu.
         ScheduleTeam(members: [(0, CouncilRoles.Chair), (1, CouncilRoles.Reviewer), (2, CouncilRoles.Reviewer)]);
 
         var conflicts = await Builder().BuildConflictsAsync(RoundScope, default);
@@ -112,8 +112,8 @@ public sealed class PermissionReportTests : IDisposable
         conflicts.Should().OnlyContain(c => c.Type == PermissionConflictTypes.CouncilRoleCountMismatch);
         conflicts.Select(c => (c.CouncilRole, c.ExpectedCount, c.ActualCount)).Should().BeEquivalentTo(new[]
         {
-            (CouncilRoles.Reviewer, (int?)1, (int?)2),
-            (CouncilRoles.Secretary, (int?)1, (int?)0),
+            (CouncilRoles.Reviewer, (int?)3, (int?)2),
+            (CouncilRoles.Chair, (int?)0, (int?)1),
         });
     }
 
@@ -167,7 +167,7 @@ public sealed class PermissionReportTests : IDisposable
     {
         _fixture.WithSupervisor(teamIndex: 0, lecturerIndex: 4);
         ScheduleTeam(teamIndex: 0);
-        ScheduleTeam(teamIndex: 1, code: "C5-02", members: [(3, CouncilRoles.Chair)]);
+        ScheduleTeam(teamIndex: 1, code: "C5-02", members: [(3, CouncilRoles.Reviewer)]);
 
         var report = await Builder().BuildAsync(new(null, null, _fixture.Teams[0].Id, null), TestDatabase.Now, default);
 

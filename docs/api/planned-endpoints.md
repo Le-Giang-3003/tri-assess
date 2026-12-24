@@ -118,7 +118,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 
 | # | Việc | Endpoint bị ảnh hưởng |
 | --- | --- | --- |
-| 1 | Thành phần hội đồng và `ReviewerPolicy` của Council 1.2, Council 2 | `PUT /rounds/{id}/council-roles` |
+| 1 | `ReviewerPolicy` của Council 1.2, Council 2 *(thành phần hội đồng đã chốt — `BR-09`)* | `PATCH /rounds/{id}` (`reviewerPolicy`, chỉ giá trị mặc định, không đổi hình dạng) |
 | 3 | Bộ `ScoreComponents` của `SE-DEFENSE-1.2` | `PUT /frameworks/{id}/score-components` *(đã hiện thực — [fwk.md](fwk.md))*, `PUT /review-sessions/{id}/defense-scores`, `GET /decisions/{id}/score-sheet` *(cả hai đã hiện thực — [tri.md](tri.md); khung chưa khai ngưỡng thì trả `PASS_THRESHOLD_NOT_CONFIGURED`)* |
 | 5 | `CheckKey` cho C1a và C3 | `PUT /claims/{claimId}/sources` *(đã hiện thực — [fwk.md](fwk.md); đang dùng tên key do nhóm đề xuất)* |
 | 9 | Điểm danh có bắt buộc để đóng lượt ở Review 1/2 | `POST /review-sessions/{id}/close` |

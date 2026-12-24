@@ -49,7 +49,7 @@ public sealed class RoundConfigurationTests : IDisposable
     [Theory]
     [InlineData(MilestoneTypes.ScopeReview, OutcomeModes.None, ReviewerPolicies.Free, 1)]
     [InlineData(MilestoneTypes.DesignReview, OutcomeModes.None, ReviewerPolicies.KeepAtLeastOne, 1)]
-    [InlineData(MilestoneTypes.EligibilityCommittee, OutcomeModes.ClaimCeiling, ReviewerPolicies.AllNew, 3)]
+    [InlineData(MilestoneTypes.EligibilityCommittee, OutcomeModes.ClaimCeiling, ReviewerPolicies.AllNew, 1)]
     [InlineData(MilestoneTypes.DefenseCommittee, OutcomeModes.ScoreMatrix, ReviewerPolicies.Free, 3)]
     public async Task Moc_moi_nhan_mac_dinh_theo_loai_moc(
         string milestoneType,
@@ -76,16 +76,37 @@ public sealed class RoundConfigurationTests : IDisposable
         round.DecisionPublishHours.Should().Be(new AcademicOptions().DecisionPublishHours);
     }
 
-    [Fact]
-    public async Task Review_1_mac_dinh_hai_phan_bien_dung_hoi_dong_dong()
+    /// <summary>BR-09 · Thành phần hội đồng mặc định của CẢ năm loại mốc.</summary>
+    [Theory]
+    [InlineData(MilestoneTypes.ScopeReview, 0, 0, 2)]
+    [InlineData(MilestoneTypes.DesignReview, 0, 0, 2)]
+    [InlineData(MilestoneTypes.EligibilityCommittee, 0, 0, 3)]
+    [InlineData(MilestoneTypes.DefenseCommittee, 1, 1, 3)]
+    [InlineData(MilestoneTypes.SecondDefense, 1, 1, 3)]
+    public async Task Hoi_dong_mac_dinh_dung_BR_09(
+        string milestoneType, int chairs, int secretaries, int reviewers)
     {
         var term = _db.AddTerm();
-        var framework = _db.AddFramework(MilestoneTypes.ScopeReview);
+        int? frameworkId = null, sourceRoundId = null;
 
-        var round = await Create().Handle(NewRound(term.Id, frameworkId: framework.Id), default);
+        // Council 2 không có khung riêng: nó khai mốc nguồn.
+        if (milestoneType == MilestoneTypes.SecondDefense)
+        {
+            sourceRoundId = _db.AddRound(term.Id, MilestoneTypes.EligibilityCommittee, sequence: 1,
+                frameworkId: _db.AddFramework(MilestoneTypes.EligibilityCommittee).Id).Id;
+        }
+        else
+        {
+            frameworkId = _db.AddFramework(milestoneType).Id;
+        }
 
-        round.CouncilRoles.Should().ContainSingle()
-            .Which.Should().BeEquivalentTo(new { CouncilRole = CouncilRoles.Reviewer, MemberCount = 2 });
+        var round = await Create().Handle(
+            NewRound(term.Id, milestoneType, sequence: 2, frameworkId, sourceRoundId), default);
+
+        int CountOf(string role) => round.CouncilRoles.SingleOrDefault(r => r.CouncilRole == role)?.MemberCount ?? 0;
+
+        (CountOf(CouncilRoles.Chair), CountOf(CouncilRoles.Secretary), CountOf(CouncilRoles.Reviewer))
+            .Should().Be((chairs, secretaries, reviewers));
     }
 
     [Fact]

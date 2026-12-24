@@ -13,11 +13,11 @@ namespace TriAssess.Application.Observations.Commands;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Vì sao biên bản là danh sách DÒNG chứ không phải một ô văn bản.</b> Ở Review 1 và Review 2
-/// KHÔNG có Thư ký, hai phản biện phải tự ghi. Một ô văn bản dùng chung thì người này lưu sẽ đè
-/// mất đoạn người kia đang viết — nên biên bản phải chia nhỏ tới mức mà hai người không bao giờ
-/// sửa cùng một đơn vị dữ liệu, và mỗi đơn vị mang tên tác giả của nó để FR-TRI-06 nạp vào quyết
-/// định mà vẫn giữ được ai nói gì (NFR-14).
+/// <b>Vì sao biên bản là danh sách DÒNG chứ không phải một ô văn bản.</b> Ở Review 1, Review 2
+/// và Council 1.1 KHÔNG có Thư ký, các phản biện phải tự ghi. Một ô văn bản dùng chung thì người
+/// này lưu sẽ đè mất đoạn người kia đang viết — nên biên bản phải chia nhỏ tới mức mà hai người
+/// không bao giờ sửa cùng một đơn vị dữ liệu, và mỗi đơn vị mang tên tác giả của nó để FR-TRI-06
+/// nạp vào quyết định mà vẫn giữ được ai nói gì (NFR-14).
 /// </para>
 /// <para>
 /// ⚠ <b>Phần đồng thời thật (SignalR) chưa hiện thực.</b> Mọi đường GHI của biên bản đi qua REST
