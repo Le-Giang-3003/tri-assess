@@ -70,6 +70,7 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
           {(a) => (
             <Select
               {...a}
+              className="pointer-coarse:h-11"
               value={roundId ?? ''}
               onChange={(e) =>
                 setParams(e.target.value ? { round: e.target.value } : {}, { replace: true })
@@ -85,7 +86,12 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
           )}
         </Field>
         {canSync && (
-          <Button variant="default" disabled={sync.isPending} onClick={() => sync.mutate()}>
+          <Button
+            variant="default"
+            className="h-10"
+            disabled={sync.isPending}
+            onClick={() => sync.mutate()}
+          >
             <RefreshCw aria-hidden="true" /> Đồng bộ repository
           </Button>
         )}
