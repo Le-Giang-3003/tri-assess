@@ -683,7 +683,7 @@ public sealed class DevToolsController(
             UserId = currentUser.UserId,
             Action = action,
             EntityType = Clamp(entityType, 100),
-            EntityId = Clamp(entityId, 64),
+            EntityId = Clamp(entityId, AuditLog.EntityIdMaxLength),
             NewValues = details,
             IpAddress = currentUser.IpAddress,
             CreatedAt = clock.UtcNow,

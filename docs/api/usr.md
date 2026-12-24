@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.3.0** · 2026-12-12 |
+| Phiên bản | **1.3.1** · 2026-12-24 |
 | Trạng thái | ✅ Đã hiện thực — 26 endpoint cho `FR-USR-01`…`FR-USR-06` (đủ 6 FR) |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -268,7 +268,7 @@ sinh viên khai lại ở `PUT /me/github-username`.
 | `toAt` | `datetime` | ✔ | Sau `fromAt`; khoảng tối đa **31 ngày** |
 | `userId` | `int` | | Người thực hiện |
 | `entityType` | `string` | | Ví dụ `User`, `Student`, `UserRole`, `Term`, `AssessmentRound` |
-| `entityId` | `string` | | Cần đi kèm `entityType`. Khoá kép nối bằng `\|`, ví dụ `17\|2` |
+| `entityId` | `string` | | Cần đi kèm `entityType`. Khoá kép nối bằng `\|`, ví dụ `17\|2`. Tối đa **500** ký tự |
 | `action` | `enum` | | Bộ lọc nhận: `Create` · `Update` · `Delete` · `Login` · `Export` · `GitHubUsernameReleased` |
 
 **Response `200`** — `data: AuditLogItem[]`
@@ -747,6 +747,7 @@ export interface UpdateSystemSettingRequest {
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.3.1 | 2026-12-24 | `GET /audit-logs`: `entityId` nhận tới **500** ký tự (trước là 64), đủ cho khoá của `RepoCommitFile` có đường dẫn file | Không cần làm gì |
 | 1.3.0 | 2026-12-12 | **`POST /users`** — tạo tay một tài khoản vận hành, ngoại lệ HẸP của `BR-06` để database trống thoát khỏi vòng lặp kỳ ⇄ PM ⇄ hồ sơ giảng viên. Chỉ cấp `Admin`/`ProgramManager`, chỉ tạo kèm hồ sơ giảng viên. Mã lỗi mới `USER_EMAIL_TAKEN`, `LECTURER_CODE_TAKEN`; object mới `CreateUserBody`. ⚠️ Chưa được GVHD chốt | Thêm form tạo tài khoản ở `SCR-10` (đã làm: nút *Thêm người dùng*, có chặn thoát khi còn dữ liệu chưa lưu). Mục *Import giảng viên* đã được gỡ khỏi khu Admin của thanh bên — Admin vào import qua khu Program Manager hoặc URL `/pm/imports` |
 | 1.2.0 | 2026-11-20 | **`FR-USR-02` cấu hình hệ thống**: 3 endpoint `/settings` (danh mục khoá ĐÓNG, giá trị được chuẩn hoá theo dạng). Object mới `SystemSetting`; mã lỗi mới `SETTING_NOT_FOUND`, `SETTING_VALUE_INVALID`. USR nay đủ 6 FR | Thêm màn cấu hình cho Admin; chọn widget theo `valueType`. Lưu ý `ai.enabled` chỉ là MẶC ĐỊNH cho kỳ mới — công tắc thật ở [ai.md](ai.md) |
 | 1.1.0 | 2026-11-03 | **`FR-USR-06` báo cáo phân quyền**: 5 endpoint `/reports/permission` (xuất bất đồng bộ, poll, tải file ghi `AuditLogs` `Export`, lịch sử xuất, mục xung đột cho Admin và PM). Object mới `PermissionReportExport`, `PermissionConflict`; mã lỗi mới `REPORT_NOT_READY`, `REPORT_FAILED` | Dựng `SCR-12`; thêm khối xung đột vào màn hình xếp lịch của PM |

@@ -296,7 +296,7 @@ môi trường đang chạy phải **xoá database rồi dựng lại**: `__EFMi
 `InitMigration` nên EF coi là migration chưa áp và sẽ `CREATE TABLE` lên bảng đã có.
 
 **Sau `InitMigration`, mỗi thay đổi schema là một migration mới** — danh sách đầy đủ là thư mục
-`backend/src/TriAssess.Infrastructure/Persistence/Migrations/`. Cả ba migration dưới đây chỉ cần
+`backend/src/TriAssess.Infrastructure/Persistence/Migrations/`. Cả bốn migration dưới đây chỉ cần
 `dotnet ef database update`, không phải dựng lại database.
 
 **2026-12-04**: `UseCaseAndObservationProvenanceForeignKeys` nối ba khoá
@@ -311,6 +311,10 @@ nghĩa là database đang có giá trị mồ côi ở ba cột đó — dọn v
 đổi khoá duy nhất thành `TermId + Provider + Owner + Name`, nên một repository dùng lại được ở kỳ khác.
 
 **2026-12-15**: `AuditLogsCreatedAtIndex` thêm index `CreatedAt, Id` cho `AuditLogs`, không đổi dữ liệu.
+
+**2026-12-24**: `AuditLogsEntityIdLength` nới `AuditLogs.EntityId` từ `nvarchar(64)` lên `nvarchar(500)`, không đổi dữ liệu.
+Khoá của `RepoCommitFiles` chứa đường dẫn file nên bản cũ làm đồng bộ repository trả 500. Bảng mới có khoá dài hơn
+500 ký tự thì `AuditLogEntityIdLengthTests` đỏ.
 
 **Cột "endpoint" đếm theo ACTION của controller**, tức một `[HttpGet|Post|Put|Patch|Delete]` là một endpoint — tổng số action và controller hiện tại đọc ở `docs/api/endpoint-notes.md` (bản sinh ra), **đừng chép con số vào file này**, và từ 2026-12-05 là **một class một file** (checklist §7c) nên `Controllers/` gồm mỗi controller một file, cộng `ApiControllerBase.cs`. `docs/api/<module>.md` đếm theo **mục tài liệu**, và nó gộp các action cùng chia một hợp đồng (ví dụ `obs.md` gộp `POST` · `PATCH` · `DELETE` của `demo-issues` thành một mục). Hai cách đếm đều đúng cho việc của mình; **đừng "sửa" cái này cho khớp cái kia**. ⚠️ `docs/plans/postman*` và `docs/plans/apidog*` chỉ phủ **217 action**, chưa có `POST /users`, `POST /terms/{id}/rounds/delete`, `GET /auth/password-policy` và `GET /ai-runs/{id}/process`; bổ sung cần sửa `spec/*.json` bằng tay rồi sinh lại. Đếm lại từ code:
 

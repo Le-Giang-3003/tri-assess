@@ -48,6 +48,14 @@ public sealed class ListAuditLogsTests : IDisposable
     }
 
     [Fact]
+    public void Loc_duoc_theo_khoa_kep_dai_nhat_cua_RepoCommitFiles()
+    {
+        var entityId = $"17|{new string('a', 40)}|{new string('p', 400)}";
+
+        Validator().Validate(Query(From, From.AddDays(1), "RepoCommitFile", entityId)).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Tra_gia_tri_cu_moi_dang_object_kem_nguoi_thuc_hien_va_moi_nhat_truoc()
     {
         var admin = _db.AddUser("admin-audit@fpt.edu.vn", fullName: "Quản trị");

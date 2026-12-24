@@ -75,7 +75,7 @@ public sealed class ListAuditLogsQueryValidator : AbstractValidator<ListAuditLog
             .WithMessage("entityId cần đi kèm entityType.");
 
         RuleFor(x => x.EntityType).MaximumLength(100);
-        RuleFor(x => x.EntityId).MaximumLength(64);
+        RuleFor(x => x.EntityId).MaximumLength(AuditLog.EntityIdMaxLength);
 
         RuleFor(x => x.Action)
             .Must(a => a is null || Actions.Contains(a))
