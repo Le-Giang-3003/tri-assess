@@ -17,6 +17,7 @@
 
 `Ai:Provider` nhận đúng **hai** giá trị, và nó quyết định hiện thực nào được nối vào DI
 (`DependencyInjection.cs`). Đọc **một lần lúc khởi động**, nên đổi nó cần khởi động lại API.
+Bỏ trống là `Claude`; giá trị khác hai giá trị này thì API **báo lỗi và không khởi động**.
 
 | `Ai:Provider` | Hiện thực | `Ai:BaseUrl` mặc định | Xác thực |
 | --- | --- | --- | --- |

@@ -222,9 +222,17 @@ public static class DependencyInjection
         {
             services.AddHttpClient<IAiAssessmentClient, Ai.OpenAiCompatibleAiAssessmentClient>();
         }
-        else
+        else if (string.IsNullOrWhiteSpace(aiProvider)
+            || string.Equals(aiProvider, AiProviders.Claude, StringComparison.OrdinalIgnoreCase))
         {
             services.AddHttpClient<IAiAssessmentClient, Ai.ClaudeAiAssessmentClient>();
+        }
+        else
+        {
+            // Rơi về Claude ở đây sẽ gửi khoá của nhà cung cấp khác sang Anthropic.
+            throw new InvalidOperationException(
+                $"Ai:Provider = \"{aiProvider}\" không hợp lệ. Chỉ nhận \"{AiProviders.Claude}\" hoặc "
+                + $"\"{AiProviders.OpenAiCompatible}\" — xem docs/plans/ai-enable-guide.md.");
         }
 
         // AI · trích nội dung tài liệu đã niêm phong để gửi kèm prompt (FR-AI-02). Ở Infrastructure
