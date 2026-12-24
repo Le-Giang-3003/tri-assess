@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.1** · 2026-12-24 |
+| Phiên bản | **1.2.0** · 2026-12-24 |
 | Trạng thái | ✅ **Đã hiện thực** — 20 endpoint, `FR-OBS-01`…`FR-OBS-11` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -260,7 +260,7 @@ mức), `S2` (dự đủ buổi họp với GVHD — `BR-37`).
 | Field | Kiểu | Null | Ý nghĩa |
 | --- | --- | --- | --- |
 | `observations` | `DossierObservation[]` | | Quan sát trụ Industry |
-| `commitTimeline` | `{isoWeek, commitCount}[]` | ✓ | Tính tới `sealedAt`, **không tới hiện tại** (`BR-19`) |
+| `commitTimeline` | `{isoWeek, weekStart, commitCount}[]` | ✓ | Tính tới `sealedAt`, **không tới hiện tại** (`BR-19`). `weekStart` là `date` của thứ Hai đầu tuần — dùng nó để ghi nhãn |
 | `commitShares` | `{studentId, declaredSharePercent, commitSharePercent, deltaPercent}[]` | ✓ | `deltaPercent` `null` khi thiếu một trong hai phía |
 | `aiFindings` | `{checkKey, severity, summary}[]` | ✓ | Phát hiện của **lần chạy AI `Succeeded` gần nhất** của bộ (`FR-AI-03`), bỏ phát hiện đã `Dismissed`. **Mảng rỗng ≠ `null`**: rỗng = AI chạy xong và không nêu gì; `null` = chưa có lần chạy nào thành công, lý do ở `unavailableReason` (`BR-34`) |
 | `unavailableReason` | `string` | ✓ | Nói rõ vì sao phần nào trống. Hiện như **ghi chú**, không như lỗi |
@@ -803,7 +803,7 @@ export interface DossierObservation {
 
 export interface DossierIndustry {
   observations: DossierObservation[];
-  commitTimeline: { isoWeek: number; commitCount: number }[] | null;
+  commitTimeline: { isoWeek: number; weekStart: string; commitCount: number }[] | null;
   commitShares: {
     studentId: number;
     declaredSharePercent: number;
@@ -850,3 +850,4 @@ export interface EvidenceDossier {
 | 1.0.1 | 2026-11-19 | PATCH: sửa cột *Màn hình* của bảng Tóm tắt cho khớp SRS §3.1.2 (trước đó lệch mã SCR) | Không — chỉ đổi mã màn trong tài liệu |
 | 1.1.0 | 2026-11-23 | `aiFindings` của hồ sơ minh chứng (`FR-OBS-08`) **không còn luôn `null`**: nó đọc phát hiện của lần chạy AI `Succeeded` gần nhất của bộ (`FR-AI-03`), bỏ phát hiện đã `Dismissed`. `unavailableReason` nay tách hai phần — số liệu commit và kết quả AI có lý do riêng, vì AI chạy được cả khi nhóm chưa khai repository. `BR-31` không đổi: cả phần `industry` vẫn bị che với hội đồng trước khi khoá đánh giá | Hiện danh sách `aiFindings` ở phần Industry, và phân biệt **mảng rỗng** (*"AI đã chạy, không nêu vấn đề"*) với **`null`** (*hiện `unavailableReason`*). Gộp hai thứ đó là nói sai với hội đồng |
 | 1.1.1 | 2026-12-24 | PATCH: Council 1.1 nay mặc định không có vai `Chair` (`BR-09`), nên mọi thành viên hội đồng mở, khoá và đóng được buổi — như Review 1 và Review 2. Luật không đổi: vẫn đọc `councilRoles` của mốc | Không, nếu nút điều khiển đã ẩn hiện theo `councilRoles` |
+| 1.2.0 | 2026-12-24 | `commitTimeline` của hồ sơ minh chứng (`FR-OBS-08`) có thêm `weekStart`, thứ Hai đầu tuần | Ghi nhãn biểu đồ bằng `weekStart` thay cho `isoWeek` |

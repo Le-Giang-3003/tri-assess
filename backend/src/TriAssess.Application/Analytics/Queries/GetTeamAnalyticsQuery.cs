@@ -72,7 +72,7 @@ public sealed class GetTeamAnalyticsQueryHandler(
             .ToDictionary(
                 g => g.Key,
                 g => (IReadOnlyList<WeeklyCommitDto>)g
-                    .Select(w => new WeeklyCommitDto(w.IsoWeek, w.CommitCount))
+                    .Select(w => new WeeklyCommitDto(w.IsoWeek, w.WeekStart, w.CommitCount))
                     .ToList());
 
         var commitCountByStudent = result.Commits
@@ -94,7 +94,7 @@ public sealed class GetTeamAnalyticsQueryHandler(
             MergeCommitCount = result.Commits.Count(c => c.IsMerge),
             WeeklyCommits = ContributionMetrics
                 .WeeklyCommitCounts(result.Commits)
-                .Select(w => new WeeklyCommitDto(w.IsoWeek, w.CommitCount))
+                .Select(w => new WeeklyCommitDto(w.IsoWeek, w.WeekStart, w.CommitCount))
                 .ToList(),
             Students = students,
             PullRequestReviewRatioPercent = result.PullRequestReviewRatioPercent,

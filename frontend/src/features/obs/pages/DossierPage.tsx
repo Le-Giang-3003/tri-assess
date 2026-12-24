@@ -5,6 +5,7 @@ import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { WeeklyCommitBars } from '@/components/common/WeeklyCommitBars';
 import { ROUTES } from '@/constants/routes';
 import { MILESTONE_TYPE_LABEL } from '@/features/acd/labels';
 import { SEVERITY_LABEL } from '@/features/ai/labels';
@@ -78,39 +79,6 @@ function TraceabilitySummaryBlock({ matrix }: { matrix: TraceabilityMatrix }) {
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function CommitTimelineBars({ weeks }: { weeks: { isoWeek: number; commitCount: number }[] }) {
-  const max = Math.max(1, ...weeks.map((w) => w.commitCount));
-  const total = weeks.reduce((acc, w) => acc + w.commitCount, 0);
-  return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-        <span className="font-medium">Nhịp độ commit theo tuần ISO (tính tới khi niêm phong)</span>
-        <span className="figures text-muted-foreground text-xs">
-          Tổng {formatCount(total)} commit qua {weeks.length} tuần
-        </span>
-      </div>
-      <ul
-        className="border-border flex h-20 items-end gap-1 border-b pb-1"
-        aria-label="Commit theo tuần ISO"
-      >
-        {weeks.map((w) => (
-          <li key={w.isoWeek} className="flex h-full flex-1 flex-col items-center gap-1">
-            {/* Khung riêng cho cột: chiều cao % tính trên phần còn lại sau nhãn tuần, nên cột không bị ép lùn. */}
-            <span className="flex w-full flex-1 items-end">
-              <span
-                className="bg-primary block w-full rounded-t-xs"
-                style={{ height: `${Math.max(4, (w.commitCount / max) * 100)}%` }}
-                title={`Tuần ${w.isoWeek}: ${w.commitCount} commit`}
-              />
-            </span>
-            <span className="figures text-muted-foreground text-xs">W{w.isoWeek}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
@@ -375,12 +343,15 @@ export function DossierPage() {
                     và AI được che để bảo đảm phán định độc lập.
                   </Note>
                 ) : (
-                  <div className="reveal block space-y-6">
+                  <div className="reveal block! space-y-6">
                     {/* Ghi chú, không phải lỗi: chỉ nói phần nào trống, phần còn lại vẫn hiện. */}
                     {d.industry.unavailableReason && <Note>{d.industry.unavailableReason}</Note>}
 
                     {d.industry.commitTimeline && d.industry.commitTimeline.length > 0 && (
-                      <CommitTimelineBars weeks={d.industry.commitTimeline} />
+                      <WeeklyCommitBars
+                        title="Số commit theo tuần, tính tới khi niêm phong"
+                        weeks={d.industry.commitTimeline}
+                      />
                     )}
 
                     {d.industry.commitShares && d.industry.commitShares.length > 0 && (

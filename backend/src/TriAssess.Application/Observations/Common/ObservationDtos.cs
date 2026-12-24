@@ -460,8 +460,11 @@ public sealed record DossierIndustryDto(
     IReadOnlyList<DossierAiFindingDto>? AiFindings,
     string? UnavailableReason);
 
-/// <summary>Số commit của một tuần — nguồn của biểu đồ timeline (FR-ANL-03).</summary>
-public sealed record DossierCommitWeekDto(int IsoWeek, int CommitCount);
+/// <summary>
+/// Số commit của một tuần — nguồn của biểu đồ timeline (FR-ANL-03); <c>WeekStart</c> là thứ Hai của
+/// tuần đó.
+/// </summary>
+public sealed record DossierCommitWeekDto(int IsoWeek, DateOnly WeekStart, int CommitCount);
 
 /// <summary>Tỉ lệ đóng góp KHAI so với tỉ lệ commit THẬT — nuôi nhận định <c>C4</c>.</summary>
 public sealed record DossierCommitShareDto(

@@ -191,28 +191,28 @@ public static class ContributionMetrics
     /// Số commit không merge theo từng tuần ISO, theo thứ tự thời gian — nguồn của biểu đồ
     /// timeline trong hồ sơ minh chứng (FR-OBS-08) và dashboard (FR-ANL-03).
     /// </summary>
-    public static IReadOnlyList<(int IsoWeek, int CommitCount)> WeeklyCommitCounts(
+    public static IReadOnlyList<(int IsoWeek, DateOnly WeekStart, int CommitCount)> WeeklyCommitCounts(
         IEnumerable<CommitFact> commits) =>
         Contributing(commits)
             .GroupBy(c => IsoWeekKey(c.CommittedAt))
             .OrderBy(g => g.Key.Year)
             .ThenBy(g => g.Key.Week)
-            .Select(g => (g.Key.Week, g.Count()))
+            .Select(g => (g.Key.Week, WeekStart(g.Key), g.Count()))
             .ToList();
 
     /// <summary>
     /// Số commit không merge theo từng tuần ISO của TỪNG sinh viên — cột
     /// <i>"phân bố commit theo tuần của từng sinh viên"</i> của dashboard (FR-ANL-03).
     /// </summary>
-    public static IReadOnlyList<(int StudentId, int IsoWeek, int CommitCount)> WeeklyCommitCountsByStudent(
-        IEnumerable<CommitFact> commits) =>
+    public static IReadOnlyList<(int StudentId, int IsoWeek, DateOnly WeekStart, int CommitCount)>
+        WeeklyCommitCountsByStudent(IEnumerable<CommitFact> commits) =>
         Contributing(commits)
             .Where(c => c.StudentId is not null)
             .GroupBy(c => (StudentId: c.StudentId!.Value, Key: IsoWeekKey(c.CommittedAt)))
             .OrderBy(g => g.Key.StudentId)
             .ThenBy(g => g.Key.Key.Year)
             .ThenBy(g => g.Key.Key.Week)
-            .Select(g => (g.Key.StudentId, g.Key.Key.Week, g.Count()))
+            .Select(g => (g.Key.StudentId, g.Key.Key.Week, WeekStart(g.Key.Key), g.Count()))
             .ToList();
 
     /// <summary>
@@ -220,12 +220,15 @@ public static class ContributionMetrics
     /// </summary>
     /// <remarks>
     /// Phải mang cả năm: tuần 1 của hai năm liền nhau là hai tuần khác nhau, và một kỳ học bắc
-    /// qua Tết dương lịch sẽ đếm thiếu nếu chỉ dùng số tuần. API chỉ trả số tuần
-    /// (<c>DossierCommitWeekDto</c>) vì một kỳ dài 4 tháng không lặp số tuần, nhưng phép đếm bên
-    /// trong thì không được phép nhầm.
+    /// qua Tết dương lịch sẽ đếm thiếu nếu chỉ dùng số tuần. Số tuần trả ra API cũng không nói
+    /// được năm, nên nó luôn đi kèm <see cref="WeekStart"/>.
     /// </remarks>
     private static (int Year, int Week) IsoWeekKey(DateTime instant) =>
         (ISOWeek.GetYear(instant), ISOWeek.GetWeekOfYear(instant));
+
+    /// <summary>Thứ Hai đầu tuần ISO — nhãn ngày của biểu đồ theo tuần.</summary>
+    private static DateOnly WeekStart((int Year, int Week) key) =>
+        DateOnly.FromDateTime(ISOWeek.ToDateTime(key.Year, key.Week, DayOfWeek.Monday));
 
     /// <summary>Phần trăm đã làm tròn tới <see cref="ValueDecimals"/> chữ số.</summary>
     private static decimal Percent(int numerator, int denominator) =>

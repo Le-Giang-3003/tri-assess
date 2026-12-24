@@ -276,7 +276,8 @@ export interface DossierObservation {
 
 export interface DossierIndustry {
   observations: DossierObservation[];
-  commitTimeline: { isoWeek: number; commitCount: number }[] | null;
+  /** `weekStart` là thứ Hai đầu tuần. Backend trước obs 1.2.0 không trả. */
+  commitTimeline: { isoWeek: number; weekStart?: string; commitCount: number }[] | null;
   commitShares:
     | {
         studentId: number;

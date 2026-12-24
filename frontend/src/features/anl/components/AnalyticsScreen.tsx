@@ -6,6 +6,7 @@ import { Field, Select } from '@/components/common/Field';
 import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { WeeklyCommitBars } from '@/components/common/WeeklyCommitBars';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { useRounds, useTeam } from '@/features/acd/api/acd-api';
@@ -15,30 +16,8 @@ import { ApiError } from '@/lib/problem-details';
 
 import { useEarlyWarnings, useSyncRepository, useTeamAnalytics } from '../api/anl-api';
 import { ANL_MESSAGES, WARNING_LABEL } from '../labels';
-import type { WeeklyCommit } from '../types';
 
 const pct = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)}%`);
-
-function WeeklyBars({ weeks }: { weeks: WeeklyCommit[] }) {
-  const max = Math.max(1, ...weeks.map((w) => w.commitCount));
-  return (
-    <ul className="flex h-16 items-end gap-1" aria-label="Commit theo tuần ISO">
-      {weeks.map((w) => (
-        <li key={w.isoWeek} className="flex h-full flex-1 flex-col items-center gap-1">
-          {/* Khung riêng cho cột: chiều cao % tính trên phần còn lại sau nhãn tuần, nên cột không bị ép lùn. */}
-          <span className="flex w-full flex-1 items-end">
-            <span
-              className="bg-foreground block w-full"
-              style={{ height: `${(w.commitCount / max) * 100}%` }}
-              title={`Tuần ${w.isoWeek}: ${w.commitCount} commit`}
-            />
-          </span>
-          <span className="text-muted-foreground text-[10px]">{w.isoWeek}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /**
  * SCR-36 (GVHD, PM) và SCR-56 (nhóm) — FR-ANL-03, FR-ANL-04. Chỉ đọc; nút đồng bộ (FR-ANL-01)
@@ -123,9 +102,11 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
                   {data.mergeCommitCount} merge) · {data.pullRequestCount} PR,{' '}
                   {pct(data.pullRequestReviewRatioPercent)} có review
                 </p>
-                <WeeklyBars weeks={data.weeklyCommits} />
+                {data.weeklyCommits.length > 0 && (
+                  <WeeklyCommitBars title="Số commit theo tuần" weeks={data.weeklyCommits} />
+                )}
                 <div
-                  className="record-scroll tbl-wrap mt-6"
+                  className="record-scroll tbl-wrap mt-6!"
                   role="region"
                   aria-label="Bảng đóng góp, cuộn để xem đầy đủ"
                   tabIndex={0}

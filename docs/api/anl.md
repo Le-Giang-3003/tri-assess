@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.1** · 2026-11-19 |
+| Phiên bản | **1.1.0** · 2026-12-24 |
 | Trạng thái | ✅ **Đã hiện thực** — 5 endpoint, `FR-ANL-01`…`FR-ANL-04` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -144,7 +144,8 @@ Số đo **đóng băng** tại thời điểm niêm phong. Khác dashboard: das
 
 | Field | Kiểu | Null | Ý nghĩa |
 | --- | --- | --- | --- |
-| `isoWeek` | `number` | | Số tuần ISO |
+| `isoWeek` | `number` | | Số tuần ISO trong năm |
+| `weekStart` | `date` | | Thứ Hai đầu tuần. **Ghi nhãn bằng field này**: `isoWeek` không nói năm, và người đọc dễ tưởng nó là ngày |
 | `commitCount` | `number` | | |
 
 ### `QualityTrendPoint`
@@ -306,7 +307,10 @@ cụ lỗi rồi job thử lại.
     "lastSyncedAt": "2026-11-19T05:12:00Z",
     "contributingCommitCount": 412,
     "mergeCommitCount": 38,
-    "weeklyCommits": [ { "isoWeek": 37, "commitCount": 21 }, { "isoWeek": 38, "commitCount": 34 } ],
+    "weeklyCommits": [
+      { "isoWeek": 37, "weekStart": "2026-09-07", "commitCount": 21 },
+      { "isoWeek": 38, "weekStart": "2026-09-14", "commitCount": 34 }
+    ],
     "students": [
       {
         "studentId": 101,
@@ -318,7 +322,7 @@ cụ lỗi rồi job thử lại.
         "deltaPercent": -4.2105,
         "ownedPathCommitSharePercent": 88.8889,
         "commitCount": 141,
-        "weeklyCommits": [ { "isoWeek": 37, "commitCount": 8 } ]
+        "weeklyCommits": [ { "isoWeek": 37, "weekStart": "2026-09-07", "commitCount": 8 } ]
       }
     ],
     "pullRequestReviewRatioPercent": 62.5,
@@ -453,6 +457,7 @@ export interface AnalyticsSnapshot {
 
 export interface WeeklyCommit {
   isoWeek: number;
+  weekStart: string;
   commitCount: number;
 }
 
@@ -515,3 +520,4 @@ export interface EarlyWarningSet {
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-19 | Hiện thực 5 endpoint đầu tiên của module (`FR-ANL-01`…`04`) | Không |
 | 1.0.1 | 2026-11-19 | PATCH: sửa cột *Màn hình* của bảng Tóm tắt thành `SCR-36` cho khớp SRS §3.1.2 (trước đó ghi `SCR-34`) | Không — chỉ đổi mã màn trong tài liệu |
+| 1.1.0 | 2026-12-24 | `WeeklyCommit` có thêm `weekStart`, thứ Hai đầu tuần (`FR-ANL-03`) | Ghi nhãn biểu đồ bằng `weekStart` thay cho `isoWeek` |

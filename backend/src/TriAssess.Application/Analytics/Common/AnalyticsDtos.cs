@@ -161,8 +161,8 @@ public sealed record TeamAnalyticsDto
     public required IReadOnlyList<QualityTrendPointDto> QualityTrend { get; init; }
 }
 
-/// <summary>Số commit không merge của một tuần ISO.</summary>
-public sealed record WeeklyCommitDto(int IsoWeek, int CommitCount);
+/// <summary>Số commit không merge của một tuần ISO; <c>WeekStart</c> là thứ Hai của tuần đó.</summary>
+public sealed record WeeklyCommitDto(int IsoWeek, DateOnly WeekStart, int CommitCount);
 
 /// <summary>
 /// Đóng góp của một sinh viên: lời khai, số đo thật, và chênh lệch giữa hai thứ đó.

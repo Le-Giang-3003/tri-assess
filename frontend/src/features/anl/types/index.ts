@@ -26,6 +26,8 @@ export interface RepositorySyncResult {
 
 export interface WeeklyCommit {
   isoWeek: number;
+  /** Thứ Hai đầu tuần, `2026-09-07`. Backend trước anl 1.1.0 không trả. */
+  weekStart?: string;
   commitCount: number;
 }
 
