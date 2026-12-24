@@ -24,12 +24,15 @@ function WeeklyBars({ weeks }: { weeks: WeeklyCommit[] }) {
   return (
     <ul className="flex h-16 items-end gap-1" aria-label="Commit theo tuần ISO">
       {weeks.map((w) => (
-        <li key={w.isoWeek} className="flex flex-1 flex-col items-center justify-end gap-1">
-          <span
-            className="bg-foreground block w-full"
-            style={{ height: `${(w.commitCount / max) * 100}%` }}
-            title={`Tuần ${w.isoWeek}: ${w.commitCount} commit`}
-          />
+        <li key={w.isoWeek} className="flex h-full flex-1 flex-col items-center gap-1">
+          {/* Khung riêng cho cột: chiều cao % tính trên phần còn lại sau nhãn tuần, nên cột không bị ép lùn. */}
+          <span className="flex w-full flex-1 items-end">
+            <span
+              className="bg-foreground block w-full"
+              style={{ height: `${(w.commitCount / max) * 100}%` }}
+              title={`Tuần ${w.isoWeek}: ${w.commitCount} commit`}
+            />
+          </span>
           <span className="text-muted-foreground text-[10px]">{w.isoWeek}</span>
         </li>
       ))}
