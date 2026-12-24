@@ -1,9 +1,10 @@
-# Nối module AI với API Claude thật — hướng dẫn thực hiện
+# Nối module AI với một nhà cung cấp LLM thật — hướng dẫn thực hiện
 
-> **Trạng thái code tính tới 2026-12-12.** `ClaudeAiAssessmentClient` đã gọi Anthropic Messages API
-> đầy đủ (header, parse, timeout, không ném), 9 endpoint và FE `AiPanel` đã có. Vì vậy việc còn lại
-> **không phải viết client**, mà là: (A) khai khoá + sửa 3 tham số cho khớp model thật, (B) vá một
-> khoảng trống thật — AI hiện **không đọc được nội dung tài liệu**, và (C) hai việc siết độ tin cậy.
+> **Trạng thái code tính tới 2026-12-12.** Client đã đầy đủ (header, parse, timeout, không ném),
+> 9 endpoint và FE `AiPanel` đã có, và từ đợt này có **hai** hiện thực chọn bằng config. Vì vậy
+> việc còn lại **không phải viết client**, mà là: (A) chọn nhà cung cấp + khai khoá + sửa vài tham
+> số cho khớp model thật, (B) ✅ đã làm — AI đọc được nội dung tài liệu, và (C) hai việc siết độ
+> tin cậy.
 >
 > Căn cứ: `FR-AI-01`…`05` (`docs/srs/2x-fr-ai.md`), `BR-34`, `NFR-08`, `NFR-10`, `NFR-26`, `NFR-27`,
 > `docs/api/ai.md`.
@@ -12,13 +13,47 @@
 
 ## A. Nối khoá — 20 phút, không sửa code
 
+### A.0 Chọn nhà cung cấp
+
+`Ai:Provider` nhận đúng **hai** giá trị, và nó quyết định hiện thực nào được nối vào DI
+(`DependencyInjection.cs`). Đọc **một lần lúc khởi động**, nên đổi nó cần khởi động lại API.
+Bỏ trống là `Claude`; giá trị khác hai giá trị này thì API **báo lỗi và không khởi động**.
+
+| `Ai:Provider` | Hiện thực | `Ai:BaseUrl` mặc định | Xác thực |
+| --- | --- | --- | --- |
+| `Claude` *(mặc định)* | `ClaudeAiAssessmentClient` | `https://api.anthropic.com/` | `x-api-key` |
+| `OpenAiCompatible` | `OpenAiCompatibleAiAssessmentClient` | `https://openrouter.ai/api/v1/` | `Authorization: Bearer` |
+
+**`OpenAiCompatible` là tên một GIAO THỨC, không phải tên một nhà cung cấp.** OpenRouter, Groq,
+DeepSeek, Together, endpoint tương thích OpenAI của Google và cả Ollama chạy ở máy đều nói
+`chat/completions` và khác nhau đúng ở `Ai:BaseUrl`:
+
+```jsonc
+"BaseUrl": "https://api.groq.com/openai/v1/"   // Groq
+"BaseUrl": "https://api.deepseek.com/v1/"      // DeepSeek
+"BaseUrl": "http://localhost:11434/v1/"        // Ollama ở máy — ApiKey điền gì cũng được
+```
+
+Lỗi 429/502/503/504 được thử lại theo `Ai:MaxRetries` cho **cả hai** nhà cung cấp. Đừng khai `Ai:BaseUrl` trong
+`appsettings.json` dùng chung: nó đè địa chỉ mặc định của cả hai.
+
+Vì vậy thêm một nhà cung cấp mới cùng giao thức **không cần viết code**, và `AiProviders` cố tình
+chỉ có hai hằng số.
+
+Hai thứ **dùng chung cho cả hai nhà cung cấp**, và đó là chủ đích: `AiPromptTexts` (câu hỏi) và
+`AiResponseParser` (cách đọc câu trả lời). Nếu mỗi client tự dựng prompt hay tự phân tích thì hai
+lần chạy không còn so sánh được với nhau, trong khi `AiAssessmentRun.IsReusableFor` giả định là so
+sánh được.
+
 ### A.1 Khai khoá ở file của riêng mình
 
-`backend/src/TriAssess.Api/appsettings.Development.json` (đã `.gitignore`), thêm/sửa section `Ai`:
+`backend/src/TriAssess.Api/appsettings.Development.json` (đã `.gitignore`), thêm/sửa section `Ai`.
+
+**Dùng Claude:**
 
 ```jsonc
 "Ai": {
-  "ApiKey": "sk-ant-...",          // khoá của bạn bạn — KHÔNG commit (NFR-08)
+  "ApiKey": "sk-ant-...",          // KHÔNG commit (NFR-08)
   "MaxTokensPerRun": 8000,         // xem A.2
   "RequestTimeoutSeconds": 180,    // xem A.2
   "InputCostPerMillionTokensUsd": 2,
@@ -26,8 +61,33 @@
 }
 ```
 
-Khoá được đọc qua `IConfiguration` ở `ClaudeAiAssessmentClient` (không qua `AiOptions`), nên cũng có
-thể đặt bằng biến môi trường `Ai__ApiKey` nếu không muốn ghi ra file.
+**Dùng OpenRouter (hoặc bất kỳ dịch vụ nào cùng giao thức):**
+
+```jsonc
+"Ai": {
+  "Provider": "OpenAiCompatible",
+  "Model": "<id-model-lay-tu-openrouter>",   // BẮT BUỘC đổi — xem bên dưới
+  "ApiKey": "sk-or-v1-...",
+  "MaxTokensPerRun": 8000,
+  "RequestTimeoutSeconds": 180,
+  "InputCostPerMillionTokensUsd": 0,
+  "OutputCostPerMillionTokensUsd": 0
+}
+```
+
+**Đổi `Provider` thì BẮT BUỘC đổi `Model` theo** — tên model của hai bên không giao nhau, và một
+tên model sai cho **đúng cùng mã `400`** với hết credit, nên nhìn mã lỗi không đoán được. Danh sách
+model miễn phí của OpenRouter đổi theo tháng: xem <https://openrouter.ai/models> và lọc *Free*;
+model miễn phí có hậu tố `:free` ở cuối id. Model free có hạn mức số lượt/ngày và hay quá tải — khi
+đó nhà cung cấp trả `200` kèm một đối tượng `error`, và client xử lý đúng trường hợp đó thành
+*thiếu bằng chứng* (`BR-34`) chứ không phải một lần chạy thành công rỗng.
+
+**Lý do thật của mọi mã lỗi nằm ở LOG của API, không ở response** — response của FR-AI-01 cố tình
+không mang nội dung nhà cung cấp trả về, vì nó có thể chứa lại phần prompt đã gửi. Gặp `400` thì
+đọc log, đừng đoán.
+
+Khoá được đọc qua `IConfiguration` ở client (không qua `AiOptions`), nên cũng có thể đặt bằng biến
+môi trường `Ai__ApiKey` nếu không muốn ghi ra file.
 
 **Kiểm nhanh**: khởi động API, gọi `POST /api/v1/submissions/{id}/ai-runs`. Còn trả
 `409 AI_PROVIDER_NOT_CONFIGURED` nghĩa là khoá chưa được đọc (sai tên file, sai thứ tự section, hoặc
@@ -41,7 +101,11 @@ thể đặt bằng biến môi trường `Ai__ApiKey` nếu không muốn ghi r
 | `RequestTimeoutSeconds` | `120` | `180` | `claude-sonnet-5-5` **bật thinking (adaptive) theo mặc định**, nên một lần gọi với hồ sơ lớn có thể vượt 120 giây và `NFR-10` sẽ cắt thành `Failed`. |
 | `…CostPerMillionTokensUsd` | `3` / `15` | `2` / `10` | Giá công bố hiện tại của `claude-sonnet-5-5` là $2 / $10 mỗi triệu token. Giá trị cũ là giá của model cũ; nó chỉ ảnh hưởng con số **chi phí ước tính** hiện cho người vận hành (không chặn gì), nhưng để sai thì bảng chi phí lệch ~50%. |
 
-`Model` giữ nguyên `claude-sonnet-5-5` — đúng ID, đang phục vụ, 1M context. Lưu ý: **đổi `Model`
+Ba dòng trong bảng trên nói về Claude; với một model miễn phí thì hai dòng giá đặt `0`, còn
+`MaxTokensPerRun` và `RequestTimeoutSeconds` vẫn giữ nguyên lý do (model nhỏ đôi khi chậm hơn vì
+hàng đợi của bên miễn phí, không phải vì nó nghĩ lâu).
+
+`Model` mặc định là `claude-sonnet-5-5` — đúng ID, đang phục vụ, 1M context. Lưu ý: **đổi `Model`
 làm mọi run cũ không dùng lại được** (`AiAssessmentRun.IsReusableFor`), nên đừng đổi giữa kỳ test.
 `RoundTokenBudget = 2 000 000` là hạn mức `NFR-27` cho **một mốc**; với giá trên, một mốc chạm trần
 tốn khoảng $4 đầu vào — đặt thấp hơn (ví dụ `200000`) khi test bằng khoá của người khác.
