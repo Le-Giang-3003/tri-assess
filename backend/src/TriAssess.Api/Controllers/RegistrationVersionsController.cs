@@ -34,6 +34,27 @@ public sealed class RegistrationVersionsController(ISender sender) : ApiControll
         CancellationToken cancellationToken) =>
         Payload(await sender.Send(new GetRegistrationVersionQuery(id), cancellationToken));
 
+    /// <summary>
+    /// FR-REG-04 · Tải file phiếu của một phiên bản, để GVHD đọc trước khi duyệt hoặc trả lại.
+    /// </summary>
+    /// <remarks>
+    /// Ai xem được phiên bản thì tải được file của nó. Trả CHÍNH file, không có envelope; tên file
+    /// là tên gốc lúc gửi, và SHA-256 được kiểm lại trước khi phục vụ (NFR-12).
+    /// Lỗi: REGISTRATION_VERSION_HAS_NO_FILE · REGISTRATION_FILE_CHECKSUM_MISMATCH ·
+    /// FORBIDDEN_ASSIGNMENT · NOT_FOUND.
+    /// </remarks>
+    [HttpGet("{id:int}/file")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DownloadFile(int id, CancellationToken cancellationToken)
+    {
+        var download = await sender.Send(new DownloadRegistrationFormQuery(id), cancellationToken);
+
+        return File(download.Content, download.ContentType, download.FileName);
+    }
+
     /// <summary>FR-REG-02 · Leader sửa tính năng và Record of Changes của một bản <c>Draft</c>.</summary>
     /// <remarks>
     /// Mỗi dòng Record of Changes phải gắn với một action item của Review 1

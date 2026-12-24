@@ -100,6 +100,21 @@ public static class RegistrationErrors
 
     // ── FR-REG-04 · Duyệt hoặc trả lại ───────────────────────────────────────────
 
+    /// <summary>409 · Phiên bản chưa gửi lần nào nên chưa có file để tải.</summary>
+    public static ConflictException VersionHasNoFile() => new(
+        "Phiên bản này chưa được gửi lần nào nên chưa có file phiếu. File chỉ có sau khi trưởng "
+        + "nhóm gửi phiên bản cho GVHD (FR-REG-03).",
+        ErrorCodes.RegistrationVersionHasNoFile,
+        "Phiên bản chưa có file");
+
+    /// <summary>409 · File trên kho không còn khớp SHA-256 đã lưu lúc gửi (NFR-12).</summary>
+    public static ConflictException FileChecksumMismatch(int versionId) => new(
+        "Mã băm của file phiếu không còn khớp với mã băm đã lưu lúc gửi (NFR-12). Hệ thống từ "
+        + "chối phục vụ file này; hãy báo nhóm phát triển kèm traceId.",
+        ErrorCodes.RegistrationFileChecksumMismatch,
+        "File không còn nguyên vẹn",
+        new Dictionary<string, object?> { ["versionId"] = versionId });
+
     /// <summary>409 · Chỉ bản đã gửi mới duyệt hoặc trả lại được.</summary>
     public static ConflictException VersionNotSubmitted(string status) => new(
         $"Phiên bản này đang ở trạng thái {status}. Chỉ bản Submitted mới duyệt hoặc trả lại được "

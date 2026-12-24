@@ -51,6 +51,13 @@ export function useRegistrationVersion(id: number | null) {
   });
 }
 
+/** File phiếu của một phiên bản — endpoint không dùng envelope. */
+export const useDownloadRegistrationForm = () =>
+  useMutation({
+    mutationFn: (v: { id: number; fileName: string }) =>
+      apiDownload(`/registration-versions/${v.id}/file`, v.fileName),
+  });
+
 export interface FeatureInput {
   code: string;
   title: string;

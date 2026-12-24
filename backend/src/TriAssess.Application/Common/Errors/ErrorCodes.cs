@@ -301,6 +301,12 @@ public static class ErrorCodes
     /// <summary>400 · Request <c>multipart</c> gửi phiên bản phiếu không kèm file (FR-REG-03).</summary>
     public const string RegistrationFileRequired = "REGISTRATION_FILE_REQUIRED";
 
+    /// <summary>409 · Tải file của một phiên bản chưa gửi lần nào nên chưa có file (FR-REG-04).</summary>
+    public const string RegistrationVersionHasNoFile = "REGISTRATION_VERSION_HAS_NO_FILE";
+
+    /// <summary>409 · File phiếu trên kho không còn khớp SHA-256 đã lưu (NFR-12).</summary>
+    public const string RegistrationFileChecksumMismatch = "REGISTRATION_FILE_CHECKSUM_MISMATCH";
+
     /// <summary>409 · Duyệt hoặc trả lại một bản không ở <c>Submitted</c> (FR-REG-04).</summary>
     public const string RegistrationVersionNotSubmitted = "REGISTRATION_VERSION_NOT_SUBMITTED";
 

@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.2.0** · 2026-11-23 |
-| Trạng thái | ✅ Đã hiện thực — 20/20 endpoint |
+| Phiên bản | **1.3.0** · 2026-12-24 |
+| Trạng thái | ✅ Đã hiện thực — 21/21 endpoint |
 | FR | `FR-REG-01`…`10` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -31,6 +31,7 @@ nhiên: vài phiên bản phiếu, vài chục use case, nhiều nhất 7 workfl
 | `POST` | `/teams/{id}/registration-versions/v1` | `ProgramManager \| Lecturer +supervisor(team)` | Nạp phiếu v1.0 kèm tính năng *(multipart)* | `201` `RegistrationVersionDetail` | `SCR-33` |
 | `GET` | `/teams/{id}/registration-versions` | `đọc` | Chuỗi phiên bản của nhóm, mới nhất trước | `200` `RegistrationVersion[]` | `SCR-33` `SCR-50` |
 | `GET` | `/registration-versions/{id}` | `đọc` | Một phiên bản kèm tính năng và Record of Changes | `200` `RegistrationVersionDetail` | `SCR-33` `SCR-50` |
+| `GET` | `/registration-versions/{id}/file` | `đọc` | Tải file phiếu của một phiên bản | `200` **file** | `SCR-33` `SCR-50` |
 | `POST` | `/teams/{id}/registration-versions` | `Student +leader(team)` | Tạo phiên bản mới, chép tính năng bản trước | `201` `RegistrationVersionDetail` | `SCR-50` |
 | `PATCH` | `/registration-versions/{id}` | `Student +leader(team)` | Sửa tính năng và Record of Changes | `200` `RegistrationVersionDetail` | `SCR-50` |
 | `POST` | `/registration-versions/{id}/submit` | `Student +leader(team)` | Gửi GVHD kèm file *(multipart)* | `200` `RegistrationVersion` | `SCR-50` |
@@ -318,6 +319,22 @@ gian của phiếu.
 ### `GET /registration-versions/{id}`
 
 **Quyền** `đọc` · **Response `200`** — `RegistrationVersionDetail`
+
+---
+
+### `GET /registration-versions/{id}/file`
+
+**Quyền** `đọc` · `FR-REG-04` — GVHD đọc file gốc trước khi duyệt hoặc trả lại
+
+**Response `200`** — **chính file** `.docx` hoặc `.pdf`, tên gốc lúc gửi ở `Content-Disposition`. Endpoint
+này **không** dùng envelope: đọc bằng `blob`. SHA-256 được **kiểm lại** trước khi phục vụ (`NFR-12`).
+
+**Lỗi riêng**
+
+| HTTP | `code` | Khi nào | Frontend nên làm gì |
+| --- | --- | --- | --- |
+| 409 | `REGISTRATION_VERSION_HAS_NO_FILE` | Bản chưa gửi lần nào | Ẩn nút tải khi `fileName` là `null` |
+| 409 | `REGISTRATION_FILE_CHECKSUM_MISMATCH` | File không còn khớp SHA-256 đã lưu; kèm `versionId` | Hiện lỗi và yêu cầu báo nhóm phát triển |
 
 ---
 
@@ -908,6 +925,7 @@ export type RegErrorCode =
   | 'REGISTRATION_INITIAL_VERSION_MISSING' | 'REGISTRATION_INITIAL_VERSION_IMMUTABLE'
   | 'REGISTRATION_BASELINE_EXISTS' | 'REGISTRATION_VERSION_PENDING'
   | 'REGISTRATION_VERSION_NOT_DRAFT' | 'REGISTRATION_VERSION_NOT_SUBMITTED'
+  | 'REGISTRATION_VERSION_HAS_NO_FILE' | 'REGISTRATION_FILE_CHECKSUM_MISMATCH'
   | 'REGISTRATION_VERSION_NOT_APPROVED' | 'REGISTRATION_CHANGE_REASON_REQUIRED'
   | 'REGISTRATION_CHANGE_REASON_NOT_FOUND'
   | 'REGISTRATION_RETURN_COMMENT_REQUIRED' | 'BASELINE_DEADLINE_NOT_SET' | 'BASELINE_DEADLINE_PASSED'
@@ -924,6 +942,7 @@ export type RegErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.3.0 | 2026-12-24 | Thêm `GET /registration-versions/{id}/file` để tải file phiếu của một phiên bản, kèm hai mã *(409)* `REGISTRATION_VERSION_HAS_NO_FILE` và `REGISTRATION_FILE_CHECKSUM_MISMATCH`. Trước đó file được lưu nhưng không ai mở lại được | Hiện nút **Tải về** cạnh tên file khi `fileName` khác `null` |
 | 1.2.0 | 2026-11-23 | `PATCH /demo-workflows/{id}` sau khi chốt nay mở cho **phản biện của nhóm** chứ không chỉ GVHD — đúng `FR-REG-09` (*"a note from the supervisor **or a reviewer**"*, actor `SYS, SUP, REV`). Giảng viên không thuộc hai vai đó nhận `403 FORBIDDEN_ASSIGNMENT` với thông điệp riêng | Mở nút sửa (kèm ô ghi chú bắt buộc) cho giảng viên là phản biện của nhóm, không chỉ GVHD; bắt thêm mã 403 ở màn hình đó |
 | 1.1.0 | 2026-11-20 | `PATCH /registration-versions/{id}` thêm mã `REGISTRATION_CHANGE_REASON_NOT_FOUND` *(400)*: `reasonActionItemId` nay được kiểm có thật **và thuộc chính nhóm**, sau khi module TRI có bảng `ActionItems` *(khoá ngoại + migration `RegFormChangeActionItemFk`)* | Form Record of Changes nên cho **chọn** mục cần xử lý từ `GET /decisions/{id}/action-items` của nhóm thay vì gõ id; bắt thêm một mã 400 |
 | 1.0.0 | 2026-10-26 | Hiện thực 20 endpoint của `FR-REG-01`…`10`, viết theo code. So với mức signature ở `planned-endpoints.md`: `approve` và `return` là **hai** endpoint riêng; thêm `GET /registration-versions/{id}`; `POST .../registration-versions/v1` là **`multipart`** (file và tính năng trong cùng một lần gọi); `GET /teams/{id}/demo-workflows` trả thêm `freezeBlockers` và `uncoveredActors`; `.../traceability-matrix/export` **không** dùng envelope. Nhánh `+council(session)` và việc chốt workflow tự động chờ SCH, TRI — endpoint không đổi khi chúng lên | Không — bắt đầu tích hợp theo bản này |

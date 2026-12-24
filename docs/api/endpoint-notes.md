@@ -16,7 +16,7 @@ code (IDE tooltip, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR
 interface vẫn ở `docs/api/<module>.md`; khi hai bên lệch thì file module đúng, vì nó được cập nhật
 từ code trong cùng PR (checklist §5 #12). Ở đây chỉ có ghi chú ngắn kèm ràng buộc phân quyền.
 
-Tính tới 2026-12-16 (commit cuối chạm vào `Controllers/`): **221 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
+Tính tới 2026-12-16 (commit cuối chạm vào `Controllers/`): **222 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
 
 **Ghi chú của từng module nằm ở file riêng** — `docs/api/endpoint-notes/<module>.md`. File này chỉ còn
 mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ cũng đang làm đúng một module, nên 11 phần còn lại chỉ làm trôi thanh cuộn.
@@ -28,7 +28,7 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 | **AUTH** | [`endpoint-notes/auth.md`](endpoint-notes/auth.md) | [`auth.md`](auth.md) | 1 | 10 | — |
 | **USR** | [`endpoint-notes/usr.md`](endpoint-notes/usr.md) | [`usr.md`](usr.md) | 7 | 32 | — |
 | **ACD** | [`endpoint-notes/acd.md`](endpoint-notes/acd.md) | [`acd.md`](acd.md) | 5 | 30 | — |
-| **REG** | [`endpoint-notes/reg.md`](endpoint-notes/reg.md) | [`reg.md`](reg.md) | 4 | 20 | — |
+| **REG** | [`endpoint-notes/reg.md`](endpoint-notes/reg.md) | [`reg.md`](reg.md) | 4 | 21 | — |
 | **FWK** | [`endpoint-notes/fwk.md`](endpoint-notes/fwk.md) | [`fwk.md`](fwk.md) | 2 | 18 | — |
 | **SCH** | [`endpoint-notes/sch.md`](endpoint-notes/sch.md) | [`sch.md`](sch.md) | 7 | 26 | — |
 | **EVD** | [`endpoint-notes/evd.md`](endpoint-notes/evd.md) | [`evd.md`](evd.md) | 3 | 11 | — |
@@ -37,7 +37,7 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 | **AI** | [`endpoint-notes/ai.md`](endpoint-notes/ai.md) | [`ai.md`](ai.md) | 1 | 10 | — |
 | **TRI** | [`endpoint-notes/tri.md`](endpoint-notes/tri.md) | [`tri.md`](tri.md) | 4 | 25 | — |
 | **RPT** | [`endpoint-notes/rpt.md`](endpoint-notes/rpt.md) | [`rpt.md`](rpt.md) | 2 | 8 | — |
-| | | | **40** | **221** | **0** |
+| | | | **40** | **222** | **0** |
 
 ### 40 controller class, tra theo tên
 
@@ -57,7 +57,7 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 |  | [`TeamsController`](endpoint-notes/acd.md#teamscontroller) | `/api/v1/teams` | 3 |
 |  | [`TermsController`](endpoint-notes/acd.md#termscontroller) | `/api/v1/terms` | 17 |
 | **REG** | [`DemoWorkflowsController`](endpoint-notes/reg.md#demoworkflowscontroller) | `/api/v1/demo-workflows` | 2 |
-|  | [`RegistrationVersionsController`](endpoint-notes/reg.md#registrationversionscontroller) | `/api/v1/registration-versions` | 6 |
+|  | [`RegistrationVersionsController`](endpoint-notes/reg.md#registrationversionscontroller) | `/api/v1/registration-versions` | 7 |
 |  | [`TeamRegistrationController`](endpoint-notes/reg.md#teamregistrationcontroller) | `/api/v1/teams` | 11 |
 |  | [`UseCasesController`](endpoint-notes/reg.md#usecasescontroller) | `/api/v1/use-cases` | 1 |
 | **FWK** | [`ClaimsController`](endpoint-notes/fwk.md#claimscontroller) | `/api/v1/claims` | 4 |

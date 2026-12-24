@@ -60,6 +60,9 @@ public sealed class RegistrationVersionTests : IDisposable
     private ListRegistrationVersionsQueryHandler ListVersions(int callerUserId, params string[] roles) =>
         new(_db.Context, Access(callerUserId, roles));
 
+    private DownloadRegistrationFormQueryHandler Download(int callerUserId, params string[] roles) =>
+        new(_db.Context, Access(callerUserId, roles), _formStore);
+
     private static LoadInitialRegistrationVersionCommand InitialCommand(
         int teamId,
         params string[] featureCodes) =>
@@ -82,6 +85,36 @@ public sealed class RegistrationVersionTests : IDisposable
         var team = _db.AddTeam(term.Id, "FA26SE121", leader.UserId, supervisor.UserId);
 
         return (team.Id, leader.UserId, supervisor.UserId, term.Id);
+    }
+
+    // ── FR-REG-04 · Tải file phiếu ──────────────────────────────────────────────
+
+    [Fact]
+    public async Task Tai_file_phieu_tra_dung_noi_dung_va_tu_choi_khi_ma_bam_da_lech()
+    {
+        var (teamId, _, supervisorId, _) = Scenario();
+        var loaded = await LoadInitial(supervisorId, RoleNames.Lecturer)
+            .Handle(InitialCommand(teamId, "FR-01"), default);
+        var query = new DownloadRegistrationFormQuery(loaded.Version.Id);
+
+        var file = await Download(supervisorId, RoleNames.Lecturer).Handle(query, default);
+
+        file.FileName.Should().Be("phieu-dang-ky.pdf");
+        file.ContentType.Should().Be("application/pdf");
+        using (var reader = new StreamReader(file.Content))
+        {
+            (await reader.ReadToEndAsync()).Should().Be(
+                "noi dung phieu", "sau khi băm phải tua về đầu, không thì người dùng nhận file rỗng");
+        }
+
+        var version = await _db.Context.RegistrationFormVersions.SingleAsync();
+        version.Sha256 = new string('a', 64);
+        await _db.Context.SaveChangesAsync();
+
+        var act = () => Download(supervisorId, RoleNames.Lecturer).Handle(query, default);
+
+        (await act.Should().ThrowAsync<ConflictException>())
+            .Which.Code.Should().Be(ErrorCodes.RegistrationFileChecksumMismatch);
     }
 
     // ── FR-REG-01 · Nạp phiếu v1.0 ──────────────────────────────────────────────

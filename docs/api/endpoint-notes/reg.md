@@ -7,12 +7,12 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**4 controller class · 20 action.** Mục lục cả 221 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/reg.md`](../reg.md), và **nó đúng khi hai bên lệch**.
+**4 controller class · 21 action.** Mục lục cả 222 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/reg.md`](../reg.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
 | [`DemoWorkflowsController`](#demoworkflowscontroller) | `/api/v1/demo-workflows` | 2 |
-| [`RegistrationVersionsController`](#registrationversionscontroller) | `/api/v1/registration-versions` | 6 |
+| [`RegistrationVersionsController`](#registrationversionscontroller) | `/api/v1/registration-versions` | 7 |
 | [`TeamRegistrationController`](#teamregistrationcontroller) | `/api/v1/teams` | 11 |
 | [`UseCasesController`](#usecasescontroller) | `/api/v1/use-cases` | 1 |
 
@@ -52,7 +52,7 @@ Lỗi: DEMO_WORKFLOWS_FROZEN · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FO
 
 ## RegistrationVersionsController
 
-`/api/v1/registration-versions` · `RegistrationVersionsController.cs` · 6 action · lớp 1: `đã đăng nhập`
+`/api/v1/registration-versions` · `RegistrationVersionsController.cs` · 7 action · lớp 1: `đã đăng nhập`
 
 REG · Một phiên bản phiếu đăng ký — api doc §4.3 (FR-REG-02…05).
 
@@ -65,6 +65,14 @@ Tách khỏi `TeamRegistrationController` vì api doc đặt bốn endpoint này
 FR-REG-01…05 · Một phiên bản kèm tính năng và Record of Changes.
 
 Lỗi: FORBIDDEN_ASSIGNMENT · NOT_FOUND.
+
+### `GET /api/v1/registration-versions/{id:int}/file`
+
+*Action* `DownloadFile` · *Quyền* kế thừa lớp controller
+
+FR-REG-04 · Tải file phiếu của một phiên bản, để GVHD đọc trước khi duyệt hoặc trả lại.
+
+Ai xem được phiên bản thì tải được file của nó. Trả CHÍNH file, không có envelope; tên file là tên gốc lúc gửi, và SHA-256 được kiểm lại trước khi phục vụ (NFR-12). Lỗi: REGISTRATION_VERSION_HAS_NO_FILE · REGISTRATION_FILE_CHECKSUM_MISMATCH · FORBIDDEN_ASSIGNMENT · NOT_FOUND.
 
 ### `PATCH /api/v1/registration-versions/{id:int}`
 

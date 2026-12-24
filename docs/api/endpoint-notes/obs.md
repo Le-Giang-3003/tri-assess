@@ -7,7 +7,7 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**3 controller class · 26 action.** Mục lục cả 221 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/obs.md`](../obs.md), và **nó đúng khi hai bên lệch**.
+**3 controller class · 26 action.** Mục lục cả 222 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/obs.md`](../obs.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
@@ -247,7 +247,7 @@ Lý do vắng là TUỲ CHỌN — vắng không lý do vẫn phải ghi nhận 
 
 FR-OBS-10 · Mở buổi review.
 
-Yêu cầu bộ minh chứng đã NIÊM PHONG (BR-19). Ở mốc có vai Chủ tịch thì chỉ Chủ tịch mở được; ở Review 1 và Review 2 thì mọi thành viên hội đồng. Lỗi: REVIEW_SESSION_NOT_OPENABLE · SUBMISSION_NOT_SEALED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Yêu cầu bộ minh chứng đã NIÊM PHONG (BR-19). Ở mốc có vai Chủ tịch thì chỉ Chủ tịch mở được; ở mốc không có (Review 1, Review 2, Council 1.1) thì mọi thành viên hội đồng. Lỗi: REVIEW_SESSION_NOT_OPENABLE · SUBMISSION_NOT_SEALED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 #### `POST /api/v1/review-sessions/{reviewSessionId:int}/lock-judgments`
 

@@ -1,4 +1,4 @@
-import { CircleCheck, FilePlus2, Info, Lock, MessageSquareWarning } from 'lucide-react';
+import { CircleCheck, Download, FilePlus2, Info, Lock, MessageSquareWarning } from 'lucide-react';
 import { useState } from 'react';
 
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
@@ -7,7 +7,7 @@ import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useTeam, useTerms } from '@/features/acd/api/acd-api';
 import { formatCount, formatDateTime } from '@/lib/format';
@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import {
   type FeatureInput,
   useCreateVersion,
+  useDownloadRegistrationForm,
   usePatchVersion,
   useRegistrationVersion,
   useRegistrationVersions,
@@ -345,6 +346,30 @@ function SupervisorActions({
   );
 }
 
+/** Tên file phiếu kèm nút tải — GVHD đọc file gốc trước khi duyệt (FR-REG-04). */
+function FormFile({ id, fileName }: { id: number; fileName: string }) {
+  const download = useDownloadRegistrationForm();
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="min-w-0 break-all">{fileName}</span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={download.isPending}
+          onClick={() => download.mutate({ id, fileName })}
+          className="h-8 gap-1.5 text-xs pointer-coarse:h-11"
+        >
+          <Download className="size-3.5" aria-hidden="true" />
+          Tải về
+        </Button>
+      </div>
+      {download.error && <ProblemNotice error={download.error} />}
+    </div>
+  );
+}
+
 function VersionPanel({
   id,
   canWrite,
@@ -370,7 +395,13 @@ function VersionPanel({
                 <StatusTag tone={statusTone(v.status)}>{VERSION_STATUS_LABEL[v.status]}</StatusTag>
                 {isReturned(v) && ' · bị trả lại'}
               </Row>
-              <Row label="File">{v.fileName ?? <Missing>Chưa gửi lần nào</Missing>}</Row>
+              <Row label="File">
+                {v.fileName ? (
+                  <FormFile key={v.id} id={v.id} fileName={v.fileName} />
+                ) : (
+                  <Missing>Chưa gửi lần nào</Missing>
+                )}
+              </Row>
               <Row label="SHA-256">
                 {v.sha256 ? (
                   <details className="text-xs">
@@ -519,7 +550,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 </p>
               </div>
             )}
-            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(15rem,1fr)_minmax(0,3fr)]">
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(21.5rem,1fr)_minmax(0,3fr)]">
               <Section
                 id="versions"
                 title="Phiên bản"
@@ -538,22 +569,37 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 ) : (
                   <Timeline versions={list} selected={current} onSelect={setSelected} />
                 )}
-                {access.isLeader && list.length > 0 && (
-                  <div className="mt-4 space-y-2">
-                    <Button
-                      type="button"
-                      variant="create"
-                      disabled={!!pending || !!baseline || create.isPending}
-                      onClick={() =>
-                        void create.mutateAsync().then(
-                          (d) => setSelected(d.version.id),
-                          () => undefined,
-                        )
-                      }
+                {(access.isLeader || access.isMember) && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {access.isLeader && list.length > 0 && (
+                      <Button
+                        type="button"
+                        variant="create"
+                        size="sm"
+                        disabled={!!pending || !!baseline || create.isPending}
+                        onClick={() =>
+                          void create.mutateAsync().then(
+                            (d) => setSelected(d.version.id),
+                            () => undefined,
+                          )
+                        }
+                      >
+                        <FilePlus2 aria-hidden="true" />
+                        Tạo phiên bản mới
+                      </Button>
+                    )}
+                    <a
+                      href={`${import.meta.env.BASE_URL}templates/mau-phieu-dang-ky.docx`}
+                      download="mau-phieu-dang-ky.docx"
+                      className={buttonVariants({ variant: 'outline', size: 'sm' })}
                     >
-                      <FilePlus2 aria-hidden="true" />
-                      Tạo phiên bản mới
-                    </Button>
+                      <Download aria-hidden="true" />
+                      Tải phiếu mẫu
+                    </a>
+                  </div>
+                )}
+                {access.isLeader && list.length > 0 && (
+                  <div className="mt-2 space-y-2">
                     <p className="text-muted-foreground text-xs">
                       {baseline
                         ? `Đã chốt baseline v${baseline.versionLabel} — phạm vi đã đóng.`
