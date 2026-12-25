@@ -689,6 +689,26 @@
     box-shadow: 0 0 0 10px transparent;
   }
 }
+/* Đèn tín hiệu ở mốc đang diễn ra: chấm sáng rồi tắt. Có mặt ở mọi màn nên chỉ đổi opacity cho nhẹ. */
+.signal-light::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--primary);
+  box-shadow: 0 0 10px 2px var(--primary);
+  animation: signal-light 1.6s ease-in-out infinite;
+}
+@keyframes signal-light {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  60%,
+  80% {
+    opacity: 0;
+  }
+}
 /* Lưới lịch (slot × ngày): ô hiện theo sóng chéo `--d` = hàng + cột, rê chuột thì sáng cả hàng lẫn
    cột để lần ra khung giờ và ngày, ô đang chọn toả sóng. */
 .mesh td > * {
@@ -754,7 +774,8 @@
   .avail-saved {
     animation: none !important;
   }
-  .flow-line::after {
+  .flow-line::after,
+  .signal-light::after {
     display: none;
   }
 }

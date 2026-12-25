@@ -29,14 +29,8 @@ function dateLines(round: Round, slots: Array<{ startAt: string; endAt: string }
   return lines.length > 0 ? lines : ['Chưa có lịch'];
 }
 
-const DOT: Record<RoundStatus, string> = {
-  Draft: 'border-border bg-background',
-  Closed: 'border-primary bg-primary',
-  SlotRegistration: 'border-primary bg-background ring-primary/25 ring-4',
-  Scheduling: 'border-primary bg-background ring-primary/25 ring-4',
-  Submission: 'border-primary bg-background ring-primary/25 ring-4',
-  Reviewing: 'border-primary bg-background ring-primary/25 ring-4',
-};
+/** Mốc đang diễn ra. Backend không cho mốc sau tiến khi mốc trước chưa đóng, nên nhiều nhất một đèn nháy. */
+const isRunning = (status: RoundStatus) => status !== 'Draft' && status !== 'Closed';
 
 /**
  * Dải mốc thời gian của kỳ đang hoạt động ở thanh bên: các milestone nối nhau bằng một đường dọc,
@@ -93,12 +87,18 @@ export function MilestoneTimeline({
             </>
           );
           return (
-            <li key={round.id} className="relative pl-6">
+            <li
+              key={round.id}
+              aria-current={isRunning(round.status) ? 'step' : undefined}
+              className="relative pl-6"
+            >
               <span
                 aria-hidden="true"
                 className={cn(
-                  'absolute top-1 left-0 size-[11px] rounded-full border-2',
-                  DOT[round.status],
+                  'bg-background absolute top-1 left-0 size-[11px] rounded-full border-2',
+                  round.status === 'Draft' ? 'border-border' : 'border-primary',
+                  round.status === 'Closed' && 'bg-primary',
+                  isRunning(round.status) && 'signal-light ring-primary/25 ring-4',
                 )}
               />
               {isPm ? (
