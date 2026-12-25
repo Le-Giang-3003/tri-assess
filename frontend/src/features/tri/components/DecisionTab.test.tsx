@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiRequest } from '@/lib/api-client';
@@ -58,13 +59,16 @@ function show(d: Decision, outcomeMode: OutcomeMode = 'ClaimCeiling') {
     const url = (config as { url?: string } | undefined)?.url ?? '';
     if (url.endsWith('/decision') || url === '/decisions/7') return Promise.resolve(d);
     if (url.endsWith('/claim-results')) return Promise.resolve([]);
+    if (url.endsWith('/triangulation-matrix')) return Promise.resolve({ rows: [] });
     return Promise.resolve({ unsettledMandatoryClaimCodes: [], user: { id: 1 } });
   });
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <DecisionTab sessionId={3} outcomeMode={outcomeMode} />
+      <MemoryRouter>
+        <DecisionTab sessionId={3} outcomeMode={outcomeMode} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
