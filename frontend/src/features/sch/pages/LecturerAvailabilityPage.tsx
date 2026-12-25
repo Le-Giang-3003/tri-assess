@@ -53,7 +53,7 @@ function LecturerAvailability({
             Date.parse(x.startAt),
             {
               id: x.reviewSessionId,
-              label: `Nhóm ${x.projectCode}`,
+              label: x.projectCode,
               title: [x.roomCode ?? 'Chưa gán phòng', x.building, x.councilCode]
                 .filter(Boolean)
                 .join(' · '),
@@ -132,7 +132,7 @@ function LecturerAvailability({
     <Page
       className="sch-workspace"
       title={availability.data ? `Lịch của tôi · ${availability.data.roundName}` : 'Lịch của tôi'}
-      description="Khi mốc đang mở đăng ký: bấm hoặc kéo chuột qua các ô bạn rảnh. Hết hạn thì ô xám là không chọn được, ô đặc có tên nhóm là phiên bạn tham gia."
+      description="Khi mốc đang mở đăng ký: bấm hoặc kéo chuột qua các ô bạn rảnh. Ô xám nằm ngoài khoảng đăng ký, không chọn được; ô có tên nhóm là phiên bạn tham gia."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       {working.roundList.length > 1 && (

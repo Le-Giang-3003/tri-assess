@@ -13,7 +13,10 @@ export interface SubTab {
 export function SubTabs({ label, tabs }: { label: string; tabs: SubTab[] }) {
   return (
     <Tabs.Root defaultValue={tabs[0]?.value} className="space-y-4">
-      <Tabs.List aria-label={label} className="flex flex-wrap gap-1.5">
+      <Tabs.List
+        aria-label={label}
+        className="pill-glide before:border-primary before:bg-primary/10 flex flex-wrap gap-1.5 before:rounded-lg before:border"
+      >
         {tabs.map((t) => (
           <Tabs.Trigger
             key={t.value}

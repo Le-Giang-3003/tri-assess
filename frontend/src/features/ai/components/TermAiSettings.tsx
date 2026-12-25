@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Note } from '@/components/common/DataList';
 import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
-import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/common/Switch';
 import { useTerms } from '@/features/acd/api/acd-api';
 import { TermPicker } from '@/features/acd/components/TermPicker';
 
@@ -65,9 +65,12 @@ export function TermAiSettingsPanel() {
                     Tắt AI không xoá gì; quan sát Industry do AI cung cấp thành "thiếu bằng chứng" ở
                     các lần tính sau.
                   </Note>
-                  <Button variant={s.aiEnabled ? 'destructive' : 'default'} disabled={update.isPending} onClick={() => update.mutate(!s.aiEnabled)}>
-                    {s.aiEnabled ? 'Tắt AI cho kỳ này' : 'Bật AI cho kỳ này'}
-                  </Button>
+                  <Switch
+                    label={`Dùng AI trong kỳ ${s.termCode}`}
+                    checked={s.aiEnabled}
+                    pending={update.isPending}
+                    onChange={(aiEnabled) => update.mutate(aiEnabled)}
+                  />
                   {update.error && <ProblemNotice flash error={update.error} messages={AI_MESSAGES} />}
                 </div>
               )}

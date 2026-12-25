@@ -273,7 +273,8 @@ export function SessionPage() {
                   {canRunSession && status === 'InProgress' && !locked && (
                     <InlineConfirm
                       label="Khoá đánh giá"
-                      confirmLabel="Khoá"
+                      hold
+                      confirmLabel="Giữ để khoá"
                       consequence="Khoá một chiều: chụp giá trị ban đầu, mở bằng chứng Industry, và mọi sửa nhận định sau đó phải kèm ghi chú."
                       pending={action.isPending}
                       onConfirm={() => action.mutateAsync('lock-judgments')}
@@ -282,7 +283,8 @@ export function SessionPage() {
                   {canRunSession && status === 'InProgress' && locked && (
                     <InlineConfirm
                       label="Đóng phiên"
-                      confirmLabel="Đóng"
+                      hold
+                      confirmLabel="Giữ để đóng phiên"
                       consequence="Đóng phiên: biên bản thành chỉ đọc và không mở lại được. Cần điểm danh đủ mọi thành viên."
                       pending={action.isPending}
                       onConfirm={() => action.mutateAsync('close')}
@@ -295,7 +297,7 @@ export function SessionPage() {
                   overflow-y phải khai tường minh — đặt overflow-x khiến CSS tự nâng trục kia lên `auto`. */}
               <nav
                 ref={tabsRef}
-                className="border-border bg-surface-subtle/80 flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border p-1"
+                className="pill-glide border-border bg-surface-subtle/80 before:border-border before:bg-surface flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border p-1 before:rounded-lg before:border before:shadow-xs"
                 aria-label="Các phần của phiên"
                 aria-describedby={tabsOverflow ? 'session-tabs-overflow' : undefined}
               >

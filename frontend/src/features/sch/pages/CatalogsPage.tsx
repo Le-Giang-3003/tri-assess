@@ -8,6 +8,7 @@ import { Checkbox, Field } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { Switch } from '@/components/common/Switch';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
@@ -126,7 +127,7 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
           </div>
           <p className="mt-1.5 break-words">{type.name}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 @min-[34rem]:justify-end">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 @min-[34rem]:justify-end">
           {!editing && (
             <Button
               type="button"
@@ -141,15 +142,16 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
               Sửa
             </Button>
           )}
-          <Button
-            type="button"
-            variant={type.isActive ? 'destructive' : 'default'}
-            size="sm"
-            disabled={update.isPending}
-            onClick={() => update.mutate({ isActive: !type.isActive })}
-          >
-            {type.isActive ? 'Vô hiệu hoá' : 'Bật lại'}
-          </Button>
+          <Switch
+            label={
+              <>
+                Cho dùng<span className="sr-only"> tag {type.code}</span>
+              </>
+            }
+            checked={type.isActive}
+            pending={update.isPending}
+            onChange={(isActive) => update.mutate({ isActive })}
+          />
         </div>
       </div>
 

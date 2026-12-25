@@ -10,12 +10,14 @@ import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { UploadButton } from '@/components/common/UploadButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useMyTeam } from '@/hooks/useMyTeam';
+import { useUploadProgress } from '@/hooks/useUploadProgress';
 import { formatDateTime } from '@/lib/format';
 import { formText } from '@/lib/utils';
 
@@ -43,6 +45,7 @@ export default function TeamEvidencePage() {
   const artifactTypes = useArtifactTypes(false);
 
   const upload = useUploadArtifact(roundId, team?.teamId ?? 0);
+  const [sent, trackUpload] = useUploadProgress();
   const finalize = useFinalizeSubmission(submission.data?.id ?? 0);
   const unfinalize = useUnfinalizeSubmission(submission.data?.id ?? 0);
 
@@ -106,6 +109,7 @@ export default function TeamEvidencePage() {
         file: hasFile ? file : undefined,
         externalUrl: externalUrl || undefined,
         changeNote: changeNote || undefined,
+        onUploadProgress: trackUpload(),
       },
       {
         onSuccess: () => {
@@ -373,14 +377,15 @@ export default function TeamEvidencePage() {
                       )}
 
                       <div className="flex items-center gap-2 pt-2">
-                        <Button
+                        <UploadButton
                           variant="create"
                           type="submit"
-                          disabled={upload.isPending}
+                          pending={upload.isPending}
+                          sent={sent}
                           className="h-9 px-4 font-medium"
                         >
-                          {upload.isPending ? 'Đang tải lên…' : 'Tải lên tài liệu'}
-                        </Button>
+                          Tải lên tài liệu
+                        </UploadButton>
                         <Button
                           type="button"
                           variant="outline"

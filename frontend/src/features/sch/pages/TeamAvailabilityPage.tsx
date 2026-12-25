@@ -140,7 +140,7 @@ function TeamAvailability({
           ? `Lịch rảnh nhóm · ${availability.data.projectCode} · ${availability.data.roundName}`
           : 'Lịch rảnh nhóm'
       }
-      description="Bấm hoặc kéo chuột qua các ô nhóm bảo vệ được. Mốc quy định số slot phải chọn."
+      description="Bấm hoặc kéo chuột qua các ô nhóm bảo vệ được; ô xám nằm ngoài khoảng đăng ký, không chọn được. Mốc quy định số slot phải chọn."
       back={{ to: ROUTES.home, label: 'Trang chủ' }}
     >
       <Loaded query={availability} rows={8}>

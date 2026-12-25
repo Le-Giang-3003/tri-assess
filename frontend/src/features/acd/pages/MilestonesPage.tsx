@@ -558,7 +558,8 @@ export default function MilestonesPage() {
                       <InlineConfirm
                         variant="destructive"
                         label={`Xóa ${selectedIds.length} mốc`}
-                        confirmLabel="Xóa mốc đã chọn"
+                        hold
+                        confirmLabel="Giữ để xóa mốc đã chọn"
                         disabled={selectedIds.length === 0}
                         canConfirm={selectedIds.length > 0}
                         consequence={

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { type OnUploadProgress } from '@/hooks/useUploadProgress';
 import { apiPaged, apiRequest } from '@/lib/api-client';
 import type { CouncilRole, MilestoneType } from '@/types/auth';
 
@@ -131,15 +132,26 @@ export function useImportBatch(id: number | null) {
 }
 
 export const useStartImport = (termId: number) =>
-  useAcdMutation(({ kind, file }: { kind: 'lecturers' | 'teams'; file: File }) => {
-    const form = new FormData();
-    form.append('file', file);
-    return apiRequest<ImportBatch>({
-      method: 'POST',
-      url: `/terms/${termId}/imports/${kind}`,
-      data: form,
-    });
-  });
+  useAcdMutation(
+    ({
+      kind,
+      file,
+      onUploadProgress,
+    }: {
+      kind: 'lecturers' | 'teams';
+      file: File;
+      onUploadProgress: OnUploadProgress;
+    }) => {
+      const form = new FormData();
+      form.append('file', file);
+      return apiRequest<ImportBatch>({
+        method: 'POST',
+        url: `/terms/${termId}/imports/${kind}`,
+        data: form,
+        onUploadProgress,
+      });
+    },
+  );
 
 // ---- Nhóm — FR-ACD-03, FR-ACD-05 ----
 

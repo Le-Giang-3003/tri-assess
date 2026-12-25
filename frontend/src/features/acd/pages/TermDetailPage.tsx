@@ -49,7 +49,8 @@ function EditTerm({ term }: { term: Term }) {
           <InlineConfirm
             variant="destructive"
             label="Xoá kỳ"
-            confirmLabel={`Xoá ${term.code}`}
+            hold
+            confirmLabel={`Giữ để xoá ${term.code}`}
             consequence={`Xoá kỳ ${term.code} cùng chuỗi mốc và phần OGA của nó. Kỳ chưa có nhóm nào nên không mất dữ liệu sinh viên.`}
             pending={remove.isPending}
             onConfirm={() =>

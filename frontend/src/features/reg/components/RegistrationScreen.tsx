@@ -11,6 +11,7 @@ import { Section } from '@/components/common/Section';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useTeam, useTerms } from '@/features/acd/api/acd-api';
+import { useUploadProgress } from '@/hooks/useUploadProgress';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
 import { statusTone } from '@/lib/status-tone';
@@ -157,6 +158,7 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
 function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
   const patch = usePatchVersion(detail.version.id);
   const submit = useSubmitVersion(detail.version.id);
+  const [sent, trackUpload] = useUploadProgress();
   const [features, setFeatures] = useState<FeatureInput[]>(
     detail.features.map(({ code, title, actorName, priority, isOutOfScope }) => ({
       code,
@@ -243,7 +245,8 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
           disabled={!file || invalid || unsaved || patch.isPending}
           consequence={`Gửi v${detail.version.versionLabel} kèm ${file?.name ?? 'file'}. Trong lúc GVHD xem, nhóm không sửa được; bị trả lại thì sửa tiếp.`}
           pending={submit.isPending}
-          onConfirm={() => submit.mutateAsync(file!)}
+          sent={sent}
+          onConfirm={() => submit.mutateAsync({ file: file!, onUploadProgress: trackUpload() })}
         />
         {unsaved && (
           <p role="status" className="text-muted-foreground text-sm">
@@ -314,7 +317,8 @@ function SupervisorActions({
           <InlineConfirm
             variant="default"
             label="Chốt baseline"
-            confirmLabel={`Chốt v${version.versionLabel} làm baseline`}
+            hold
+            confirmLabel={`Giữ để chốt v${version.versionLabel} làm baseline`}
             disabled={!baselineDeadline}
             consequence={
               <>
@@ -466,6 +470,7 @@ function VersionPanel({
 /** FR-REG-01 · PM hoặc GVHD nạp phiếu gốc v1.0 — vào thẳng Đã duyệt, không sửa được sau đó. */
 function InitialUpload({ teamId }: { teamId: number }) {
   const upload = useUploadInitialVersion(teamId);
+  const [sent, trackUpload] = useUploadProgress();
   const [file, setFile] = useState<File | null>(null);
   const [features, setFeatures] = useState<FeatureInput[]>([emptyFeature()]);
   const valid =
@@ -496,9 +501,11 @@ function InitialUpload({ teamId }: { teamId: number }) {
         disabled={!valid}
         consequence={`Nạp ${file?.name ?? 'file'} với ${features.length} tính năng. Không có bước thứ hai để thêm tính năng vào v1.0.`}
         pending={upload.isPending}
+        sent={sent}
         onConfirm={() =>
           upload.mutateAsync({
             file: file!,
+            onUploadProgress: trackUpload(),
             features: features.map((f) => ({
               ...f,
               code: f.code.trim(),

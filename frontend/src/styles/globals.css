@@ -689,6 +689,26 @@
     box-shadow: 0 0 0 10px transparent;
   }
 }
+/* Đèn tín hiệu ở mốc đang diễn ra: chấm sáng rồi tắt. Có mặt ở mọi màn nên chỉ đổi opacity cho nhẹ. */
+.signal-light::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--primary);
+  box-shadow: 0 0 10px 2px var(--primary);
+  animation: signal-light 1.6s ease-in-out infinite;
+}
+@keyframes signal-light {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  60%,
+  80% {
+    opacity: 0;
+  }
+}
 /* Lưới lịch (slot × ngày): ô hiện theo sóng chéo `--d` = hàng + cột, rê chuột thì sáng cả hàng lẫn
    cột để lần ra khung giờ và ngày, ô đang chọn toả sóng. */
 .mesh td > * {
@@ -754,7 +774,8 @@
   .avail-saved {
     animation: none !important;
   }
-  .flow-line::after {
+  .flow-line::after,
+  .signal-light::after {
     display: none;
   }
 }
@@ -819,9 +840,65 @@
     opacity: 0.35;
   }
 }
-/* Menu thả và popover bung ra từ phía nút mở. */
+/* Menu thả và tooltip bung ra từ đúng nút mở, dù Radix đặt nó ở phía nào: gốc phóng to là điểm chạm
+   nút do Radix tính. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
 [data-radix-popper-content-wrapper] > * {
-  animation: rise 180ms var(--ease);
+  transform-origin: var(--radix-popper-transform-origin);
+  animation: popover-in 180ms var(--ease);
+}
+
+/* Nền của mục đang chọn trượt sang mục mới. Gắn `.pill-glide` vào khung bọc và khai hình của nền bằng
+   lớp `before:*` ở đó; mục đang chọn vẫn giữ nền riêng để trình duyệt chưa có anchor positioning thấy
+   y như cũ, chỉ không trượt. */
+.pill-glide::before {
+  content: none;
+}
+@supports (anchor-scope: --pill) {
+  .pill-glide {
+    position: relative;
+    isolation: isolate;
+    anchor-scope: --pill;
+  }
+  .pill-glide > :is([aria-current='page'], [aria-pressed='true'], [data-state='active']) {
+    anchor-name: --pill;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+  .pill-glide::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    position-anchor: --pill;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    transition:
+      top 240ms var(--ease),
+      left 240ms var(--ease),
+      width 240ms var(--ease),
+      height 240ms var(--ease);
+  }
+}
+
+/* Khung chờ nhường chỗ cho nội dung (`Loaded`). `handoff-in` nằm ở layer base để phần nào đã có hoạt
+   cảnh vào riêng (`rise`, `settle`…) giữ của nó, không phát chồng hai lần. */
+@layer base {
+  .handoff-in {
+    animation: fade 240ms ease-out;
+  }
+}
+.handoff-out {
+  position: absolute;
+  pointer-events: none;
+  animation: fade 240ms ease-out reverse forwards;
 }
 
 /* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */
@@ -1029,11 +1106,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
-.usr-advanced {
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);

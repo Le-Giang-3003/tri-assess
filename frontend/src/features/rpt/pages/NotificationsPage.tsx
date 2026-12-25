@@ -7,6 +7,7 @@ import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Page } from '@/components/common/Page';
 import { Pager } from '@/components/common/Pager';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
+import { Switch } from '@/components/common/Switch';
 import { Button } from '@/components/ui/button';
 import { formatShortDateTime } from '@/lib/format';
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination';
@@ -44,17 +45,15 @@ export function NotificationsPage() {
     <Page
       title="Thông báo"
       actions={
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            aria-pressed={unreadOnly}
-            onClick={() => {
-              setUnreadOnly(!unreadOnly);
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Switch
+            label="Chỉ chưa đọc"
+            checked={unreadOnly}
+            onChange={(checked) => {
+              setUnreadOnly(checked);
               setPage(1);
             }}
-          >
-            Chỉ chưa đọc
-          </Button>
+          />
           <Button variant="outline" disabled={all.isPending} onClick={() => all.mutate()}>
             Đánh dấu đã đọc hết
           </Button>
