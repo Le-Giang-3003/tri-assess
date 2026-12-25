@@ -1089,11 +1089,6 @@
   padding-top: 1rem;
   border-top: 1px solid var(--border);
 }
-.usr-advanced {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
 .usr-advanced > summary {
   width: fit-content;
   cursor: pointer;

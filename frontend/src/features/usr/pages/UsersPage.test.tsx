@@ -65,7 +65,7 @@ describe('user lookup navigation', () => {
 
   it('clears filters and resets pagination', () => {
     const router = setup('?role=Admin&q=Demo&page=2');
-    fireEvent.click(screen.getByRole('button', { name: 'Xóa bộ lọc và về trang đầu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }));
     expect(router.state.location.search).toBe('');
     expect(screen.getByLabelText('Tìm')).toHaveValue('');
   });
