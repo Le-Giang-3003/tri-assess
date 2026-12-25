@@ -91,16 +91,14 @@ function ClaimResults({ list }: { list: ClaimResult[] }) {
       )}
       {(
         [
-          [met, 'nhận định đã đạt'],
-          [unjudged, 'nhận định không có kết luận đạt / chưa đạt'],
+          [met, `${met.length} nhận định đã đạt`],
+          [unjudged, `${unjudged.length} nhận định không có kết luận đạt / chưa đạt`],
         ] as const
       ).map(
         ([group, label]) =>
           group.length > 0 && (
             <details key={label} className="border-border rounded-lg border px-3 py-2">
-              <summary className="cursor-pointer font-medium">
-                {group.length} {label}
-              </summary>
+              <summary className="cursor-pointer font-medium">{label}</summary>
               <ClaimLines list={group} label={label} />
             </details>
           ),

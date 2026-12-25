@@ -1,4 +1,4 @@
-import { Check, ChevronsUpDown, KeyRound, LogOut, UserRound } from 'lucide-react';
+import { Check, ChevronsUpDown, KeyRound, Languages, LogOut, UserRound } from 'lucide-react';
 import { DropdownMenu, Tooltip } from 'radix-ui';
 import { useRef } from 'react';
 import { Link } from 'react-router';
@@ -7,6 +7,7 @@ import { ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 import { THEME_OPTIONS } from '@/constants/theme-options';
 import { useMe, useSignOut } from '@/features/auth/api/auth-api';
+import { type Language, language, LANGUAGES, setLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import { type ThemePreference, useTheme } from '@/stores/theme';
@@ -130,6 +131,27 @@ export function UserMenu({
               <DropdownMenu.RadioItem key={value} value={value} className={itemClass}>
                 <Icon className="size-4" aria-hidden="true" />
                 <span className="flex-1">{label}</span>
+                <DropdownMenu.ItemIndicator>
+                  <Check className="size-4" aria-hidden="true" />
+                </DropdownMenu.ItemIndicator>
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+
+          <DropdownMenu.Separator className="bg-border -mx-1 my-1 h-px" />
+          <DropdownMenu.Label className="text-muted-foreground px-2 pt-1.5 pb-1 text-xs">
+            Ngôn ngữ
+          </DropdownMenu.Label>
+          <DropdownMenu.RadioGroup
+            value={language}
+            onValueChange={(value) => setLanguage(value as Language)}
+          >
+            {LANGUAGES.map(({ value, label }) => (
+              <DropdownMenu.RadioItem key={value} value={value} className={itemClass}>
+                <Languages className="size-4" aria-hidden="true" />
+                <span lang={value} className="flex-1">
+                  {label}
+                </span>
                 <DropdownMenu.ItemIndicator>
                   <Check className="size-4" aria-hidden="true" />
                 </DropdownMenu.ItemIndicator>

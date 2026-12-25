@@ -7,16 +7,12 @@ export type AvailabilitySlot = LecturerAvailability['slots'][number];
 export const dayOf = (s: AvailabilitySlot) => toVnInput(s.startAt).slice(0, 10);
 export const timeOf = (s: AvailabilitySlot) =>
   `${formatClock(s.startAt)} – ${formatClock(s.endAt)}`;
-export const weekday = (day: string) => {
-  const n = new Date(day).getUTCDay();
-  return n === 0 ? 'Chủ nhật' : `Thứ ${n + 1}`;
-};
+const WEEKDAYS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+export const weekday = (day: string) => WEEKDAYS[new Date(day).getUTCDay()]!;
 
 /** Dạng ngắn cho đầu cột lưới tuần: T2 … T7, CN. */
-export const weekdayShort = (day: string) => {
-  const n = new Date(day).getUTCDay();
-  return n === 0 ? 'CN' : `T${n + 1}`;
-};
+const WEEKDAYS_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+export const weekdayShort = (day: string) => WEEKDAYS_SHORT[new Date(day).getUTCDay()]!;
 
 const DAY_MS = 86_400_000;
 

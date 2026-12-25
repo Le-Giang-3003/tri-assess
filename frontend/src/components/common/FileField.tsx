@@ -1,12 +1,13 @@
 import { FileUp, X } from 'lucide-react';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 
+import { locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 const formatSize = (bytes: number) =>
   bytes >= 1024 * 1024
-    ? `${(bytes / 1024 / 1024).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB`
-    : `${Math.max(1, Math.round(bytes / 1024)).toLocaleString('vi-VN')} KB`;
+    ? `${(bytes / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })} MB`
+    : `${Math.max(1, Math.round(bytes / 1024)).toLocaleString(locale)} KB`;
 
 /**
  * Ô chọn file thay cho `<input type="file">` gốc (chữ "Choose File / No file chosen" theo ngôn ngữ trình

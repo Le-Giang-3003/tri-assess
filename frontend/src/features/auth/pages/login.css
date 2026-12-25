@@ -125,6 +125,34 @@
   font-size: 13px;
   line-height: 20px;
 }
+/* Ngoài `.login-frame` và nằm trên lớp mùa phía trước (z-index 2), nếu không cành cây che mất nút. */
+.login-language {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  right: clamp(16px, 4vw, 112px);
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.login-language button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+.login-language button:hover {
+  text-decoration: underline;
+}
+.login-language button[aria-pressed='true'] {
+  background: var(--login-wash);
+  color: var(--text);
+  font-weight: 600;
+}
 .login-main {
   grid-column: 2;
   grid-row: 2;

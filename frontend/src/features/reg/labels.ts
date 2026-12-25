@@ -17,9 +17,9 @@ export const VERSION_STATUS_LABEL: Record<RegistrationVersionStatus, string> = {
 };
 
 export const CHANGE_TYPE_LABEL: Record<RegistrationChangeType, string> = {
-  Added: 'Thêm',
-  Modified: 'Sửa',
-  Deleted: 'Bỏ',
+  Added: 'Đã thêm',
+  Modified: 'Đã sửa',
+  Deleted: 'Đã bỏ',
 };
 
 export const PRIORITY_LABEL: Record<FeaturePriority, string> = {

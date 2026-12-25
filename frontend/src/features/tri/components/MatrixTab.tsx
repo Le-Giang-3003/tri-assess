@@ -55,7 +55,7 @@ function SourceValue({ row, source }: { row: TriangulationRow; source: ClaimSour
   return (
     <>
       {v.masked ? (
-        <span className="text-muted-foreground inline-flex items-center gap-1.5">
+        <span className="text-muted-foreground inline-flex items-center gap-1.5 whitespace-nowrap">
           <EyeOff className="lucide size-3.5 shrink-0" aria-hidden="true" />
           {v.text}
         </span>

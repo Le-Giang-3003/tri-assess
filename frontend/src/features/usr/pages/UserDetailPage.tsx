@@ -174,7 +174,7 @@ function Activation({ user }: { user: UserDetail }) {
         <InlineConfirm
           variant="destructive"
           label="Vô hiệu hoá tài khoản"
-          confirmLabel="Vô hiệu hoá"
+          confirmLabel="Xác nhận vô hiệu hoá"
           consequence={`${user.fullName} bị đăng xuất khỏi mọi phiên ngay lập tức và không đăng nhập lại được tới khi kích hoạt lại. Phân công hiện có không tự gỡ — Program Manager phải thay người.`}
           pending={setActive.isPending}
           onConfirm={() => setActive.mutateAsync(false)}

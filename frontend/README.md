@@ -62,6 +62,7 @@ _Authorized redirect URIs_ của OAuth client ở Google Cloud Console.
 ```
 frontend/
 ├── e2e/                      Playwright spec (.spec.ts). KHÔNG để file test Vitest ở đây.
+├── i18n/                     Plugin Vite thay câu tiếng Việt bằng lời gọi tra từ điển (xem §11)
 ├── public/                   Asset phục vụ nguyên trạng (favicon, robots.txt). Không qua bundler.
 └── src/
     ├── main.tsx              Điểm vào: tạo root, nạp globals.css, gắn <RouterProvider>
@@ -95,6 +96,7 @@ frontend/
     ├── types/                Type dùng chung nhiều module (enum, Problem Details, phân trang)
     ├── constants/            Hằng số: đường dẫn route, mã lỗi, nhãn enum
     ├── config/               Đọc + validate `import.meta.env` (xem §6)
+    ├── locales/              en.json — bản dịch tiếng Anh của giao diện (xem §11)
     ├── styles/               globals.css — design token của shadcn, Tailwind v4
     └── test/                 setup.ts của Vitest, test helper, fixture
 ```
@@ -267,6 +269,7 @@ Checklist của backend ở `AGENTS.md` §5 vẫn áp dụng; riêng frontend th
 | 6   | Không hard-code ngưỡng, giờ slot, trọng số — đọc từ API (`NFR-21`)                                                 |
 | 7   | Nếu thêm biến môi trường: đã sửa đủ `.env.example` + `vite-env.d.ts` + `config/env.ts`, và đã nhắc trong mô tả PR? |
 | 8   | `git status` không có `.env.local`, không có `dist/`, không có `playwright-report/`                                |
+| 9   | Thêm hay sửa câu trên giao diện: đã cập nhật `src/locales/en.json`? `npm test` liệt kê câu còn thiếu (§11)         |
 
 ---
 
@@ -286,3 +289,24 @@ Mỗi dashboard có hai danh sách:
 **Làm xong một module thì gắn nó vào dashboard** theo ba bước ghi ở đầu `registry.ts`: viết panel trong
 module, chuyển dòng `planned` tương ứng sang `panels`, chạy `npm test` (`registry.test.ts` kiểm id trùng
 và lưới 12 cột không bị lỗ). Không cần sửa router, `HomePage` hay `RoleDashboard`.
+
+---
+
+## 11. Hai ngôn ngữ — Việt và Anh
+
+Người dùng đổi ở trang đăng nhập hoặc menu tài khoản; lựa chọn nằm ở `localStorage`, mặc định tiếng Việt.
+
+**Viết màn hình thì cứ viết tiếng Việt thẳng trong mã, không bọc `t()`.** Lúc build, `i18n/plugin.ts` tự thay
+mỗi câu tiếng Việt bằng lời gọi tra `src/locales/en.json`, khoá là chính câu đó. Việc phải làm khi thêm hay
+sửa câu là thêm một dòng vào `en.json`; `npm test` (`i18n/extract.test.ts`) đỏ và in ra đúng khoá còn thiếu.
+
+| Tình huống                           | Khoá và bản dịch trong `en.json`                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Câu có biến: `Còn {n} ngày`          | `"Còn {0} ngày": "{0} {0\|day\|days} left"` — `{0\|a\|b}` chọn số ít hay số nhiều (trong JSON viết `\|` là dấu sổ thường) |
+| Chữ không dấu: `Xem`, `GVHD`, `Xong` | Plugin **không tự nhận ra** — chỉ dịch khi khoá đã có trong `en.json`, và test không nhắc được                            |
+| Một câu, hai nghĩa khác nhau         | Chỉ có một bản dịch cho mỗi câu — viết câu tiếng Việt rõ hơn ở một trong hai chỗ                                          |
+
+Đổi ngôn ngữ thì **trang nạp lại**, vì nhãn khai ở hằng số cấp module chỉ dựng một lần.
+
+**Chưa dịch: chữ do backend trả về** — nội dung thông báo, lỗi theo từng ô của form, chi tiết điều kiện chuyển
+mốc, email, file xuất. Riêng thông điệp lỗi, bản tiếng Anh đọc từ `code` (`lib/problem-details.ts`).

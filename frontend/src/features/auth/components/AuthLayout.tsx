@@ -4,6 +4,7 @@ import { Layers, Search, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { BrandLogo } from '@/components/common/BrandLogo';
+import { language, LANGUAGES, setLanguage } from '@/lib/i18n';
 
 import { AssessmentTriangle } from './AssessmentTriangle';
 
@@ -54,6 +55,19 @@ export function AuthLayout({ children, backdrop }: { children: ReactNode; backdr
             </li>
           </ul>
         </aside>
+      </div>
+      <div role="group" aria-label="Ngôn ngữ" className="login-language">
+        {LANGUAGES.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            lang={value}
+            aria-pressed={value === language}
+            onClick={() => setLanguage(value)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   );

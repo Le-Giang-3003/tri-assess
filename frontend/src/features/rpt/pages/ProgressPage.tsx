@@ -235,7 +235,7 @@ function Body({ p }: { p: RoundProgress }) {
                 i === at && 'border-primary ring-primary ring-1',
               )}
             >
-              <span className="flex items-center justify-between gap-2">
+              <span className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-semibold">
                   {i + 1}. {x.title}
                 </span>
