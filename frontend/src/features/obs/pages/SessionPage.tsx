@@ -96,7 +96,7 @@ function SlotCountdown({
     <span
       className={`figures inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium ${
         overdue
-          ? 'border-status-warning/30 bg-status-warning-bg text-status-warning'
+          ? 'border-status-warning/60 bg-status-warning-bg text-status-warning'
           : 'border-border bg-surface-subtle text-foreground'
       }`}
     >

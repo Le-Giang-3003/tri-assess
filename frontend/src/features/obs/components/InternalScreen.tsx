@@ -60,7 +60,7 @@ export function OgaTable({
       {studentsBelowMinCount > 0 && (
         <div
           role="status"
-          className="border-status-warning/40 bg-status-warning-bg text-status-warning flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+          className="border-status-warning/60 bg-status-warning-bg text-status-warning flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
         >
           <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
           <span>

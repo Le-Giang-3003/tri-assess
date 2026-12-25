@@ -173,7 +173,7 @@ export function AiPanel({
       {!noticeClosed && (
         <div
           role="note"
-          className="border-status-info/25 bg-status-info-bg text-status-info flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm"
+          className="border-status-info/60 bg-status-info-bg text-status-info flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm"
         >
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <div className="min-w-0">

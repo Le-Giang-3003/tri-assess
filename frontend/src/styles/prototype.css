@@ -58,6 +58,10 @@ body {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/* Khung trang chỉ nhận focus bằng mã khi đổi trang, không phải thứ để bấm. */
+main:focus-visible {
+  outline: none;
+}
 @layer base {
   a {
     color: inherit;
@@ -888,7 +892,7 @@ fieldset {
 .tag.success,
 .tag.info,
 .tag.warning {
-  border-color: color-mix(in oklab, var(--tag) 35%, transparent);
+  border-color: color-mix(in oklab, var(--tag) 65%, transparent);
   background: var(--tag-bg);
   color: var(--tag);
   font-weight: 600;

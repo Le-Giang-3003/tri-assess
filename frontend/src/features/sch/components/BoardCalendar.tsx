@@ -361,7 +361,7 @@ export function BoardCalendar({
               aria-pressed={active?.id === slot.id}
               aria-controls="slot-editor"
               onClick={() => setSlotId(slot.id)}
-              className="border-primary/30 bg-primary/10 text-foreground hover:bg-primary/15 aria-pressed:border-primary aria-pressed:bg-primary/20 aria-pressed:ring-primary flex min-h-16 w-full flex-col items-center justify-center rounded-lg border px-2 py-1 text-center aria-pressed:ring-1 md:h-16"
+              className="border-primary/60 bg-primary/10 text-foreground hover:bg-primary/15 aria-pressed:border-primary aria-pressed:bg-primary/20 aria-pressed:ring-primary flex min-h-16 w-full flex-col items-center justify-center rounded-lg border px-2 py-1 text-center aria-pressed:ring-1 md:h-16"
             >
               <span className="block font-semibold">{slot.council.code}</span>
               <span className="text-muted-foreground block text-xs">

@@ -349,7 +349,7 @@ export function JudgmentTable({
             type="button"
             aria-label={`Chỉnh sửa ${s.claimCode}${s.studentName ? ` — ${s.studentName}` : ''}`}
             onClick={() => setEditingKey(slotKey(s))}
-            className="group border-border/60 hover:bg-surface-subtle hover:border-border focus-visible:ring-ring flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-dashed px-2 py-1 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            className="group border-border hover:bg-surface-subtle hover:border-input focus-visible:ring-ring flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-dashed px-2 py-1 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
           >
             {value}
             <Pencil

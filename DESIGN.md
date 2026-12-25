@@ -43,9 +43,9 @@ Semantic token đích theo theme; HEX màu đặc. Không giảm opacity tùy ti
 | surface-raised | #FEFEFE | #373F4B | Menu/dialog/drawer |
 | text | #222428 | #E4E8EC | Chữ chính, dịu hơn trắng thuần |
 | heading | #18181B | #EEF1F3 | Tiêu đề trang/khu |
-| text-secondary | #4A4F59 | #BAC3CD | Hint/metadata/planned |
-| text-disabled | #676D78 | #929BA7 | Chỉ control inactive |
-| border-subtle | #E2E5EA | #4B5664 | Divider trang trí |
+| text-secondary | #3B404A | #C8D0D9 | Hint/metadata/planned |
+| text-disabled | #676D78 | #A3ACB8 | Chỉ control inactive |
+| border-subtle | #B8BEC9 | #667385 | Divider trang trí |
 | control-border | #7D838E | #8995A3 | Ranh giới input/control |
 | primary | #4F46E5 | #A5B4FC | Action chính xanh chàm (indigo), độc lập với nguồn |
 | on-primary | #FFFFFF | #1E1B4B | Chữ/icon trên primary |
@@ -66,11 +66,13 @@ Focus trên nút nền màu có khoảng ngăn surface trung tính; kiểm tra m
 | create | #187A48 / #FFFFFF | #9FC9AF / #1C382B | Tạo/thêm mới, xanh lá dịu trong theme tối |
 | secondary | #FCFCFD / #222428 | #4A4050 / #DED0E4 | Hành động phụ, trung tính ở theme sáng |
 | outline | #ECEEF2 / #26282E | #363D49 / #E4E8EC | Lọc, xem, huỷ, quay lại; xám than nhạt |
-| ghost | trong suốt / #4A4F59 | trong suốt / #9FC8C0 | Control nhỏ, nền chỉ xuất hiện khi hover |
+| ghost | trong suốt / #3B404A | trong suốt / #9FC8C0 | Control nhỏ, nền chỉ xuất hiện khi hover |
 | destructive | #FFF0F0 / #A3262C | #493439 / #EAB7BC | Xóa/gỡ/vô hiệu/từ chối, nền đỏ nhạt có viền |
 | link | trong suốt / #4338CA | trong suốt / #C7B9E5 | Hành động dạng chữ, gạch chân khi hover |
 
 Màu nút biểu thị ý nghĩa thao tác, không biểu thị Internal/External/Industry hoặc kết quả nghiệp vụ. Hover của nút nền/viền nhấc 2px rồi hạ 1px khi nhấn; reduced motion bỏ dịch chuyển.
+
+Nút đang khoá: `default` giữ nền và chữ mờ 50%; các variant còn lại nhạt nền nhưng chữ vẫn đạt 4.5:1, không giảm opacity cả nút.
 
 ### Trạng thái
 

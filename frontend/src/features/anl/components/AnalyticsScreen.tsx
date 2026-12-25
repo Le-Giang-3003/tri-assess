@@ -28,7 +28,7 @@ function UnmatchedNotice({ data, isInTeam }: { data: TeamAnalytics; isInTeam: bo
   const undeclared = data.students.filter((s) => s.gitHubUsername === null).length;
 
   return (
-    <div className="border-status-warning/40 bg-status-warning-bg flex items-start gap-2 rounded-md border px-3 py-2 text-sm">
+    <div className="border-status-warning/60 bg-status-warning-bg flex items-start gap-2 rounded-md border px-3 py-2 text-sm">
       <AlertTriangle className="text-status-warning mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div>
         <p className="font-semibold">Chưa biết {formatCount(unmatched)} commit là của ai</p>

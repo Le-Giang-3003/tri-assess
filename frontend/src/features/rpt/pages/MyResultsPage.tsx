@@ -85,7 +85,7 @@ function ClaimResults({ list }: { list: ClaimResult[] }) {
   return (
     <div className="space-y-3">
       {failed.length > 0 && (
-        <div className="border-status-warning/40 rounded-lg border px-3 py-1">
+        <div className="border-status-warning/60 rounded-lg border px-3 py-1">
           <ClaimLines list={failed} label="Nhận định chưa đạt" />
         </div>
       )}

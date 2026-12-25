@@ -588,7 +588,7 @@ function ScheduleWorkspace({ context }: { context: ReturnType<typeof useSchedule
           </Button>
         </div>
       ) : current ? (
-        <div className="border-primary/40 bg-primary/5 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+        <div className="border-primary/60 bg-primary/5 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
           <p className="text-sm">
             <strong>Tiếp theo:</strong> {current.next}
           </p>

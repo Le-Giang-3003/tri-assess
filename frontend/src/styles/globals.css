@@ -107,9 +107,9 @@
   --surface-raised: #fefefe;
   --text: #222428;
   --heading: #18181b;
-  --text-secondary: #4a4f59;
+  --text-secondary: #3b404a;
   --text-disabled: #676d78;
-  --border-subtle: #e2e5ea;
+  --border-subtle: #b8bec9;
   --control-border: #7d838e;
   --primary: #4f46e5;
   --on-primary: #ffffff;
@@ -199,9 +199,9 @@
   --surface-raised: #373f4b;
   --text: #e4e8ec;
   --heading: #eef1f3;
-  --text-secondary: #bac3cd;
-  --text-disabled: #929ba7;
-  --border-subtle: #4b5664;
+  --text-secondary: #c8d0d9;
+  --text-disabled: #a3acb8;
+  --border-subtle: #667385;
   --control-border: #8995a3;
   --primary: #a5b4fc;
   --on-primary: #1e1b4b;
@@ -322,7 +322,7 @@
   box-shadow: none;
 }
 [data-slot='button'][data-variant='secondary'] {
-  border-color: var(--border-subtle);
+  border-color: #a3abb9;
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 1px 2px rgb(24 24 27 / 0.05);
@@ -340,7 +340,7 @@
   background: #584b5e;
 }
 [data-slot='button'][data-variant='outline'] {
-  border-color: #cfd3da;
+  border-color: #a3abb9;
   background: #eceef2;
   color: #26282e;
   box-shadow: 0 1px 2px rgb(24 24 27 / 0.05);
@@ -374,7 +374,7 @@
   color: #c4dcd6;
 }
 [data-slot='button'][data-variant='destructive'] {
-  border-color: #efc4c7;
+  border-color: color-mix(in oklab, var(--destructive) 55%, transparent);
   background: #fff0f0;
   color: #a3262c;
   box-shadow: 0 1px 2px rgb(24 24 27 / 0.06);
@@ -384,7 +384,7 @@
   box-shadow: 0 4px 10px rgb(163 38 44 / 0.12);
 }
 .dark [data-slot='button'][data-variant='destructive'] {
-  border-color: #8b6268;
+  border-color: color-mix(in oklab, var(--destructive) 55%, transparent);
   background: #493439;
   color: #eab7bc;
 }
@@ -397,6 +397,34 @@
 [data-slot='button'][data-variant='link']:hover:not(:disabled) {
   color: var(--primary-hover);
   text-decoration: underline;
+}
+/* Nút đang khoá: nền nhạt đi nhưng chữ vẫn đọc được, thay cho làm mờ cả nút. Riêng 'default' giữ
+   nền và chữ mờ 50% của button.tsx — nhóm đã chọn giữ nguyên nút tím đó. */
+[data-slot='button']:not([data-variant='default']):disabled {
+  opacity: 1;
+  box-shadow: none;
+  color: var(--text-disabled);
+}
+[data-slot='button']:is([data-variant='secondary'], [data-variant='outline']):disabled {
+  border-color: var(--border-subtle);
+  background: var(--surface-subtle);
+}
+[data-slot='button'][data-variant='create']:disabled {
+  background: color-mix(in srgb, #187a48 50%, var(--surface));
+  color: #052e16;
+}
+.dark [data-slot='button'][data-variant='create']:disabled {
+  background: color-mix(in srgb, #9fc9af 50%, var(--surface));
+  color: #ffffff;
+}
+[data-slot='button'][data-variant='destructive']:disabled {
+  border-color: color-mix(in oklab, var(--destructive) 30%, transparent);
+  background: color-mix(in srgb, #fff0f0 50%, var(--surface));
+  color: color-mix(in srgb, #a3262c 80%, var(--surface));
+}
+.dark [data-slot='button'][data-variant='destructive']:disabled {
+  background: color-mix(in srgb, #493439 50%, var(--surface));
+  color: color-mix(in srgb, #eab7bc 80%, var(--surface));
 }
 .dark [data-slot='button'][data-variant='link'] {
   color: #c7b9e5;
@@ -1092,12 +1120,13 @@
   --chip: #3f6212;
 }
 .usr-role-chip[data-role] {
-  border-color: color-mix(in oklab, var(--chip) 35%, transparent);
+  border-color: color-mix(in oklab, var(--chip) 60%, transparent);
   background: color-mix(in oklab, var(--chip) 10%, var(--surface));
   color: var(--chip);
   font-weight: 600;
 }
 .dark .usr-role-chip[data-role] {
+  border-color: color-mix(in oklab, var(--chip) 45%, white);
   background: color-mix(in oklab, var(--chip) 30%, var(--surface));
   color: color-mix(in oklab, var(--chip) 30%, white);
 }

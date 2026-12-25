@@ -66,7 +66,7 @@ export default function ResetPasswordPage() {
         ) : !token ? (
           <div
             role="alert"
-            className="border-destructive/40 space-y-2 rounded-md border px-3 py-3 text-sm"
+            className="border-destructive/60 space-y-2 rounded-md border px-3 py-3 text-sm"
           >
             <p>Liên kết thiếu mã đặt lại. Hãy mở đúng liên kết trong email.</p>
             <Link to={ROUTES.login} className="underline">

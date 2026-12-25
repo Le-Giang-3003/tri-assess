@@ -147,7 +147,7 @@ function AttendanceForm({
                 variant={r.isPresent === false ? 'destructive' : 'outline'}
                 className={
                   r.isPresent === false
-                    ? 'border-destructive/40 font-semibold'
+                    ? 'border-destructive/60 font-semibold'
                     : 'text-muted-foreground'
                 }
                 aria-pressed={r.isPresent === false}
@@ -361,7 +361,7 @@ function DemoForm({
         {data.isCommitMismatch === true && (
           <div
             role="status"
-            className="border-status-warning/40 bg-status-warning-bg text-status-warning flex items-start gap-2 rounded-md border px-3 py-2.5 text-sm"
+            className="border-status-warning/60 bg-status-warning-bg text-status-warning flex items-start gap-2 rounded-md border px-3 py-2.5 text-sm"
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <div className="min-w-0 space-y-0.5">
@@ -1100,7 +1100,7 @@ function MinuteRow({ entry, readOnly }: { entry: MinuteEntry; readOnly: boolean 
       {conflict && content !== null && (
         <div
           role="alert"
-          className="border-status-warning/40 bg-status-warning-bg space-y-2 rounded-md border p-3 text-sm"
+          className="border-status-warning/60 bg-status-warning-bg space-y-2 rounded-md border p-3 text-sm"
         >
           <p className="text-status-warning flex items-center gap-1.5 font-medium">
             <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />

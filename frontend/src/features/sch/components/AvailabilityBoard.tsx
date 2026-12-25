@@ -86,7 +86,7 @@ export function AvailabilityBoard({
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <button
           type="button"
-          className="rounded border px-3 py-1 disabled:opacity-50"
+          className="disabled:bg-surface-subtle disabled:border-border disabled:text-text-disabled rounded border px-3 py-1"
           disabled={!page}
           onClick={() => setWeek(page - 1)}
         >
@@ -98,7 +98,7 @@ export function AvailabilityBoard({
         </span>
         <button
           type="button"
-          className="rounded border px-3 py-1 disabled:opacity-50"
+          className="disabled:bg-surface-subtle disabled:border-border disabled:text-text-disabled rounded border px-3 py-1"
           disabled={page + 1 >= weeks.length}
           onClick={() => setWeek(page + 1)}
         >
