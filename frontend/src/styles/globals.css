@@ -867,6 +867,19 @@
   }
 }
 
+/* Khung chờ nhường chỗ cho nội dung (`Loaded`). `handoff-in` nằm ở layer base để phần nào đã có hoạt
+   cảnh vào riêng (`rise`, `settle`…) giữ của nó, không phát chồng hai lần. */
+@layer base {
+  .handoff-in {
+    animation: fade 240ms ease-out;
+  }
+}
+.handoff-out {
+  position: absolute;
+  pointer-events: none;
+  animation: fade 240ms ease-out reverse forwards;
+}
+
 /* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */
 .pop-in {
   animation: pop 240ms var(--ease) both;

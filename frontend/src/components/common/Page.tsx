@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type MutableRefObject, type ReactNode, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
 import { cn } from '@/lib/utils';
@@ -75,6 +75,49 @@ export function Skeleton({ rows = 4, className }: { rows?: number; className?: s
   );
 }
 
+/** Khung chờ vừa rời trang, và những gì đứng cạnh nó trước khi nội dung tới. */
+interface Slot {
+  skeleton: HTMLElement;
+  width: number;
+  parent: Element;
+  before: Element[];
+}
+
+/** Khung chờ của `Loaded`: ghi lại chỗ đứng ngay trước khi React gỡ nó khỏi trang. */
+function LeavingSkeleton({ rows, slot }: { rows?: number; slot: MutableRefObject<Slot | null> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const skeleton = ref.current!;
+    return () => {
+      const parent = skeleton.parentElement!;
+      const before = [...parent.children];
+      slot.current = { skeleton, width: skeleton.offsetWidth, parent, before };
+    };
+  }, [slot]);
+  return (
+    <div ref={ref}>
+      <Skeleton rows={rows} />
+    </div>
+  );
+}
+
+/**
+ * Khung chờ mờ đi ngay tại chỗ trong lúc nội dung hiện lên. Thao tác thẳng trên DOM thay vì bọc thêm
+ * một thẻ: nhiều màn đặt nội dung của `Loaded` làm con trực tiếp của grid, flex hay `space-y`.
+ */
+function handOff({ skeleton, width, parent, before }: Slot) {
+  const arrived = [...parent.children].filter(
+    (el) => !before.includes(el) && !el.classList.contains('handoff-out'),
+  );
+  if (!arrived[0]) return;
+  arrived.forEach((el) => el.classList.add('handoff-in'));
+
+  skeleton.classList.add('handoff-out');
+  skeleton.style.width = `${width}px`;
+  parent.insertBefore(skeleton, arrived[0]);
+  window.setTimeout(() => skeleton.remove(), 240);
+}
+
 /**
  * Ba trạng thái của một query trong cùng một hình: lỗi (kèm "Thử lại"), đang tải, có dữ liệu.
  * `messages` đổi thông điệp theo mã lỗi riêng của endpoint.
@@ -93,6 +136,14 @@ export function Loaded<T>({
   waiting?: string[];
   children: (data: T) => ReactNode;
 }) {
+  const loading = !query.error && query.data === undefined;
+  const slot = useRef<Slot | null>(null);
+  useLayoutEffect(() => {
+    if (loading || !slot.current) return;
+    handOff(slot.current);
+    slot.current = null;
+  }, [loading]);
+
   if (query.error) {
     return (
       <ProblemNotice
@@ -103,6 +154,6 @@ export function Loaded<T>({
       />
     );
   }
-  if (query.data === undefined) return <Skeleton rows={rows} />;
+  if (query.data === undefined) return <LeavingSkeleton rows={rows} slot={slot} />;
   return <>{children(query.data)}</>;
 }
