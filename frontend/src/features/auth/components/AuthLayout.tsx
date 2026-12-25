@@ -8,9 +8,10 @@ import { BrandLogo } from '@/components/common/BrandLogo';
 import { AssessmentTriangle } from './AssessmentTriangle';
 
 /** Shared presentation for sign-in, recovery and Google callback. */
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({ children, backdrop }: { children: ReactNode; backdrop?: ReactNode }) {
   return (
     <div className="login-shell">
+      {backdrop}
       <a className="login-skip" href="#login-content">
         Đến phần đăng nhập
       </a>

@@ -6,6 +6,7 @@
   --login-secondary-pressed: #ddc0eb;
   --login-wash: #f0f2f6;
   --login-illustration-glow: #e7ebf1;
+  position: relative;
   min-height: 100svh;
   background: var(--canvas);
   color: var(--text);
@@ -19,7 +20,83 @@
   --login-wash: #262d36;
   --login-illustration-glow: #444b52;
 }
+/* Hiệu ứng theo mùa: một lớp sau nội dung, một lớp trước (cành cây, tuyết trên nóc thẻ). */
+.login-season,
+.login-season > *,
+.login-season-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.login-season {
+  --season-top: 255 140 180;
+  --season-bottom: 255 190 214;
+  --season-strength: 1;
+  overflow: hidden;
+}
+.login-season[data-season='summer'] {
+  --season-top: 255 176 46;
+  --season-bottom: 255 120 60;
+}
+.login-season[data-season='autumn'] {
+  --season-top: 245 140 40;
+  --season-bottom: 214 80 20;
+}
+.login-season[data-season='winter'] {
+  --season-top: 110 160 235;
+  --season-bottom: 150 190 245;
+}
+.dark .login-season {
+  --season-strength: 0.75;
+}
+.login-season > canvas {
+  background:
+    radial-gradient(
+      60% 70% at 92% -6%,
+      rgb(var(--season-top) / calc(0.3 * var(--season-strength))),
+      transparent 70%
+    ),
+    radial-gradient(
+      46% 42% at 4% 104%,
+      rgb(var(--season-bottom) / calc(0.2 * var(--season-strength))),
+      transparent 72%
+    );
+}
+.login-season > .login-season-rays {
+  --ray: rgb(255 214 120 / 0.3);
+  --ray-thin: rgb(255 196 90 / 0.2);
+  inset: -30% -30% auto auto;
+  width: 120%;
+  height: 170%;
+  background: repeating-conic-gradient(
+    from 180deg at 74% 17%,
+    var(--ray) 0deg 5deg,
+    transparent 9deg 17deg,
+    var(--ray-thin) 21deg 24deg,
+    transparent 28deg 36deg
+  );
+  mask: radial-gradient(circle at 74% 17%, #000 4%, transparent 58%);
+  filter: blur(9px);
+  transform-origin: 74% 17%;
+}
+.dark .login-season > .login-season-rays {
+  --ray: rgb(255 214 120 / 0.13);
+  --ray-thin: rgb(255 196 90 / 0.09);
+}
+.login-season-front {
+  z-index: 2;
+}
+@media (forced-colors: active) {
+  .login-season,
+  .login-season-front {
+    display: none;
+  }
+}
 .login-frame {
+  position: relative;
+  z-index: 1;
   width: 100%;
   min-height: 100svh;
   margin-inline: auto;
@@ -478,7 +555,7 @@
   position: absolute;
   top: 8px;
   left: 16px;
-  z-index: 1;
+  z-index: 3;
   padding: 12px;
   background: var(--surface);
   transform: translateY(-200%);
