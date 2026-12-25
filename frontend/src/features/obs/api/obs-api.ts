@@ -31,7 +31,11 @@ function useObsMutation<TVars, TData>(fn: (vars: TVars) => Promise<TData>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: OBS }),
+    onSuccess: () => {
+      // Backend tính lại kết quả nhận định trong cùng lần ghi (NFR-03), nên ma trận nạp lại là đúng ngay.
+      void queryClient.invalidateQueries({ queryKey: ['tri'] });
+      return queryClient.invalidateQueries({ queryKey: OBS });
+    },
   });
 }
 
@@ -250,6 +254,7 @@ export function useSessionAction(sessionId: number) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: OBS });
       void queryClient.invalidateQueries({ queryKey: ['anl'] });
+      void queryClient.invalidateQueries({ queryKey: ['tri'] });
     },
   });
 }

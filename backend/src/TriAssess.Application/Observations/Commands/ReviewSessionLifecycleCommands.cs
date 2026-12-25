@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Common;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Scheduling;
@@ -106,19 +107,17 @@ public sealed record LockJudgmentsCommand(int ReviewSessionId) : IRequest<Review
 /// Industry.
 /// </para>
 /// <para>
-/// FR-OBS-10 còn nói việc khoá <i>"tính kết quả nhận định"</i> (FR-TRI-02). Handler này KHÔNG đẩy
-/// việc đó: <c>ClaimResultRecomputeBackgroundService</c> của TRI quét theo chu kỳ
-/// <c>Triangulation:RecomputeIntervalMinutes</c> (mặc định 5 phút) và tự tìm những lượt vừa khoá.
-/// Chọn job thay vì đẩy ngay là có chủ ý — job tự bù sau khởi động lại và tự thử lại bộ
-/// <c>Failed</c>, hai tính chất mà một lần đẩy sau commit không có. Hệ quả phải biết: kết quả nhận
-/// định xuất hiện SAU lúc khoá vài phút, nên màn hình phải chịu được khoảng trống đó.
+/// FR-OBS-10 còn nói việc khoá <i>"tính kết quả nhận định"</i> (FR-TRI-02): làm ngay sau lần lưu,
+/// nên hội đồng mở ma trận là thấy kết quả. Phép tính lỗi thì việc khoá vẫn đứng, và job định kỳ
+/// của TRI tính bù.
 /// </para>
 /// </remarks>
 public sealed class LockJudgmentsCommandHandler(
     IApplicationDbContext db,
     ObservationAccess access,
     ManualJudgmentWriter writer,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<LockJudgmentsCommand, ReviewSessionStateDto>
 {
     public async Task<ReviewSessionStateDto> Handle(
@@ -146,6 +145,7 @@ public sealed class LockJudgmentsCommandHandler(
             session.TeamId, session.RoundId, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(session.TeamId, session.RoundId, cancellationToken);
 
         return ReviewSessionStateReader.ToDto(session, councilRole, snapshotCount);
     }

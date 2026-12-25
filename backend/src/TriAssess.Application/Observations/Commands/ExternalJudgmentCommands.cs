@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Common;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Scheduling;
@@ -48,7 +49,8 @@ public sealed class ReplaceExternalJudgmentsCommandHandler(
     ObservationAccess access,
     ClaimSlotReader slotReader,
     ManualJudgmentWriter writer,
-    OgaReader ogaReader)
+    OgaReader ogaReader,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<ReplaceExternalJudgmentsCommand, ExternalJudgmentSetDto>
 {
     public async Task<ExternalJudgmentSetDto> Handle(
@@ -78,6 +80,7 @@ public sealed class ReplaceExternalJudgmentsCommandHandler(
             cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(session.TeamId, session.RoundId, cancellationToken);
 
         return await ExternalJudgmentReader.ReadAsync(
             db, slotReader, ogaReader, session, isCouncilMember: true, cancellationToken);

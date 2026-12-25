@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Common;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Observations;
 
@@ -51,7 +52,8 @@ public sealed class ReplaceInternalJudgmentsCommandHandler(
     ClaimSlotReader slotReader,
     ManualJudgmentWriter writer,
     OgaReader ogaReader,
-    EligibilityWarningNotifier warnings)
+    EligibilityWarningNotifier warnings,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<ReplaceInternalJudgmentsCommand, InternalJudgmentSetDto>
 {
     public async Task<InternalJudgmentSetDto> Handle(
@@ -83,6 +85,7 @@ public sealed class ReplaceInternalJudgmentsCommandHandler(
         var baseline = await warnings.ReadBaselineAsync(request.TeamId, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(request.TeamId, request.RoundId, cancellationToken);
 
         await warnings.WarnNewFailuresAsync(baseline, cancellationToken);
 

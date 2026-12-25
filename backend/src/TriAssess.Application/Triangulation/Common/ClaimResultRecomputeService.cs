@@ -24,9 +24,10 @@ namespace TriAssess.Application.Triangulation.Common;
 /// không phụ thuộc vào việc ai nhớ gì.
 /// </para>
 /// <para>
-/// <b>Đường đẩy việc vẫn tồn tại ở hai chỗ quan trọng nhất</b>, nơi độ trễ vài phút là không chấp
-/// nhận được: sau một lần chạy AI thành công, và sau khi hội đồng khoá đánh giá (BR-31 mở trụ
-/// Industry ngay lúc đó). Hai chỗ đó gọi <see cref="ClaimResultEngine"/> qua hàng đợi nền.
+/// <b>Đường tính ngay vẫn có ở những chỗ hội đồng đang chờ kết quả</b> (NFR-03: trong 2 giây):
+/// khoá đánh giá, ghi đánh giá External/Internal, kết quả và lỗi demo, điểm danh, điểm OGA, và sau
+/// một lần chạy AI thành công. Chúng gọi <see cref="RecomputeTeamAsync"/> sau khi đã lưu; job này là
+/// đường bù khi một lần tính ngay bị lỗi.
 /// </para>
 /// <para>
 /// <b>Mỗi nhóm một lần lưu riêng</b>: gom cả lô vào một transaction nghĩa là một nhóm hỏng chặn
@@ -82,36 +83,88 @@ public sealed class ClaimResultRecomputeService(
 
         foreach (var target in targets)
         {
+            if (await TryRecomputeAsync(target.TeamId, target.RoundId, cancellationToken)) processed++;
+        }
+
+        return processed;
+    }
+
+    /// <summary>
+    /// Tính lại NGAY cho một nhóm, gọi sau khi đường ghi đã lưu dữ liệu của nó (NFR-03).
+    /// </summary>
+    /// <param name="teamId">Nhóm.</param>
+    /// <param name="roundId">Mốc; <c>null</c> = mọi mốc đang chạy của nhóm (điểm OGA không gắn mốc).</param>
+    /// <param name="cancellationToken">Token huỷ.</param>
+    /// <remarks>
+    /// <para>KHÔNG ném khi phép tính lỗi, và chỉ tính những mốc mà job định kỳ cũng tính.</para>
+    /// <para>
+    /// ACID tradeoff: tính ở lần lưu RIÊNG, sau khi dữ liệu người dùng ghi đã commit — đổi lấy việc
+    /// một phép tính hỏng không làm mất đánh giá họ vừa nhập. Phần bù: job định kỳ quét lại.
+    /// </para>
+    /// </remarks>
+    public async Task RecomputeTeamAsync(int teamId, int? roundId, CancellationToken cancellationToken)
+    {
+        var statuses = ActiveRoundStatuses.ToList();
+
+        var roundIds = await db.ReviewSessions
+            .AsNoTracking()
+            .Where(s => s.TeamId == teamId
+                && (roundId == null || s.RoundId == roundId)
+                && s.Status != ReviewSessionStatuses.Cancelled
+                && statuses.Contains(s.Round.Status))
+            .Select(s => s.RoundId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        foreach (var id in roundIds) await TryRecomputeAsync(teamId, id, cancellationToken);
+    }
+
+    /// <summary>Tính lại một nhóm ở một mốc; lỗi chỉ ghi log. Trả về có tính được hay không.</summary>
+    private async Task<bool> TryRecomputeAsync(
+        int teamId,
+        int roundId,
+        CancellationToken cancellationToken)
+    {
+        // Hai lần: hai thành viên hội đồng lưu cùng lúc thì một phép tính đụng khoá duy nhất hoặc
+        // RowVersion của phép kia; đọc lại rồi tính lần hai cho kết quả của CẢ hai lần ghi.
+        const int maxAttempts = 2;
+
+        for (var attempt = 1; ; attempt++)
+        {
             try
             {
-                var changed = await engine.RecomputeAsync(
-                    target.TeamId, target.RoundId, cancellationToken);
-
-                processed++;
+                var changed = await engine.RecomputeAsync(teamId, roundId, cancellationToken);
 
                 if (changed.Count > 0)
                 {
                     logger.LogInformation(
                         "Tính lại kết quả nhận định của nhóm {TeamId} ở mốc {RoundId}: "
                         + "{ChangedCount} nhận định đổi ({ChangedCodes}).",
-                        target.TeamId,
-                        target.RoundId,
+                        teamId,
+                        roundId,
                         changed.Count,
                         string.Join(", ", changed));
                 }
+
+                return true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                // Bỏ entity của lần hỏng, nếu không lần lưu sau trên cùng context lưu lại đúng chúng.
+                db.ChangeTracker.Clear();
+
+                if (ex is DbUpdateException && attempt < maxAttempts) continue;
+
                 // Một nhóm hỏng KHÔNG chặn các nhóm còn lại; vòng sau thử lại chính nó, và vì
                 // phép tính là idempotent nên chạy lại không sinh dữ liệu trùng.
                 logger.LogError(
                     ex,
                     "Tính lại kết quả nhận định của nhóm {TeamId} ở mốc {RoundId} đã lỗi.",
-                    target.TeamId,
-                    target.RoundId);
+                    teamId,
+                    roundId);
+
+                return false;
             }
         }
-
-        return processed;
     }
 }
