@@ -10,19 +10,11 @@ export type SeasonChoice = 'auto' | Season | 'off';
 export const SEASON_OPTIONS: Array<{ value: SeasonChoice; label: string }> = [
   { value: 'auto', label: 'Theo lịch' },
   { value: 'spring', label: 'Xuân' },
-  { value: 'summer', label: 'Hè' },
+  { value: 'summer', label: 'Hạ' },
   { value: 'autumn', label: 'Thu' },
   { value: 'winter', label: 'Đông' },
   { value: 'off', label: 'Tắt' },
 ];
-
-export const SEASON_NAME: Record<Season | 'off', string> = {
-  spring: 'Mùa xuân',
-  summer: 'Mùa hè',
-  autumn: 'Mùa thu',
-  winter: 'Mùa đông',
-  off: 'Không hiệu ứng',
-};
 
 interface SeasonState {
   choice: SeasonChoice;
