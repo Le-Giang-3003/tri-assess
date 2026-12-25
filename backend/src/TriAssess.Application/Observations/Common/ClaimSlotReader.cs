@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
+using TriAssess.Application.Frameworks.Common;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Observations;
 
@@ -81,6 +82,24 @@ public sealed class ClaimSlotReader(IApplicationDbContext db)
             .ThenBy(c => c.Code)
             .ToListAsync(cancellationToken);
 
+        var claimIds = rows.Select(r => r.Id).ToList();
+
+        var standardRefs = (await db.ClaimStandardRefs
+                .AsNoTracking()
+                .Where(r => claimIds.Contains(r.ClaimDefinitionId))
+                .OrderBy(r => r.Standard)
+                .ThenBy(r => r.Reference)
+                .ToListAsync(cancellationToken))
+            .ToLookup(
+                r => r.ClaimDefinitionId,
+                r => new ClaimStandardRefDto
+                {
+                    Id = r.Id,
+                    Standard = r.Standard,
+                    Reference = r.Reference,
+                    Note = r.Note,
+                });
+
         // Dựng record SAU khi đã đọc: EF không sắp xếp được trên thuộc tính của một record vừa
         // khởi tạo trong câu truy vấn, nên thứ tự phải áp lên cột gốc rồi mới map.
         return rows
@@ -94,7 +113,8 @@ public sealed class ClaimSlotReader(IApplicationDbContext db)
                 r.Comparator,
                 r.Threshold,
                 r.InputHint,
-                r.SortOrder))
+                r.SortOrder,
+                standardRefs[r.Id].ToList()))
             .ToList();
     }
 
@@ -160,6 +180,7 @@ public sealed class ClaimSlotReader(IApplicationDbContext db)
             Comparator = claim.Comparator,
             Threshold = claim.Threshold,
             InputHint = claim.InputHint,
+            StandardRefs = claim.StandardRefs,
             StudentId = studentId,
             StudentName = studentName,
             Status = observation?.Status,
@@ -238,6 +259,7 @@ public sealed class ClaimSlotReader(IApplicationDbContext db)
 /// <param name="Threshold">Ngưỡng của nhận định.</param>
 /// <param name="InputHint">Người ghi nên nhìn vào đâu — chép từ nguồn của trụ.</param>
 /// <param name="SortOrder">Thứ tự hiện trên biểu mẫu.</param>
+/// <param name="StandardRefs">Tiêu chuẩn mà nhận định neo vào (FR-FWK-03).</param>
 public sealed record ManualClaim(
     int ClaimDefinitionId,
     string Code,
@@ -248,7 +270,8 @@ public sealed record ManualClaim(
     string? Comparator,
     decimal? Threshold,
     string? InputHint,
-    int SortOrder);
+    int SortOrder,
+    IReadOnlyList<ClaimStandardRefDto> StandardRefs);
 
 /// <summary>Một sinh viên trong phạm vi ghi nhận của một nhóm.</summary>
 /// <param name="StudentId"><c>Students.UserId</c>.</param>

@@ -53,7 +53,18 @@ function renderAs(isLeader: boolean) {
   vi.mocked(useMe).mockReturnValue({
     data: { assignments: { teams: [{ teamId: 7, projectCode: 'P07', termId: 1, isLeader }] } },
   } as unknown as ReturnType<typeof useMe>);
-  vi.mocked(apiRequest).mockReset().mockResolvedValue([result]);
+  vi.mocked(apiRequest)
+    .mockReset()
+    .mockImplementation(((config: { url: string }) =>
+      Promise.resolve(
+        config.url.includes('/submissions/')
+          ? [{ id: 88, artifactTypeName: 'Report 4', version: 2, fileName: 'sdd.docx', hasFile: true }]
+          : config.url.endsWith('/submission')
+            ? { id: 60 }
+            : config.url.includes('/rounds')
+              ? [{ id: 9, name: 'Review 2', sequence: 2, status: 'Submission' }]
+              : [result],
+      )) as typeof apiRequest);
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
@@ -68,6 +79,23 @@ describe('MyResultsPage', () => {
     renderAs(true);
     expect(await screen.findByText('Bổ sung test')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Gửi phản hồi' })).toBeTruthy();
+  });
+
+  it('sends the attached artifact with the response (FR-TRI-11)', async () => {
+    renderAs(true);
+    await screen.findByRole('option', { name: 'Report 4 v2 · sdd.docx' });
+    fireEvent.change(screen.getByLabelText('Phản hồi của nhóm'), { target: { value: 'Đã sửa' } });
+    fireEvent.change(screen.getByLabelText('Minh chứng đính kèm (không bắt buộc)'), {
+      target: { value: '88' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi phản hồi' }));
+    await waitFor(() =>
+      expect(apiRequest).toHaveBeenCalledWith({
+        method: 'POST',
+        url: '/action-items/5/responses',
+        data: { response: 'Đã sửa', responseArtifactId: 88 },
+      }),
+    );
   });
 
   it('shows a member the item but no response form (BR-05)', async () => {

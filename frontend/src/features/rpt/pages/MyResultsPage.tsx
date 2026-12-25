@@ -1,12 +1,14 @@
 import { useState } from 'react';
 
 import { Note, StatusTag } from '@/components/common/DataList';
-import { Field, Textarea } from '@/components/common/Field';
+import { Field, Select, Textarea } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { useMe } from '@/features/auth/api/auth-api';
+import { useSubmission, useSubmissionArtifacts } from '@/features/evd/api/evd-api';
+import { useTeamEvidenceRound } from '@/features/evd/hooks/useTeamEvidenceRound';
 import { useRespondActionItem } from '@/features/tri/api/tri-api';
 import { DecisionFiles } from '@/features/tri/components/DecisionFiles';
 import {
@@ -22,21 +24,94 @@ import { useMyResults } from '../api/rpt-api';
 import { CLAIM_VERDICT_LABEL, RPT_MESSAGES } from '../labels';
 import type { MyActionItem, MyResult } from '../types';
 
+/**
+ * FR-TRI-11: đính một tài liệu nhóm đã nộp, ở bất kỳ mốc nào — bộ của mốc đã chấm đã niêm phong nên
+ * bản sửa thường nằm ở mốc sau.
+ */
+function ArtifactField({
+  teamId,
+  termId,
+  value,
+  onChange,
+}: {
+  teamId: number;
+  termId: number;
+  value: number | null;
+  onChange: (id: number | null) => void;
+}) {
+  const { roundList, targetRound } = useTeamEvidenceRound(termId);
+  const [picked, setPicked] = useState<number | null>(null);
+  const roundId = picked ?? targetRound?.id;
+  const submission = useSubmission(roundId, teamId);
+  const artifacts = useSubmissionArtifacts(submission.data?.id);
+  // Tài liệu dạng link không có tệp để hội đồng tải; nhóm dán link đó vào phần phản hồi.
+  const files = artifacts.data?.filter((a) => a.hasFile) ?? [];
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Field label="Mốc của minh chứng">
+        {(p) => (
+          <Select
+            {...p}
+            value={roundId ?? ''}
+            onChange={(e) => {
+              setPicked(Number(e.target.value));
+              onChange(null);
+            }}
+          >
+            {roundList.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <Field label="Minh chứng đính kèm (không bắt buộc)">
+        {(p) => (
+          <Select
+            {...p}
+            className="max-w-full"
+            value={value ?? ''}
+            onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
+          >
+            <option value="">Không đính kèm</option>
+            {files.map((a) => (
+              <option key={a.id} value={a.id}>
+                {`${a.artifactTypeName} v${a.version} · ${a.fileName ?? a.downloadFileName}`}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+    </div>
+  );
+}
+
 /** SCR-58: trả lời một mục cần xử lý. Chỉ nhóm trưởng thấy form (BR-05); server vẫn trả 403 cho người khác. */
-function RespondForm({ item }: { item: MyActionItem }) {
+function RespondForm({
+  item,
+  teamId,
+  termId,
+}: {
+  item: MyActionItem;
+  teamId: number;
+  termId: number;
+}) {
   const respond = useRespondActionItem();
+  const [artifactId, setArtifactId] = useState<number | null>(null);
   const [text, setText] = useState('');
   return (
     <form
       className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault();
-        respond.mutate({ id: item.id, response: text });
+        respond.mutate({ id: item.id, response: text, responseArtifactId: artifactId });
       }}
     >
       <Field label="Phản hồi của nhóm">
         {(p) => <Textarea {...p} value={text} onChange={(e) => setText(e.target.value)} />}
       </Field>
+      <ArtifactField teamId={teamId} termId={termId} value={artifactId} onChange={setArtifactId} />
       <Button type="submit" disabled={respond.isPending || !text.trim()}>
         Gửi phản hồi
       </Button>
@@ -108,7 +183,8 @@ function ClaimResults({ list }: { list: ClaimResult[] }) {
   );
 }
 
-function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
+/** `ledTermId`: kỳ của nhóm khi người xem là nhóm trưởng; undefined với thành viên thường. */
+function Result({ r, ledTermId }: { r: MyResult; ledTermId: number | undefined }) {
   // Hiện effectiveOutcome: đó là thứ có hiệu lực sau khi theo dõi hạn sửa.
   const mine = r.myOutcome?.effectiveOutcome ?? r.myOutcome?.outcome ?? null;
   return (
@@ -188,8 +264,8 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
                   <p className="text-muted-foreground">Nhận xét: {a.verificationNote}</p>
                 )}
                 {/* BR-05: chỉ nhóm trưởng trả lời; thành viên chỉ xem. */}
-                {isLeader && (a.status === 'Open' || a.status === 'Rejected') && (
-                  <RespondForm item={a} />
+                {ledTermId !== undefined && (a.status === 'Open' || a.status === 'Rejected') && (
+                  <RespondForm item={a} teamId={r.teamId} termId={ledTermId} />
                 )}
               </div>
             ))}
@@ -220,7 +296,7 @@ export function MyResultsPage() {
                 <Result
                   key={r.roundId}
                   r={r}
-                  isLeader={teams.some((t) => t.teamId === r.teamId && t.isLeader)}
+                  ledTermId={teams.find((t) => t.teamId === r.teamId && t.isLeader)?.termId}
                 />
               ))}
             </div>

@@ -27,6 +27,8 @@ export interface ClaimObservationSlot {
   comparator: string | null;
   threshold: number | null;
   inputHint: string | null;
+  /** Tiêu chuẩn mà nhận định neo vào (FR-FWK-03). Tuỳ chọn vì frontend có thể lên trước backend. */
+  standardRefs?: { id: number; standard: string; reference: string; note: string | null }[];
   studentId: number | null;
   studentName: string | null;
   status: ObservationStatus | null;

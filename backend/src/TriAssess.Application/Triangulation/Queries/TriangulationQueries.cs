@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using TriAssess.Application.AiAssessment.Common;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Triangulation.Commands;
@@ -84,6 +85,11 @@ public sealed class GetTriangulationMatrixQueryHandler(
 
         var resultsByKey = results.ToDictionary(r => (r.ClaimDefinitionId, r.StudentId));
 
+        // Sinh viên không nhận nguồn gốc: tên người chấm và lý do AI là thứ BR-23 giữ lại.
+        var provenance = caller.CanSeePublishedOnly
+            ? null
+            : await ReadProvenanceAsync(observations, cancellationToken);
+
         var rows = new List<TriangulationRowDto>();
 
         foreach (var claim in claims)
@@ -107,7 +113,13 @@ public sealed class GetTriangulationMatrixQueryHandler(
                         var masked = source == ClaimSourcePillars.Industry && caller.IndustryMasked;
 
                         return TriangulationMapper.ToCellDto(
-                            source, observation, claim.ValueType, masked);
+                            source,
+                            observation,
+                            claim.ValueType,
+                            masked,
+                            observation is null
+                                ? null
+                                : provenance?.For(observation, claim.CheckKeys.GetValueOrDefault(source)));
                     })
                     .ToList();
 
@@ -154,6 +166,30 @@ public sealed class GetTriangulationMatrixQueryHandler(
         };
     }
 
+    /// <summary>NFR-14 · Đọc một lần tên người ghi, lý do AI và commit của mọi ô.</summary>
+    private async Task<MatrixProvenance> ReadProvenanceAsync(
+        IReadOnlyList<ClaimObservation> observations,
+        CancellationToken cancellationToken)
+    {
+        var userIds = observations.Select(o => o.RecordedByUserId).OfType<int>().Distinct().ToList();
+        var runIds = observations.Select(o => o.AiRunId).OfType<int>().Distinct().ToList();
+        var snapshotIds = observations.Select(o => o.SnapshotId).OfType<int>().Distinct().ToList();
+
+        return new MatrixProvenance(
+            await db.Users
+                .AsNoTracking()
+                .Where(u => userIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.FullName, cancellationToken),
+            await db.AiClaimResults
+                .AsNoTracking()
+                .Where(r => runIds.Contains(r.RunId))
+                .ToDictionaryAsync(r => (r.RunId, r.ClaimDefinitionId), cancellationToken),
+            await db.AnalyticsSnapshots
+                .AsNoTracking()
+                .Where(s => snapshotIds.Contains(s.Id))
+                .ToDictionaryAsync(s => s.Id, s => s.CommitSha, cancellationToken));
+    }
+
     /// <summary>Nhận định của khung kèm các trụ mà khung khai cho từng nhận định.</summary>
     /// <remarks>
     /// Danh sách TRỤ đến từ <c>ClaimSources</c>, không từ ba trụ cố định: một nhận định chỉ có
@@ -191,7 +227,7 @@ public sealed class GetTriangulationMatrixQueryHandler(
         var sources = await db.ClaimSources
             .AsNoTracking()
             .Where(s => claimIds.Contains(s.ClaimDefinitionId))
-            .Select(s => new { s.ClaimDefinitionId, s.Source, s.IsRequired })
+            .Select(s => new { s.ClaimDefinitionId, s.Source, s.IsRequired, s.CheckKey })
             .ToListAsync(cancellationToken);
 
         var sourcesByClaim = sources
@@ -222,7 +258,10 @@ public sealed class GetTriangulationMatrixQueryHandler(
                     ClaimSourcePillars.All
                         .Where(pillar => claimSources.Any(s => s.Source == pillar))
                         .ToList(),
-                    claimSources.Where(s => s.IsRequired).Select(s => s.Source).ToList());
+                    claimSources.Where(s => s.IsRequired).Select(s => s.Source).ToList(),
+                    claimSources
+                        .GroupBy(s => s.Source)
+                        .ToDictionary(g => g.Key, g => g.First().CheckKey));
             })
             .ToList();
     }
@@ -253,7 +292,31 @@ internal sealed record MatrixClaim(
     decimal Tolerance,
     bool IsCritical,
     IReadOnlyList<string> Sources,
-    IReadOnlyList<string> RequiredSources);
+    IReadOnlyList<string> RequiredSources,
+    IReadOnlyDictionary<string, string?> CheckKeys);
+
+/// <summary>Dữ liệu nguồn gốc của mọi ô trong một ma trận (NFR-14).</summary>
+internal sealed record MatrixProvenance(
+    IReadOnlyDictionary<int, string> Names,
+    IReadOnlyDictionary<(int RunId, int ClaimDefinitionId), Domain.Ai.AiClaimResult> AiResults,
+    IReadOnlyDictionary<int, string> Commits)
+{
+    public CellProvenanceDto For(ClaimObservation observation, string? checkKey)
+    {
+        var ai = observation.AiRunId is { } runId
+            ? AiResults.GetValueOrDefault((runId, observation.ClaimDefinitionId))
+            : null;
+
+        return new CellProvenanceDto
+        {
+            RecordedByName = observation.RecordedByUserId is { } userId ? Names.GetValueOrDefault(userId) : null,
+            CheckKey = checkKey,
+            AiRationale = ai?.Rationale,
+            AiEvidenceLocations = ai is null ? [] : AiRunMapper.DeserialiseEvidence(ai.EvidenceLocations),
+            CommitSha = observation.SnapshotId is { } snapshotId ? Commits.GetValueOrDefault(snapshotId) : null,
+        };
+    }
+}
 
 /// <summary>Một sinh viên trong ma trận.</summary>
 internal sealed record MatrixStudent(int StudentId, string FullName, string? StudentCode);

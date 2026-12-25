@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Note, StatusTag } from '@/components/common/DataList';
@@ -8,6 +9,7 @@ import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ROUTES } from '@/constants/routes';
 import { useMe } from '@/features/auth/api/auth-api';
 import { formatDateTime, formatShortDateTime, fromVnInput, toVnInput } from '@/lib/format';
 import { toApiError } from '@/lib/problem-details';
@@ -445,6 +447,9 @@ export function DecisionTab({
                   ` (do ${d.suggestedOutcomeClaimCodes.join(', ')})`}
               </span>
             )}
+            <Link to={ROUTES.frameworkHistory(d.frameworkId)} className="text-sm underline">
+              Bộ tiêu chí phiên bản {d.frameworkVersion}
+            </Link>
             {d.publishedAt && (
               <span className="text-muted-foreground text-sm">
                 Công bố {formatShortDateTime(d.publishedAt)}
@@ -507,7 +512,7 @@ export function DecisionTab({
           {d.status === 'Published' && (
             <PublishedDocuments decision={d} outcomeMode={outcomeMode} />
           )}
-          <ActionItems decision={d} />
+          <ActionItems decision={d} sessionId={sessionId} />
           <Workflow decision={d} sessionId={sessionId} />
         </div>
       )}

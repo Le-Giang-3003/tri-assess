@@ -1,3 +1,4 @@
+using TriAssess.Application.Frameworks.Common;
 using TriAssess.Application.Registration.Common;
 
 namespace TriAssess.Application.Observations.Common;
@@ -35,6 +36,9 @@ public sealed record ClaimObservationSlotDto
 
     /// <summary>Người ghi nên nhìn vào đâu — <c>ClaimSources.InputHint</c> của trụ đang ghi.</summary>
     public required string? InputHint { get; init; }
+
+    /// <summary>Tiêu chuẩn mà nhận định neo vào — FR-FWK-03 đòi hiện trên màn ghi nhận. Rỗng khi không có.</summary>
+    public required IReadOnlyList<ClaimStandardRefDto> StandardRefs { get; init; }
 
     /// <summary><c>null</c> với nhận định <c>Team</c>.</summary>
     public required int? StudentId { get; init; }

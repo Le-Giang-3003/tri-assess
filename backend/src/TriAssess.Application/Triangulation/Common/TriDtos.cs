@@ -53,6 +53,12 @@ public sealed class TriangulationCellDto
     public int? SnapshotId { get; init; }
 
     /// <summary>
+    /// Nguồn gốc của giá trị (NFR-14); <c>null</c> khi ô bị che, chưa ai ghi, hoặc người đọc là sinh
+    /// viên — BR-23 không cho sinh viên biết ai đã chấm gì.
+    /// </summary>
+    public CellProvenanceDto? Provenance { get; init; }
+
+    /// <summary>
     /// <c>true</c> khi ô bị CHE vì lượt chưa khoá đánh giá (BR-31) — mọi field giá trị là
     /// <c>null</c>.
     /// </summary>
@@ -61,6 +67,24 @@ public sealed class TriangulationCellDto
     /// và nó sẽ hiện sau khi khoá. Bỏ hẳn sẽ làm họ tưởng nhận định chỉ có hai nguồn.
     /// </remarks>
     public bool Masked { get; init; }
+}
+
+/// <summary>Ai hoặc cái gì đã sinh ra giá trị của một ô — NFR-14, <c>docs/api/tri.md</c>.</summary>
+public sealed class CellProvenanceDto
+{
+    /// <summary>Người ghi; <c>null</c> với ô dẫn xuất.</summary>
+    public string? RecordedByName { get; init; }
+
+    /// <summary>Khoá phép đo hoặc phép kiểm của khung; <c>null</c> với ô ghi tay.</summary>
+    public string? CheckKey { get; init; }
+
+    public string? AiRationale { get; init; }
+
+    /// <summary>File, dòng, mục tài liệu hoặc commit mà AI dựa vào; rỗng với ô không phải của AI.</summary>
+    public IReadOnlyList<string> AiEvidenceLocations { get; init; } = [];
+
+    /// <summary>Commit mà số đo của snapshot được tính tại đó.</summary>
+    public string? CommitSha { get; init; }
 }
 
 /// <summary>
@@ -380,6 +404,7 @@ public sealed class ActionItemDto
 
     public string? Response { get; init; }
 
+    /// <summary>Tài liệu nhóm đính kèm; tải bằng <c>GET /action-items/{id}/response-artifact/file</c>.</summary>
     public int? ResponseArtifactId { get; init; }
 
     public int? RespondedByUserId { get; init; }

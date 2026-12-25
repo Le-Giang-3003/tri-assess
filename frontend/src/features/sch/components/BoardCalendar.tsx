@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
@@ -8,6 +9,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ROUTES } from '@/constants/routes';
 import { type PersonOption, PersonPicker } from '@/features/acd/components/PersonPicker';
 import { formatClock, formatShortDateTime } from '@/lib/format';
 
@@ -55,6 +57,11 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
         >
           {REVIEW_SESSION_STATUS_LABEL[session.status]}
         </StatusTag>
+        {session.status !== 'Cancelled' && (
+          <Link to={ROUTES.pmSessionMatrix(session.id)} className="text-xs underline">
+            Ma trận đối chiếu
+          </Link>
+        )}
         {session.cancellationReason && (
           <span className="text-muted-foreground text-xs">{session.cancellationReason}</span>
         )}

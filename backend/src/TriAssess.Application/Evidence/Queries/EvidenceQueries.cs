@@ -137,20 +137,44 @@ public sealed record ArtifactDownload(Stream Content, string FileName, string Co
 public sealed class DownloadArtifactQueryHandler(
     IApplicationDbContext db,
     EvidenceAccess access,
-    IArtifactStore artifactStore)
+    ArtifactFileReader files)
     : IRequestHandler<DownloadArtifactQuery, ArtifactDownload>
 {
     public async Task<ArtifactDownload> Handle(
         DownloadArtifactQuery request,
         CancellationToken cancellationToken)
     {
-        var artifact = await db.SubmissionArtifacts
+        var submissionId = await db.SubmissionArtifacts
             .AsNoTracking()
             .Where(a => a.Id == request.ArtifactId)
+            .Select(a => (int?)a.SubmissionId)
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException("tài liệu minh chứng", request.ArtifactId);
+
+        var submission = await access.RequireSubmissionAsync(submissionId, cancellationToken);
+        await access.EnsureCanReadAsync(submission, cancellationToken);
+
+        return await files.OpenAsync(request.ArtifactId, cancellationToken);
+    }
+}
+
+/// <summary>
+/// Mở file của một tài liệu và kiểm checksum (NFR-07). <b>KHÔNG kiểm quyền</b> — nơi gọi phải kiểm trước.
+/// </summary>
+/// <remarks>
+/// Dùng chung bởi <c>GET /artifacts/{id}/file</c> (FR-EVD-03) và minh chứng đính kèm mục cần xử lý
+/// (FR-TRI-11): hai đường khác nhau về quyền, giống nhau về cách mở file.
+/// </remarks>
+public sealed class ArtifactFileReader(IApplicationDbContext db, IArtifactStore artifactStore)
+{
+    public async Task<ArtifactDownload> OpenAsync(int artifactId, CancellationToken cancellationToken)
+    {
+        var artifact = await db.SubmissionArtifacts
+            .AsNoTracking()
+            .Where(a => a.Id == artifactId)
             .Select(a => new
             {
                 a.Id,
-                a.SubmissionId,
                 a.ArtifactTypeCode,
                 a.Version,
                 a.FileName,
@@ -162,10 +186,7 @@ public sealed class DownloadArtifactQueryHandler(
                 a.Submission.Round.MilestoneType,
             })
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException("tài liệu minh chứng", request.ArtifactId);
-
-        var submission = await access.RequireSubmissionAsync(artifact.SubmissionId, cancellationToken);
-        await access.EnsureCanReadAsync(submission, cancellationToken);
+            ?? throw new NotFoundException("tài liệu minh chứng", artifactId);
 
         if (artifact.StorageKey is null) throw EvidenceErrors.ArtifactHasNoFile(artifact.ExternalUrl);
 

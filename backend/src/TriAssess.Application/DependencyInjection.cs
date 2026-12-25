@@ -133,6 +133,7 @@ public static class DependencyInjection
         // lý do với FrameworkEditGuard của FWK. SubmissionSealer là job nền (FR-EVD-05), đăng ký ở
         // đây để bộ hẽn giờ của Infrastructure lấy ra từ scope riêng của nó.
         services.AddScoped<Evidence.Common.EvidenceAccess>();
+        services.AddScoped<Evidence.Queries.ArtifactFileReader>();
         services.AddScoped<Evidence.Common.SubmissionWriteGuard>();
         services.AddScoped<Evidence.Common.SubmissionReader>();
         services.AddScoped<Evidence.Common.SubmissionSealer>();

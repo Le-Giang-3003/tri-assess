@@ -12,6 +12,14 @@ export type ActionItemStatus = 'Open' | 'Submitted' | 'Verified' | 'Rejected';
 export type CarryOverStatus = 'Pending' | 'Scheduled' | 'Resolved' | 'Failed';
 export type OutcomeMode = 'None' | 'ClaimCeiling' | 'ScoreMatrix';
 
+export interface CellProvenance {
+  recordedByName: string | null;
+  checkKey: string | null;
+  aiRationale: string | null;
+  aiEvidenceLocations: string[];
+  commitSha: string | null;
+}
+
 export interface TriangulationCell {
   source: ClaimSource;
   origin: 'Manual' | 'Derived' | null;
@@ -28,6 +36,8 @@ export interface TriangulationCell {
   recordedAt: string | null;
   aiRunId: number | null;
   snapshotId: number | null;
+  /** Ai hoặc cái gì sinh ra giá trị (NFR-14); null khi ô bị che hoặc chưa ai ghi. */
+  provenance: CellProvenance | null;
   /** true = ô bị che theo BR-31; mọi field giá trị là null. */
   masked: boolean;
 }
