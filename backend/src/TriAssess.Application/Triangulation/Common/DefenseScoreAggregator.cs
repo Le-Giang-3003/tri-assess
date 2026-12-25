@@ -127,8 +127,8 @@ public sealed class DefenseScoreAggregator(IApplicationDbContext db)
     /// </para>
     /// <para>
     /// Chưa có thành phần hoặc chưa có thành viên hội đồng nào thì trả 0: không có ma trận để
-    /// thiếu. Lần chặn thật khi đó là <c>PASS_THRESHOLD_NOT_CONFIGURED</c> hoặc chính việc không
-    /// ai ký được.
+    /// thiếu. Lần chặn thật khi đó là <c>PASS_THRESHOLD_NOT_CONFIGURED</c>,
+    /// <c>ROUND_CRITERIA_NOT_CONFIGURED</c> (Council 2) hoặc chính việc không ai ký được.
     /// </para>
     /// </remarks>
     public static int CountMissingCells(

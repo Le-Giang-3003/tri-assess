@@ -124,9 +124,10 @@ public sealed class ObservationAccess(
     /// đồng của lượt, PM, Admin.
     /// </summary>
     /// <remarks>
-    /// Rộng hơn đường ghi có chủ ý — sinh viên phải đọc được bảng đóng góp và điểm OGA của chính
-    /// mình (FR-OBS-03 cảnh báo phần dưới điểm sàn gửi cho cả sinh viên). Nhưng <b>đọc KHÔNG mở
-    /// bằng chứng Industry</b>: cửa đó là <see cref="EnsureIndustryVisible"/> và nó theo BR-31.
+    /// Rộng hơn đường ghi có chủ ý — sinh viên phải đọc được bảng đóng góp và điều kiện cá nhân
+    /// (FR-OBS-09). Đánh giá Internal, bảng điểm OGA và hồ sơ minh chứng thì KHÔNG: controller chặn
+    /// sinh viên ở lớp 1 (SCR-35, SCR-41). Và <b>đọc KHÔNG mở bằng chứng Industry</b>: cửa đó là
+    /// <see cref="EnsureIndustryVisible"/> và nó theo BR-31.
     /// </remarks>
     public async Task EnsureCanReadTeamRecordsAsync(
         int teamId,

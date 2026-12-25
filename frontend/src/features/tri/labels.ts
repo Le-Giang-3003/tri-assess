@@ -52,6 +52,8 @@ export const TRI_MESSAGES: Record<string, string> = {
   DEFENSE_SCORES_INCOMPLETE: 'Bảng điểm còn ô thiếu — hoàn tất ở tab Điểm.',
   PASS_THRESHOLD_NOT_CONFIGURED:
     'Khung chưa khai ngưỡng đạt — việc của Program Manager, chưa phải của hội đồng.',
+  ROUND_CRITERIA_NOT_CONFIGURED:
+    'Mốc này chưa có tiêu chí để chấm nên chưa gửi duyệt hay công bố kết luận được.',
   DEFENSE_SCORE_OUT_OF_RANGE: 'Điểm vượt mức tối đa của thành phần.',
   ACTION_ITEM_NOT_OPEN_FOR_RESPONSE:
     'Mục này đang chờ xác minh hoặc đã xác minh nên không trả lời được.',

@@ -21,8 +21,9 @@ namespace TriAssess.Api.Controllers;
 /// <see cref="ObservationAccess"/>.
 /// </para>
 /// <para>
-/// Đường ĐỌC mở hơn đường ghi: thành viên nhóm, GVHD, thành viên hội đồng của lượt, PM và Admin
-/// đều đọc được — sinh viên phải thấy điểm và bảng đóng góp của chính mình.
+/// Đường ĐỌC mở hơn đường ghi: thành viên nhóm, GVHD, thành viên hội đồng của lượt, PM và Admin.
+/// <b>Sinh viên chỉ đọc bảng đóng góp và điều kiện CỦA MÌNH</b>; đánh giá Internal, bảng điểm OGA
+/// (SCR-35) và hồ sơ minh chứng (SCR-41) chặn họ ở lớp 1.
 /// </para>
 /// <para>
 /// Endpoint của một LƯỢT REVIEW (đánh giá External, demo, điểm danh, biên bản, vòng đời buổi) nằm
@@ -40,9 +41,11 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// <remarks>
     /// Biểu mẫu do KHUNG của mốc quyết định, nên ô chưa ghi vẫn trả về với <c>status = null</c> —
     /// người ghi cần thấy mình còn thiếu nhận định nào.
+    /// <b>Sinh viên KHÔNG đọc được</b>, kể cả của chính nhóm mình (SCR-35).
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("rounds/{roundId:int}/teams/{teamId:int}/internal-judgments")]
+    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.ProgramManager},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<InternalJudgmentSetDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -57,6 +60,7 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// <b>Chỉ đọc sau khi bộ minh chứng được niêm phong</b> (BR-40) — lúc đó trả
     /// <c>423 OBSERVATION_SEALED</c>, không phải <c>403</c>: người gọi vẫn đúng vai, chỉ là dữ
     /// liệu đã đóng.
+    /// Tỉ lệ dự họp làm <c>S2</c> mới không đạt thì sinh viên đó và GVHD nhận thông báo (FR-OBS-09).
     /// Lỗi: VALIDATION_FAILED · OBSERVATION_SEALED · CLAIM_NOT_IN_ROUND_FRAMEWORK ·
     /// CLAIM_VALUE_INVALID · CLAIM_STUDENT_SCOPE_MISMATCH · NOT_FOUND · FORBIDDEN_ROLE ·
     /// FORBIDDEN_ASSIGNMENT.
@@ -138,9 +142,11 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// <summary>FR-OBS-03 · Điểm OGA của một nhóm, kèm OGA hiện tại và cảnh báo dưới điểm sàn.</summary>
     /// <remarks>
     /// Không gắn mốc: điểm OGA là của cả KỲ. Response nói rõ phần nào đã khoá và vì buổi nào.
+    /// <b>Sinh viên KHÔNG đọc được</b> (SCR-35): bảng này mang điểm của cả nhóm.
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("teams/{teamId:int}/oga-scores")]
+    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.ProgramManager},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<OgaScoreSetDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -154,6 +160,8 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// <b>Khoá của điểm OGA KHÁC niêm phong</b>: báo cáo 1–6 sửa được tới khi buổi Hội đồng 1.1
     /// của nhóm bắt đầu, báo cáo 7 tới khi buổi Hội đồng 1.2 bắt đầu. Gửi một điểm thuộc phần đã
     /// khoá thì CẢ request bị từ chối, không phải chỉ bỏ qua điểm đó.
+    /// Điểm làm <c>A3</c> hoặc <c>S1</c> mới không đạt thì sinh viên đó và GVHD nhận thông báo
+    /// (FR-OBS-09).
     /// Lỗi: VALIDATION_FAILED · OGA_COMPONENTS_NOT_CONFIGURED · OGA_COMPONENT_NOT_IN_TERM ·
     /// OGA_SCORES_LOCKED · ATTENDANCE_STUDENT_NOT_IN_TEAM · NOT_FOUND · FORBIDDEN_ROLE ·
     /// FORBIDDEN_ASSIGNMENT.
@@ -180,9 +188,12 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// <b>Phần Industry bị CHE với thành viên hội đồng tới khi họ khoá đánh giá</b> (BR-31):
     /// <c>industry = null</c> và <c>isIndustryMasked = true</c>. Họ vẫn nhận hồ sơ — chặn cả hồ sơ
     /// sẽ làm họ không chuẩn bị được buổi.
-    /// Lỗi: DOSSIER_NOT_AVAILABLE · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+    /// <b>Sinh viên KHÔNG đọc được</b>, kể cả hồ sơ của chính nhóm mình: nó mang phát hiện của AI
+    /// và quan sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (BR-23).
+    /// Lỗi: DOSSIER_NOT_AVAILABLE · NOT_FOUND · FORBIDDEN_ROLE.
     /// </remarks>
     [HttpGet("submissions/{submissionId:int}/dossier")]
+    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.ProgramManager},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<EvidenceDossierDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -196,6 +207,7 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// <remarks>
     /// Kết quả là CẢNH BÁO, không phải phán định (BR-39): sinh viên không đạt vẫn dự Hội đồng 1.1.
     /// Mỗi điều kiện có ba kết quả — đạt, không đạt, và <c>null</c> khi chưa đủ dữ liệu.
+    /// <b>Sinh viên chỉ nhận dòng của chính mình</b>, kể cả leader; các vai khác nhận cả nhóm.
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("rounds/{roundId:int}/teams/{teamId:int}/individual-eligibility")]

@@ -9,7 +9,13 @@ import type { IndividualEligibility } from '../types';
  * Ba trạng thái theo docs/api/obs.md: `true` đạt, `false` không đạt (cảnh báo), `null` chưa đủ
  * dữ liệu — tuyệt đối không quy `null` thành "đạt" hay "không đạt".
  */
-function ConditionCell({ value, detail }: { value: boolean | null; detail?: string | null }) {
+export function ConditionCell({
+  value,
+  detail,
+}: {
+  value: boolean | null;
+  detail?: string | null;
+}) {
   if (value === null) {
     return (
       <div className="space-y-0.5">

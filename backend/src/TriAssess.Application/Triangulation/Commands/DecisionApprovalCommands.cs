@@ -203,8 +203,8 @@ public sealed record PublishDecisionCommand(int DecisionId) : IRequest<DecisionD
 /// <summary>FR-TRI-09 · Chuyển quyết định sang <c>Published</c> và chạy mọi hệ quả của nó.</summary>
 /// <remarks>
 /// <para>Quy tắc: BR-23 · BR-29 · BR-35 · NFR-05 (lớp 2) · NFR-13.
-/// Lỗi: DECISION_STATUS_INVALID · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE ·
-/// FORBIDDEN_ASSIGNMENT.</para>
+/// Lỗi: DECISION_STATUS_INVALID · ROUND_CRITERIA_NOT_CONFIGURED · PASS_THRESHOLD_NOT_CONFIGURED ·
+/// NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.</para>
 /// <para>
 /// <b>Thư gửi SAU khi đã commit</b> (CLAUDE.md §2.5): một đợt SMTP chết không được làm việc công
 /// bố mất, và <c>DecisionNotifier</c> không bao giờ ném.
@@ -240,8 +240,12 @@ public sealed class PublishDecisionCommandHandler(
         var round = await db.AssessmentRounds
             .AsNoTracking()
             .Where(r => r.Id == decision.RoundId)
-            .Select(r => new { r.OutcomeMode, r.MilestoneType, r.DecisionPublishHours })
+            .Select(r => new { r.OutcomeMode, r.FrameworkId, r.MilestoneType, r.DecisionPublishHours })
             .FirstAsync(cancellationToken);
+
+        // Kiểm lại ở đây vì công bố không hoàn lại, và quyết định có thể đã được duyệt từ trước.
+        DecisionWriteGuard.EnsureRoundHasCriteria(
+            decision.RoundId, round.OutcomeMode, round.FrameworkId);
 
         var now = clock.UtcNow;
 

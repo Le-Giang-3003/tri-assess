@@ -25,7 +25,7 @@ OBS · Ghi nhận theo NHÓM và MỐC — trụ Internal, bảng đóng góp, �
 
 **Module này có ba chủ sở hữu khác nhau trên ba nhóm endpoint**, và đó là chỗ dễ sai nhất của phân quyền hai lớp: đánh giá Internal và điểm OGA là của `Lecturer +supervisor(team)`, còn bảng đóng góp là của `Student +leader(team)` (BR-05). Lớp 1 ở đây, lớp 2 ở `ObservationAccess`.
 
-Đường ĐỌC mở hơn đường ghi: thành viên nhóm, GVHD, thành viên hội đồng của lượt, PM và Admin đều đọc được — sinh viên phải thấy điểm và bảng đóng góp của chính mình.
+Đường ĐỌC mở hơn đường ghi: thành viên nhóm, GVHD, thành viên hội đồng của lượt, PM và Admin. **Sinh viên chỉ đọc bảng đóng góp và điều kiện CỦA MÌNH**; đánh giá Internal, bảng điểm OGA (SCR-35) và hồ sơ minh chứng (SCR-41) chặn họ ở lớp 1.
 
 Endpoint của một LƯỢT REVIEW (đánh giá External, demo, điểm danh, biên bản, vòng đời buổi) nằm ở `CouncilSessionController`: chúng gắn với lượt, không gắn với nhóm-mốc.
 
@@ -33,11 +33,11 @@ Endpoint của một LƯỢT REVIEW (đánh giá External, demo, điểm danh, b
 
 #### `GET /api/v1/rounds/{roundId:int}/teams/{teamId:int}/internal-judgments`
 
-*Action* `GetInternalJudgments` · *Quyền* kế thừa lớp controller
+*Action* `GetInternalJudgments` · *Quyền* `Lecturer, ProgramManager, Admin`
 
 FR-OBS-01 · Biểu mẫu đánh giá trụ Internal của một nhóm ở một mốc.
 
-Biểu mẫu do KHUNG của mốc quyết định, nên ô chưa ghi vẫn trả về với `status = null` — người ghi cần thấy mình còn thiếu nhận định nào. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Biểu mẫu do KHUNG của mốc quyết định, nên ô chưa ghi vẫn trả về với `status = null` — người ghi cần thấy mình còn thiếu nhận định nào. **Sinh viên KHÔNG đọc được**, kể cả của chính nhóm mình (SCR-35). Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 #### `PUT /api/v1/rounds/{roundId:int}/teams/{teamId:int}/internal-judgments`
 
@@ -45,7 +45,7 @@ Biểu mẫu do KHUNG của mốc quyết định, nên ô chưa ghi vẫn trả
 
 FR-OBS-01 · GVHD ghi đánh giá trụ Internal.
 
-**Chỉ đọc sau khi bộ minh chứng được niêm phong** (BR-40) — lúc đó trả `423 OBSERVATION_SEALED`, không phải `403`: người gọi vẫn đúng vai, chỉ là dữ liệu đã đóng. Lỗi: VALIDATION_FAILED · OBSERVATION_SEALED · CLAIM_NOT_IN_ROUND_FRAMEWORK · CLAIM_VALUE_INVALID · CLAIM_STUDENT_SCOPE_MISMATCH · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+**Chỉ đọc sau khi bộ minh chứng được niêm phong** (BR-40) — lúc đó trả `423 OBSERVATION_SEALED`, không phải `403`: người gọi vẫn đúng vai, chỉ là dữ liệu đã đóng. Tỉ lệ dự họp làm `S2` mới không đạt thì sinh viên đó và GVHD nhận thông báo (FR-OBS-09). Lỗi: VALIDATION_FAILED · OBSERVATION_SEALED · CLAIM_NOT_IN_ROUND_FRAMEWORK · CLAIM_VALUE_INVALID · CLAIM_STUDENT_SCOPE_MISMATCH · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### FR-OBS-02 · bảng đóng góp
 
@@ -77,11 +77,11 @@ Bảng tổng khác 100 bị từ chối: nhận định `C4` so tỉ lệ khai 
 
 #### `GET /api/v1/teams/{teamId:int}/oga-scores`
 
-*Action* `GetOgaScores` · *Quyền* kế thừa lớp controller
+*Action* `GetOgaScores` · *Quyền* `Lecturer, ProgramManager, Admin`
 
 FR-OBS-03 · Điểm OGA của một nhóm, kèm OGA hiện tại và cảnh báo dưới điểm sàn.
 
-Không gắn mốc: điểm OGA là của cả KỲ. Response nói rõ phần nào đã khoá và vì buổi nào. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Không gắn mốc: điểm OGA là của cả KỲ. Response nói rõ phần nào đã khoá và vì buổi nào. **Sinh viên KHÔNG đọc được** (SCR-35): bảng này mang điểm của cả nhóm. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 #### `PUT /api/v1/teams/{teamId:int}/oga-scores`
 
@@ -89,17 +89,17 @@ Không gắn mốc: điểm OGA là của cả KỲ. Response nói rõ phần n�
 
 FR-OBS-03 · GVHD nhập điểm OGA.
 
-**Khoá của điểm OGA KHÁC niêm phong**: báo cáo 1–6 sửa được tới khi buổi Hội đồng 1.1 của nhóm bắt đầu, báo cáo 7 tới khi buổi Hội đồng 1.2 bắt đầu. Gửi một điểm thuộc phần đã khoá thì CẢ request bị từ chối, không phải chỉ bỏ qua điểm đó. Lỗi: VALIDATION_FAILED · OGA_COMPONENTS_NOT_CONFIGURED · OGA_COMPONENT_NOT_IN_TERM · OGA_SCORES_LOCKED · ATTENDANCE_STUDENT_NOT_IN_TEAM · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+**Khoá của điểm OGA KHÁC niêm phong**: báo cáo 1–6 sửa được tới khi buổi Hội đồng 1.1 của nhóm bắt đầu, báo cáo 7 tới khi buổi Hội đồng 1.2 bắt đầu. Gửi một điểm thuộc phần đã khoá thì CẢ request bị từ chối, không phải chỉ bỏ qua điểm đó. Điểm làm `A3` hoặc `S1` mới không đạt thì sinh viên đó và GVHD nhận thông báo (FR-OBS-09). Lỗi: VALIDATION_FAILED · OGA_COMPONENTS_NOT_CONFIGURED · OGA_COMPONENT_NOT_IN_TERM · OGA_SCORES_LOCKED · ATTENDANCE_STUDENT_NOT_IN_TEAM · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### FR-OBS-08, 09 · hồ sơ minh chứng và điều kiện cá nhân
 
 #### `GET /api/v1/submissions/{submissionId:int}/dossier`
 
-*Action* `GetDossier` · *Quyền* kế thừa lớp controller
+*Action* `GetDossier` · *Quyền* `Lecturer, ProgramManager, Admin`
 
 FR-OBS-08 · Hồ sơ minh chứng của một bộ đã niêm phong.
 
-**Phần Industry bị CHE với thành viên hội đồng tới khi họ khoá đánh giá** (BR-31): `industry = null` và `isIndustryMasked = true`. Họ vẫn nhận hồ sơ — chặn cả hồ sơ sẽ làm họ không chuẩn bị được buổi. Lỗi: DOSSIER_NOT_AVAILABLE · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+**Phần Industry bị CHE với thành viên hội đồng tới khi họ khoá đánh giá** (BR-31): `industry = null` và `isIndustryMasked = true`. Họ vẫn nhận hồ sơ — chặn cả hồ sơ sẽ làm họ không chuẩn bị được buổi. **Sinh viên KHÔNG đọc được**, kể cả hồ sơ của chính nhóm mình: nó mang phát hiện của AI và quan sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (BR-23). Lỗi: DOSSIER_NOT_AVAILABLE · NOT_FOUND · FORBIDDEN_ROLE.
 
 #### `GET /api/v1/rounds/{roundId:int}/teams/{teamId:int}/individual-eligibility`
 
@@ -107,7 +107,7 @@ FR-OBS-08 · Hồ sơ minh chứng của một bộ đã niêm phong.
 
 FR-OBS-09 · Điều kiện cá nhân `A3`, `S1`, `S2` của từng sinh viên.
 
-Kết quả là CẢNH BÁO, không phải phán định (BR-39): sinh viên không đạt vẫn dự Hội đồng 1.1. Mỗi điều kiện có ba kết quả — đạt, không đạt, và `null` khi chưa đủ dữ liệu. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Kết quả là CẢNH BÁO, không phải phán định (BR-39): sinh viên không đạt vẫn dự Hội đồng 1.1. Mỗi điều kiện có ba kết quả — đạt, không đạt, và `null` khi chưa đủ dữ liệu. **Sinh viên chỉ nhận dòng của chính mình**, kể cả leader; các vai khác nhận cả nhóm. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ---
 
@@ -127,7 +127,7 @@ Tách khỏi `CouncilSessionController` vì tài nguyên ở đây là **dòng**
 
 FR-OBS-11 · Sửa nội dung một dòng biên bản.
 
-Tác giả sửa dòng của mình; Chủ tịch và Thư ký sửa được mọi dòng, và mỗi lần như vậy được ghi lại ở `lastEditedByUserId` — quyền đó không được là quyền vô hình. Lỗi: VALIDATION_FAILED · PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Tác giả sửa dòng của mình; Chủ tịch và Thư ký sửa được mọi dòng, và mỗi lần như vậy được ghi lại ở `lastEditedByUserId` — quyền đó không được là quyền vô hình. Lỗi: VALIDATION_FAILED · PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY · MINUTES_LOCKED_BY_DECISION · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### `DELETE /api/v1/minutes/{entryId:int}`
 
@@ -135,7 +135,7 @@ Tác giả sửa dòng của mình; Chủ tịch và Thư ký sửa được m�
 
 FR-OBS-11 · Xoá MỀM một dòng biên bản.
 
-Xoá mềm vì một dòng đã bị người khác đọc trong buổi không được biến mất khỏi dấu vết (Report 4 §2, NFR-13). Lỗi: PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Xoá mềm vì một dòng đã bị người khác đọc trong buổi không được biến mất khỏi dấu vết (Report 4 §2, NFR-13). Lỗi: PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY · MINUTES_LOCKED_BY_DECISION · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ---
 
@@ -281,4 +281,4 @@ Mỗi dòng mang `rowVersion` để gửi lại qua `If-Match` khi sửa, và `c
 
 FR-OBS-11 · Thêm một dòng biên bản.
 
-Lỗi: VALIDATION_FAILED · MINUTES_READ_ONLY · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · CONFLICT.
+Lỗi: VALIDATION_FAILED · MINUTES_READ_ONLY · MINUTES_LOCKED_BY_DECISION · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · CONFLICT.

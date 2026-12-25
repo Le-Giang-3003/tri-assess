@@ -85,6 +85,7 @@ export const OBS_MESSAGES: Record<string, string> = {
   ATTENDANCE_INCOMPLETE: 'Chưa điểm danh đủ — hoàn tất tab Điểm danh trước khi đóng buổi.',
   MINUTE_ENTRY_CONFLICT:
     'Dòng biên bản vừa bị người khác sửa — tải lại để thấy nội dung hiện hành.',
-  MINUTES_READ_ONLY: 'Buổi đã đóng — biên bản chỉ đọc.',
+  MINUTES_READ_ONLY: 'Biên bản chỉ đọc — buổi đã đóng hoặc quyết định của mốc đã được duyệt.',
+  MINUTES_LOCKED_BY_DECISION: 'Quyết định của mốc đã được duyệt — biên bản đã khoá theo nó.',
   DOSSIER_NOT_AVAILABLE: 'Hồ sơ chỉ được sinh sau niêm phong để mọi người đọc cùng một bản.',
 };

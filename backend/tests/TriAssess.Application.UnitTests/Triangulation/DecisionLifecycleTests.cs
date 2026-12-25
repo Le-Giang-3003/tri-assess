@@ -517,6 +517,89 @@ public sealed class DecisionLifecycleTests
         Assert.All(notices, n => Assert.Equal("/team/results", n.LinkUrl));
     }
 
+    /// <summary>
+    /// Nháp Pass của một mốc Council 2: mốc đó không có khung riêng, nên không ai chấm được gì.
+    /// </summary>
+    private static async Task<(TriangulationFixture Fixture, int DecisionId)> SecondDefenseDraftAsync(
+        string outcomeMode)
+    {
+        var fixture = new TriangulationFixture(MilestoneTypes.DefenseCommittee, OutcomeModes.ScoreMatrix);
+        fixture.WithScoreComponent("P1");
+
+        var round = fixture.Db.AddRound(
+            fixture.Term.Id,
+            MilestoneTypes.SecondDefense,
+            sequence: 4,
+            sourceRoundId: fixture.Round.Id,
+            status: RoundStatuses.Reviewing);
+        round.OutcomeMode = outcomeMode;
+
+        var council = fixture.Db.AddCouncil(
+            round.Id,
+            "C-TRI-02",
+            null,
+            (fixture.Chair.UserId, CouncilRoles.Chair),
+            (fixture.Reviewer.UserId, CouncilRoles.Reviewer));
+        var slot = fixture.Db.AddTimeSlots(round.Id, dayCount: 1, slotsPerDay: 1)[0];
+        var session = fixture.Db.AddReviewSession(
+            round.Id, fixture.Db.AddCouncilSlot(council.Id, slot.Id).Id, fixture.Team.Id);
+        await fixture.Db.Context.SaveChangesAsync();
+
+        fixture.AsChair();
+
+        var draft = await fixture.CreateDraft().Handle(
+            new CreateDecisionDraftCommand(session.Id), CancellationToken.None);
+
+        await fixture.UpdateDraft().Handle(
+            new UpdateDecisionDraftCommand(
+                draft.Id,
+                MilestoneOutcomes.Pass,
+                null,
+                null,
+                [
+                    new StudentOutcomeInput(fixture.Leader.UserId, MilestoneOutcomes.Pass, null),
+                    new StudentOutcomeInput(fixture.Member.UserId, MilestoneOutcomes.Pass, null),
+                ]),
+            CancellationToken.None);
+
+        return (fixture, draft.Id);
+    }
+
+    [Theory]
+    [InlineData(OutcomeModes.ScoreMatrix)]
+    [InlineData(OutcomeModes.ClaimCeiling)]
+    public async Task Council_2_khong_co_tieu_chi_thi_khong_gui_duyet_duoc(string outcomeMode)
+    {
+        var (fixture, decisionId) = await SecondDefenseDraftAsync(outcomeMode);
+        using var _ = fixture;
+
+        // Trước đây "không có ô nào để thiếu" được đọc thành "đã chấm đủ", nên Council 2 công bố
+        // được Pass mà chưa ai chấm điểm.
+        var error = await Assert.ThrowsAsync<ConflictException>(() =>
+            fixture.Submit().Handle(
+                new SubmitDecisionForApprovalCommand(decisionId), CancellationToken.None));
+
+        Assert.Equal(ErrorCodes.RoundCriteriaNotConfigured, error.Code);
+    }
+
+    [Fact]
+    public async Task Council_2_da_duyet_tu_truoc_cung_khong_cong_bo_duoc_khi_khong_co_tieu_chi()
+    {
+        var (fixture, decisionId) = await SecondDefenseDraftAsync(OutcomeModes.ScoreMatrix);
+        using var _ = fixture;
+
+        // Quyết định đã qua bước gửi duyệt trước khi có phép chặn ở đó.
+        var decision = await fixture.Db.Context.MilestoneDecisions.SingleAsync(d => d.Id == decisionId);
+        decision.Status = DecisionStatuses.Approved;
+        await fixture.Db.Context.SaveChangesAsync();
+
+        var error = await Assert.ThrowsAsync<ConflictException>(() =>
+            fixture.PublishDecision().Handle(
+                new PublishDecisionCommand(decisionId), CancellationToken.None));
+
+        Assert.Equal(ErrorCodes.RoundCriteriaNotConfigured, error.Code);
+    }
+
     [Fact]
     public async Task Cong_bo_khi_chua_duoc_duyet_bi_chan()
     {

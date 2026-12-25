@@ -129,7 +129,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// một lần từ chối bắt đầu từ bảng chữ ký TRỐNG (BR-09).
     /// Lỗi: DECISION_NOT_EDITABLE · MANDATORY_CLAIMS_UNSETTLED · STUDENT_OUTCOMES_INCOMPLETE ·
     /// REVISION_PLAN_REQUIRED · DEFENSE_SCORES_INCOMPLETE · PASS_THRESHOLD_NOT_CONFIGURED ·
-    /// NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+    /// ROUND_CRITERIA_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     /// <param name="id">Quyết định đang ở <c>Draft</c>.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
@@ -197,8 +197,8 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// kết quả từng sinh viên, (ở Review 2) chốt danh sách demo workflow (FR-REG-09), khép các
     /// hạng mục Council 2 đã xử lý, rồi thông báo cho nhóm. Công bố muộn hơn hạn của mốc vẫn thành
     /// công nhưng cảnh báo Program Manager (BR-29).
-    /// Lỗi: DECISION_STATUS_INVALID · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND ·
-    /// FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+    /// Lỗi: DECISION_STATUS_INVALID · PASS_THRESHOLD_NOT_CONFIGURED ·
+    /// ROUND_CRITERIA_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     /// <param name="id">Quyết định đang ở <c>Approved</c>.</param>
     /// <param name="cancellationToken">Token huỷ.</param>

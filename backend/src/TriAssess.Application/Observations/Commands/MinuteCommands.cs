@@ -5,6 +5,8 @@ using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Common;
 using TriAssess.Domain.Observations;
+using TriAssess.Domain.Scheduling;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.Observations.Commands;
 
@@ -41,8 +43,8 @@ internal sealed class AddMinuteEntryCommandValidator : AbstractValidator<AddMinu
 /// <summary>FR-OBS-11 · Thêm một dòng, gán số thứ tự <c>max + 1</c> trong biên bản.</summary>
 /// <remarks>
 /// <para>Quy tắc: NFR-05 (lớp 2) · NFR-13.
-/// Lỗi: VALIDATION_FAILED · MINUTES_READ_ONLY · NOT_FOUND · FORBIDDEN_ROLE ·
-/// FORBIDDEN_ASSIGNMENT · CONFLICT.</para>
+/// Lỗi: VALIDATION_FAILED · MINUTES_READ_ONLY · MINUTES_LOCKED_BY_DECISION · NOT_FOUND ·
+/// FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · CONFLICT.</para>
 /// <para>
 /// Khoá nghiệp vụ <c>(ReviewSessionId, Sequence)</c> là thứ ép <c>max + 1</c> khi nhiều người thêm
 /// dòng cùng lúc: một bên nhận <c>409</c> và gửi lại, thay vì hai dòng cùng số rồi một dòng mất.
@@ -63,10 +65,7 @@ public sealed class AddMinuteEntryCommandHandler(
         var session = await access.RequireSessionAsync(request.ReviewSessionId, cancellationToken);
         var (userId, councilRole) = await access.EnsureCouncilMemberAsync(session.Id, cancellationToken);
 
-        if (!MinuteEntryRights.IsEditable(session.Status))
-        {
-            throw ObservationErrors.MinutesReadOnly(session.Status);
-        }
+        await MinuteLock.EnsureWritableAsync(db, session, cancellationToken);
 
         var nextSequence = await db.SessionMinuteEntries
             .Where(e => e.ReviewSessionId == session.Id)
@@ -112,7 +111,7 @@ internal sealed class UpdateMinuteEntryCommandValidator : AbstractValidator<Upda
 /// <remarks>
 /// <para>Quy tắc: NFR-05 (lớp 2) · NFR-13.
 /// Lỗi: VALIDATION_FAILED · PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY ·
-/// NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.</para>
+/// MINUTES_LOCKED_BY_DECISION · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.</para>
 /// <para>
 /// <b>Ai sửa được dòng nào</b> do <c>MinuteEntryRights</c> của Domain quyết định: tác giả sửa dòng
 /// của mình, <c>Chair</c> và <c>Secretary</c> sửa được mọi dòng. Hai vai đó chịu trách nhiệm về
@@ -140,10 +139,7 @@ public sealed class UpdateMinuteEntryCommandHandler(
         var session = await access.RequireSessionAsync(entry.ReviewSessionId, cancellationToken);
         var (userId, councilRole) = await access.EnsureCouncilMemberAsync(session.Id, cancellationToken);
 
-        if (!MinuteEntryRights.IsEditable(session.Status))
-        {
-            throw ObservationErrors.MinutesReadOnly(session.Status);
-        }
+        await MinuteLock.EnsureWritableAsync(db, session, cancellationToken);
 
         EnsureCanEdit(entry, userId, councilRole);
 
@@ -198,8 +194,8 @@ public sealed record DeleteMinuteEntryCommand(int EntryId, int? RowVersion) : IR
 /// <summary>FR-OBS-11 · Đặt <c>DeletedAt</c> cho một dòng biên bản.</summary>
 /// <remarks>
 /// Quy tắc: NFR-05 (lớp 2) · NFR-13 (không xoá cứng).
-/// Lỗi: PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY · NOT_FOUND ·
-/// FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+/// Lỗi: PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY ·
+/// MINUTES_LOCKED_BY_DECISION · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 /// </remarks>
 public sealed class DeleteMinuteEntryCommandHandler(
     IApplicationDbContext db,
@@ -218,10 +214,7 @@ public sealed class DeleteMinuteEntryCommandHandler(
         var session = await access.RequireSessionAsync(entry.ReviewSessionId, cancellationToken);
         var (userId, councilRole) = await access.EnsureCouncilMemberAsync(session.Id, cancellationToken);
 
-        if (!MinuteEntryRights.IsEditable(session.Status))
-        {
-            throw ObservationErrors.MinutesReadOnly(session.Status);
-        }
+        await MinuteLock.EnsureWritableAsync(db, session, cancellationToken);
 
         UpdateMinuteEntryCommandHandler.EnsureCanEdit(entry, userId, councilRole);
 
@@ -235,6 +228,49 @@ public sealed class DeleteMinuteEntryCommandHandler(
 
         await db.SaveChangesAsync(cancellationToken);
     }
+}
+
+/// <summary>
+/// FR-OBS-11 · Hai điều kiện khoá biên bản: lượt đã đóng, hoặc quyết định của mốc đã được duyệt.
+/// </summary>
+/// <remarks>
+/// Điều kiện thứ hai không suy ra được từ trạng thái lượt: hội đồng ký và công bố được trong khi
+/// lượt còn <c>InProgress</c>. Nó nằm ở Application vì phải đọc <c>MilestoneDecisions</c>.
+/// </remarks>
+internal static class MinuteLock
+{
+    public static async Task EnsureWritableAsync(
+        IApplicationDbContext db,
+        ReviewSession session,
+        CancellationToken cancellationToken)
+    {
+        if (!MinuteEntryRights.IsEditable(session.Status))
+        {
+            throw ObservationErrors.MinutesReadOnly(session.Status);
+        }
+
+        // ACID tradeoff: không khoá dòng quyết định — một dòng biên bản ghi đúng lúc chữ ký cuối
+        // được lưu vẫn lọt, nhưng quyết định giữ BẢN CHÉP biên bản từ lúc tạo nháp (FR-TRI-06) nên
+        // nội dung đã ký không đổi.
+        if (await IsLockedByDecisionAsync(db, session.Id, cancellationToken))
+        {
+            throw ObservationErrors.MinutesLockedByDecision();
+        }
+    }
+
+    public static Task<bool> IsLockedByDecisionAsync(
+        IApplicationDbContext db,
+        int reviewSessionId,
+        CancellationToken cancellationToken) =>
+        db.ReviewSessions
+            .Where(s => s.Id == reviewSessionId)
+            .Join(
+                db.MilestoneDecisions.Where(d => d.Status == DecisionStatuses.Approved
+                    || d.Status == DecisionStatuses.Published),
+                session => new { session.TeamId, session.RoundId },
+                decision => new { decision.TeamId, decision.RoundId },
+                (_, decision) => decision.Id)
+            .AnyAsync(cancellationToken);
 }
 
 /// <summary>Đọc biên bản của một lượt — dùng chung bởi ba command và một query.</summary>
@@ -258,7 +294,8 @@ public sealed class MinuteReader(IApplicationDbContext db)
         return new MinuteSetDto
         {
             ReviewSessionId = reviewSessionId,
-            IsReadOnly = !MinuteEntryRights.IsEditable(sessionStatus),
+            IsReadOnly = !MinuteEntryRights.IsEditable(sessionStatus)
+                || await MinuteLock.IsLockedByDecisionAsync(db, reviewSessionId, cancellationToken),
             MyCouncilRole = councilRole,
             Entries = entries,
         };

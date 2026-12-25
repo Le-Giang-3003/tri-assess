@@ -82,7 +82,7 @@ export const ZONES: Record<DashboardDef['role'], DashboardZone[]> = {
       title: 'Nhóm & hồ sơ',
       panels: ['overview', 'team', 'schedule'],
     },
-    { id: 'result', title: 'Kết quả', panels: ['decisions'] },
+    { id: 'result', title: 'Kết quả', panels: ['eligibility', 'decisions'] },
     { id: 'track', title: 'Theo dõi', tone: 'quiet' },
   ],
 };

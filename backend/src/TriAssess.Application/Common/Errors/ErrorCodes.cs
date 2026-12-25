@@ -646,6 +646,9 @@ public static class ErrorCodes
     /// <summary>409 · Biên bản thành chỉ đọc khi lượt đã <c>Completed</c> hoặc <c>Cancelled</c>.</summary>
     public const string MinutesReadOnly = "MINUTES_READ_ONLY";
 
+    /// <summary>423 · Biên bản khoá vì quyết định của mốc đã <c>Approved</c> (FR-OBS-11).</summary>
+    public const string MinutesLockedByDecision = "MINUTES_LOCKED_BY_DECISION";
+
     /// <summary>
     /// 428 · Thiếu header <c>If-Match</c> ở một thao tác sửa bắt buộc có nó.
     /// </summary>
@@ -862,6 +865,9 @@ public static class ErrorCodes
 
     /// <summary>409 · Khung chưa khai ngưỡng đạt nên không kết luận được (FR-TRI-13).</summary>
     public const string PassThresholdNotConfigured = "PASS_THRESHOLD_NOT_CONFIGURED";
+
+    /// <summary>409 · Mốc ra kết luận nhưng không có khung riêng để chấm (Council 2).</summary>
+    public const string RoundCriteriaNotConfigured = "ROUND_CRITERIA_NOT_CONFIGURED";
 
     // ── TRI · Chuyển sang Council 2 (FR-TRI-14) ───────────────────────────────
 

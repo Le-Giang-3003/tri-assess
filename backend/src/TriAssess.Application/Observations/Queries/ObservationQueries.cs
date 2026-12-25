@@ -9,8 +9,9 @@ namespace TriAssess.Application.Observations.Queries;
 /// FR-OBS-01 · Đọc biểu mẫu đánh giá trụ Internal của một nhóm — <c>docs/api/obs.md</c>.
 /// </summary>
 /// <remarks>
-/// Mở hơn đường ghi: GVHD ghi, nhưng nhóm và hội đồng đọc được. Nhóm cần thấy GVHD đánh giá mình
-/// thế nào; hội đồng cần thấy trụ Internal để đối chiếu với trụ của họ.
+/// Mở hơn đường ghi: GVHD ghi, nhưng hội đồng của lượt, PM và Admin đọc được — hội đồng cần thấy
+/// trụ Internal để đối chiếu với trụ của họ. <b>Sinh viên không đọc được</b> (SCR-35); controller
+/// chặn ở lớp 1.
 /// </remarks>
 public sealed record GetInternalJudgmentsQuery(int RoundId, int TeamId)
     : IRequest<InternalJudgmentSetDto>;
@@ -76,8 +77,8 @@ public sealed class GetContributionsQueryHandler(
 /// </summary>
 /// <remarks>
 /// Không gắn với mốc nào: điểm OGA là của cả kỳ, không của một mốc (Database Design §8.5). Vì vậy
-/// phép kiểm quyền đọc dùng mốc <c>0</c> — chỉ thành viên nhóm, GVHD, PM và Admin đọc được, còn
-/// hội đồng đọc nó qua hồ sơ minh chứng (FR-OBS-08), nơi BR-31 áp.
+/// phép kiểm quyền đọc dùng mốc <c>0</c> — chỉ GVHD, PM và Admin đọc được (sinh viên bị controller
+/// chặn ở lớp 1, SCR-35), còn hội đồng đọc nó qua hồ sơ minh chứng (FR-OBS-08), nơi BR-31 áp.
 /// </remarks>
 public sealed record GetOgaScoresQuery(int TeamId) : IRequest<OgaScoreSetDto>;
 

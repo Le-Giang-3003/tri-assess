@@ -38,6 +38,7 @@ import {
   ContributionsPanel,
   CouncilSessionsPanel,
   InternalAssessmentPanel,
+  MyEligibilityPanel,
 } from '@/features/obs/components/DashboardPanels';
 import {
   MyOverviewPanel,
@@ -316,6 +317,14 @@ export const DASHBOARDS: Record<AccountRole, DashboardDef> = {
         functions: ['FR-ACD-03', 'FR-ACD-05'],
         span: 7,
         Component: MyTeamPanel,
+      },
+      {
+        id: 'eligibility',
+        title: 'Điều kiện cá nhân',
+        module: 'OBS',
+        functions: ['FR-OBS-09'],
+        span: 12,
+        Component: MyEligibilityPanel,
       },
       {
         id: 'decisions',
