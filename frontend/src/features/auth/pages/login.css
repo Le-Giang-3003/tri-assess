@@ -134,24 +134,30 @@
   display: flex;
   gap: 8px;
 }
-.login-season-trigger {
+.login-appearance {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px 0 6px;
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
   background: var(--surface);
+}
+.login-appearance button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 9px;
+  border-radius: 7px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
-.login-season-trigger:hover,
-.login-season-trigger[data-state='open'] {
-  background: var(--login-wash);
+.login-appearance button + button {
+  border-left: 1px solid var(--border-subtle);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
-.login-narrow {
-  display: none;
+.login-appearance button:hover,
+.login-appearance button[data-state='open'] {
+  background: var(--login-wash);
 }
 .login-language {
   display: flex;
@@ -656,16 +662,13 @@
     justify-content: center;
   }
 }
-/* Màn hẹp: thu gọn hai nút ở góc phải để không che tên và mô tả của hệ thống. */
+/* Màn hẹp: nút chọn mùa chỉ còn hình để không che tên và mô tả của hệ thống. */
 @media (max-width: 767px) {
   .login-wide {
     display: none;
   }
-  .login-narrow {
-    display: inline;
-  }
 }
-@media (max-width: 599px) {
+@media (max-width: 639px) {
   .login-brand > span {
     display: none;
   }

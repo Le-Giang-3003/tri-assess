@@ -69,8 +69,7 @@ export function AuthLayout({ children, backdrop }: { children: ReactNode; backdr
               aria-pressed={value === language}
               onClick={() => setLanguage(value)}
             >
-              <span className="login-wide">{label}</span>
-              <span className="login-narrow">{value.toUpperCase()}</span>
+              {value.toUpperCase()}
             </button>
           ))}
         </div>
