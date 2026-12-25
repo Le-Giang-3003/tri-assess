@@ -171,16 +171,11 @@ test('nền tab trượt sang tab vừa chọn rồi khớp đúng tab đó', as
   await page.goto('/cnc/sessions/5');
   await expect(page.getByRole('navigation', { name: 'Các phần của phiên' })).toBeVisible();
 
-  const sliding = await page.evaluate(`(async () => {
-    const nav = document.querySelector('.pill-glide');
-    [...nav.querySelectorAll('button')].find((b) => b.textContent.startsWith('Biên bản')).click();
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    return nav
-      .getAnimations({ subtree: true })
-      .filter((a) => a.effect.pseudoElement === '::before')
-      .map((a) => a.transitionProperty);
-  })()`);
-  expect(sliding).toContain('left');
+  await page.evaluate(`document.querySelector('.pill-glide').addEventListener('transitionrun', (e) => {
+    if (e.pseudoElement === '::before' && e.propertyName === 'left') window.pillSlid = true;
+  })`);
+  await page.getByRole('button', { name: /^Biên bản/ }).click();
+  await page.waitForFunction('window.pillSlid');
 
   await expect
     .poll(() =>
