@@ -27,7 +27,9 @@ export function SeasonalEffect() {
   return (
     <>
       <div className="login-season" data-season={season} aria-hidden="true">
-        {season === 'summer' && <div className="login-season-rays" ref={rays} />}
+        {(season === 'summer' || season === 'autumn') && (
+          <div className="login-season-rays" ref={rays} />
+        )}
         <canvas ref={back} />
       </div>
       <canvas className="login-season-front" ref={front} aria-hidden="true" />

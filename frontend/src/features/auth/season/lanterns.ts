@@ -1,17 +1,7 @@
 import { BRANCH_W } from './branch';
-import {
-  clamp,
-  type Ctx,
-  disc,
-  line,
-  type Point,
-  radial,
-  random,
-  settle,
-  sheet,
-  TAU,
-} from './paint';
+import { clamp, type Ctx, disc, line, type Point, radial, settle, sheet, TAU } from './paint';
 import type { Scene, Stage } from './stage';
+import { createStars } from './stars';
 
 type LanternKind = 'star' | 'red' | 'gold';
 interface Hung {
@@ -194,27 +184,13 @@ export function createMidAutumn(stage: Stage): Scene {
     red: paintLantern('red'),
     gold: paintLantern('gold'),
   };
-  let stars: { x: number; y: number; r: number; speed: number; phase: number }[] = [];
+  const stars = createStars(stage, 22000, '#fff3d6');
 
   return {
-    layout() {
-      const rnd = random(15);
-      stars = Array.from({ length: Math.round((stage.width * stage.height) / 22000) }, () => ({
-        x: rnd.range(0, stage.width),
-        y: rnd.range(0, stage.height * 0.75),
-        r: rnd.range(0.5, 1.5),
-        speed: rnd.range(0.4, 1.5),
-        phase: rnd.range(0, TAU),
-      }));
-    },
+    layout: stars.layout,
 
-    sky(g, t) {
-      for (const s of stars) {
-        g.globalAlpha =
-          stage.fade(s.x, s.y) * (0.3 + 0.55 * Math.abs(Math.sin(t * s.speed + s.phase)));
-        disc(g, s.x, s.y, s.r, s.r, '#fff3d6');
-      }
-      g.globalAlpha = 1;
+    sky(g, t, dt) {
+      stars.sky(g, t, dt);
 
       const { card, scale, wide } = stage;
       const R = wide ? clamp(scale, 0.7, 1.3) * 76 : 27;
