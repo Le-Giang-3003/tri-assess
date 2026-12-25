@@ -2742,5 +2742,15 @@
   "Workflow ({0})": "Workflows ({0})",
   "Use case ({0})": "Use cases ({0})",
   "· {0} · {1} · {2} use case": "· {0} · {1} · {2} {2|use case|use cases}",
-  "{0} · {1} transaction · {2} workflow": "{0} · {1} {1|transaction|transactions} · {2} {2|workflow|workflows}"
+  "{0} · {1} transaction · {2} workflow": "{0} · {1} {1|transaction|transactions} · {2} {2|workflow|workflows}",
+  "Kết luận của từng sinh viên": "Outcome for each student",
+  "Gợi ý: {0}{1}": "Suggested: {0}{1}",
+  "Kết luận của {0}": "Outcome for {0}",
+  "Lý do của {0}": "Reason for {0}",
+  "Để trống thì dùng lý do đã ghi cho nhóm.": "Leave blank to use the reason given for the team.",
+  "Bắt buộc khi chọn xấu hơn gợi ý.": "Required when the outcome is worse than suggested.",
+  "Hạn sửa (giờ Việt Nam)": "Revision deadline (Vietnam time)",
+  "Quá hạn mà còn mục bắt buộc chưa xác minh thì kết luận chuyển thành Làm lại.": "If a mandatory item is still unverified after the deadline, the outcome becomes Redo.",
+  "Thêm ít nhất một mục bắt buộc ở phần Mục cần xử lý bên dưới rồi mới lưu được.": "Add at least one mandatory item under Action items below before saving.",
+  "Hạn sửa: {0}": "Revision deadline: {0}"
 }
