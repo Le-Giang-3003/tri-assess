@@ -278,3 +278,15 @@ test('mobile action targets are at least 44 pixels high', async ({ page }) => {
   const box = await page.getByRole('button', { name: 'Tạo nhóm', exact: true }).boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
 });
+
+test('mouse wheel over a short list scrolls the page', async ({ page }) => {
+  // Cửa sổ thấp để trang chắc chắn dài hơn màn.
+  await page.setViewportSize({ width: 1280, height: 360 });
+  await page.goto('/pm/teams?term=1');
+  const list = page.locator('.record-scroll').first();
+  await list.scrollIntoViewIfNeeded();
+  await list.hover();
+  const top = await page.evaluate<number>('window.scrollY');
+  await page.mouse.wheel(0, top > 0 ? -200 : 200);
+  await expect.poll(() => page.evaluate<number>('window.scrollY')).not.toBe(top);
+});
