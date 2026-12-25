@@ -163,6 +163,7 @@ public static class DependencyInjection
         services.AddSingleton<IArtifactStore, Evidence.FileSystemArtifactStore>();
         services.AddSingleton<ITraceabilityMatrixExporter,
             Registration.ClosedXmlTraceabilityMatrixExporter>();
+        services.AddSingleton<IDecisionDocumentExporter, Reports.DecisionDocumentExporter>();
 
         // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────
         services.AddSingleton<IGeneratedReportStore, Reports.FileSystemGeneratedReportStore>();

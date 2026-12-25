@@ -421,6 +421,47 @@ public sealed class TriEndpointTests(ApiTestFixture fixture)
         await db.SaveChangesAsync();
     }
 
+    // ── FR-TRI-09, FR-TRI-13 · Tải tệp của quyết định ────────────────────────────
+
+    [Fact]
+    public async Task Tai_bien_ban_tra_tep_Word_cho_hoi_dong_va_404_cho_nguoi_ngoai()
+    {
+        var s = await ScenarioAsync("minutes-file");
+        var created = await s.Chair.PostAsync($"/api/v1/review-sessions/{s.SessionId}/decision", null);
+        var url = $"/api/v1/decisions/{(await created.ReadAsync<JsonElement>()).GetProperty("id").GetInt32()}";
+
+        var allowed = await s.Chair.GetAsync($"{url}/minutes-document/file");
+
+        Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+        Assert.Equal(
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            allowed.Content.Headers.ContentType!.MediaType);
+
+        // docx là một tệp ZIP nên bắt đầu bằng PK, không bọc envelope JSON.
+        Assert.Equal("PK"u8.ToArray(), (await allowed.Content.ReadAsByteArrayAsync())[..2]);
+
+        // Chưa công bố thì sinh viên không được biết là đã có quyết định (BR-23).
+        Assert.Equal(
+            HttpStatusCode.NotFound, (await s.Leader.GetAsync($"{url}/minutes-document/file")).StatusCode);
+
+        var (outsider, _) = await LecturerAsync("minutes-file-outsider");
+        Assert.Equal(
+            HttpStatusCode.NotFound, (await outsider.GetAsync($"{url}/minutes-document/file")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Phieu_diem_chi_tai_duoc_sau_khi_cong_bo()
+    {
+        var s = await ScenarioAsync("score-file");
+        var created = await s.Chair.PostAsync($"/api/v1/review-sessions/{s.SessionId}/decision", null);
+        var id = (await created.ReadAsync<JsonElement>()).GetProperty("id").GetInt32();
+
+        var response = await s.Chair.GetAsync($"/api/v1/decisions/{id}/score-sheet/file");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(ErrorCodes.DecisionStatusInvalid, (await response.ReadProblemAsync()).Code);
+    }
+
     // ── FR-TRI-04 · Chốt xung đột ────────────────────────────────────────────────
 
     [Fact]

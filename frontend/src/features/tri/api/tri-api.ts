@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiRequest } from '@/lib/api-client';
+import { apiDownload, apiRequest } from '@/lib/api-client';
 
 import type {
   ActionItem,
@@ -203,6 +203,15 @@ export function useScoreSheet(decisionId: number, enabled: boolean) {
     retry: false,
   });
 }
+
+/** Tệp của quyết định — endpoint trả tệp, không dùng envelope. */
+export const useDownloadDecisionFile = (decisionId: number, kind: 'minutes' | 'scores') =>
+  useMutation({
+    mutationFn: () =>
+      kind === 'minutes'
+        ? apiDownload(`/decisions/${decisionId}/minutes-document/file`, `bien-ban-${decisionId}.docx`)
+        : apiDownload(`/decisions/${decisionId}/score-sheet/file`, `phieu-diem-${decisionId}.xlsx`),
+  });
 
 /** FR-TRI-11: leader trả lời một mục cần xử lý của quyết định đã công bố. */
 export function useRespondActionItem() {

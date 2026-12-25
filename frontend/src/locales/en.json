@@ -2742,5 +2742,7 @@
   "Workflow ({0})": "Workflows ({0})",
   "Use case ({0})": "Use cases ({0})",
   "· {0} · {1} · {2} use case": "· {0} · {1} · {2} {2|use case|use cases}",
-  "{0} · {1} transaction · {2} workflow": "{0} · {1} {1|transaction|transactions} · {2} {2|workflow|workflows}"
+  "{0} · {1} transaction · {2} workflow": "{0} · {1} {1|transaction|transactions} · {2} {2|workflow|workflows}",
+  "Tải biên bản (Word)": "Download minutes (Word)",
+  "Tải phiếu điểm (Excel)": "Download score sheet (Excel)"
 }
