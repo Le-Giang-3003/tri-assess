@@ -1,12 +1,16 @@
+import { createAutumnDay } from './autumn-day';
 import { type Branch, BRANCH_H, BRANCH_W, paintBranch } from './branch';
 import { createFireworks } from './fireworks';
 import { createMidAutumn } from './lanterns';
 import { clamp, type Ctx, disc, linear, radial, random, TAU } from './paint';
 import { createSchoolyard } from './schoolyard';
 import type { Season } from './season';
+import { createSleigh } from './sleigh';
 import { createSnowfield } from './snowfield';
 import { paintSprites } from './sprites';
 import { type Box, type Scene, spaceBelowCard, type Stage } from './stage';
+import { createSummerNight } from './summer-night';
+import { createTet } from './tet';
 
 export interface SeasonOptions {
   shell: HTMLElement;
@@ -61,12 +65,18 @@ interface Settled {
   leaving: number;
 }
 
+/** Mỗi mùa hai cảnh: ban ngày cho nền sáng, ban đêm cho nền tối. */
 function createScene(season: Season, stage: Stage): Scene {
-  if (season === 'summer') return createSchoolyard(stage);
-  if (season === 'winter') return createSnowfield(stage);
-  // Pháo hoa và trăng cần trời đêm nên chỉ có ở nền tối.
-  if (!stage.dark) return {};
-  return season === 'spring' ? createFireworks(stage) : createMidAutumn(stage);
+  switch (season) {
+    case 'spring':
+      return stage.dark ? createFireworks(stage) : createTet(stage);
+    case 'summer':
+      return stage.dark ? createSummerNight(stage) : createSchoolyard(stage);
+    case 'autumn':
+      return stage.dark ? createMidAutumn(stage) : createAutumnDay(stage);
+    case 'winter':
+      return { ...createSnowfield(stage), ...(stage.dark && createSleigh(stage)) };
+  }
 }
 
 /**

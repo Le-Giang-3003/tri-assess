@@ -51,6 +51,11 @@
 .dark .login-season {
   --season-strength: 0.75;
 }
+/* Đêm hè đầy sao: trời xanh thẫm thay cho màu nắng. */
+.dark .login-season[data-season='summer'] {
+  --season-top: 70 96 190;
+  --season-bottom: 40 90 110;
+}
 .login-season > canvas {
   background:
     radial-gradient(
@@ -81,9 +86,15 @@
   filter: blur(9px);
   transform-origin: 74% 17%;
 }
+/* Nắng thu rọi qua tán cây nên nằm trên cảnh vật. */
+.login-season[data-season='autumn'] > .login-season-rays {
+  --ray: rgb(255 226 140 / 0.42);
+  --ray-thin: rgb(255 240 190 / 0.34);
+  z-index: 1;
+}
+/* Nền tối là trời đêm nên không có tia nắng. */
 .dark .login-season > .login-season-rays {
-  --ray: rgb(255 214 120 / 0.13);
-  --ray-thin: rgb(255 196 90 / 0.09);
+  display: none;
 }
 .login-season-front {
   z-index: 2;
