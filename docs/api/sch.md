@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.1** · 2026-12-24 |
+| Phiên bản | **1.1.2** · 2026-12-25 |
 | Trạng thái | ✅ Đã hiện thực — 27 endpoint, `FR-SCH-01`…`FR-SCH-13` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -1080,6 +1080,7 @@ export interface UpdateRoomRequest {
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.1.2 | 2026-12-25 | PATCH: dời lượt sang hội đồng khác thì hội đồng **cũ** cũng nhận email và thông báo (`FR-SCH-12`); `notifiedUserCount` đếm cả họ | Không |
 | 1.1.1 | 2026-12-24 | PATCH: ví dụ `Council` của Council 1.1 đổi sang 3 `Reviewer` cho khớp `BR-09` | Không |
 | 1.1.0 | 2026-11-20 | `POST /review-sessions/{id}/cancel` thêm mã `SESSION_DECISION_ALREADY_APPROVED` *(409)* — tiêu chí của `FR-SCH-12` đã áp được sau khi module TRI có bảng `MilestoneDecisions` | Bắt thêm một mã 409 ở màn huỷ lượt *(`SCR-26`)*; ẩn nút Huỷ khi nhóm đã có quyết định đã chốt ở mốc đó |
 | 1.0.0 | 2026-11-02 | Hiện thực 27 endpoint đầu tiên của module (`FR-SCH-01`…`13`). `assignments.councilMemberships` của `GET /auth/me` nay mang **dữ liệu thật** thay vì mảng rỗng | Dựng `SCR-16` *(phần khuôn slot)*, `SCR-24`, `SCR-25`, `SCR-26`, `SCR-30`, `SCR-31`, `SCR-52`. Dùng `councilMemberships` của `/auth/me` để vẽ menu của vai hội đồng |

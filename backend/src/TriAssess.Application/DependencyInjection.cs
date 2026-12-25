@@ -48,6 +48,10 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(AcademicOptions.SectionName))
             .ValidateOnStart();
 
+        services.AddOptions<ReminderOptions>()
+            .Bind(configuration.GetSection(ReminderOptions.SectionName))
+            .ValidateOnStart();
+
         services.AddOptions<AuditLogsOptions>()
             .Bind(configuration.GetSection(AuditLogsOptions.SectionName))
             .ValidateOnStart();
@@ -161,6 +165,7 @@ public static class DependencyInjection
         services.AddScoped<Analytics.Common.CommitFactReader>();
         services.AddScoped<Analytics.Common.MetricCalculator>();
         services.AddScoped<Analytics.Common.EarlyWarningThresholds>();
+        services.AddScoped<Analytics.Common.EarlyWarningReader>();
         services.AddScoped<Analytics.Common.RepositorySyncService>();
         services.AddScoped<Analytics.Common.AnalyticsSnapshotService>();
 
@@ -213,6 +218,7 @@ public static class DependencyInjection
         // ScheduleNotifier (SCH) cùng DecisionNotifier (TRI) dùng — nên nó phải đăng ký ở đây chứ
         // không ở một khối riêng của RPT: hai module kia nạp nó qua DI, không qua RPT.
         services.AddScoped<Reporting.Common.NotificationWriter>();
+        services.AddScoped<Reporting.Common.ReminderService>();
         services.AddScoped<Reporting.Common.RoundSummaryBuilder>();
         services.AddScoped<Reporting.Common.ResearchDatasetBuilder>();
         services.AddScoped<Reporting.Common.RoundSummaryExportProcessor>();

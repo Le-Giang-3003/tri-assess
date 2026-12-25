@@ -25,13 +25,13 @@
 | ACD — Thiết lập học vụ | [acd.md](acd.md) | 2.1.0 | ✅ Đã hiện thực | 28 | 2026-12-24 |
 | REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.3.0 | ✅ Đã hiện thực | 21 | 2026-12-24 |
 | FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.1.0 | ✅ Đã hiện thực | 17 | 2026-11-20 |
-| SCH — Xếp lịch | [sch.md](sch.md) | 1.1.1 | ✅ Đã hiện thực | 27 | 2026-12-24 |
+| SCH — Xếp lịch | [sch.md](sch.md) | 1.1.2 | ✅ Đã hiện thực | 27 | 2026-12-25 |
 | EVD — Minh chứng | [evd.md](evd.md) | 1.0.0 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-11-02 |
 | OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 2.0.0 | ✅ Đã hiện thực | 20 | 2026-12-25 |
 | AI — AI Assessment Service | [ai.md](ai.md) | 1.1.0 | ✅ Đã hiện thực | 10 | 2026-12-16 |
 | ANL — Analytics Engine | [anl.md](anl.md) | 1.1.0 | ✅ Đã hiện thực | 5 | 2026-12-24 |
 | TRI — Triangulation và quyết định | [tri.md](tri.md) | 1.1.0 | ✅ Đã hiện thực | 22 | 2026-12-25 |
-| RPT — Báo cáo | [rpt.md](rpt.md) | 1.0.1 | ✅ Đã hiện thực | 13 | 2026-12-25 |
+| RPT — Báo cáo | [rpt.md](rpt.md) | 1.0.2 | ✅ Đã hiện thực | 13 | 2026-12-25 |
 
 **Chỉ endpoint đã hiện thực mới có trong tài liệu này** — đó là hợp đồng frontend gọi được ngay. Module
 chưa có thì file để trống. Danh sách endpoint *dự kiến* (để backend lên kế hoạch, **không phải hợp đồng**)

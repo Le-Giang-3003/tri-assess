@@ -124,6 +124,67 @@ public sealed class ScheduleNotifier(
     }
 
     /// <summary>
+    /// FR-SCH-12 · Thành viên hội đồng đang giữ một lượt. Gọi TRƯỚC khi dời: sau khi lưu, lượt đã trỏ
+    /// sang hội đồng mới và không còn đường nào biết ai từng giữ nó.
+    /// </summary>
+    public async Task<IReadOnlyList<ScheduleRecipient>> LoadCouncilOfSessionAsync(
+        int reviewSessionId,
+        int teamsPerCouncilSlot,
+        CancellationToken cancellationToken) =>
+        (await LoadRecipientsAsync(s => s.Id == reviewSessionId, teamsPerCouncilSlot, cancellationToken))
+            .Where(r => r.IsLecturer)
+            .ToList();
+
+    /// <summary>
+    /// FR-SCH-12 · Báo cho người KHÔNG còn giữ lượt sau khi lượt chuyển sang hội đồng khác. Người có
+    /// mặt ở cả hai hội đồng đã nhận thông báo đổi lịch nên bị loại ở đây. Trả về số người đã gửi.
+    /// </summary>
+    public async Task<int> NotifyReleasedCouncilAsync(
+        IReadOnlyList<ScheduleRecipient> previousCouncil,
+        int reviewSessionId,
+        string roundName,
+        CancellationToken cancellationToken)
+    {
+        var currentIds = await db.ReviewSessions
+            .Where(s => s.Id == reviewSessionId)
+            .Join(
+                db.CouncilMembers,
+                session => session.CouncilSlot.CouncilId,
+                member => member.CouncilId,
+                (_, member) => member.LecturerId)
+            .ToListAsync(cancellationToken);
+
+        var released = previousCouncil.Where(r => !currentIds.Contains(r.UserId)).ToList();
+        if (released.Count == 0) return 0;
+
+        const string changeNote = "Lượt này đã chuyển sang hội đồng khác; bạn không còn tham gia lượt này.";
+
+        foreach (var recipient in released)
+        {
+            await emailSender.SendReviewScheduleAsync(
+                recipient.Email,
+                recipient.FullName,
+                roundName,
+                recipient.ProjectCode,
+                recipient.Role,
+                recipient.StartAt,
+                recipient.RoomCode,
+                changeNote,
+                cancellationToken);
+        }
+
+        await notifications.WriteAsync(
+            released.Select(r => r.UserId),
+            NotificationTypes.SessionRescheduled,
+            $"Lượt review nhóm {released[0].ProjectCode} của mốc {roundName} đã chuyển hội đồng",
+            changeNote,
+            "/me/schedule",
+            cancellationToken);
+
+        return released.Count;
+    }
+
+    /// <summary>
     /// FR-SCH-13 · Thông báo cho người cũ, người mới VÀ các nhóm liên quan.
     /// </summary>
     /// <remarks>
@@ -252,16 +313,6 @@ public sealed class ScheduleNotifier(
 
         return recipients;
     }
-
-    private sealed record ScheduleRecipient(
-        int UserId,
-        string Email,
-        string FullName,
-        string ProjectCode,
-        string Role,
-        DateTime StartAt,
-        string? RoomCode,
-        bool IsLecturer);
 }
 
 /// <summary>
@@ -276,3 +327,14 @@ public static class ScheduleRoles
     public const string TeamLeader = "TeamLeader";
     public const string TeamMember = "TeamMember";
 }
+
+/// <summary>Một người nhận thư lịch, kèm vai và giờ của lượt.</summary>
+public sealed record ScheduleRecipient(
+    int UserId,
+    string Email,
+    string FullName,
+    string ProjectCode,
+    string Role,
+    DateTime StartAt,
+    string? RoomCode,
+    bool IsLecturer);

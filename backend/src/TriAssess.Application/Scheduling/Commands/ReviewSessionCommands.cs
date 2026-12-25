@@ -117,6 +117,9 @@ public sealed class MoveReviewSessionCommandHandler(
             .Select(s => s.Position)
             .ToListAsync(cancellationToken);
 
+        var previousCouncil = await notifier.LoadCouncilOfSessionAsync(
+            session.Id, round.TeamsPerCouncilSlot, cancellationToken);
+
         session.CouncilSlotId = councilSlot.Id;
         session.Position = NextPosition(occupiedPositions, round.TeamsPerCouncilSlot);
 
@@ -135,6 +138,10 @@ public sealed class MoveReviewSessionCommandHandler(
             "Lượt review của nhóm đã được xếp lại.",
             NotificationTypes.SessionRescheduled,
             cancellationToken);
+
+        // FR-SCH-12 · hội đồng cũ cũng phải biết, nếu không họ vẫn tới buổi đã không còn của mình.
+        notified += await notifier.NotifyReleasedCouncilAsync(
+            previousCouncil, session.Id, round.Name, cancellationToken);
 
         return await BuildChangeDtoAsync(
             db, session.Id, lockResult, notified, round.TeamsPerCouncilSlot, cancellationToken);
