@@ -210,10 +210,7 @@ public sealed class DecisionDocumentDto
 /// </summary>
 /// <remarks>
 /// <para>
-/// Trả về văn bản đã dựng, không trả file: FR-TRI-09 nói <i>"generate the minutes or the revision
-/// sheet"</i>, và một văn bản cho frontend hiện và in được là đủ cho giai đoạn này. Khi cần file
-/// thật thì nó dùng <c>IGeneratedReportStore</c> và mẫu job của <c>GeneratedReports</c> — hợp đồng
-/// API không đổi.
+/// Trả về văn bản đã dựng để frontend hiện; bản tệp là <see cref="ExportDecisionDocumentQuery"/>.
 /// </para>
 /// <para>
 /// <b>Bảng yêu cầu chỉnh sửa chỉ có nghĩa khi có mục cần xử lý</b>: kết luận
@@ -228,26 +225,70 @@ public sealed record GetDecisionDocumentQuery(int DecisionId) : IRequest<Decisio
 /// <para>Quy tắc: BR-23 · NFR-05 (lớp 2).
 /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE.</para>
 /// </remarks>
-public sealed class GetDecisionDocumentQueryHandler(
-    IApplicationDbContext db,
-    TriangulationAccess access)
+public sealed class GetDecisionDocumentQueryHandler(DecisionDocumentReader reader)
     : IRequestHandler<GetDecisionDocumentQuery, DecisionDocumentDto>
 {
     public async Task<DecisionDocumentDto> Handle(
         GetDecisionDocumentQuery request,
+        CancellationToken cancellationToken) =>
+        (await reader.ReadAsync(request.DecisionId, cancellationToken)).Document;
+}
+
+/// <summary>FR-TRI-09 · Tải biên bản kèm bảng yêu cầu chỉnh sửa ra <c>.docx</c>.</summary>
+/// <remarks>
+/// Là Query dù sinh ra một tệp: nó không đổi dữ liệu và không lưu tệp lại — cùng lý do với
+/// <c>ExportTraceabilityMatrixQuery</c> (FR-REG-10).
+/// </remarks>
+/// <param name="DecisionId">Quyết định.</param>
+public sealed record ExportDecisionDocumentQuery(int DecisionId) : IRequest<ExportedFile>;
+
+/// <summary>FR-TRI-09 · Đọc đúng dữ liệu mà màn hình hiện rồi kết xuất ra tệp.</summary>
+/// <remarks>Quy tắc: BR-23 · NFR-05 (lớp 2). Lỗi: NOT_FOUND · FORBIDDEN_ROLE.</remarks>
+public sealed class ExportDecisionDocumentQueryHandler(
+    DecisionDocumentReader reader,
+    IDecisionDocumentExporter exporter)
+    : IRequestHandler<ExportDecisionDocumentQuery, ExportedFile>
+{
+    public async Task<ExportedFile> Handle(
+        ExportDecisionDocumentQuery request,
+        CancellationToken cancellationToken)
+    {
+        var (document, items) = await reader.ReadAsync(request.DecisionId, cancellationToken);
+
+        return exporter.ExportMinutes(document, items);
+    }
+}
+
+/// <summary>Một mục của bảng yêu cầu chỉnh sửa, hạn đã quy về hạn chung khi mục không có hạn riêng.</summary>
+public sealed record RevisionSheetItem(
+    string Code,
+    string Priority,
+    string Title,
+    string? Description,
+    DateTime? DueAt,
+    string Status);
+
+/// <summary>
+/// FR-TRI-09 · Đọc biên bản và mục cần xử lý, kèm phép kiểm quyền — dùng chung bởi endpoint xem và
+/// endpoint tải để hai bên luôn là cùng một nội dung.
+/// </summary>
+public sealed class DecisionDocumentReader(IApplicationDbContext db, TriangulationAccess access)
+{
+    public async Task<(DecisionDocumentDto Document, IReadOnlyList<RevisionSheetItem> Items)> ReadAsync(
+        int decisionId,
         CancellationToken cancellationToken)
     {
         var decision = await db.MilestoneDecisions
             .AsNoTracking()
-            .FirstOrDefaultAsync(d => d.Id == request.DecisionId, cancellationToken)
-            ?? throw new NotFoundException("quyết định", request.DecisionId);
+            .FirstOrDefaultAsync(d => d.Id == decisionId, cancellationToken)
+            ?? throw new NotFoundException("quyết định", decisionId);
 
         var caller = await access.ResolveReaderAsync(
             decision.TeamId, decision.RoundId, cancellationToken);
 
         if (caller.CanSeePublishedOnly && !decision.IsPublished)
         {
-            throw new NotFoundException("quyết định", request.DecisionId);
+            throw new NotFoundException("quyết định", decisionId);
         }
 
         var header = await db.MilestoneDecisions
@@ -261,15 +302,8 @@ public sealed class GetDecisionDocumentQueryHandler(
             .Where(i => i.DecisionId == decision.Id)
             .OrderBy(i => i.SortOrder)
             .ThenBy(i => i.Code)
-            .Select(i => new
-            {
-                i.Code,
-                i.Priority,
-                i.Title,
-                i.Description,
-                i.DueAt,
-                i.Status,
-            })
+            .Select(i => new RevisionSheetItem(
+                i.Code, i.Priority, i.Title, i.Description, i.DueAt ?? decision.RevisionDueAt, i.Status))
             .ToListAsync(cancellationToken);
 
         var revisionSheet = items.Count == 0
@@ -278,7 +312,7 @@ public sealed class GetDecisionDocumentQueryHandler(
                 Environment.NewLine,
                 items.Select(i =>
                 {
-                    var due = (i.DueAt ?? decision.RevisionDueAt)?.ToString("yyyy-MM-dd HH:mm")
+                    var due = i.DueAt?.ToString("yyyy-MM-dd HH:mm")
                         ?? "theo hạn của quyết định";
 
                     var description = string.IsNullOrWhiteSpace(i.Description)
@@ -289,7 +323,7 @@ public sealed class GetDecisionDocumentQueryHandler(
                         + $"· trạng thái: {i.Status}";
                 }));
 
-        return new DecisionDocumentDto
+        var document = new DecisionDocumentDto
         {
             DecisionId = decision.Id,
             TeamCode = header.TeamCode,
@@ -303,5 +337,7 @@ public sealed class GetDecisionDocumentQueryHandler(
             RevisionDueAt = decision.RevisionDueAt,
             FrameworkVersion = decision.FrameworkVersion,
         };
+
+        return (document, items);
     }
 }

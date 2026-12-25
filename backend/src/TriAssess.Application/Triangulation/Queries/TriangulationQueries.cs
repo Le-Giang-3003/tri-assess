@@ -520,26 +520,68 @@ public sealed record GetScoreSheetQuery(int DecisionId) : IRequest<DefenseScoreA
 /// <para>Quy tắc: BR-23 · BR-35 · NFR-05 (lớp 2).
 /// Lỗi: DECISION_STATUS_INVALID · NOT_FOUND · FORBIDDEN_ROLE.</para>
 /// </remarks>
-public sealed class GetScoreSheetQueryHandler(
-    IApplicationDbContext db,
-    TriangulationAccess access)
+public sealed class GetScoreSheetQueryHandler(ScoreSheetReader reader)
     : IRequestHandler<GetScoreSheetQuery, DefenseScoreAggregateDto>
 {
-    public async Task<DefenseScoreAggregateDto> Handle(
+    public Task<DefenseScoreAggregateDto> Handle(
         GetScoreSheetQuery request,
+        CancellationToken cancellationToken) =>
+        reader.ReadAsync(request.DecisionId, cancellationToken);
+}
+
+/// <summary>FR-TRI-09, FR-TRI-13 · Tải phiếu điểm của một quyết định đã công bố ra <c>.xlsx</c>.</summary>
+/// <param name="DecisionId">Quyết định đã công bố ở mốc ma trận điểm.</param>
+public sealed record ExportScoreSheetQuery(int DecisionId) : IRequest<ExportedFile>;
+
+/// <summary>FR-TRI-13 · Đọc đúng bảng điểm mà màn hình hiện rồi kết xuất ra tệp.</summary>
+/// <remarks>
+/// Quy tắc: BR-23 (tệp của sinh viên chỉ có dòng của chính họ) · NFR-05 (lớp 2).
+/// Lỗi: DECISION_STATUS_INVALID · NOT_FOUND · FORBIDDEN_ROLE.
+/// </remarks>
+public sealed class ExportScoreSheetQueryHandler(
+    IApplicationDbContext db,
+    ScoreSheetReader reader,
+    IDecisionDocumentExporter exporter)
+    : IRequestHandler<ExportScoreSheetQuery, ExportedFile>
+{
+    public async Task<ExportedFile> Handle(
+        ExportScoreSheetQuery request,
+        CancellationToken cancellationToken)
+    {
+        // Đọc qua reader TRƯỚC: nó là chỗ kiểm quyền.
+        var sheet = await reader.ReadAsync(request.DecisionId, cancellationToken);
+
+        var header = await db.MilestoneDecisions
+            .AsNoTracking()
+            .Where(d => d.Id == request.DecisionId)
+            .Select(d => new { TeamCode = d.Team.ProjectCode, RoundName = d.Round.Name, d.PublishedAt })
+            .FirstAsync(cancellationToken);
+
+        return exporter.ExportScoreSheet(header.TeamCode, header.RoundName, header.PublishedAt, sheet);
+    }
+}
+
+/// <summary>
+/// FR-TRI-13 · Đọc bảng điểm đã chụp, kèm phép kiểm quyền và phép lọc theo người gọi — dùng chung bởi
+/// endpoint xem và endpoint tải.
+/// </summary>
+public sealed class ScoreSheetReader(IApplicationDbContext db, TriangulationAccess access)
+{
+    public async Task<DefenseScoreAggregateDto> ReadAsync(
+        int decisionId,
         CancellationToken cancellationToken)
     {
         var decision = await db.MilestoneDecisions
             .AsNoTracking()
-            .FirstOrDefaultAsync(d => d.Id == request.DecisionId, cancellationToken)
-            ?? throw new NotFoundException("quyết định", request.DecisionId);
+            .FirstOrDefaultAsync(d => d.Id == decisionId, cancellationToken)
+            ?? throw new NotFoundException("quyết định", decisionId);
 
         var caller = await access.ResolveReaderAsync(
             decision.TeamId, decision.RoundId, cancellationToken);
 
         if (caller.CanSeePublishedOnly && !decision.IsPublished)
         {
-            throw new NotFoundException("quyết định", request.DecisionId);
+            throw new NotFoundException("quyết định", decisionId);
         }
 
         if (!decision.IsPublished)

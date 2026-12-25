@@ -141,6 +141,7 @@ export interface MyScoreComponent {
 }
 
 export interface MyResult {
+  decisionId: number;
   roundId: number;
   roundName: string;
   milestoneType: string;

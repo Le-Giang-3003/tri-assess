@@ -8,6 +8,7 @@ import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { useMe } from '@/features/auth/api/auth-api';
 import { useRespondActionItem } from '@/features/tri/api/tri-api';
+import { DecisionFiles } from '@/features/tri/components/DecisionFiles';
 import {
   ACTION_STATUS_LABEL,
   OUTCOME_LABEL,
@@ -194,6 +195,8 @@ function Result({ r, isLeader }: { r: MyResult; isLeader: boolean }) {
             ))}
           </div>
         )}
+
+        <DecisionFiles decisionId={r.decisionId} hasScores={r.outcomeMode === 'ScoreMatrix'} />
       </div>
     </Section>
   );

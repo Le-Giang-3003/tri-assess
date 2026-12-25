@@ -27,6 +27,7 @@ import {
 import { DECISION_STATUS_LABEL, OUTCOME_LABEL, OUTCOME_ORDER, TRI_MESSAGES } from '../labels';
 import type { Decision, DecisionStudentOutcome, MilestoneOutcome, OutcomeMode } from '../types';
 import { ActionItems } from './ActionItems';
+import { DecisionFiles } from './DecisionFiles';
 import { AggregateView } from './ScoresTab';
 
 /** Kết luận chỉ chọn được bằng hoặc xấu hơn gợi ý (BR-28) — nút tốt hơn không được vẽ ra để rồi bị 409. */
@@ -390,6 +391,7 @@ function PublishedDocuments({
           {(a) => <AggregateView a={a} title="Bảng điểm đã chụp lúc công bố" />}
         </Loaded>
       )}
+      <DecisionFiles decisionId={decision.id} hasScores={outcomeMode === 'ScoreMatrix'} />
     </div>
   );
 }

@@ -205,6 +205,8 @@ public static class DependencyInjection
         services.AddScoped<Triangulation.Common.ClaimResultRecomputeService>();
         services.AddScoped<Triangulation.Common.RevisionFollowUpService>();
         services.AddScoped<Triangulation.Queries.DecisionReader>();
+        services.AddScoped<Triangulation.Queries.DecisionDocumentReader>();
+        services.AddScoped<Triangulation.Queries.ScoreSheetReader>();
         services.AddScoped<Triangulation.Queries.CarryOverReader>();
 
         // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────

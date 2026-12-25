@@ -7,13 +7,13 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**4 controller class · 25 action.** Mục lục cả 222 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/tri.md`](../tri.md), và **nó đúng khi hai bên lệch**.
+**4 controller class · 27 action.** Mục lục cả 224 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/tri.md`](../tri.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
 | [`TriangulationController`](#triangulationcontroller) | `/api/v1` | 7 |
 | [`ActionItemsController`](#actionitemscontroller) | `/api/v1/action-items` | 5 |
-| [`DecisionsController`](#decisionscontroller) | `/api/v1/decisions` | 10 |
+| [`DecisionsController`](#decisionscontroller) | `/api/v1/decisions` | 12 |
 | [`CarryOversController`](#carryoverscontroller) | `/api/v1/rounds/{roundId:int}` | 3 |
 
 ---
@@ -144,7 +144,7 @@ Ghi chú là BẮT BUỘC ⚠ SRS §5.4 #10: nhóm gửi lại được nếu c�
 
 ## DecisionsController
 
-`/api/v1/decisions` · `DecisionsController.cs` · 10 action · lớp 1: `đã đăng nhập`
+`/api/v1/decisions` · `DecisionsController.cs` · 12 action · lớp 1: `đã đăng nhập`
 
 TRI · Quyết định mốc, mục cần xử lý và bảng điểm (`docs/api/tri.md`, FR-TRI-06…09, FR-TRI-11…13).
 
@@ -227,6 +227,22 @@ Trả văn bản đã dựng để frontend hiện và in; sinh viên chỉ đ�
 FR-TRI-13 · Bảng điểm của một quyết định đã công bố.
 
 Đọc từ bảng điểm ĐÃ CHỤP lúc công bố, không tính lại — nhờ vậy con số trên tay sinh viên và con số trong hệ thống là một. Sinh viên chỉ thấy điểm của CHÍNH MÌNH, và không thấy từng thành viên hội đồng đã cho bao nhiêu (BR-23). Lỗi: DECISION_STATUS_INVALID · NOT_FOUND · FORBIDDEN_ROLE.
+
+### `GET /api/v1/decisions/{id:int}/minutes-document/file`
+
+*Action* `DownloadMinutesDocument` · *Quyền* kế thừa lớp controller
+
+FR-TRI-09 · Tải biên bản và bảng yêu cầu chỉnh sửa ra tệp Word.
+
+Cùng dữ liệu và cùng quyền với `GET /decisions/{id}/minutes-document`. Trả TỆP nên không có envelope. Quyết định chưa công bố thì tệp ghi rõ là chưa có hiệu lực. Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+
+### `GET /api/v1/decisions/{id:int}/score-sheet/file`
+
+*Action* `DownloadScoreSheet` · *Quyền* kế thừa lớp controller
+
+FR-TRI-13 · Tải phiếu điểm của một quyết định đã công bố ra tệp Excel.
+
+Cùng dữ liệu và cùng quyền với `GET /decisions/{id}/score-sheet`: tệp của sinh viên chỉ có dòng của chính họ (BR-23). Trả TỆP nên không có envelope. Lỗi: DECISION_STATUS_INVALID · NOT_FOUND · FORBIDDEN_ROLE.
 
 ### `POST /api/v1/decisions/{id:int}/action-items`
 

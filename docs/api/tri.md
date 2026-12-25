@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.1** · 2026-12-25 |
-| Trạng thái | ✅ **Đã hiện thực** — 22 mục tài liệu (25 action), `FR-TRI-01`…`FR-TRI-14` |
+| Phiên bản | **1.2.0** · 2026-12-25 |
+| Trạng thái | ✅ **Đã hiện thực** — 23 mục tài liệu (27 action), `FR-TRI-01`…`FR-TRI-14` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
 Đây là lõi của hệ thống; mười một module kia tồn tại để cấp dữ liệu cho nó. **Ba luật của module,
@@ -371,6 +371,17 @@ kiểm lại vì công bố không hoàn lại).
 **Quyền** `+council(session)` \| `+supervisor(team)` \| `ProgramManager` \| `+member(team) +published` · `FR-TRI-09`
 
 Trả `DecisionDocument`. `revisionSheet` là `null` khi quyết định không có mục cần xử lý nào.
+
+## `GET /decisions/{id}/minutes-document/file` · `GET /decisions/{id}/score-sheet/file`
+
+**Quyền** như `minutes-document` · `FR-TRI-09`, `FR-TRI-13`
+
+Trả **tệp**, không có envelope: biên bản kèm bảng yêu cầu chỉnh sửa là `.docx`, phiếu điểm là `.xlsx`.
+Nội dung đúng bằng hai endpoint JSON cùng tên, nên tệp phiếu điểm của sinh viên chỉ có dòng của chính
+họ (`BR-23`). Tên tệp ở `Content-Disposition`. Mọi giờ trong tệp là giờ Việt Nam. Biên bản tải trước khi
+công bố ghi rõ là chưa có hiệu lực.
+
+**Lỗi riêng** (chỉ `score-sheet/file`): `409 DECISION_STATUS_INVALID` — chưa công bố.
 
 ## `POST /decisions/{id}/action-items` · `PATCH` / `DELETE /action-items/{id}`
 
@@ -784,3 +795,4 @@ export interface DecisionDocument {
 | 1.0.1 | 2026-12-09 | Dòng `Rejected` của `approvals[]` không còn bị xoá khi gửi duyệt lại; người từng từ chối ký duyệt được. Không đổi field | Nếu đang đếm chữ ký bằng `approvals.length` thì đổi sang đếm `decision === 'Approved'` (đã là yêu cầu của `BR-09`). Hiện `comment` của dòng `Rejected` cả khi quyết định đã `PendingApproval` |
 | 1.1.0 | 2026-12-25 | Thêm mã `409 ROUND_CRITERIA_NOT_CONFIGURED` ở `submit-for-approval` và `publish`: mốc ra kết luận mà không có khung riêng (Council 2) thì không gửi duyệt hay công bố được. Trước đó một quyết định không có gì để chấm vẫn đi qua. Phép chặn này là **tạm**, chờ chốt cách chấm Council 2 (Report 3 §5.4 #7) | Hiện thông điệp riêng cho mã này; đừng mời người dùng thử lại |
 | 1.1.1 | 2026-12-25 | PATCH: kết quả nhận định được tính ngay sau khi khoá đánh giá và sau mỗi lần ghi quan sát, không còn chờ job 5 phút (`FR-OBS-10`, `NFR-03`) | Nạp lại ma trận sau khi khoá |
+| 1.2.0 | 2026-12-25 | Thêm `GET /decisions/{id}/minutes-document/file` (`.docx`) và `GET /decisions/{id}/score-sheet/file` (`.xlsx`). Hai endpoint JSON giữ nguyên | Gọi bằng hàm tải tệp, không đọc envelope |

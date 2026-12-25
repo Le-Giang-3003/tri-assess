@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useMe } from '@/features/auth/api/auth-api';
-import { apiRequest } from '@/lib/api-client';
+import { apiDownload, apiRequest } from '@/lib/api-client';
 
 import type { MyResult } from '../types';
 import { MyResultsPage } from './MyResultsPage';
@@ -12,6 +12,7 @@ import { MyResultsPage } from './MyResultsPage';
 vi.mock('@/lib/api-client', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   apiRequest: vi.fn(),
+  apiDownload: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('@/features/auth/api/auth-api', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
@@ -19,6 +20,8 @@ vi.mock('@/features/auth/api/auth-api', async (orig) => ({
 }));
 
 const result = {
+  decisionId: 41,
+  outcomeMode: 'ClaimCeiling',
   roundId: 1,
   roundName: 'Review 1',
   teamId: 7,
@@ -71,5 +74,17 @@ describe('MyResultsPage', () => {
     renderAs(false);
     expect(await screen.findByText('Bổ sung test')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Gửi phản hồi' })).toBeNull();
+  });
+
+  it('downloads the minutes; no score sheet when the milestone has no score matrix', async () => {
+    renderAs(false);
+    fireEvent.click(await screen.findByRole('button', { name: 'Tải biên bản (Word)' }));
+    await waitFor(() =>
+      expect(apiDownload).toHaveBeenCalledWith(
+        '/decisions/41/minutes-document/file',
+        'bien-ban-41.docx',
+      ),
+    );
+    expect(screen.queryByRole('button', { name: 'Tải phiếu điểm (Excel)' })).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.2** · 2026-12-25 |
+| Phiên bản | **1.1.0** · 2026-12-25 |
 | Trạng thái | ✅ Đã hiện thực — 13 mục / 14 action, `FR-RPT-01`…`05` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -339,6 +339,7 @@ dữ liệu của người đã ký đồng ý đã rời hệ thống bao nhiê
   "success": true,
   "data": [
     {
+      "decisionId": 41,
       "roundId": 12,
       "roundName": "Hội đồng 1.1 — Fall 2026",
       "milestoneType": "EligibilityCommittee",
@@ -552,6 +553,8 @@ export interface MyScoreComponent {
 }
 
 export interface MyResult {
+  /** Dùng cho hai đường tải tệp của tri.md: `/decisions/{id}/minutes-document/file` và `/score-sheet/file`. */
+  decisionId: number;
   roundId: number;
   roundName: string;
   milestoneType: string;
@@ -602,3 +605,4 @@ export interface MarkAllNotificationsReadResult {
 | 1.0.0 | 2026-11-22 | Hiện thực 13 mục / 14 action đầu tiên: `FR-RPT-01`…`05` | Không — module mới |
 | 1.0.1 | 2026-12-25 | PATCH: ghi rõ `EarlyWarning` phát khi nào. Loại này có từ 1.0.0 nhưng tới nay mới có chỗ gửi (`FR-OBS-09`) | Không |
 | 1.0.2 | 2026-12-25 | PATCH: bốn loại `RegistrationOpened`, `LockAtApproaching`, `SubmissionSealed`, `ActionItemDue` nay có job gửi (trước đó chỉ có tên trong danh mục); `EarlyWarning` thêm hai lúc phát: trước mốc (`FR-ANL-04`) và khi quyết định quá hạn công bố (`BR-29`). Bảng *Khi nào thông báo theo thời gian được gửi* | Không |
+| 1.1.0 | 2026-12-25 | Thêm field `decisionId` vào mỗi dòng của `GET /me/results` để tải biên bản và phiếu điểm (`tri.md` 1.2.0) | Tuỳ chọn: hiện nút tải |

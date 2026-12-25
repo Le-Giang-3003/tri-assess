@@ -2760,5 +2760,7 @@
   "Hạn sửa (giờ Việt Nam)": "Revision deadline (Vietnam time)",
   "Quá hạn mà còn mục bắt buộc chưa xác minh thì kết luận chuyển thành Làm lại.": "If a mandatory item is still unverified after the deadline, the outcome becomes Redo.",
   "Thêm ít nhất một mục bắt buộc ở phần Mục cần xử lý bên dưới rồi mới lưu được.": "Add at least one mandatory item under Action items below before saving.",
-  "Hạn sửa: {0}": "Revision deadline: {0}"
+  "Hạn sửa: {0}": "Revision deadline: {0}",
+  "Tải biên bản (Word)": "Download minutes (Word)",
+  "Tải phiếu điểm (Excel)": "Download score sheet (Excel)"
 }

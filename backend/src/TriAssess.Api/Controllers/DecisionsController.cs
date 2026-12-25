@@ -248,6 +248,47 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
         CancellationToken cancellationToken) =>
         Payload(await sender.Send(new GetScoreSheetQuery(id), cancellationToken));
 
+    /// <summary>FR-TRI-09 · Tải biên bản và bảng yêu cầu chỉnh sửa ra tệp Word.</summary>
+    /// <remarks>
+    /// Cùng dữ liệu và cùng quyền với <c>GET /decisions/{id}/minutes-document</c>. Trả TỆP nên không
+    /// có envelope. Quyết định chưa công bố thì tệp ghi rõ là chưa có hiệu lực.
+    /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+    /// </remarks>
+    /// <param name="id">Quyết định.</param>
+    /// <param name="cancellationToken">Token huỷ.</param>
+    [HttpGet("{id:int}/minutes-document/file")]
+    [Produces("application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DownloadMinutesDocument(int id, CancellationToken cancellationToken)
+    {
+        var file = await sender.Send(new ExportDecisionDocumentQuery(id), cancellationToken);
+
+        return File(file.Content, file.ContentType, file.FileName);
+    }
+
+    /// <summary>FR-TRI-13 · Tải phiếu điểm của một quyết định đã công bố ra tệp Excel.</summary>
+    /// <remarks>
+    /// Cùng dữ liệu và cùng quyền với <c>GET /decisions/{id}/score-sheet</c>: tệp của sinh viên chỉ
+    /// có dòng của chính họ (BR-23). Trả TỆP nên không có envelope.
+    /// Lỗi: DECISION_STATUS_INVALID · NOT_FOUND · FORBIDDEN_ROLE.
+    /// </remarks>
+    /// <param name="id">Quyết định đã công bố.</param>
+    /// <param name="cancellationToken">Token huỷ.</param>
+    [HttpGet("{id:int}/score-sheet/file")]
+    [Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DownloadScoreSheet(int id, CancellationToken cancellationToken)
+    {
+        var file = await sender.Send(new ExportScoreSheetQuery(id), cancellationToken);
+
+        return File(file.Content, file.ContentType, file.FileName);
+    }
+
     /// <summary>FR-TRI-07 · Thêm một mục cần xử lý vào nháp quyết định.</summary>
     /// <remarks>
     /// Mã của mục do server sinh (<c>AI-01</c>, <c>AI-02</c>…): nó là khoá nghiệp vụ cùng quyết
