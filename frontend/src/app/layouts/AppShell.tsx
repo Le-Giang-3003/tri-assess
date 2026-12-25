@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
 
+import { SeasonalBackdrop } from './SeasonalBackdrop';
 import { UserMenu } from './UserMenu';
 
 const COLLAPSED_KEY = 'triassess.sidebar-collapsed';
@@ -336,7 +337,8 @@ export function AppShell() {
           Bỏ qua điều hướng
         </a>
 
-        <div className="app-shell flex min-h-svh flex-col">
+        <div className="app-shell relative isolate flex min-h-svh flex-col">
+          <SeasonalBackdrop />
           <div className="flex min-h-svh flex-1">
             <aside
               className={cn(
