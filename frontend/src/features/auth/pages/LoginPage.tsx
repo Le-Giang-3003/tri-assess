@@ -13,6 +13,7 @@ import { AuthLayout } from '../components/AuthLayout';
 import { ForgotPasswordForm } from '../components/ForgotPasswordForm';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { PasswordSignInForm } from '../components/PasswordSignInForm';
+import { SeasonalEffect } from '../components/SeasonalEffect';
 import { useLandAfterSignIn } from '../hooks/useLandAfterSignIn';
 
 /** SCR-01 · Login presentation; authentication and landing rules stay in existing hooks. */
@@ -42,7 +43,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout backdrop={<SeasonalEffect />}>
       <div className="login-panel">
         <div className="login-panel-heading">
           <h1>{mode === 'forgot' ? 'Quên mật khẩu?' : 'Đăng nhập'}</h1>
