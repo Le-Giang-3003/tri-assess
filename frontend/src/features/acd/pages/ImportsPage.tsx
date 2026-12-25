@@ -15,9 +15,11 @@ import { Hint } from '@/components/common/Hint';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { UploadButton } from '@/components/common/UploadButton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useMe } from '@/features/auth/api/auth-api';
+import { useUploadProgress } from '@/hooks/useUploadProgress';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { useSession } from '@/stores/session';
 
@@ -155,12 +157,13 @@ function Uploader({
   onStarted: (id: number) => void;
 }) {
   const start = useStartImport(termId);
+  const [sent, trackUpload] = useUploadProgress();
   const info = KINDS[kind];
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const file = new FormData(e.currentTarget).get('file');
     if (!(file instanceof File) || file.size === 0) return;
-    void start.mutateAsync({ kind, file }).then(
+    void start.mutateAsync({ kind, file, onUploadProgress: trackUpload() }).then(
       (b) => {
         onStarted(b.id);
         (e.target as HTMLFormElement).reset();
@@ -187,14 +190,10 @@ function Uploader({
           />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-muted-foreground text-xs">Chọn file đã điền dữ liệu để bắt đầu.</p>
-            <Button type="submit" disabled={start.isPending} className="h-10 px-5">
-              {start.isPending ? (
-                <LoaderCircle className="animate-spin" aria-hidden="true" />
-              ) : (
-                <FileUp aria-hidden="true" />
-              )}
-              {start.isPending ? 'Đang gửi file…' : 'Bắt đầu import'}
-            </Button>
+            <UploadButton type="submit" pending={start.isPending} sent={sent} className="h-10 px-5">
+              <FileUp aria-hidden="true" />
+              Bắt đầu import
+            </UploadButton>
           </div>
         </div>
         {start.error && (

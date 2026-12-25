@@ -179,7 +179,7 @@ Mọi nhóm kế thừa default/hover/pressed/focus/disabled/pending khi thích 
 | Page/Section/panel | Plain hoặc border panel; title/context/action | Heading/region name; không cả card clickable khi có link con | Grid theo nội dung; tránh card lồng, không card library |
 | Loaded/Skeleton/empty/error | Skeleton gần layout đích; empty giải thích, error retry có sẵn | aria-busy+tên tải, role=status ngắn, không đọc từng thanh | Error không thành empty; đổi refetch-cache behavior cần duyệt riêng |
 | Read-only/disabled/locked | Readonly copy được, disabled không khả dụng, locked có nhãn/lý do thật | Không chỉ opacity; giữ guards/fieldset, không mở khóa quyền | Lý do đọc được trên touch; không giấu action vì thẩm mỹ |
-| Progress/lifecycle | Part/whole hợp lệ, lifecycle trạng thái có chữ | Tên/value/text; processing không có% dùng indeterminate | Tử/mẫu rõ, reflow/scroll; HTML/CSS/SVG dạng đơn giản |
+| Progress/lifecycle | Part/whole hợp lệ, lifecycle trạng thái có chữ; nút gửi file (UploadButton) hiện % byte đã gửi thật, gửi đủ thì đổi sang “Đang xử lý…” | Tên/value/text; processing không có% dùng indeterminate | Tử/mẫu rõ, reflow/scroll; HTML/CSS/SVG dạng đơn giản |
 
 Reuse PillarLabel, TeamTabs, TeamTraceabilityLine, TermPicker và feature editor/ledger. Không tạo abstraction chỉ đổi tên hoặc ép mẫu composition; không cần component mới nếu mã hiện có đáp ứng.
 

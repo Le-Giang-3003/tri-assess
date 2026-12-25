@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 import { HoldButton } from './HoldButton';
+import { UploadButton } from './UploadButton';
 
 /**
  * Hành động khó đảo ngược, xác nhận ngay trong dòng thay vì hộp thoại: bấm lần đầu mở ra câu nói
@@ -20,6 +21,7 @@ export function InlineConfirm({
   disabled,
   canConfirm = true,
   hold,
+  sent,
   onConfirm,
   children,
   variant = 'default',
@@ -32,6 +34,8 @@ export function InlineConfirm({
   disabled?: boolean;
   canConfirm?: boolean;
   hold?: boolean;
+  /** Thao tác gửi file: phần đã gửi, lấy từ `useUploadProgress`. */
+  sent?: number;
   onConfirm: () => Promise<unknown> | void;
   children?: ReactNode;
   variant?: 'outline' | 'default' | 'create' | 'destructive';
@@ -102,6 +106,14 @@ export function InlineConfirm({
       <div className="flex flex-wrap gap-2">
         {hold ? (
           <HoldButton {...confirmProps} onConfirm={confirm} />
+        ) : sent !== undefined ? (
+          <UploadButton
+            {...confirmProps}
+            type="button"
+            pending={!!pending}
+            sent={sent}
+            onClick={confirm}
+          />
         ) : (
           <Button {...confirmProps} type="button" onClick={confirm} />
         )}
