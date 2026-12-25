@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
-import { type Season, seasonOfMonth } from './season';
+import { useSeason } from './choice';
+import type { Season } from './season';
 
 export interface SeasonLook {
   season: Season;
@@ -12,27 +13,28 @@ export interface SeasonLook {
 type StartSeason = (look: SeasonLook) => () => void;
 
 /**
- * Chạy hiệu ứng của mùa hiện tại, vẽ lại khi đổi nền sáng/tối hoặc đổi "giảm chuyển động".
+ * Chạy hiệu ứng của mùa đang chọn (`off` thì không chạy), vẽ lại khi đổi mùa, đổi nền sáng/tối hoặc đổi "giảm chuyển động".
  * `load` phải giữ nguyên giữa các lần render (hàm ở ngoài component hoặc `useCallback`).
  */
-export function useSeasonEffect(load: () => Promise<StartSeason>): Season {
-  const [season] = useState(() => seasonOfMonth(new Date().getMonth() + 1));
+export function useSeasonEffect(load: () => Promise<StartSeason>): Season | 'off' {
+  const season = useSeason();
 
   useEffect(() => {
+    if (season === 'off') return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const themeObserver = new MutationObserver(() => restart());
     let start: StartSeason | undefined;
     let stop: (() => void) | undefined;
     let left = false;
 
-    function restart() {
+    const restart = () => {
       stop?.();
       stop = start?.({
         season,
         dark: document.documentElement.classList.contains('dark'),
         still: reducedMotion.matches,
       });
-    }
+    };
     // Nạp sau để nội dung trang hiện trước.
     const begin = async () => {
       const loaded = await load();

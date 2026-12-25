@@ -126,11 +126,34 @@
   line-height: 20px;
 }
 /* Ngoài `.login-frame` và nằm trên lớp mùa phía trước (z-index 2), nếu không cành cây che mất nút. */
-.login-language {
+.login-tools {
   position: absolute;
   z-index: 3;
   top: 20px;
   right: clamp(16px, 4vw, 112px);
+  display: flex;
+  gap: 8px;
+}
+.login-season-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-season-trigger:hover,
+.login-season-trigger[data-state='open'] {
+  background: var(--login-wash);
+}
+.login-narrow {
+  display: none;
+}
+.login-language {
   display: flex;
   padding: 2px;
   border: 1px solid var(--border-subtle);
@@ -633,12 +656,23 @@
     justify-content: center;
   }
 }
+/* Màn hẹp: thu gọn hai nút ở góc phải để không che tên và mô tả của hệ thống. */
+@media (max-width: 767px) {
+  .login-wide {
+    display: none;
+  }
+  .login-narrow {
+    display: inline;
+  }
+}
+@media (max-width: 599px) {
+  .login-brand > span {
+    display: none;
+  }
+}
 @media (max-width: 479px) {
   .login-frame {
     padding-inline: 16px;
-  }
-  .login-brand > span {
-    display: none;
   }
   .login-panel {
     padding: 24px 20px;
