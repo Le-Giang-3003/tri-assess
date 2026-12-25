@@ -1223,7 +1223,8 @@
 .record-scroll {
   max-height: min(32rem, 65svh);
   overflow: auto;
-  overscroll-behavior: contain;
+  /* Chỉ chặn chiều ngang: chặn cả chiều dọc thì lăn chuột trên danh sách ngắn trang đứng yên. */
+  overscroll-behavior-x: contain;
   scrollbar-gutter: stable;
 }
 @media (max-width: 639px) {
