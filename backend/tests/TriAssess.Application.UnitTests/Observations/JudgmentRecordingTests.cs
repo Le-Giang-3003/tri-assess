@@ -3,6 +3,7 @@ using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Commands;
 using TriAssess.Application.Observations.Common;
 using TriAssess.Application.Observations.Queries;
+using TriAssess.Domain.Academic;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Identity;
@@ -316,6 +317,68 @@ public sealed class JudgmentRecordingTests
         // không làm hỏng tính độc lập của ba trụ.
         result.IsIndustryVisible.Should().BeTrue();
         result.IndustryEvidence.Should().NotBeNull();
+    }
+
+    // ── NFR-03, FR-OBS-10 · kết quả nhận định có ngay, không chờ job 5 phút ─────
+
+    [Fact]
+    public async Task Ghi_danh_gia_va_khoa_deu_tinh_ket_qua_nhan_dinh_NGAY()
+    {
+        using var f = new ObservationFixture();
+        var claim = f.WithManualClaim("R1-01", ClaimSourcePillars.External);
+        f.WithSession();
+        f.OpenSession();
+        f.AsReviewer();
+
+        await f.ReplaceExternal().Handle(
+            new ReplaceExternalJudgmentsCommand(f.Session!.Id, [Level(claim.Id, ClaimLevels.Pass)]),
+            default);
+
+        (await f.Db.Context.ClaimResults.AsNoTracking().SingleAsync()).FinalValue
+            .Should().Be(ClaimValueCoding.LevelPass);
+
+        // Bỏ kết quả đi để biết chính việc KHOÁ cũng tính, không phải còn lại từ lần ghi trước.
+        await f.Db.Context.ClaimResults.ExecuteDeleteAsync();
+        f.Db.Context.ChangeTracker.Clear();
+
+        f.AsChair();
+        await f.LockJudgments().Handle(new LockJudgmentsCommand(f.Session.Id), default);
+
+        (await f.Db.Context.ClaimResults.CountAsync()).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Tinh_ket_qua_LOI_thi_danh_gia_vua_ghi_van_duoc_luu()
+    {
+        using var f = new ObservationFixture();
+        var claim = f.WithManualClaim("R1-01", ClaimSourcePillars.External);
+        f.WithSession();
+        f.OpenSession();
+        f.AsReviewer();
+
+        // Mất bảng kết quả = phép tính chắc chắn hỏng, ở đúng chỗ sau khi đánh giá đã lưu.
+        await f.Db.Context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = OFF; DROP TABLE ClaimResults;");
+
+        var result = await f.ReplaceExternal().Handle(
+            new ReplaceExternalJudgmentsCommand(f.Session!.Id, [Level(claim.Id, ClaimLevels.Pass)]),
+            default);
+
+        result.Claims.Single().Level.Should().Be(ClaimLevels.Pass);
+        (await f.Db.Context.ClaimObservations.AsNoTracking().CountAsync()).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Moc_da_dong_thi_khong_tinh_lai()
+    {
+        using var f = new ObservationFixture();
+        f.WithManualClaim("R1-01", ClaimSourcePillars.External);
+        f.WithSession();
+        f.Db.Context.AssessmentRounds.Single(r => r.Id == f.Round.Id).Status = RoundStatuses.Closed;
+        f.Db.Context.SaveChanges();
+
+        await f.Recompute().RecomputeTeamAsync(f.Team.Id, f.Round.Id, default);
+
+        (await f.Db.Context.ClaimResults.AnyAsync()).Should().BeFalse();
     }
 
     // ── FR-OBS-04 · ghi chú bắt buộc sau khi khoá (dữ liệu RQ2) ────────────────

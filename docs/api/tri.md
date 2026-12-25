@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.0** · 2026-12-25 |
+| Phiên bản | **1.1.1** · 2026-12-25 |
 | Trạng thái | ✅ **Đã hiện thực** — 22 mục tài liệu (25 action), `FR-TRI-01`…`FR-TRI-14` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -26,7 +26,9 @@ và cả ba được ép ở backend** (SRS §3.12):
   phần thông tin về kết quả.
 
 `FR-TRI-01`, `FR-TRI-02` phần tính lại và `FR-TRI-10` **không có endpoint**: chúng là hai job nền
-(tính lại mỗi 5 phút; theo dõi hạn sửa mỗi 15 phút).
+(tính lại mỗi 5 phút; theo dõi hạn sửa mỗi 15 phút). Kết quả nhận định
+còn được tính **ngay** (`NFR-03`) sau khi khoá đánh giá, ghi đánh giá External / Internal, kết quả và lỗi demo, điểm
+danh, điểm OGA, và sau một lần chạy AI thành công — nạp lại ma trận sau các thao tác đó là thấy số mới.
 
 ## Tóm tắt
 
@@ -781,3 +783,4 @@ export interface DecisionDocument {
 | 1.0.0 | 2026-11-20 | Hiện thực 22 mục tài liệu (25 action) của `FR-TRI-01`…`FR-TRI-14` | Dựng `SCR-41`…`SCR-45`. Ba điều bắt buộc: giới hạn lựa chọn kết luận theo `suggestedOutcome` (`BR-28`) và theo kết luận nhóm (`BR-35`); hiện ô `masked` như *"mở sau khi khoá"* chứ không bỏ hẳn (`BR-31`); đếm chữ ký theo `councilMemberCount` chứ không theo `approvals.length` (`BR-09`) |
 | 1.0.1 | 2026-12-09 | Dòng `Rejected` của `approvals[]` không còn bị xoá khi gửi duyệt lại; người từng từ chối ký duyệt được. Không đổi field | Nếu đang đếm chữ ký bằng `approvals.length` thì đổi sang đếm `decision === 'Approved'` (đã là yêu cầu của `BR-09`). Hiện `comment` của dòng `Rejected` cả khi quyết định đã `PendingApproval` |
 | 1.1.0 | 2026-12-25 | Thêm mã `409 ROUND_CRITERIA_NOT_CONFIGURED` ở `submit-for-approval` và `publish`: mốc ra kết luận mà không có khung riêng (Council 2) thì không gửi duyệt hay công bố được. Trước đó một quyết định không có gì để chấm vẫn đi qua. Phép chặn này là **tạm**, chờ chốt cách chấm Council 2 (Report 3 §5.4 #7) | Hiện thông điệp riêng cho mã này; đừng mời người dùng thử lại |
+| 1.1.1 | 2026-12-25 | PATCH: kết quả nhận định được tính ngay sau khi khoá đánh giá và sau mỗi lần ghi quan sát, không còn chờ job 5 phút (`FR-OBS-10`, `NFR-03`) | Nạp lại ma trận sau khi khoá |

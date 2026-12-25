@@ -37,7 +37,7 @@ function useTriMutation<TVars, TData>(fn: (vars: TVars) => Promise<TData>) {
   });
 }
 
-/** FR-TRI-03. Job tính lại chạy mỗi 5 phút nên màn tự làm mới theo chu kỳ, không chờ ai bấm. */
+/** FR-TRI-03. Người khác cũng ghi đánh giá của lượt này, nên màn tự làm mới theo chu kỳ. */
 export function useTriangulationMatrix(sessionId: number) {
   return useQuery({
     queryKey: [...TRI, 'matrix', sessionId],

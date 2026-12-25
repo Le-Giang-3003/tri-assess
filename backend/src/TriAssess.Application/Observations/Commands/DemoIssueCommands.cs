@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Common;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Scheduling;
 
@@ -63,7 +64,8 @@ internal sealed class CreateDemoIssueCommandValidator : AbstractValidator<Create
 public sealed class CreateDemoIssueCommandHandler(
     IApplicationDbContext db,
     ObservationAccess access,
-    DemoIssueReader reader)
+    DemoIssueReader reader,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<CreateDemoIssueCommand, DemoIssueDto>
 {
     public async Task<DemoIssueDto> Handle(
@@ -108,6 +110,7 @@ public sealed class CreateDemoIssueCommandHandler(
 
         db.DemoIssues.Add(issue);
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(session.TeamId, session.RoundId, cancellationToken);
 
         return await reader.ReadOneAsync(issue.Id, cancellationToken);
     }
@@ -148,7 +151,8 @@ internal sealed class UpdateDemoIssueCommandValidator : AbstractValidator<Update
 public sealed class UpdateDemoIssueCommandHandler(
     IApplicationDbContext db,
     ObservationAccess access,
-    DemoIssueReader reader)
+    DemoIssueReader reader,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<UpdateDemoIssueCommand, DemoIssueDto>
 {
     public async Task<DemoIssueDto> Handle(
@@ -185,6 +189,7 @@ public sealed class UpdateDemoIssueCommandHandler(
         issue.WorkflowId = request.WorkflowId;
 
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(session.TeamId, session.RoundId, cancellationToken);
 
         return await reader.ReadOneAsync(issue.Id, cancellationToken);
     }
@@ -211,7 +216,8 @@ public sealed record DeleteDemoIssueCommand(int IssueId) : IRequest;
 /// </remarks>
 public sealed class DeleteDemoIssueCommandHandler(
     IApplicationDbContext db,
-    ObservationAccess access)
+    ObservationAccess access,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<DeleteDemoIssueCommand>
 {
     public async Task Handle(DeleteDemoIssueCommand request, CancellationToken cancellationToken)
@@ -230,6 +236,7 @@ public sealed class DeleteDemoIssueCommandHandler(
 
         db.DemoIssues.Remove(issue);
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(session.TeamId, session.RoundId, cancellationToken);
     }
 }
 

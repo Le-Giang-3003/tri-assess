@@ -5,6 +5,7 @@ using TriAssess.Application.Observations.Common;
 using TriAssess.Application.Observations.Queries;
 using TriAssess.Application.Registration.Common;
 using TriAssess.Application.Reporting.Common;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Ai;
@@ -319,10 +320,15 @@ public sealed class ObservationFixture : IDisposable
         new Application.Analytics.Common.CommitFactReader(Db.Context),
         Clock);
 
+    public ClaimResultRecomputeService Recompute() => new(
+        Db.Context,
+        new ClaimResultEngine(Db.Context, new DerivedObservationEngine(Db.Context, Clock), Clock),
+        NullLogger<ClaimResultRecomputeService>.Instance);
+
     // ── Handler ──────────────────────────────────────────────────────────────────
 
     public ReplaceInternalJudgmentsCommandHandler ReplaceInternal() =>
-        new(Db.Context, Access(), Slots(), Writer(), Oga(), Warnings());
+        new(Db.Context, Access(), Slots(), Writer(), Oga(), Warnings(), Recompute());
 
     public ConfirmContributionsCommandHandler ConfirmContributions() =>
         new(Db.Context, Access(), Clock);
@@ -331,24 +337,24 @@ public sealed class ObservationFixture : IDisposable
         new(Db.Context, Access(), Oga());
 
     public ReplaceOgaScoresCommandHandler ReplaceOga() =>
-        new(Db.Context, Access(), Oga(), Warnings());
+        new(Db.Context, Access(), Oga(), Warnings(), Recompute());
 
     public ReplaceExternalJudgmentsCommandHandler ReplaceExternal() =>
-        new(Db.Context, Access(), Slots(), Writer(), Oga());
+        new(Db.Context, Access(), Slots(), Writer(), Oga(), Recompute());
 
     public ReplaceDemoResultsCommandHandler ReplaceDemoResults() =>
-        new(Db.Context, Access(), DemoResults());
+        new(Db.Context, Access(), DemoResults(), Recompute());
 
     public CreateDemoIssueCommandHandler CreateDemoIssue() =>
-        new(Db.Context, Access(), DemoIssues());
+        new(Db.Context, Access(), DemoIssues(), Recompute());
 
     public ReplaceAttendanceCommandHandler ReplaceAttendance() =>
-        new(Db.Context, Access(), Oga(), Clock);
+        new(Db.Context, Access(), Oga(), Clock, Recompute());
 
     public OpenReviewSessionCommandHandler OpenSessionCommand() => new(Db.Context, Access());
 
     public LockJudgmentsCommandHandler LockJudgments() =>
-        new(Db.Context, Access(), Writer(), Clock);
+        new(Db.Context, Access(), Writer(), Clock, Recompute());
 
     public CloseReviewSessionCommandHandler CloseSession() => new(Db.Context, Access(), Oga());
 

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Common;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Domain.Observations;
 
 namespace TriAssess.Application.Observations.Commands;
@@ -81,7 +82,8 @@ public sealed class ReplaceOgaScoresCommandHandler(
     IApplicationDbContext db,
     ObservationAccess access,
     OgaReader ogaReader,
-    EligibilityWarningNotifier warnings)
+    EligibilityWarningNotifier warnings,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<ReplaceOgaScoresCommand, OgaScoreSetDto>
 {
     public async Task<OgaScoreSetDto> Handle(
@@ -179,6 +181,7 @@ public sealed class ReplaceOgaScoresCommandHandler(
         var baseline = await warnings.ReadBaselineAsync(request.TeamId, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(request.TeamId, roundId: null, cancellationToken);
 
         await warnings.WarnNewFailuresAsync(baseline, cancellationToken);
 

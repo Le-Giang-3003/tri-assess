@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Options;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Domain.Ai;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Registration;
@@ -42,6 +43,7 @@ public sealed class AiRunService(
     AiPromptBuilder promptBuilder,
     AiAccess access,
     IAiAssessmentClient client,
+    ClaimResultRecomputeService claimResults,
     IDateTimeProvider clock,
     IOptions<AiOptions> options,
     ILogger<AiRunService> logger)
@@ -135,6 +137,9 @@ public sealed class AiRunService(
         }
 
         await WriteResultsAsync(run, submission, request, result, cancellationToken);
+
+        // FR-TRI-01 · quan sát Industry lấy từ lần chạy vừa xong, nên tính lại ngay (NFR-03).
+        await claimResults.RecomputeTeamAsync(submission.TeamId, submission.RoundId, cancellationToken);
     }
 
     /// <summary>Lưu kết quả nhận định, nhận xét và trạng thái của một lần chạy thành công.</summary>

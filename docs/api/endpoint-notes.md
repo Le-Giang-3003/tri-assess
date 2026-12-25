@@ -16,7 +16,7 @@ code (IDE tooltip, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR
 interface vẫn ở `docs/api/<module>.md`; khi hai bên lệch thì file module đúng, vì nó được cập nhật
 từ code trong cùng PR (checklist §5 #12). Ở đây chỉ có ghi chú ngắn kèm ràng buộc phân quyền.
 
-Tính tới 2026-12-24 (commit cuối chạm vào `Controllers/`): **222 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
+Tính tới 2026-12-25 (commit cuối chạm vào `Controllers/`): **222 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
 
 **Ghi chú của từng module nằm ở file riêng** — `docs/api/endpoint-notes/<module>.md`. File này chỉ còn
 mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ cũng đang làm đúng một module, nên 11 phần còn lại chỉ làm trôi thanh cuộn.
