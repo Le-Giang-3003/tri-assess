@@ -14,6 +14,7 @@ export function SeasonalBackdrop() {
       startBackdrop(canvas.current!, canvas.current!.closest<HTMLElement>('.app-shell')!, look);
   }, []);
   const season = useSeasonEffect(load);
+  if (season === 'off') return null;
 
   return (
     <div

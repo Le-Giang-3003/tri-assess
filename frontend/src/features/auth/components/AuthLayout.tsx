@@ -7,6 +7,7 @@ import { BrandLogo } from '@/components/common/BrandLogo';
 import { language, LANGUAGES, setLanguage } from '@/lib/i18n';
 
 import { AssessmentTriangle } from './AssessmentTriangle';
+import { SeasonMenu } from './SeasonMenu';
 
 /** Shared presentation for sign-in, recovery and Google callback. */
 export function AuthLayout({ children, backdrop }: { children: ReactNode; backdrop?: ReactNode }) {
@@ -56,18 +57,23 @@ export function AuthLayout({ children, backdrop }: { children: ReactNode; backdr
           </ul>
         </aside>
       </div>
-      <div role="group" aria-label="Ngôn ngữ" className="login-language">
-        {LANGUAGES.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            lang={value}
-            aria-pressed={value === language}
-            onClick={() => setLanguage(value)}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="login-tools">
+        {backdrop && <SeasonMenu />}
+        <div role="group" aria-label="Ngôn ngữ" className="login-language">
+          {LANGUAGES.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              lang={value}
+              aria-label={label}
+              aria-pressed={value === language}
+              onClick={() => setLanguage(value)}
+            >
+              <span className="login-wide">{label}</span>
+              <span className="login-narrow">{value.toUpperCase()}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

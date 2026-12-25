@@ -7,6 +7,7 @@ import { ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 import { THEME_OPTIONS } from '@/constants/theme-options';
 import { useMe, useSignOut } from '@/features/auth/api/auth-api';
+import { SeasonChoices } from '@/features/auth/components/SeasonChoices';
 import { type Language, language, LANGUAGES, setLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
@@ -22,7 +23,7 @@ function initial(fullName: string) {
 
 /**
  * Thanh người dùng ở đáy thanh bên: bấm để mở menu tài khoản (SCR-04), đổi mật khẩu
- * (FR-AUTH-03), giao diện và đăng xuất (FR-AUTH-06). `collapsed` = thanh bên đang thu gọn,
+ * (FR-AUTH-03), giao diện, mùa, ngôn ngữ và đăng xuất (FR-AUTH-06). `collapsed` = thanh bên đang thu gọn,
  * chỉ còn ô chữ cái; tên đầy đủ ở tooltip và trong menu.
  */
 export function UserMenu({
@@ -93,11 +94,12 @@ export function UserMenu({
           side={collapsed ? 'right' : 'top'}
           align={collapsed ? 'end' : 'start'}
           sideOffset={8}
+          collisionPadding={8}
           onCloseAutoFocus={(e) => {
             if (navigating.current) e.preventDefault();
             navigating.current = false;
           }}
-          className="bg-popover text-popover-foreground border-border z-50 w-[max(var(--radix-dropdown-menu-trigger-width),16rem)] rounded-md border p-1 shadow-[0_8px_24px_-12px_rgb(20_26_35/0.35)] dark:shadow-none"
+          className="bg-popover text-popover-foreground border-border z-50 max-h-(--radix-dropdown-menu-content-available-height) w-[max(var(--radix-dropdown-menu-trigger-width),16rem)] overflow-y-auto rounded-md border p-1 shadow-[0_8px_24px_-12px_rgb(20_26_35/0.35)] dark:shadow-none"
         >
           <div className="px-2 pt-2 pb-2.5">
             <p className="truncate text-sm font-medium">{user.fullName}</p>
@@ -137,6 +139,9 @@ export function UserMenu({
               </DropdownMenu.RadioItem>
             ))}
           </DropdownMenu.RadioGroup>
+
+          <DropdownMenu.Separator className="bg-border -mx-1 my-1 h-px" />
+          <SeasonChoices />
 
           <DropdownMenu.Separator className="bg-border -mx-1 my-1 h-px" />
           <DropdownMenu.Label className="text-muted-foreground px-2 pt-1.5 pb-1 text-xs">

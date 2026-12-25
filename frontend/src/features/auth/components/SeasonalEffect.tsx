@@ -22,6 +22,7 @@ export function SeasonalEffect() {
       });
   }, []);
   const season = useSeasonEffect(load);
+  if (season === 'off') return null;
 
   return (
     <>
