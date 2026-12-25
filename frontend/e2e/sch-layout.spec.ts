@@ -182,6 +182,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(
           await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),
         ).toBe(true);
+        // Lưới lịch rảnh phải vừa khung: không cuộn ngang ở bề rộng nào.
+        if (name === 'lecturer' || name === 'team')
+          expect(
+            await page.evaluate(
+              `(() => { const t = document.querySelector('.sch-workspace table'); return t.scrollWidth <= t.parentElement.clientWidth; })()`,
+            ),
+          ).toBe(true);
         expect(errors).toEqual([]);
         await page.screenshot({
           path: `test-results/sch-${name}-${width}-${colorScheme}.png`,
