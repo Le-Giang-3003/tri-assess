@@ -326,6 +326,39 @@ public sealed class ManualSchedulingTests : IDisposable
         result.LockAt.Should().Be(sealedLockAt);
     }
 
+    /// <summary>FR-SCH-12 · hội đồng cũ phải biết, nếu không họ vẫn tới buổi không còn của mình.</summary>
+    [Fact]
+    public async Task Chuyen_sang_hoi_dong_khac_thi_bao_ca_nguoi_KHONG_con_giu_luot()
+    {
+        var before = await CreateCouncil().Handle(
+            new CreateCouncilCommand(
+                _fixture.Round.Id,
+                "C5-01",
+                FullCouncil(),
+                [new SlotAssignmentInput(_fixture.Slots[0].Id, [_fixture.Teams[0].Id])]),
+            default);
+
+        // Lecturer 2 ngồi ở CẢ hai hội đồng; 0 và 1 mới là người bị nhả ra.
+        var after = await CreateCouncil().Handle(
+            new CreateCouncilCommand(_fixture.Round.Id, "C5-02", FullCouncil(2, 3, 4), []), default);
+
+        var targetSlot = _fixture.Slots.First(s => s.StartAt.Date > _fixture.Slots[0].StartAt.Date);
+        _emails.ScheduleNotices.Clear();
+
+        await MoveSession().Handle(
+            new MoveReviewSessionCommand(before.Slots[0].Sessions[0].Id, after.Id, targetSlot.Id), default);
+
+        var released = await _fixture.Db.Context.Notifications
+            .Where(n => n.Title.Contains("đã chuyển hội đồng"))
+            .Select(n => n.UserId)
+            .ToListAsync();
+
+        released.Should().BeEquivalentTo(
+            [_fixture.Lecturers[0].UserId, _fixture.Lecturers[1].UserId]);
+
+        _emails.ScheduleNotices.Count(n => n.ChangeNote!.Contains("không còn tham gia")).Should().Be(2);
+    }
+
     [Fact]
     public async Task Huy_mot_luot_BAT_BUOC_co_ly_do_va_ghi_lai_ly_do_do()
     {

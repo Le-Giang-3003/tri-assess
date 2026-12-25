@@ -30,6 +30,8 @@ public sealed class NotificationWriter(
     IDateTimeProvider clock,
     ILogger<NotificationWriter> logger)
 {
+    private const int TitleMaxLength = 200;
+
     /// <summary>
     /// Ghi một thông báo cho mỗi người nhận và lưu NGAY. Trả về số dòng đã ghi.
     /// </summary>
@@ -73,7 +75,7 @@ public sealed class NotificationWriter(
                 {
                     UserId = userId,
                     Type = type,
-                    Title = Truncate(title, 200),
+                    Title = Truncate(title, TitleMaxLength),
                     Body = body is null ? null : Truncate(body, 1000),
                     LinkUrl = linkUrl is null ? null : Truncate(linkUrl, 500),
                     IsRead = false,
@@ -96,6 +98,56 @@ public sealed class NotificationWriter(
 
             return 0;
         }
+    }
+
+    /// <summary>
+    /// Như <see cref="WriteAsync"/> nhưng bỏ qua người ĐÃ nhận thông báo cùng <paramref name="type"/>
+    /// và <paramref name="title"/> — dùng cho job quét lặp lại. Trả về những người vừa được ghi.
+    /// </summary>
+    /// <remarks>
+    /// Chính bảng <c>Notifications</c> là dấu "đã gửi", nên job tự bù sau khởi động lại mà không cần
+    /// cột hay bảng nào thêm (NFR-09). Vì vậy tiêu đề phải mang đủ thứ phân biệt hai lần nhắc khác
+    /// nhau: tên mốc, và hạn khi hạn có thể đổi.
+    /// </remarks>
+    public async Task<IReadOnlyList<int>> WriteOnceAsync(
+        IEnumerable<int> userIds,
+        string type,
+        string title,
+        string? body,
+        string? linkUrl,
+        CancellationToken cancellationToken)
+    {
+        var remaining = await NotYetNotifiedAsync(userIds, type, title, cancellationToken);
+
+        var written = await WriteAsync(remaining, type, title, body, linkUrl, cancellationToken);
+
+        return written == 0 ? [] : remaining;
+    }
+
+    /// <summary>Mọi người trong danh sách đều đã có thông báo này — để job khỏi tính lại nội dung.</summary>
+    public async Task<bool> AllNotifiedAsync(
+        IEnumerable<int> userIds,
+        string type,
+        string title,
+        CancellationToken cancellationToken) =>
+        (await NotYetNotifiedAsync(userIds, type, title, cancellationToken)).Count == 0;
+
+    private async Task<List<int>> NotYetNotifiedAsync(
+        IEnumerable<int> userIds,
+        string type,
+        string title,
+        CancellationToken cancellationToken)
+    {
+        var recipients = userIds.Distinct().ToList();
+        var storedTitle = Truncate(title, TitleMaxLength);
+
+        var notified = await db.Notifications
+            .AsNoTracking()
+            .Where(n => n.Type == type && n.Title == storedTitle && recipients.Contains(n.UserId))
+            .Select(n => n.UserId)
+            .ToListAsync(cancellationToken);
+
+        return recipients.Except(notified).ToList();
     }
 
     /// <summary>

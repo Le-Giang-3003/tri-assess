@@ -251,6 +251,13 @@ public static class DependencyInjection
         services.AddHostedService<Triangulation.ClaimResultRecomputeBackgroundService>();
         services.AddHostedService<Triangulation.RevisionFollowUpBackgroundService>();
 
+        // FR-RPT-04, FR-ANL-04 · job nhắc việc. Ngưỡng nghiệp vụ (nhắc trước bao lâu) nằm ở
+        // ReminderOptions của Application, cùng section cấu hình.
+        services.AddOptions<Reporting.ReminderJobOptions>()
+            .Bind(configuration.GetSection(ReminderOptions.SectionName))
+            .ValidateOnStart();
+        services.AddHostedService<Reporting.ReminderBackgroundService>();
+
         return services;
     }
 }
