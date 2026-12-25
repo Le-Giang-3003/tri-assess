@@ -15,11 +15,11 @@ export function SeasonThumb({ choice, className }: { choice: SeasonChoice; class
     return (
       <span
         aria-hidden="true"
-        className={cn(frame, 'bg-background flex flex-col justify-center gap-[9%] px-[16%]')}
+        className={cn(frame, 'bg-background flex flex-col justify-center gap-[9%]')}
       >
-        <span className="bg-border h-[7%] w-[55%] rounded-full" />
-        <span className="bg-border h-[7%] rounded-full" />
-        <span className="bg-border h-[7%] w-4/5 rounded-full" />
+        <span className="bg-border ml-[16%] h-[7%] min-h-0.5 w-[38%] rounded-full" />
+        <span className="bg-border ml-[16%] h-[7%] min-h-0.5 w-[68%] rounded-full" />
+        <span className="bg-border ml-[16%] h-[7%] min-h-0.5 w-[54%] rounded-full" />
       </span>
     );
   }

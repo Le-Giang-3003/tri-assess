@@ -3,13 +3,13 @@ import { DropdownMenu } from 'radix-ui';
 
 import { useTheme } from '@/stores/theme';
 
-import { SEASON_NAME, useSeason } from '../season/choice';
+import { SEASON_OPTIONS, useSeason } from '../season/choice';
 import { SeasonChoices, SeasonThumb } from './SeasonChoices';
 
 /** Nút đổi nhanh nền sáng / tối ghép với nút chọn mùa, ở góc màn đăng nhập. */
 export function SeasonMenu() {
   const season = useSeason();
-  const name = SEASON_NAME[season];
+  const name = SEASON_OPTIONS.find((o) => o.value === season)?.label;
   const setPreference = useTheme((s) => s.setPreference);
   // Đọc nền đang hiện chứ không đọc lựa chọn đã lưu: lựa chọn có thể là "theo hệ thống".
   const toggleTheme = () =>
@@ -29,7 +29,7 @@ export function SeasonMenu() {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger aria-label={`Hiệu ứng theo mùa: ${name}`}>
           <SeasonThumb choice={season} className="w-9 rounded-sm" />
-          <span className="login-wide">{name}</span>
+          {season !== 'off' && <span className="login-wide">{name}</span>}
           <ChevronDown className="login-wide size-3.5" aria-hidden="true" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>

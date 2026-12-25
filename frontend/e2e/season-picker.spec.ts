@@ -23,11 +23,13 @@ test('chọn mùa ở màn đăng nhập: đổi ngay, nhớ sau khi tải lại
 
   await choose('Thu');
   await expect(effect).toHaveAttribute('data-season', 'autumn');
-  await expect(trigger).toHaveAccessibleName('Hiệu ứng theo mùa: Mùa thu');
+  await expect(trigger).toHaveText('Thu');
+  await expect(trigger).toHaveAccessibleName('Hiệu ứng theo mùa: Thu');
   await page.reload();
   await expect(effect).toHaveAttribute('data-season', 'autumn');
 
   await choose('Tắt');
+  await expect(trigger).toHaveText('');
   await expect(effect).toHaveCount(0);
   await expect(page.locator('.login-season-front')).toHaveCount(0);
   await choose('Theo lịch');
