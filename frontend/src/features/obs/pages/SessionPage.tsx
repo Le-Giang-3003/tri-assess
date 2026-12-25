@@ -343,6 +343,7 @@ export function SessionPage() {
 
             {action.error && (
               <ProblemNotice
+                flash
                 error={action.error}
                 messages={OBS_MESSAGES}
                 action={

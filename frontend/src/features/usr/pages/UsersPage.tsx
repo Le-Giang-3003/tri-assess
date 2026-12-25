@@ -171,7 +171,7 @@ function CreateUser({ onClose }: { onClose: () => void }) {
         </Field>
       </div>
 
-      {create.error && <ProblemNotice error={create.error} messages={CREATE_MESSAGES} />}
+      {create.error && <ProblemNotice flash error={create.error} messages={CREATE_MESSAGES} />}
 
       {blocker.state === 'blocked' && (
         <div

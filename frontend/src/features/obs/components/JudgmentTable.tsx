@@ -408,7 +408,7 @@ export function JudgmentTable({
         )}
       </div>
 
-      {!!error && <ProblemNotice error={error} messages={OBS_MESSAGES} className="mb-3" />}
+      {!!error && <ProblemNotice flash error={error} messages={OBS_MESSAGES} className="mb-3" />}
 
       {visibleSlots.length === 0 ? (
         <p className="text-muted-foreground text-sm">Mọi nhận định đã được ghi.</p>

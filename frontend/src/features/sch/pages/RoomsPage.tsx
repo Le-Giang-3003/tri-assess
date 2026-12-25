@@ -76,7 +76,7 @@ function RoomRow({ room }: { room: Room }) {
           </div>
         </div>
       )}
-      {update.error && <ProblemNotice error={update.error} messages={SCH_MESSAGES} />}
+      {update.error && <ProblemNotice flash error={update.error} messages={SCH_MESSAGES} />}
     </li>
   );
 }
@@ -139,7 +139,7 @@ export function RoomsManager() {
           </Button>
         </form>
         {create.error && (
-          <ProblemNotice error={create.error} messages={SCH_MESSAGES} className="mt-3" />
+          <ProblemNotice flash error={create.error} messages={SCH_MESSAGES} className="mt-3" />
         )}
       </Section>
 

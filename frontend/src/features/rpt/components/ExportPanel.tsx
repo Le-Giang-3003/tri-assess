@@ -56,7 +56,7 @@ export function ExportPanel({
           Xuất file
         </Button>
       </div>
-      {request.error && <ProblemNotice error={request.error} messages={RPT_MESSAGES} />}
+      {request.error && <ProblemNotice flash error={request.error} messages={RPT_MESSAGES} />}
       {downloadError && (
         <p role="alert" className="text-sm">
           Không tải được file — thử lại.

@@ -19,4 +19,21 @@ describe('ProblemNotice', () => {
 
     expect(screen.getByRole('tooltip')).toHaveTextContent('Đã có lỗi không lường trước');
   });
+
+  it('lỗi của thao tác hiện khung có thanh chạy, hết thanh thì thu về dấu đỏ, lỗi mới thì mở lại', () => {
+    const { container, rerender } = render(<ProblemNotice flash error={new Error('A')} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Đã có lỗi không lường trước');
+    expect(screen.queryByRole('button', { name: 'Xem chi tiết lỗi' })).toBeNull();
+
+    // jsdom không có `animation` nên React nghe tên sự kiện có tiền tố.
+    fireEvent(
+      container.querySelector('.feedback-bar')!,
+      new Event('webkitAnimationEnd', { bubbles: true }),
+    );
+    expect(container.querySelector('.feedback')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Xem chi tiết lỗi' })).toBeVisible();
+
+    rerender(<ProblemNotice flash error={new Error('B')} />);
+    expect(container.querySelector('.feedback')).not.toBeNull();
+  });
 });

@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { ClientPaged } from '@/components/common/ClientPaged';
 import { Note, StatusTag } from '@/components/common/DataList';
 import { Checkbox, Field } from '@/components/common/Field';
@@ -24,8 +25,13 @@ import { SCH_MESSAGES } from '../labels';
 import type { SlotTemplate } from '../types';
 
 /** FR-SCH-01 — Admin thay cả tập khuôn slot (1–5); khuôn không gửi lên bị tắt. */
-function SlotTemplates({ templates }: { templates: SlotTemplate[] }) {
-  const replace = useReplaceSlotTemplates();
+function SlotTemplates({
+  templates,
+  replace,
+}: {
+  templates: SlotTemplate[];
+  replace: ReturnType<typeof useReplaceSlotTemplates>;
+}) {
   const [draft, setDraft] = useState<SlotTemplate[] | null>(null);
   const rows = draft ?? templates;
   const set = (i: number, patch: Partial<SlotTemplate>) =>
@@ -71,6 +77,11 @@ function SlotTemplates({ templates }: { templates: SlotTemplate[] }) {
       <p className="text-muted-foreground mt-5 text-sm">
         Sửa khuôn không đổi slot đã sinh cho các mốc.
       </p>
+      {replace.isSuccess && (
+        <ActionSuccess className="mt-4" onClose={replace.reset}>
+          Đã lưu khuôn slot.
+        </ActionSuccess>
+      )}
       <Button
         type="button"
         disabled={!draft || replace.isPending}
@@ -80,7 +91,7 @@ function SlotTemplates({ templates }: { templates: SlotTemplate[] }) {
         Lưu khuôn slot
       </Button>
       {replace.error && (
-        <ProblemNotice error={replace.error} messages={SCH_MESSAGES} className="mt-3" />
+        <ProblemNotice flash error={replace.error} messages={SCH_MESSAGES} className="mt-3" />
       )}
     </>
   );
@@ -187,7 +198,7 @@ function ArtifactTypeRow({ type }: { type: ArtifactType }) {
       )}
 
       {update.error && (
-        <ProblemNotice error={update.error} messages={EVD_MESSAGES} className="mt-3 w-full" />
+        <ProblemNotice flash error={update.error} messages={EVD_MESSAGES} className="mt-3 w-full" />
       )}
     </li>
   );
@@ -198,6 +209,8 @@ export default function CatalogsPage() {
   const templates = useSlotTemplates();
   const types = useArtifactTypes(true);
   const create = useCreateArtifactType();
+  // Lưu xong form gắn lại theo `key`: giữ mutation ở đây để báo "đã lưu" không mất theo.
+  const replace = useReplaceSlotTemplates();
   const [search, setSearch] = useState('');
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -233,7 +246,7 @@ export default function CatalogsPage() {
               list.length === 0 ? (
                 <Note>Chưa có khuôn slot nào.</Note>
               ) : (
-                <SlotTemplates key={JSON.stringify(list)} templates={list} />
+                <SlotTemplates key={JSON.stringify(list)} templates={list} replace={replace} />
               )
             }
           </Loaded>
@@ -267,7 +280,7 @@ export default function CatalogsPage() {
             </div>
           </form>
           {create.error && (
-            <ProblemNotice error={create.error} messages={EVD_MESSAGES} className="mt-3" />
+            <ProblemNotice flash error={create.error} messages={EVD_MESSAGES} className="mt-3" />
           )}
           <div className="mt-6 mb-4 flex flex-wrap items-end justify-between gap-3">
             <h3 className="pb-1 text-sm font-semibold">Danh sách tag</h3>

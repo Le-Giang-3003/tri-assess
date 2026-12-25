@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Note } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
@@ -96,9 +97,10 @@ function CeilingSelect({
 
 /** "Chưa lưu" / "Đã lưu." cạnh nút lưu của một khối. */
 function SaveState({ dirty, saved }: { dirty: boolean; saved: boolean }) {
+  if (!dirty) return saved ? <ActionSuccess>Đã lưu.</ActionSuccess> : null;
   return (
     <span role="status" className="text-muted-foreground text-xs">
-      {dirty ? 'Chưa lưu' : saved ? 'Đã lưu.' : null}
+      Chưa lưu
     </span>
   );
 }
@@ -459,7 +461,7 @@ export function ClaimEditor({
           )}
 
           {definition.error && !codeTaken && (
-            <ProblemNotice error={definition.error} messages={FWK_MESSAGES} />
+            <ProblemNotice flash error={definition.error} messages={FWK_MESSAGES} />
           )}
           {editable && (
             <div className="flex flex-wrap items-center gap-2">
@@ -487,7 +489,7 @@ export function ClaimEditor({
               suggestions={suggestions}
             />
             {saveSources.error && (
-              <ProblemNotice error={saveSources.error} messages={FWK_MESSAGES} />
+              <ProblemNotice flash error={saveSources.error} messages={FWK_MESSAGES} />
             )}
             {editable && (
               <div className="flex flex-wrap items-center gap-2">
@@ -553,7 +555,7 @@ export function ClaimEditor({
           />
         )}
       </div>
-      {remove.error && <ProblemNotice error={remove.error} messages={FWK_MESSAGES} />}
+      {remove.error && <ProblemNotice flash error={remove.error} messages={FWK_MESSAGES} />}
     </div>
   );
 }

@@ -66,7 +66,7 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
               </p>
             )}
           </div>
-          {forgot.error && <ProblemNotice error={forgot.error} />}
+          {forgot.error && <ProblemNotice flash error={forgot.error} />}
           <Button
             type="submit"
             disabled={forgot.isPending}

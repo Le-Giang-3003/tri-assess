@@ -199,7 +199,7 @@ function Uploader({
         </div>
         {start.error && (
           <div className="mt-4">
-            <ProblemNotice error={start.error} messages={UPLOAD_MESSAGES} />
+            <ProblemNotice flash error={start.error} messages={UPLOAD_MESSAGES} />
           </div>
         )}
       </div>

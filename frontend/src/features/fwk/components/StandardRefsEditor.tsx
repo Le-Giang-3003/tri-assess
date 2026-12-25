@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Field } from '@/components/common/Field';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
@@ -118,7 +119,7 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
           Mỗi cặp tiêu chuẩn + điều khoản chỉ được neo một lần.
         </p>
       )}
-      {save.error && <ProblemNotice error={save.error} messages={FWK_MESSAGES} />}
+      {save.error && <ProblemNotice flash error={save.error} messages={FWK_MESSAGES} />}
       {editable && (
         <div className="flex flex-wrap gap-2">
           <Button
@@ -149,9 +150,7 @@ export function StandardRefsEditor({ claim, editable }: { claim: Claim; editable
           >
             Lưu neo tiêu chuẩn
           </Button>
-          {save.isSuccess && !save.isPending && (
-            <span className="text-muted-foreground self-center text-xs">Đã lưu.</span>
-          )}
+          {save.isSuccess && !save.isPending && <ActionSuccess>Đã lưu.</ActionSuccess>}
         </div>
       )}
     </div>

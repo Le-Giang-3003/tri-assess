@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleCheck, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router';
 import { z } from 'zod';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { ActiveTag,Missing, Row } from '@/components/common/DataList';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -207,6 +208,7 @@ function GitHubUsername({ me }: { me: Me }) {
       </div>
       {save.error && (
         <ProblemNotice
+          flash
           error={save.error}
           messages={{
             GITHUB_USERNAME_TAKEN:
@@ -215,10 +217,9 @@ function GitHubUsername({ me }: { me: Me }) {
         />
       )}
       {save.isSuccess && (
-        <p role="status" className="bg-muted flex gap-2.5 rounded-md px-3 py-2.5 text-sm">
-          <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <ActionSuccess>
           Đã lưu GitHub username {save.data.gitHubUsername}.
-        </p>
+        </ActionSuccess>
       )}
       <Button type="submit" disabled={save.isPending} className="h-10 px-4 font-medium">
         {save.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
@@ -255,12 +256,11 @@ function ResearchConsent({ me }: { me: Me }) {
           </span>
         </span>
       </label>
-      {save.error && <ProblemNotice error={save.error} />}
+      {save.error && <ProblemNotice flash error={save.error} />}
       {save.isSuccess && (
-        <p role="status" className="bg-muted flex gap-2.5 rounded-md px-3 py-2.5 text-sm">
-          <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <ActionSuccess>
           Đã lưu lựa chọn.
-        </p>
+        </ActionSuccess>
       )}
       <Button
         type="button"

@@ -1,7 +1,8 @@
-import { CircleCheck, Lock } from 'lucide-react';
+import { Lock, TriangleAlert } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
 import { Hint } from '@/components/common/Hint';
@@ -201,6 +202,7 @@ function Transitions({ round }: { round: Round }) {
       {transition.error && (
         <div className="space-y-3">
           <ProblemNotice
+            flash
             error={transition.error}
             messages={{
               TRANSITION_PRECONDITIONS_NOT_MET: 'Còn điều kiện chưa đạt — xem danh sách dưới.',
@@ -213,21 +215,22 @@ function Transitions({ round }: { round: Round }) {
         </div>
       )}
       {transition.data && (
-        <Note dismissible icon={CircleCheck}>
-          <p>
-            Đã chuyển từ {ROUND_STATUS_LABEL[transition.data.from]} sang{' '}
-            {ROUND_STATUS_LABEL[transition.data.to]}.
-          </p>
-          {transition.data.warningChecks.length > 0 && (
-            <ul className="mt-1 space-y-1">
-              {transition.data.warningChecks.map((c) => (
-                <li key={c.key}>
-                  Còn thiếu lúc chuyển — {c.description}
-                  {c.detail && <span className="text-muted-foreground">: {c.detail}</span>}
-                </li>
-              ))}
-            </ul>
-          )}
+        <ActionSuccess>
+          Đã chuyển từ {ROUND_STATUS_LABEL[transition.data.from]} sang{' '}
+          {ROUND_STATUS_LABEL[transition.data.to]}.
+        </ActionSuccess>
+      )}
+      {/* Việc còn thiếu không tự tắt theo khung xanh: người chuyển mốc còn phải làm theo nó. */}
+      {transition.data && transition.data.warningChecks.length > 0 && (
+        <Note dismissible icon={TriangleAlert}>
+          <ul className="space-y-1">
+            {transition.data.warningChecks.map((c) => (
+              <li key={c.key}>
+                Còn thiếu lúc chuyển — {c.description}
+                {c.detail && <span className="text-muted-foreground">: {c.detail}</span>}
+              </li>
+            ))}
+          </ul>
         </Note>
       )}
     </div>
@@ -416,11 +419,11 @@ function Config({ round, rounds }: { round: Round; rounds: Round[] }) {
           )}
         </Field>
       </fieldset>
-      {update.error && <ProblemNotice error={update.error} messages={ROUND_MESSAGES} />}
+      {update.error && <ProblemNotice flash error={update.error} messages={ROUND_MESSAGES} />}
       {update.isSuccess && (
-        <Note dismissible icon={CircleCheck}>
+        <ActionSuccess>
           Đã lưu cấu hình mốc.
-        </Note>
+        </ActionSuccess>
       )}
       {!locked && (
         <Button type="submit" disabled={update.isPending}>
@@ -472,11 +475,11 @@ function CouncilRoles({ round }: { round: Round }) {
         Review 2 có 2 phản biện; Hội đồng 1.1 có 3 phản biện; Hội đồng 1.2 và Hội đồng 2 có 1 chủ
         tịch, 1 thư ký và 3 phản biện.
       </Hint>
-      {save.error && <ProblemNotice error={save.error} messages={ROUND_MESSAGES} />}
+      {save.error && <ProblemNotice flash error={save.error} messages={ROUND_MESSAGES} />}
       {save.isSuccess && (
-        <Note dismissible icon={CircleCheck}>
+        <ActionSuccess>
           Đã lưu thành phần hội đồng.
-        </Note>
+        </ActionSuccess>
       )}
       {round.isConfigurable && (
         <Button
@@ -548,11 +551,11 @@ function RequiredArtifacts({ roundId }: { roundId: number }) {
                 .
               </p>
             )}
-            {save.error && <ProblemNotice error={save.error} messages={ROUND_MESSAGES} />}
+            {save.error && <ProblemNotice flash error={save.error} messages={ROUND_MESSAGES} />}
             {save.isSuccess && (
-              <Note dismissible icon={CircleCheck}>
+              <ActionSuccess>
                 Đã lưu tài liệu bắt buộc.
-              </Note>
+              </ActionSuccess>
             )}
             {t.isConfigurable && t.available.length > 0 && (
               <Button

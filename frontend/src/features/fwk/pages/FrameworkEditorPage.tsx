@@ -1,4 +1,4 @@
-import { CircleCheck, History, Lock, Plus } from 'lucide-react';
+import { History, Lock, Plus } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import {
   Link,
@@ -9,6 +9,7 @@ import {
   useSearchParams,
 } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, Row } from '@/components/common/DataList';
 import { Field } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
@@ -136,15 +137,13 @@ function FrameworkInfo({ framework }: { framework: Framework }) {
           </Field>
         )}
       </fieldset>
-      {update.error && <ProblemNotice error={update.error} messages={FWK_MESSAGES} />}
+      {update.error && <ProblemNotice flash error={update.error} messages={FWK_MESSAGES} />}
       {framework.isEditable && (
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" variant="default" disabled={update.isPending}>
             Lưu thông tin khung
           </Button>
-          {update.isSuccess && !update.isPending && (
-            <span className="text-muted-foreground text-xs">Đã lưu.</span>
-          )}
+          {update.isSuccess && !update.isPending && <ActionSuccess>Đã lưu.</ActionSuccess>}
         </div>
       )}
     </form>
@@ -287,11 +286,7 @@ function Editor({ framework }: { framework: Framework }) {
     <div className="space-y-6">
       {(copied || !framework.isEditable || framework.usedByRoundCount > 0) && (
         <div className="max-w-3xl space-y-3">
-          {copied && (
-            <Note icon={CircleCheck} dismissible>
-              {copied}
-            </Note>
-          )}
+          {copied && <ActionSuccess>{copied}</ActionSuccess>}
           {!framework.isEditable && (
             <Note icon={Lock} dismissible>
               {framework.status === 'Published' ? 'Đã publish' : 'Đã lưu trữ'}

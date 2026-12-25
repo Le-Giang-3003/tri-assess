@@ -1,8 +1,8 @@
-import { CircleCheck } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 
-import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
+import { ActionSuccess } from '@/components/common/ActionFeedback';
+import { Missing, Row, StatusTag } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -122,6 +122,7 @@ function EditTeam({ team }: { team: TeamDetail }) {
       </div>
       {update.error && (
         <ProblemNotice
+          flash
           error={update.error}
           messages={{
             ...TEAM_MESSAGES,
@@ -129,11 +130,7 @@ function EditTeam({ team }: { team: TeamDetail }) {
           }}
         />
       )}
-      {update.isSuccess && (
-        <Note dismissible icon={CircleCheck}>
-          Đã lưu nhóm {update.data.projectCode}.
-        </Note>
-      )}
+      {update.isSuccess && <ActionSuccess>Đã lưu nhóm {update.data.projectCode}.</ActionSuccess>}
       <Button type="submit" disabled={update.isPending}>
         Lưu nhóm
       </Button>

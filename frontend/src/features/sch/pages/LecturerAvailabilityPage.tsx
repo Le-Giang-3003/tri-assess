@@ -164,7 +164,9 @@ function LecturerAvailability({
                 </Note>
               )}
 
-              {replace.error && <ProblemNotice error={replace.error} messages={SCH_MESSAGES} />}
+              {replace.error && (
+                <ProblemNotice flash error={replace.error} messages={SCH_MESSAGES} />
+              )}
 
               {slots.length === 0 ? (
                 <Note>Mốc này chưa có khung giờ đăng ký.</Note>

@@ -1,6 +1,7 @@
-import { CircleCheck, Download, FilePlus2, Info, Lock, MessageSquareWarning } from 'lucide-react';
+import { Download, FilePlus2, Info, Lock, MessageSquareWarning } from 'lucide-react';
 import { useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
@@ -200,12 +201,8 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
         <h3 className="mb-3 text-sm font-semibold">Record of Changes</h3>
         <ChangeEditor rows={changes} onChange={setChanges} badRow={badRow} />
       </div>
-      {patch.error && <ProblemNotice error={patch.error} messages={REG_MESSAGES} />}
-      {patch.isSuccess && (
-        <Note dismissible icon={CircleCheck}>
-          Đã lưu bản nháp.
-        </Note>
-      )}
+      {patch.error && <ProblemNotice flash error={patch.error} messages={REG_MESSAGES} />}
+      {patch.isSuccess && <ActionSuccess>Đã lưu bản nháp.</ActionSuccess>}
       <Button
         type="button"
         disabled={invalid || patch.isPending}
@@ -253,7 +250,7 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
             Có thay đổi chưa lưu. Lưu bản nháp trước khi gửi GVHD.
           </p>
         )}
-        {submit.error && <ProblemNotice error={submit.error} messages={REG_MESSAGES} />}
+        {submit.error && <ProblemNotice flash error={submit.error} messages={REG_MESSAGES} />}
       </div>
     </div>
   );
@@ -341,7 +338,7 @@ function SupervisorActions({
           Kỳ chưa đặt hạn chốt baseline — Program Manager đặt ở màn Kỳ học.
         </p>
       )}
-      {review.error && <ProblemNotice error={review.error} messages={REG_MESSAGES} />}
+      {review.error && <ProblemNotice flash error={review.error} messages={REG_MESSAGES} />}
     </div>
   );
 }
@@ -365,7 +362,7 @@ function FormFile({ id, fileName }: { id: number; fileName: string }) {
           Tải về
         </Button>
       </div>
-      {download.error && <ProblemNotice error={download.error} />}
+      {download.error && <ProblemNotice flash error={download.error} />}
     </div>
   );
 }
@@ -486,7 +483,7 @@ function InitialUpload({ teamId }: { teamId: number }) {
       </label>
       <RegistrationFileInput id="v1-file" onChange={setFile} />
       <FeatureEditor rows={features} onChange={setFeatures} />
-      {upload.error && <ProblemNotice error={upload.error} messages={REG_MESSAGES} />}
+      {upload.error && <ProblemNotice flash error={upload.error} messages={REG_MESSAGES} />}
       <InlineConfirm
         variant="create"
         label={
@@ -607,7 +604,9 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                           ? `v${pending.versionLabel} đang ${pending.status === 'Draft' ? 'là nháp' : 'chờ GVHD'} — mỗi lúc chỉ một bản chưa chốt.`
                           : 'Tính năng được chép từ bản gần nhất; Record of Changes bắt đầu rỗng.'}
                     </p>
-                    {create.error && <ProblemNotice error={create.error} messages={REG_MESSAGES} />}
+                    {create.error && (
+                      <ProblemNotice flash error={create.error} messages={REG_MESSAGES} />
+                    )}
                   </div>
                 )}
               </Section>

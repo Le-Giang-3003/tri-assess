@@ -1,7 +1,8 @@
-import { AlertTriangle, CheckCircle2, Lock, Plus, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Lock, Plus, ShieldAlert } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Note } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
 import { FileField } from '@/components/common/FileField';
@@ -269,13 +270,13 @@ export default function TeamEvidencePage() {
 
                 {finalize.error && (
                   <div className="mt-4">
-                    <ProblemNotice error={finalize.error} messages={EVD_MESSAGES} />
+                    <ProblemNotice flash error={finalize.error} messages={EVD_MESSAGES} />
                   </div>
                 )}
 
                 {unfinalize.error && (
                   <div className="mt-4">
-                    <ProblemNotice error={unfinalize.error} messages={EVD_MESSAGES} />
+                    <ProblemNotice flash error={unfinalize.error} messages={EVD_MESSAGES} />
                   </div>
                 )}
               </Section>
@@ -368,7 +369,7 @@ export default function TeamEvidencePage() {
                       )}
 
                       {upload.error && (
-                        <ProblemNotice error={upload.error} messages={EVD_MESSAGES} />
+                        <ProblemNotice flash error={upload.error} messages={EVD_MESSAGES} />
                       )}
 
                       <div className="flex items-center gap-2 pt-2">
@@ -394,11 +395,9 @@ export default function TeamEvidencePage() {
               )}
 
               {uploadSuccess && (
-                <div role="status">
-                  <Note dismissible icon={CheckCircle2}>
-                    Đã tải lên tài liệu mới thành công. Phiên bản mới nhất đã được cập nhật.
-                  </Note>
-                </div>
+                <ActionSuccess>
+                  Đã tải lên tài liệu mới thành công. Phiên bản mới nhất đã được cập nhật.
+                </ActionSuccess>
               )}
             </div>
 

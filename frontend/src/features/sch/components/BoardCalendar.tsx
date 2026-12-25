@@ -113,6 +113,7 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
       {cancel.isSuccess && <ActionSuccess>Đã huỷ lượt review.</ActionSuccess>}
       {(move.error || cancel.error) && (
         <ProblemNotice
+          flash
           error={move.error ?? cancel.error}
           messages={SCH_MESSAGES}
           action={<BlockerList error={move.error ?? cancel.error} />}
@@ -182,7 +183,7 @@ function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] 
         </Button>
       </div>
       {assign.isSuccess && <ActionSuccess>Đã lưu thông tin phòng.</ActionSuccess>}
-      {assign.error && <ProblemNotice error={assign.error} messages={SCH_MESSAGES} />}
+      {assign.error && <ProblemNotice flash error={assign.error} messages={SCH_MESSAGES} />}
       <ul className="record-scroll" aria-label="Các phiên trong slot" tabIndex={0}>
         {slot.sessions.map((s) => (
           <SessionRow key={s.id} session={s} councils={councils} />
@@ -248,6 +249,7 @@ function ReplaceMember({ council, lecturerId }: { council: Council; lecturerId: 
       {replace.isSuccess && <ActionSuccess>Đã thay thành viên hội đồng.</ActionSuccess>}
       {replace.error && (
         <ProblemNotice
+          flash
           error={replace.error}
           messages={SCH_MESSAGES}
           action={<BlockerList error={replace.error} />}
@@ -287,7 +289,7 @@ export function CouncilCard({ council }: { council: Council }) {
             onConfirm={() => del.mutateAsync(council.id)}
           />
           {del.error && (
-            <ProblemNotice error={del.error} messages={SCH_MESSAGES} className="mt-2" />
+            <ProblemNotice flash error={del.error} messages={SCH_MESSAGES} className="mt-2" />
           )}
         </div>
       )}

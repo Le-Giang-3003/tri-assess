@@ -39,7 +39,7 @@ function RespondForm({ item }: { item: MyActionItem }) {
       <Button type="submit" disabled={respond.isPending || !text.trim()}>
         Gửi phản hồi
       </Button>
-      {respond.error && <ProblemNotice error={respond.error} messages={TRI_MESSAGES} />}
+      {respond.error && <ProblemNotice flash error={respond.error} messages={TRI_MESSAGES} />}
     </form>
   );
 }

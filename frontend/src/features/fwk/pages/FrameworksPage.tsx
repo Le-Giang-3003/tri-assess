@@ -167,7 +167,9 @@ function CreateFramework({ onCancel }: { onCancel: () => void }) {
           rồi tạo phiên bản mới.
         </p>
       )}
-      {create.error && !taken && <ProblemNotice error={create.error} messages={FWK_MESSAGES} />}
+      {create.error && !taken && (
+        <ProblemNotice flash error={create.error} messages={FWK_MESSAGES} />
+      )}
       <div className="flex gap-2">
         <Button variant="create" type="submit" disabled={create.isPending}>
           Tạo khung

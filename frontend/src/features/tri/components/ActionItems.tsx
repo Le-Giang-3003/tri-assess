@@ -60,7 +60,7 @@ function AddForm({ decisionId }: { decisionId: number }) {
           Thêm
         </Button>
       </div>
-      {add.error && <ProblemNotice error={add.error} messages={TRI_MESSAGES} />}
+      {add.error && <ProblemNotice flash error={add.error} messages={TRI_MESSAGES} />}
     </form>
   );
 }
@@ -133,7 +133,7 @@ function EditForm({ item, onDone }: { item: ActionItem; onDone: () => void }) {
           Huỷ
         </Button>
       </div>
-      {update.error && <ProblemNotice error={update.error} messages={TRI_MESSAGES} />}
+      {update.error && <ProblemNotice flash error={update.error} messages={TRI_MESSAGES} />}
     </form>
   );
 }
@@ -166,7 +166,7 @@ function ReviewControls({ item }: { item: ActionItem }) {
           </Field>
         </InlineConfirm>
       </div>
-      {review.error && <ProblemNotice error={review.error} messages={TRI_MESSAGES} />}
+      {review.error && <ProblemNotice flash error={review.error} messages={TRI_MESSAGES} />}
     </div>
   );
 }
@@ -242,7 +242,7 @@ export function ActionItems({ decision }: { decision: Decision }) {
           </li>
         ))}
       </ul>
-      {remove.error && <ProblemNotice error={remove.error} messages={TRI_MESSAGES} />}
+      {remove.error && <ProblemNotice flash error={remove.error} messages={TRI_MESSAGES} />}
       {draft && <AddForm decisionId={decision.id} />}
     </section>
   );

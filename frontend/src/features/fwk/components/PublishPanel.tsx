@@ -133,7 +133,7 @@ export function PublishPanel({ framework }: { framework: Framework }) {
           />
           {publish.error && (
             <div className="space-y-3">
-              <ProblemNotice error={publish.error} messages={FWK_MESSAGES} />
+              <ProblemNotice flash error={publish.error} messages={FWK_MESSAGES} />
               {rejected && <BlockerList blockers={rejected} />}
             </div>
           )}

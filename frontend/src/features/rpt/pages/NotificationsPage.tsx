@@ -62,7 +62,12 @@ export function NotificationsPage() {
       }
     >
       {(all.error || one.error) && (
-        <ProblemNotice error={all.error ?? one.error} messages={RPT_MESSAGES} className="mb-3" />
+        <ProblemNotice
+          flash
+          error={all.error ?? one.error}
+          messages={RPT_MESSAGES}
+          className="mb-3"
+        />
       )}
       {all.isSuccess && (
         <div className="mb-3">

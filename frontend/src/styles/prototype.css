@@ -944,6 +944,48 @@ fieldset {
   margin-top: 2px;
   flex-shrink: 0;
 }
+/* Khung báo kết quả thao tác (ActionFeedback.tsx): thanh cạn hết thì khung tự đóng. */
+.feedback {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem 0.7rem;
+  border: 1px solid color-mix(in oklab, var(--feedback) 60%, transparent);
+  border-radius: var(--radius);
+  color: var(--feedback);
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+  font-weight: 500;
+}
+.feedback.success {
+  --feedback: var(--status-success);
+  background: var(--status-success-bg);
+}
+.feedback.error {
+  --feedback: var(--status-error);
+  background: var(--status-error-bg);
+}
+.feedback-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+  animation: feedback-drain 6s linear forwards;
+}
+.feedback:hover .feedback-bar,
+.feedback:focus-within .feedback-bar {
+  animation-play-state: paused;
+}
+@keyframes feedback-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
 
 .tbl-wrap {
   /* relative: phần tử absolute bên trong bảng (caption sr-only…) không thoát khỏi khung cuộn làm tràn trang. */
@@ -1977,5 +2019,9 @@ input[type='radio'] {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+  }
+  /* Thanh là đồng hồ đóng khung: rút về 0.01ms thì người giảm chuyển động không kịp đọc. */
+  .feedback .feedback-bar {
+    animation-duration: 6s !important;
   }
 }

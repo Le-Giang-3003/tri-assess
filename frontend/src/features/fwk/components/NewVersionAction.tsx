@@ -82,6 +82,7 @@ export function NewVersionAction({ framework }: { framework: Framework }) {
       </InlineConfirm>
       {create.error && (
         <ProblemNotice
+          flash
           error={create.error}
           messages={
             draftExists

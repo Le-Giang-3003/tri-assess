@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Note, StatusTag } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
@@ -38,8 +39,34 @@ function Minutes({ text }: { text: string | null }) {
   return text ? <div className="text-sm whitespace-pre-wrap">{text}</div> : null;
 }
 
-function DraftEditor({ decision, outcomeMode }: { decision: Decision; outcomeMode: OutcomeMode }) {
+function DraftSection({
+  decision,
+  outcomeMode,
+}: {
+  decision: Decision;
+  outcomeMode: OutcomeMode;
+}) {
+  // Lưu xong form gắn lại theo `key`: giữ mutation ở đây để báo "đã lưu" không mất theo.
   const edit = useEditDecision(decision.id);
+  return (
+    <DraftEditor
+      key={decision.rowVersion}
+      decision={decision}
+      outcomeMode={outcomeMode}
+      edit={edit}
+    />
+  );
+}
+
+function DraftEditor({
+  decision,
+  outcomeMode,
+  edit,
+}: {
+  decision: Decision;
+  outcomeMode: OutcomeMode;
+  edit: ReturnType<typeof useEditDecision>;
+}) {
   const [outcome, setOutcome] = useState<MilestoneOutcome | ''>(decision.finalOutcome ?? '');
   const [note, setNote] = useState(decision.outcomeNote ?? '');
   const worse = outcome !== '' && outcome !== decision.suggestedOutcome;
@@ -78,10 +105,13 @@ function DraftEditor({ decision, outcomeMode }: { decision: Decision; outcomeMod
         </Field>
       )}
       <Minutes text={decision.minutes} />
+      {edit.isSuccess && (
+        <ActionSuccess onClose={edit.reset}>Đã lưu bản nháp quyết định.</ActionSuccess>
+      )}
       <Button type="submit" disabled={edit.isPending}>
         Lưu nháp
       </Button>
-      {edit.error && <ProblemNotice error={edit.error} messages={TRI_MESSAGES} />}
+      {edit.error && <ProblemNotice flash error={edit.error} messages={TRI_MESSAGES} />}
     </form>
   );
 }
@@ -156,7 +186,7 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
           />
         )}
       </div>
-      {error && <ProblemNotice error={error} messages={TRI_MESSAGES} />}
+      {error && <ProblemNotice flash error={error} messages={TRI_MESSAGES} />}
     </div>
   );
 }
@@ -216,7 +246,7 @@ export function DecisionTab({
         <Button variant="create" disabled={create.isPending} onClick={() => create.mutate()}>
           Soạn quyết định
         </Button>
-        {create.error && <ProblemNotice error={create.error} messages={TRI_MESSAGES} />}
+        {create.error && <ProblemNotice flash error={create.error} messages={TRI_MESSAGES} />}
       </div>
     );
   }
@@ -247,7 +277,7 @@ export function DecisionTab({
             </Note>
           ) : null}
           {d.status === 'Draft' ? (
-            <DraftEditor key={d.rowVersion} decision={d} outcomeMode={outcomeMode} />
+            <DraftSection decision={d} outcomeMode={outcomeMode} />
           ) : (
             <dl className="space-y-1 text-sm">
               <div>

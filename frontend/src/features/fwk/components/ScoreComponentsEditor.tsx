@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -204,7 +205,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
         <p className="text-destructive text-xs">Tổng phải bằng {WEIGHT_TOTAL} mới lưu được.</p>
       )}
       {dup.length > 0 && <p className="text-destructive text-xs">Mã bị trùng: {dup.join(', ')}.</p>}
-      {save.error && <ProblemNotice error={save.error} messages={FWK_MESSAGES} />}
+      {save.error && <ProblemNotice flash error={save.error} messages={FWK_MESSAGES} />}
 
       {editable && (
         <div className="flex flex-wrap items-center gap-2">
@@ -238,9 +239,7 @@ export function ScoreComponentsEditor({ set }: { set: ScoreComponentSet }) {
           >
             Lưu ma trận điểm
           </Button>
-          {save.isSuccess && !save.isPending && (
-            <span className="text-muted-foreground text-xs">Đã lưu.</span>
-          )}
+          {save.isSuccess && !save.isPending && <ActionSuccess>Đã lưu.</ActionSuccess>}
         </div>
       )}
     </div>

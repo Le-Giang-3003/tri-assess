@@ -156,7 +156,7 @@ function ResolveForm({ row }: { row: TriangulationRow }) {
           </Field>
         </div>
       </InlineConfirm>
-      {resolve.error && <ProblemNotice error={resolve.error} messages={TRI_MESSAGES} />}
+      {resolve.error && <ProblemNotice flash error={resolve.error} messages={TRI_MESSAGES} />}
     </div>
   );
 }

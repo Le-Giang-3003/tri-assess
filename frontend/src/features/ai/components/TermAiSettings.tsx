@@ -68,7 +68,7 @@ export function TermAiSettingsPanel() {
                   <Button variant={s.aiEnabled ? 'destructive' : 'default'} disabled={update.isPending} onClick={() => update.mutate(!s.aiEnabled)}>
                     {s.aiEnabled ? 'Tắt AI cho kỳ này' : 'Bật AI cho kỳ này'}
                   </Button>
-                  {update.error && <ProblemNotice error={update.error} messages={AI_MESSAGES} />}
+                  {update.error && <ProblemNotice flash error={update.error} messages={AI_MESSAGES} />}
                 </div>
               )}
             </Loaded>

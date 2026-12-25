@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -15,8 +16,13 @@ const keyOf = (componentId: number, studentId: number | null) =>
   `${componentId}:${studentId ?? 'team'}`;
 
 /** Ô điểm của CHÍNH người xem: server chỉ trả điểm của họ trừ Chủ tịch, nên cells đã là phạm vi đúng. */
-function ScoreForm({ matrix, sessionId }: { matrix: DefenseScoreMatrix; sessionId: number }) {
-  const save = useSaveDefenseScores(sessionId);
+function ScoreForm({
+  matrix,
+  save,
+}: {
+  matrix: DefenseScoreMatrix;
+  save: ReturnType<typeof useSaveDefenseScores>;
+}) {
   const [values, setValues] = useState<Record<string, string>>({});
   const mine = (c: number, s: number | null) =>
     matrix.cells.find((x) => x.scoreComponentId === c && x.studentId === s)?.score;
@@ -74,10 +80,11 @@ function ScoreForm({ matrix, sessionId }: { matrix: DefenseScoreMatrix; sessionI
           })}
         </fieldset>
       ))}
+      {save.isSuccess && <ActionSuccess onClose={save.reset}>Đã lưu điểm.</ActionSuccess>}
       <Button disabled={save.isPending || Object.keys(values).length === 0} onClick={submit}>
         Lưu điểm
       </Button>
-      {save.error && <ProblemNotice error={save.error} messages={TRI_MESSAGES} />}
+      {save.error && <ProblemNotice flash error={save.error} messages={TRI_MESSAGES} />}
     </div>
   );
 }
@@ -126,11 +133,13 @@ function Aggregate({ sessionId }: { sessionId: number }) {
  */
 export function ScoresTab({ sessionId }: { sessionId: number }) {
   const query = useDefenseScores(sessionId, true);
+  // Lưu xong form gắn lại theo `key`: giữ mutation ở đây để báo "đã lưu" không mất theo.
+  const save = useSaveDefenseScores(sessionId);
   return (
     <Loaded query={query} messages={TRI_MESSAGES} waiting={['FORBIDDEN_BEFORE_JUDGMENT_LOCK']}>
       {(m) => (
         <div className="space-y-6">
-          <ScoreForm key={m.cells.length} matrix={m} sessionId={sessionId} />
+          <ScoreForm key={m.cells.length} matrix={m} save={save} />
           {m.councilRole === 'Chair' && <Aggregate sessionId={sessionId} />}
         </div>
       )}

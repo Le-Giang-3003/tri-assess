@@ -1,6 +1,7 @@
-import { CheckCircle2, ExternalLink, FolderGit2, GitBranch, ShieldAlert } from 'lucide-react';
+import { ExternalLink, FolderGit2, GitBranch, ShieldAlert } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Field } from '@/components/common/Field';
 import { Hint } from '@/components/common/Hint';
@@ -175,11 +176,7 @@ export default function TeamRepositoryPage() {
             )}
 
             {successMessage && (
-              <div role="status">
-                <Note dismissible icon={CheckCircle2}>
-                  Đã xác thực và lưu repository GitHub cho nhóm.
-                </Note>
-              </div>
+              <ActionSuccess>Đã xác thực và lưu repository GitHub cho nhóm.</ActionSuccess>
             )}
 
             {/* Form đăng ký repository mới */}
@@ -223,7 +220,7 @@ export default function TeamRepositoryPage() {
                   </Field>
 
                   {register.error && (
-                    <ProblemNotice error={register.error} messages={EVD_MESSAGES} />
+                    <ProblemNotice flash error={register.error} messages={EVD_MESSAGES} />
                   )}
 
                   <div className="flex items-center gap-2 pt-2">

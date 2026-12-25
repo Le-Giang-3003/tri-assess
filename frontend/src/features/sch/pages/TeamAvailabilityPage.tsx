@@ -1,7 +1,8 @@
-import { CheckCircle2, Lock, ShieldAlert } from 'lucide-react';
+import { Lock, ShieldAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
@@ -160,7 +161,9 @@ function TeamAvailability({
                 </Note>
               )}
 
-              {replace.error && <ProblemNotice error={replace.error} messages={SCH_MESSAGES} />}
+              {replace.error && (
+                <ProblemNotice flash error={replace.error} messages={SCH_MESSAGES} />
+              )}
 
               {slots.length === 0 ? (
                 <Note>Mốc này chưa được sinh slot thời gian nào.</Note>
@@ -261,9 +264,9 @@ function TeamAvailability({
               )}
 
               {saveSuccess && (
-                <Note dismissible icon={CheckCircle2}>
+                <ActionSuccess>
                   Đã lưu lịch rảnh của nhóm thành công ({formatCount(requiredCount)} slot).
-                </Note>
+                </ActionSuccess>
               )}
             </aside>
           </div>

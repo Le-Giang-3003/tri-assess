@@ -354,7 +354,7 @@ export function SubmissionArtifactsSection({ data }: { data: Submission }) {
       }
     >
       {downloadError !== null && (
-        <ProblemNotice error={downloadError} messages={EVD_MESSAGES} className="mb-4" />
+        <ProblemNotice flash error={downloadError} messages={EVD_MESSAGES} className="mb-4" />
       )}
       {filteredArtifacts.length === 0 ? (
         <p className="text-muted-foreground border-border border-t py-6 text-sm">

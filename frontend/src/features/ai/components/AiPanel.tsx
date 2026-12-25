@@ -82,7 +82,7 @@ function FindingRow({ f }: { f: AiFinding }) {
               Bỏ qua
             </Button>
           </div>
-          {review.error && <ProblemNotice error={review.error} messages={AI_MESSAGES} />}
+          {review.error && <ProblemNotice flash error={review.error} messages={AI_MESSAGES} />}
         </div>
       )}
     </li>
@@ -203,7 +203,7 @@ export function AiPanel({
           </Button>
         )}
       </div>
-      {trigger.error && <ProblemNotice error={trigger.error} messages={AI_MESSAGES} />}
+      {trigger.error && <ProblemNotice flash error={trigger.error} messages={AI_MESSAGES} />}
       <Loaded query={runs} messages={AI_MESSAGES}>
         {(list) =>
           !latest ? (

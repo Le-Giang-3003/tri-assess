@@ -1,4 +1,4 @@
-import { Check, ChevronsRight, DoorClosed, Plus, X } from 'lucide-react';
+import { Check, ChevronsRight, DoorClosed, Plus, TriangleAlert, X } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -156,6 +156,7 @@ function RunCard({ run: initial }: { run: ScheduleRun }) {
       )}
       {apply.error && (
         <ProblemNotice
+          flash
           error={apply.error}
           messages={SCH_MESSAGES}
           action={<BlockerList error={apply.error} />}
@@ -262,7 +263,7 @@ function SlotsPanel({ roundId }: { roundId: number }) {
           )}
         </form>
         {generate.error && (
-          <ProblemNotice error={generate.error} messages={SCH_MESSAGES} className="mb-3" />
+          <ProblemNotice flash error={generate.error} messages={SCH_MESSAGES} className="mb-3" />
         )}
         <Loaded query={slots} rows={2}>
           {() =>
@@ -352,7 +353,7 @@ function PhasePanel({
           {p.button}
         </Button>
         {blocked && <p className="text-status-warning text-sm">{blocked}</p>}
-        {run.error && <ProblemNotice error={run.error} messages={SCH_MESSAGES} />}
+        {run.error && <ProblemNotice flash error={run.error} messages={SCH_MESSAGES} />}
       </div>
 
       <Section id="runs" title="Các lần chạy" hint="Điểm phạt càng nhỏ thì phương án càng tốt.">
@@ -399,6 +400,7 @@ function PublishPanel({ roundId, empty }: { roundId: number; empty: boolean }) {
       )}
       {publish.error && (
         <ProblemNotice
+          flash
           error={publish.error}
           messages={SCH_MESSAGES}
           action={<BlockerList error={publish.error} />}
@@ -409,9 +411,12 @@ function PublishPanel({ roundId, empty }: { roundId: number; empty: boolean }) {
           Đã công bố {publish.data.sessionCount} lượt; thông báo{' '}
           {publish.data.notifiedLecturerCount} giảng viên và {publish.data.notifiedStudentCount}{' '}
           sinh viên.
-          {publish.data.councilSlotsWithoutRoom > 0 &&
-            ` Còn ${publish.data.councilSlotsWithoutRoom} slot chưa có phòng.`}
         </ActionSuccess>
+      )}
+      {publish.data && publish.data.councilSlotsWithoutRoom > 0 && (
+        <Note dismissible icon={TriangleAlert}>
+          Còn {publish.data.councilSlotsWithoutRoom} slot chưa có phòng.
+        </Note>
       )}
     </>
   );

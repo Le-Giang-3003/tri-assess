@@ -138,6 +138,7 @@ export function PasswordSignInForm({
 
       {signIn.error && (
         <ProblemNotice
+          flash
           error={signIn.error}
           messages={{
             // Server KHÔNG trả số lần thử còn lại, và cố ý không cho biết tài khoản có tồn tại hay

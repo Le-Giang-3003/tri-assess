@@ -2,6 +2,7 @@ import { AlertTriangle, Check, Lock, Pencil, X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Note, StatusTag } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
 import { Hint } from '@/components/common/Hint';
@@ -265,16 +266,13 @@ function MemberEditDialog({
 
 function Editor({
   initialRows,
-  roundId,
-  teamId,
+  save,
   isInitialDraft,
 }: {
   initialRows: ContributionRow[];
-  roundId: number;
-  teamId: number;
+  save: ReturnType<typeof useSaveContributions>;
   isInitialDraft: boolean;
 }) {
-  const save = useSaveContributions(roundId, teamId);
   const [rows, setRows] = useState(() => initialRows.map(toDraft));
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
@@ -410,6 +408,7 @@ function Editor({
         </p>
       )}
 
+      {save.isSuccess && <ActionSuccess onClose={save.reset}>Đã lưu bảng đóng góp.</ActionSuccess>}
       <div className="flex flex-wrap items-center gap-4">
         <Button
           type="button"
@@ -440,7 +439,7 @@ function Editor({
       <Hint label="Lưu ý khi lưu">
         Lưu bảng mới sẽ xoá dấu xác nhận của GVHD — lời xác nhận cũ không còn nói về bảng này.
       </Hint>
-      {save.error && <ProblemNotice error={save.error} messages={OBS_MESSAGES} />}
+      {save.error && <ProblemNotice flash error={save.error} messages={OBS_MESSAGES} />}
 
       {editingIndex !== null && (
         <MemberEditDialog
@@ -473,6 +472,8 @@ export function ContributionsSection({
   canConfirm: boolean;
 }) {
   const query = useContributions(roundId, teamId);
+  // Lưu xong form gắn lại theo `key`: giữ mutation ở đây để báo "đã lưu" không mất theo.
+  const save = useSaveContributions(roundId, teamId);
   const confirm = useConfirmContributions(roundId, teamId);
   const submission = useSubmission(roundId, teamId);
   const team = useTeam(teamId);
@@ -530,8 +531,7 @@ export function ContributionsSection({
                 <Editor
                   key={`${data.supervisorConfirmedAt}-${data.totalSharePercent}-${initialRows.length}`}
                   initialRows={initialRows}
-                  roundId={roundId}
-                  teamId={teamId}
+                  save={save}
                   isInitialDraft={isInitialDraft}
                 />
               )
@@ -622,7 +622,9 @@ export function ContributionsSection({
                     Chỉ xác nhận được khi tổng tỉ lệ đóng góp của nhóm bằng 100%.
                   </p>
                 )}
-                {confirm.error && <ProblemNotice error={confirm.error} messages={OBS_MESSAGES} />}
+                {confirm.error && (
+                  <ProblemNotice flash error={confirm.error} messages={OBS_MESSAGES} />
+                )}
               </div>
             )}
           </div>

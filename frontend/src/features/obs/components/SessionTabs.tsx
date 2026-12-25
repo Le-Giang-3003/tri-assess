@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Note, StatusTag } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
 import { Hint } from '@/components/common/Hint';
@@ -65,14 +66,13 @@ import { SourceBadge } from './SourceBadge';
 
 function AttendanceForm({
   data,
-  sessionId,
+  save,
   readOnly,
 }: {
   data: AttendanceSet;
-  sessionId: number;
+  save: ReturnType<typeof useSaveAttendance>;
   readOnly: boolean;
 }) {
-  const save = useSaveAttendance(sessionId);
   const [rows, setRows] = useState(() =>
     data.rows.map((r) => ({ ...r, isPresent: r.isPresent, absenceReason: r.absenceReason ?? '' })),
   );
@@ -173,6 +173,7 @@ function AttendanceForm({
         ))}
       </ul>
 
+      {save.isSuccess && <ActionSuccess onClose={save.reset}>Đã lưu điểm danh.</ActionSuccess>}
       {!readOnly && (
         <Button
           disabled={save.isPending || markedCount === 0}
@@ -191,7 +192,7 @@ function AttendanceForm({
           Lưu điểm danh
         </Button>
       )}
-      {save.error && <ProblemNotice error={save.error} messages={OBS_MESSAGES} />}
+      {save.error && <ProblemNotice flash error={save.error} messages={OBS_MESSAGES} />}
     </div>
   );
 }
@@ -204,6 +205,8 @@ export function AttendanceTab({
   readOnly?: boolean;
 }) {
   const query = useAttendance(sessionId);
+  // Lưu xong form gắn lại theo `key`: giữ mutation ở đây để báo "đã lưu" không mất theo.
+  const save = useSaveAttendance(sessionId);
   return (
     <Loaded query={query} messages={OBS_MESSAGES}>
       {(data) => (
@@ -223,7 +226,7 @@ export function AttendanceTab({
           <AttendanceForm
             key={`${data.isComplete}-${data.rows.map((r) => `${r.isPresent}-${r.recordedAt}`).join()}`}
             data={data}
-            sessionId={sessionId}
+            save={save}
             readOnly={readOnly}
           />
         </div>
@@ -266,14 +269,13 @@ function ResultSelect({
 
 function DemoForm({
   data,
-  sessionId,
+  save,
   readOnly,
 }: {
   data: DemoResultSet;
-  sessionId: number;
+  save: ReturnType<typeof useSaveDemoResults>;
   readOnly: boolean;
 }) {
-  const save = useSaveDemoResults(sessionId);
   const [sha, setSha] = useState(data.demoBuildSha ?? '');
   const [wf, setWf] = useState(() =>
     Object.fromEntries(data.workflows.map((w) => [w.workflowId, w.demoResult])),
@@ -517,6 +519,7 @@ function DemoForm({
         )}
       </div>
 
+      {save.isSuccess && <ActionSuccess onClose={save.reset}>Đã lưu kết quả demo.</ActionSuccess>}
       {!readOnly && (
         <Button
           disabled={save.isPending}
@@ -539,7 +542,7 @@ function DemoForm({
           Lưu kết quả demo
         </Button>
       )}
-      {save.error && <ProblemNotice error={save.error} messages={OBS_MESSAGES} />}
+      {save.error && <ProblemNotice flash error={save.error} messages={OBS_MESSAGES} />}
     </div>
   );
 }
@@ -904,6 +907,7 @@ function IssuesBlock({
       )}
       {(create.error ?? remove.error ?? update.error) && (
         <ProblemNotice
+          flash
           error={create.error ?? remove.error ?? update.error}
           messages={OBS_MESSAGES}
         />
@@ -920,6 +924,7 @@ export function DemoTab({
   readOnly?: boolean;
 }) {
   const query = useDemoResults(sessionId);
+  const save = useSaveDemoResults(sessionId);
   return (
     <div className="space-y-10">
       {readOnly && (
@@ -933,7 +938,7 @@ export function DemoTab({
               data.useCases.map((u) => `${u.demoResult}-${u.demoTransactionsVerified}`).join()
             }
             data={data}
-            sessionId={sessionId}
+            save={save}
             readOnly={readOnly}
           />
         )}
@@ -1185,7 +1190,7 @@ function MinuteRow({ entry, readOnly }: { entry: MinuteEntry; readOnly: boolean 
           />
         </div>
       )}
-      {error && !conflict && <ProblemNotice error={error} messages={OBS_MESSAGES} />}
+      {error && !conflict && <ProblemNotice flash error={error} messages={OBS_MESSAGES} />}
     </li>
   );
 }
@@ -1280,7 +1285,7 @@ export function MinutesTab({ sessionId }: { sessionId: number }) {
                 </Button>
                 <span className="figures text-muted-foreground text-xs">{text.length} / 2000</span>
               </div>
-              {add.error && <ProblemNotice error={add.error} messages={OBS_MESSAGES} />}
+              {add.error && <ProblemNotice flash error={add.error} messages={OBS_MESSAGES} />}
             </form>
           )}
         </div>

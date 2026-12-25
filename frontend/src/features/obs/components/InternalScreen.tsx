@@ -2,6 +2,7 @@ import { AlertTriangle, Clock, Lock, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Skeleton } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -210,6 +211,7 @@ export function OgaTable({
           </ul>
         </details>
       )}
+      {save.isSuccess && <ActionSuccess>Đã lưu điểm OGA.</ActionSuccess>}
       {canEdit && (
         <div className="flex flex-wrap items-center gap-3">
           <Button
@@ -242,6 +244,7 @@ export function OgaTable({
       )}
       {save.error && (
         <ProblemNotice
+          flash
           error={save.error}
           messages={OBS_MESSAGES}
           action={

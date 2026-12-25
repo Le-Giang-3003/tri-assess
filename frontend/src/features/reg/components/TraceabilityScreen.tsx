@@ -94,7 +94,7 @@ export function TraceabilityScreen({ teamId }: { teamId: number }) {
                   <Download aria-hidden="true" />
                   Xuất Excel
                 </Button>
-                {exportFile.error && <ProblemNotice error={exportFile.error} />}
+                {exportFile.error && <ProblemNotice flash error={exportFile.error} />}
               </div>
             </div>
             <dl className="figures grid grid-cols-2 gap-x-8 gap-y-3 text-sm sm:grid-cols-4">
