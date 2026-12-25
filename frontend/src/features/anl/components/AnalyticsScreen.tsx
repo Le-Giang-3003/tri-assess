@@ -1,23 +1,105 @@
-import { RefreshCw } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router';
 
 import { Note } from '@/components/common/DataList';
 import { Field, Select } from '@/components/common/Field';
-import { Loaded } from '@/components/common/Page';
+import { Loaded, Skeleton } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
-import { WeeklyCommitBars } from '@/components/common/WeeklyCommitBars';
+import { WeeklyCommitChart } from '@/components/common/WeeklyCommitChart';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
-import { useRounds, useTeam } from '@/features/acd/api/acd-api';
+import { useTeamRound } from '@/features/obs/hooks/useTeamRound';
 import { useTeamAccess } from '@/features/reg/api/reg-api';
-import { formatDateTime } from '@/lib/format';
+import { formatCount, formatDate, formatDateTime, formatDecimal } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
+import { weekEnd, weekSpan } from '@/lib/weeks';
 
 import { useEarlyWarnings, useSyncRepository, useTeamAnalytics } from '../api/anl-api';
-import { ANL_MESSAGES, WARNING_LABEL } from '../labels';
+import { ANL_MESSAGES, WARNING_LABEL, WARNING_UNIT } from '../labels';
+import type { TeamAnalytics } from '../types';
+import { StudentContributions } from './StudentContributions';
 
-const pct = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)}%`);
+/** Commit không khớp GitHub username nào của nhóm: lý do mọi bạn cùng 0% dù nhóm có commit. */
+function UnmatchedNotice({ data, isInTeam }: { data: TeamAnalytics; isInTeam: boolean }) {
+  const unmatched =
+    data.contributingCommitCount - data.students.reduce((sum, s) => sum + s.commitCount, 0);
+  if (unmatched <= 0) return null;
+  const undeclared = data.students.filter((s) => s.gitHubUsername === null).length;
+
+  return (
+    <div className="border-status-warning/40 bg-status-warning-bg flex items-start gap-2 rounded-md border px-3 py-2 text-sm">
+      <AlertTriangle className="text-status-warning mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <div>
+        <p className="font-semibold">Chưa biết {formatCount(unmatched)} commit là của ai</p>
+        {undeclared > 0 ? (
+          <p>
+            {undeclared}/{data.students.length} sinh viên chưa khai GitHub username. Mỗi bạn vào{' '}
+            {isInTeam ? (
+              <Link to={ROUTES.account} className="underline">
+                Tài khoản
+              </Link>
+            ) : (
+              'Tài khoản'
+            )}{' '}
+            để khai, sau đó bảng dưới sẽ có số.
+          </p>
+        ) : (
+          <p>
+            Cả nhóm đã khai GitHub username, nhưng các commit này mang tên tài khoản khác, hoặc
+            email ghi trong commit chưa gắn với tài khoản GitHub nào.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Tiles({ data }: { data: TeamAnalytics }) {
+  const weeks = data.weeklyCommits;
+  const from = weeks[0]?.weekStart;
+  const to = weeks.at(-1)?.weekStart;
+  const reviewRatio = data.pullRequestReviewRatioPercent;
+  const tiles = [
+    {
+      label: 'Số commit',
+      value: formatCount(data.contributingCommitCount),
+      note:
+        data.mergeCommitCount > 0 &&
+        `không tính ${formatCount(data.mergeCommitCount)} lần gộp nhánh`,
+    },
+    {
+      label: 'Tuần có commit',
+      value: weeks.length ? `${weeks.length}/${weekSpan(weeks)}` : '0',
+      note: from && to && `từ ${formatDate(from)} đến ${formatDate(weekEnd(to))}`,
+    },
+    {
+      label: 'Pull request',
+      value: formatCount(data.pullRequestCount),
+      note: 'lần xin gộp code',
+    },
+    {
+      label: 'Được review',
+      // API trả tỉ lệ; quy lại ra số pull request cho dễ hình dung.
+      value:
+        reviewRatio === null
+          ? '—'
+          : `${Math.round((reviewRatio * data.pullRequestCount) / 100)}/${data.pullRequestCount}`,
+      note: reviewRatio === null ? 'chưa có pull request nào' : 'pull request có người xem',
+    },
+  ];
+  return (
+    <ul aria-label="Số liệu chung của nhóm" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {tiles.map((t) => (
+        <li key={t.label} className="bg-card border-border rounded-xl border p-4">
+          <p className="text-sm font-medium">{t.label}</p>
+          <p className="figures text-2xl font-semibold">{t.value}</p>
+          {t.note && <p className="text-muted-foreground text-sm">{t.note}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /**
  * SCR-36 (GVHD, PM) và SCR-56 (nhóm) — FR-ANL-03, FR-ANL-04. Chỉ đọc; nút đồng bộ (FR-ANL-01)
@@ -25,68 +107,78 @@ const pct = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)}%`);
  * `ProblemNotice` hiện lý do thay vì lỗi.
  */
 export function AnalyticsScreen({ teamId }: { teamId: number }) {
-  const [params, setParams] = useSearchParams();
-  const team = useTeam(teamId);
-  const rounds = useRounds(team.data?.termId);
-  const roundList = [...(rounds.data ?? [])].sort((a, b) => a.sequence - b.sequence);
-  const roundId = Number(params.get('round')) || undefined;
+  const round = useTeamRound(teamId);
   const access = useTeamAccess(teamId);
-  const analytics = useTeamAnalytics(teamId, roundId);
-  const warnings = useEarlyWarnings(teamId, roundId);
+  // Biết mốc rồi mới hỏi số liệu, để không hỏi hai lần; đọc mốc hỏng thì vẫn hiện phần commit.
+  const isRoundSettled = !!round.roundId || !round.isPending || !!round.error;
+  const analytics = useTeamAnalytics(isRoundSettled ? teamId : undefined, round.roundId);
+  const warnings = useEarlyWarnings(teamId, round.roundId);
   const sync = useSyncRepository(teamId);
   const canSync = access.isPm || access.isSupervisor;
   const tooSoon =
     sync.error instanceof ApiError && sync.error.problem.code === 'REPOSITORY_SYNC_TOO_SOON';
 
+  if (!isRoundSettled) return <Skeleton rows={8} />;
+
+  const currentRoundId = round.list.find((r) => r.status !== 'Closed')?.id;
+  const lastSyncedAt = analytics.data?.lastSyncedAt;
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-end gap-4">
-        <Field
-          label="Mốc"
-          hint="Chọn mốc để xem cột khai báo và cảnh báo sớm."
-          className="max-w-sm"
-        >
-          {(a) => (
-            <Select
-              {...a}
-              className="pointer-coarse:h-11"
-              value={roundId ?? ''}
-              onChange={(e) =>
-                setParams(e.target.value ? { round: e.target.value } : {}, { replace: true })
-              }
-            >
-              <option value="">Không chọn</option>
-              {roundList.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        {canSync && (
-          <Button
-            variant="default"
-            className="h-10"
-            disabled={sync.isPending}
-            onClick={() => sync.mutate()}
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        {round.list.length > 0 && (
+          <Field
+            label="Mốc đang xem"
+            hint="Đổi mốc thì phần nhóm tự khai và cảnh báo sớm đổi theo. Số commit luôn tính từ đầu tới nay."
+            className="w-full sm:w-64"
           >
-            <RefreshCw aria-hidden="true" /> Đồng bộ repository
-          </Button>
+            {(a) => (
+              <Select
+                {...a}
+                className="pointer-coarse:h-11"
+                value={round.roundId ?? ''}
+                onChange={(e) => round.setRound(e.target.value)}
+              >
+                {round.list.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                    {r.id === currentRoundId && ' (mốc hiện tại)'}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
         )}
+        {/* Cao bằng ô chọn mốc nên chữ và nút luôn ngang hàng với nó. */}
+        <div className="flex min-h-10 items-center gap-4">
+          {analytics.data?.repositoryFullName && (
+            <p className="text-muted-foreground text-sm">
+              {lastSyncedAt
+                ? `Cập nhật từ GitHub ${formatDateTime(lastSyncedAt)}`
+                : 'Chưa cập nhật từ GitHub lần nào'}
+            </p>
+          )}
+          {canSync && (
+            <Button
+              variant="default"
+              className="h-10"
+              disabled={sync.isPending}
+              onClick={() => sync.mutate()}
+            >
+              <RefreshCw aria-hidden="true" /> Đồng bộ lại
+            </Button>
+          )}
+        </div>
       </div>
+      {round.error && <ProblemNotice error={round.error} />}
       {tooSoon && <Note dismissible>{ANL_MESSAGES.REPOSITORY_SYNC_TOO_SOON}</Note>}
       {sync.error && !tooSoon && <ProblemNotice error={sync.error} messages={ANL_MESSAGES} />}
 
       <Loaded query={analytics} rows={8} messages={ANL_MESSAGES}>
-        {(data) => (
-          <Section
-            id="contribution"
-            title="Đóng góp theo commit"
-            aside={data.lastSyncedAt ? `Đồng bộ ${formatDateTime(data.lastSyncedAt)}` : undefined}
-          >
-            {/* Chưa có repository thì cả biểu đồ lẫn bảng chỉ toàn dấu gạch — nói lý do và chỉ đường. */}
-            {data.repositoryFullName === null ? (
+        {(data) =>
+          // Chưa có repository thì cả biểu đồ lẫn bảng chỉ toàn dấu gạch — nói lý do và chỉ đường.
+          data.repositoryFullName === null ? (
+            <Section id="contribution" title="Mỗi bạn đóng góp bao nhiêu?">
               <div className="space-y-3">
                 <Note>Nhóm chưa khai repository — chưa có số liệu commit.</Note>
                 {access.isLeader && (
@@ -95,78 +187,31 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
                   </Button>
                 )}
               </div>
-            ) : (
-              <>
-                <p className="text-muted-foreground mb-4 text-sm">
-                  {data.repositoryFullName} · {data.contributingCommitCount} commit (bỏ{' '}
-                  {data.mergeCommitCount} merge) · {data.pullRequestCount} PR,{' '}
-                  {pct(data.pullRequestReviewRatioPercent)} có review
-                </p>
-                {data.weeklyCommits.length > 0 && (
-                  <WeeklyCommitBars title="Số commit theo tuần" weeks={data.weeklyCommits} />
+            </Section>
+          ) : (
+            <>
+              <UnmatchedNotice data={data} isInTeam={access.isLeader || access.isMember} />
+              <Tiles data={data} />
+              <Section
+                id="weekly"
+                title="Cả nhóm có làm đều theo tuần không?"
+                aside={data.repositoryFullName}
+              >
+                {data.weeklyCommits.length > 0 ? (
+                  <WeeklyCommitChart weeks={data.weeklyCommits} />
+                ) : (
+                  <Note>Chưa có commit nào lấy về từ GitHub nên chưa có gì để vẽ.</Note>
                 )}
-                <div
-                  className="record-scroll tbl-wrap mt-6!"
-                  role="region"
-                  aria-label="Bảng đóng góp, cuộn để xem đầy đủ"
-                  tabIndex={0}
-                >
-                  <table className="ledger min-w-[44rem]">
-                    <caption className="sr-only">
-                      Tỉ lệ đóng góp từng sinh viên: khai báo so với commit thực tế
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Sinh viên</th>
-                        <th scope="col">GitHub</th>
-                        <th scope="col" className="num">
-                          Khai báo
-                        </th>
-                        <th scope="col" className="num">
-                          Commit
-                        </th>
-                        <th scope="col" className="num">
-                          Lệch
-                        </th>
-                        <th scope="col" className="num">
-                          Đường dẫn phụ trách
-                        </th>
-                        <th scope="col" className="num">
-                          Số commit
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.students.map((s) => (
-                        <tr key={s.studentId}>
-                          <td>
-                            {s.studentName}
-                            {s.studentCode && (
-                              <span className="text-muted-foreground"> · {s.studentCode}</span>
-                            )}
-                          </td>
-                          <td>
-                            {s.gitHubUsername ?? (
-                              <span className="text-muted-foreground">Chưa khai</span>
-                            )}
-                          </td>
-                          <td className="num">{pct(s.declaredSharePercent)}</td>
-                          <td className="num">{pct(s.commitSharePercent)}</td>
-                          <td className="num">{pct(s.deltaPercent)}</td>
-                          <td className="num">{pct(s.ownedPathCommitSharePercent)}</td>
-                          <td className="num">{s.commitCount}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            )}
-          </Section>
-        )}
+              </Section>
+              <Section id="contribution" title="Mỗi bạn đóng góp bao nhiêu?">
+                <StudentContributions data={data} />
+              </Section>
+            </>
+          )
+        }
       </Loaded>
 
-      {roundId && (
+      {round.roundId && (
         <Section id="warnings" title="Cảnh báo sớm">
           <Loaded query={warnings} rows={3} messages={ANL_MESSAGES}>
             {(set) =>
@@ -183,7 +228,13 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
                   {set.warnings.map((w, i) => (
                     <li key={i} className="py-2">
                       <strong>{WARNING_LABEL[w.key]}</strong>
-                      {w.studentName && ` — ${w.studentName}`}: {w.value} (ngưỡng {w.threshold})
+                      {w.studentName && ` — ${w.studentName}`}: {formatDecimal(w.value)}
+                      {WARNING_UNIT[w.key]}{' '}
+                      {/* Ngưỡng in đúng như khung cấu hình: 0,05 mà làm tròn thành 0,1 là nói sai. */}
+                      <span className="whitespace-nowrap">
+                        (ngưỡng {formatCount(w.threshold)}
+                        {WARNING_UNIT[w.key]})
+                      </span>
                     </li>
                   ))}
                 </ul>

@@ -5,7 +5,7 @@ import { Note, StatusTag } from '@/components/common/DataList';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
-import { WeeklyCommitBars } from '@/components/common/WeeklyCommitBars';
+import { WeeklyCommitChart } from '@/components/common/WeeklyCommitChart';
 import { ROUTES } from '@/constants/routes';
 import { MILESTONE_TYPE_LABEL } from '@/features/acd/labels';
 import { SEVERITY_LABEL } from '@/features/ai/labels';
@@ -348,10 +348,12 @@ export function DossierPage() {
                     {d.industry.unavailableReason && <Note>{d.industry.unavailableReason}</Note>}
 
                     {d.industry.commitTimeline && d.industry.commitTimeline.length > 0 && (
-                      <WeeklyCommitBars
-                        title="Số commit theo tuần, tính tới khi niêm phong"
-                        weeks={d.industry.commitTimeline}
-                      />
+                      <div className="space-y-2">
+                        <h3 className="text-sm font-medium">
+                          Số commit theo tuần, tính tới khi niêm phong
+                        </h3>
+                        <WeeklyCommitChart weeks={d.industry.commitTimeline} />
+                      </div>
                     )}
 
                     {d.industry.commitShares && d.industry.commitShares.length > 0 && (

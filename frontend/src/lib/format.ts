@@ -49,6 +49,9 @@ export const formatClock = (value: DateInput) => {
 };
 
 export const formatCount = (value: number) => value.toLocaleString('vi-VN');
+/** `42,5` — tối đa một chữ số lẻ, cho tỉ lệ và số trung bình. */
+export const formatDecimal = (value: number) =>
+  value.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
 
 /** ISO (UTC) → giá trị ô `datetime-local` theo giờ Việt Nam: `2026-10-26T18:40`. */
 export const toVnInput = (iso: string | null | undefined) =>

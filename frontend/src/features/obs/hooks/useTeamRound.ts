@@ -14,6 +14,8 @@ export function useTeamRound(teamId: number) {
     list,
     roundId,
     isPending: rounds.isPending,
+    /** Đọc nhóm hỏng thì `isPending` không bao giờ hết: màn nào cần chờ mốc phải nhìn cả field này. */
+    error: team.error ?? rounds.error,
     setRound: (id: string) => setParams({ round: id }, { replace: true }),
   };
 }
