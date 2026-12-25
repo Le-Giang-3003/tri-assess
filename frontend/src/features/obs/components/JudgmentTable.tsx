@@ -379,7 +379,7 @@ export function JudgmentTable({
           Đã ghi {recordedCount} / {slots.length} ô nhận định
         </p>
         {pendingCount > 0 && recordedCount > 0 && (
-          <div className="border-border inline-flex rounded-md border p-0.5 text-xs">
+          <div className="pill-glide border-border before:bg-selected-bg inline-flex rounded-md border p-0.5 text-xs before:rounded">
             <button
               type="button"
               aria-pressed={filter === 'all'}

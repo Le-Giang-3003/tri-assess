@@ -159,3 +159,47 @@ test('ghi chú thu gọn: Tab tới thì hiện, rời đi thì ẩn', async ({ 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('tooltip')).toHaveCount(0);
 });
+
+test('nền tab trượt sang tab vừa chọn rồi khớp đúng tab đó', async ({ page }) => {
+  await setup(page, { locked: false });
+  await page.goto('/cnc/sessions/5');
+  await expect(page.getByRole('navigation', { name: 'Các phần của phiên' })).toBeVisible();
+
+  const sliding = await page.evaluate(`(async () => {
+    const nav = document.querySelector('.pill-glide');
+    [...nav.querySelectorAll('button')].find((b) => b.textContent.startsWith('Biên bản')).click();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return nav
+      .getAnimations({ subtree: true })
+      .filter((a) => a.effect.pseudoElement === '::before')
+      .map((a) => a.transitionProperty);
+  })()`);
+  expect(sliding).toContain('left');
+
+  await expect
+    .poll(() =>
+      page.evaluate(`(() => {
+        const nav = document.querySelector('.pill-glide');
+        const active = nav.querySelector('[aria-current="page"]');
+        const pill = getComputedStyle(nav, '::before');
+        return Math.max(
+          Math.abs(parseFloat(pill.left) - active.offsetLeft),
+          Math.abs(parseFloat(pill.width) - active.getBoundingClientRect().width),
+        );
+      })()`),
+    )
+    .toBeLessThan(1);
+});
+
+test('menu tài khoản bung ra từ phía nút mở', async ({ page }) => {
+  await setup(page, { locked: false });
+  await page.goto('/cnc/sessions/5');
+  await page.getByRole('button', { name: /GV Test/ }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  // Nút nằm ở đáy thanh bên nên menu mở lên trên: gốc phóng to phải ở mép dưới của menu.
+  const gap = await page.evaluate(`(() => {
+    const menu = document.querySelector('[role="menu"]');
+    return menu.offsetHeight - parseFloat(getComputedStyle(menu).transformOrigin.split(' ')[1]);
+  })()`);
+  expect(gap).toBeLessThanOrEqual(1);
+});

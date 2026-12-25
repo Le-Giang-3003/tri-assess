@@ -832,6 +832,41 @@
   animation: popover-in 180ms var(--ease);
 }
 
+/* Nền của mục đang chọn trượt sang mục mới. Gắn `.pill-glide` vào khung bọc và khai hình của nền bằng
+   lớp `before:*` ở đó; mục đang chọn vẫn giữ nền riêng để trình duyệt chưa có anchor positioning thấy
+   y như cũ, chỉ không trượt. */
+.pill-glide::before {
+  content: none;
+}
+@supports (anchor-scope: --pill) {
+  .pill-glide {
+    position: relative;
+    isolation: isolate;
+    anchor-scope: --pill;
+  }
+  .pill-glide > :is([aria-current='page'], [aria-pressed='true'], [data-state='active']) {
+    anchor-name: --pill;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+  .pill-glide::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    position-anchor: --pill;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    transition:
+      top 240ms var(--ease),
+      left 240ms var(--ease),
+      width 240ms var(--ease),
+      height 240ms var(--ease);
+  }
+}
+
 /* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */
 .pop-in {
   animation: pop 240ms var(--ease) both;

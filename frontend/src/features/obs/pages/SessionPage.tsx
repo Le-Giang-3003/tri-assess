@@ -295,7 +295,7 @@ export function SessionPage() {
                   overflow-y phải khai tường minh — đặt overflow-x khiến CSS tự nâng trục kia lên `auto`. */}
               <nav
                 ref={tabsRef}
-                className="border-border bg-surface-subtle/80 flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border p-1"
+                className="pill-glide border-border bg-surface-subtle/80 before:border-border before:bg-surface flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border p-1 before:rounded-lg before:border before:shadow-xs"
                 aria-label="Các phần của phiên"
                 aria-describedby={tabsOverflow ? 'session-tabs-overflow' : undefined}
               >

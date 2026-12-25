@@ -418,7 +418,7 @@ function DemoForm({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">Use case ({data.useCases.length})</h3>
           {data.useCases.length > 0 && (
-            <div className="border-border inline-flex flex-wrap rounded-md border p-0.5 text-xs">
+            <div className="pill-glide border-border before:bg-selected-bg inline-flex flex-wrap rounded-md border p-0.5 text-xs before:rounded">
               {(
                 [
                   ['all', `Tất cả (${data.useCases.length})`],
