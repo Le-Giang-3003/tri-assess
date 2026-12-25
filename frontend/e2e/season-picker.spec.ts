@@ -34,7 +34,21 @@ test('chọn mùa ở màn đăng nhập: đổi ngay, nhớ sau khi tải lại
   await expect(effect).toHaveAttribute('data-season', 'winter');
 });
 
-for (const width of [360, 480, 600, 768]) {
+test('nút sáng / tối đổi ngay và nhớ sau khi tải lại', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const html = page.locator('html');
+  const toggle = page.getByRole('button', { name: 'Đổi nền sáng / tối' });
+
+  await expect(html).not.toHaveClass(/dark/);
+  await toggle.click();
+  await expect(html).toHaveClass(/dark/);
+  await page.reload();
+  await expect(html).toHaveClass(/dark/);
+  await toggle.click();
+  await expect(html).not.toHaveClass(/dark/);
+});
+
+for (const width of [360, 480, 640, 768]) {
   test(`nút ở góc phải không che tên hệ thống, màn rộng ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     for (const [lang, language] of [
