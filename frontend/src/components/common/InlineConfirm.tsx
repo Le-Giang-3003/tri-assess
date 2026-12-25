@@ -4,10 +4,13 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+import { HoldButton } from './HoldButton';
+
 /**
  * Hành động khó đảo ngược, xác nhận ngay trong dòng thay vì hộp thoại: bấm lần đầu mở ra câu nói
  * rõ hậu quả cùng nút xác nhận; Huỷ hoặc xong việc thì gập lại. `children` (nếu có) là phần nhập
  * thêm — lý do, nhận xét — và `canConfirm` khoá nút xác nhận tới khi phần đó hợp lệ.
+ * `hold` cho thao tác một chiều: phải giữ nút xác nhận; `confirmLabel` khi đó viết "Giữ để …".
  */
 export function InlineConfirm({
   label,
@@ -16,6 +19,7 @@ export function InlineConfirm({
   pending,
   disabled,
   canConfirm = true,
+  hold,
   onConfirm,
   children,
   variant = 'default',
@@ -27,6 +31,7 @@ export function InlineConfirm({
   pending?: boolean;
   disabled?: boolean;
   canConfirm?: boolean;
+  hold?: boolean;
   onConfirm: () => Promise<unknown> | void;
   children?: ReactNode;
   variant?: 'outline' | 'default' | 'create' | 'destructive';
@@ -57,12 +62,27 @@ export function InlineConfirm({
         variant={variant}
         disabled={disabled}
         onClick={() => setOpen(true)}
+        // Giữ Enter ở nút xác nhận thì khung gập và focus về đây khi phím còn đè: đừng mở lại.
+        onKeyDown={(e) => e.repeat && e.preventDefault()}
         className={cn('h-9 px-3', className)}
       >
         {label}
       </Button>
     );
   }
+
+  // Lỗi đã hiện qua trạng thái mutation; giữ khung mở để người dùng thử lại.
+  const confirm = () => void Promise.resolve(onConfirm()).then(close, () => undefined);
+  const confirmProps = {
+    variant: variant === 'create' || variant === 'destructive' ? variant : ('default' as const),
+    disabled: pending || !canConfirm,
+    children: (
+      <>
+        {pending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
+        {confirmLabel}
+      </>
+    ),
+  };
 
   return (
     <div
@@ -80,18 +100,11 @@ export function InlineConfirm({
       </p>
       {children}
       <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant={variant === 'create' || variant === 'destructive' ? variant : 'default'}
-          disabled={pending || !canConfirm}
-          onClick={() => {
-            // Lỗi đã hiện qua trạng thái mutation; giữ khung mở để người dùng thử lại.
-            void Promise.resolve(onConfirm()).then(close, () => undefined);
-          }}
-        >
-          {pending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-          {confirmLabel}
-        </Button>
+        {hold ? (
+          <HoldButton {...confirmProps} onConfirm={confirm} />
+        ) : (
+          <Button {...confirmProps} type="button" onClick={confirm} />
+        )}
         <Button type="button" variant="outline" disabled={pending} onClick={close}>
           Huỷ
         </Button>

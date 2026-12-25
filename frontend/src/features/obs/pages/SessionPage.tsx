@@ -273,7 +273,8 @@ export function SessionPage() {
                   {canRunSession && status === 'InProgress' && !locked && (
                     <InlineConfirm
                       label="Khoá đánh giá"
-                      confirmLabel="Khoá"
+                      hold
+                      confirmLabel="Giữ để khoá"
                       consequence="Khoá một chiều: chụp giá trị ban đầu, mở bằng chứng Industry, và mọi sửa nhận định sau đó phải kèm ghi chú."
                       pending={action.isPending}
                       onConfirm={() => action.mutateAsync('lock-judgments')}
@@ -282,7 +283,8 @@ export function SessionPage() {
                   {canRunSession && status === 'InProgress' && locked && (
                     <InlineConfirm
                       label="Đóng phiên"
-                      confirmLabel="Đóng"
+                      hold
+                      confirmLabel="Giữ để đóng phiên"
                       consequence="Đóng phiên: biên bản thành chỉ đọc và không mở lại được. Cần điểm danh đủ mọi thành viên."
                       pending={action.isPending}
                       onConfirm={() => action.mutateAsync('close')}

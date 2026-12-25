@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { StatusTag } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
+import { HoldButton } from '@/components/common/HoldButton';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
@@ -211,14 +212,15 @@ export function ActionItems({ decision }: { decision: Decision }) {
                   >
                     Sửa
                   </Button>
-                  <Button
+                  <HoldButton
                     variant="destructive"
                     className="h-8 px-2"
                     disabled={remove.isPending}
-                    onClick={() => remove.mutate(item.id)}
+                    onConfirm={() => remove.mutate(item.id)}
                   >
-                    Xoá
-                  </Button>
+                    Giữ để xoá
+                    <span className="sr-only"> {item.code}</span>
+                  </HoldButton>
                 </span>
               )}
             </div>

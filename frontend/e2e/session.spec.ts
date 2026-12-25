@@ -132,8 +132,14 @@ test('chưa khoá: có nút Khoá đánh giá, Industry bị che, 403 hiện ngu
   await expect(page.getByText('Đang được che đến khi hội đồng khoá đánh giá')).toBeVisible();
 
   await page.getByRole('button', { name: 'Khoá đánh giá' }).click();
-  await page.getByRole('button', { name: 'Khoá', exact: true }).click();
+  const confirm = page.getByRole('button', { name: 'Giữ để khoá' });
+  let sent = 0;
+  page.on('request', (r) => (sent += r.url().endsWith('/lock-judgments') ? 1 : 0));
+  await confirm.click(); // bấm nhanh thì chưa gửi gì
+  expect(sent).toBe(0);
+  await confirm.click({ delay: 1100 });
   await expect(page.getByText(/không|quyền|FORBIDDEN/i).first()).toBeVisible();
+  expect(sent).toBe(1);
 });
 
 test('chưa khoá: tab Số đo hiện lời chờ, không phải lỗi', async ({ page }) => {

@@ -314,7 +314,8 @@ function SupervisorActions({
           <InlineConfirm
             variant="default"
             label="Chốt baseline"
-            confirmLabel={`Chốt v${version.versionLabel} làm baseline`}
+            hold
+            confirmLabel={`Giữ để chốt v${version.versionLabel} làm baseline`}
             disabled={!baselineDeadline}
             consequence={
               <>

@@ -386,7 +386,8 @@ function PublishPanel({ roundId, empty }: { roundId: number; empty: boolean }) {
       </Section>
       <InlineConfirm
         label="Công bố lịch"
-        confirmLabel="Công bố"
+        hold
+        confirmLabel="Giữ để công bố"
         variant="default"
         consequence="Thông báo mọi thành viên hội đồng và nhóm, chốt hạn nộp cho mọi nhóm, rồi chuyển mốc từ “Xếp lịch” sang “Nộp minh chứng” — cửa sổ nộp minh chứng mở ra."
         pending={publish.isPending}

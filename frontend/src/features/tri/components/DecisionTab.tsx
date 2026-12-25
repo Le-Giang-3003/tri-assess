@@ -179,7 +179,8 @@ function Workflow({ decision, sessionId }: { decision: Decision; sessionId: numb
           <InlineConfirm
             variant="default"
             label="Công bố"
-            confirmLabel="Công bố"
+            hold
+            confirmLabel="Giữ để công bố"
             consequence="Công bố một chiều: sinh viên thấy kết quả của mình ngay."
             pending={step.isPending}
             onConfirm={() => step.mutateAsync('publish')}
