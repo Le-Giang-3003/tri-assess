@@ -187,6 +187,7 @@ public sealed class TermsController(ISender sender) : ApiControllerBase
     /// </para>
     /// </remarks>
     [HttpPost("{id:int}/imports/lecturers")]
+    [RequestSizeLimit(UploadLimits.MaxRequestBytes)]
     [Authorize(Roles = $"{RoleNames.Admin},{RoleNames.ProgramManager}")]
     [ProducesResponseType<ApiResponse<ImportBatchDto>>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -219,6 +220,7 @@ public sealed class TermsController(ISender sender) : ApiControllerBase
     /// </para>
     /// </remarks>
     [HttpPost("{id:int}/imports/teams")]
+    [RequestSizeLimit(UploadLimits.MaxRequestBytes)]
     [Authorize(Roles = RoleNames.ProgramManager)]
     [ProducesResponseType<ApiResponse<ImportBatchDto>>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

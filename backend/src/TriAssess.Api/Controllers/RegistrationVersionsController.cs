@@ -103,6 +103,7 @@ public sealed class RegistrationVersionsController(ISender sender) : ApiControll
     /// </para>
     /// </remarks>
     [HttpPost("{id:int}/submit")]
+    [RequestSizeLimit(UploadLimits.MaxRequestBytes)]
     [Authorize(Roles = RoleNames.Student)]
     [Consumes("multipart/form-data")]
     [ProducesResponseType<ApiResponse<RegistrationVersionDto>>(StatusCodes.Status200OK)]

@@ -58,6 +58,7 @@ public sealed class SubmissionsController(ISender sender) : ApiControllerBase
     /// SUBMISSION_WINDOW_NOT_OPEN · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpPost("rounds/{roundId:int}/teams/{teamId:int}/submission/artifacts")]
+    [RequestSizeLimit(UploadLimits.MaxRequestBytes)]
     [Authorize(Roles = RoleNames.Student)]
     [Consumes("multipart/form-data")]
     [ProducesResponseType<ApiResponse<SubmissionArtifactDto>>(StatusCodes.Status201Created)]

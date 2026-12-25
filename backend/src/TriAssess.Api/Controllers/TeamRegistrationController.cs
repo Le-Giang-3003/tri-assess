@@ -60,6 +60,7 @@ public sealed class TeamRegistrationController(ISender sender) : ApiControllerBa
     /// </para>
     /// </remarks>
     [HttpPost("{id:int}/registration-versions/v1")]
+    [RequestSizeLimit(UploadLimits.MaxRequestBytes)]
     [Authorize(Roles = $"{RoleNames.ProgramManager},{RoleNames.Lecturer}")]
     [Consumes("multipart/form-data")]
     [ProducesResponseType<ApiResponse<RegistrationVersionDetailDto>>(StatusCodes.Status201Created)]
