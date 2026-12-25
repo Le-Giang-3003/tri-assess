@@ -318,6 +318,28 @@ public sealed class JudgmentRecordingTests
         result.IndustryEvidence.Should().NotBeNull();
     }
 
+    [Fact]
+    public async Task Man_ghi_nhan_hien_tieu_chuan_ma_nhan_dinh_neo_vao()
+    {
+        using var f = new ObservationFixture();
+        var claim = f.WithManualClaim("R1-01", ClaimSourcePillars.External);
+        f.Db.Context.ClaimStandardRefs.Add(new ClaimStandardRef
+        {
+            ClaimDefinitionId = claim.Id, Standard = "ISO/IEC 25010:2023", Reference = "5.1",
+        });
+        f.Db.Context.SaveChanges();
+        f.WithSession();
+        f.OpenSession();
+        f.AsSupervisor();
+
+        var result = await f.GetExternal().Handle(new GetExternalJudgmentsQuery(f.Session!.Id), default);
+
+        // FR-FWK-03 · "Shown on the recording screen".
+        var reference = result.Claims.Should().ContainSingle().Which.StandardRefs.Should().ContainSingle().Which;
+        reference.Standard.Should().Be("ISO/IEC 25010:2023");
+        reference.Reference.Should().Be("5.1");
+    }
+
     // ── FR-OBS-04 · ghi chú bắt buộc sau khi khoá (dữ liệu RQ2) ────────────────
 
     [Fact]

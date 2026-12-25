@@ -327,6 +327,15 @@ public sealed class RespondToActionItemCommandHandler(
             throw TriangulationErrors.ActionItemPastDue(item.Id, dueAt);
         }
 
+        // Id tuần tự, đoán được: thiếu phép kiểm này thì một nhóm đính được tài liệu của nhóm khác, và
+        // người xác minh sẽ mở nó ra. 404 chứ không 403 — không xác nhận tài liệu đó tồn tại.
+        if (request.ResponseArtifactId is { } artifactId
+            && !await db.SubmissionArtifacts.AnyAsync(
+                a => a.Id == artifactId && a.Submission.TeamId == decision.TeamId, cancellationToken))
+        {
+            throw new NotFoundException("tài liệu minh chứng", artifactId);
+        }
+
         item.Response = request.Response;
         item.ResponseArtifactId = request.ResponseArtifactId;
         item.RespondedByUserId = userId;

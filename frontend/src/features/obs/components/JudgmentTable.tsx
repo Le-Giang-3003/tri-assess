@@ -143,6 +143,16 @@ function JudgmentEditDialog({
           >
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
               {slot.inputHint && <Hint label="Cách nhập">{slot.inputHint}</Hint>}
+              {!!slot.standardRefs?.length && (
+                <ul className="text-muted-foreground space-y-1 text-xs" aria-label="Neo tiêu chuẩn">
+                  {slot.standardRefs.map((r) => (
+                    <li key={r.id}>
+                      {r.standard} · {r.reference}
+                      {r.note && ` — ${r.note}`}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               <div className="flex flex-wrap items-end gap-4">
                 <div className="min-w-44 flex-1">

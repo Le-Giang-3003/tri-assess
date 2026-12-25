@@ -13,6 +13,7 @@ describe('routes retained from develop after merge', () => {
     '/notifications',
     '/pm/progress',
     '/pm/carry-over',
+    '/pm/sessions/5/matrix',
     '/pm/research-export',
     '/cnc/sessions/5/dossier',
     '/cnc/sessions/5',

@@ -7,12 +7,12 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**4 controller class · 25 action.** Mục lục cả 222 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/tri.md`](../tri.md), và **nó đúng khi hai bên lệch**.
+**4 controller class · 26 action.** Mục lục cả 223 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/tri.md`](../tri.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
 | [`TriangulationController`](#triangulationcontroller) | `/api/v1` | 7 |
-| [`ActionItemsController`](#actionitemscontroller) | `/api/v1/action-items` | 5 |
+| [`ActionItemsController`](#actionitemscontroller) | `/api/v1/action-items` | 6 |
 | [`DecisionsController`](#decisionscontroller) | `/api/v1/decisions` | 10 |
 | [`CarryOversController`](#carryoverscontroller) | `/api/v1/rounds/{roundId:int}` | 3 |
 
@@ -90,7 +90,7 @@ Hẹp hơn đường đọc ma trận: chỉ Chủ tịch và Program Manager, v
 
 ## ActionItemsController
 
-`/api/v1/action-items` · `ActionItemsController.cs` · 5 action · lớp 1: `đã đăng nhập`
+`/api/v1/action-items` · `ActionItemsController.cs` · 6 action · lớp 1: `đã đăng nhập`
 
 TRI · Mục cần xử lý sau quyết định (`docs/api/tri.md`, FR-TRI-07, FR-TRI-11, FR-TRI-12).
 
@@ -123,6 +123,14 @@ Xoá CỨNG, khác với dòng biên bản (xoá mềm): một mục chưa bao g
 FR-TRI-11 · Leader của nhóm trả lời một mục cần xử lý.
 
 Chỉ leader (BR-05): một trả lời là lời của cả nhóm, nên nó phải có một người chịu trách nhiệm. Trước HẠN của mục — hạn riêng nếu có, nếu không thì hạn sửa của quyết định. Một mục bị từ chối nhận trả lời LẠI được nếu còn hạn. Lỗi: ACTION_ITEM_NOT_OPEN_FOR_RESPONSE · ACTION_ITEM_PAST_DUE · DECISION_STATUS_INVALID · VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+
+### `GET /api/v1/action-items/{id:int}/response-artifact/file`
+
+*Action* `DownloadResponseArtifact` · *Quyền* kế thừa lớp controller
+
+FR-TRI-11, FR-TRI-12 · Tải minh chứng mà nhóm đính kèm khi trả lời.
+
+Hội đồng của lượt, GVHD, Program Manager và thành viên nhóm. Quyền đi theo quyết định chứ không theo bộ minh chứng chứa tài liệu, vì nhóm thường đính tài liệu của mốc sau. Trả TỆP nên không có envelope. Lỗi: ARTIFACT_HAS_NO_FILE · ARTIFACT_CHECKSUM_MISMATCH · NOT_FOUND.
 
 ### `POST /api/v1/action-items/{id:int}/verify`
 

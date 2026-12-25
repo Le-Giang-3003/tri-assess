@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **2.0.0** · 2026-12-25 |
+| Phiên bản | **2.1.0** · 2026-12-25 |
 | Trạng thái | ✅ **Đã hiện thực** — 20 endpoint, `FR-OBS-01`…`FR-OBS-11` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -103,6 +103,7 @@ báo; buổi Hội đồng 1.1 của nhóm đã bắt đầu thì thôi. Respons
 | `scope` | `string` | | `Individual` thì ô này gắn một sinh viên |
 | `comparator`, `threshold` | `string`, `number` | ✓ | Ngưỡng của nhận định; hiện cạnh ô để người ghi biết mức đạt |
 | `inputHint` | `string` | ✓ | **Người ghi nên nhìn vào đâu** — hiện làm placeholder |
+| `standardRefs` | `array` | | Tiêu chuẩn nhận định neo vào: `{ id, standard, reference, note }` (`FR-FWK-03`). Rỗng khi không có |
 | `studentId`, `studentName` | `number`, `string` | ✓ | `null` với nhận định cấp nhóm |
 | `status` | `string` | ✓ | **`null` = chưa ghi gì** |
 | `value` | `number` | ✓ | Giá trị đã mã hoá; dùng `level`/`yesNo`/`number` thay vì đọc nó |
@@ -575,6 +576,7 @@ export interface ClaimObservationSlot {
   comparator: string | null;
   threshold: number | null;
   inputHint: string | null;
+  standardRefs: { id: number; standard: string; reference: string; note: string | null }[];
   studentId: number | null;
   studentName: string | null;
   status: ObservationStatus | null;
@@ -873,3 +875,4 @@ export interface EvidenceDossier {
 | 1.1.1 | 2026-12-24 | PATCH: Council 1.1 nay mặc định không có vai `Chair` (`BR-09`), nên mọi thành viên hội đồng mở, khoá và đóng được buổi — như Review 1 và Review 2. Luật không đổi: vẫn đọc `councilRoles` của mốc | Không, nếu nút điều khiển đã ẩn hiện theo `councilRoles` |
 | 1.2.0 | 2026-12-24 | `commitTimeline` của hồ sơ minh chứng (`FR-OBS-08`) có thêm `weekStart`, thứ Hai đầu tuần | Ghi nhãn biểu đồ bằng `weekStart` thay cho `isoWeek` |
 | 2.0.0 | 2026-12-25 | **⚠ Phá vỡ tương thích** với tài khoản sinh viên, theo bảng quyền màn hình của SRS §3.1.3 (`SCR-35`, `SCR-41`): `GET …/internal-judgments`, `GET …/oga-scores` và `GET …/dossier` trả `403 FORBIDDEN_ROLE` thay vì `200`; `GET …/individual-eligibility` chỉ còn dòng của chính người gọi thay vì cả nhóm. Các vai khác không đổi. Thêm mã `423 MINUTES_LOCKED_BY_DECISION` cho `POST` · `PATCH` · `DELETE` biên bản, và `isReadOnly` của `MinuteSet` tính cả quyết định đã duyệt (`FR-OBS-11`). Ghi điểm OGA hoặc tỉ lệ dự họp nay gửi thông báo `EarlyWarning` khi điều kiện cá nhân mới không đạt (`FR-OBS-09`) | Màn của sinh viên đừng gọi ba endpoint đầu (tính tới bản này chưa màn nào gọi). Màn biên bản: xử lý `423` như `MINUTES_READ_ONLY` nhưng hiện lý do riêng |
+| 2.1.0 | 2026-12-25 | Ô ghi nhận Internal và External thêm `standardRefs` (`FR-FWK-03`) | Hiện ở hộp thoại ghi nhận |

@@ -13,6 +13,7 @@ import { NotificationsPage } from '@/features/rpt/pages/NotificationsPage';
 import { ProgressPage } from '@/features/rpt/pages/ProgressPage';
 import { ResearchExportPage } from '@/features/rpt/pages/ResearchExportPage';
 import { CarryOverPage } from '@/features/tri/pages/CarryOverPage';
+import { MatrixPage } from '@/features/tri/pages/MatrixPage';
 
 import { registerRoutes } from './landing';
 import {
@@ -236,6 +237,11 @@ export const routes = [
                 path: ROUTES.pmProgress,
                 element: <ProgressPage />,
                 handle: { title: 'Tiến độ mốc' },
+              },
+              {
+                path: '/pm/sessions/:sessionId/matrix',
+                element: <MatrixPage />,
+                handle: { title: 'Ma trận đối chiếu' },
               },
               {
                 path: ROUTES.pmCarryOver,

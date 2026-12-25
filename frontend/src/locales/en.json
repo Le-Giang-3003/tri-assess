@@ -2742,5 +2742,22 @@
   "Workflow ({0})": "Workflows ({0})",
   "Use case ({0})": "Use cases ({0})",
   "· {0} · {1} · {2} use case": "· {0} · {1} · {2} {2|use case|use cases}",
-  "{0} · {1} transaction · {2} workflow": "{0} · {1} {1|transaction|transactions} · {2} {2|workflow|workflows}"
+  "{0} · {1} transaction · {2} workflow": "{0} · {1} {1|transaction|transactions} · {2} {2|workflow|workflows}",
+  "Ma trận đối chiếu · {0}": "Triangulation matrix \u00b7 {0}",
+  "Ma trận đối chiếu": "Triangulation matrix",
+  "Bảng xếp lịch": "Schedule board",
+  "Nhận định liên quan (không bắt buộc)": "Related claim (optional)",
+  "Không gắn": "Not linked",
+  "Tải minh chứng đính kèm": "Download attached evidence",
+  "Bộ tiêu chí phiên bản {0}": "Criteria version {0}",
+  "Người ghi": "Recorded by",
+  "Lúc": "At",
+  "Tham chiếu": "Reference",
+  "Phép đo": "Metric",
+  "Lý do của AI": "AI rationale",
+  "Bằng chứng của AI": "AI evidence",
+  "Nguồn gốc": "Origin",
+  "Mốc của minh chứng": "Evidence milestone",
+  "Minh chứng đính kèm (không bắt buộc)": "Attached evidence (optional)",
+  "Không đính kèm": "No attachment"
 }

@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Errors;
+using TriAssess.Application.Evidence.Queries;
 using TriAssess.Application.Triangulation.Commands;
 using TriAssess.Application.Triangulation.Queries;
+using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Triangulation;
@@ -863,6 +865,66 @@ public sealed class DecisionLifecycleTests
 
         Assert.Equal(ActionItemStatuses.Submitted, responded.Status);
         Assert.Equal(fixture.Leader.UserId, responded.RespondedByUserId);
+    }
+
+    [Fact]
+    public async Task Minh_chung_dinh_kem_phai_la_tai_lieu_cua_chinh_nhom()
+    {
+        var (fixture, _, actionItemId) = await PublishedWithRevisionsAsync();
+        using var _2 = fixture;
+
+        var otherTeam = fixture.Db.AddTeam(fixture.Term.Id, "TRI-KHAC");
+        var foreign = fixture.Db.AddArtifact(
+            fixture.Db.AddSubmission(otherTeam.Id, fixture.Round.Id).Id, fixture.Leader.UserId);
+
+        // Id tuần tự, đoán được: đính được tài liệu của nhóm khác là đọc được nó qua đường tải của mục.
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            fixture.AsLeader().RespondToActionItem().Handle(
+                new RespondToActionItemCommand(actionItemId, "xem file", foreign.Id),
+                CancellationToken.None));
+
+        var own = fixture.Db.AddArtifact(fixture.Submission!.Id, fixture.Leader.UserId);
+
+        var responded = await fixture.AsLeader().RespondToActionItem().Handle(
+            new RespondToActionItemCommand(actionItemId, "xem file", own.Id), CancellationToken.None);
+
+        Assert.Equal(own.Id, responded.ResponseArtifactId);
+    }
+
+    [Fact]
+    public async Task Hoi_dong_mo_duoc_minh_chung_dinh_kem_nam_o_bo_nhap_cua_moc_sau()
+    {
+        var (fixture, _, actionItemId) = await PublishedWithRevisionsAsync();
+        using var _2 = fixture;
+
+        var nextRound = fixture.Db.AddRound(
+            fixture.Term.Id, MilestoneTypes.DefenseCommittee, sequence: 9, frameworkId: fixture.Framework.Id);
+        var artifact = fixture.Db.AddArtifact(
+            fixture.Db.AddSubmission(fixture.Team.Id, nextRound.Id).Id, fixture.Leader.UserId);
+
+        var store = new FakeArtifactStore();
+        artifact.StorageKey = (await store.SaveAsync(
+            new MemoryStream("%PDF-1.7"u8.ToArray()), ".pdf", CancellationToken.None)).StorageKey;
+        artifact.Sha256 = null;
+        await fixture.Db.Context.SaveChangesAsync();
+
+        DownloadResponseArtifactQueryHandler Download() => new(
+            fixture.Db.Context, fixture.Access(), new ArtifactFileReader(fixture.Db.Context, store));
+        var query = new DownloadResponseArtifactQuery(actionItemId);
+
+        // Chưa ai trả lời thì chưa có gì để mở.
+        fixture.AsReviewer();
+        await Assert.ThrowsAsync<NotFoundException>(() => Download().Handle(query, default));
+
+        await fixture.AsLeader().RespondToActionItem().Handle(
+            new RespondToActionItemCommand(actionItemId, "bản sửa", artifact.Id), CancellationToken.None);
+
+        fixture.AsReviewer();
+        await using var opened = (await Download().Handle(query, default)).Content;
+        Assert.NotEqual(-1, opened.ReadByte());
+
+        fixture.AsOutsider();
+        await Assert.ThrowsAsync<NotFoundException>(() => Download().Handle(query, default));
     }
 
     [Fact]

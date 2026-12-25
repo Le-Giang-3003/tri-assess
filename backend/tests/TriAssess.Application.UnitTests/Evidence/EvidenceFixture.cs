@@ -162,7 +162,7 @@ public sealed class EvidenceFixture : IDisposable
     public ListSubmissionArtifactsQueryHandler ListArtifacts() =>
         new(Db.Context, Access(), Reader());
 
-    public DownloadArtifactQueryHandler Download() => new(Db.Context, Access(), ArtifactStore);
+    public DownloadArtifactQueryHandler Download() => new(Db.Context, Access(), new ArtifactFileReader(Db.Context, ArtifactStore));
 
     public RegisterTeamRepositoryCommandHandler RegisterRepository() =>
         new(Db.Context, Access(), GitHub);

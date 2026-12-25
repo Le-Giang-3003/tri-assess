@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.0** · 2026-12-25 |
-| Trạng thái | ✅ **Đã hiện thực** — 22 mục tài liệu (25 action), `FR-TRI-01`…`FR-TRI-14` |
+| Phiên bản | **1.2.0** · 2026-12-25 |
+| Trạng thái | ✅ **Đã hiện thực** — 23 mục tài liệu (26 action), `FR-TRI-01`…`FR-TRI-14` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
 Đây là lõi của hệ thống; mười một module kia tồn tại để cấp dữ liệu cho nó. **Ba luật của module,
@@ -233,8 +233,11 @@ Chủ tịch thấy cả ma trận (`FR-TRI-13`). `seesAllScorers` nói rõ ngư
 
 **Quyền** `+council(session)` \| `+supervisor(team)` \| `ProgramManager` \| `+member(team)` · `FR-TRI-03`
 
-Mỗi ô mang sẵn `evidenceRefs`, `aiRunId` và `snapshotId` để mở minh chứng trong **tối đa ba lần
-bấm** (`NFR-14`) — đừng gọi thêm một endpoint cho mỗi ô.
+Mỗi ô mang sẵn `evidenceRefs`, `aiRunId`, `snapshotId` và `provenance` để mở minh chứng trong **tối đa
+ba lần bấm** (`NFR-14`) — đừng gọi thêm một endpoint cho mỗi ô.
+
+`provenance` = `{ recordedByName, checkKey, aiRationale, aiEvidenceLocations, commitSha }`. Nó là `null`
+khi ô bị che (`BR-31`), khi chưa ai ghi, và với **mọi ô** khi người gọi là sinh viên (`BR-23`).
 
 Endpoint này **không** tính lại: kết quả do job `FR-TRI-02` cập nhật khi dữ liệu gốc đổi.
 
@@ -397,7 +400,8 @@ Chỉ **leader** (`BR-05`), chỉ khi quyết định đã `Published`, và ch�
 `Rejected` nhận trả lời **lại** được nếu còn hạn — và lần gửi lại xoá dấu vết của lần xác minh
 trước.
 
-**Body**: `response` (≤ 4000, bắt buộc) · `responseArtifactId` (tuỳ chọn).
+**Body**: `response` (≤ 4000, bắt buộc) · `responseArtifactId` (tuỳ chọn) — một tài liệu nhóm đã nộp ở
+**bất kỳ mốc nào**; tài liệu của nhóm khác trả `404 NOT_FOUND`.
 
 **Lỗi riêng**
 
@@ -405,6 +409,15 @@ trước.
 | --- | --- | --- | --- |
 | 409 | `ACTION_ITEM_NOT_OPEN_FOR_RESPONSE` | Mục đang `Submitted` hoặc `Verified` | Khoá form của dòng đó |
 | 400 | `ACTION_ITEM_PAST_DUE` | Đã qua hạn; `extensions.dueAt` | Hiện hạn đã qua; khoá form |
+
+## `GET /action-items/{id}/response-artifact/file`
+
+**Quyền** như `GET /decisions/{id}/minutes-document` · `FR-TRI-11`, `FR-TRI-12`
+
+Trả **tệp** minh chứng nhóm đính kèm, không có envelope. Dùng đường này thay cho `GET /artifacts/{id}/file`:
+tài liệu thường nằm ở bộ của mốc sau, nơi hội đồng của quyết định này không có quyền đọc.
+
+**Lỗi riêng**: `404 NOT_FOUND` (mục chưa có tài liệu đính kèm) · `409 ARTIFACT_HAS_NO_FILE` (tài liệu là link).
 
 ## `POST /action-items/{id}/verify` · `POST /action-items/{id}/reject`
 
@@ -781,3 +794,4 @@ export interface DecisionDocument {
 | 1.0.0 | 2026-11-20 | Hiện thực 22 mục tài liệu (25 action) của `FR-TRI-01`…`FR-TRI-14` | Dựng `SCR-41`…`SCR-45`. Ba điều bắt buộc: giới hạn lựa chọn kết luận theo `suggestedOutcome` (`BR-28`) và theo kết luận nhóm (`BR-35`); hiện ô `masked` như *"mở sau khi khoá"* chứ không bỏ hẳn (`BR-31`); đếm chữ ký theo `councilMemberCount` chứ không theo `approvals.length` (`BR-09`) |
 | 1.0.1 | 2026-12-09 | Dòng `Rejected` của `approvals[]` không còn bị xoá khi gửi duyệt lại; người từng từ chối ký duyệt được. Không đổi field | Nếu đang đếm chữ ký bằng `approvals.length` thì đổi sang đếm `decision === 'Approved'` (đã là yêu cầu của `BR-09`). Hiện `comment` của dòng `Rejected` cả khi quyết định đã `PendingApproval` |
 | 1.1.0 | 2026-12-25 | Thêm mã `409 ROUND_CRITERIA_NOT_CONFIGURED` ở `submit-for-approval` và `publish`: mốc ra kết luận mà không có khung riêng (Council 2) thì không gửi duyệt hay công bố được. Trước đó một quyết định không có gì để chấm vẫn đi qua. Phép chặn này là **tạm**, chờ chốt cách chấm Council 2 (Report 3 §5.4 #7) | Hiện thông điệp riêng cho mã này; đừng mời người dùng thử lại |
+| 1.2.0 | 2026-12-25 | Ô ma trận thêm `provenance` (người ghi, phép đo, lý do và bằng chứng AI, commit). Thêm `GET /action-items/{id}/response-artifact/file`. `responseArtifactId` phải là tài liệu của chính nhóm, nếu không trả `404` | Hiện nguồn gốc ngay tại ô; cho nhóm trưởng chọn tài liệu đính kèm |

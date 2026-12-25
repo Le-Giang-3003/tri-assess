@@ -58,7 +58,8 @@ public static class TriangulationMapper
         string source,
         ClaimObservation? observation,
         string valueType,
-        bool masked)
+        bool masked,
+        CellProvenanceDto? provenance = null)
     {
         if (masked)
         {
@@ -88,6 +89,7 @@ public static class TriangulationMapper
             RecordedAt = observation?.RecordedAt,
             AiRunId = observation?.AiRunId,
             SnapshotId = observation?.SnapshotId,
+            Provenance = provenance,
             Masked = false,
         };
     }

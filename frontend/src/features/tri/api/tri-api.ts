@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiRequest } from '@/lib/api-client';
+import { apiDownload, apiRequest } from '@/lib/api-client';
 
 import type {
   ActionItem,
@@ -206,14 +206,18 @@ export function useScoreSheet(decisionId: number, enabled: boolean) {
 
 /** FR-TRI-11: leader trả lời một mục cần xử lý của quyết định đã công bố. */
 export function useRespondActionItem() {
-  return useTriMutation(({ id, response }: { id: number; response: string }) =>
-    apiRequest<ActionItem>({
-      method: 'POST',
-      url: `/action-items/${id}/responses`,
-      data: { response },
-    }),
+  return useTriMutation(
+    ({ id, ...data }: { id: number; response: string; responseArtifactId: number | null }) =>
+      apiRequest<ActionItem>({ method: 'POST', url: `/action-items/${id}/responses`, data }),
   );
 }
+
+/** Minh chứng nhóm đính kèm khi trả lời — trả tệp, không dùng envelope. */
+export const useDownloadResponseArtifact = () =>
+  useMutation({
+    mutationFn: (itemId: number) =>
+      apiDownload(`/action-items/${itemId}/response-artifact/file`, `minh-chung-${itemId}`),
+  });
 
 /** FR-TRI-12: xác minh hoặc từ chối; `note` bắt buộc khi từ chối. */
 export function useReviewActionItem() {
