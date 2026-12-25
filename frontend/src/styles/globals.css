@@ -819,9 +819,17 @@
     opacity: 0.35;
   }
 }
-/* Menu thả và popover bung ra từ phía nút mở. */
+/* Menu thả và tooltip bung ra từ đúng nút mở, dù Radix đặt nó ở phía nào: gốc phóng to là điểm chạm
+   nút do Radix tính. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
 [data-radix-popper-content-wrapper] > * {
-  animation: rise 180ms var(--ease);
+  transform-origin: var(--radix-popper-transform-origin);
+  animation: popover-in 180ms var(--ease);
 }
 
 /* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */
