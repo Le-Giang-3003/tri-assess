@@ -186,7 +186,7 @@ FR-TRI-06 · Điền hoặc sửa nháp quyết định.
 
 FR-TRI-06 · Gửi quyết định cho hội đồng duyệt.
 
-**Chỗ BR-32 chặn**: ở mốc ràng buộc, còn nhận định bắt buộc ở `Pending` hoặc `Conflict` thì không gửi duyệt được; ở Review 1 và Review 2 đó chỉ là cảnh báo. Ở mốc ma trận điểm còn phải đủ điểm của MỌI thành viên hội đồng (MSG-TRI-05). Gửi duyệt lại sau một lần từ chối bắt đầu từ bảng chữ ký TRỐNG (BR-09). Lỗi: DECISION_NOT_EDITABLE · MANDATORY_CLAIMS_UNSETTLED · STUDENT_OUTCOMES_INCOMPLETE · REVISION_PLAN_REQUIRED · DEFENSE_SCORES_INCOMPLETE · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+**Chỗ BR-32 chặn**: ở mốc ràng buộc, còn nhận định bắt buộc ở `Pending` hoặc `Conflict` thì không gửi duyệt được; ở Review 1 và Review 2 đó chỉ là cảnh báo. Ở mốc ma trận điểm còn phải đủ điểm của MỌI thành viên hội đồng (MSG-TRI-05). Gửi duyệt lại sau một lần từ chối bắt đầu từ bảng chữ ký TRỐNG (BR-09). Lỗi: DECISION_NOT_EDITABLE · MANDATORY_CLAIMS_UNSETTLED · STUDENT_OUTCOMES_INCOMPLETE · REVISION_PLAN_REQUIRED · DEFENSE_SCORES_INCOMPLETE · PASS_THRESHOLD_NOT_CONFIGURED · ROUND_CRITERIA_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### `POST /api/v1/decisions/{id:int}/approve`
 
@@ -210,7 +210,7 @@ Một lần từ chối XOÁ SẠCH mọi chữ ký và trả quyết định v�
 
 FR-TRI-09 · Công bố quyết định.
 
-Thao tác KHÔNG hoàn lại. Nó đặt kết luận hiệu lực, (ở mốc ma trận điểm) chụp bảng điểm và kết quả từng sinh viên, (ở Review 2) chốt danh sách demo workflow (FR-REG-09), khép các hạng mục Council 2 đã xử lý, rồi thông báo cho nhóm. Công bố muộn hơn hạn của mốc vẫn thành công nhưng cảnh báo Program Manager (BR-29). Lỗi: DECISION_STATUS_INVALID · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Thao tác KHÔNG hoàn lại. Nó đặt kết luận hiệu lực, (ở mốc ma trận điểm) chụp bảng điểm và kết quả từng sinh viên, (ở Review 2) chốt danh sách demo workflow (FR-REG-09), khép các hạng mục Council 2 đã xử lý, rồi thông báo cho nhóm. Công bố muộn hơn hạn của mốc vẫn thành công nhưng cảnh báo Program Manager (BR-29). Lỗi: DECISION_STATUS_INVALID · PASS_THRESHOLD_NOT_CONFIGURED · ROUND_CRITERIA_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### `GET /api/v1/decisions/{id:int}/minutes-document`
 

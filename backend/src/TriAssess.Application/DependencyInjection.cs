@@ -144,6 +144,7 @@ public static class DependencyInjection
         services.AddScoped<Observations.Common.ManualJudgmentWriter>();
         services.AddScoped<Observations.Common.OgaReader>();
         services.AddScoped<Observations.Common.IndividualEligibilityCalculator>();
+        services.AddScoped<Observations.Common.EligibilityWarningNotifier>();
         services.AddScoped<Observations.Common.EvidenceDossierBuilder>();
         services.AddScoped<Observations.Commands.DemoResultReader>();
         services.AddScoped<Observations.Commands.DemoIssueReader>();

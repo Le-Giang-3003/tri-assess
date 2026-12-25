@@ -360,7 +360,7 @@ public sealed record MinuteSetDto
 {
     public required int ReviewSessionId { get; init; }
 
-    /// <summary>Lượt đã đóng hoặc huỷ nên biên bản chỉ đọc.</summary>
+    /// <summary>Lượt đã đóng, đã huỷ, hoặc quyết định của mốc đã được duyệt nên biên bản chỉ đọc.</summary>
     public required bool IsReadOnly { get; init; }
 
     /// <summary>Vai hội đồng của người đang đọc — quyết định họ sửa được dòng nào.</summary>

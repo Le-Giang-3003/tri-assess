@@ -382,6 +382,15 @@ public static class TriangulationErrors
         "Khung chưa khai ngưỡng đạt",
         new Dictionary<string, object?> { ["frameworkId"] = frameworkId });
 
+    /// <summary>409 · Mốc ra kết luận nhưng không có tiêu chí nào để chấm.</summary>
+    public static ConflictException RoundCriteriaNotConfigured(int roundId) => new(
+        "Mốc này không có khung đánh giá riêng nên không có thành phần điểm hay nhận định nào để "
+        + "chấm, và một kết luận không có căn cứ thì không gửi duyệt hay công bố được (FR-TRI-13). "
+        + "⚠ Report 3 §5.4 #7 — cách chấm của Council 2 còn chờ GVHD chốt.",
+        ErrorCodes.RoundCriteriaNotConfigured,
+        "Mốc chưa có tiêu chí để chấm",
+        new Dictionary<string, object?> { ["roundId"] = roundId });
+
     // ── FR-TRI-14 · Chuyển sang Council 2 ────────────────────────────────────────
 
     /// <summary>409 · Mốc đích không phải Council 2.</summary>

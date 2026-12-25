@@ -8,6 +8,7 @@ using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.Scheduling;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.UnitTests.Observations;
 
@@ -576,6 +577,84 @@ public sealed class SessionLifecycleTests
 
         var error = (await act.Should().ThrowAsync<ConflictException>()).Which;
         error.Code.Should().Be(ErrorCodes.MinutesReadOnly);
+    }
+
+    /// <summary>Lượt đang mở, một dòng biên bản, và quyết định của mốc ở trạng thái cho trước.</summary>
+    private static async Task<(ObservationFixture Fixture, MinuteEntryDto Entry)>
+        MinutesWithDecisionAsync(string decisionStatus)
+    {
+        var f = new ObservationFixture();
+        f.WithSession();
+        f.OpenSession();
+        f.AsReviewer();
+
+        var entry = await f.AddMinute().Handle(
+            new AddMinuteEntryCommand(f.Session!.Id, "Trước khi duyệt"), default);
+
+        var published = decisionStatus == DecisionStatuses.Published;
+
+        f.Db.Context.MilestoneDecisions.Add(new MilestoneDecision
+        {
+            TeamId = f.Team.Id,
+            RoundId = f.Round.Id,
+            FrameworkId = f.Framework.Id,
+            FrameworkVersion = f.Framework.Version,
+            Status = decisionStatus,
+            PreparedByLecturerId = f.Chair.UserId,
+            PublishedAt = published ? f.Clock.UtcNow : null,
+            PublishedByLecturerId = published ? f.Chair.UserId : null,
+        });
+        await f.Db.Context.SaveChangesAsync();
+
+        return (f, entry);
+    }
+
+    private static Task<MinuteSetDto> ReadMinutesAsync(ObservationFixture f) =>
+        f.Minutes().ReadAsync(
+            f.Session!.Id, ReviewSessionStatuses.InProgress, f.Reviewer.UserId,
+            CouncilRoles.Reviewer, default);
+
+    [Theory]
+    [InlineData(DecisionStatuses.Approved)]
+    [InlineData(DecisionStatuses.Published)]
+    public async Task Quyet_dinh_da_duyet_thi_bien_ban_khoa_du_buoi_CHUA_dong(string decisionStatus)
+    {
+        var (f, entry) = await MinutesWithDecisionAsync(decisionStatus);
+        using var _ = f;
+
+        Func<Task>[] writes =
+        [
+            () => f.AddMinute().Handle(new AddMinuteEntryCommand(f.Session!.Id, "Thêm muộn"), default),
+            () => f.UpdateMinute().Handle(
+                new UpdateMinuteEntryCommand(entry.Id, "Sửa muộn", entry.RowVersion), default),
+            () => f.DeleteMinute().Handle(
+                new DeleteMinuteEntryCommand(entry.Id, entry.RowVersion), default),
+        ];
+
+        foreach (var write in writes)
+        {
+            var error = (await write.Should().ThrowAsync<LockedException>()).Which;
+            error.Code.Should().Be(ErrorCodes.MinutesLockedByDecision);
+        }
+
+        var minutes = await ReadMinutesAsync(f);
+        minutes.IsReadOnly.Should().BeTrue();
+        minutes.Entries.Should().ContainSingle().Which.Content.Should().Be("Trước khi duyệt");
+    }
+
+    [Theory]
+    [InlineData(DecisionStatuses.Draft)]
+    [InlineData(DecisionStatuses.PendingApproval)]
+    public async Task Quyet_dinh_chua_duyet_thi_van_ghi_bien_ban_duoc(string decisionStatus)
+    {
+        var (f, entry) = await MinutesWithDecisionAsync(decisionStatus);
+        using var _ = f;
+
+        var updated = await f.UpdateMinute().Handle(
+            new UpdateMinuteEntryCommand(entry.Id, "Sửa kịp", entry.RowVersion), default);
+
+        updated.Content.Should().Be("Sửa kịp");
+        (await ReadMinutesAsync(f)).IsReadOnly.Should().BeFalse();
     }
 
     [Fact]

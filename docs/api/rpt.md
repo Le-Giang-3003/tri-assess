@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-11-22 |
+| Phiên bản | **1.0.1** · 2026-12-25 |
 | Trạng thái | ✅ Đã hiện thực — 13 mục / 14 action, `FR-RPT-01`…`05` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -52,7 +52,7 @@ nó trả `409 REPORT_NOT_READY`.
 | `ReportJob.status` | `Queued` · `Running` · `Succeeded` · `Failed` |
 | `ReportJob.format` | `Xlsx` (mặc định) · `Csv` |
 | `ReportJob.reportType` | `RoundSummary` · `ResearchDataset` |
-| `Notification.type` | `RegistrationOpened` · `SchedulePublished` · `LockAtApproaching` · `SubmissionSealed` · `DecisionPublished` · `ActionItemDue` · `RevisionFollowUp` · `SessionCancelled` · `SessionRescheduled` · `CouncilMemberReplaced` · `CarriedOverToCouncil2` · `EarlyWarning` |
+| `Notification.type` | `RegistrationOpened` · `SchedulePublished` · `LockAtApproaching` · `SubmissionSealed` · `DecisionPublished` · `ActionItemDue` · `RevisionFollowUp` · `SessionCancelled` · `SessionRescheduled` · `CouncilMemberReplaced` · `CarriedOverToCouncil2` · `EarlyWarning` *(hiện chỉ phát khi điều kiện cá nhân mới không đạt, `FR-OBS-09` — xem [obs.md](obs.md))* |
 | kết luận (`outcome`) | `Pass` · `PassWithRevisions` · `RetakeDefense2` · `Redo` — thứ tự này là thứ tự **mức trần**, tốt → xấu |
 | `MyClaimResult.verdict` | `Met` · `NeedsRevision` · `NotMet` |
 | `MyActionItem.status` | `Open` · `Submitted` · `Verified` · `Rejected` |
@@ -588,3 +588,4 @@ export interface MarkAllNotificationsReadResult {
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-22 | Hiện thực 13 mục / 14 action đầu tiên: `FR-RPT-01`…`05` | Không — module mới |
+| 1.0.1 | 2026-12-25 | PATCH: ghi rõ `EarlyWarning` phát khi nào. Loại này có từ 1.0.0 nhưng tới nay mới có chỗ gửi (`FR-OBS-09`) | Không |

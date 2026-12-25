@@ -385,8 +385,8 @@ public sealed record SubmitDecisionForApprovalCommand(int DecisionId) : IRequest
 /// <remarks>
 /// <para>Quy tắc: BR-29 (mốc tính hạn công bố) · BR-32 · NFR-05 (lớp 2) · NFR-13.
 /// Lỗi: DECISION_NOT_EDITABLE · MANDATORY_CLAIMS_UNSETTLED · STUDENT_OUTCOMES_INCOMPLETE ·
-/// REVISION_PLAN_REQUIRED · DEFENSE_SCORES_INCOMPLETE · NOT_FOUND · FORBIDDEN_ROLE ·
-/// FORBIDDEN_ASSIGNMENT.</para>
+/// REVISION_PLAN_REQUIRED · ROUND_CRITERIA_NOT_CONFIGURED · DEFENSE_SCORES_INCOMPLETE ·
+/// PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.</para>
 /// <para>
 /// <c>SubmittedForApprovalAt</c> là mốc mà BR-29 đo hạn công bố từ đó — không phải lúc buổi review
 /// kết thúc. Lý do: hội đồng soạn quyết định sau buổi, và hạn 48 giờ của BR-29 là hạn cho việc
@@ -421,11 +421,15 @@ public sealed class SubmitDecisionForApprovalCommandHandler(
 
         DecisionWriteGuard.EnsureEditable(decision);
 
-        var outcomeMode = await db.AssessmentRounds
+        var round = await db.AssessmentRounds
             .AsNoTracking()
             .Where(r => r.Id == decision.RoundId)
-            .Select(r => r.OutcomeMode)
+            .Select(r => new { r.OutcomeMode, r.FrameworkId })
             .FirstAsync(cancellationToken);
+
+        var outcomeMode = round.OutcomeMode;
+
+        DecisionWriteGuard.EnsureRoundHasCriteria(decision.RoundId, outcomeMode, round.FrameworkId);
 
         var suggested = await suggestedOutcomes.ReadAsync(
             decision.TeamId, decision.RoundId, cancellationToken);

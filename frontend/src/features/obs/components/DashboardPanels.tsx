@@ -22,8 +22,14 @@ import { COUNCIL_ROLE_LABEL } from '@/features/sch/labels';
 import { useMyTeam, useSupervisedTeams } from '@/hooks/useMyTeam';
 import { formatCount, formatShortDateTime } from '@/lib/format';
 
-import { useContributions, useInternalJudgments, useOgaScores } from '../api/obs-api';
+import {
+  useContributions,
+  useIndividualEligibility,
+  useInternalJudgments,
+  useOgaScores,
+} from '../api/obs-api';
 import { OBS_MESSAGES, SESSION_STATUS_LABEL } from '../labels';
+import { ConditionCell } from './EligibilityTable';
 
 /**
  * Mốc mà panel hỏi dữ liệu: mốc chưa đóng đầu tiên của kỳ — cùng luật `useTeamRound` dùng cho các
@@ -296,6 +302,89 @@ export function InternalAssessmentPanel() {
 }
 
 // ---- Sinh viên ----
+
+/**
+ * FR-OBS-09, BR-39 — ba điều kiện cá nhân của CHÍNH sinh viên, xem được trước Hội đồng 1.1. Server chỉ
+ * trả dòng của người đang đăng nhập; mốc lấy theo loại, vì các mốc khác không xét điều kiện này.
+ */
+export function MyEligibilityPanel() {
+  const { me, team } = useMyTeam();
+  const rounds = useRounds(team?.termId);
+  const round = rounds.data?.find((r) => r.milestoneType === 'EligibilityCommittee');
+  const eligibility = useIndividualEligibility(round?.id, team?.teamId ?? 0);
+
+  if (me.error)
+    return (
+      <ProblemNotice
+        error={me.error}
+        action={<RetryButton what="nhóm của bạn" onRetry={() => void me.refetch()} />}
+      />
+    );
+  if (!me.data) return <Skeleton rows={3} />;
+  if (!team) return <Note>Bạn chưa thuộc nhóm nào.</Note>;
+  if (rounds.error)
+    return (
+      <ProblemNotice
+        error={rounds.error}
+        action={<RetryButton what="chuỗi mốc" onRetry={() => void rounds.refetch()} />}
+      />
+    );
+  if (rounds.isPending) return <Skeleton rows={3} />;
+  if (!round) return <Note>Kỳ chưa có mốc xét điều kiện cá nhân.</Note>;
+
+  return (
+    <Loaded query={eligibility} rows={3} messages={OBS_MESSAGES}>
+      {([mine]) =>
+        !mine ? (
+          <Note>Chưa có dữ liệu điều kiện cá nhân.</Note>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-muted-foreground text-sm">{round.name}</p>
+            <dl className="grid gap-4 text-sm sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <dt>Không phần OGA nào dưới mức sàn</dt>
+                <dd>
+                  <ConditionCell value={mine.meetsOgaPartFloor} />
+                </dd>
+              </div>
+              <div className="space-y-1.5">
+                <dt>Điểm OGA trung bình đạt ngưỡng</dt>
+                <dd>
+                  <ConditionCell
+                    value={mine.meetsOgaAverage}
+                    detail={mine.currentOga !== null ? `OGA: ${mine.currentOga}` : null}
+                  />
+                </dd>
+              </div>
+              <div className="space-y-1.5">
+                <dt>Dự họp với GVHD đủ tỉ lệ</dt>
+                <dd>
+                  <ConditionCell
+                    value={mine.meetsMeetingAttendance}
+                    detail={
+                      mine.supervisorMeetingRate !== null ? `${mine.supervisorMeetingRate}%` : null
+                    }
+                  />
+                </dd>
+              </div>
+            </dl>
+            {!mine.isEligible && (
+              <p className="text-sm">
+                Bạn có điều kiện chưa đạt. Bạn vẫn dự buổi này; điều kiện được xét chính thức tại
+                buổi.
+              </p>
+            )}
+            {mine.reasonCodes.includes('insufficient_data') && (
+              <Note>
+                Mục chưa đủ dữ liệu sẽ có kết quả khi GVHD nhập xong điểm và tỉ lệ dự họp.
+              </Note>
+            )}
+          </div>
+        )
+      }
+    </Loaded>
+  );
+}
 
 /** FR-OBS-02 — bảng đóng góp của nhóm: ai phụ trách phần nào, GVHD đã xác nhận chưa. */
 export function ContributionsPanel() {

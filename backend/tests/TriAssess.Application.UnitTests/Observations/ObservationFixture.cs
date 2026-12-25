@@ -1,8 +1,10 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using TriAssess.Application.Academic.Common;
 using TriAssess.Application.Observations.Commands;
 using TriAssess.Application.Observations.Common;
 using TriAssess.Application.Observations.Queries;
 using TriAssess.Application.Registration.Common;
+using TriAssess.Application.Reporting.Common;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Ai;
@@ -298,6 +300,12 @@ public sealed class ObservationFixture : IDisposable
 
     public IndividualEligibilityCalculator Eligibility() => new(Db.Context, Oga());
 
+    public EligibilityWarningNotifier Warnings() => new(
+        Db.Context,
+        Oga(),
+        Eligibility(),
+        new NotificationWriter(Db.Context, Clock, NullLogger<NotificationWriter>.Instance));
+
     public DemoResultReader DemoResults() => new(Db.Context);
 
     public DemoIssueReader DemoIssues() => new(Db.Context);
@@ -314,7 +322,7 @@ public sealed class ObservationFixture : IDisposable
     // ── Handler ──────────────────────────────────────────────────────────────────
 
     public ReplaceInternalJudgmentsCommandHandler ReplaceInternal() =>
-        new(Db.Context, Access(), Slots(), Writer(), Oga());
+        new(Db.Context, Access(), Slots(), Writer(), Oga(), Warnings());
 
     public ConfirmContributionsCommandHandler ConfirmContributions() =>
         new(Db.Context, Access(), Clock);
@@ -322,7 +330,8 @@ public sealed class ObservationFixture : IDisposable
     public ReplaceContributionsCommandHandler ReplaceContributions() =>
         new(Db.Context, Access(), Oga());
 
-    public ReplaceOgaScoresCommandHandler ReplaceOga() => new(Db.Context, Access(), Oga());
+    public ReplaceOgaScoresCommandHandler ReplaceOga() =>
+        new(Db.Context, Access(), Oga(), Warnings());
 
     public ReplaceExternalJudgmentsCommandHandler ReplaceExternal() =>
         new(Db.Context, Access(), Slots(), Writer(), Oga());
@@ -354,7 +363,8 @@ public sealed class ObservationFixture : IDisposable
 
     public GetEvidenceDossierQueryHandler GetDossier() => new(Db.Context, Access(), Dossier());
 
-    public GetIndividualEligibilityQueryHandler GetEligibility() => new(Access(), Eligibility());
+    public GetIndividualEligibilityQueryHandler GetEligibility() =>
+        new(Access(), Eligibility(), CurrentUser);
 
     public void Dispose() => Db.Dispose();
 }

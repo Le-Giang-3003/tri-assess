@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.1** · 2026-12-09 |
+| Phiên bản | **1.1.0** · 2026-12-25 |
 | Trạng thái | ✅ **Đã hiện thực** — 22 mục tài liệu (25 action), `FR-TRI-01`…`FR-TRI-14` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -327,6 +327,7 @@ Gửi duyệt lại sau một lần từ chối **bắt đầu từ bảng chữ
 | 400 | `STUDENT_OUTCOMES_INCOMPLETE` | Thiếu kết luận của một sinh viên; `extensions.missingStudentIds` | Tô sáng các dòng còn trống |
 | 400 | `DEFENSE_SCORES_INCOMPLETE` | Mốc ma trận điểm còn ô thiếu; `extensions.missingCellCount` | Dẫn sang tab *Điểm* |
 | 409 | `PASS_THRESHOLD_NOT_CONFIGURED` | Khung chưa khai ngưỡng đạt ⚠ Report 3 §5.4 #3 | Nói rõ đây là việc của Program Manager |
+| 409 | `ROUND_CRITERIA_NOT_CONFIGURED` | Mốc ra kết luận nhưng không có khung riêng để chấm; `extensions.roundId`. **Hiện mọi quyết định ở Council 2 đều rơi vào đây** ⚠ Report 3 §5.4 #7 | Nói rõ mốc chưa có tiêu chí để chấm. Người dùng không tự xử lý được, nên đừng mời thử lại |
 
 ## `POST /decisions/{id}/approve` · `POST /decisions/{id}/reject`
 
@@ -360,7 +361,8 @@ Công bố muộn hơn hạn của mốc **vẫn thành công** nhưng đặt `p
 Program Manager (`BR-29`) — chặn nó sẽ để nhóm vĩnh viễn không biết kết luận của mình.
 
 **Lỗi riêng**: `409 DECISION_STATUS_INVALID` (chưa `Approved`) ·
-`409 PASS_THRESHOLD_NOT_CONFIGURED`.
+`409 PASS_THRESHOLD_NOT_CONFIGURED` · `409 ROUND_CRITERIA_NOT_CONFIGURED` (như ở `submit-for-approval`;
+kiểm lại vì công bố không hoàn lại).
 
 ## `GET /decisions/{id}/minutes-document`
 
@@ -778,3 +780,4 @@ export interface DecisionDocument {
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-20 | Hiện thực 22 mục tài liệu (25 action) của `FR-TRI-01`…`FR-TRI-14` | Dựng `SCR-41`…`SCR-45`. Ba điều bắt buộc: giới hạn lựa chọn kết luận theo `suggestedOutcome` (`BR-28`) và theo kết luận nhóm (`BR-35`); hiện ô `masked` như *"mở sau khi khoá"* chứ không bỏ hẳn (`BR-31`); đếm chữ ký theo `councilMemberCount` chứ không theo `approvals.length` (`BR-09`) |
 | 1.0.1 | 2026-12-09 | Dòng `Rejected` của `approvals[]` không còn bị xoá khi gửi duyệt lại; người từng từ chối ký duyệt được. Không đổi field | Nếu đang đếm chữ ký bằng `approvals.length` thì đổi sang đếm `decision === 'Approved'` (đã là yêu cầu của `BR-09`). Hiện `comment` của dòng `Rejected` cả khi quyết định đã `PendingApproval` |
+| 1.1.0 | 2026-12-25 | Thêm mã `409 ROUND_CRITERIA_NOT_CONFIGURED` ở `submit-for-approval` và `publish`: mốc ra kết luận mà không có khung riêng (Council 2) thì không gửi duyệt hay công bố được. Trước đó một quyết định không có gì để chấm vẫn đi qua. Phép chặn này là **tạm**, chờ chốt cách chấm Council 2 (Report 3 §5.4 #7) | Hiện thông điệp riêng cho mã này; đừng mời người dùng thử lại |

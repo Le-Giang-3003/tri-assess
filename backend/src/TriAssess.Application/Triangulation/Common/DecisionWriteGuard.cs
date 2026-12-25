@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
+using TriAssess.Domain.Academic;
 using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.Triangulation.Common;
@@ -48,6 +49,23 @@ public sealed class DecisionWriteGuard(IApplicationDbContext db)
         {
             throw TriangulationErrors.DecisionStatusInvalid(
                 decision.Id, decision.Status, requiredStatus);
+        }
+    }
+
+    /// <summary>
+    /// Ném <c>409 ROUND_CRITERIA_NOT_CONFIGURED</c> nếu mốc ra kết luận mà không có khung riêng.
+    /// </summary>
+    /// <remarks>
+    /// Chỉ Council 2 rơi vào đây: nó kế thừa khung của mốc nguồn, nhưng mọi chỗ đọc thành phần điểm
+    /// và nhận định chỉ đọc khung của CHÍNH mốc. Không có gì để chấm thì phép kiểm "còn thiếu ô nào
+    /// không" luôn trả 0, tức một kết luận không căn cứ sẽ qua được. Bỏ phép chặn này khi GVHD chốt
+    /// cách chấm Council 2 (Report 3 §5.4 #7).
+    /// </remarks>
+    public static void EnsureRoundHasCriteria(int roundId, string outcomeMode, int? frameworkId)
+    {
+        if (outcomeMode != OutcomeModes.None && frameworkId is null)
+        {
+            throw TriangulationErrors.RoundCriteriaNotConfigured(roundId);
         }
     }
 

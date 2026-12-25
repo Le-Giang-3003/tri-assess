@@ -321,8 +321,8 @@ public sealed class CouncilSessionController(ISender sender) : ApiControllerBase
 
     /// <summary>FR-OBS-11 · Thêm một dòng biên bản.</summary>
     /// <remarks>
-    /// Lỗi: VALIDATION_FAILED · MINUTES_READ_ONLY · NOT_FOUND · FORBIDDEN_ROLE ·
-    /// FORBIDDEN_ASSIGNMENT · CONFLICT.
+    /// Lỗi: VALIDATION_FAILED · MINUTES_READ_ONLY · MINUTES_LOCKED_BY_DECISION · NOT_FOUND ·
+    /// FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · CONFLICT.
     /// </remarks>
     [HttpPost("minutes")]
     [ProducesResponseType<ApiResponse<MinuteEntryDto>>(StatusCodes.Status201Created)]
@@ -330,6 +330,7 @@ public sealed class CouncilSessionController(ISender sender) : ApiControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status423Locked)]
     public async Task<ActionResult<ApiResponse<MinuteEntryDto>>> AddMinuteEntry(
         int reviewSessionId,
         [FromBody] MinuteEntryRequest request,

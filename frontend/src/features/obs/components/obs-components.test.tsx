@@ -18,6 +18,7 @@ import {
   ContributionsPanel,
   CouncilSessionsPanel,
   InternalAssessmentPanel,
+  MyEligibilityPanel,
 } from './DashboardPanels';
 import { EligibilityTable } from './EligibilityTable';
 import { OgaTable } from './InternalScreen';
@@ -381,6 +382,70 @@ describe('panel không có nhóm nào', () => {
       councilMemberships: [],
     });
     expect(await screen.findByText(/chưa thuộc nhóm nào/)).toBeInTheDocument();
+  });
+});
+
+describe('MyEligibilityPanel', () => {
+  const rounds = [
+    { id: 1, sequence: 1, name: 'Review 1', milestoneType: 'ScopeReview', status: 'Submission' },
+    {
+      id: 3,
+      sequence: 3,
+      name: 'Hội đồng 1.1',
+      milestoneType: 'EligibilityCommittee',
+      status: 'Draft',
+    },
+  ];
+
+  it('hỏi đúng mốc xét điều kiện, và không gọi thiếu dữ liệu là chưa đạt', async () => {
+    useSession.setState({ session: authSession() });
+    vi.mocked(apiRequest)
+      .mockReset()
+      .mockImplementation((cfg) => {
+        const url = cfg.url ?? '';
+        if (url === '/auth/me')
+          return Promise.resolve({
+            ...me(null),
+            assignments: {
+              teams: [{ teamId: 7, termId: 5, projectCode: 'FA26SE101', isLeader: false }],
+              supervisedTeams: [],
+              councilMemberships: [],
+            },
+          });
+        if (url.endsWith('/individual-eligibility'))
+          return Promise.resolve([
+            {
+              studentId: 1,
+              studentName: 'Nguyễn An',
+              studentCode: 'SE180001',
+              meetsOgaPartFloor: false,
+              currentOga: 6.2,
+              meetsOgaAverage: true,
+              supervisorMeetingRate: null,
+              meetsMeetingAttendance: null,
+              isEligible: false,
+              reasonCodes: ['oga_part_below_floor', 'insufficient_data'],
+            },
+          ]);
+        return Promise.resolve(rounds);
+      });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <MyEligibilityPanel />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('Chưa đạt')).toBeInTheDocument();
+    expect(screen.getByText('Đạt')).toBeInTheDocument();
+    expect(screen.getByText('OGA: 6.2')).toBeInTheDocument();
+    expect(screen.getByText('Chưa đủ dữ liệu')).toBeInTheDocument();
+    expect(screen.getByText(/Bạn vẫn dự buổi này/)).toBeInTheDocument();
+    // Mốc đang mở là Review 1, nhưng Review 1 không xét điều kiện cá nhân.
+    const urls = vi.mocked(apiRequest).mock.calls.map(([c]) => (c as { url: string }).url);
+    expect(urls).toContain('/rounds/3/teams/7/individual-eligibility');
+    expect(urls).not.toContain('/rounds/1/teams/7/individual-eligibility');
   });
 });
 

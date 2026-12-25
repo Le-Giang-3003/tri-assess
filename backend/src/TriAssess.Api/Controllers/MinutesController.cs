@@ -34,7 +34,7 @@ public sealed class MinutesController(ISender sender) : ApiControllerBase
     /// Tác giả sửa dòng của mình; Chủ tịch và Thư ký sửa được mọi dòng, và mỗi lần như vậy được
     /// ghi lại ở <c>lastEditedByUserId</c> — quyền đó không được là quyền vô hình.
     /// Lỗi: VALIDATION_FAILED · PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY ·
-    /// NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+    /// MINUTES_LOCKED_BY_DECISION · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpPatch("{entryId:int}")]
     [ProducesResponseType<ApiResponse<MinuteEntryDto>>(StatusCodes.Status200OK)]
@@ -42,6 +42,7 @@ public sealed class MinutesController(ISender sender) : ApiControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status423Locked)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status428PreconditionRequired)]
     public async Task<ActionResult<ApiResponse<MinuteEntryDto>>> UpdateMinuteEntry(
         int entryId,
@@ -55,14 +56,15 @@ public sealed class MinutesController(ISender sender) : ApiControllerBase
     /// <remarks>
     /// Xoá mềm vì một dòng đã bị người khác đọc trong buổi không được biến mất khỏi dấu vết
     /// (Report 4 §2, NFR-13).
-    /// Lỗi: PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY · NOT_FOUND ·
-    /// FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+    /// Lỗi: PRECONDITION_REQUIRED · MINUTE_ENTRY_CONFLICT · MINUTES_READ_ONLY ·
+    /// MINUTES_LOCKED_BY_DECISION · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpDelete("{entryId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status423Locked)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status428PreconditionRequired)]
     public async Task<IActionResult> DeleteMinuteEntry(
         int entryId,

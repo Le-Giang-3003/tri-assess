@@ -40,13 +40,18 @@ public sealed record ReplaceInternalJudgmentsCommand(
 /// niêm phong TRƯỚC khi kiểm giá trị để người dùng nhận đúng lý do: một biểu mẫu đã khoá thì nói
 /// "đã khoá", không nói "giá trị sai kiểu".
 /// </para>
+/// <para>
+/// Tỉ lệ dự họp của <c>S2</c> ghi ở đây, nên lưu xong thì cảnh báo điều kiện cá nhân mới không đạt
+/// (FR-OBS-09, BR-39).
+/// </para>
 /// </remarks>
 public sealed class ReplaceInternalJudgmentsCommandHandler(
     IApplicationDbContext db,
     ObservationAccess access,
     ClaimSlotReader slotReader,
     ManualJudgmentWriter writer,
-    OgaReader ogaReader)
+    OgaReader ogaReader,
+    EligibilityWarningNotifier warnings)
     : IRequestHandler<ReplaceInternalJudgmentsCommand, InternalJudgmentSetDto>
 {
     public async Task<InternalJudgmentSetDto> Handle(
@@ -75,7 +80,11 @@ public sealed class ReplaceInternalJudgmentsCommandHandler(
             lecturerId,
             cancellationToken);
 
+        var baseline = await warnings.ReadBaselineAsync(request.TeamId, cancellationToken);
+
         await db.SaveChangesAsync(cancellationToken);
+
+        await warnings.WarnNewFailuresAsync(baseline, cancellationToken);
 
         return await InternalJudgmentReader.ReadAsync(
             db, slotReader, ogaReader, request.RoundId, request.TeamId, submission, cancellationToken);

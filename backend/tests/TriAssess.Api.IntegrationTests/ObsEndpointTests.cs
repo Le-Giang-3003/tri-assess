@@ -102,6 +102,19 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
     }
 
     [Fact]
+    public async Task Sinh_vien_khong_doc_duoc_danh_gia_Internal_ke_ca_cua_CHINH_NHOM_MINH()
+    {
+        var s = await ScenarioAsync("int-stu-read");
+
+        // SCR-35 không cấp cho sinh viên; họ chỉ thấy kết quả sau công bố (BR-23).
+        var response = await s.Leader.GetAsync(
+            $"/api/v1/rounds/{s.Round.Id}/teams/{s.Team.Id}/internal-judgments");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await response.ReadProblemAsync()).Code.Should().Be(ErrorCodes.ForbiddenRole);
+    }
+
+    [Fact]
     public async Task Sinh_vien_bi_chan_o_LOP_1_khi_ghi_danh_gia_Internal()
     {
         var s = await ScenarioAsync("int-stu");
@@ -259,14 +272,36 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
     }
 
     [Fact]
-    public async Task Sinh_vien_doc_duoc_diem_OGA_cua_chinh_nhom_minh()
+    public async Task Sinh_vien_khong_doc_duoc_bang_diem_OGA_ke_ca_cua_CHINH_NHOM_MINH()
     {
         var s = await ScenarioAsync("oga-stu");
 
-        // FR-OBS-03 cảnh báo phần dưới điểm sàn gửi cho CẢ sinh viên, nên họ phải đọc được.
+        // SCR-35 không cấp cho sinh viên, và bảng này mang điểm của CẢ nhóm.
         var response = await s.Leader.GetAsync($"/api/v1/teams/{s.Team.Id}/oga-scores");
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await response.ReadProblemAsync()).Code.Should().Be(ErrorCodes.ForbiddenRole);
+    }
+
+    [Theory]
+    [InlineData(RoleNames.Ids.ProgramManager)]
+    [InlineData(RoleNames.Ids.Admin)]
+    public async Task PM_va_Admin_van_doc_duoc_danh_gia_Internal_va_diem_OGA(int roleId)
+    {
+        var s = await ScenarioAsync($"int-ok-{roleId}");
+
+        var user = await Factory.CreateUserAsync(
+            $"obs-int-{roleId}@fpt.edu.vn", roleId: roleId, acknowledgePrivacyNotice: true);
+        var client = await Factory.CreateAuthenticatedClientAsync(user.Id);
+
+        foreach (var url in new[]
+        {
+            $"/api/v1/rounds/{s.Round.Id}/teams/{s.Team.Id}/internal-judgments",
+            $"/api/v1/teams/{s.Team.Id}/oga-scores",
+        })
+        {
+            (await client.GetAsync(url)).StatusCode.Should().Be(HttpStatusCode.OK);
+        }
     }
 
     [Fact]
@@ -337,18 +372,43 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
     }
 
     [Fact]
-    public async Task Sinh_vien_ngoai_nhom_nhan_404_o_ho_so()
+    public async Task Sinh_vien_khong_doc_duoc_ho_so_ke_ca_cua_CHINH_NHOM_MINH()
     {
-        var s = await ScenarioAsync("dos-out");
-        var (outsider, _) = await StudentAsync("dos-outsider");
+        var s = await ScenarioAsync("dos-stu");
 
         var submission = await Factory.CreateSubmissionAsync(
-            s.Team.Id, s.Round.Id, SubmissionStatuses.Draft);
+            s.Team.Id, s.Round.Id, SubmissionStatuses.Sealed);
 
-        var response = await outsider.GetAsync($"/api/v1/submissions/{submission.Id}/dossier");
+        // Hồ sơ mang phát hiện của AI và quan sát đã chốt; sinh viên chỉ thấy kết quả sau công bố
+        // (BR-23). Id không tồn tại cũng nhận đúng mã này, nên không dò được bộ của nhóm khác.
+        foreach (var id in new[] { submission.Id, int.MaxValue })
+        {
+            var response = await s.Leader.GetAsync($"/api/v1/submissions/{id}/dossier");
 
-        // 404 chứ không 403: id là số tuần tự nên không ai được dò sự tồn tại của bộ của nhóm khác.
-        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            (await response.ReadProblemAsync()).Code.Should().Be(ErrorCodes.ForbiddenRole);
+        }
+    }
+
+    [Theory]
+    [InlineData(RoleNames.Ids.ProgramManager)]
+    [InlineData(RoleNames.Ids.Admin)]
+    public async Task PM_va_Admin_van_doc_duoc_ho_so(int roleId)
+    {
+        var s = await ScenarioAsync($"dos-ok-{roleId}");
+
+        var submission = await Factory.CreateSubmissionAsync(
+            s.Team.Id, s.Round.Id, SubmissionStatuses.Sealed);
+
+        var user = await Factory.CreateUserAsync(
+            $"obs-dos-{roleId}@fpt.edu.vn", roleId: roleId, acknowledgePrivacyNotice: true);
+        var client = await Factory.CreateAuthenticatedClientAsync(user.Id);
+
+        foreach (var reader in new[] { client, s.Supervisor })
+        {
+            var response = await reader.GetAsync($"/api/v1/submissions/{submission.Id}/dossier");
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
     }
 
     [Fact]
@@ -370,6 +430,37 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
         leader.GetProperty("isEligible").GetBoolean().Should().BeTrue();
         leader.GetProperty("meetsOgaPartFloor").ValueKind.Should().Be(JsonValueKind.Null);
         leader.GetProperty("reasonCodes").GetArrayLength().Should().BeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task Sinh_vien_chi_nhan_dong_dieu_kien_cua_minh_con_PM_va_Admin_nhan_ca_nhom()
+    {
+        var s = await ScenarioAsync("elig-own");
+        var (member, memberUser) = await StudentAsync("elig-own-member");
+        await Factory.AddTeamMemberAsync(s.Team.Id, memberUser.Id);
+
+        var url = $"/api/v1/rounds/{s.Round.Id}/teams/{s.Team.Id}/individual-eligibility";
+
+        async Task<int[]> StudentIdsAsync(HttpClient client)
+        {
+            var response = await client.GetAsync(url);
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            return (await response.ReadAsync<JsonElement>()).EnumerateArray()
+                .Select(r => r.GetProperty("studentId").GetInt32()).ToArray();
+        }
+
+        (await StudentIdsAsync(s.Leader)).Should().Equal(s.LeaderUser.Id);
+        (await StudentIdsAsync(member)).Should().Equal(memberUser.Id);
+
+        foreach (var roleId in new[] { RoleNames.Ids.ProgramManager, RoleNames.Ids.Admin })
+        {
+            var user = await Factory.CreateUserAsync(
+                $"obs-elig-{roleId}@fpt.edu.vn", roleId: roleId, acknowledgePrivacyNotice: true);
+
+            (await StudentIdsAsync(await Factory.CreateAuthenticatedClientAsync(user.Id)))
+                .Should().BeEquivalentTo([s.LeaderUser.Id, memberUser.Id]);
+        }
     }
 
     // ── FR-OBS-10, 11 · lượt review ────────────────────────────────────────────

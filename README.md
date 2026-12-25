@@ -212,7 +212,7 @@ tri-assess/
 | Bản đồ toàn bộ `docs/` | [`docs/README.md`](docs/README.md) |
 | Yêu cầu chức năng (98 FR · 12 module), NFR, màn hình | [`docs/srs/`](docs/srs/) — bắt đầu từ `00-index.md` |
 | Hợp đồng API cho frontend | [`docs/api/README.md`](docs/api/README.md) rồi `docs/api/<module>.md` |
-| Thiết kế database (≈70 bảng), ERD | `docs/reports/Report4_Software_Design_Document.md` §2 |
+| Thiết kế database (71 bảng), ERD | `docs/reports/Report4_Software_Design_Document_v1.1.docx` §2 |
 | Hiểu sâu nghiệp vụ từng module | [`docs/design/module-deep-dive.md`](docs/design/module-deep-dive.md) |
 | Flow nhìn từ frontend, 44 màn hình | [`docs/design/frontend-flows.md`](docs/design/frontend-flows.md) |
 | Runbook deploy staging / production | [`docs/ops/deployment.md`](docs/ops/deployment.md) |
@@ -267,6 +267,6 @@ Chi tiết từng FR chưa làm và lý do: [`AGENTS.md`](AGENTS.md) §6 ·
 
 Đồ án tốt nghiệp **SEP490 — FA26SE121**, chương trình Kỹ thuật phần mềm, Đại học FPT.
 Phạm vi được chốt ở phiếu đăng ký v1.2: 98 yêu cầu chức năng trong 12 module, đặc tả tại
-`docs/reports/Report3_Software_Requirement_Specification.md`.
+`docs/reports/Report3_Software_Requirement_Specification_v1.1.docx`.
 
 Đây là sản phẩm học thuật, chưa có giấy phép mã nguồn mở và chưa chạy trên dữ liệu thật của sinh viên.
