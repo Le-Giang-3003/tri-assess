@@ -21,15 +21,8 @@ export function WeeklyCommitChart({ weeks }: { weeks: WeekCount[] }) {
   const max = Math.max(...counts);
   const average = total / list.length;
   const emptyWeeks = counts.filter((n) => n === 0).length;
-  // Từ 10 tuần, cột hẹp lại và nhãn chỉ ghi cách một tuần: cả kỳ 16 tuần vừa một màn laptop, không phải cuộn.
-  const isLong = list.length > 9;
-  const busiest = list
-    .flatMap((w, i) =>
-      w.commitCount === max
-        ? [`tuần ${i + 1}${w.weekStart ? ` (${weekRange(w.weekStart)})` : ''}`]
-        : [],
-    )
-    .join(', ');
+  const busiest = counts.flatMap((n, i) => (n === max ? [i + 1] : []));
+  const busiestStart = list[counts.indexOf(max)]?.weekStart;
 
   const height = (n: number) => (n / max) * 100;
   // Khung 100 × 100 được kéo giãn theo chỗ thật; mỗi điểm nằm giữa cột của tuần, đường đổi hướng ở mép cột.
@@ -47,8 +40,11 @@ export function WeeklyCommitChart({ weeks }: { weeks: WeekCount[] }) {
     <div className="space-y-4">
       <div className="space-y-1 text-sm">
         <p>
-          Nhiều nhất là {formatCount(max)} commit ở {busiest}, bằng{' '}
-          {formatDecimal((max / total) * 100)}% tổng số {formatCount(total)} commit.
+          Nhiều nhất là {formatCount(max)} commit{' '}
+          {busiest.length > 1
+            ? `một tuần (tuần ${busiest.join(', ')}), mỗi tuần`
+            : `ở tuần ${busiest[0]}${busiestStart ? ` (${weekRange(busiestStart)})` : ''},`}{' '}
+          bằng {formatDecimal((max / total) * 100)}% tổng số {formatCount(total)} commit.
           {emptyWeeks > 0 && ` Có ${emptyWeeks} tuần không có commit nào.`}
         </p>
         <p className="text-muted-foreground">
@@ -66,8 +62,9 @@ export function WeeklyCommitChart({ weeks }: { weeks: WeekCount[] }) {
         >
           <div
             className="relative pt-8 pr-3 pl-4"
-            // 1.75rem là lề hai bên: chỗ cho nhãn ngày của tuần đầu và tuần cuối, rộng hơn cột của nó.
-            style={{ minWidth: `${list.length * (isLong ? 2.125 : 3.5) + 1.75}rem` }}
+            // Cột hẹp nhất 2.125rem: cả kỳ 16 tuần vừa một màn laptop, không phải cuộn. 1.75rem là lề hai
+            // bên: chỗ cho nhãn ngày của tuần đầu và tuần cuối, rộng hơn cột của nó.
+            style={{ minWidth: `${list.length * 2.125 + 1.75}rem` }}
           >
             <div className="absolute top-8 right-3 left-4 h-36">
               <div className="bg-border absolute inset-x-0 top-full h-px" />
@@ -92,7 +89,10 @@ export function WeeklyCommitChart({ weeks }: { weeks: WeekCount[] }) {
             </div>
             <ul className="relative flex">
               {list.map((w, i) => (
-                <li key={w.weekStart ?? w.isoWeek} className="min-w-0 flex-1 text-center">
+                <li
+                  key={w.weekStart ?? w.isoWeek}
+                  className="@container min-w-0 flex-1 text-center"
+                >
                   <span className="relative block h-36">
                     <span
                       className={cn(
@@ -109,11 +109,11 @@ export function WeeklyCommitChart({ weeks }: { weeks: WeekCount[] }) {
                     </span>
                   </span>
                   <span
-                    className={
-                      isLong && i % 2 === 1
-                        ? 'sr-only'
-                        : cn('flex flex-col items-center pt-2', isLong && 'whitespace-nowrap')
-                    }
+                    className={cn(
+                      'flex flex-col items-center pt-2',
+                      // Cột không đủ chỗ cho nhãn ngày thì chỉ ghi nhãn cách một tuần.
+                      i % 2 === 1 ? '@max-[3.625rem]:sr-only' : '@max-[3.625rem]:whitespace-nowrap',
+                    )}
                   >
                     <span>
                       Tuần {i + 1}

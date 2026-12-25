@@ -29,7 +29,7 @@ describe('WeeklyCommitChart', () => {
     expect(screen.getByText(/Tuần 1 bắt đầu ngày 23\/06\/2025\./)).toBeInTheDocument();
   });
 
-  it('hai tuần cùng cao nhất thì kể đủ cả hai', () => {
+  it('nhiều tuần cùng cao nhất thì kể đủ và nói rõ là mỗi tuần', () => {
     render(
       <WeeklyCommitChart
         weeks={[
@@ -38,7 +38,11 @@ describe('WeeklyCommitChart', () => {
         ]}
       />,
     );
-    expect(screen.getByText(/ở tuần 1 \(2–8\/6\), tuần 2 \(9–15\/6\),/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Nhiều nhất là 5 commit một tuần (tuần 1, 2), mỗi tuần bằng 50% tổng số 10 commit.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('backend cũ chưa trả ngày thì chỉ ghi số tuần, không làm hỏng cả màn', () => {

@@ -71,7 +71,7 @@ function Tiles({ data }: { data: TeamAnalytics }) {
     {
       label: 'Tuần có commit',
       value: weeks.length ? `${weeks.length}/${weekSpan(weeks)}` : '0',
-      note: from && to && `từ ${formatDate(from)} đến ${formatDate(weekEnd(to))}`,
+      note: from && to && `${formatDate(from)} – ${formatDate(weekEnd(to))}`,
     },
     {
       label: 'Pull request',
@@ -125,12 +125,12 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end gap-4">
         {round.list.length > 0 && (
           <Field
             label="Mốc đang xem"
             hint="Đổi mốc thì phần nhóm tự khai và cảnh báo sớm đổi theo. Số commit luôn tính từ đầu tới nay."
-            className="w-full sm:w-64"
+            className="w-full sm:w-auto sm:max-w-sm"
           >
             {(a) => (
               <Select
@@ -149,10 +149,10 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
             )}
           </Field>
         )}
-        {/* Cao bằng ô chọn mốc nên chữ và nút luôn ngang hàng với nó. */}
-        <div className="flex min-h-10 items-center gap-4">
+        {/* Cao bằng ô chọn mốc nên luôn ngang hàng với nó; khung hẹp thì chữ xuống dòng, không phải nút. */}
+        <div className="flex min-h-10 grow basis-68 items-center justify-end gap-4">
           {analytics.data?.repositoryFullName && (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground grow text-sm md:text-right">
               {lastSyncedAt
                 ? `Cập nhật từ GitHub ${formatDateTime(lastSyncedAt)}`
                 : 'Chưa cập nhật từ GitHub lần nào'}
