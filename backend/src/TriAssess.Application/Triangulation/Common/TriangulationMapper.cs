@@ -24,31 +24,46 @@ namespace TriAssess.Application.Triangulation.Common;
 /// </remarks>
 public static class TriangulationMapper
 {
-    /// <summary>Kết quả đã gộp của một nhận định.</summary>
-    public static ClaimResultDto ToDto(ClaimResult result, string claimCode, string valueType) => new()
+    /// <summary>
+    /// Kết quả đã gộp của một nhận định; <paramref name="internalMasked"/> che phần nói lại trụ
+    /// Internal (<see cref="TriangulationReader.InternalMasked"/>).
+    /// </summary>
+    public static ClaimResultDto ToDto(
+        ClaimResult result,
+        string claimCode,
+        string valueType,
+        bool internalMasked = false)
     {
-        Id = result.Id,
-        ClaimDefinitionId = result.ClaimDefinitionId,
-        ClaimCode = claimCode,
-        StudentId = result.StudentId,
-        Status = result.Status,
-        SourceCount = result.SourceCount,
-        Spread = result.Spread,
-        FinalValue = result.FinalValue,
-        FinalValueSource = result.FinalValueSource,
-        Verdict = result.Verdict,
-        Ceiling = result.Ceiling,
-        InsufficientEvidence = result.InsufficientEvidence,
-        ResolutionNote = result.ResolutionNote,
-        ResolvedByLecturerId = result.ResolvedByLecturerId,
-        ResolvedAt = result.ResolvedAt,
-        AlgorithmVersion = result.AlgorithmVersion,
-        ComputedAt = result.ComputedAt,
-        RowVersion = result.RowVersion,
-    };
+        // Giá trị cuối lấy từ Internal CHÍNH là lời chấm của GVHD, và phán định của nó cũng vậy.
+        var isInternalValue = internalMasked && result.FinalValueSource == ClaimSourcePillars.Internal;
+
+        return new ClaimResultDto
+        {
+            Id = result.Id,
+            ClaimDefinitionId = result.ClaimDefinitionId,
+            ClaimCode = claimCode,
+            StudentId = result.StudentId,
+            Status = result.Status,
+            SourceCount = result.SourceCount,
+
+            // Độ lệch cộng với hai trụ còn hiện là tính ngược ra được trụ bị che.
+            Spread = internalMasked ? null : result.Spread,
+            FinalValue = isInternalValue ? null : result.FinalValue,
+            FinalValueSource = result.FinalValueSource,
+            Verdict = isInternalValue ? null : result.Verdict,
+            Ceiling = isInternalValue ? null : result.Ceiling,
+            InsufficientEvidence = result.InsufficientEvidence,
+            ResolutionNote = result.ResolutionNote,
+            ResolvedByLecturerId = result.ResolvedByLecturerId,
+            ResolvedAt = result.ResolvedAt,
+            AlgorithmVersion = result.AlgorithmVersion,
+            ComputedAt = result.ComputedAt,
+            RowVersion = result.RowVersion,
+        };
+    }
 
     /// <summary>
-    /// Một ô của ma trận truy vết; <paramref name="masked"/> che mọi field giá trị (BR-31).
+    /// Một ô của ma trận truy vết; <paramref name="masked"/> che mọi field giá trị (BR-31, SCR-35).
     /// </summary>
     /// <remarks>
     /// Việc che ở ĐÂY, không ở query: một hàm map duy nhất nghĩa là không endpoint nào quên che.

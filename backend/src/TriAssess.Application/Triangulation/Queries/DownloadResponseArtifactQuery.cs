@@ -20,7 +20,8 @@ public sealed record DownloadResponseArtifactQuery(int ActionItemId) : IRequest<
 /// <summary>FR-TRI-12 · Kiểm quyền theo quyết định rồi mở file.</summary>
 /// <remarks>
 /// Quy tắc: BR-23 · NFR-05 (lớp 2).
-/// Lỗi: NOT_FOUND · ARTIFACT_HAS_NO_FILE · ARTIFACT_CHECKSUM_MISMATCH.
+/// PM không phụ trách nhóm thấy mục cần xử lý nhưng không mở được tài liệu của nhóm (SCR-53).
+/// Lỗi: NOT_FOUND · FORBIDDEN_ASSIGNMENT · ARTIFACT_HAS_NO_FILE · ARTIFACT_CHECKSUM_MISMATCH.
 /// </remarks>
 public sealed class DownloadResponseArtifactQueryHandler(
     IApplicationDbContext db,
@@ -45,7 +46,16 @@ public sealed class DownloadResponseArtifactQueryHandler(
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException("mục cần xử lý", request.ActionItemId);
 
-        await access.ResolveReaderAsync(item.TeamId, item.RoundId, cancellationToken);
+        var caller = await access.ResolveReaderAsync(item.TeamId, item.RoundId, cancellationToken);
+
+        if (caller.InternalMasked)
+        {
+            throw new ForbiddenException(
+                ErrorCodes.ForbiddenAssignment,
+                "Không được mở tài liệu của nhóm",
+                "Tài liệu của nhóm chỉ mở được bởi thành viên nhóm, giảng viên hướng dẫn và hội đồng.",
+                internalReason: $"UserId={caller.UserId} là PM không phụ trách TeamId={item.TeamId}");
+        }
 
         // Nhóm chỉ trả lời được sau khi công bố, nên chưa công bố thì cũng chưa có gì để mở.
         if (!item.IsPublished || item.ResponseArtifactId is not { } artifactId)

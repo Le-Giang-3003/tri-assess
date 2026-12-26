@@ -25,7 +25,7 @@ OBS · Ghi nhận theo NHÓM và MỐC — trụ Internal, bảng đóng góp, �
 
 **Module này có ba chủ sở hữu khác nhau trên ba nhóm endpoint**, và đó là chỗ dễ sai nhất của phân quyền hai lớp: đánh giá Internal và điểm OGA là của `Lecturer +supervisor(team)`, còn bảng đóng góp là của `Student +leader(team)` (BR-05). Lớp 1 ở đây, lớp 2 ở `ObservationAccess`.
 
-Đường ĐỌC mở hơn đường ghi: thành viên nhóm, GVHD, thành viên hội đồng của lượt, PM và Admin. **Sinh viên chỉ đọc bảng đóng góp và điều kiện CỦA MÌNH**; đánh giá Internal, bảng điểm OGA (SCR-35) và hồ sơ minh chứng (SCR-41) chặn họ ở lớp 1.
+Đường ĐỌC mở hơn đường ghi: thành viên nhóm, GVHD, thành viên hội đồng của lượt và Admin. **Sinh viên chỉ đọc bảng đóng góp và điều kiện CỦA MÌNH; PM chỉ đọc bảng đóng góp**. Đánh giá Internal, bảng điểm OGA (SCR-35) và hồ sơ minh chứng (SCR-41) chặn cả hai ở lớp 1.
 
 Endpoint của một LƯỢT REVIEW (đánh giá External, demo, điểm danh, biên bản, vòng đời buổi) nằm ở `CouncilSessionController`: chúng gắn với lượt, không gắn với nhóm-mốc.
 
@@ -33,11 +33,11 @@ Endpoint của một LƯỢT REVIEW (đánh giá External, demo, điểm danh, b
 
 #### `GET /api/v1/rounds/{roundId:int}/teams/{teamId:int}/internal-judgments`
 
-*Action* `GetInternalJudgments` · *Quyền* `Lecturer, ProgramManager, Admin`
+*Action* `GetInternalJudgments` · *Quyền* `Lecturer, Admin`
 
 FR-OBS-01 · Biểu mẫu đánh giá trụ Internal của một nhóm ở một mốc.
 
-Biểu mẫu do KHUNG của mốc quyết định, nên ô chưa ghi vẫn trả về với `status = null` — người ghi cần thấy mình còn thiếu nhận định nào. **Sinh viên KHÔNG đọc được**, kể cả của chính nhóm mình (SCR-35). Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Biểu mẫu do KHUNG của mốc quyết định, nên ô chưa ghi vẫn trả về với `status = null` — người ghi cần thấy mình còn thiếu nhận định nào. **Sinh viên và PM KHÔNG đọc được**, kể cả sinh viên của chính nhóm đó (SCR-35). PM kiêm GVHD của nhóm thì đọc bằng tư cách GVHD. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 #### `PUT /api/v1/rounds/{roundId:int}/teams/{teamId:int}/internal-judgments`
 
@@ -77,11 +77,11 @@ Bảng tổng khác 100 bị từ chối: nhận định `C4` so tỉ lệ khai 
 
 #### `GET /api/v1/teams/{teamId:int}/oga-scores`
 
-*Action* `GetOgaScores` · *Quyền* `Lecturer, ProgramManager, Admin`
+*Action* `GetOgaScores` · *Quyền* `Lecturer, Admin`
 
 FR-OBS-03 · Điểm OGA của một nhóm, kèm OGA hiện tại và cảnh báo dưới điểm sàn.
 
-Không gắn mốc: điểm OGA là của cả KỲ. Response nói rõ phần nào đã khoá và vì buổi nào. **Sinh viên KHÔNG đọc được** (SCR-35): bảng này mang điểm của cả nhóm. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Không gắn mốc: điểm OGA là của cả KỲ. Response nói rõ phần nào đã khoá và vì buổi nào. **Sinh viên và PM KHÔNG đọc được** (SCR-35): bảng này mang điểm của cả nhóm. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 #### `PUT /api/v1/teams/{teamId:int}/oga-scores`
 
@@ -95,19 +95,19 @@ FR-OBS-03 · GVHD nhập điểm OGA.
 
 #### `GET /api/v1/submissions/{submissionId:int}/dossier`
 
-*Action* `GetDossier` · *Quyền* `Lecturer, ProgramManager, Admin`
+*Action* `GetDossier` · *Quyền* `Lecturer, Admin`
 
 FR-OBS-08 · Hồ sơ minh chứng của một bộ đã niêm phong.
 
-**Phần Industry bị CHE với thành viên hội đồng tới khi họ khoá đánh giá** (BR-31): `industry = null` và `isIndustryMasked = true`. Họ vẫn nhận hồ sơ — chặn cả hồ sơ sẽ làm họ không chuẩn bị được buổi. **Sinh viên KHÔNG đọc được**, kể cả hồ sơ của chính nhóm mình: nó mang phát hiện của AI và quan sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (BR-23). Lỗi: DOSSIER_NOT_AVAILABLE · NOT_FOUND · FORBIDDEN_ROLE.
+**Phần Industry bị CHE với thành viên hội đồng tới khi họ khoá đánh giá** (BR-31): `industry = null` và `isIndustryMasked = true`. Họ vẫn nhận hồ sơ — chặn cả hồ sơ sẽ làm họ không chuẩn bị được buổi. **Sinh viên KHÔNG đọc được**, kể cả hồ sơ của chính nhóm mình: nó mang phát hiện của AI và quan sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (BR-23). **PM KHÔNG đọc được** (SCR-41): hồ sơ mang cả đánh giá Internal và OGA của nhóm. Lỗi: DOSSIER_NOT_AVAILABLE · NOT_FOUND · FORBIDDEN_ROLE.
 
 #### `GET /api/v1/rounds/{roundId:int}/teams/{teamId:int}/individual-eligibility`
 
-*Action* `GetIndividualEligibility` · *Quyền* kế thừa lớp controller
+*Action* `GetIndividualEligibility` · *Quyền* `Student, Lecturer, Admin`
 
 FR-OBS-09 · Điều kiện cá nhân `A3`, `S1`, `S2` của từng sinh viên.
 
-Kết quả là CẢNH BÁO, không phải phán định (BR-39): sinh viên không đạt vẫn dự Hội đồng 1.1. Mỗi điều kiện có ba kết quả — đạt, không đạt, và `null` khi chưa đủ dữ liệu. **Sinh viên chỉ nhận dòng của chính mình**, kể cả leader; các vai khác nhận cả nhóm. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Kết quả là CẢNH BÁO, không phải phán định (BR-39): sinh viên không đạt vẫn dự Hội đồng 1.1. Mỗi điều kiện có ba kết quả — đạt, không đạt, và `null` khi chưa đủ dữ liệu. **Sinh viên chỉ nhận dòng của chính mình**, kể cả leader; các vai khác nhận cả nhóm. PM KHÔNG gọi được (SCR-35). Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ---
 
@@ -159,7 +159,7 @@ OBS · Mọi thứ diễn ra TRONG một lượt review — đánh giá External
 
 FR-OBS-04 · Biểu mẫu đánh giá trụ External, kèm bằng chứng Industry nếu đã tới lúc.
 
-**Cùng URL trả hai hình dạng cho hai nhóm người** (BR-31): thành viên hội đồng chưa khoá đánh giá nhận `industryEvidence = null` và `isIndustryVisible = false`; GVHD và PM luôn nhận đầy đủ. `null` khác mảng rỗng — rỗng là "công cụ chưa tìm thấy gì". Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+**Cùng URL trả hai hình dạng cho hai nhóm người** (BR-31): thành viên hội đồng chưa khoá đánh giá nhận `industryEvidence = null` và `isIndustryVisible = false`; GVHD luôn nhận đầy đủ. `null` khác mảng rỗng — rỗng là "công cụ chưa tìm thấy gì". Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 #### `PUT /api/v1/review-sessions/{reviewSessionId:int}/external-judgments`
 

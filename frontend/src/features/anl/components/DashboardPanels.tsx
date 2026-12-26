@@ -35,13 +35,19 @@ function WarningLine({
   const query = useEarlyWarnings(teamId, roundId);
   if (query.error)
     return (
-      <ProblemNotice
-        error={query.error}
-        messages={ANL_MESSAGES}
-        action={
-          <RetryButton what={`cảnh báo của ${projectCode}`} onRetry={() => void query.refetch()} />
-        }
-      />
+      <div className="flex items-center gap-2 text-sm">
+        <span className="figures font-semibold">{projectCode}</span>
+        <ProblemNotice
+          error={query.error}
+          messages={ANL_MESSAGES}
+          action={
+            <RetryButton
+              what={`cảnh báo của ${projectCode}`}
+              onRetry={() => void query.refetch()}
+            />
+          }
+        />
+      </div>
     );
   if (!query.data) return <Skeleton rows={1} />;
 

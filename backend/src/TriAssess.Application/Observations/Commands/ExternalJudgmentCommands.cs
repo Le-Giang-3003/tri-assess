@@ -125,7 +125,7 @@ internal static class ExternalJudgmentReader
             .ToListAsync(cancellationToken);
 
         // BR-31 · bằng chứng Industry mở cho hội đồng CHỈ sau khi khoá. Người không ở hội đồng
-        // (GVHD, PM) không chịu quy tắc này — trụ Internal của họ đã đóng ở niêm phong (BR-40).
+        // (GVHD) không chịu quy tắc này — trụ Internal của họ đã đóng ở niêm phong (BR-40).
         var isIndustryVisible = !isCouncilMember || session.IsJudgmentLocked;
 
         return new ExternalJudgmentSetDto

@@ -104,6 +104,26 @@ public sealed class TeamAnalyticsAccessTests
         error.StatusCode.Should().Be(403);
     }
 
+    [Theory]
+    [InlineData(RoleNames.ProgramManager)]
+    [InlineData(RoleNames.Admin)]
+    public async Task PM_va_Admin_ngoi_hoi_dong_cung_phai_cho_khoa_danh_gia(string role)
+    {
+        using var f = new AnalyticsFixture();
+        var session = f.WithCouncilForTeam();
+        f.AsCouncilMember();
+        f.CurrentUser.Roles = [role, RoleNames.Lecturer];
+
+        var act = () => f.GetDashboard().Handle(Dashboard(f), default);
+
+        (await act.Should().ThrowAsync<ForbiddenException>())
+            .Which.Code.Should().Be(ErrorCodes.ForbiddenBeforeJudgmentLock);
+
+        f.LockJudgments(session);
+
+        (await act()).TeamId.Should().Be(f.Team.Id);
+    }
+
     [Fact]
     public async Task Hoi_dong_xem_duoc_dashboard_SAU_khi_khoa_danh_gia()
     {

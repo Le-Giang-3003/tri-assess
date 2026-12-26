@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTeam } from '@/features/acd/api/acd-api';
 import { useSubmission } from '@/features/evd/api/evd-api';
+import { useTeamAccess } from '@/features/reg/api/reg-api';
 import { formatDateTime } from '@/lib/format';
 
 import { useConfirmContributions, useContributions, useSaveContributions } from '../api/obs-api';
@@ -475,7 +476,10 @@ export function ContributionsSection({
   // Lưu xong form gắn lại theo `key`: giữ mutation ở đây để báo "đã lưu" không mất theo.
   const save = useSaveContributions(roundId, teamId);
   const confirm = useConfirmContributions(roundId, teamId);
-  const submission = useSubmission(roundId, teamId);
+  // PM đọc được bảng đóng góp (SCR-34) nhưng không đọc được bộ minh chứng (SCR-53).
+  const access = useTeamAccess(teamId);
+  const canReadSubmission = access.ready && (!access.isPm || access.isSupervisor);
+  const submission = useSubmission(canReadSubmission ? roundId : undefined, teamId);
   const team = useTeam(teamId);
   const isSealed = submission.data?.status === 'Sealed';
 

@@ -32,19 +32,19 @@ TRI · Ma trận truy vết, chốt xung đột, gợi ý kết luận và ma tr
 
 ### `GET /api/v1/review-sessions/{id:int}/triangulation-matrix`
 
-*Action* `GetMatrix` · *Quyền* kế thừa lớp controller
+*Action* `GetMatrix` · *Quyền* `Lecturer, ProgramManager, Admin`
 
 FR-TRI-03 · Ma trận truy vết của một lượt: nhận định × nguồn.
 
-Thành viên hội đồng, GVHD của nhóm, Program Manager và thành viên nhóm đều đọc được; cột Industry bị che theo BR-31, và mỗi ô mang sẵn tham chiếu minh chứng (NFR-14). Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+Thành viên hội đồng, GVHD của nhóm, Program Manager và Admin đọc được; **sinh viên thì không** (SCR-42, BR-23), vì ma trận mang đánh giá của GVHD và điểm OGA của cả nhóm. Cột Industry bị che theo BR-31, và mỗi ô mang sẵn tham chiếu minh chứng (NFR-14). **PM không hướng dẫn nhóm thì cột Internal bị che** (SCR-35), trừ khi họ ngồi hội đồng của lượt. Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### `GET /api/v1/review-sessions/{id:int}/claim-results`
 
-*Action* `GetClaimResults` · *Quyền* kế thừa lớp controller
+*Action* `GetClaimResults` · *Quyền* `Lecturer, ProgramManager, Admin`
 
 FR-TRI-02 · Kết quả nhận định đã gộp của một lượt, kèm phiên bản thuật toán.
 
-Rẻ hơn ma trận nhiều: dùng cho dashboard và cho nút gửi duyệt, nơi chỉ cần biết còn bao nhiêu xung đột. Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+Rẻ hơn ma trận nhiều: dùng cho dashboard và cho nút gửi duyệt, nơi chỉ cần biết còn bao nhiêu xung đột. PM không phụ trách nhóm không nhận kết quả lấy từ trụ Internal (SCR-35); sinh viên không đọc được (SCR-42). Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### `POST /api/v1/claim-results/{id:int}/resolve`
 
@@ -130,7 +130,7 @@ Chỉ leader (BR-05): một trả lời là lời của cả nhóm, nên nó ph�
 
 FR-TRI-11, FR-TRI-12 · Tải minh chứng mà nhóm đính kèm khi trả lời.
 
-Hội đồng của lượt, GVHD, Program Manager và thành viên nhóm. Quyền đi theo quyết định chứ không theo bộ minh chứng chứa tài liệu, vì nhóm thường đính tài liệu của mốc sau. Trả TỆP nên không có envelope. Lỗi: ARTIFACT_HAS_NO_FILE · ARTIFACT_CHECKSUM_MISMATCH · NOT_FOUND.
+Hội đồng của lượt, GVHD và thành viên nhóm; PM không phụ trách nhóm bị chặn (SCR-53). Quyền đi theo quyết định chứ không theo bộ minh chứng chứa tài liệu, vì nhóm thường đính tài liệu của mốc sau. Trả TỆP nên không có envelope. Lỗi: ARTIFACT_HAS_NO_FILE · ARTIFACT_CHECKSUM_MISMATCH · NOT_FOUND · FORBIDDEN_ASSIGNMENT.
 
 ### `POST /api/v1/action-items/{id:int}/verify`
 
@@ -170,7 +170,7 @@ TRI · Quyết định mốc, mục cần xử lý và bảng điểm (`docs/api
 
 FR-TRI-06 · Quyết định của một lượt review.
 
-Thành viên hội đồng, GVHD, Program Manager đọc mọi trạng thái; sinh viên của nhóm chỉ đọc được sau khi công bố (BR-23). Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+Thành viên hội đồng, GVHD, Program Manager đọc mọi trạng thái; sinh viên của nhóm chỉ đọc được sau khi công bố (BR-23), và `studentOutcomes` chỉ có dòng của chính họ (SCR-57). Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
 
 ### `POST /api/v1/review-sessions/{id:int}/decision`
 

@@ -23,13 +23,13 @@
 
 EVD · Bộ minh chứng của một nhóm ở một mốc — `docs/api/evd.md` (FR-EVD-01…04, FR-EVD-08).
 
-**Phân quyền hai lớp** (NFR-05): mọi đường GHI là `Student` ở lớp 1 và `+leader(team)` ở lớp 2 (BR-05). Đường ĐỌC mở hơn — thành viên nhóm, GVHD, thành viên hội đồng và PM — nhưng thành viên hội đồng **chỉ thấy bộ đã niêm phong** (BR-24), và đó là một mã lỗi riêng chứ không phải `404`.
+**Phân quyền hai lớp** (NFR-05): mọi đường GHI là `Student` ở lớp 1 và `+leader(team)` ở lớp 2 (BR-05). Đường ĐỌC mở hơn — thành viên nhóm, GVHD, thành viên hội đồng và Admin, KHÔNG có PM (SCR-53) — nhưng thành viên hội đồng **chỉ thấy bộ đã niêm phong** (BR-24), và đó là một mã lỗi riêng chứ không phải `404`.
 
 `FR-EVD-05` (niêm phong) **không có endpoint nào ở đây**: nó là job nền chạy mỗi 5 phút.
 
 ### `GET /api/v1/rounds/{roundId:int}/teams/{teamId:int}/submission`
 
-*Action* `GetSubmission` · *Quyền* kế thừa lớp controller
+*Action* `GetSubmission` · *Quyền* `Student, Lecturer, Admin`
 
 FR-EVD-02 · Bộ minh chứng của một nhóm ở một mốc, kèm mọi phiên bản tài liệu.
 
@@ -45,7 +45,7 @@ Hệ thống tự gán số phiên bản (BR-17). Gửi `file`, hoặc `external
 
 ### `GET /api/v1/submissions/{id:int}/artifacts`
 
-*Action* `ListArtifacts` · *Quyền* kế thừa lớp controller
+*Action* `ListArtifacts` · *Quyền* `Student, Lecturer, Admin`
 
 FR-EVD-02 · Các phiên bản tài liệu của một bộ, lọc được theo tag.
 
@@ -53,7 +53,7 @@ Thứ tự ĐỔI theo `artifactTypeCode`: bỏ trống thì mới nhất trư�
 
 ### `GET /api/v1/artifacts/{id:int}/file`
 
-*Action* `DownloadArtifact` · *Quyền* kế thừa lớp controller
+*Action* `DownloadArtifact` · *Quyền* `Student, Lecturer, Admin`
 
 FR-EVD-03 · Tải một file minh chứng, với tên do hệ thống sinh và SHA-256 đã KIỂM LẠI.
 

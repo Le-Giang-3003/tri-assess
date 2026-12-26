@@ -103,6 +103,33 @@ public sealed class EvdEndpointTests(ApiTestFixture fixture)
         User LeaderUser,
         Submission Submission);
 
+    // ── FR-EVD-02, 03 · PM không đọc tài liệu của nhóm (SCR-53) ──────────────────
+
+    [Fact]
+    public async Task Ba_duong_doc_tai_lieu_chan_PM_va_mo_cho_Admin_va_nhom()
+    {
+        var s = await ScenarioAsync("pm-read");
+        var pm = await ProgramManagerAsync("doc-read");
+        var admin = await AdminAsync("doc-read");
+
+        var submission = $"/api/v1/rounds/{s.Round.Id}/teams/{s.Team.Id}/submission";
+        var artifacts = $"/api/v1/submissions/{s.Submission.Id}/artifacts";
+
+        foreach (var url in new[] { submission, artifacts, "/api/v1/artifacts/1/file" })
+        {
+            var response = await pm.GetAsync(url);
+
+            response.StatusCode.Should().Be(HttpStatusCode.Forbidden, url);
+            (await response.ReadProblemAsync()).Code.Should().Be(ErrorCodes.ForbiddenRole);
+        }
+
+        foreach (var url in new[] { submission, artifacts })
+        {
+            (await admin.GetAsync(url)).StatusCode.Should().Be(HttpStatusCode.OK, url);
+            (await s.Leader.GetAsync(url)).StatusCode.Should().Be(HttpStatusCode.OK, url);
+        }
+    }
+
     // ── FR-EVD-06 · danh mục tag (Admin) ────────────────────────────────────────
 
     [Fact]

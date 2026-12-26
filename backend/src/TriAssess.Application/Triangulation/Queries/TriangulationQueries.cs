@@ -19,7 +19,8 @@ namespace TriAssess.Application.Triangulation.Queries;
 /// <para>
 /// <b>Cột Industry bị CHE với thành viên hội đồng cho tới khi lượt khoá đánh giá</b> (BR-31). Ô bị
 /// che vẫn được trả ra với <c>masked = true</c> và mọi field giá trị rỗng — bỏ hẳn nó sẽ làm hội
-/// đồng tưởng nhận định chỉ có hai nguồn.
+/// đồng tưởng nhận định chỉ có hai nguồn. Cột Internal bị che theo cùng cách với PM không hướng dẫn
+/// nhóm và không ngồi hội đồng của lượt (SCR-35).
 /// </para>
 /// <para>
 /// <b>Mỗi ô mang sẵn tham chiếu minh chứng</b> (<c>evidenceRefs</c>): NFR-14 cho người dùng tối đa
@@ -34,8 +35,8 @@ public sealed record GetTriangulationMatrixQuery(int ReviewSessionId)
 /// <summary>FR-TRI-03 · Dựng ma trận từ nhận định của khung, quan sát và kết quả đã gộp.</summary>
 /// <remarks>
 /// <para>Quy tắc: BR-31 · BR-23 · NFR-03 (một nhóm trong 2 giây) · NFR-05 (lớp 2 và lớp 3) ·
-/// NFR-14.
-/// Lỗi: NOT_FOUND · FORBIDDEN_ROLE.</para>
+/// NFR-14. Sinh viên không đọc được (SCR-42).
+/// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.</para>
 /// <para>
 /// <b>KHÔNG tính lại trước khi đọc.</b> Kết quả được tính bởi FR-TRI-02 khi dữ liệu gốc đổi; tính
 /// lại ở đường đọc sẽ biến một query thành một command (CLAUDE.md §2.1) và làm NFR-03 không đạt
@@ -52,7 +53,7 @@ public sealed class GetTriangulationMatrixQueryHandler(
         CancellationToken cancellationToken)
     {
         var session = await access.RequireSessionAsync(request.ReviewSessionId, cancellationToken);
-        var caller = await access.ResolveReaderAsync(
+        var caller = await access.ResolveMatrixReaderAsync(
             session.TeamId, session.RoundId, cancellationToken);
 
         var header = await db.AssessmentRounds
@@ -85,10 +86,7 @@ public sealed class GetTriangulationMatrixQueryHandler(
 
         var resultsByKey = results.ToDictionary(r => (r.ClaimDefinitionId, r.StudentId));
 
-        // Sinh viên không nhận nguồn gốc: tên người chấm và lý do AI là thứ BR-23 giữ lại.
-        var provenance = caller.CanSeePublishedOnly
-            ? null
-            : await ReadProvenanceAsync(observations, cancellationToken);
+        var provenance = await ReadProvenanceAsync(observations, cancellationToken);
 
         var rows = new List<TriangulationRowDto>();
 
@@ -108,9 +106,10 @@ public sealed class GetTriangulationMatrixQueryHandler(
                         observationsByKey.TryGetValue(
                             (claim.ClaimDefinitionId, studentId, source), out var observation);
 
-                        // BR-31 · Chỉ trụ Industry bị che, và chỉ với thành viên hội đồng của lượt
-                        // chưa khoá đánh giá — TriangulationReader.IndustryMasked.
-                        var masked = source == ClaimSourcePillars.Industry && caller.IndustryMasked;
+                        // BR-31 che Industry với hội đồng chưa khoá đánh giá; SCR-35 che Internal
+                        // với PM không phụ trách nhóm — xem TriangulationReader.
+                        var masked = (source == ClaimSourcePillars.Industry && caller.IndustryMasked)
+                            || (source == ClaimSourcePillars.Internal && caller.InternalMasked);
 
                         return TriangulationMapper.ToCellDto(
                             source,
@@ -119,7 +118,7 @@ public sealed class GetTriangulationMatrixQueryHandler(
                             masked,
                             observation is null
                                 ? null
-                                : provenance?.For(observation, claim.CheckKeys.GetValueOrDefault(source)));
+                                : provenance.For(observation, claim.CheckKeys.GetValueOrDefault(source)));
                     })
                     .ToList();
 
@@ -143,7 +142,8 @@ public sealed class GetTriangulationMatrixQueryHandler(
                         : null,
                     Result = result is null
                         ? null
-                        : TriangulationMapper.ToDto(result, claim.Code, claim.ValueType),
+                        : TriangulationMapper.ToDto(
+                            result, claim.Code, claim.ValueType, caller.InternalMasked),
                     Cells = cells,
                 });
             }
@@ -159,6 +159,7 @@ public sealed class GetTriangulationMatrixQueryHandler(
             OutcomeMode = header.OutcomeMode,
             JudgmentLockedAt = session.JudgmentLockedAt,
             IndustryMasked = caller.IndustryMasked,
+            InternalMasked = caller.InternalMasked,
             AlgorithmVersion = TriangulationAlgorithm.Version,
             ConflictCount = results.Count(r => r.Status == ClaimResultStatuses.Conflict),
             PendingCount = results.Count(r => r.Status == ClaimResultStatuses.Pending),
@@ -335,12 +336,13 @@ public sealed record GetClaimResultsQuery(int ReviewSessionId, string? Status)
 
 /// <summary>FR-TRI-02 · Đọc kết quả nhận định của một lượt.</summary>
 /// <remarks>
-/// <para>Quy tắc: BR-23 · NFR-05 (lớp 2).
-/// Lỗi: NOT_FOUND · FORBIDDEN_ROLE.</para>
+/// <para>Quy tắc: BR-23 (sinh viên không đọc được) · NFR-05 (lớp 2).
+/// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.</para>
 /// <para>
 /// KHÔNG che gì theo BR-31: kết quả đã gộp không nói trụ nào cho giá trị nào ngoài
 /// <c>finalValueSource</c>, và việc biết "có xung đột" là thứ hội đồng cần để làm việc. Thứ bị che
-/// là GIÁ TRỊ của trụ Industry, và nó chỉ xuất hiện ở ma trận.
+/// là GIÁ TRỊ của trụ Industry, và nó chỉ xuất hiện ở ma trận. Với PM không phụ trách nhóm thì kết quả
+/// lấy từ trụ Internal bị che như ở ma trận (SCR-35).
 /// </para>
 /// </remarks>
 public sealed class GetClaimResultsQueryHandler(
@@ -354,7 +356,8 @@ public sealed class GetClaimResultsQueryHandler(
     {
         var session = await access.RequireSessionAsync(request.ReviewSessionId, cancellationToken);
 
-        await access.ResolveReaderAsync(session.TeamId, session.RoundId, cancellationToken);
+        var caller = await access.ResolveMatrixReaderAsync(
+            session.TeamId, session.RoundId, cancellationToken);
 
         var query = db.ClaimResults
             .AsNoTracking()
@@ -377,7 +380,8 @@ public sealed class GetClaimResultsQueryHandler(
             .ToListAsync(cancellationToken);
 
         return rows
-            .Select(r => TriangulationMapper.ToDto(r.Result, r.Code, r.ValueType))
+            .Select(r => TriangulationMapper.ToDto(
+                r.Result, r.Code, r.ValueType, caller.InternalMasked))
             .ToList();
     }
 }
@@ -546,7 +550,7 @@ public sealed class GetDefenseScoreAggregateQueryHandler(
             throw TriangulationErrors.OutcomeModeNotScoreMatrix(session.RoundId, outcomeMode);
         }
 
-        if (session.JudgmentLockedAt is null && !caller.IsProgramManager)
+        if (session.JudgmentLockedAt is null && caller.IsCouncilMember)
         {
             throw ObservationErrors.ForbiddenBeforeJudgmentLock(session.Id);
         }

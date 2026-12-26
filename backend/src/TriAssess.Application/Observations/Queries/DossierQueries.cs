@@ -13,8 +13,9 @@ namespace TriAssess.Application.Observations.Queries;
 /// </summary>
 /// <remarks>
 /// Hội đồng đọc nó TRƯỚC buổi để chuẩn bị. Phần Industry bị che tới khi họ khoá đánh giá ban đầu
-/// (BR-31); GVHD và PM thấy đầy đủ. Sinh viên bị chặn ở lớp role của controller: hồ sơ mang phát
-/// hiện của AI và quan sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (BR-23).
+/// (BR-31); GVHD và Admin thấy đầy đủ. Sinh viên bị chặn ở lớp role của controller: hồ sơ mang phát
+/// hiện của AI và quan sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (BR-23). PM
+/// cũng bị chặn (SCR-41): hồ sơ mang cả đánh giá Internal và OGA mà SCR-35 không cấp cho họ.
 /// </remarks>
 public sealed record GetEvidenceDossierQuery(int SubmissionId) : IRequest<EvidenceDossierDto>;
 
@@ -61,8 +62,8 @@ public sealed class GetEvidenceDossierQueryHandler(
     /// </summary>
     /// <remarks>
     /// Tra theo mốc chứ không theo một lượt cụ thể, vì hồ sơ gắn với bộ minh chứng chứ không gắn
-    /// với lượt. Người gọi không ở hội đồng nào của nhóm thì không bị che — họ là GVHD, PM hoặc
-    /// Admin, và cả ba đều được xem đầy đủ.
+    /// với lượt. Người gọi không ở hội đồng nào của nhóm thì không bị che — họ là GVHD hoặc
+    /// Admin, và cả hai đều được xem đầy đủ.
     /// </remarks>
     private async Task<bool> IsIndustryMaskedAsync(
         int teamId,

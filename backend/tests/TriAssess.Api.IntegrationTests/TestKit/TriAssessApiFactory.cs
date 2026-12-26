@@ -262,6 +262,16 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         return user;
     }
 
+    /// <summary>Cấp thêm role cho một tài khoản — cho các ca một người mang hai role.</summary>
+    public async Task AddRoleAsync(int userId, int roleId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        db.UserRoles.Add(new UserRole { UserId = userId, RoleId = roleId, AssignedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+    }
+
     /// <summary>Thêm hồ sơ sinh viên cho một tài khoản — cần cho các endpoint của FR-USR-04.</summary>
     public async Task AddStudentProfileAsync(int userId)
     {
