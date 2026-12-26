@@ -9,8 +9,8 @@ namespace TriAssess.Application.Observations.Queries;
 /// FR-OBS-01 · Đọc biểu mẫu đánh giá trụ Internal của một nhóm — <c>docs/api/obs.md</c>.
 /// </summary>
 /// <remarks>
-/// Mở hơn đường ghi: GVHD ghi, nhưng hội đồng của lượt, PM và Admin đọc được — hội đồng cần thấy
-/// trụ Internal để đối chiếu với trụ của họ. <b>Sinh viên không đọc được</b> (SCR-35); controller
+/// Mở hơn đường ghi: GVHD ghi, nhưng hội đồng của lượt và Admin đọc được — hội đồng cần thấy trụ
+/// Internal để đối chiếu với trụ của họ. <b>Sinh viên và PM không đọc được</b> (SCR-35); controller
 /// chặn ở lớp 1.
 /// </remarks>
 public sealed record GetInternalJudgmentsQuery(int RoundId, int TeamId)
@@ -64,7 +64,7 @@ public sealed class GetContributionsQueryHandler(
         await access.RequireRoundAsync(request.RoundId, cancellationToken);
 
         await access.EnsureCanReadTeamRecordsAsync(
-            request.TeamId, request.RoundId, cancellationToken);
+            request.TeamId, request.RoundId, cancellationToken, allowProgramManager: true);
 
         return await ContributionReader.ReadAsync(
             db, request.RoundId, request.TeamId, cancellationToken);
@@ -77,7 +77,7 @@ public sealed class GetContributionsQueryHandler(
 /// </summary>
 /// <remarks>
 /// Không gắn với mốc nào: điểm OGA là của cả kỳ, không của một mốc (Database Design §8.5). Vì vậy
-/// phép kiểm quyền đọc dùng mốc <c>0</c> — chỉ GVHD, PM và Admin đọc được (sinh viên bị controller
+/// phép kiểm quyền đọc dùng mốc <c>0</c> — chỉ GVHD và Admin đọc được (sinh viên và PM bị controller
 /// chặn ở lớp 1, SCR-35), còn hội đồng đọc nó qua hồ sơ minh chứng (FR-OBS-08), nơi BR-31 áp.
 /// </remarks>
 public sealed record GetOgaScoresQuery(int TeamId) : IRequest<OgaScoreSetDto>;
@@ -95,7 +95,8 @@ public sealed class GetOgaScoresQueryHandler(ObservationAccess access, OgaReader
     {
         // roundId = 0: không mốc nào, nên nhánh "thành viên hội đồng của lượt" không khớp và hội
         // đồng nhận 404 ở đây. Đó là đúng — họ đọc điểm OGA qua hồ sơ minh chứng.
-        await access.EnsureCanReadTeamRecordsAsync(request.TeamId, roundId: 0, cancellationToken);
+        await access.EnsureCanReadTeamRecordsAsync(
+            request.TeamId, roundId: 0, cancellationToken);
 
         return await ogaReader.ReadAsync(request.TeamId, cancellationToken);
     }
@@ -108,7 +109,7 @@ public sealed class GetOgaScoresQueryHandler(ObservationAccess access, OgaReader
 /// <remarks>
 /// <b>Đây là endpoint mà BR-31 thể hiện rõ nhất</b>: cùng một URL trả hai hình dạng dữ liệu khác
 /// nhau cho hai nhóm người. Thành viên hội đồng chưa khoá đánh giá nhận
-/// <c>industryEvidence = null</c>; GVHD và PM luôn nhận đầy đủ.
+/// <c>industryEvidence = null</c>; GVHD luôn nhận đầy đủ. PM không đọc được (SCR-42).
 /// </remarks>
 public sealed record GetExternalJudgmentsQuery(int ReviewSessionId) : IRequest<ExternalJudgmentSetDto>;
 

@@ -31,7 +31,7 @@ Bạn dựng **cái sân** mà mọi module khác chơi trên đó: kỳ, nhóm,
 | Lê Giang | **FWK** · **TRI** *(một phần)* | 36 | **226** |
 | Lê Trần Bảo Duy | **ACD** · **AI** · **TRI** *(một phần)* | 44 | **286** |
 | Trương Hoàng Phát | **REG** · **SCH** | 47 | **312** |
-| Trương Gia Kiệt | **OBS** · **RPT** | 40 | **227** |
+| Trương Gia Kiệt | **OBS** · **RPT** | 40 | **228** |
 | | **`_SETUP`** (ai cũng chạy) | 14 | 67 |
 
 ---

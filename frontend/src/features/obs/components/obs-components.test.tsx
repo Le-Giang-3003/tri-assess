@@ -790,6 +790,40 @@ describe('SessionTabs enhancements', () => {
     expect(screen.getByText('Tổng phân bổ: 100% / 100%')).toBeInTheDocument();
   });
 
+  it.each([
+    { role: 'ProgramManager', calls: 0 },
+    { role: 'Student', calls: 1 },
+  ])('$role xem bảng đóng góp: gọi bộ minh chứng $calls lần (SCR-53)', async ({ role, calls }) => {
+    useSession.setState({ session: authSession() });
+    vi.mocked(apiRequest)
+      .mockReset()
+      .mockImplementation((c: { url?: string }) =>
+        Promise.resolve(
+          c.url?.endsWith('/contributions')
+            ? { rows: [], totalSharePercent: 0, isConfirmed: false, supervisorConfirmedAt: null }
+            : c.url === '/auth/me'
+              ? {
+                  roles: [role],
+                  assignments: { teams: [], supervisedTeams: [], councilMemberships: [] },
+                }
+              : {},
+        ),
+      );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ContributionsSection teamId={7} roundId={2} canEdit={false} canConfirm={false} />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText(/Nhóm chưa khai bảng đóng góp/)).toBeInTheDocument();
+    const urls = () => vi.mocked(apiRequest).mock.calls.map(([c]) => (c as { url: string }).url);
+    // /teams/7 và /auth/me đi cùng lượt render: chờ me xong rồi mới đếm.
+    await waitFor(() => expect(urls()).toContain('/auth/me'));
+    await waitFor(() =>
+      expect(urls().filter((u) => u.endsWith('/submission'))).toHaveLength(calls),
+    );
+  });
+
   it('OgaTable hiển thị header gọn R1..R7 và xem được tên đầy đủ khi mở chú thích', () => {
     vi.mocked(apiRequest).mockReset().mockResolvedValue({});
     render(

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **2.1.0** · 2026-12-25 |
+| Phiên bản | **3.0.0** · 2026-12-26 |
 | Trạng thái | ✅ **Đã hiện thực** — 20 endpoint, `FR-OBS-01`…`FR-OBS-11` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -24,17 +24,20 @@ lập, và mọi con số đồng thuận của TRI-2 chỉ còn là hai ngườ
 
 **Ba chủ sở hữu khác nhau, đừng gộp.** Đánh giá Internal và điểm OGA là của `Lecturer +supervisor(team)`;
 bảng đóng góp là của `Student +leader(team)` (`BR-05`); mọi thứ trong một buổi là của
-`Lecturer +council(session)`. Đường **đọc** rộng hơn đường ghi, nhưng không như nhau với sinh viên:
+`Lecturer +council(session)`. Đường **đọc** rộng hơn đường ghi, nhưng không như nhau với mọi vai:
 
-| `GET` | Sinh viên của nhóm | GVHD của nhóm | Hội đồng của lượt | `ProgramManager`, `Admin` |
-| --- | --- | --- | --- | --- |
-| `…/internal-judgments` | ✗ `403 FORBIDDEN_ROLE` | ✓ | ✓ | ✓ |
-| `…/oga-scores` | ✗ `403 FORBIDDEN_ROLE` | ✓ | ✗ `404` — đọc qua hồ sơ minh chứng | ✓ |
-| `…/dossier` | ✗ `403 FORBIDDEN_ROLE` | ✓ | ✓ phần `industry` bị che tới khi khoá đánh giá | ✓ |
-| `…/individual-eligibility` | ✓ **chỉ dòng của chính mình**, kể cả leader | ✓ cả nhóm | ✓ cả nhóm | ✓ cả nhóm |
-| `…/contributions` | ✓ cả nhóm | ✓ | ✓ | ✓ |
+| `GET` | Sinh viên của nhóm | GVHD của nhóm | Hội đồng của lượt | `ProgramManager` | `Admin` |
+| --- | --- | --- | --- | --- | --- |
+| `…/internal-judgments` | ✗ `403 FORBIDDEN_ROLE` | ✓ | ✓ | ✗ `403 FORBIDDEN_ROLE` | ✓ |
+| `…/oga-scores` | ✗ `403 FORBIDDEN_ROLE` | ✓ | ✗ `404` — đọc qua hồ sơ minh chứng | ✗ `403 FORBIDDEN_ROLE` | ✓ |
+| `…/dossier` | ✗ `403 FORBIDDEN_ROLE` | ✓ | ✓ phần `industry` bị che tới khi khoá đánh giá | ✗ `403 FORBIDDEN_ROLE` | ✓ |
+| `…/individual-eligibility` | ✓ **chỉ dòng của chính mình**, kể cả leader | ✓ cả nhóm | ✓ cả nhóm | ✗ `403 FORBIDDEN_ROLE` | ✓ cả nhóm |
+| `…/contributions` | ✓ cả nhóm | ✓ | ✓ | ✓ | ✓ |
 
-Giảng viên không có phân công nào với nhóm nhận `404`, không phải `403`.
+Giảng viên không có phân công nào với nhóm nhận `404`, không phải `403`. Người mang cả hai role
+`ProgramManager` và `Lecturer` thì ở bốn dòng PM bị chặn, và ở các đường đọc trong buổi (`external-judgments`,
+`demo-results`, `demo-issues`, `attendance`), được xét như một giảng viên: đọc được khi là GVHD của nhóm hoặc ở
+hội đồng của lượt theo đúng cột tương ứng, còn lại nhận `404`.
 
 > ⚠ **Kênh realtime (SignalR) chưa hiện thực.** Mọi đường ghi biên bản đi qua REST như mô tả dưới đây —
 > đó là thiết kế, không phải thiếu sót ([planned-endpoints.md](planned-endpoints.md): hub chỉ *phát lại*
@@ -45,12 +48,12 @@ Giảng viên không có phân công nào với nhóm nhận `404`, không phả
 
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
-| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/internal-judgments` | đọc: nhiều vai, **trừ sinh viên** · ghi: `Lecturer +supervisor(team)` | Đánh giá trụ Internal | `200` `InternalJudgmentSet` | `SCR-35` |
+| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/internal-judgments` | đọc: nhiều vai, **trừ sinh viên và `ProgramManager`** · ghi: `Lecturer +supervisor(team)` | Đánh giá trụ Internal | `200` `InternalJudgmentSet` | `SCR-35` |
 | `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/contributions` | đọc: nhiều vai · ghi: `Student +leader(team)` | Bảng đóng góp | `200` `ContributionSet` | `SCR-51` |
 | `POST` | `/rounds/{roundId}/teams/{teamId}/contributions/confirm` | `Lecturer +supervisor(team)` | GVHD xác nhận bảng | `200` `ContributionSet` | `SCR-34` |
-| `GET` · `PUT` | `/teams/{teamId}/oga-scores` | đọc: `+supervisor(team)` \| `ProgramManager` \| `Admin` · ghi: `Lecturer +supervisor(team)` | Điểm OGA | `200` `OgaScoreSet` | `SCR-35` |
-| `GET` | `/rounds/{roundId}/teams/{teamId}/individual-eligibility` | nhiều vai; sinh viên chỉ nhận dòng của mình | Điều kiện cá nhân `A3`, `S1`, `S2` | `200` `IndividualEligibility[]` | `SCR-35` |
-| `GET` | `/submissions/{submissionId}/dossier` | nhiều vai, **trừ sinh viên** | Hồ sơ minh chứng | `200` `EvidenceDossier` | `SCR-42` |
+| `GET` · `PUT` | `/teams/{teamId}/oga-scores` | đọc: `+supervisor(team)` \| `Admin` · ghi: `Lecturer +supervisor(team)` | Điểm OGA | `200` `OgaScoreSet` | `SCR-35` |
+| `GET` | `/rounds/{roundId}/teams/{teamId}/individual-eligibility` | nhiều vai, **trừ `ProgramManager`**; sinh viên chỉ nhận dòng của mình | Điều kiện cá nhân `A3`, `S1`, `S2` | `200` `IndividualEligibility[]` | `SCR-35` |
+| `GET` | `/submissions/{submissionId}/dossier` | nhiều vai, **trừ sinh viên và `ProgramManager`** | Hồ sơ minh chứng | `200` `EvidenceDossier` | `SCR-42` |
 | `GET` · `PUT` | `/review-sessions/{id}/external-judgments` | đọc: nhiều vai · ghi: `+council(session)` | Đánh giá trụ External | `200` `ExternalJudgmentSet` | `SCR-42` |
 | `GET` · `PUT` | `/review-sessions/{id}/demo-results` | đọc: nhiều vai · ghi: `+council(session)` | Kết quả demo | `200` `DemoResultSet` | `SCR-42` |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/review-sessions/{id}/demo-issues` | đọc: nhiều vai · ghi: `+council(session)` | Lỗi demo | `200`/`201`/`204` | `SCR-42` |
@@ -532,11 +535,11 @@ trong buổi không được biến mất khỏi dấu vết.
 
 ## `GET /submissions/{submissionId}/dossier`
 
-**Quyền** `+supervisor(team)` \| `+council(session)` \| `ProgramManager` \| `Admin` · `FR-OBS-08`
+**Quyền** `+supervisor(team)` \| `+council(session)` \| `Admin` · `FR-OBS-08`
 
 **Sinh viên nhận `403 FORBIDDEN_ROLE`, kể cả với bộ của chính nhóm mình**: hồ sơ mang phát hiện của AI và quan
 sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (`BR-23`). Màn của họ là `GET /me/results`
-([rpt.md](rpt.md)).
+([rpt.md](rpt.md)). **PM cũng nhận `403 FORBIDDEN_ROLE`** (`SCR-41`): hồ sơ mang cả đánh giá Internal và OGA.
 
 **Lỗi riêng**
 
@@ -876,3 +879,4 @@ export interface EvidenceDossier {
 | 1.2.0 | 2026-12-24 | `commitTimeline` của hồ sơ minh chứng (`FR-OBS-08`) có thêm `weekStart`, thứ Hai đầu tuần | Ghi nhãn biểu đồ bằng `weekStart` thay cho `isoWeek` |
 | 2.0.0 | 2026-12-25 | **⚠ Phá vỡ tương thích** với tài khoản sinh viên, theo bảng quyền màn hình của SRS §3.1.3 (`SCR-35`, `SCR-41`): `GET …/internal-judgments`, `GET …/oga-scores` và `GET …/dossier` trả `403 FORBIDDEN_ROLE` thay vì `200`; `GET …/individual-eligibility` chỉ còn dòng của chính người gọi thay vì cả nhóm. Các vai khác không đổi. Thêm mã `423 MINUTES_LOCKED_BY_DECISION` cho `POST` · `PATCH` · `DELETE` biên bản, và `isReadOnly` của `MinuteSet` tính cả quyết định đã duyệt (`FR-OBS-11`). Ghi điểm OGA hoặc tỉ lệ dự họp nay gửi thông báo `EarlyWarning` khi điều kiện cá nhân mới không đạt (`FR-OBS-09`) | Màn của sinh viên đừng gọi ba endpoint đầu (tính tới bản này chưa màn nào gọi). Màn biên bản: xử lý `423` như `MINUTES_READ_ONLY` nhưng hiện lý do riêng |
 | 2.1.0 | 2026-12-25 | Ô ghi nhận Internal và External thêm `standardRefs` (`FR-FWK-03`) | Hiện ở hộp thoại ghi nhận |
+| 3.0.0 | 2026-12-26 | **⚠ Phá vỡ tương thích** với `ProgramManager`, theo bảng quyền màn hình của SRS §3.1.3 (`SCR-35`, `SCR-41`, `SCR-42`): `GET …/internal-judgments`, `GET …/oga-scores`, `GET …/individual-eligibility` và `GET …/dossier` trả `403 FORBIDDEN_ROLE` thay vì `200`. PM kiêm giảng viên không có phân công với nhóm nhận `404` ở bốn đường đó và ở `external-judgments`, `demo-results`, `demo-issues`, `attendance`; PM kiêm GVHD của nhóm vẫn đọc được. Các vai khác không đổi | Bỏ màn *Đánh giá Internal* khỏi khu của PM (đã làm) |

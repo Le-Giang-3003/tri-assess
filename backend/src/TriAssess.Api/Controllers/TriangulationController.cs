@@ -36,13 +36,16 @@ public sealed class TriangulationController(ISender sender) : ApiControllerBase
 {
     /// <summary>FR-TRI-03 · Ma trận truy vết của một lượt: nhận định × nguồn.</summary>
     /// <remarks>
-    /// Thành viên hội đồng, GVHD của nhóm, Program Manager và thành viên nhóm đều đọc được; cột
-    /// Industry bị che theo BR-31, và mỗi ô mang sẵn tham chiếu minh chứng (NFR-14).
-    /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+    /// Thành viên hội đồng, GVHD của nhóm, Program Manager và Admin đọc được; <b>sinh viên thì không</b>
+    /// (SCR-42, BR-23), vì ma trận mang đánh giá của GVHD và điểm OGA của cả nhóm. Cột
+    /// Industry bị che theo BR-31, và mỗi ô mang sẵn tham chiếu minh chứng (NFR-14). <b>PM không hướng
+    /// dẫn nhóm thì cột Internal bị che</b> (SCR-35), trừ khi họ ngồi hội đồng của lượt.
+    /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     /// <param name="id">Lượt review.</param>
     /// <param name="cancellationToken">Token huỷ.</param>
     [HttpGet("review-sessions/{id:int}/triangulation-matrix")]
+    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.ProgramManager},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<TriangulationMatrixDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -54,8 +57,9 @@ public sealed class TriangulationController(ISender sender) : ApiControllerBase
     /// <summary>FR-TRI-02 · Kết quả nhận định đã gộp của một lượt, kèm phiên bản thuật toán.</summary>
     /// <remarks>
     /// Rẻ hơn ma trận nhiều: dùng cho dashboard và cho nút gửi duyệt, nơi chỉ cần biết còn bao
-    /// nhiêu xung đột.
-    /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+    /// nhiêu xung đột. PM không phụ trách nhóm không nhận kết quả lấy từ trụ Internal (SCR-35);
+    /// sinh viên không đọc được (SCR-42).
+    /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     /// <param name="id">Lượt review.</param>
     /// <param name="status">
@@ -64,6 +68,7 @@ public sealed class TriangulationController(ISender sender) : ApiControllerBase
     /// </param>
     /// <param name="cancellationToken">Token huỷ.</param>
     [HttpGet("review-sessions/{id:int}/claim-results")]
+    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.ProgramManager},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ClaimResultDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

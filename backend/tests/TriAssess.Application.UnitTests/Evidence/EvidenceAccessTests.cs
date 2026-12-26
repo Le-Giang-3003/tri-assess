@@ -47,9 +47,21 @@ public sealed class EvidenceAccessTests : IDisposable
     }
 
     [Fact]
-    public async Task Program_Manager_doc_duoc_moi_bo()
+    public async Task Program_Manager_khong_co_phan_cong_thi_khong_doc_duoc_bo_nao()
     {
+        // SCR-53, FR-EVD-02 · PM không gắn với nhóm nào nên không xem tài liệu của nhóm.
         _fixture.AsProgramManager();
+
+        var act = ReadAsync;
+
+        await act.Should().ThrowAsync<NotFoundException>();
+    }
+
+    [Fact]
+    public async Task Program_Manager_kiem_GVHD_van_doc_duoc_bo_cua_nhom_minh()
+    {
+        _fixture.AsSupervisor();
+        _fixture.CurrentUser.Roles = [RoleNames.ProgramManager, RoleNames.Lecturer];
 
         (await ReadAsync()).TeamId.Should().Be(_fixture.Team.Id);
     }

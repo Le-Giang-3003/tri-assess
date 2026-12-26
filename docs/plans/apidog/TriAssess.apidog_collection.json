@@ -40193,7 +40193,7 @@
         },
         {
           "name": "EVD-04 · GET /rounds/{{roundId}}/teams/{{teamId}}/submission",
-          "description": "**EVD-04 — Bộ minh chứng của nhóm ở một mốc** · 4 ca\n\n- Quyền: +member(team) | +supervisor(team) | +council(session) | ProgramManager | Admin · FR-EVD-02\n- Gửi: path `roundId`, `teamId`\n- Nhận `200`: Submission { status (`Draft`|`Finalized`|`Sealed`), lockAt, **canUpload**, finalizedAt, sealedAt, isAutoFinalized, isIncomplete, commitSha, rowVersion, requiredTags[], missingRequiredTags[], artifacts[] }\n\n> ⭐ **Nhánh dễ làm sai nhất của module**: GVHD thấy **bản nháp**; thành viên hội đồng **chỉ thấy bộ đã niêm phong** và nhận `403`, **không** phải `404` — họ được phép biết nhóm có bộ minh chứng, chỉ chưa được xem nội dung. Dùng `canUpload` để khoá nút, đừng tự suy từ `status` + `lockAt`.\n\nHợp đồng đầy đủ: `docs/api/evd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**EVD-04 — Bộ minh chứng của nhóm ở một mốc** · 4 ca\n\n- Quyền: +member(team) | +supervisor(team) | +council(session) | Admin — PM nhận 403 FORBIDDEN_ROLE · FR-EVD-02\n- Gửi: path `roundId`, `teamId`\n- Nhận `200`: Submission { status (`Draft`|`Finalized`|`Sealed`), lockAt, **canUpload**, finalizedAt, sealedAt, isAutoFinalized, isIncomplete, commitSha, rowVersion, requiredTags[], missingRequiredTags[], artifacts[] }\n\n> ⭐ **Nhánh dễ làm sai nhất của module**: GVHD thấy **bản nháp**; thành viên hội đồng **chỉ thấy bộ đã niêm phong** và nhận `403`, **không** phải `404` — họ được phép biết nhóm có bộ minh chứng, chỉ chưa được xem nội dung. Dùng `canUpload` để khoá nút, đừng tự suy từ `status` + `lockAt`.\n\nHợp đồng đầy đủ: `docs/api/evd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "EVD-04.OK · 200 · Bộ minh chứng của nhóm ở một mốc",
@@ -41203,7 +41203,7 @@
         },
         {
           "name": "EVD-06 · GET /submissions/{{submissionId}}/artifacts",
-          "description": "**EVD-06 — Các phiên bản tài liệu** · 5 ca\n\n- Quyền: +member(team) | +supervisor(team) | +council(session) | ProgramManager | Admin · FR-EVD-02\n- Gửi: query `artifactTypeCode` (lọc theo tag)\n- Nhận `200`: SubmissionArtifact[] — **thứ tự ĐỔI theo tham số**: bỏ trống thì **mới nhất trước**; có tag thì **phiên bản cao nhất trước**\n\n> ⚠ **`isLatestOfTag` và `isFinal` là hai nhãn khác nhau**: trước niêm phong trùng nhau; sau niêm phong `isFinal` **đóng băng** ở bản mới nhất tại `sealedAt` — chỗ chúng khác nhau chính là thông tin hội đồng cần.\n\nHợp đồng đầy đủ: `docs/api/evd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**EVD-06 — Các phiên bản tài liệu** · 5 ca\n\n- Quyền: +member(team) | +supervisor(team) | +council(session) | Admin — PM nhận 403 FORBIDDEN_ROLE · FR-EVD-02\n- Gửi: query `artifactTypeCode` (lọc theo tag)\n- Nhận `200`: SubmissionArtifact[] — **thứ tự ĐỔI theo tham số**: bỏ trống thì **mới nhất trước**; có tag thì **phiên bản cao nhất trước**\n\n> ⚠ **`isLatestOfTag` và `isFinal` là hai nhãn khác nhau**: trước niêm phong trùng nhau; sau niêm phong `isFinal` **đóng băng** ở bản mới nhất tại `sealedAt` — chỗ chúng khác nhau chính là thông tin hội đồng cần.\n\nHợp đồng đầy đủ: `docs/api/evd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "EVD-06.OK · 200 · Các phiên bản tài liệu",
@@ -41409,7 +41409,7 @@
         },
         {
           "name": "EVD-07 · GET /artifacts/{{artifactId}}/file",
-          "description": "**EVD-07 — Tải file tài liệu** · 7 ca\n\n- Quyền: +member(team) | +supervisor(team) | +council(session) | ProgramManager | Admin · FR-EVD-03\n- Gửi: path `id`\n- Nhận `200`: **Chính file**, `Content-Disposition: attachment` với tên hệ thống sinh. **Không có envelope**\n\n> **SHA-256 được KIỂM LẠI trước khi phục vụ** (`NFR-12`) — file không còn khớp mã băm đã lưu thì hệ thống **từ chối** thay vì trả một file đã khác. Tải một artifact là liên kết ngoài để lấy `ARTIFACT_HAS_NO_FILE` (kiểm `hasFile` trước).\n\nHợp đồng đầy đủ: `docs/api/evd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**EVD-07 — Tải file tài liệu** · 7 ca\n\n- Quyền: +member(team) | +supervisor(team) | +council(session) | Admin — PM nhận 403 FORBIDDEN_ROLE · FR-EVD-03\n- Gửi: path `id`\n- Nhận `200`: **Chính file**, `Content-Disposition: attachment` với tên hệ thống sinh. **Không có envelope**\n\n> **SHA-256 được KIỂM LẠI trước khi phục vụ** (`NFR-12`) — file không còn khớp mã băm đã lưu thì hệ thống **từ chối** thay vì trả một file đã khác. Tải một artifact là liên kết ngoài để lấy `ARTIFACT_HAS_NO_FILE` (kiểm `hasFile` trước).\n\nHợp đồng đầy đủ: `docs/api/evd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "EVD-07.OK · 200 · Tải file tài liệu",
@@ -43009,11 +43009,11 @@
     },
     {
       "name": "07 — OBS · Ghi nhận của các nguồn",
-      "description": "**OBS — Ghi nhận của các nguồn** · FR-OBS-01…11 · 26 endpoint · **168 ca**\n\nĐiều kiện trước: `reviewSessionId` từ `SCH-14` (lượt ở mốc `Reviewing`, bộ minh chứng đã `Sealed`); `councilEmail` **đúng là thành viên hội đồng của lượt đó**; `roundId`, `teamId`, `studentId`, `claimDefinitionId`.\n\nĐây là nơi **con người ghi lại thứ họ quan sát được**. Không có module này thì nền tảng trở thành *AI chấm điểm* — đúng thứ `BR-08` và `BR-22` cấm.\n\n**Ba khoá ở ba thời điểm khác nhau:** niêm phong (`BR-40`) làm đánh giá **Internal** và bảng đóng góp thành chỉ đọc (`423 OBSERVATION_SEALED`) · buổi hội đồng bắt đầu khoá điểm OGA (`423 OGA_SCORES_LOCKED`) · khoá đánh giá (`BR-31`) **MỞ** bằng chứng Industry và từ đó mỗi lần sửa External phải kèm ghi chú (`400 JUDGMENT_NOTE_REQUIRED`).\n\nHai khoá đầu **đóng** dữ liệu, khoá thứ ba **mở** — chúng bảo vệ cùng một điều: không ai được sửa trụ của mình sau khi đã nhìn thấy trụ khác.",
+      "description": "**OBS — Ghi nhận của các nguồn** · FR-OBS-01…11 · 26 endpoint · **169 ca**\n\nĐiều kiện trước: `reviewSessionId` từ `SCH-14` (lượt ở mốc `Reviewing`, bộ minh chứng đã `Sealed`); `councilEmail` **đúng là thành viên hội đồng của lượt đó**; `roundId`, `teamId`, `studentId`, `claimDefinitionId`.\n\nĐây là nơi **con người ghi lại thứ họ quan sát được**. Không có module này thì nền tảng trở thành *AI chấm điểm* — đúng thứ `BR-08` và `BR-22` cấm.\n\n**Ba khoá ở ba thời điểm khác nhau:** niêm phong (`BR-40`) làm đánh giá **Internal** và bảng đóng góp thành chỉ đọc (`423 OBSERVATION_SEALED`) · buổi hội đồng bắt đầu khoá điểm OGA (`423 OGA_SCORES_LOCKED`) · khoá đánh giá (`BR-31`) **MỞ** bằng chứng Industry và từ đó mỗi lần sửa External phải kèm ghi chú (`400 JUDGMENT_NOTE_REQUIRED`).\n\nHai khoá đầu **đóng** dữ liệu, khoá thứ ba **mở** — chúng bảo vệ cùng một điều: không ai được sửa trụ của mình sau khi đã nhìn thấy trụ khác.",
       "item": [
         {
           "name": "OBS-01 · GET /rounds/{{roundId}}/teams/{{teamId}}/internal-judgments",
-          "description": "**OBS-01 — Đánh giá trụ Internal của nhóm** · 4 ca\n\n- Quyền: đọc: nhiều vai (thành viên nhóm, GVHD, PM, hội đồng của lượt) · FR-OBS-01\n- Gửi: path `roundId`, `teamId`\n- Nhận `200`: InternalJudgmentSet { isReadOnly, sealedAt, claims[] = ClaimObservationSlot } — **mỗi ô được trả về cả khi chưa ai ghi gì** (`status = null`, `rowVersion = 0`)\n\n> ⭐ **Biểu mẫu do KHUNG quyết định, không do dữ liệu đã ghi quyết định** — nếu chỉ trả các dòng đã có thì người ghi không biết mình còn thiếu nhận định nào. `isReadOnly = true` = đã niêm phong, khoá cả biểu mẫu.\n\nHợp đồng đầy đủ: `docs/api/obs.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**OBS-01 — Đánh giá trụ Internal của nhóm** · 4 ca\n\n- Quyền: đọc: GVHD của nhóm, hội đồng của lượt, Admin — sinh viên và PM nhận 403 FORBIDDEN_ROLE · FR-OBS-01\n- Gửi: path `roundId`, `teamId`\n- Nhận `200`: InternalJudgmentSet { isReadOnly, sealedAt, claims[] = ClaimObservationSlot } — **mỗi ô được trả về cả khi chưa ai ghi gì** (`status = null`, `rowVersion = 0`)\n\n> ⭐ **Biểu mẫu do KHUNG quyết định, không do dữ liệu đã ghi quyết định** — nếu chỉ trả các dòng đã có thì người ghi không biết mình còn thiếu nhận định nào. `isReadOnly = true` = đã niêm phong, khoá cả biểu mẫu.\n\nHợp đồng đầy đủ: `docs/api/obs.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "OBS-01.OK · 200 · Đánh giá trụ Internal của nhóm",
@@ -44613,7 +44613,7 @@
         },
         {
           "name": "OBS-06 · GET /teams/{{teamId}}/oga-scores",
-          "description": "**OBS-06 — Điểm OGA của nhóm** · 4 ca\n\n- Quyền: đọc: nhiều vai (sinh viên thấy điểm của chính mình) · FR-OBS-03\n- Gửi: path `teamId`\n- Nhận `200`: OgaScoreSet { components[] (trọng số và điểm sàn **của kỳ**), students[] { parts[] { reportNo, score, isBelowMinimum, isLocked }, **currentOga**, partsBelowMinimum[] }, lock { eligibilityCommitteeStartedAt, defenseCommitteeStartedAt, **lockedReportNumbers[]** } }\n\n> `currentOga` theo `BR-36` = Σ(trọng số × điểm) / Σ(trọng số) trên phần **đã chấm** — **`null` = chưa chấm phần nào**, không phải 0. `partsBelowMinimum` là cảnh báo của `FR-OBS-03`, hiện nổi bật.\n\nHợp đồng đầy đủ: `docs/api/obs.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**OBS-06 — Điểm OGA của nhóm** · 4 ca\n\n- Quyền: đọc: GVHD của nhóm, Admin — sinh viên và PM nhận 403 FORBIDDEN_ROLE · FR-OBS-03\n- Gửi: path `teamId`\n- Nhận `200`: OgaScoreSet { components[] (trọng số và điểm sàn **của kỳ**), students[] { parts[] { reportNo, score, isBelowMinimum, isLocked }, **currentOga**, partsBelowMinimum[] }, lock { eligibilityCommitteeStartedAt, defenseCommitteeStartedAt, **lockedReportNumbers[]** } }\n\n> `currentOga` theo `BR-36` = Σ(trọng số × điểm) / Σ(trọng số) trên phần **đã chấm** — **`null` = chưa chấm phần nào**, không phải 0. `partsBelowMinimum` là cảnh báo của `FR-OBS-03`, hiện nổi bật.\n\nHợp đồng đầy đủ: `docs/api/obs.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "OBS-06.OK · 200 · Điểm OGA của nhóm",
@@ -45296,7 +45296,7 @@
         },
         {
           "name": "OBS-08 · GET /rounds/{{roundId}}/teams/{{teamId}}/individual-eligibility",
-          "description": "**OBS-08 — Điều kiện cá nhân A3, S1, S2** · 4 ca\n\n- Quyền: đọc: nhiều vai · FR-OBS-09\n- Gửi: path `roundId`, `teamId`. **Không có endpoint ghi** — tính lại mỗi lần đọc từ điểm OGA và tỉ lệ dự họp GVHD đã nhập\n- Nhận `200`: IndividualEligibility[] { meetsOgaPartFloor (`A3`), currentOga, meetsOgaAverage (`S1`), supervisorMeetingRate, meetsMeetingAttendance (`S2`), **isEligible**, reasonCodes[] }\n\n> ⭐ **Mỗi điều kiện có BA kết quả**: `true` đạt · `false` không đạt · **`null` chưa đủ dữ liệu**. Đừng hiển thị `null` thành *không đạt*. Theo `BR-39`, sinh viên không đạt **vẫn dự Hội đồng 1.1** — đây là **cảnh báo**, không phải phán định. 4 `reasonCodes`: `oga_part_below_floor` · `oga_average_below_threshold` · `meeting_attendance_below_threshold` · `insufficient_data`.\n\nHợp đồng đầy đủ: `docs/api/obs.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**OBS-08 — Điều kiện cá nhân A3, S1, S2** · 4 ca\n\n- Quyền: đọc: sinh viên (chỉ dòng của mình), GVHD của nhóm, hội đồng của lượt, Admin — PM nhận 403 FORBIDDEN_ROLE · FR-OBS-09\n- Gửi: path `roundId`, `teamId`. **Không có endpoint ghi** — tính lại mỗi lần đọc từ điểm OGA và tỉ lệ dự họp GVHD đã nhập\n- Nhận `200`: IndividualEligibility[] { meetsOgaPartFloor (`A3`), currentOga, meetsOgaAverage (`S1`), supervisorMeetingRate, meetsMeetingAttendance (`S2`), **isEligible**, reasonCodes[] }\n\n> ⭐ **Mỗi điều kiện có BA kết quả**: `true` đạt · `false` không đạt · **`null` chưa đủ dữ liệu**. Đừng hiển thị `null` thành *không đạt*. Theo `BR-39`, sinh viên không đạt **vẫn dự Hội đồng 1.1** — đây là **cảnh báo**, không phải phán định. 4 `reasonCodes`: `oga_part_below_floor` · `oga_average_below_threshold` · `meeting_attendance_below_threshold` · `insufficient_data`.\n\nHợp đồng đầy đủ: `docs/api/obs.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "OBS-08.OK · 200 · Điều kiện cá nhân A3, S1, S2",
@@ -50625,7 +50625,7 @@
         },
         {
           "name": "OBS-26 · GET /submissions/{{submissionId}}/dossier",
-          "description": "**OBS-26 — Hồ sơ minh chứng của bộ đã niêm phong** · 5 ca\n\n- Quyền: +member(team) | +supervisor(team) | +council(session) | ProgramManager · FR-OBS-08\n- Gửi: path `submissionId`\n- Nhận `200`: EvidenceDossier { sealedAt, commitSha, isIncomplete, traceability (ma trận của `FR-REG-10`), useCases { registeredCount, completedCount, **completionRate**, mediumCompletedCount, claimedButNotVerifiedCount }, contributions[], observations[], individualEligibility[], **isIndustryMasked**, industry { observations[], commitTimeline[], commitShares[], **aiFindings[]**, unavailableReason } }\n\n> ⭐ **Thành viên hội đồng chưa khoá đánh giá VẪN nhận hồ sơ**, chỉ thiếu phần `industry` (`null`, kèm `isIndustryMasked = true`) — khác ba endpoint của ANL nơi họ nhận `403`: ở đây hồ sơ là thứ họ **phải** đọc để chuẩn bị buổi. `completionRate = null` nghĩa là **chưa đăng ký use case nào** (0/0 không phải 0%). `aiFindings`: **mảng rỗng = AI đã chạy và không nêu gì**; `null` = chưa có lần chạy nào thành công, lý do ở `unavailableReason`.\n\nHợp đồng đầy đủ: `docs/api/obs.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**OBS-26 — Hồ sơ minh chứng của bộ đã niêm phong** · 6 ca\n\n- Quyền: +supervisor(team) | +council(session) | Admin — sinh viên và PM nhận 403 FORBIDDEN_ROLE · FR-OBS-08\n- Gửi: path `submissionId`\n- Nhận `200`: EvidenceDossier { sealedAt, commitSha, isIncomplete, traceability (ma trận của `FR-REG-10`), useCases { registeredCount, completedCount, **completionRate**, mediumCompletedCount, claimedButNotVerifiedCount }, contributions[], observations[], individualEligibility[], **isIndustryMasked**, industry { observations[], commitTimeline[], commitShares[], **aiFindings[]**, unavailableReason } }\n\n> ⭐ **Thành viên hội đồng chưa khoá đánh giá VẪN nhận hồ sơ**, chỉ thiếu phần `industry` (`null`, kèm `isIndustryMasked = true`) — khác ba endpoint của ANL nơi họ nhận `403`: ở đây hồ sơ là thứ họ **phải** đọc để chuẩn bị buổi. `completionRate = null` nghĩa là **chưa đăng ký use case nào** (0/0 không phải 0%). `aiFindings`: **mảng rỗng = AI đã chạy và không nêu gì**; `null` = chưa có lần chạy nào thành công, lý do ở `unavailableReason`.\n\nHợp đồng đầy đủ: `docs/api/obs.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "OBS-26.OK · 200 · Hồ sơ minh chứng của bộ đã niêm phong",
@@ -50696,6 +50696,45 @@
               }
             },
             {
+              "name": "OBS-26.403R · 403 FORBIDDEN_ROLE · Sai role tài khoản",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });",
+                      "pm.test(\"ProblemDetails RFC 9457\", function () {",
+                      "    const b = pm.response.json();",
+                      "    pm.expect(b).to.have.property(\"code\");",
+                      "    pm.expect(b).to.have.property(\"traceId\");",
+                      "    pm.expect(b.status).to.eql(pm.response.code);",
+                      "});",
+                      "pm.test(\"code = FORBIDDEN_ROLE\", function () {",
+                      "    pm.expect(pm.response.json().code).to.eql(\"FORBIDDEN_ROLE\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/submissions/{{submissionId}}/dossier",
+                "description": "**OBS-26.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint).\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `Admin`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenStudent}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
               "name": "OBS-26.403A · 403 FORBIDDEN_ASSIGNMENT · Đúng role, sai phân công",
               "event": [
                 {
@@ -50721,13 +50760,13 @@
                 "method": "GET",
                 "header": [],
                 "url": "{{baseUrl}}/submissions/{{submissionId}}/dossier",
-                "description": "**OBS-26.403A** · 403 — lớp 2 `NFR-05` (phân công) · mong đợi `403` `FORBIDDEN_ASSIGNMENT` · token `{{tokenOtherStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenOtherStudent}}` — sinh viên của một nhóm KHÁC, trong khi path vẫn trỏ chính nhóm của ca `OK`.\n\n**Expected output.** `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/obs.md` nói endpoint này thuộc loại nào.",
+                "description": "**OBS-26.403A** · 403 — lớp 2 `NFR-05` (phân công) · mong đợi `403` `FORBIDDEN_ASSIGNMENT` · token `{{tokenOtherLecturer}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenOtherLecturer}}` — giảng viên KHÔNG ở hội đồng của lượt này, trong khi path vẫn trỏ chính lượt của ca `OK`.\n\n**Expected output.** `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/obs.md` nói endpoint này thuộc loại nào.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{tokenOtherStudent}}",
+                      "value": "{{tokenOtherLecturer}}",
                       "type": "string"
                     }
                   ]
@@ -54540,7 +54579,7 @@
       "item": [
         {
           "name": "TRI-01 · GET /review-sessions/{{reviewSessionId}}/triangulation-matrix",
-          "description": "**TRI-01 — Ma trận nhận định × nguồn** · 5 ca\n\n- Quyền: +council(session) | +supervisor(team) | ProgramManager | +member(team) · FR-TRI-03\n- Gửi: path `id`\n- Nhận `200`: TriangulationMatrix { outcomeMode, judgmentLockedAt, **industryMasked**, algorithmVersion, **conflictCount**, pendingCount, rows[] { claimCode, category, requiredSources[], result (ClaimResult | null), cells[] { source, origin, status, value/level/yesNo/number, initialValue, evidenceRefs, aiRunId, snapshotId, **masked** } } }\n\n> ⭐ **Ô bị che vẫn được trả ra** với `masked: true` và mọi field giá trị `null` — hiện nó như *mở sau khi khoá*, **đừng bỏ hẳn**, nếu không hội đồng tưởng nhận định chỉ có hai nguồn (`BR-31`). Endpoint này **không tính lại**: kết quả do job `FR-TRI-02` cập nhật. Mỗi ô mang sẵn `evidenceRefs`, `aiRunId`, `snapshotId` để mở minh chứng trong **tối đa ba lần bấm** (`NFR-14`).\n\nHợp đồng đầy đủ: `docs/api/tri.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**TRI-01 — Ma trận nhận định × nguồn** · 5 ca\n\n- Quyền: +council(session) | +supervisor(team) | ProgramManager (cột Internal bị che khi không phụ trách nhóm) | Admin — sinh viên nhận 403 FORBIDDEN_ROLE · FR-TRI-03\n- Gửi: path `id`\n- Nhận `200`: TriangulationMatrix { outcomeMode, judgmentLockedAt, **industryMasked**, algorithmVersion, **conflictCount**, pendingCount, rows[] { claimCode, category, requiredSources[], result (ClaimResult | null), cells[] { source, origin, status, value/level/yesNo/number, initialValue, evidenceRefs, aiRunId, snapshotId, **masked** } } }\n\n> ⭐ **Ô bị che vẫn được trả ra** với `masked: true` và mọi field giá trị `null` — hiện nó như *mở sau khi khoá*, **đừng bỏ hẳn**, nếu không hội đồng tưởng nhận định chỉ có hai nguồn (`BR-31`). Endpoint này **không tính lại**: kết quả do job `FR-TRI-02` cập nhật. Mỗi ô mang sẵn `evidenceRefs`, `aiRunId`, `snapshotId` để mở minh chứng trong **tối đa ba lần bấm** (`NFR-14`).\n\nHợp đồng đầy đủ: `docs/api/tri.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "TRI-01.OK · 200 · Ma trận nhận định × nguồn",
@@ -54636,7 +54675,7 @@
                 "method": "GET",
                 "header": [],
                 "url": "{{baseUrl}}/review-sessions/{{reviewSessionId}}/triangulation-matrix",
-                "description": "**TRI-01.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint).\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `ProgramManager`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
+                "description": "**TRI-01.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint).\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `Admin` | `ProgramManager`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -54675,13 +54714,13 @@
                 "method": "GET",
                 "header": [],
                 "url": "{{baseUrl}}/review-sessions/{{reviewSessionId}}/triangulation-matrix",
-                "description": "**TRI-01.403A** · 403 — lớp 2 `NFR-05` (phân công) · mong đợi `403` `FORBIDDEN_ASSIGNMENT` · token `{{tokenOtherStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenOtherStudent}}` — sinh viên của một nhóm KHÁC, trong khi path vẫn trỏ chính nhóm của ca `OK`.\n\n**Expected output.** `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/tri.md` nói endpoint này thuộc loại nào.",
+                "description": "**TRI-01.403A** · 403 — lớp 2 `NFR-05` (phân công) · mong đợi `403` `FORBIDDEN_ASSIGNMENT` · token `{{tokenOtherLecturer}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenOtherLecturer}}` — giảng viên KHÔNG ở hội đồng của lượt này, trong khi path vẫn trỏ chính lượt của ca `OK`.\n\n**Expected output.** `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/tri.md` nói endpoint này thuộc loại nào.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{tokenOtherStudent}}",
+                      "value": "{{tokenOtherLecturer}}",
                       "type": "string"
                     }
                   ]
@@ -54731,7 +54770,7 @@
         },
         {
           "name": "TRI-02 · GET /review-sessions/{{reviewSessionId}}/claim-results",
-          "description": "**TRI-02 — Kết quả nhận định đã gộp** · 6 ca\n\n- Quyền: +council(session) | +supervisor(team) | ProgramManager | +member(team) · FR-TRI-02\n- Gửi: query `status` (`Pending`|`SingleSource`|`Consistent`|`Conflict`|`Resolved`); bỏ trống = mọi trạng thái\n- Nhận `200`: ClaimResult[] { status, sourceCount, spread, finalValue, **finalValueSource** (`Internal`|`External`|`Industry`|`Council`), verdict, ceiling, **insufficientEvidence**, resolutionNote, algorithmVersion, computedAt, **rowVersion** } — **không phân trang**\n\n> **Rẻ hơn ma trận nhiều** — dùng cho dashboard và cho nút gửi duyệt, nơi chỉ cần biết còn bao nhiêu xung đột. `insufficientEvidence` là nhãn *thiếu bằng chứng* của `BR-34`, **khác** với *chưa ai ghi*.\n\nHợp đồng đầy đủ: `docs/api/tri.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**TRI-02 — Kết quả nhận định đã gộp** · 6 ca\n\n- Quyền: +council(session) | +supervisor(team) | ProgramManager (cột Internal bị che khi không phụ trách nhóm) | Admin — sinh viên nhận 403 FORBIDDEN_ROLE · FR-TRI-02\n- Gửi: query `status` (`Pending`|`SingleSource`|`Consistent`|`Conflict`|`Resolved`); bỏ trống = mọi trạng thái\n- Nhận `200`: ClaimResult[] { status, sourceCount, spread, finalValue, **finalValueSource** (`Internal`|`External`|`Industry`|`Council`), verdict, ceiling, **insufficientEvidence**, resolutionNote, algorithmVersion, computedAt, **rowVersion** } — **không phân trang**\n\n> **Rẻ hơn ma trận nhiều** — dùng cho dashboard và cho nút gửi duyệt, nơi chỉ cần biết còn bao nhiêu xung đột. `insufficientEvidence` là nhãn *thiếu bằng chứng* của `BR-34`, **khác** với *chưa ai ghi*.\n\nHợp đồng đầy đủ: `docs/api/tri.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "TRI-02.OK · 200 · Kết quả nhận định đã gộp",
@@ -54845,7 +54884,7 @@
                 "method": "GET",
                 "header": [],
                 "url": "{{baseUrl}}/review-sessions/{{reviewSessionId}}/claim-results?status=Conflict",
-                "description": "**TRI-02.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint).\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `ProgramManager`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
+                "description": "**TRI-02.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint).\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `Admin` | `ProgramManager`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -54884,13 +54923,13 @@
                 "method": "GET",
                 "header": [],
                 "url": "{{baseUrl}}/review-sessions/{{reviewSessionId}}/claim-results?status=Conflict",
-                "description": "**TRI-02.403A** · 403 — lớp 2 `NFR-05` (phân công) · mong đợi `403` `FORBIDDEN_ASSIGNMENT` · token `{{tokenOtherStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenOtherStudent}}` — sinh viên của một nhóm KHÁC, trong khi path vẫn trỏ chính nhóm của ca `OK`.\n\n**Expected output.** `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/tri.md` nói endpoint này thuộc loại nào.",
+                "description": "**TRI-02.403A** · 403 — lớp 2 `NFR-05` (phân công) · mong đợi `403` `FORBIDDEN_ASSIGNMENT` · token `{{tokenOtherLecturer}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenOtherLecturer}}` — giảng viên KHÔNG ở hội đồng của lượt này, trong khi path vẫn trỏ chính lượt của ca `OK`.\n\n**Expected output.** `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/tri.md` nói endpoint này thuộc loại nào.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{tokenOtherStudent}}",
+                      "value": "{{tokenOtherLecturer}}",
                       "type": "string"
                     }
                   ]
@@ -55698,7 +55737,7 @@
         },
         {
           "name": "TRI-05 · GET /review-sessions/{{reviewSessionId}}/decision",
-          "description": "**TRI-05 — Quyết định của lượt** · 5 ca\n\n- Quyền: +council(session) | +supervisor(team) | ProgramManager | +member(team) **+published** · FR-TRI-06\n- Gửi: path `id`\n- Nhận `200`: Decision { status, frameworkVersion, minutes (đã ghép kèm tên tác giả), **suggestedOutcome** (người KHÔNG sửa được), finalOutcome, **effectiveOutcome**, outcomeNote, revisionDueAt, followUpResult, submittedForApprovalAt, publishedLate, rowVersion, studentOutcomes[], approvals[], actionItems[], **councilMemberCount** }\n\n> ⭐ **Đếm chữ ký theo `councilMemberCount`**, không theo `approvals.length` (`BR-09`) — hiện *đã ký 1/3* từ đó. Chạy bằng `tokenStudent` trước khi publish để kiểm `404` (không phải `403`: biết *đang có một quyết định nhưng bạn chưa được xem* đã là một phần thông tin về kết quả).\n\nHợp đồng đầy đủ: `docs/api/tri.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**TRI-05 — Quyết định của lượt** · 5 ca\n\n- Quyền: +council(session) | +supervisor(team) | ProgramManager | +member(team) **+published** · FR-TRI-06\n- Gửi: path `id`\n- Nhận `200`: Decision { status, frameworkVersion, minutes (đã ghép kèm tên tác giả), **suggestedOutcome** (người KHÔNG sửa được), finalOutcome, **effectiveOutcome**, outcomeNote, revisionDueAt, followUpResult, submittedForApprovalAt, publishedLate, rowVersion, studentOutcomes[] (sinh viên chỉ nhận dòng của chính mình), approvals[], actionItems[], **councilMemberCount** }\n\n> ⭐ **Đếm chữ ký theo `councilMemberCount`**, không theo `approvals.length` (`BR-09`) — hiện *đã ký 1/3* từ đó. Chạy bằng `tokenStudent` trước khi publish để kiểm `404` (không phải `403`: biết *đang có một quyết định nhưng bạn chưa được xem* đã là một phần thông tin về kết quả).\n\nHợp đồng đầy đủ: `docs/api/tri.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "TRI-05.OK · 200 · Quyết định của lượt",
@@ -55741,7 +55780,7 @@
                 "method": "GET",
                 "header": [],
                 "url": "{{baseUrl}}/review-sessions/{{reviewSessionId}}/decision",
-                "description": "**TRI-05.OK** · Happy path · mong đợi `200` · token `{{tokenCouncil}}`\n\n**Data input.** path `id`\n\n**Expected output.** `200` · `data` = Decision { status, frameworkVersion, minutes (đã ghép kèm tên tác giả), **suggestedOutcome** (người KHÔNG sửa được), finalOutcome, **effectiveOutcome**, outcomeNote, revisionDueAt, followUpResult, submittedForApprovalAt, publishedLate, rowVersion, studentOutcomes[], approvals[], actionItems[], **councilMemberCount** }\n\n**Notes.** FR-TRI-06 · ⭐ **Đếm chữ ký theo `councilMemberCount`**, không theo `approvals.length` (`BR-09`) — hiện *đã ký 1/3* từ đó. Chạy bằng `tokenStudent` trước khi publish để kiểm `404` (không phải `403`: biết *đang có một quyết định nhưng bạn chưa được xem* đã là một phần thông tin về kết quả).",
+                "description": "**TRI-05.OK** · Happy path · mong đợi `200` · token `{{tokenCouncil}}`\n\n**Data input.** path `id`\n\n**Expected output.** `200` · `data` = Decision { status, frameworkVersion, minutes (đã ghép kèm tên tác giả), **suggestedOutcome** (người KHÔNG sửa được), finalOutcome, **effectiveOutcome**, outcomeNote, revisionDueAt, followUpResult, submittedForApprovalAt, publishedLate, rowVersion, studentOutcomes[] (sinh viên chỉ nhận dòng của chính mình), approvals[], actionItems[], **councilMemberCount** }\n\n**Notes.** FR-TRI-06 · ⭐ **Đếm chữ ký theo `councilMemberCount`**, không theo `approvals.length` (`BR-09`) — hiện *đã ký 1/3* từ đó. Chạy bằng `tokenStudent` trước khi publish để kiểm `404` (không phải `403`: biết *đang có một quyết định nhưng bạn chưa được xem* đã là một phần thông tin về kết quả).",
                 "auth": {
                   "type": "bearer",
                   "bearer": [

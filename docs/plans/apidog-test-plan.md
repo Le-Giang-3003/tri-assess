@@ -10,9 +10,9 @@
 > Sửa trực tiếp file `.md` này sẽ bị ghi đè ở lần sinh sau.
 >
 > **Cập nhật:** 2026-12-04 · **Phạm vi:** 12/12 module — **217 action** của BE (40 controller trong
-> 37 file), mô tả qua **222 endpoint của spec** → **1329 ca test**; cộng
+> 37 file), mô tả qua **222 endpoint của spec** → **1330 ca test**; cộng
 > **14 endpoint / 67 ca** của folder `_SETUP` dựng dữ liệu. Tổng
-> **1396 ca**, trong đó **20 ca chưa test được** (§5).
+> **1397 ca**, trong đó **20 ca chưa test được** (§5).
 >
 > *222 > 217 là đúng*: năm endpoint của spec cùng trỏ `POST /auth/login` (mỗi vai một lần
 > đăng nhập), và `_SETUP` gọi lại một số endpoint đã có ở đợt module. Đếm theo **action của
@@ -29,7 +29,7 @@
 | [`docs/plans/apidog/waves/*.md`](apidog/waves) | **Bảng kiểm từng ca** — một file mỗi đợt: data input, expected output, notes, ô ✔ để tick |
 | [`docs/plans/apidog/members/*.md`](apidog/members) | **Phần việc của từng người** — 5 file, một người một file: phần của bạn, dữ liệu mồi phải chạy trước, ai chặn bạn, notes riêng, và bảng ca của riêng bạn |
 
-**Bảng ca tách ra `waves/` chứ không nằm trong file này**: 1396 ca × một dòng là khoảng
+**Bảng ca tách ra `waves/` chứ không nằm trong file này**: 1397 ca × một dòng là khoảng
 800 KB, và GitHub **ngừng render** markdown quanh 512 KB — tức là đúng cái file người test cần mở lại
 là file không mở được trên web. Tách theo đợt cũng khớp cách dùng: một buổi test chạy **một** đợt.
 
@@ -231,7 +231,7 @@ sửa file `.md` này.
 | --- | --- |
 | Happy path | 236 |
 | 401 — thiếu token | 222 |
-| 403 — lớp 1 `NFR-05` (role) | 150 |
+| 403 — lớp 1 `NFR-05` (role) | 151 |
 | 403 — lớp 2 `NFR-05` (phân công) | 98 |
 | 403 — lớp 3 `NFR-05` (`BR-31`) | 10 |
 | 400 — validation | 101 |
@@ -303,7 +303,7 @@ Cột *Allow* là ca happy path; cột *Deny* gộp bốn loại ca `401` + ba m
 | Đợt 4 | **FWK** — Khung đánh giá | [`waves/04-fwk.md`](apidog/waves/04-fwk.md) | 18 | 110 | 18 | 36 | FR-FWK-01…05, 07 (FR-FWK-06 là seeder, không có endpoint) |
 | Đợt 5 | **SCH** — Xếp lịch | [`waves/05-sch.md`](apidog/waves/05-sch.md) | 27 | 171 | 27 | 57 | FR-SCH-01…13 |
 | Đợt 6 | **EVD** — Minh chứng | [`waves/06-evd.md`](apidog/waves/06-evd.md) | 11 | 74 | 11 | 25 | FR-EVD-01…04, 06…08 (FR-EVD-05 là job nền 5 phút, không có endpoint) |
-| Đợt 7 | **OBS** — Ghi nhận của các nguồn | [`waves/07-obs.md`](apidog/waves/07-obs.md) | 26 | 168 | 26 | 67 | FR-OBS-01…11 |
+| Đợt 7 | **OBS** — Ghi nhận của các nguồn | [`waves/07-obs.md`](apidog/waves/07-obs.md) | 26 | 169 | 26 | 68 | FR-OBS-01…11 |
 | Đợt 8 | **ANL** — Analytics Engine | [`waves/08-anl.md`](apidog/waves/08-anl.md) | 5 | 30 | 5 | 13 | FR-ANL-01…04 |
 | Đợt 9 | **AI** — AI Assessment Service | [`waves/09-ai.md`](apidog/waves/09-ai.md) | 9 | 54 | 9 | 23 | FR-AI-01…05 |
 | Đợt 10 | **TRI** — Đối chiếu ba nguồn và quyết định | [`waves/10-tri.md`](apidog/waves/10-tri.md) | 25 | 165 | 25 | 60 | FR-TRI-01…14 |
@@ -439,7 +439,7 @@ Lệnh đó sinh lại **cả bốn** output cùng lúc, nên tài liệu và fi
 | Một ca derive ra **sai** với endpoint cụ thể | `docs/plans/apidog/cases/*.json` → `drop: ["403A"]`, hoặc `cases: { "403A": { ... } }` |
 | Một ca **chưa test được** | `cases/*.json` → `blocked: { why, ref }`; `ref` trỏ một mục `A1`…`F` của `be-open-issues.md` |
 | Cần một ca mà luật không suy ra được | `cases/*.json` → `add: [ { key, kind, name, status, code, token, input, output, notes } ]` |
-| Đổi **luật sinh** ca (thêm một loại ca cho mọi endpoint) | `deriveCases()` trong `build.mjs` — một chỗ, áp cho cả 1396 ca |
+| Đổi **luật sinh** ca (thêm một loại ca cho mọi endpoint) | `deriveCases()` trong `build.mjs` — một chỗ, áp cho cả 1397 ca |
 | Đổi cách gán token | `PRE_REQUEST` / `POST_RESPONSE` trong `build.mjs` — **hai chỗ duy nhất**, không sửa từng ca |
 | Thêm biến người test tự điền | `ENV_INPUTS` trong `build.mjs` |
 | Thêm biến script tự ghi | `RUNTIME_VARS` trong `build.mjs` (build ném lỗi nếu trùng tên với `ENV_INPUTS`) |

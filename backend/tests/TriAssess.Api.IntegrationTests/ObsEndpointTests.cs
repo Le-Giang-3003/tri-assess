@@ -284,9 +284,9 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
     }
 
     [Theory]
-    [InlineData(RoleNames.Ids.ProgramManager)]
-    [InlineData(RoleNames.Ids.Admin)]
-    public async Task PM_va_Admin_van_doc_duoc_danh_gia_Internal_va_diem_OGA(int roleId)
+    [InlineData(RoleNames.Ids.ProgramManager, HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Ids.Admin, HttpStatusCode.OK)]
+    public async Task Ba_duong_doc_cua_SCR_35_chan_PM_va_mo_cho_Admin(int roleId, HttpStatusCode expected)
     {
         var s = await ScenarioAsync($"int-ok-{roleId}");
 
@@ -294,15 +294,43 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
             $"obs-int-{roleId}@fpt.edu.vn", roleId: roleId, acknowledgePrivacyNotice: true);
         var client = await Factory.CreateAuthenticatedClientAsync(user.Id);
 
-        foreach (var url in new[]
+        foreach (var url in Scr35Urls(s))
         {
-            $"/api/v1/rounds/{s.Round.Id}/teams/{s.Team.Id}/internal-judgments",
-            $"/api/v1/teams/{s.Team.Id}/oga-scores",
-        })
-        {
-            (await client.GetAsync(url)).StatusCode.Should().Be(HttpStatusCode.OK);
+            var response = await client.GetAsync(url);
+            response.StatusCode.Should().Be(expected, url);
+
+            if (expected == HttpStatusCode.Forbidden)
+                (await response.ReadProblemAsync()).Code.Should().Be(ErrorCodes.ForbiddenRole);
         }
     }
+
+    [Fact]
+    public async Task PM_kiem_giang_vien_chi_doc_duoc_SCR_35_cua_nhom_minh_huong_dan()
+    {
+        // Import cấp role Lecturer cho mọi người có hồ sơ giảng viên, nên PM thường mang cả hai role.
+        var s = await ScenarioAsync("int-pm-lec");
+        var (_, other) = await LecturerAsync("int-pm-lec-other");
+
+        foreach (var (user, expected) in new[]
+        {
+            (other, HttpStatusCode.NotFound),
+            (s.SupervisorUser, HttpStatusCode.OK),
+        })
+        {
+            await Factory.AddRoleAsync(user.Id, RoleNames.Ids.ProgramManager);
+            var client = await Factory.CreateAuthenticatedClientAsync(user.Id);
+
+            foreach (var url in Scr35Urls(s))
+                (await client.GetAsync(url)).StatusCode.Should().Be(expected, url);
+        }
+    }
+
+    private static string[] Scr35Urls(ObsScenario s) =>
+    [
+        $"/api/v1/rounds/{s.Round.Id}/teams/{s.Team.Id}/internal-judgments",
+        $"/api/v1/teams/{s.Team.Id}/oga-scores",
+        $"/api/v1/rounds/{s.Round.Id}/teams/{s.Team.Id}/individual-eligibility",
+    ];
 
     [Fact]
     public async Task Sinh_vien_bi_chan_o_LOP_1_khi_nhap_diem_OGA()
@@ -391,9 +419,9 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
     }
 
     [Theory]
-    [InlineData(RoleNames.Ids.ProgramManager)]
-    [InlineData(RoleNames.Ids.Admin)]
-    public async Task PM_va_Admin_van_doc_duoc_ho_so(int roleId)
+    [InlineData(RoleNames.Ids.ProgramManager, HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Ids.Admin, HttpStatusCode.OK)]
+    public async Task Ho_so_chan_PM_va_mo_cho_Admin_va_GVHD(int roleId, HttpStatusCode expected)
     {
         var s = await ScenarioAsync($"dos-ok-{roleId}");
 
@@ -404,11 +432,15 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
             $"obs-dos-{roleId}@fpt.edu.vn", roleId: roleId, acknowledgePrivacyNotice: true);
         var client = await Factory.CreateAuthenticatedClientAsync(user.Id);
 
-        foreach (var reader in new[] { client, s.Supervisor })
-        {
-            var response = await reader.GetAsync($"/api/v1/submissions/{submission.Id}/dossier");
-            response.StatusCode.Should().Be(HttpStatusCode.OK);
-        }
+        var url = $"/api/v1/submissions/{submission.Id}/dossier";
+        var response = await client.GetAsync(url);
+        response.StatusCode.Should().Be(expected);
+
+        // SCR-41 · hồ sơ mang cả đánh giá Internal và OGA, nên để PM đọc là đi vòng qua SCR-35.
+        if (expected == HttpStatusCode.Forbidden)
+            (await response.ReadProblemAsync()).Code.Should().Be(ErrorCodes.ForbiddenRole);
+
+        (await s.Supervisor.GetAsync(url)).StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
@@ -433,7 +465,7 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
     }
 
     [Fact]
-    public async Task Sinh_vien_chi_nhan_dong_dieu_kien_cua_minh_con_PM_va_Admin_nhan_ca_nhom()
+    public async Task Sinh_vien_chi_nhan_dong_dieu_kien_cua_minh_con_Admin_nhan_ca_nhom()
     {
         var s = await ScenarioAsync("elig-own");
         var (member, memberUser) = await StudentAsync("elig-own-member");
@@ -453,14 +485,11 @@ public sealed class ObsEndpointTests(ApiTestFixture fixture)
         (await StudentIdsAsync(s.Leader)).Should().Equal(s.LeaderUser.Id);
         (await StudentIdsAsync(member)).Should().Equal(memberUser.Id);
 
-        foreach (var roleId in new[] { RoleNames.Ids.ProgramManager, RoleNames.Ids.Admin })
-        {
-            var user = await Factory.CreateUserAsync(
-                $"obs-elig-{roleId}@fpt.edu.vn", roleId: roleId, acknowledgePrivacyNotice: true);
+        var admin = await Factory.CreateUserAsync(
+            "obs-elig-admin@fpt.edu.vn", roleId: RoleNames.Ids.Admin, acknowledgePrivacyNotice: true);
 
-            (await StudentIdsAsync(await Factory.CreateAuthenticatedClientAsync(user.Id)))
-                .Should().BeEquivalentTo([s.LeaderUser.Id, memberUser.Id]);
-        }
+        (await StudentIdsAsync(await Factory.CreateAuthenticatedClientAsync(admin.Id)))
+            .Should().BeEquivalentTo([s.LeaderUser.Id, memberUser.Id]);
     }
 
     // ── FR-OBS-10, 11 · lượt review ────────────────────────────────────────────

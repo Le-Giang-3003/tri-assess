@@ -32,7 +32,7 @@ Bạn giữ **cửa vào** của hệ thống (token, tài khoản, quyền) và
 | Lê Giang | **FWK** · **TRI** *(một phần)* | 36 | **226** |
 | Lê Trần Bảo Duy | **ACD** · **AI** · **TRI** *(một phần)* | 44 | **286** |
 | Trương Hoàng Phát | **REG** · **SCH** | 47 | **312** |
-| Trương Gia Kiệt | **OBS** · **RPT** | 40 | **227** |
+| Trương Gia Kiệt | **OBS** · **RPT** | 40 | **228** |
 | | **`_SETUP`** (ai cũng chạy) | 14 | 67 |
 
 ---
@@ -475,10 +475,10 @@ Danh mục khoá cấu hình (`USR-23`…`25`) là danh mục **ĐÓNG**: không
 | `EVD-01` | `GET /artifact-types` | any | 3 |
 | `EVD-02` | `POST /artifact-types` | Admin | 5 |
 | `EVD-03` | `PATCH /artifact-types/TestTag` | Admin | 5 |
-| `EVD-04` | `GET /rounds/{{roundId}}/teams/{{teamId}}/submission` | +member(team) \| +supervisor(team) \| +council(session) \| ProgramManager \| Admin | 4 |
+| `EVD-04` | `GET /rounds/{{roundId}}/teams/{{teamId}}/submission` | +member(team) \| +supervisor(team) \| +council(session) \| Admin — PM nhận 403 FORBIDDEN_ROLE | 4 |
 | `EVD-05` | `POST /rounds/{{roundId}}/teams/{{teamId}}/submission/artifacts` | Student +leader(team) | 14 |
-| `EVD-06` | `GET /submissions/{{submissionId}}/artifacts` | +member(team) \| +supervisor(team) \| +council(session) \| ProgramManager \| Admin | 5 |
-| `EVD-07` | `GET /artifacts/{{artifactId}}/file` | +member(team) \| +supervisor(team) \| +council(session) \| ProgramManager \| Admin | 7 |
+| `EVD-06` | `GET /submissions/{{submissionId}}/artifacts` | +member(team) \| +supervisor(team) \| +council(session) \| Admin — PM nhận 403 FORBIDDEN_ROLE | 5 |
+| `EVD-07` | `GET /artifacts/{{artifactId}}/file` | +member(team) \| +supervisor(team) \| +council(session) \| Admin — PM nhận 403 FORBIDDEN_ROLE | 7 |
 | `EVD-08` | `POST /submissions/{{submissionId}}/finalize` | Student +leader(team) | 9 |
 | `EVD-09` | `POST /submissions/{{submissionId}}/unfinalize` | Student +leader(team) | 8 |
 | `EVD-10` | `GET /teams/{{teamId}}/repository` | +member(team) \| +supervisor(team) \| ProgramManager \| Admin | 4 |

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-11-02 |
+| Phiên bản | **2.0.0** · 2026-12-26 |
 | Trạng thái | ✅ Đã hiện thực — 11 endpoint, `FR-EVD-01`…`FR-EVD-04`, `FR-EVD-06`…`FR-EVD-08` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -48,7 +48,7 @@ Việc *mốc nào **bắt buộc** tag nào* là cấu hình nghiệp vụ và 
 | `GET` | `/artifact-types` | `any` | Danh mục tag tài liệu | `200` `ArtifactType[]` | `SCR-16` |
 | `POST` | `/artifact-types` | `Admin` | Thêm tag | `201` `ArtifactType` | `SCR-16` |
 | `PATCH` | `/artifact-types/{code}` | `Admin` | Sửa hoặc vô hiệu hoá tag | `200` `ArtifactType` | `SCR-16` |
-| `GET` | `/rounds/{roundId}/teams/{teamId}/submission` | `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `ProgramManager` \| `Admin` | Bộ minh chứng kèm mọi phiên bản | `200` `Submission` | `SCR-53`, `SCR-41` |
+| `GET` | `/rounds/{roundId}/teams/{teamId}/submission` | `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `Admin` | Bộ minh chứng kèm mọi phiên bản | `200` `Submission` | `SCR-53`, `SCR-41` |
 | `POST` | `/rounds/{roundId}/teams/{teamId}/submission/artifacts` | `Student +leader(team)` | Tải một tài liệu lên với một tag | `201` `SubmissionArtifact` | `SCR-53` |
 | `GET` | `/submissions/{id}/artifacts` | như `GET submission` | Các phiên bản, lọc được theo tag | `200` `SubmissionArtifact[]` | `SCR-53`, `SCR-41` |
 | `GET` | `/artifacts/{id}/file` | như trên | Tải file, tên do hệ thống sinh | `200` *(file)* | `SCR-53`, `SCR-41` |
@@ -242,8 +242,10 @@ hay dấu nháy sẽ làm header `Content-Disposition` sai.
 
 ## `GET /rounds/{roundId}/teams/{teamId}/submission`
 
-**Quyền** `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `ProgramManager` \| `Admin` ·
-`FR-EVD-02`
+**Quyền** `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `Admin` · `FR-EVD-02`
+
+**PM nhận `403 FORBIDDEN_ROLE`** (`SCR-53`) ở cả ba đường đọc tài liệu, trừ khi họ là GVHD hoặc ở hội đồng của
+nhóm; mang thêm role `Lecturer` mà không có phân công thì nhận `404`.
 
 **BR-24 — nhánh dễ làm sai nhất của module này.** GVHD thấy **bản nháp** (họ phải thấy để hướng dẫn); thành
 viên hội đồng **chỉ thấy bộ đã niêm phong**. Hội đồng gọi trước khi niêm phong nhận
@@ -533,3 +535,4 @@ export interface RegisterTeamRepositoryRequest { repository: string; defaultBran
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-02 | Hiện thực 11 endpoint đầu tiên của module (`FR-EVD-01`…`04`, `06`…`08`). `FR-EVD-05` là job nền, không có endpoint. Sổ use case của REG nay **bị khoá thật** khi bộ minh chứng Hội đồng 1.1 niêm phong — `USE_CASES_LOCKED` của [reg.md](reg.md) trước đây không bao giờ xảy ra | Dựng `SCR-16` *(phần tag)*, `SCR-53` và `SCR-54`. Xử lý `USE_CASES_LOCKED` ở màn hình sổ use case — nó nay xảy ra thật |
+| 2.0.0 | 2026-12-26 | **⚠ Phá vỡ tương thích** với `ProgramManager`, theo bảng quyền màn hình của SRS §3.1.3 (`SCR-53`) và Actor của `FR-EVD-02`, `03`: `GET …/submission`, `GET …/artifacts` và `GET /artifacts/{id}/file` trả `403 FORBIDDEN_ROLE` thay vì `200`. PM kiêm GVHD của nhóm vẫn đọc được. Các vai khác không đổi | Bỏ tab *Minh chứng* khỏi khu của PM (đã làm) |

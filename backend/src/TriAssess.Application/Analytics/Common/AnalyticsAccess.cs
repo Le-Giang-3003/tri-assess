@@ -23,7 +23,10 @@ namespace TriAssess.Application.Analytics.Common;
 /// <list type="table">
 /// <item>
 /// <term>PM, Admin</term>
-/// <description>Xem mọi nhóm, mọi lúc — họ điều phối cả kỳ.</description>
+/// <description>
+/// Xem mọi nhóm, mọi lúc — họ điều phối cả kỳ. Ngồi hội đồng chấm nhóm đó thì chịu luật của hội
+/// đồng ở dòng cuối: BR-31 bảo vệ người CHẤM, mang thêm role nào cũng không miễn.
+/// </description>
 /// </item>
 /// <item>
 /// <term>GVHD của nhóm</term>
@@ -66,19 +69,12 @@ public sealed class AnalyticsAccess(
     /// Ném lỗi nếu người gọi không được ĐỌC số liệu của nhóm (FR-ANL-03, BR-31).
     /// </summary>
     /// <remarks>
-    /// Thứ tự kiểm là thứ tự "rẻ trước": role toàn hệ thống → phân công nhóm → phân công hội
-    /// đồng. Nhánh hội đồng phải nối <c>ReviewSessions</c> với <c>CouncilMembers</c> nên nó ở
-    /// cuối — cùng mẫu với <c>EvidenceAccess</c> của EVD.
+    /// Phân công nhóm → phân công hội đồng → role toàn hệ thống. Role ở CUỐI có chủ ý: đặt nó lên
+    /// đầu thì PM ngồi hội đồng đi vòng qua được BR-31.
     /// </remarks>
     public async Task EnsureCanReadTeamAnalyticsAsync(int teamId, CancellationToken cancellationToken)
     {
         var userId = currentUser.RequireUserId();
-
-        if (currentUser.Roles.Contains(RoleNames.ProgramManager)
-            || currentUser.Roles.Contains(RoleNames.Admin))
-        {
-            return;
-        }
 
         // Nhóm xem nhóm mình — mọi thành viên, không chỉ leader (FR-ANL-03 là đường đọc).
         if (await assignmentGuard.IsTeamMemberAsync(userId, teamId, cancellationToken)) return;
@@ -86,7 +82,7 @@ public sealed class AnalyticsAccess(
         // GVHD xem suốt kỳ, KHÔNG chịu BR-31 — xem phần ghi chú của lớp.
         if (await assignmentGuard.IsTeamSupervisorAsync(userId, teamId, cancellationToken)) return;
 
-        await EnsureCouncilMemberAfterJudgmentLockAsync(teamId, userId, cancellationToken);
+        await EnsureCouncilOrSystemRoleAsync(teamId, userId, cancellationToken);
     }
 
     /// <summary>
@@ -109,8 +105,8 @@ public sealed class AnalyticsAccess(
     }
 
     /// <summary>
-    /// Nhánh hội đồng của BR-31: người gọi phải ở hội đồng chấm nhóm, VÀ lượt đó phải đã khoá
-    /// đánh giá.
+    /// Người gọi ở hội đồng chấm nhóm thì lượt đó phải đã khoá đánh giá (BR-31); không ở hội đồng
+    /// nào thì phải là PM hoặc Admin.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -124,7 +120,7 @@ public sealed class AnalyticsAccess(
     /// kiện dịch thành SQL APPLY, mà SQLite — provider của cả hai bộ test — không hỗ trợ.
     /// </para>
     /// </remarks>
-    private async Task EnsureCouncilMemberAfterJudgmentLockAsync(
+    private async Task EnsureCouncilOrSystemRoleAsync(
         int teamId,
         int userId,
         CancellationToken cancellationToken)
@@ -139,9 +135,18 @@ public sealed class AnalyticsAccess(
                 (session, _) => new { session.Id, session.JudgmentLockedAt })
             .ToListAsync(cancellationToken);
 
-        // Không ngồi hội đồng nào của nhóm này: 404, không phải 403 — người gọi không được phép
-        // biết nhóm này tồn tại (CLAUDE.md §3.5).
-        if (sessions.Count == 0) throw new NotFoundException("nhóm", teamId);
+        if (sessions.Count == 0)
+        {
+            if (currentUser.Roles.Contains(RoleNames.ProgramManager)
+                || currentUser.Roles.Contains(RoleNames.Admin))
+            {
+                return;
+            }
+
+            // 404, không phải 403 — người gọi không được phép biết nhóm này tồn tại
+            // (CLAUDE.md §3.5).
+            throw new NotFoundException("nhóm", teamId);
+        }
 
         // ĐÃ khoá ở BẤT KỲ lượt nào mà người này ngồi hội đồng là đủ: sau khi khoá, FR-ANL-03 cho
         // họ "xem mọi thứ". Một người ngồi hai hội đồng của cùng nhóm ở hai mốc là trường hợp mà

@@ -121,7 +121,7 @@ public sealed class ObservationAccess(
 
     /// <summary>
     /// Ai được ĐỌC dữ liệu ghi nhận của một nhóm ở một mốc: thành viên nhóm, GVHD, thành viên hội
-    /// đồng của lượt, PM, Admin.
+    /// đồng của lượt, Admin — và PM chỉ khi nơi gọi mở rõ ràng.
     /// </summary>
     /// <remarks>
     /// Rộng hơn đường ghi có chủ ý — sinh viên phải đọc được bảng đóng góp và điều kiện cá nhân
@@ -129,15 +129,20 @@ public sealed class ObservationAccess(
     /// sinh viên ở lớp 1 (SCR-35, SCR-41). Và <b>đọc KHÔNG mở bằng chứng Industry</b>: cửa đó là
     /// <see cref="EnsureIndustryVisible"/> và nó theo BR-31.
     /// </remarks>
+    /// <param name="allowProgramManager">
+    /// <c>true</c> chỉ ở bảng đóng góp (SCR-34, SCR-51). Mặc định đóng: SCR-35, SCR-41 và các tab của
+    /// SCR-42 không cấp cho PM, nên họ chỉ đọc được khi chính họ hướng dẫn nhóm hoặc ngồi hội đồng.
+    /// </param>
     public async Task EnsureCanReadTeamRecordsAsync(
         int teamId,
         int roundId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool allowProgramManager = false)
     {
         var userId = currentUser.RequireUserId();
 
-        if (currentUser.Roles.Contains(RoleNames.ProgramManager)
-            || currentUser.Roles.Contains(RoleNames.Admin))
+        if (currentUser.Roles.Contains(RoleNames.Admin)
+            || (allowProgramManager && currentUser.Roles.Contains(RoleNames.ProgramManager)))
         {
             return;
         }

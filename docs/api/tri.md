@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.3.0** · 2026-12-25 |
+| Phiên bản | **2.0.0** · 2026-12-26 |
 | Trạng thái | ✅ **Đã hiện thực** — 24 mục tài liệu (28 action), `FR-TRI-01`…`FR-TRI-14` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -16,11 +16,15 @@ và cả ba được ép ở backend** (SRS §3.12):
    SRS nói nguyên văn *"enforced by the backend"*, nên giao diện **không** được biến nó thành cảnh
    báo bỏ qua được.
 
-**Hai điều quyết định hình dạng giao diện:**
+**Ba điều quyết định hình dạng giao diện:**
 
 - **Cột Industry bị che với thành viên hội đồng tới khi khoá đánh giá** (`BR-31`). Ô vẫn được trả
   ra với `masked: true` và mọi field giá trị `null` — hiện nó như một ô *"mở sau khi khoá"*, đừng
   bỏ hẳn, nếu không hội đồng tưởng nhận định chỉ có hai nguồn.
+- **PM không hướng dẫn nhóm thì không thấy trụ Internal** (`SCR-35`), tức đánh giá của GVHD và điểm OGA. Ô
+  `Internal` trả `masked: true`, ma trận trả `internalMasked: true`; ở `result` thì `spread` là `null`, và khi
+  `finalValueSource = "Internal"` thì `finalValue`, `verdict`, `ceiling` cũng là `null` vì chúng nói lại đúng trụ đó.
+  PM là GVHD của nhóm hoặc ngồi hội đồng của lượt thì đọc đủ.
 - **Sinh viên chỉ thấy quyết định ĐÃ `Published`** (`BR-23`). Quyết định chưa công bố trả `404`
   với họ, không phải `403`: biết rằng *"đang có một quyết định nhưng bạn chưa được xem"* đã là một
   phần thông tin về kết quả.
@@ -34,7 +38,7 @@ danh, điểm OGA, và sau một lần chạy AI thành công — nạp lại ma
 
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | `/review-sessions/{id}/triangulation-matrix` | `+council(session)` \| `+supervisor(team)` \| `ProgramManager` \| `+member(team)` | Ma trận nhận định × nguồn | `200` `TriangulationMatrix` | `SCR-41` |
+| `GET` | `/review-sessions/{id}/triangulation-matrix` | `+council(session)` \| `+supervisor(team)` \| `ProgramManager` \| `Admin` | Ma trận nhận định × nguồn | `200` `TriangulationMatrix` | `SCR-41` |
 | `GET` | `/review-sessions/{id}/claim-results` | như trên | Kết quả đã gộp | `200` `ClaimResult[]` | `SCR-41` |
 | `POST` | `/claim-results/{id}/resolve` | `+council(session) +judgment-locked` | Chốt một xung đột | `200` `ClaimResult` | `SCR-41` |
 | `GET` | `/review-sessions/{id}/suggested-outcome` | `+council(session)` | Kết luận gợi ý | `200` `SuggestedOutcome` | `SCR-42` |
@@ -90,6 +94,7 @@ viên nhóm · `+judgment-locked` = lượt đã khoá đánh giá · `+publishe
 | `outcomeMode` | `string` | | Xem enum — quyết định hiện tab *Kết luận* hay tab *Điểm* |
 | `judgmentLockedAt` | `string` | ✓ | `null` = chưa khoá đánh giá |
 | `industryMasked` | `boolean` | | `true` = cột Industry bị che với người gọi (`BR-31`) |
+| `internalMasked` | `boolean` | | `true` = cột Internal bị che với người gọi: PM không phụ trách nhóm (`SCR-35`) |
 | `algorithmVersion` | `string` | | Phiên bản TRI-2 của lần tính gần nhất |
 | `conflictCount` | `number` | | Số ô xung đột — **tô sáng** chúng (`FR-TRI-03`) |
 | `pendingCount` | `number` | | Số kết quả còn thiếu nguồn |
@@ -121,7 +126,7 @@ viên nhóm · `+judgment-locked` = lượt đã khoá đánh giá · `+publishe
 | `note` · `evidenceRefs` | `string` | ✓ | `evidenceRefs` là JSON; **mở minh chứng từ đây** (`NFR-14`) |
 | `recordedByUserId` · `recordedAt` | | ✓ | |
 | `aiRunId` · `snapshotId` | `number` | ✓ | Nguồn đã sinh ô này — mở kết quả AI hoặc snapshot Analytics |
-| `masked` | `boolean` | | `true` = ô bị che theo `BR-31`; mọi field giá trị là `null` |
+| `masked` | `boolean` | | `true` = ô bị che (`BR-31` ở Industry, `SCR-35` ở Internal); mọi field giá trị là `null` |
 
 ### `ClaimResult`
 
@@ -171,7 +176,7 @@ viên nhóm · `+judgment-locked` = lượt đã khoá đánh giá · `+publishe
 | `approvedAt` · `publishedByLecturerId` · `publishedAt` | | ✓ | |
 | `publishedLate` | `boolean` | | `true` = công bố muộn hơn hạn của mốc (`BR-29`) |
 | `rowVersion` | `number` | | |
-| `studentOutcomes` | `DecisionStudentOutcome[]` | | Xem TypeScript |
+| `studentOutcomes` | `DecisionStudentOutcome[]` | | Xem TypeScript. **Sinh viên chỉ nhận dòng của chính mình** (`SCR-57`); vai khác nhận cả nhóm |
 | `approvals` | `DecisionApproval[]` | | |
 | `actionItems` | `ActionItem[]` | | |
 | `councilMemberCount` | `number` | | **Mẫu số của `BR-09`**: hiện *"đã ký 1/3"* từ đây, không từ `approvals.length` |
@@ -233,19 +238,23 @@ Chủ tịch thấy cả ma trận (`FR-TRI-13`). `seesAllScorers` nói rõ ngư
 
 ## `GET /review-sessions/{id}/triangulation-matrix`
 
-**Quyền** `+council(session)` \| `+supervisor(team)` \| `ProgramManager` \| `+member(team)` · `FR-TRI-03`
+**Quyền** `+council(session)` \| `+supervisor(team)` \| `ProgramManager` \| `Admin` · `FR-TRI-03`
+
+**Sinh viên nhận `403 FORBIDDEN_ROLE`, kể cả với lượt của chính nhóm mình** (`SCR-42`, `BR-23`): ma trận mang đánh
+giá của GVHD và điểm OGA của cả nhóm. Màn của họ là `GET /me/results` ([rpt.md](rpt.md)).
 
 Mỗi ô mang sẵn `evidenceRefs`, `aiRunId`, `snapshotId` và `provenance` để mở minh chứng trong **tối đa
 ba lần bấm** (`NFR-14`) — đừng gọi thêm một endpoint cho mỗi ô.
 
 `provenance` = `{ recordedByName, checkKey, aiRationale, aiEvidenceLocations, commitSha }`. Nó là `null`
-khi ô bị che (`BR-31`), khi chưa ai ghi, và với **mọi ô** khi người gọi là sinh viên (`BR-23`).
+khi ô bị che (`BR-31`, `SCR-35`) và khi chưa ai ghi.
+PM và Admin ngồi hội đồng của lượt thì trụ Industry cũng bị che tới khi khoá đánh giá.
 
 Endpoint này **không** tính lại: kết quả do job `FR-TRI-02` cập nhật khi dữ liệu gốc đổi.
 
 ## `GET /review-sessions/{id}/claim-results`
 
-**Quyền** như trên · `FR-TRI-02` · *không phân trang*
+**Quyền** như trên, sinh viên cũng nhận `403 FORBIDDEN_ROLE` · `FR-TRI-02` · *không phân trang*
 
 **Query**: `status` — lọc theo `ClaimResult.status`; bỏ trống = mọi trạng thái.
 
@@ -425,7 +434,10 @@ trước.
 
 ## `GET /action-items/{id}/response-artifact/file`
 
-**Quyền** như `GET /decisions/{id}/minutes-document` · `FR-TRI-11`, `FR-TRI-12`
+**Quyền** `+council(session)` \| `+supervisor(team)` \| `Admin` \| `+member(team)` · `FR-TRI-11`, `FR-TRI-12`
+
+PM không phụ trách nhóm nhận `403 FORBIDDEN_ASSIGNMENT`: họ thấy mục cần xử lý nhưng không mở được tài liệu của
+nhóm (`SCR-53`).
 
 Trả **tệp** minh chứng nhóm đính kèm, không có envelope. Dùng đường này thay cho `GET /artifacts/{id}/file`:
 tài liệu thường nằm ở bộ của mốc sau, nơi hội đồng của quyết định này không có quyền đọc.
@@ -472,7 +484,9 @@ sinh viên và con số trong hệ thống là một. Sinh viên chỉ thấy đ
 thấy từng thành viên hội đồng đã cho bao nhiêu (`BR-23`).
 
 **Lỗi riêng**: `409 OUTCOME_MODE_NOT_SCORE_MATRIX` · `409 DECISION_STATUS_INVALID` (bảng điểm chỉ
-có sau khi công bố) · `403 FORBIDDEN_ASSIGNMENT` (không phải Chủ tịch và không phải PM).
+có sau khi công bố) · `403 FORBIDDEN_ASSIGNMENT` (không phải Chủ tịch và không phải PM) ·
+`403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` (`aggregate`, người gọi ở hội đồng của lượt — kể cả khi là PM — mà lượt
+chưa khoá đánh giá).
 
 ## `GET /rounds/{roundId}/carry-over-candidates` · `GET` / `POST /rounds/{roundId}/carry-overs`
 
@@ -582,6 +596,7 @@ export interface TriangulationMatrix {
   outcomeMode: OutcomeMode;
   judgmentLockedAt: string | null;
   industryMasked: boolean;
+  internalMasked: boolean;
   algorithmVersion: string;
   conflictCount: number;
   pendingCount: number;
@@ -810,3 +825,5 @@ export interface DecisionDocument {
 | 1.1.1 | 2026-12-25 | PATCH: kết quả nhận định được tính ngay sau khi khoá đánh giá và sau mỗi lần ghi quan sát, không còn chờ job 5 phút (`FR-OBS-10`, `NFR-03`) | Nạp lại ma trận sau khi khoá |
 | 1.2.0 | 2026-12-25 | Thêm `GET /decisions/{id}/minutes-document/file` (`.docx`) và `GET /decisions/{id}/score-sheet/file` (`.xlsx`). Hai endpoint JSON giữ nguyên | Gọi bằng hàm tải tệp, không đọc envelope |
 | 1.3.0 | 2026-12-25 | Ô ma trận thêm `provenance` (người ghi, phép đo, lý do và bằng chứng AI, commit). Thêm `GET /action-items/{id}/response-artifact/file`. `responseArtifactId` phải là tài liệu của chính nhóm, nếu không trả `404` | Hiện nguồn gốc ngay tại ô; cho nhóm trưởng chọn tài liệu đính kèm |
+| 1.4.0 | 2026-12-26 | PM và Admin ngồi hội đồng của lượt chịu `BR-31` như thành viên khác: trụ Industry của ma trận bị che, `defense-scores/aggregate` trả `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK`, tới khi khoá đánh giá | Không, nếu đã xử lý `masked` và mã này |
+| 2.0.0 | 2026-12-26 | **⚠ Phá vỡ tương thích.** *Sinh viên*, theo `SCR-42` và `BR-23`: `triangulation-matrix` và `claim-results` trả `403 FORBIDDEN_ROLE` thay vì `200`; theo `SCR-57`: `studentOutcomes` của `GET /review-sessions/{id}/decision` chỉ còn dòng của chính người gọi. *PM không phụ trách nhóm*, theo `SCR-35` và `SCR-53`: ma trận che cột Internal (thêm field `internalMasked`), ma trận và `claim-results` trả `null` ở `spread` và ở kết quả lấy từ trụ Internal, `GET /action-items/{id}/response-artifact/file` trả `403 FORBIDDEN_ASSIGNMENT` thay vì `200`. Các vai khác không đổi | Màn sinh viên dùng `GET /me/results`, không gọi hai đường này. Khi `internalMasked` thì nói rõ cột chỉ dành cho GVHD và hội đồng (đã làm) |

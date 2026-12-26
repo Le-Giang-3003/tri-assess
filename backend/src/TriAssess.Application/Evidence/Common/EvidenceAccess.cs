@@ -64,12 +64,9 @@ public sealed class EvidenceAccess(
     {
         var userId = currentUser.RequireUserId();
 
-        // PM điều phối cả kỳ; Admin cần nhìn được dữ liệu khi xử lý sự cố.
-        if (currentUser.Roles.Contains(RoleNames.ProgramManager)
-            || currentUser.Roles.Contains(RoleNames.Admin))
-        {
-            return;
-        }
+        // Admin cần nhìn được dữ liệu khi xử lý sự cố. PM KHÔNG có nhánh riêng: SCR-53 và FR-EVD-02
+        // không cấp cho họ, nên họ chỉ đọc được bằng phân công như mọi giảng viên.
+        if (currentUser.Roles.Contains(RoleNames.Admin)) return;
 
         // Thành viên nhóm và GVHD thấy CẢ bản nháp — GVHD phải thấy để hướng dẫn (BR-24).
         if (await assignmentGuard.IsTeamMemberAsync(userId, submission.TeamId, cancellationToken)) return;

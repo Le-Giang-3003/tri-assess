@@ -9,7 +9,7 @@
 | --- | --- |
 | Function | FR-OBS-01…11 |
 | Endpoint | **26** |
-| Ca test | **168** — 26 Happy path · 26 401 — thiếu token · 26 403 — lớp 2 `NFR-05` (phân công) · 26 404 — không tồn tại · 15 403 — lớp 1 `NFR-05` (role) · 10 400 — validation · 37 Mã lỗi riêng · 2 Ca thêm tay |
+| Ca test | **169** — 26 Happy path · 26 401 — thiếu token · 26 403 — lớp 2 `NFR-05` (phân công) · 26 404 — không tồn tại · 16 403 — lớp 1 `NFR-05` (role) · 10 400 — validation · 37 Mã lỗi riêng · 2 Ca thêm tay |
 | Hợp đồng đầy đủ | [`docs/api/obs.md`](../../../api/obs.md) |
 | Điều kiện trước | `reviewSessionId` từ `SCH-14` (lượt ở mốc `Reviewing`, bộ minh chứng đã `Sealed`); `councilEmail` **đúng là thành viên hội đồng của lượt đó**; `roundId`, `teamId`, `studentId`, `claimDefinitionId`. |
 
@@ -23,14 +23,14 @@ Hai khoá đầu **đóng** dữ liệu, khoá thứ ba **mở** — chúng bả
 
 | Mã | Endpoint | Quyền | Số ca |
 | --- | --- | --- | --- |
-| `OBS-01` | `GET /rounds/{{roundId}}/teams/{{teamId}}/internal-judgments` | đọc: nhiều vai (thành viên nhóm, GVHD, PM, hội đồng của lượt) | 4 |
+| `OBS-01` | `GET /rounds/{{roundId}}/teams/{{teamId}}/internal-judgments` | đọc: GVHD của nhóm, hội đồng của lượt, Admin — sinh viên và PM nhận 403 FORBIDDEN_ROLE | 4 |
 | `OBS-02` | `PUT /rounds/{{roundId}}/teams/{{teamId}}/internal-judgments` | Lecturer +supervisor(team) | 11 |
 | `OBS-03` | `GET /rounds/{{roundId}}/teams/{{teamId}}/contributions` | đọc: nhiều vai | 4 |
 | `OBS-04` | `PUT /rounds/{{roundId}}/teams/{{teamId}}/contributions` | Student +leader(team) | 8 |
 | `OBS-05` | `POST /rounds/{{roundId}}/teams/{{teamId}}/contributions/confirm` | Lecturer +supervisor(team) | 7 |
-| `OBS-06` | `GET /teams/{{teamId}}/oga-scores` | đọc: nhiều vai (sinh viên thấy điểm của chính mình) | 4 |
+| `OBS-06` | `GET /teams/{{teamId}}/oga-scores` | đọc: GVHD của nhóm, Admin — sinh viên và PM nhận 403 FORBIDDEN_ROLE | 4 |
 | `OBS-07` | `PUT /teams/{{teamId}}/oga-scores` | Lecturer +supervisor(team) | 10 |
-| `OBS-08` | `GET /rounds/{{roundId}}/teams/{{teamId}}/individual-eligibility` | đọc: nhiều vai | 4 |
+| `OBS-08` | `GET /rounds/{{roundId}}/teams/{{teamId}}/individual-eligibility` | đọc: sinh viên (chỉ dòng của mình), GVHD của nhóm, hội đồng của lượt, Admin — PM nhận 403 FORBIDDEN_ROLE | 4 |
 | `OBS-09` | `GET /review-sessions/{{reviewSessionId}}/external-judgments` | đọc: nhiều vai · ghi: Lecturer +council(session) | 4 |
 | `OBS-10` | `PUT /review-sessions/{{reviewSessionId}}/external-judgments` | Lecturer +council(session) | 8 |
 | `OBS-11` | `GET /review-sessions/{{reviewSessionId}}/demo-results` | đọc: nhiều vai | 4 |
@@ -48,7 +48,7 @@ Hai khoá đầu **đóng** dữ liệu, khoá thứ ba **mở** — chúng bả
 | `OBS-23` | `POST /review-sessions/{{reviewSessionId}}/minutes` | Lecturer +council(session) | 8 |
 | `OBS-24` | `PATCH /minutes/{{minuteEntryId}}` | Tác giả sửa dòng của mình · `Chair` và `Secretary` sửa **mọi** dòng | 7 |
 | `OBS-25` | `DELETE /minutes/{{minuteEntryId}}` | Tác giả sửa dòng của mình · `Chair` và `Secretary` sửa **mọi** dòng | 7 |
-| `OBS-26` | `GET /submissions/{{submissionId}}/dossier` | +member(team) \| +supervisor(team) \| +council(session) \| ProgramManager | 5 |
+| `OBS-26` | `GET /submissions/{{submissionId}}/dossier` | +supervisor(team) \| +council(session) \| Admin — sinh viên và PM nhận 403 FORBIDDEN_ROLE | 6 |
 
 **Ca test:**
 
@@ -219,7 +219,8 @@ Hai khoá đầu **đóng** dữ liệu, khoá thứ ba **mở** — chúng bả
 | `OBS-25.C3` | Mã lỗi riêng | `{{tokenCouncil}}` | Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/obs.md`. Giữ nguyên token và body ca `OK`. | `409` `MINUTES_READ_ONLY`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-OBS-11 | ☐ |
 | `OBS-26.OK` | Happy path | `{{tokenCouncil}}` | path `submissionId` | `200` · `data` = EvidenceDossier { sealedAt, commitSha, isIncomplete, traceability (ma trận của `FR-REG-10`), useCases { registeredCount, completedCount, **completionRate**, mediumCompletedCount, claimedButNotVerifiedCount }, contributions[], observations[], individualEligibility[], **isIndustryMasked**, industry { observations[], commitTimeline[], commitShares[], **aiFindings[]**, unavailableReason } } | FR-OBS-08 · ⭐ **Thành viên hội đồng chưa khoá đánh giá VẪN nhận hồ sơ**, chỉ thiếu phần `industry` (`null`, kèm `isIndustryMasked = true`) — khác ba endpoint của ANL nơi họ nhận `403`: ở đây hồ sơ là thứ họ **phải** đọc để chuẩn bị buổi. `completionRate = null` nghĩa là **chưa đăng ký use case nào** (0/0 không phải 0%). `aiFindings`: **mảng rỗng = AI đã chạy và không nêu gì**; `null` = chưa có lần chạy nào thành công, lý do ở `unavailableReason`. | ☐ |
 | `OBS-26.401` | 401 — thiếu token | `No Auth` | Y hệt ca `OK` nhưng **bỏ** header `Authorization` (ApiDog: tab *Auth* → `No Auth`). | `401` `UNAUTHENTICATED` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 0 của `NFR-05`. Token **hết hạn** cho mã `TOKEN_EXPIRED`, không phải mã này — hai mã khác nhau vì frontend xử lý khác nhau (`docs/api/README.md` §1.4). | ☐ |
-| `OBS-26.403A` | 403 — lớp 2 `NFR-05` (phân công) | `{{tokenOtherStudent}}` | Y hệt ca `OK` nhưng token là `{{tokenOtherStudent}}` — sinh viên của một nhóm KHÁC, trong khi path vẫn trỏ chính nhóm của ca `OK`. | `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/obs.md` nói endpoint này thuộc loại nào. | ☐ |
+| `OBS-26.403R` | 403 — lớp 1 `NFR-05` (role) | `{{tokenStudent}}` | Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint). | `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `Admin`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại. | ☐ |
+| `OBS-26.403A` | 403 — lớp 2 `NFR-05` (phân công) | `{{tokenOtherLecturer}}` | Y hệt ca `OK` nhưng token là `{{tokenOtherLecturer}}` — giảng viên KHÔNG ở hội đồng của lượt này, trong khi path vẫn trỏ chính lượt của ca `OK`. | `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/obs.md` nói endpoint này thuộc loại nào. | ☐ |
 | `OBS-26.404` | 404 — không tồn tại | `{{tokenCouncil}}` | Đổi `{{submissionId}}` trong path thành `999999`, giữ nguyên token và body ca `OK`. | `404` `NOT_FOUND` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã này còn là câu trả lời cho *"không được phép biết nó tồn tại"* — id là số tuần tự nên không ai được dò sự tồn tại của nhóm khác (`backend/CLAUDE.md` §3.5). | ☐ |
 | `OBS-26.C1` | Mã lỗi riêng | `{{tokenCouncil}}` | Tạo điều kiện: bộ chưa niêm phong. Giữ nguyên token và body ca `OK`. | `409` `DOSSIER_NOT_AVAILABLE` — bộ chưa niêm phong. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-OBS-08 | ☐ |
 

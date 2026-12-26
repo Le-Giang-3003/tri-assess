@@ -7,6 +7,7 @@ using TriAssess.Domain.Academic;
 using TriAssess.Domain.Ai;
 using TriAssess.Domain.Evidence;
 using TriAssess.Domain.Framework;
+using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.Scheduling;
@@ -361,6 +362,27 @@ public sealed class OgaAndDossierTests
         dossier.IsIndustryMasked.Should().BeFalse();
         dossier.Industry.Should().NotBeNull();
         dossier.IndividualEligibility.Should().HaveCount(3);
+    }
+
+    [Fact]
+    public async Task PM_khong_phan_cong_chi_doc_duoc_bang_dong_gop()
+    {
+        using var f = new ObservationFixture();
+        f.WithSession();
+        var submission = f.WithSubmission(SubmissionStatuses.Sealed);
+
+        // Hai role: controller cho qua vì là giảng viên, nên handler phải tự chặn.
+        f.AsProgramManager().CurrentUser.Roles = [RoleNames.ProgramManager, RoleNames.Lecturer];
+
+        var dossier = () => f.GetDossier().Handle(new GetEvidenceDossierQuery(submission.Id), default);
+        var external = () => f.GetExternal().Handle(
+            new GetExternalJudgmentsQuery(f.Session!.Id), default);
+        var contributions = () => f.GetContributions().Handle(
+            new GetContributionsQuery(f.Round.Id, f.Team.Id), default);
+
+        await dossier.Should().ThrowAsync<NotFoundException>();
+        await external.Should().ThrowAsync<NotFoundException>();
+        await contributions.Should().NotThrowAsync("SCR-34 và SCR-51 cho PM đọc");
     }
 
     [Fact]

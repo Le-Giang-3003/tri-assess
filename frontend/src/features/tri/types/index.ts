@@ -93,6 +93,8 @@ export interface TriangulationMatrix {
   outcomeMode: OutcomeMode;
   judgmentLockedAt: string | null;
   industryMasked: boolean;
+  /** PM không phụ trách nhóm: cột Internal bị che (SCR-35). */
+  internalMasked: boolean;
   algorithmVersion: string;
   conflictCount: number;
   pendingCount: number;

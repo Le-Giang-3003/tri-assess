@@ -17,7 +17,7 @@ namespace TriAssess.Api.Controllers;
 /// <para>
 /// <b>Phân quyền hai lớp</b> (NFR-05): mọi đường GHI là <c>Student</c> ở lớp 1 và
 /// <c>+leader(team)</c> ở lớp 2 (BR-05). Đường ĐỌC mở hơn — thành viên nhóm, GVHD, thành viên hội
-/// đồng và PM — nhưng thành viên hội đồng **chỉ thấy bộ đã niêm phong** (BR-24), và đó là một mã
+/// đồng và Admin, KHÔNG có PM (SCR-53) — nhưng thành viên hội đồng **chỉ thấy bộ đã niêm phong** (BR-24), và đó là một mã
 /// lỗi riêng chứ không phải <c>404</c>.
 /// </para>
 /// <para>
@@ -37,6 +37,7 @@ public sealed class SubmissionsController(ISender sender) : ApiControllerBase
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("rounds/{roundId:int}/teams/{teamId:int}/submission")]
+    [Authorize(Roles = $"{RoleNames.Student},{RoleNames.Lecturer},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<SubmissionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -103,6 +104,7 @@ public sealed class SubmissionsController(ISender sender) : ApiControllerBase
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("submissions/{id:int}/artifacts")]
+    [Authorize(Roles = $"{RoleNames.Student},{RoleNames.Lecturer},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<IReadOnlyList<SubmissionArtifactDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -123,6 +125,7 @@ public sealed class SubmissionsController(ISender sender) : ApiControllerBase
     /// FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("artifacts/{id:int}/file")]
+    [Authorize(Roles = $"{RoleNames.Student},{RoleNames.Lecturer},{RoleNames.Admin}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

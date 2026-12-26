@@ -21,9 +21,9 @@ namespace TriAssess.Api.Controllers;
 /// <see cref="ObservationAccess"/>.
 /// </para>
 /// <para>
-/// Đường ĐỌC mở hơn đường ghi: thành viên nhóm, GVHD, thành viên hội đồng của lượt, PM và Admin.
-/// <b>Sinh viên chỉ đọc bảng đóng góp và điều kiện CỦA MÌNH</b>; đánh giá Internal, bảng điểm OGA
-/// (SCR-35) và hồ sơ minh chứng (SCR-41) chặn họ ở lớp 1.
+/// Đường ĐỌC mở hơn đường ghi: thành viên nhóm, GVHD, thành viên hội đồng của lượt và Admin.
+/// <b>Sinh viên chỉ đọc bảng đóng góp và điều kiện CỦA MÌNH; PM chỉ đọc bảng đóng góp</b>. Đánh giá
+/// Internal, bảng điểm OGA (SCR-35) và hồ sơ minh chứng (SCR-41) chặn cả hai ở lớp 1.
 /// </para>
 /// <para>
 /// Endpoint của một LƯỢT REVIEW (đánh giá External, demo, điểm danh, biên bản, vòng đời buổi) nằm
@@ -41,11 +41,12 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// <remarks>
     /// Biểu mẫu do KHUNG của mốc quyết định, nên ô chưa ghi vẫn trả về với <c>status = null</c> —
     /// người ghi cần thấy mình còn thiếu nhận định nào.
-    /// <b>Sinh viên KHÔNG đọc được</b>, kể cả của chính nhóm mình (SCR-35).
+    /// <b>Sinh viên và PM KHÔNG đọc được</b>, kể cả sinh viên của chính nhóm đó (SCR-35). PM kiêm GVHD
+    /// của nhóm thì đọc bằng tư cách GVHD.
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("rounds/{roundId:int}/teams/{teamId:int}/internal-judgments")]
-    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.ProgramManager},{RoleNames.Admin}")]
+    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<InternalJudgmentSetDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -142,11 +143,11 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// <summary>FR-OBS-03 · Điểm OGA của một nhóm, kèm OGA hiện tại và cảnh báo dưới điểm sàn.</summary>
     /// <remarks>
     /// Không gắn mốc: điểm OGA là của cả KỲ. Response nói rõ phần nào đã khoá và vì buổi nào.
-    /// <b>Sinh viên KHÔNG đọc được</b> (SCR-35): bảng này mang điểm của cả nhóm.
+    /// <b>Sinh viên và PM KHÔNG đọc được</b> (SCR-35): bảng này mang điểm của cả nhóm.
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("teams/{teamId:int}/oga-scores")]
-    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.ProgramManager},{RoleNames.Admin}")]
+    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<OgaScoreSetDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -190,10 +191,11 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// sẽ làm họ không chuẩn bị được buổi.
     /// <b>Sinh viên KHÔNG đọc được</b>, kể cả hồ sơ của chính nhóm mình: nó mang phát hiện của AI
     /// và quan sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (BR-23).
+    /// <b>PM KHÔNG đọc được</b> (SCR-41): hồ sơ mang cả đánh giá Internal và OGA của nhóm.
     /// Lỗi: DOSSIER_NOT_AVAILABLE · NOT_FOUND · FORBIDDEN_ROLE.
     /// </remarks>
     [HttpGet("submissions/{submissionId:int}/dossier")]
-    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.ProgramManager},{RoleNames.Admin}")]
+    [Authorize(Roles = $"{RoleNames.Lecturer},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<EvidenceDossierDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -207,10 +209,12 @@ public sealed class ObservationsController(ISender sender) : ApiControllerBase
     /// <remarks>
     /// Kết quả là CẢNH BÁO, không phải phán định (BR-39): sinh viên không đạt vẫn dự Hội đồng 1.1.
     /// Mỗi điều kiện có ba kết quả — đạt, không đạt, và <c>null</c> khi chưa đủ dữ liệu.
-    /// <b>Sinh viên chỉ nhận dòng của chính mình</b>, kể cả leader; các vai khác nhận cả nhóm.
+    /// <b>Sinh viên chỉ nhận dòng của chính mình</b>, kể cả leader; các vai khác nhận cả nhóm. PM
+    /// KHÔNG gọi được (SCR-35).
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("rounds/{roundId:int}/teams/{teamId:int}/individual-eligibility")]
+    [Authorize(Roles = $"{RoleNames.Student},{RoleNames.Lecturer},{RoleNames.Admin}")]
     [ProducesResponseType<ApiResponse<IReadOnlyList<IndividualEligibilityDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

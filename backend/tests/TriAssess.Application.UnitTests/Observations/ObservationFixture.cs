@@ -367,6 +367,8 @@ public sealed class ObservationFixture : IDisposable
     public GetExternalJudgmentsQueryHandler GetExternal() =>
         new(Db.Context, Access(), Slots(), Oga());
 
+    public GetContributionsQueryHandler GetContributions() => new(Db.Context, Access());
+
     public GetEvidenceDossierQueryHandler GetDossier() => new(Db.Context, Access(), Dossier());
 
     public GetIndividualEligibilityQueryHandler GetEligibility() =>
