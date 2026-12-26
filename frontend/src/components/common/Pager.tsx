@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 
 import { Select } from '@/components/common/Field';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,15 @@ export function Pager({
   summary?: 'range' | 'total';
 }) {
   const sizeId = useId();
+  const navRef = useRef<HTMLElement>(null);
   const { page, pageSize, totalItems, totalPages } = pagination;
+  // Khung cuộn được giữ nguyên khi đổi trang nên trình duyệt giữ luôn vị trí cuộn cũ. `pagination` đi
+  // cùng dữ liệu đang hiện, nên chỉ về đầu khi trang mới đã tới, không giật lúc còn dòng của trang cũ.
+  useLayoutEffect(() => {
+    navRef.current?.parentElement
+      ?.querySelectorAll(':scope > .record-scroll')
+      .forEach((list) => (list.scrollTop = 0));
+  }, [page, pageSize]);
   // Danh sách rỗng đã có câu "không có ai khớp bộ lọc"; thêm "0–0 / 0" với hai nút chết chỉ là
   // nhiễu, và ô chọn số dòng không có gì để phân trang.
   if (totalItems === 0) return null;
@@ -31,6 +39,7 @@ export function Pager({
   const last = Math.min(page * pageSize, totalItems);
   return (
     <nav
+      ref={navRef}
       aria-label="Phân trang"
       className="flex flex-wrap items-center justify-between gap-3 pt-4 text-sm"
     >
