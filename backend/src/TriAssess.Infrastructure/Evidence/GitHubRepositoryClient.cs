@@ -51,6 +51,15 @@ public sealed class GitHubOptions
     /// </para>
     /// </remarks>
     public int ReserveRequestsForUserActions { get; set; } = 100;
+
+    /// <summary>
+    /// Số lời gọi GitHub mà việc đồng bộ được chạy cùng lúc, tính trên cả hệ thống (FR-ANL-01).
+    /// </summary>
+    /// <remarks>
+    /// GitHub chặn khi quá 100 lời gọi đồng thời trên một tài khoản. Mặc định <c>80</c>,
+    /// phần còn lại dành cho thao tác của người dùng.
+    /// </remarks>
+    public int MaxConcurrentRequests { get; set; } = 80;
 }
 
 /// <summary>

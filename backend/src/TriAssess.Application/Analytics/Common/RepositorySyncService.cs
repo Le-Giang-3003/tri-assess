@@ -143,7 +143,14 @@ public sealed class RepositorySyncService(
 
         var knownShas = await KnownShasAsync(repository.Id, repository.LastSyncedAt, cancellationToken);
 
-        var commits = await gitHub.ListCommitsAsync(
+        var reviewsReadAt = await db.RepoPullRequests
+            .AsNoTracking()
+            .Where(p => p.RepositoryId == repository.Id)
+            .Select(p => new { p.Number, p.SyncedAt })
+            .ToDictionaryAsync(p => p.Number, p => p.SyncedAt, cancellationToken);
+
+        // Hai phần không phụ thuộc nhau nên chạy cùng lúc: có người đang chờ sau nút đồng bộ.
+        var commitsTask = gitHub.ListCommitsAsync(
             repository.Owner,
             repository.Name,
             repository.DefaultBranch,
@@ -152,23 +159,22 @@ public sealed class RepositorySyncService(
             knownShas,
             cancellationToken);
 
-        if (!commits.IsAvailable)
-        {
-            return Unavailable(repository, commits.UnavailableReason, throwOnUnavailable);
-        }
-
-        var reviewsReadAt = await db.RepoPullRequests
-            .AsNoTracking()
-            .Where(p => p.RepositoryId == repository.Id)
-            .Select(p => new { p.Number, p.SyncedAt })
-            .ToDictionaryAsync(p => p.Number, p => p.SyncedAt, cancellationToken);
-
-        var pullRequests = await gitHub.ListPullRequestsAsync(
+        var pullRequestsTask = gitHub.ListPullRequestsAsync(
             repository.Owner,
             repository.Name,
             _options.MaxPullRequestsPerSync,
             reviewsReadAt,
             cancellationToken);
+
+        await Task.WhenAll(commitsTask, pullRequestsTask);
+
+        var commits = await commitsTask;
+        var pullRequests = await pullRequestsTask;
+
+        if (!commits.IsAvailable)
+        {
+            return Unavailable(repository, commits.UnavailableReason, throwOnUnavailable);
+        }
 
         // Pull request không đọc được thì commit VẪN được lưu: `pr_review_ratio` chỉ là metric
         // tham khảo của TC2, còn commit là nền của C4, A1 và TC2 — bỏ cả hai vì một cái hỏng là
