@@ -1,4 +1,5 @@
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { Note } from '@/components/common/DataList';
@@ -19,6 +20,7 @@ import { useEarlyWarnings, useSyncRepository, useTeamAnalytics } from '../api/an
 import { ANL_MESSAGES, WARNING_LABEL, WARNING_UNIT } from '../labels';
 import type { TeamAnalytics } from '../types';
 import { StudentContributions } from './StudentContributions';
+import { SyncProgress } from './SyncProgress';
 
 /** Commit không khớp GitHub username nào của nhóm: lý do mọi bạn cùng 0% dù nhóm có commit. */
 function UnmatchedNotice({ data, isInTeam }: { data: TeamAnalytics; isInTeam: boolean }) {
@@ -114,6 +116,8 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
   const analytics = useTeamAnalytics(isRoundSettled ? teamId : undefined, round.roundId);
   const warnings = useEarlyWarnings(teamId, round.roundId);
   const sync = useSyncRepository(teamId);
+  // Giữ vòng tròn ở 100% một nhịp để người bấm kịp thấy là đã xong.
+  const [isSyncDone, setIsSyncDone] = useState(false);
   // Leader chưa khai repository thì đã có nút "Khai repository"; đồng bộ lúc đó chỉ báo lỗi.
   const canSync =
     access.isPm || access.isSupervisor || (access.isLeader && !!analytics.data?.repositoryFullName);
@@ -162,12 +166,20 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
                   : 'Chưa cập nhật từ GitHub lần nào'}
             </p>
           )}
+          {(sync.isPending || isSyncDone) && <SyncProgress isDone={!sync.isPending} />}
           {canSync && (
             <Button
               variant="default"
               className="h-10"
               disabled={sync.isPending}
-              onClick={() => sync.mutate()}
+              onClick={() =>
+                sync.mutate(undefined, {
+                  onSuccess: () => {
+                    setIsSyncDone(true);
+                    setTimeout(() => setIsSyncDone(false), 800);
+                  },
+                })
+              }
             >
               <RefreshCw
                 aria-hidden="true"

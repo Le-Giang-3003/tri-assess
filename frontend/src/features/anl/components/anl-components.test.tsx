@@ -14,6 +14,7 @@ import { useSession } from '@/stores/session';
 import type { ApiProblem } from '@/types/api';
 import type { AuthSession } from '@/types/auth';
 
+import { estimatedPercent } from '../estimated-percent';
 import type { StudentContribution, TeamAnalytics } from '../types';
 import { AnalyticsScreen } from './AnalyticsScreen';
 import { StudentAnalyticsPanel } from './DashboardPanels';
@@ -255,7 +256,15 @@ describe('AnalyticsScreen', () => {
     expect(asked.map(([c]) => c.params as unknown)).toEqual([{ roundId: 33 }]);
   });
 
-  it('đang đồng bộ thì nói rõ là đang lấy dữ liệu và khoá nút', async () => {
+  it('phần trăm ước lượng chạy từ 1, chỉ tăng và không tự lên 100', () => {
+    const steps = [0, 1_000, 3_000, 8_000, 60_000].map(estimatedPercent);
+    expect(steps[0]).toBe(1);
+    expect(steps.at(-1)).toBe(95);
+    expect(steps).toEqual([...steps].sort((a, b) => a - b));
+  });
+
+  it('đang đồng bộ thì khoá nút và hiện vòng tròn %, xong mới lên 100% rồi ẩn', async () => {
+    let finish: (value: unknown) => void = () => undefined;
     const supervisor = me();
     routeBy([
       [
@@ -266,7 +275,7 @@ describe('AnalyticsScreen', () => {
           assignments: { ...supervisor.assignments, teams: [], supervisedTeams: [{ teamId: 7 }] },
         },
       ],
-      ['/repository/sync', new Promise(() => undefined)],
+      ['/repository/sync', new Promise((resolve) => (finish = resolve))],
       ['/teams/7/analytics', analytics()],
       ['/teams/7', team],
     ]);
@@ -275,6 +284,28 @@ describe('AnalyticsScreen', () => {
     fireEvent.click(button);
     expect(await screen.findByText('Đang lấy dữ liệu từ GitHub…')).toBeInTheDocument();
     expect(button).toBeDisabled();
+    const ring = screen.getByRole('progressbar');
+    expect(Number(ring.getAttribute('aria-valuenow'))).toBeLessThan(100);
+
+    finish({});
+    await waitFor(() => expect(screen.getByRole('progressbar')).toHaveTextContent('100%'));
+    await waitFor(() => expect(screen.queryByRole('progressbar')).not.toBeInTheDocument(), {
+      timeout: 2_000,
+    });
+    expect(button).toBeEnabled();
+  });
+
+  it('đồng bộ lỗi thì vòng tròn ẩn ngay, không hiện 100%', async () => {
+    routeBy([
+      ['/auth/me', me()],
+      ['/repository/sync', problem({ code: 'ANALYTICS_PROVIDER_UNAVAILABLE', status: 503 })],
+      ['/teams/7/analytics', analytics()],
+      ['/teams/7', team],
+    ]);
+    show(<AnalyticsScreen teamId={7} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Đồng bộ lại' }));
+    expect(await screen.findByText(/GitHub hiện không phản hồi/)).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
   it.each([
