@@ -255,6 +255,28 @@ describe('AnalyticsScreen', () => {
     expect(asked.map(([c]) => c.params as unknown)).toEqual([{ roundId: 33 }]);
   });
 
+  it('đang đồng bộ thì nói rõ là đang lấy dữ liệu và khoá nút', async () => {
+    const supervisor = me();
+    routeBy([
+      [
+        '/auth/me',
+        {
+          ...supervisor,
+          roles: ['Lecturer'],
+          assignments: { ...supervisor.assignments, teams: [], supervisedTeams: [{ teamId: 7 }] },
+        },
+      ],
+      ['/repository/sync', new Promise(() => undefined)],
+      ['/teams/7/analytics', analytics()],
+      ['/teams/7', team],
+    ]);
+    show(<AnalyticsScreen teamId={7} />);
+    const button = await screen.findByRole('button', { name: 'Đồng bộ lại' });
+    fireEvent.click(button);
+    expect(await screen.findByText('Đang lấy dữ liệu từ GitHub…')).toBeInTheDocument();
+    expect(button).toBeDisabled();
+  });
+
   it('đọc danh sách mốc hỏng thì báo lỗi, phần commit vẫn hiện', async () => {
     routeBy([
       ['/auth/me', me()],

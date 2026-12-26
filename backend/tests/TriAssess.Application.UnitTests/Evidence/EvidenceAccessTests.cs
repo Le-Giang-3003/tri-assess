@@ -274,6 +274,26 @@ public sealed class EvidenceAccessTests : IDisposable
             .Should().Be(2);
     }
 
+    [Theory]
+    [InlineData("main", true)]
+    [InlineData("develop", false)]
+    public async Task Doi_nhanh_thi_dong_bo_lai_tu_dau_con_giu_nhanh_thi_khong(string branch, bool keepsCursor)
+    {
+        _fixture.AsLeader();
+
+        await _fixture.RegisterRepository().Handle(
+            new RegisterTeamRepositoryCommand(_fixture.Team.Id, "fa26se121/triassess", "main"), default);
+
+        var stored = await _fixture.Db.Context.TeamRepositories.SingleAsync(r => r.TeamId == _fixture.Team.Id);
+        stored.LastSyncedAt = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+        await _fixture.Db.Context.SaveChangesAsync();
+
+        var result = await _fixture.RegisterRepository().Handle(
+            new RegisterTeamRepositoryCommand(_fixture.Team.Id, "fa26se121/triassess", branch), default);
+
+        result.LastSyncedAt.HasValue.Should().Be(keepsCursor);
+    }
+
     [Fact]
     public async Task Repository_cua_nhom_KHAC_bi_tu_choi_va_KHONG_noi_la_nhom_nao()
     {

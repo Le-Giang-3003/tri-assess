@@ -54,6 +54,13 @@ public sealed class GitHubRateLimitGate(
     /// <summary>Chờ bao lâu khi GitHub chặn mà không nói rõ thời điểm — mặc định của secondary limit.</summary>
     private static readonly TimeSpan DefaultBackoff = TimeSpan.FromSeconds(60);
 
+    /// <summary>
+    /// Chỗ cho lời gọi ĐỒNG BỘ chạy cùng lúc. Chung cho cả hệ thống vì GitHub đếm lời gọi đồng thời theo
+    /// tài khoản: đồng bộ theo yêu cầu và job nền chạy trùng nhau vẫn không vượt mức.
+    /// </summary>
+    public SemaphoreSlim BackgroundSlots { get; } =
+        new(Math.Max(1, options.Value.MaxConcurrentRequests));
+
     private readonly object _sync = new();
     private readonly GitHubOptions _options = options.Value;
 
