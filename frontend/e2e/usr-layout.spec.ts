@@ -185,3 +185,31 @@ for (const colorScheme of ['light', 'dark'] as const) {
     );
   });
 }
+
+test('long scroll list does not stretch the page', async ({ page }) => {
+  await page.route('**/api/v1/audit-logs**', (route) =>
+    route.fulfill({
+      json: {
+        success: true,
+        data: Array.from({ length: 50 }, (_, i) => ({
+          id: i + 1,
+          createdAt: '2026-11-17T00:00:00Z',
+          action: 'Create',
+          entityType: 'Team',
+          entityId: String(i + 1),
+          user: { id: 7, email: identity.email, fullName: identity.fullName },
+          ipAddress: null,
+          oldValues: null,
+          newValues: { nameEn: 'Demo team', status: 'Active' },
+        })),
+        meta: { pagination: { page: 1, pageSize: 50, totalItems: 50, totalPages: 1 } },
+      },
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/admin/audit');
+  await expect(page.locator('ol.record-scroll > li')).toHaveCount(50);
+  const blank = `document.documentElement.scrollHeight -
+    document.querySelector('.app-shell').getBoundingClientRect().height`;
+  expect(await page.evaluate(blank)).toBeLessThanOrEqual(1);
+});

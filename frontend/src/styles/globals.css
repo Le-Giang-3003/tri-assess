@@ -553,6 +553,7 @@
    bằng bảng và tiêu đề trôi mất từ dòng thứ năm. Đặt trần là cách duy nhất giữ được cả tên cột lẫn
    cột nhận định khi đối chiếu 16 dòng, mà không phải đoán chiều cao thanh tab dính ở trên. */
 .tri-matrix {
+  position: relative;
   max-height: 65vh;
 }
 /* Bảng nhận định của phiên hội đồng (SCR-42). Cột "Nhận định" là `th` nên thừa `white-space: nowrap`
@@ -1221,6 +1222,8 @@
   border-radius: 0.5rem;
 }
 .record-scroll {
+  /* relative: chữ sr-only trong danh sách dài phải nằm trong khung cuộn, không kéo dài cả trang. */
+  position: relative;
   max-height: min(32rem, 65svh);
   overflow: auto;
   /* Chỉ chặn chiều ngang: chặn cả chiều dọc thì lăn chuột trên danh sách ngắn trang đứng yên. */
