@@ -28,6 +28,8 @@ namespace TriAssess.Infrastructure.Analytics;
 /// <para>
 /// Điều đó chấp nhận được <b>vì đồng bộ là tăng dần</b>: lần đầu của một repository 500 commit tốn
 /// khoảng 505 lời gọi, nhưng mỗi lần sau đó chỉ tốn vài cái vì <c>since</c> loại hết phần đã có.
+/// Các lời gọi chi tiết chạy SONG SONG, tối đa <see cref="GitHubOptions.MaxConcurrentRequests"/>
+/// cái một lúc: số lượt không đổi, chỉ thời gian chờ ngắn lại.
 /// Khi cửa sổ rộng hơn <c>maxCommits</c>, lớp này lấy phần <b>CŨ NHẤT</b> và báo
 /// <c>HasMore</c>: con trỏ đồng bộ là một mốc thời gian đi tới, nên chỉ chiều đó mới không để lại
 /// lỗ hổng.
@@ -69,6 +71,9 @@ public sealed class GitHubActivityClient : IGitHubActivityClient
     /// nâng khi có repository thật vượt mức đó, bằng cách đi ngược bằng con trỏ `until`.
     /// </remarks>
     private const int MaxListPages = 50;
+
+    /// <summary>Số trang danh sách đọc cùng lúc.</summary>
+    private const int ListPageBatch = 5;
 
     private readonly HttpClient _http;
     private readonly GitHubOptions _options;
@@ -119,34 +124,32 @@ public sealed class GitHubActivityClient : IGitHubActivityClient
         // còn chi tiết thì một lượt một commit — nên dừng sớm ở đây không tiết kiệm được mấy mà
         // lại làm mất phần CŨ NHẤT của cửa sổ: GitHub trả mới nhất trước, và `since` chỉ cắt được
         // đầu cũ. Chặn trên áp lên phần lấy chi tiết, bên dưới.
-        for (var page = 1; page <= MaxListPages; page++)
+        //
+        // Lần đầu đọc luôn nhiều trang; những lần sau thường chỉ có một trang nên trang 1 đi một mình.
+        var batch = since is null ? ListPageBatch : 1;
+
+        for (var page = 1; page <= MaxListPages && !reachedEnd; page += batch, batch = ListPageBatch)
         {
-            var path = $"{repo}/commits?sha={Uri.EscapeDataString(branch)}"
-                + $"&per_page={PageSize}&page={page}";
+            var pages = await Task.WhenAll(Enumerable.Range(page, batch)
+                .Select(p => ReadAsync<List<CommitListItem>>(
+                    CommitListPath(repo, branch, since, p), cancellationToken)));
 
-            if (since is { } sinceUtc)
+            foreach (var read in pages)
             {
-                // `since` của GitHub là ĐÓNG (>=), nên gửi đúng `LastSyncedAt` sẽ trả lại commit
-                // cuối của lần trước. Không sao: khoá chính ghép (RepositoryId, Sha) loại nó ở
-                // tầng ghi, còn cộng thêm một giây thì có nguy cơ bỏ sót commit cùng giây đó.
-                path += $"&since={Uri.EscapeDataString(sinceUtc.ToString("O", CultureInfo.InvariantCulture))}";
-            }
+                if (!read.IsAvailable)
+                {
+                    return GitHubActivityResult<GitHubCommitRecord>.Unavailable(read.Reason!);
+                }
 
-            var listed = await ReadAsync<List<CommitListItem>>(path, cancellationToken);
+                var items = read.Value ?? [];
+                summaries.AddRange(items);
 
-            if (!listed.IsAvailable)
-            {
-                return GitHubActivityResult<GitHubCommitRecord>.Unavailable(listed.Reason!);
-            }
-
-            var items = listed.Value ?? [];
-            summaries.AddRange(items);
-
-            // Trang chưa đầy nghĩa là đã hết lịch sử.
-            if (items.Count < PageSize)
-            {
-                reachedEnd = true;
-                break;
+                // Trang chưa đầy nghĩa là đã hết lịch sử.
+                if (items.Count < PageSize)
+                {
+                    reachedEnd = true;
+                    break;
+                }
             }
         }
 
@@ -168,21 +171,50 @@ public sealed class GitHubActivityClient : IGitHubActivityClient
                 repo, maxCommits);
         }
 
-        var records = new List<GitHubCommitRecord>(summaries.Count);
+        // Commit đã có trong database thì BỎ lời gọi chi tiết: nội dung một commit không đổi, nên
+        // lượt gọi đó chỉ để dựng lại một bản ghi mà tầng ghi sẽ bỏ qua. Vẫn trả bản ghi về để con
+        // trỏ đồng bộ dời đúng tới commit mới nhất đã xử lý.
+        // Đọc từ CŨ tới mới để khi bị chặn giữa chừng thì phần đã đọc vẫn dùng được.
+        var listed = summaries.Where(s => !string.IsNullOrWhiteSpace(s.Sha)).Reverse().ToList();
+        var records = await Task.WhenAll(listed
+            .Select(s => knownShas.Contains(s.Sha!)
+                ? Task.FromResult<GitHubCommitRecord?>(Skeleton(s))
+                : ReadCommitDetailAsync(repo, s, cancellationToken)));
 
-        foreach (var summary in summaries)
+        // Lỗi mạng khi chạy dồn thì đọc lại TỪNG CÁI một lần nữa: commit đã lưu không bao giờ được đọc
+        // lại chi tiết, nên thiếu lúc này là thiếu vĩnh viễn.
+        for (var i = 0; i < records.Length; i++)
         {
-            if (string.IsNullOrWhiteSpace(summary.Sha)) continue;
-
-            // Commit đã có trong database thì BỎ lời gọi chi tiết: nội dung một commit không đổi,
-            // nên lượt gọi đó chỉ để dựng lại một bản ghi mà tầng ghi sẽ bỏ qua. Vẫn trả bản ghi
-            // về để con trỏ đồng bộ dời đúng tới commit mới nhất đã xử lý.
-            records.Add(knownShas.Contains(summary.Sha!)
-                ? Skeleton(summary)
-                : await ReadCommitDetailAsync(repo, summary, cancellationToken));
+            if (records[i] is null && _rateLimit.TryEnter(background: true, out _))
+            {
+                records[i] = await ReadCommitDetailAsync(repo, listed[i], cancellationToken, isLastTry: true);
+            }
         }
 
-        return GitHubActivityResult<GitHubCommitRecord>.Ok(records, hasMore);
+        // GitHub chặn giữa chừng: chỉ nhận phần CŨ NHẤT đã đọc đủ, phần còn lại để lần sau. Lưu
+        // commit thiếu chi tiết là thiếu vĩnh viễn, vì commit đã có không bao giờ được đọc lại.
+        var complete = records.TakeWhile(r => r is not null).Select(r => r!).ToList();
+
+        if (complete.Count == 0 && records.Length > 0)
+        {
+            return GitHubActivityResult<GitHubCommitRecord>.Unavailable(
+                $"GitHub chặn vì hạn mức khi đọc chi tiết commit của {repo}.");
+        }
+
+        return GitHubActivityResult<GitHubCommitRecord>.Ok(
+            complete, hasMore || complete.Count < records.Length);
+    }
+
+    private static string CommitListPath(string repo, string branch, DateTime? since, int page)
+    {
+        var path = $"{repo}/commits?sha={Uri.EscapeDataString(branch)}&per_page={PageSize}&page={page}";
+
+        // `since` của GitHub là ĐÓNG (>=), nên gửi đúng `LastSyncedAt` sẽ trả lại commit cuối của
+        // lần trước. Không sao: khoá chính ghép (RepositoryId, Sha) loại nó ở tầng ghi, còn cộng
+        // thêm một giây thì có nguy cơ bỏ sót commit cùng giây đó.
+        return since is { } sinceUtc
+            ? path + $"&since={Uri.EscapeDataString(sinceUtc.ToString("O", CultureInfo.InvariantCulture))}"
+            : path;
     }
 
     public async Task<GitHubActivityResult<GitHubPullRequestRecord>> ListPullRequestsAsync(
@@ -210,7 +242,7 @@ public sealed class GitHubActivityClient : IGitHubActivityClient
 
             var items = listed.Value ?? [];
 
-            foreach (var item in items)
+            var reviewCounts = await Task.WhenAll(items.Select(item =>
             {
                 // Pull request không đổi kể từ lần đọc trước thì số review của nó cũng không đổi:
                 // `updated_at` của GitHub nhích theo mọi commit, bình luận và review. Bỏ được lời
@@ -219,10 +251,19 @@ public sealed class GitHubActivityClient : IGitHubActivityClient
                 var unchanged = reviewsReadAt.TryGetValue(item.Number, out var readAt)
                     && ToUtc(item.UpdatedAt ?? item.CreatedAt) <= readAt;
 
-                var reviewCount = unchanged
-                    ? (int?)null
-                    : await CountReviewsAsync(repo, item.Number, cancellationToken);
+                return unchanged
+                    ? Task.FromResult<int?>(null)
+                    : CountReviewsAsync(repo, item.Number, cancellationToken);
+            }));
 
+            // Bị chặn giữa chừng thì số review vừa đọc không đủ tin; lưu lại là lần sau coi như đã đọc.
+            if (!_rateLimit.TryEnter(background: true, out var blocked))
+            {
+                return GitHubActivityResult<GitHubPullRequestRecord>.Unavailable(blocked!);
+            }
+
+            foreach (var (item, reviewCount) in items.Zip(reviewCounts))
+            {
                 records.Add(new GitHubPullRequestRecord(
                     item.Number,
                     item.Title ?? $"#{item.Number}",
@@ -249,12 +290,14 @@ public sealed class GitHubActivityClient : IGitHubActivityClient
     /// <remarks>
     /// Chi tiết lỗi thì trả bản ghi với <c>Additions = 0</c>, <c>Deletions = 0</c> và danh sách
     /// file rỗng — xem phần ghi chú của lớp. <c>IsMerge</c> vẫn đúng vì nó suy từ số cha có trong
-    /// danh sách, không cần chi tiết.
+    /// danh sách, không cần chi tiết. Trả <c>null</c> khi còn cơ hội đọc lại: GitHub chặn vì hạn mức,
+    /// hoặc chưa phải lần thử cuối.
     /// </remarks>
-    private async Task<GitHubCommitRecord> ReadCommitDetailAsync(
+    private async Task<GitHubCommitRecord?> ReadCommitDetailAsync(
         string repo,
         CommitListItem summary,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool isLastTry = false)
     {
         var isMerge = (summary.Parents?.Count ?? 0) > 1;
 
@@ -265,6 +308,8 @@ public sealed class GitHubActivityClient : IGitHubActivityClient
 
         var detail = await ReadAsync<CommitDetail>(
             $"{repo}/commits/{Uri.EscapeDataString(summary.Sha!)}", cancellationToken);
+
+        if (!detail.IsAvailable && (!isLastTry || !_rateLimit.TryEnter(background: true, out _))) return null;
 
         if (!detail.IsAvailable || detail.Value is null)
         {
@@ -327,7 +372,7 @@ public sealed class GitHubActivityClient : IGitHubActivityClient
         FirstLine(summary.Commit?.Message),
         Paths: []);
 
-    private async Task<int> CountReviewsAsync(
+    private async Task<int?> CountReviewsAsync(
         string repo,
         int number,
         CancellationToken cancellationToken)
@@ -381,6 +426,24 @@ public sealed class GitHubActivityClient : IGitHubActivityClient
     /// timeout và lỗi mạng. <c>404</c> và <c>401</c> là câu trả lời dứt khoát (NFR-10).
     /// </remarks>
     private async Task<(bool IsAvailable, T? Value, string? Reason)> ReadAsync<T>(
+        string path,
+        CancellationToken cancellationToken)
+    {
+        // Chờ tới lượt TRƯỚC khi hỏi cổng hạn mức: GitHub vừa chặn thì những lời gọi đang xếp hàng
+        // dừng tại chỗ.
+        await _rateLimit.BackgroundSlots.WaitAsync(cancellationToken);
+
+        try
+        {
+            return await ReadWithRetryAsync<T>(path, cancellationToken);
+        }
+        finally
+        {
+            _rateLimit.BackgroundSlots.Release();
+        }
+    }
+
+    private async Task<(bool IsAvailable, T? Value, string? Reason)> ReadWithRetryAsync<T>(
         string path,
         CancellationToken cancellationToken)
     {

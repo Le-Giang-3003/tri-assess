@@ -6,6 +6,7 @@ using TriAssess.Application.Triangulation.Queries;
 using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Framework;
+using TriAssess.Domain.Identity;
 using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.UnitTests.Triangulation;
@@ -695,6 +696,31 @@ public sealed class DecisionLifecycleTests
     }
 
     [Fact]
+    public async Task Sinh_vien_chi_thay_ket_luan_cua_CHINH_minh()
+    {
+        var (fixture, _, _) = await PublishedWithRevisionsAsync();
+        using var _2 = fixture;
+        var query = new GetDecisionQuery(fixture.Session!.Id);
+
+        // SCR-57 · "own outcome": không ai trong nhóm đọc được kết luận của bạn mình, kể cả trưởng nhóm.
+        var byLeader = await fixture.AsLeader().GetDecision().Handle(query, CancellationToken.None);
+        Assert.Equal(fixture.Leader.UserId, Assert.Single(byLeader.StudentOutcomes).StudentId);
+
+        var byMember = await fixture.AsMember().GetDecision().Handle(query, CancellationToken.None);
+        Assert.Equal(fixture.Member.UserId, Assert.Single(byMember.StudentOutcomes).StudentId);
+
+        // Kết luận và mục cần xử lý của NHÓM thì cả nhóm vẫn đọc đủ.
+        Assert.Equal(MilestoneOutcomes.PassWithRevisions, byMember.FinalOutcome);
+        Assert.Single(byMember.ActionItems);
+
+        // GVHD và hội đồng đọc đủ cả nhóm.
+        var bySupervisor = await fixture.AsSupervisor().GetDecision().Handle(query, CancellationToken.None);
+        var byChair = await fixture.AsChair().GetDecision().Handle(query, CancellationToken.None);
+        Assert.Equal(2, bySupervisor.StudentOutcomes.Count);
+        Assert.Equal(2, byChair.StudentOutcomes.Count);
+    }
+
+    [Fact]
     public async Task Nguoi_ngoai_nhom_khong_doc_duoc_quyet_dinh()
     {
         var (fixture, decisionId) = await ApprovedAsync();
@@ -925,6 +951,15 @@ public sealed class DecisionLifecycleTests
 
         fixture.AsOutsider();
         await Assert.ThrowsAsync<NotFoundException>(() => Download().Handle(query, default));
+
+        // SCR-53 · PM không phụ trách nhóm không mở được tài liệu của nhóm qua đường này.
+        fixture.AsProgramManager();
+        var denied = await Assert.ThrowsAsync<ForbiddenException>(() => Download().Handle(query, default));
+        Assert.Equal(ErrorCodes.ForbiddenAssignment, denied.Code);
+
+        fixture.AsSupervisor().CurrentUser.Roles = [RoleNames.ProgramManager, RoleNames.Lecturer];
+        await using var bySupervisor = (await Download().Handle(query, default)).Content;
+        Assert.NotEqual(-1, bySupervisor.ReadByte());
     }
 
     [Fact]

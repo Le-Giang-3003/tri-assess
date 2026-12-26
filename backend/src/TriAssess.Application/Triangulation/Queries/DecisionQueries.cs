@@ -29,7 +29,15 @@ public sealed class DecisionReader(IApplicationDbContext db, DecisionWriteGuard 
     /// JOIN nhân bản dòng, và với một nhóm năm người × ba chữ ký × mười mục thì nó trả 150 dòng
     /// cho một bản ghi.
     /// </remarks>
-    public async Task<DecisionDto> ReadAsync(int decisionId, CancellationToken cancellationToken)
+    /// <param name="decisionId">Quyết định.</param>
+    /// <param name="cancellationToken">Token huỷ.</param>
+    /// <param name="onlyStudentId">
+    /// Chỉ trả kết luận của sinh viên này (SCR-57 cho họ xem "own outcome"); <c>null</c> = cả nhóm.
+    /// </param>
+    public async Task<DecisionDto> ReadAsync(
+        int decisionId,
+        CancellationToken cancellationToken,
+        int? onlyStudentId = null)
     {
         var decision = await db.MilestoneDecisions
             .AsNoTracking()
@@ -39,7 +47,8 @@ public sealed class DecisionReader(IApplicationDbContext db, DecisionWriteGuard 
         // Mã nhận định được giải mã SAU khi đọc: EF không dịch được JsonSerializer sang SQL.
         var studentRows = await db.DecisionStudentOutcomes
             .AsNoTracking()
-            .Where(o => o.DecisionId == decisionId)
+            .Where(o => o.DecisionId == decisionId
+                && (onlyStudentId == null || o.StudentId == onlyStudentId))
             .OrderBy(o => o.Student.StudentCode)
             .Select(o => new
             {
@@ -135,7 +144,8 @@ public sealed class DecisionReader(IApplicationDbContext db, DecisionWriteGuard 
 /// <remarks>
 /// <b>BR-23 được ép ở đây</b>: sinh viên của nhóm chỉ đọc được quyết định đã <c>Published</c>; một
 /// quyết định còn <c>Draft</c> trả <c>404</c> với họ, không phải <c>403</c> — biết rằng "đang có
-/// một quyết định nhưng bạn chưa được xem" đã là một phần thông tin về kết quả.
+/// một quyết định nhưng bạn chưa được xem" đã là một phần thông tin về kết quả. Sau khi công bố,
+/// <c>StudentOutcomes</c> của họ chỉ có dòng của chính họ (SCR-57).
 /// </remarks>
 /// <param name="ReviewSessionId">Lượt review.</param>
 public sealed record GetDecisionQuery(int ReviewSessionId) : IRequest<DecisionDto>;
@@ -172,7 +182,8 @@ public sealed class GetDecisionQueryHandler(
             throw new NotFoundException("quyết định của lượt review", request.ReviewSessionId);
         }
 
-        return await reader.ReadAsync(decision.Id, cancellationToken);
+        return await reader.ReadAsync(
+            decision.Id, cancellationToken, caller.CanSeePublishedOnly ? caller.UserId : null);
     }
 }
 

@@ -35,7 +35,8 @@ namespace TriAssess.Application.Triangulation.Common;
 /// </item>
 /// <item>
 /// <term>Program Manager</term>
-/// <description>ĐỌC mọi thứ; GHI chỉ ở việc chuyển hạng mục sang Council 2 (FR-TRI-14).</description>
+/// <description>ĐỌC ma trận và quyết định, trừ trụ Internal của nhóm họ không phụ trách; GHI chỉ ở
+/// việc chuyển hạng mục sang Council 2 (FR-TRI-14).</description>
 /// </item>
 /// </list>
 /// <para>
@@ -103,7 +104,7 @@ public sealed class TriangulationAccess(
     }
 
     /// <summary>
-    /// Ai được ĐỌC ma trận truy vết và quyết định của một nhóm ở một mốc, và với tư cách gì.
+    /// Ai được ĐỌC quyết định của một nhóm ở một mốc, và với tư cách gì.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -124,12 +125,26 @@ public sealed class TriangulationAccess(
     {
         var userId = currentUser.RequireUserId();
 
+        var session = await FindCouncilSessionAsync(userId, teamId, roundId, cancellationToken);
+
         if (currentUser.Roles.Contains(RoleNames.ProgramManager)
             || currentUser.Roles.Contains(RoleNames.Admin))
         {
-            // PM và Admin KHÔNG chịu BR-31: họ không ghi đánh giá nào, nên việc họ thấy trụ
-            // Industry không ảnh hưởng tới tính độc lập của ba nguồn.
-            return new TriangulationReader(userId, IsProgramManager: true, false, false, null, null, null);
+            // PM và Admin chỉ chịu BR-31 khi chính họ ngồi hội đồng của lượt: khi đó họ có ghi đánh
+            // giá, nên thấy trụ Industry trước khi khoá là mất tính độc lập của ba nguồn.
+            return new TriangulationReader(
+                userId,
+                IsProgramManager: true,
+                false,
+                false,
+                session?.CouncilRole,
+                session?.SessionId,
+                session?.JudgmentLockedAt)
+            {
+                InternalMasked = session is null
+                    && !currentUser.Roles.Contains(RoleNames.Admin)
+                    && !await assignmentGuard.IsTeamSupervisorAsync(userId, teamId, cancellationToken),
+            };
         }
 
         if (await assignmentGuard.IsTeamSupervisorAsync(userId, teamId, cancellationToken))
@@ -137,8 +152,6 @@ public sealed class TriangulationAccess(
             // GVHD cũng không chịu BR-31 — trụ Internal của họ đã đóng ở niêm phong (BR-40).
             return new TriangulationReader(userId, false, IsSupervisor: true, false, null, null, null);
         }
-
-        var session = await FindCouncilSessionAsync(userId, teamId, roundId, cancellationToken);
 
         if (session is not null)
         {
@@ -158,6 +171,30 @@ public sealed class TriangulationAccess(
         }
 
         throw new NotFoundException("nhóm", teamId);
+    }
+
+    /// <summary>
+    /// Như <see cref="ResolveReaderAsync"/> nhưng ĐÓNG với sinh viên — cửa của ma trận và kết quả
+    /// nhận định (FR-TRI-02, FR-TRI-03).
+    /// </summary>
+    /// <remarks>
+    /// Hai thứ đó mang đánh giá của GVHD và điểm OGA của cả nhóm, và SCR-42 không cấp cho sinh viên;
+    /// kết quả của họ là <c>GET /me/results</c> sau khi công bố (BR-23).
+    /// </remarks>
+    public async Task<TriangulationReader> ResolveMatrixReaderAsync(
+        int teamId,
+        int roundId,
+        CancellationToken cancellationToken)
+    {
+        var reader = await ResolveReaderAsync(teamId, roundId, cancellationToken);
+
+        return !reader.IsTeamMember
+            ? reader
+            : throw new ForbiddenException(
+                ErrorCodes.ForbiddenAssignment,
+                "Sinh viên không xem được ma trận đối chiếu",
+                "Kết quả của bạn có ở màn Kết quả sau khi quyết định được công bố (BR-23).",
+                internalReason: $"UserId={reader.UserId} là thành viên của TeamId={teamId}");
     }
 
     /// <summary>
@@ -263,7 +300,7 @@ public sealed class TriangulationAccess(
 /// định có bị che trước khi công bố (BR-23).
 /// </summary>
 /// <param name="UserId"><c>Users.Id</c> của người gọi.</param>
-/// <param name="IsProgramManager">PM hoặc Admin — thấy mọi thứ.</param>
+/// <param name="IsProgramManager">PM hoặc Admin — xem thêm <see cref="InternalMasked"/>.</param>
 /// <param name="IsSupervisor">GVHD của nhóm — KHÔNG chịu BR-31.</param>
 /// <param name="IsTeamMember">Sinh viên của nhóm — chịu BR-23.</param>
 /// <param name="CouncilRole">Vai trong hội đồng của lượt; <c>null</c> khi không ở hội đồng.</param>
@@ -286,10 +323,16 @@ public sealed record TriangulationReader(
     /// giá.
     /// </summary>
     /// <remarks>
-    /// Chỉ hội đồng chịu. GVHD không chịu (BR-40 đã đóng trụ của họ), PM không ghi đánh giá nào,
-    /// và sinh viên chỉ thấy quyết định đã công bố nên không có ma trận để che.
+    /// Chỉ hội đồng chịu, kể cả khi người đó còn là PM. GVHD không chịu (BR-40 đã đóng trụ của họ),
+    /// và sinh viên không đọc được ma trận (<see cref="TriangulationAccess.ResolveMatrixReaderAsync"/>).
     /// </remarks>
     public bool IndustryMasked => IsCouncilMember && JudgmentLockedAt is null;
+
+    /// <summary>
+    /// SCR-35, SCR-53 · PM không hướng dẫn nhóm và không ngồi hội đồng của lượt: không thấy trụ
+    /// Internal (đánh giá của GVHD và điểm OGA) và không mở được tài liệu của nhóm.
+    /// </summary>
+    public bool InternalMasked { get; init; }
 
     /// <summary>
     /// BR-23 · Người gọi chỉ thấy quyết định ĐÃ CÔNG BỐ: sinh viên của nhóm.

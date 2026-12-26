@@ -47,9 +47,21 @@ public sealed class EvidenceAccessTests : IDisposable
     }
 
     [Fact]
-    public async Task Program_Manager_doc_duoc_moi_bo()
+    public async Task Program_Manager_khong_co_phan_cong_thi_khong_doc_duoc_bo_nao()
     {
+        // SCR-53, FR-EVD-02 · PM không gắn với nhóm nào nên không xem tài liệu của nhóm.
         _fixture.AsProgramManager();
+
+        var act = ReadAsync;
+
+        await act.Should().ThrowAsync<NotFoundException>();
+    }
+
+    [Fact]
+    public async Task Program_Manager_kiem_GVHD_van_doc_duoc_bo_cua_nhom_minh()
+    {
+        _fixture.AsSupervisor();
+        _fixture.CurrentUser.Roles = [RoleNames.ProgramManager, RoleNames.Lecturer];
 
         (await ReadAsync()).TeamId.Should().Be(_fixture.Team.Id);
     }
@@ -260,6 +272,26 @@ public sealed class EvidenceAccessTests : IDisposable
 
         (await _fixture.Db.Context.TeamRepositories.CountAsync(r => r.TeamId == _fixture.Team.Id))
             .Should().Be(2);
+    }
+
+    [Theory]
+    [InlineData("main", true)]
+    [InlineData("develop", false)]
+    public async Task Doi_nhanh_thi_dong_bo_lai_tu_dau_con_giu_nhanh_thi_khong(string branch, bool keepsCursor)
+    {
+        _fixture.AsLeader();
+
+        await _fixture.RegisterRepository().Handle(
+            new RegisterTeamRepositoryCommand(_fixture.Team.Id, "fa26se121/triassess", "main"), default);
+
+        var stored = await _fixture.Db.Context.TeamRepositories.SingleAsync(r => r.TeamId == _fixture.Team.Id);
+        stored.LastSyncedAt = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+        await _fixture.Db.Context.SaveChangesAsync();
+
+        var result = await _fixture.RegisterRepository().Handle(
+            new RegisterTeamRepositoryCommand(_fixture.Team.Id, "fa26se121/triassess", branch), default);
+
+        result.LastSyncedAt.HasValue.Should().Be(keepsCursor);
     }
 
     [Fact]

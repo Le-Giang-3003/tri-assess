@@ -63,6 +63,9 @@ function Frame({
   );
 }
 
+/** Màn GVHD không cấp cho PM: SCR-53 (minh chứng) và SCR-35 (Internal, OGA). PM không gắn với nhóm nào. */
+const SUPERVISOR_ONLY: TeamScreen[] = ['evidence', 'internal'];
+
 /** SCR-33, SCR-34, SCR-53 (👁), SCR-55 (👁) và SCR-35, SCR-36 của GVHD — `/sup/teams/:teamId/*`. PM mở cùng đường này từ màn Nhóm. */
 export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
   const teamId = Number(useParams().teamId);
@@ -72,22 +75,26 @@ export function SupervisorTeamPage({ screen }: { screen: TeamScreen }) {
     access.isPm && !access.isSupervisor
       ? { to: ROUTES.pmTeam(teamId), label: 'Chi tiết nhóm' }
       : { to: ROUTES.supTeams, label: 'Nhóm hướng dẫn' };
-  const allTabs = {
+  const allTabs: Partial<Record<TeamScreen, string>> = {
     registration: ROUTES.supRegistration(teamId),
     declarations: ROUTES.supDeclarations(teamId),
     traceability: ROUTES.supTraceability(teamId),
-    evidence: ROUTES.supEvidence(teamId),
-    internal: ROUTES.supInternal(teamId),
+    ...(access.isSupervisor && {
+      evidence: ROUTES.supEvidence(teamId),
+      internal: ROUTES.supInternal(teamId),
+    }),
     analytics: ROUTES.supAnalytics(teamId),
   };
-  // Lớp 2 của NFR-05 ở phía giao diện: router chỉ biết account role. GVHD và PM thấy đủ khu này;
-  // phản biện chỉ có demo workflow (FR-REG-09); chủ tịch/thư ký/người khác không có việc ở đây —
+  // Lớp 2 của NFR-05 ở phía giao diện: router chỉ biết account role. GVHD và PM thấy khu này; phản
+  // biện chỉ có demo workflow (FR-REG-09); chủ tịch/thư ký/người khác không có việc ở đây —
   // backend vẫn chặn từng endpoint, đây là để họ không rơi vào khung GVHD.
   const full = access.isSupervisor || access.isPm;
   if (access.ready && !full) {
     if (!access.isReviewer) return <Navigate to={ROUTES.cncSessions} replace />;
     if (screen !== 'declarations') return <Navigate to={ROUTES.supDeclarations(teamId)} replace />;
   }
+  if (access.ready && SUPERVISOR_ONLY.includes(screen) && !access.isSupervisor)
+    return <Navigate to={ROUTES.supRegistration(teamId)} replace />;
   const tabs = full ? allTabs : { declarations: allTabs.declarations };
   return (
     <Frame screen={screen} code={team.data?.projectCode} back={back} tabs={tabs}>

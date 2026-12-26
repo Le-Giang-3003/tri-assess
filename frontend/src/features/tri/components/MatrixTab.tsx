@@ -26,7 +26,7 @@ const LEVEL_LABEL = { Pass: 'Đạt', NeedsRevision: 'Cần sửa', Fail: 'Khôn
 /**
  * Giá trị một ô theo kiểu của nhận định. Ô KHÔNG có giá trị không bao giờ để trống: `missing` nói
  * đây là một khoảng trống đã biết (chưa ai ghi, thiếu bằng chứng) chứ không phải dữ liệu chưa tải,
- * còn `masked` là ô bị che theo BR-31 — hai thứ khác nhau và phải trông khác nhau.
+ * còn `masked` là ô bị che (BR-31, SCR-35) — hai thứ khác nhau và phải trông khác nhau.
  */
 function cellValue(
   cell: TriangulationCell | undefined,
@@ -109,7 +109,9 @@ function ResultValue({ row }: { row: TriangulationRow }) {
   const { status, verdict, insufficientEvidence } = row.result;
   return (
     <>
-      <StatusTag tone={status === 'Conflict' ? 'alert' : status === 'Pending' ? 'warning' : 'success'}>
+      <StatusTag
+        tone={status === 'Conflict' ? 'alert' : status === 'Pending' ? 'warning' : 'success'}
+      >
         {CLAIM_STATUS_LABEL[status]}
       </StatusTag>
       {verdict && (
@@ -300,6 +302,13 @@ export function MatrixTab({
               <p className="text-muted-foreground flex items-center gap-2 text-sm">
                 <EyeOff className="lucide size-4 shrink-0" aria-hidden="true" />
                 Cột Industry đang che tới khi hội đồng khoá đánh giá.
+              </p>
+            )}
+
+            {m.internalMasked && (
+              <p className="text-muted-foreground flex items-center gap-2 text-sm">
+                <EyeOff className="lucide size-4 shrink-0" aria-hidden="true" />
+                Cột Internal chỉ dành cho GVHD của nhóm và hội đồng.
               </p>
             )}
 

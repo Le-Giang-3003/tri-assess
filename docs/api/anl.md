@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.0** · 2026-12-24 |
+| Phiên bản | **1.2.0** · 2026-12-26 |
 | Trạng thái | ✅ **Đã hiện thực** — 5 endpoint, `FR-ANL-01`…`FR-ANL-04` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -20,7 +20,8 @@ Ba điều áp cho **cả module**, đọc trước khi gọi endpoint đầu ti
 3. **Thành viên hội đồng bị chặn tới khi đánh giá ban đầu của lượt được khoá** (`BR-31`). Đây là mã `403`
    thứ ba của `NFR-05`: người gọi đúng role **và** đúng phân công, chỉ là chưa tới lúc được xem. **GVHD
    không chịu quy tắc này** — họ xem suốt kỳ, có chủ ý (`FR-ANL-03`, vì đánh giá Internal của họ đã bị
-   đóng tại lúc niêm phong theo `BR-40`).
+   đóng tại lúc niêm phong theo `BR-40`). **PM và Admin ngồi hội đồng chấm nhóm đó thì chịu** như mọi
+   thành viên hội đồng khác.
 
 **Hai phần tự động không có endpoint.** Đồng bộ định kỳ (`FR-ANL-01`) chạy mỗi 6 giờ, và chụp snapshot
 (`FR-ANL-02`) chạy sau khi niêm phong. Ở đây chỉ có đường **kích hoạt theo yêu cầu** và các đường **đọc**.
@@ -521,3 +522,4 @@ export interface EarlyWarningSet {
 | 1.0.0 | 2026-11-19 | Hiện thực 5 endpoint đầu tiên của module (`FR-ANL-01`…`04`) | Không |
 | 1.0.1 | 2026-11-19 | PATCH: sửa cột *Màn hình* của bảng Tóm tắt thành `SCR-36` cho khớp SRS §3.1.2 (trước đó ghi `SCR-34`) | Không — chỉ đổi mã màn trong tài liệu |
 | 1.1.0 | 2026-12-24 | `WeeklyCommit` có thêm `weekStart`, thứ Hai đầu tuần (`FR-ANL-03`) | Ghi nhãn biểu đồ bằng `weekStart` thay cho `isoWeek` |
+| 1.2.0 | 2026-12-26 | PM và Admin ngồi hội đồng chấm nhóm nay nhận `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` tới khi khoá đánh giá (`BR-31`). Trước đó họ xem được sớm | Không, nếu đã xử lý mã này |

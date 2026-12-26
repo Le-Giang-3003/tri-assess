@@ -206,6 +206,37 @@ public sealed class TriEndpointTests(ApiTestFixture fixture)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("triangulation-matrix")]
+    [InlineData("claim-results")]
+    public async Task Sinh_vien_khong_doc_duoc_ma_tran_va_ket_qua_nhan_dinh(string resource)
+    {
+        var s = await ScenarioAsync($"stu-{resource}");
+        var url = $"/api/v1/review-sessions/{s.SessionId}/{resource}";
+
+        // SCR-42, BR-23 · kể cả trưởng nhóm của chính nhóm đó.
+        var denied = await s.Leader.GetAsync(url);
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        Assert.Equal(ErrorCodes.ForbiddenRole, (await denied.ReadProblemAsync()).Code);
+
+        Assert.Equal(HttpStatusCode.OK, (await s.Chair.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await s.Supervisor.GetAsync(url)).StatusCode);
+    }
+
+    [Fact]
+    public async Task PM_doc_duoc_ma_tran_nhung_cot_Internal_bi_che()
+    {
+        var s = await ScenarioAsync("matrix-pm");
+        var (pm, _) = await ProgramManagerAsync("matrix-pm");
+
+        var response = await pm.GetAsync(
+            $"/api/v1/review-sessions/{s.SessionId}/triangulation-matrix");
+
+        // FR-TRI-03 cho PM đọc ma trận; SCR-35 không cấp cho họ đánh giá của GVHD và điểm OGA.
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True((await response.ReadAsync<JsonElement>()).GetProperty("internalMasked").GetBoolean());
+    }
+
     [Fact]
     public async Task Nguoi_khong_lien_quan_khong_doc_duoc_ma_tran()
     {

@@ -13,6 +13,7 @@ vi.mock('@/lib/api-client', async (orig) => ({
 
 const matrix = {
   industryMasked: false,
+  internalMasked: false,
   rows: [
     {
       claimDefinitionId: 3,
@@ -22,7 +23,13 @@ const matrix = {
       studentName: null,
       valueType: 'YesNo',
       requiredSources: ['Internal', 'Industry'],
-      result: { id: 1, status: 'Conflict', verdict: null, insufficientEvidence: false, rowVersion: 1 },
+      result: {
+        id: 1,
+        status: 'Conflict',
+        verdict: null,
+        insufficientEvidence: false,
+        rowVersion: 1,
+      },
       cells: [
         {
           source: 'Internal',
@@ -47,8 +54,8 @@ const matrix = {
   ],
 };
 
-function renderMatrix(readOnly: boolean) {
-  vi.mocked(apiRequest).mockReset().mockResolvedValue(matrix);
+function renderMatrix(readOnly: boolean, data: unknown = matrix) {
+  vi.mocked(apiRequest).mockReset().mockResolvedValue(data);
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MatrixTab sessionId={7} readOnly={readOnly} />
@@ -71,5 +78,19 @@ describe('MatrixTab', () => {
     renderMatrix(true);
     await screen.findAllByText('GVHD Lan');
     expect(screen.queryByRole('button', { name: 'Chốt xung đột C3' })).toBeNull();
+    expect(screen.queryByText(/Cột Internal chỉ dành cho/)).toBeNull();
+  });
+
+  it('says why the Internal column is hidden from a Program Manager (SCR-35)', async () => {
+    const row = matrix.rows[0]!;
+    const internal = { source: 'Internal', masked: true, provenance: null };
+    renderMatrix(true, {
+      ...matrix,
+      internalMasked: true,
+      rows: [{ ...row, cells: [internal, row.cells[1]] }],
+    });
+    expect(await screen.findByText(/Cột Internal chỉ dành cho/)).toBeInTheDocument();
+    expect(screen.getAllByText('Đã che')).toHaveLength(2);
+    expect(screen.queryByText('GVHD Lan')).toBeNull();
   });
 });

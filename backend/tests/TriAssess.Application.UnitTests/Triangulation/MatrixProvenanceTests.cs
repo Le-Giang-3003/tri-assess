@@ -1,9 +1,12 @@
+using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Triangulation.Common;
 using TriAssess.Application.Triangulation.Queries;
 using TriAssess.Domain.Ai;
 using TriAssess.Domain.Analytics;
 using TriAssess.Domain.Framework;
+using TriAssess.Domain.Identity;
 using TriAssess.Domain.Observations;
+using TriAssess.Domain.Triangulation;
 
 namespace TriAssess.Application.UnitTests.Triangulation;
 
@@ -116,11 +119,14 @@ public sealed class MatrixProvenanceTests
         Assert.Equal(Commit, industry.CommitSha);
     }
 
-    [Fact]
-    public async Task BR_31_o_Industry_bi_che_thi_khong_lo_nguon_goc()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task BR_31_o_Industry_bi_che_thi_khong_lo_nguon_goc(bool alsoProgramManager)
     {
         using var f = Arrange(judgmentLocked: false);
         f.AsReviewer();
+        if (alsoProgramManager) f.CurrentUser.Roles = [RoleNames.ProgramManager, RoleNames.Lecturer];
 
         var industry = (await CellsAsync(f)).Single(c => c.Source == ClaimSourcePillars.Industry);
 
@@ -128,12 +134,91 @@ public sealed class MatrixProvenanceTests
         Assert.Null(industry.Provenance);
     }
 
-    [Fact]
-    public async Task BR_23_sinh_vien_khong_nhan_nguon_goc_cua_o_nao()
+    /// <summary>
+    /// SCR-35 · Nhận định đang có một nguồn duy nhất là Internal, nên giá trị cuối và phán định của
+    /// nó nói lại đúng lời chấm của GVHD — che mỗi ô Internal là chưa đủ.
+    /// </summary>
+    [Theory]
+    [InlineData("pm", true)]
+    [InlineData("pm-gvhd", false)]
+    [InlineData("pm-hoi-dong", false)]
+    [InlineData("gvhd", false)]
+    [InlineData("admin", false)]
+    public async Task Tru_Internal_chi_bi_che_voi_PM_khong_phu_trach_nhom(string caller, bool masked)
     {
         using var f = Arrange();
-        f.AsLeader();
+        var claimId = f.Db.Context.ClaimDefinitions.Single(c => c.Code == "TC9").Id;
+        f.Db.Context.ClaimResults.Add(new ClaimResult
+        {
+            TeamId = f.Team.Id,
+            RoundId = f.Round.Id,
+            ClaimDefinitionId = claimId,
+            Status = ClaimResultStatuses.SingleSource,
+            SourceCount = 1,
+            Spread = 0m,
+            FinalValue = ClaimValueCoding.LevelFail,
+            FinalValueSource = ClaimSourcePillars.Internal,
+            Verdict = ClaimVerdicts.NotMet,
+            AlgorithmVersion = TriangulationAlgorithm.Version,
+            ComputedAt = f.Clock.UtcNow,
+        });
+        f.Db.Context.SaveChanges();
 
-        Assert.All(await CellsAsync(f), c => Assert.Null(c.Provenance));
+        switch (caller)
+        {
+            case "pm":
+                f.AsProgramManager();
+                break;
+            case "pm-gvhd":
+                f.AsSupervisor().CurrentUser.Roles = [RoleNames.ProgramManager, RoleNames.Lecturer];
+                break;
+            case "pm-hoi-dong":
+                f.AsReviewer().CurrentUser.Roles = [RoleNames.ProgramManager, RoleNames.Lecturer];
+                break;
+            case "gvhd":
+                f.AsSupervisor();
+                break;
+            default:
+                f.AsProgramManager().CurrentUser.Roles = [RoleNames.Admin];
+                break;
+        }
+
+        var matrix = await f.GetMatrix().Handle(new GetTriangulationMatrixQuery(f.Session!.Id), default);
+        var row = Assert.Single(matrix.Rows, r => r.ClaimCode == "TC9");
+        var cell = row.Cells.Single(c => c.Source == ClaimSourcePillars.Internal);
+        var listed = Assert.Single(await new GetClaimResultsQueryHandler(f.Db.Context, f.Access())
+            .Handle(new GetClaimResultsQuery(f.Session.Id, null), default));
+
+        Assert.Equal(masked, matrix.InternalMasked);
+        Assert.Equal(masked, cell.Masked);
+        Assert.Equal(masked, cell.Value is null);
+        Assert.Equal(masked, cell.Provenance is null);
+
+        foreach (var result in new[] { row.Result!, listed })
+        {
+            Assert.Equal(masked, result.FinalValue is null);
+            Assert.Equal(masked, result.Verdict is null);
+            Assert.Equal(masked, result.Spread is null);
+            Assert.Equal(ClaimResultStatuses.SingleSource, result.Status);
+        }
+
+        // Hai trụ còn lại của ma trận PM vẫn đọc được (FR-TRI-03).
+        Assert.False(row.Cells.Single(c => c.Source == ClaimSourcePillars.Industry).Masked);
+    }
+
+    /// <summary>Lớp 2 tự chặn: tài khoản mang thêm role khác qua được lớp role của controller.</summary>
+    [Fact]
+    public async Task BR_23_sinh_vien_khong_doc_duoc_ma_tran_va_ket_qua_nhan_dinh()
+    {
+        using var f = Arrange();
+        f.AsLeader().CurrentUser.Roles = [RoleNames.Student, RoleNames.Lecturer];
+
+        var matrix = await Assert.ThrowsAsync<ForbiddenException>(() => CellsAsync(f));
+        var results = await Assert.ThrowsAsync<ForbiddenException>(() =>
+            new GetClaimResultsQueryHandler(f.Db.Context, f.Access())
+                .Handle(new GetClaimResultsQuery(f.Session!.Id, null), default));
+
+        Assert.Equal(ErrorCodes.ForbiddenAssignment, matrix.Code);
+        Assert.Equal(ErrorCodes.ForbiddenAssignment, results.Code);
     }
 }

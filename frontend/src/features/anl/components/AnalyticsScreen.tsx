@@ -152,10 +152,12 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
         {/* Cao bằng ô chọn mốc nên luôn ngang hàng với nó; khung hẹp thì chữ xuống dòng, không phải nút. */}
         <div className="flex min-h-10 grow basis-68 items-center justify-end gap-4">
           {analytics.data?.repositoryFullName && (
-            <p className="text-muted-foreground grow text-sm md:text-right">
-              {lastSyncedAt
-                ? `Cập nhật từ GitHub ${formatDateTime(lastSyncedAt)}`
-                : 'Chưa cập nhật từ GitHub lần nào'}
+            <p role="status" className="text-muted-foreground grow text-sm md:text-right">
+              {sync.isPending
+                ? 'Đang lấy dữ liệu từ GitHub…'
+                : lastSyncedAt
+                  ? `Cập nhật từ GitHub ${formatDateTime(lastSyncedAt)}`
+                  : 'Chưa cập nhật từ GitHub lần nào'}
             </p>
           )}
           {canSync && (
@@ -165,7 +167,11 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
               disabled={sync.isPending}
               onClick={() => sync.mutate()}
             >
-              <RefreshCw aria-hidden="true" /> Đồng bộ lại
+              <RefreshCw
+                aria-hidden="true"
+                className={sync.isPending ? 'motion-safe:animate-spin' : undefined}
+              />{' '}
+              Đồng bộ lại
             </Button>
           )}
         </div>

@@ -201,7 +201,12 @@ public static class DependencyInjection
         // ANL · đọc commit và pull request (FR-ANL-01). HttpClient RIÊNG dù cùng cấu hình
         // GitHubOptions: hai client có hợp đồng khác nhau (một cái không bao giờ ném, một cái phải
         // báo lỗi được), nên gộp chúng vào một lớp sẽ buộc một bên phá cam kết của mình.
-        services.AddHttpClient<IGitHubActivityClient, Analytics.GitHubActivityClient>();
+        // Phải bật nén: chi tiết commit mang theo cả nội dung thay đổi, tải thô thì chậm và dễ quá giờ.
+        services.AddHttpClient<IGitHubActivityClient, Analytics.GitHubActivityClient>()
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AutomaticDecompression = System.Net.DecompressionMethods.All,
+            });
 
         // FR-ANL-01 và FR-ANL-02 · hai job nền. Như SubmissionSealingService, hai lớp này chỉ là
         // bộ hẹn giờ; nghiệp vụ nằm ở tầng Application nên test gọi thẳng service.

@@ -26,11 +26,11 @@
 | REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.4.1 | ✅ Đã hiện thực | 21 | 2026-12-26 |
 | FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.1.0 | ✅ Đã hiện thực | 17 | 2026-11-20 |
 | SCH — Xếp lịch | [sch.md](sch.md) | 1.1.2 | ✅ Đã hiện thực | 27 | 2026-12-25 |
-| EVD — Minh chứng | [evd.md](evd.md) | 1.0.0 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-11-02 |
-| OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 2.1.0 | ✅ Đã hiện thực | 20 | 2026-12-25 |
+| EVD — Minh chứng | [evd.md](evd.md) | 2.0.1 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-12-26 |
+| OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 3.0.0 | ✅ Đã hiện thực | 20 | 2026-12-26 |
 | AI — AI Assessment Service | [ai.md](ai.md) | 1.1.0 | ✅ Đã hiện thực | 10 | 2026-12-16 |
-| ANL — Analytics Engine | [anl.md](anl.md) | 1.1.0 | ✅ Đã hiện thực | 5 | 2026-12-24 |
-| TRI — Triangulation và quyết định | [tri.md](tri.md) | 1.3.0 | ✅ Đã hiện thực | 24 | 2026-12-25 |
+| ANL — Analytics Engine | [anl.md](anl.md) | 1.2.0 | ✅ Đã hiện thực | 5 | 2026-12-26 |
+| TRI — Triangulation và quyết định | [tri.md](tri.md) | 2.0.0 | ✅ Đã hiện thực | 24 | 2026-12-26 |
 | RPT — Báo cáo | [rpt.md](rpt.md) | 1.1.0 | ✅ Đã hiện thực | 13 | 2026-12-25 |
 
 **Chỉ endpoint đã hiện thực mới có trong tài liệu này** — đó là hợp đồng frontend gọi được ngay. Module

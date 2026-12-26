@@ -53,14 +53,13 @@ public sealed class TriangulationCellDto
     public int? SnapshotId { get; init; }
 
     /// <summary>
-    /// Nguồn gốc của giá trị (NFR-14); <c>null</c> khi ô bị che, chưa ai ghi, hoặc người đọc là sinh
-    /// viên — BR-23 không cho sinh viên biết ai đã chấm gì.
+    /// Nguồn gốc của giá trị (NFR-14); <c>null</c> khi ô bị che hoặc chưa ai ghi.
     /// </summary>
     public CellProvenanceDto? Provenance { get; init; }
 
     /// <summary>
-    /// <c>true</c> khi ô bị CHE vì lượt chưa khoá đánh giá (BR-31) — mọi field giá trị là
-    /// <c>null</c>.
+    /// <c>true</c> khi ô bị CHE — trụ Industry vì lượt chưa khoá đánh giá (BR-31), trụ Internal vì
+    /// người đọc là PM không phụ trách nhóm (SCR-35). Mọi field giá trị là <c>null</c>.
     /// </summary>
     /// <remarks>
     /// Trả ô bị che ra thay vì bỏ hẳn khỏi danh sách: hội đồng phải thấy rằng có một trụ Industry
@@ -206,6 +205,9 @@ public sealed class TriangulationMatrixDto
 
     /// <summary><c>true</c> khi cột Industry bị che với người gọi (BR-31).</summary>
     public bool IndustryMasked { get; init; }
+
+    /// <summary><c>true</c> khi cột Internal bị che với người gọi: PM không phụ trách nhóm (SCR-35).</summary>
+    public bool InternalMasked { get; init; }
 
     /// <summary>Phiên bản thuật toán của lần tính gần nhất.</summary>
     public string AlgorithmVersion { get; init; } = null!;

@@ -49,7 +49,7 @@ public sealed class DecisionsController(ISender sender) : ApiControllerBase
     /// <summary>FR-TRI-06 · Quyết định của một lượt review.</summary>
     /// <remarks>
     /// Thành viên hội đồng, GVHD, Program Manager đọc mọi trạng thái; sinh viên của nhóm chỉ đọc
-    /// được sau khi công bố (BR-23).
+    /// được sau khi công bố (BR-23), và <c>studentOutcomes</c> chỉ có dòng của chính họ (SCR-57).
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
     /// </remarks>
     /// <param name="id">Lượt review.</param>

@@ -58,7 +58,7 @@
       "method": "GET",
       "path": "/rounds/{{roundId}}/teams/{{teamId}}/submission",
       "auth": "student",
-      "role": "+member(team) | +supervisor(team) | +council(session) | ProgramManager | Admin",
+      "role": "+member(team) | +supervisor(team) | +council(session) | Admin — PM nhận 403 FORBIDDEN_ROLE",
       "fr": "FR-EVD-02",
       "ok": 200,
       "in": "path `roundId`, `teamId`",

@@ -42,8 +42,8 @@ public sealed class CouncilSessionController(ISender sender) : ApiControllerBase
     /// <summary>FR-OBS-04 · Biểu mẫu đánh giá trụ External, kèm bằng chứng Industry nếu đã tới lúc.</summary>
     /// <remarks>
     /// <b>Cùng URL trả hai hình dạng cho hai nhóm người</b> (BR-31): thành viên hội đồng chưa khoá
-    /// đánh giá nhận <c>industryEvidence = null</c> và <c>isIndustryVisible = false</c>; GVHD và
-    /// PM luôn nhận đầy đủ. <c>null</c> khác mảng rỗng — rỗng là "công cụ chưa tìm thấy gì".
+    /// đánh giá nhận <c>industryEvidence = null</c> và <c>isIndustryVisible = false</c>; GVHD
+    /// luôn nhận đầy đủ. <c>null</c> khác mảng rỗng — rỗng là "công cụ chưa tìm thấy gì".
     /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpGet("external-judgments")]
