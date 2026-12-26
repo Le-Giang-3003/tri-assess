@@ -124,7 +124,9 @@ public sealed class DerivedObservationEngine(IApplicationDbContext db, IDateTime
                 ClaimValueCoding.EncodeYesNo(facts.HasReviewedRegistrationVersion),
 
             FrameworkCheckKeys.RegistrationBaselineBeforeDeadline => facts.BaselineDeadline is null
-                // Kỳ chưa khai hạn baseline → không có gì để so.
+                // Kỳ chưa khai hạn baseline → không có gì để so. Hạn nằm sau Review 2, nên ở mốc đó
+                // nhóm chưa chốt vẫn còn thời gian: kết luận "không" là phạt nhóm sớm.
+                || (facts.BaselineAt is null && facts.Now <= facts.BaselineDeadline)
                 ? null
                 : ClaimValueCoding.EncodeYesNo(
                     facts.BaselineAt is { } baselineAt && baselineAt <= facts.BaselineDeadline),
@@ -422,6 +424,7 @@ public sealed class DerivedObservationEngine(IApplicationDbContext db, IDateTime
                 .Select(v => v.BaselineAt)
                 .Min(),
             BaselineDeadline = round.BaselineDeadline,
+            Now = clock.UtcNow,
             DemoWorkflowCount = await db.DemoWorkflows
                 .AsNoTracking()
                 .CountAsync(w => w.TeamId == teamId, cancellationToken),
@@ -623,6 +626,9 @@ public sealed record DerivationFacts
 
     /// <summary>Hạn baseline của kỳ; <c>null</c> khi PM chưa khai.</summary>
     public DateTime? BaselineDeadline { get; init; }
+
+    /// <summary>Thời điểm tính — để biết hạn baseline đã qua chưa.</summary>
+    public DateTime Now { get; init; }
 
     public int DemoWorkflowCount { get; init; }
 

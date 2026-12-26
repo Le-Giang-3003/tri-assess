@@ -11,8 +11,6 @@ export function readTerm(form: HTMLFormElement): TermBody {
   return {
     code: get('code'),
     name: get('name'),
-    startDate: get('startDate'),
-    endDate: get('endDate'),
     baselineDeadline: fromVnInput(get('baselineDeadline') ?? ''),
     clearBaselineDeadline: f.get('clearBaselineDeadline') === 'on' || undefined,
     status: get('status') as TermStatus | undefined,

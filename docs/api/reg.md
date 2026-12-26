@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.4.0** · 2026-12-26 |
+| Phiên bản | **1.4.1** · 2026-12-26 |
 | Trạng thái | ✅ Đã hiện thực — 21/21 endpoint |
 | FR | `FR-REG-01`…`10` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
@@ -804,6 +804,10 @@ Chỉ xoá được **trước** khi chốt. Sau khi chốt thì không ai xoá 
 }
 ```
 
+**Use case nối với tính năng theo `code`, không theo id.** Mỗi phiên bản phiếu chép tính năng thành dòng mới,
+nên `UseCase.featureId` có thể là id của bản cũ, khác `featureId` ở đây. Chọn sẵn tính năng cho form sửa use
+case thì so `featureCode`. Use case của một tính năng đã bỏ khỏi phiếu nằm ở `unlinkedUseCases`.
+
 **"Hoàn thành" không phải lời nhóm khai.** `isCompleted` chỉ `true` khi `demoResult = Passed`. Một use case
 nhóm khai `Completed` mà chưa demo vẫn **không** tính — nó rơi vào `claimedButNotVerifiedCount`. Đó là con
 số đáng hiện nổi bật cho GVHD và hội đồng.
@@ -947,6 +951,7 @@ export type RegErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.4.1 | 2026-12-26 | Ma trận truy vết nối use case với tính năng theo **mã**. Trước đó có phiên bản phiếu mới là use case đã gắn biến mất khỏi cả `features` lẫn `unlinkedUseCases` | Form sửa use case chọn sẵn tính năng theo `featureCode` thay vì `featureId` |
 | 1.4.0 | 2026-12-26 | `POST .../registration-versions/v1` **không còn bắt** `features`: GVHD chỉ nạp file, trưởng nhóm khai tính năng ở phiên bản sau. Thêm mã `REGISTRATION_FEATURES_REQUIRED` *(400)* ở `submit` và `baseline` khi phiên bản chưa có tính năng nào | Bỏ bảng tính năng khỏi form nạp `1.0`; khoá nút chốt baseline khi `featureCount = 0` |
 | 1.3.0 | 2026-12-24 | Thêm `GET /registration-versions/{id}/file` để tải file phiếu của một phiên bản, kèm hai mã *(409)* `REGISTRATION_VERSION_HAS_NO_FILE` và `REGISTRATION_FILE_CHECKSUM_MISMATCH`. Trước đó file được lưu nhưng không ai mở lại được | Hiện nút **Tải về** cạnh tên file khi `fileName` khác `null` |
 | 1.2.0 | 2026-11-23 | `PATCH /demo-workflows/{id}` sau khi chốt nay mở cho **phản biện của nhóm** chứ không chỉ GVHD — đúng `FR-REG-09` (*"a note from the supervisor **or a reviewer**"*, actor `SYS, SUP, REV`). Giảng viên không thuộc hai vai đó nhận `403 FORBIDDEN_ASSIGNMENT` với thông điệp riêng | Mở nút sửa (kèm ô ghi chú bắt buộc) cho giảng viên là phản biện của nhóm, không chỉ GVHD; bắt thêm mã 403 ở màn hình đó |

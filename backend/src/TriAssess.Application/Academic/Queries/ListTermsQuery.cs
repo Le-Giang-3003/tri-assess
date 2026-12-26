@@ -40,8 +40,8 @@ internal sealed class ListTermsQueryValidator : AbstractValidator<ListTermsQuery
 }
 
 /// <summary>
-/// FR-ACD-01 · Lọc theo trạng thái và tìm theo mã hoặc tên kỳ, sắp mặc định theo ngày bắt đầu
-/// GIẢM DẦN — kỳ đang chạy và kỳ sắp tới nằm ngay đầu danh sách.
+/// FR-ACD-01 · Lọc theo trạng thái và tìm theo mã hoặc tên kỳ, sắp mặc định theo kỳ
+/// MỚI TẠO trước — ngày bắt đầu là tuỳ chọn nên không dùng làm thứ tự mặc định được.
 /// </summary>
 /// <remarks>Lỗi: VALIDATION_FAILED.</remarks>
 public sealed class ListTermsQueryHandler(IApplicationDbContext db)
@@ -89,9 +89,10 @@ internal static class TermSorting
         "name" => query.OrderBy(t => t.Name),
         "-name" => query.OrderByDescending(t => t.Name),
         "startDate" => query.OrderBy(t => t.StartDate).ThenBy(t => t.Id),
+        "-startDate" => query.OrderByDescending(t => t.StartDate).ThenByDescending(t => t.Id),
 
-        // Mặc định: kỳ mới nhất trước. ThenBy(Id) để phân trang ổn định khi hai kỳ cùng ngày bắt đầu.
-        _ => query.OrderByDescending(t => t.StartDate).ThenByDescending(t => t.Id),
+        // Mặc định: kỳ mới tạo trước.
+        _ => query.OrderByDescending(t => t.Id),
     };
 }
 

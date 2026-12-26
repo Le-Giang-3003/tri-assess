@@ -54,8 +54,6 @@ export function useTerm(id: number) {
 export interface TermBody {
   code?: string;
   name?: string;
-  startDate?: string;
-  endDate?: string;
   baselineDeadline?: string;
   clearBaselineDeadline?: boolean;
   status?: TermStatus;

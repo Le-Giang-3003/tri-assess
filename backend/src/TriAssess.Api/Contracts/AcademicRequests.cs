@@ -32,11 +32,11 @@ public sealed record CreateTermRequest
 
     public string? Name { get; init; }
 
-    /// <summary><c>yyyy-MM-dd</c>.</summary>
-    public DateOnly StartDate { get; init; }
+    /// <summary><c>yyyy-MM-dd</c>. Tuỳ chọn.</summary>
+    public DateOnly? StartDate { get; init; }
 
-    /// <summary><c>yyyy-MM-dd</c>. Phải sau <c>startDate</c>.</summary>
-    public DateOnly EndDate { get; init; }
+    /// <summary><c>yyyy-MM-dd</c>. Tuỳ chọn; gửi cả hai thì phải sau <c>startDate</c>.</summary>
+    public DateOnly? EndDate { get; init; }
 
     /// <summary>Hạn chốt baseline phiếu đăng ký (BR-25). Tuỳ chọn, đặt sau cũng được.</summary>
     public DateTimeOffset? BaselineDeadline { get; init; }

@@ -14,8 +14,8 @@ namespace TriAssess.Application.Academic.Commands;
 public sealed record CreateTermCommand(
     string Code,
     string Name,
-    DateOnly StartDate,
-    DateOnly EndDate,
+    DateOnly? StartDate,
+    DateOnly? EndDate,
     DateTime? BaselineDeadline,
     string? Status) : IRequest<TermDto>;
 
@@ -37,6 +37,7 @@ internal sealed class CreateTermCommandValidator : AbstractValidator<CreateTermC
         // CHECK là lưới an toàn cho mọi đường ghi khác (seeder, migration, sửa tay).
         RuleFor(x => x.EndDate)
             .GreaterThan(x => x.StartDate)
+            .When(x => x.StartDate is not null)
             .WithMessage("Ngày kết thúc phải sau ngày bắt đầu (FR-ACD-01).");
 
         RuleFor(x => x.Status)
@@ -133,13 +134,14 @@ public sealed class CreateTermCommandHandler(IApplicationDbContext db)
 internal static class TermRules
 {
     /// <summary>
-    /// Hạn chốt baseline phải nằm trong khoảng của kỳ (BR-25). Ở Application chứ không ở validator
+    /// Hạn chốt baseline phải nằm trong khoảng của kỳ (BR-25); kỳ không khai ngày nào thì đầu đó
+    /// không bị kiểm. Ở Application chứ không ở validator
     /// vì ở command sửa thì khoảng thời gian phải đọc từ database.
     /// </summary>
     public static void EnsureBaselineDeadlineInsideTerm(
         DateTime? baselineDeadline,
-        DateOnly startDate,
-        DateOnly endDate)
+        DateOnly? startDate,
+        DateOnly? endDate)
     {
         if (baselineDeadline is null) return;
 

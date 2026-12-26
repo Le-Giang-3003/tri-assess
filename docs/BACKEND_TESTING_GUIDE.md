@@ -863,7 +863,7 @@ mô tả **nội dung của `data`**. Mã lỗi ghi ở từng endpoint là **m�
 
 **Input:** `{ "code": "FA26", "name": "Fall 2026", "startDate": "2026-09-08", "endDate": "2026-12-27", "baselineDeadline": "2026-10-05T17:00:00Z", "status": null }`. Role `ProgramManager`.
 **Output:** `201` · `TermDto`.
-**Notes:** Lỗi riêng `409 TERM_CODE_TAKEN`, `400 BASELINE_DEADLINE_OUTSIDE_TERM`. **`startDate`/`endDate` là `date` (`yyyy-MM-dd`), `baselineDeadline` là `datetime`** — lẫn hai kiểu là lỗi hay gặp nhất ở đây. **Đây là nửa còn lại của vòng lặp chết §1.7**: cần role `ProgramManager` trước.
+**Notes:** Lỗi riêng `409 TERM_CODE_TAKEN`, `400 BASELINE_DEADLINE_OUTSIDE_TERM`. **`startDate`/`endDate` tuỳ chọn, là `date` (`yyyy-MM-dd`); `baselineDeadline` là `datetime`** — lẫn hai kiểu là lỗi hay gặp nhất ở đây. **Đây là nửa còn lại của vòng lặp chết §1.7**: cần role `ProgramManager` trước.
 
 #### Sửa kỳ học
 - **Method:** PATCH · **URL:** `/terms/{id}` · **Status:** `Complete`
