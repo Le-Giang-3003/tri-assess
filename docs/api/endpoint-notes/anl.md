@@ -39,11 +39,11 @@ Không có `FORBIDDEN_ROLE` và cũng không có `FORBIDDEN_ASSIGNMENT`: endpoin
 
 ### `POST /api/v1/teams/{teamId:int}/repository/sync`
 
-*Action* `SyncRepository` · *Quyền* `ProgramManager, Lecturer`
+*Action* `SyncRepository` · *Quyền* `ProgramManager, Lecturer, Student`
 
 FR-ANL-01 · Đồng bộ ngay commit và pull request của một nhóm.
 
-Chỉ `ProgramManager` hoặc GVHD của nhóm — hẹp hơn đường đọc vì mỗi lần bấm tiêu hạn mức API của GitHub dùng chung cho cả hệ thống. Lỗi: REPOSITORY_NOT_REGISTERED · REPOSITORY_SYNC_TOO_SOON · ANALYTICS_PROVIDER_UNAVAILABLE · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Chỉ `ProgramManager`, GVHD hoặc leader của nhóm — hẹp hơn đường đọc vì mỗi lần bấm tiêu hạn mức API của GitHub dùng chung cho cả hệ thống. Lỗi: REPOSITORY_NOT_REGISTERED · REPOSITORY_SYNC_TOO_SOON · ANALYTICS_PROVIDER_UNAVAILABLE · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### `GET /api/v1/submissions/{submissionId:int}/analytics-snapshot`
 

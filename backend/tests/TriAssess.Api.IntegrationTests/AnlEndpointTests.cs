@@ -205,19 +205,39 @@ public sealed class AnlEndpointTests(ApiTestFixture fixture)
     // ── FR-ANL-01 · đồng bộ theo yêu cầu ────────────────────────────────────────
 
     [Fact]
-    public async Task Sinh_vien_bi_chan_o_LOP_1_khi_bam_dong_bo()
+    public async Task Admin_bi_chan_o_LOP_1_khi_bam_dong_bo()
     {
-        var s = await ScenarioAsync("sync-stu");
+        var s = await ScenarioAsync("sync-adm");
+        var user = await Factory.CreateUserAsync(
+            "anl-admin-sync@fpt.edu.vn", roleId: RoleNames.Ids.Admin, acknowledgePrivacyNotice: true);
+        var admin = await Factory.CreateAuthenticatedClientAsync(user.Id);
 
-        var response = await s.Leader.PostAsync(
+        var response = await admin.PostAsync(
             $"/api/v1/teams/{s.Team.Id}/repository/sync", content: null);
 
-        // Lớp 1 — `[Authorize(Roles = ProgramManager,Lecturer)]`. Đây là phần mà chỉ test qua host
-        // thật kiểm được: gọi handler trực tiếp sẽ bỏ qua middleware.
+        // Lớp 1 — `[Authorize(Roles = …)]`. Đây là phần mà chỉ test qua host thật kiểm được: gọi
+        // handler trực tiếp sẽ bỏ qua middleware.
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
         var problem = await response.ReadProblemAsync();
         problem.Code.Should().Be(ErrorCodes.ForbiddenRole);
+    }
+
+    [Fact]
+    public async Task Leader_qua_duoc_ca_hai_lop_con_sinh_vien_nhom_khac_thi_khong()
+    {
+        var s = await ScenarioAsync("sync-stu");
+        var (other, _) = await StudentAsync("sync-stu-other");
+        var url = $"/api/v1/teams/{s.Team.Id}/repository/sync";
+
+        // Nhóm chưa khai repository, nên 409 này nghĩa là leader đã qua hết phần kiểm quyền.
+        var allowed = await s.Leader.PostAsync(url, content: null);
+        allowed.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await allowed.ReadProblemAsync()).Code.Should().Be(ErrorCodes.RepositoryNotRegistered);
+
+        var denied = await other.PostAsync(url, content: null);
+        denied.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await denied.ReadProblemAsync()).Code.Should().Be(ErrorCodes.ForbiddenAssignment);
     }
 
     [Fact]

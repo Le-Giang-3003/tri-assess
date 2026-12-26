@@ -103,8 +103,8 @@ function Tiles({ data }: { data: TeamAnalytics }) {
 
 /**
  * SCR-36 (GVHD, PM) và SCR-56 (nhóm) — FR-ANL-03, FR-ANL-04. Chỉ đọc; nút đồng bộ (FR-ANL-01)
- * chỉ hiện cho PM và GVHD của nhóm. Thành viên hội đồng nhận 403 trước khi khoá đánh giá (BR-31):
- * `ProblemNotice` hiện lý do thay vì lỗi.
+ * chỉ hiện cho PM, GVHD và leader của nhóm. Thành viên hội đồng nhận 403 trước khi khoá đánh
+ * giá (BR-31): `ProblemNotice` hiện lý do thay vì lỗi.
  */
 export function AnalyticsScreen({ teamId }: { teamId: number }) {
   const round = useTeamRound(teamId);
@@ -114,7 +114,9 @@ export function AnalyticsScreen({ teamId }: { teamId: number }) {
   const analytics = useTeamAnalytics(isRoundSettled ? teamId : undefined, round.roundId);
   const warnings = useEarlyWarnings(teamId, round.roundId);
   const sync = useSyncRepository(teamId);
-  const canSync = access.isPm || access.isSupervisor;
+  // Leader chưa khai repository thì đã có nút "Khai repository"; đồng bộ lúc đó chỉ báo lỗi.
+  const canSync =
+    access.isPm || access.isSupervisor || (access.isLeader && !!analytics.data?.repositoryFullName);
   const tooSoon =
     sync.error instanceof ApiError && sync.error.problem.code === 'REPOSITORY_SYNC_TOO_SOON';
 

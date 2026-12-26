@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.2.0** · 2026-12-26 |
+| Phiên bản | **1.3.0** · 2026-12-26 |
 | Trạng thái | ✅ **Đã hiện thực** — 5 endpoint, `FR-ANL-01`…`FR-ANL-04` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -31,7 +31,7 @@ Ba điều áp cho **cả module**, đọc trước khi gọi endpoint đầu ti
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
 | `GET` | `/metric-definitions` | `any` | Danh mục số đo kèm **công thức** | `200` `MetricDefinition[]` | `SCR-36` |
-| `POST` | `/teams/{teamId}/repository/sync` | `ProgramManager` \| `Lecturer +supervisor(team)` | Đồng bộ ngay commit và pull request | `200` `RepositorySyncResult` | `SCR-36` |
+| `POST` | `/teams/{teamId}/repository/sync` | `ProgramManager` \| `Lecturer +supervisor(team)` \| `Student +leader(team)` | Đồng bộ ngay commit và pull request | `200` `RepositorySyncResult` | `SCR-36`, `SCR-56` |
 | `GET` | `/submissions/{submissionId}/analytics-snapshot` | `+member(team)` \| `+supervisor(team)` \| `ProgramManager`; `+council(session) +judgment-locked` | Số đo đã chụp tại lúc niêm phong | `200` `AnalyticsSnapshot` | `SCR-42` |
 | `GET` | `/teams/{teamId}/analytics` | như trên | Dashboard số liệu sống | `200` `TeamAnalytics` | `SCR-36` |
 | `GET` | `/teams/{teamId}/early-warnings` | như trên | Cảnh báo sớm trước một mốc | `200` `EarlyWarningSet` | `SCR-36` |
@@ -214,10 +214,11 @@ Không có tham số.
 
 ## `POST /teams/{teamId}/repository/sync`
 
-**Quyền** `ProgramManager` \| `Lecturer +supervisor(team)` · `FR-ANL-01`
+**Quyền** `ProgramManager` \| `Lecturer +supervisor(team)` \| `Student +leader(team)` · `FR-ANL-01`
 
-**Hẹp hơn đường đọc có chủ ý**: mỗi lần bấm tiêu hạn mức API của GitHub dùng chung cho cả hệ thống. Sinh
-viên **không** gọi được — họ không cần, vì job nền chạy mỗi 6 giờ và dashboard của họ đọc dữ liệu đã đồng bộ.
+**Hẹp hơn đường đọc có chủ ý**: mỗi lần bấm tiêu hạn mức API của GitHub dùng chung cho cả hệ thống. Trong
+nhóm chỉ **leader** gọi được; thành viên thường nhận `403 FORBIDDEN_ASSIGNMENT` (`BR-05`). Thời gian chờ
+giữa hai lần tính theo **repository**, nên leader và GVHD dùng chung một lượt chờ.
 
 Không có body.
 
@@ -523,3 +524,4 @@ export interface EarlyWarningSet {
 | 1.0.1 | 2026-11-19 | PATCH: sửa cột *Màn hình* của bảng Tóm tắt thành `SCR-36` cho khớp SRS §3.1.2 (trước đó ghi `SCR-34`) | Không — chỉ đổi mã màn trong tài liệu |
 | 1.1.0 | 2026-12-24 | `WeeklyCommit` có thêm `weekStart`, thứ Hai đầu tuần (`FR-ANL-03`) | Ghi nhãn biểu đồ bằng `weekStart` thay cho `isoWeek` |
 | 1.2.0 | 2026-12-26 | PM và Admin ngồi hội đồng chấm nhóm nay nhận `403 FORBIDDEN_BEFORE_JUDGMENT_LOCK` tới khi khoá đánh giá (`BR-31`). Trước đó họ xem được sớm | Không, nếu đã xử lý mã này |
+| 1.3.0 | 2026-12-26 | `POST /teams/{teamId}/repository/sync` mở thêm cho **leader** của nhóm. Trước đó sinh viên nhận `403 FORBIDDEN_ROLE`. SRS chỉ ghi "on demand", không nói ai được bấm | Hiện nút đồng bộ cho leader khi nhóm đã khai repository |

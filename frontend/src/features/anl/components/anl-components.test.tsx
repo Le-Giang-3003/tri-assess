@@ -277,6 +277,33 @@ describe('AnalyticsScreen', () => {
     expect(button).toBeDisabled();
   });
 
+  it.each([
+    ['leader', true, 'team/smartpark', true],
+    ['thành viên thường', false, 'team/smartpark', false],
+    ['leader chưa khai repository', true, null, false],
+  ])('nút đồng bộ: %s', async (_, isLeader, repositoryFullName, isShown) => {
+    const student = me();
+    routeBy([
+      [
+        '/auth/me',
+        {
+          ...student,
+          assignments: {
+            ...student.assignments,
+            teams: [{ ...student.assignments.teams[0], isLeader }],
+          },
+        },
+      ],
+      ['/teams/7/analytics', analytics({ repositoryFullName })],
+      ['/teams/7', team],
+    ]);
+    show(<AnalyticsScreen teamId={7} />);
+    await screen.findByRole('heading', { name: 'Mỗi bạn đóng góp bao nhiêu?' });
+    const button = screen.queryByRole('button', { name: 'Đồng bộ lại' });
+    if (isShown) expect(button).toBeEnabled();
+    else expect(button).not.toBeInTheDocument();
+  });
+
   it('đọc danh sách mốc hỏng thì báo lỗi, phần commit vẫn hiện', async () => {
     routeBy([
       ['/auth/me', me()],

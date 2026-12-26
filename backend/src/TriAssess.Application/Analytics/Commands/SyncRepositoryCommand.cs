@@ -12,7 +12,8 @@ namespace TriAssess.Application.Analytics.Commands;
 /// <remarks>
 /// <para>
 /// Đường theo yêu cầu bên cạnh job nền 6 giờ. Nó tồn tại vì một tình huống rất cụ thể: GVHD mở
-/// dashboard trước buổi gặp nhóm và cần số liệu của hôm nay, không phải của sáu giờ trước.
+/// dashboard trước buổi gặp nhóm và cần số liệu của hôm nay, không phải của sáu giờ trước. Leader
+/// cũng bấm được, để kiểm ngay sau khi khai repository hoặc đổi nhánh.
 /// </para>
 /// <para>
 /// <b>Khác job nền ở đúng hai điểm</b>: nó có thời gian chờ giữa hai lần bấm (để một nhóm không
@@ -26,7 +27,7 @@ public sealed record SyncRepositoryCommand(int TeamId) : IRequest<RepositorySync
 /// FR-ANL-01 · Kiểm quyền, kiểm thời gian chờ, rồi gọi <see cref="RepositorySyncService"/>.
 /// </summary>
 /// <remarks>
-/// <para>Quy tắc: NFR-05 (role + phân công) · NFR-10 · BR-34.
+/// <para>Quy tắc: NFR-05 (role + phân công) · BR-05 (leader) · NFR-10 · BR-34.
 /// Lỗi: REPOSITORY_NOT_REGISTERED · REPOSITORY_SYNC_TOO_SOON ·
 /// ANALYTICS_PROVIDER_UNAVAILABLE · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.</para>
 /// <para>

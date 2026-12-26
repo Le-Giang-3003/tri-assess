@@ -39,7 +39,9 @@ namespace TriAssess.Application.Analytics.Common;
 /// </item>
 /// <item>
 /// <term>Thành viên nhóm</term>
-/// <description>Chỉ xem nhóm MÌNH. Leader và thành viên thường như nhau — đây là đường đọc.</description>
+/// <description>
+/// Chỉ xem nhóm MÌNH. Leader và thành viên thường như nhau ở đường đọc; riêng nút đồng bộ chỉ leader.
+/// </description>
 /// </item>
 /// <item>
 /// <term>Thành viên hội đồng</term>
@@ -90,8 +92,8 @@ public sealed class AnalyticsAccess(
     /// </summary>
     /// <remarks>
     /// Hẹp hơn đường đọc có chủ ý: đồng bộ gọi API của GitHub và tiêu hạn mức dùng chung của cả
-    /// hệ thống, nên chỉ PM và GVHD của nhóm bấm được. Sinh viên KHÔNG — họ không cần, vì job nền
-    /// chạy mỗi 6 giờ và dashboard của họ đọc dữ liệu đã đồng bộ.
+    /// hệ thống, nên chỉ PM, GVHD và leader của chính nhóm bấm được. Thành viên thường KHÔNG
+    /// (BR-05). Thời gian chờ tính theo repository nên thêm leader không làm tăng số lần gọi GitHub.
     /// </remarks>
     public async Task<int> EnsureCanSyncAsync(int teamId, CancellationToken cancellationToken)
     {
@@ -99,7 +101,11 @@ public sealed class AnalyticsAccess(
 
         if (currentUser.Roles.Contains(RoleNames.ProgramManager)) return userId;
 
-        await assignmentGuard.EnsureTeamSupervisorAsync(userId, teamId, cancellationToken);
+        // Người không giữ role Lecturer chỉ có thể là leader; hỏi đúng guard để câu lỗi nói đúng vai.
+        if (currentUser.Roles.Contains(RoleNames.Lecturer))
+            await assignmentGuard.EnsureTeamSupervisorAsync(userId, teamId, cancellationToken);
+        else
+            await assignmentGuard.EnsureTeamLeaderAsync(userId, teamId, cancellationToken);
 
         return userId;
     }
