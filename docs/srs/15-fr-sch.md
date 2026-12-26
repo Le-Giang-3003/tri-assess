@@ -60,7 +60,7 @@ Data Fields: Review dates, time slots, councils and council roles (Reviewer, Cha
 
 Validation Rules: Hard constraints H1 to H9; the council must match the configured composition of the milestone; every team of the milestone is scheduled regardless of submission.
 
-Business Rules (Normal Case): Phase 1 forms councils and places teams; the Program Manager compares runs and applies one, which computes the LockAt of each team (00:00 UTC+7 on the review day, BR-18). Phase 2 assigns rooms (extension). Publishing notifies everyone and moves the milestone to Submission. Supervisors never sit on their own team’s council (BR-02); reviewer continuity follows the reviewer policy (BR-12).
+Business Rules (Normal Case): Phase 1 forms councils and places teams; the Program Manager compares runs and applies one, which computes the LockAt of each team (00:00 UTC+7 on the review day minus the configured cut-off hours, BR-18). Phase 2 assigns rooms (extension). Publishing notifies everyone and moves the milestone to Submission. Supervisors never sit on their own team’s council (BR-02); reviewer continuity follows the reviewer policy (BR-12).
 
 Business Rules (Abnormal Case): An infeasible run names the blocking constraint. Manual council forming (FR-SCH-07) is always available as the fallback.
 

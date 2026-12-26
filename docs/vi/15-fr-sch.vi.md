@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/15-fr-sch.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `15-fr-sch.md` · sha256 `c964fedf9c8efec46a3d0fc97972716993163664ac9c8a6fff0a15be6484ef40` |
+| Đồng bộ với | `15-fr-sch.md` · sha256 `19ff83eb2b74fa77ca5b90d9d77e48f8e213289f481f22c905aad7a6d09a7a71` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -42,6 +42,6 @@ Xếp lịch có **hai pha**: **pha 1 giải ràng buộc cứng về CON NGƯ�
 
 **Luật kiểm:** ràng buộc cứng `H1`…`H9`; **hội đồng phải khớp thành phần đã cấu hình của mốc**; **mọi nhóm của mốc đều được xếp lịch bất kể đã nộp bài hay chưa**.
 
-**Luồng bình thường:** pha 1 lập hội đồng và xếp nhóm; PM so các lượt chạy và **áp một lượt, việc này tính `LockAt` của từng nhóm** (**00:00 UTC+7 ngày review**, `BR-18`). Pha 2 gán phòng (*mở rộng*). **Công bố báo cho mọi người và đẩy mốc sang `Submission`.** GVHD **không bao giờ** ngồi hội đồng của nhóm mình (`BR-02`); liên tục reviewer theo reviewer policy (`BR-12`).
+**Luồng bình thường:** pha 1 lập hội đồng và xếp nhóm; PM so các lượt chạy và **áp một lượt, việc này tính `LockAt` của từng nhóm** (**00:00 UTC+7 ngày review trừ số giờ cut-off đã cấu hình**, `BR-18`). Pha 2 gán phòng (*mở rộng*). **Công bố báo cho mọi người và đẩy mốc sang `Submission`.** GVHD **không bao giờ** ngồi hội đồng của nhóm mình (`BR-02`); liên tục reviewer theo reviewer policy (`BR-12`).
 
 **Luồng ngoại lệ:** **lượt bất khả thi NÊU TÊN ràng buộc đang chặn**. **Lập hội đồng thủ công (`FR-SCH-07`) LUÔN có sẵn làm đường lui.**

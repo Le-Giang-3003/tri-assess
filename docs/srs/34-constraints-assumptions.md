@@ -74,7 +74,7 @@ Open Issues Pending Supervisor Decision:
 | 2 | Ceiling of claims A1 and A2: the syllabus states RetakeDefense2, the Council 1.1 guideline states Redo (currently Redo). | Blocks seeding of SE-COMMITTEE-1.1. |
 | 3 | Score components and pass threshold of SE-DEFENSE-1.2. | Blocks seeding of the Council 1.2 framework and real use of FR-TRI-13. |
 | 4 | Level conversion thresholds for TC2 and Industry metrics; tolerances of B1, B2 and C4; check keys of C1a and C3. | Blocks publishing SE-COMMITTEE-1.1. |
-| 5 | Approval of the 11 + 13 Review claims, the threshold of R2-05 and the proposed claim R1-12 (repository declared with usernames). | Blocks seeding the two Review frameworks. |
+| 5 | Approval of the 12 + 13 Review claims and the threshold of R2-05. | Blocks seeding the two Review frameworks. |
 | 6 | Required document tags of each milestone (proposed: Review 1 Report1–2; Review 2 Report3–4; Council 1.1 Report1–6, Slide, DemoScript; Council 1.2 Slide; Council 2 the sealed set of the source milestone). | Seed of required documents; no code impact. |
 | 7 | Council 2 consistency: items from two source milestones, claims versus score components, whether a failed revision follow-up is transferred, and the final result when Council 2 is failed. | Detailed API of FR-TRI-14. |
 | 8 | Per-member judgments needed to compute council agreement (Krippendorff’s α) for RQ2; the current model keeps one External value per claim. | One additional table and changes to FR-OBS-04 and FR-OBS-10 if adopted. |

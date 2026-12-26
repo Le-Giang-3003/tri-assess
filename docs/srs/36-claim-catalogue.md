@@ -4,7 +4,7 @@
 
 ##### 5.5.5 Claim Catalogue
 
-SE-REVIEW-1 v1 – 11 claims (and R1-12 proposed)
+SE-REVIEW-1 v1 – 12 claims
 
 | Code | Claim | Type · Scope | Sources |
 |---|---|---|---|
@@ -19,7 +19,7 @@ SE-REVIEW-1 v1 – 11 claims (and R1-12 proposed)
 | R1-09 | Reports 1 and 2 follow the university template | YesNo · Team | External · Industry (system rule: tags in the sealed set) |
 | R1-10 | Registration form has a Record of Changes (A/M/D) reviewed by the supervisor | YesNo · Team | Internal (derived) · External |
 | R1-11 | Every member understands the slide content | Level · Individual | External |
-| R1-12 (proposed) | Repository declared and every member has declared a GitHub username | YesNo · Team | Industry (system rule) |
+| R1-12 | Repository declared and every member has declared a GitHub username | YesNo · Team | Industry (system rule) |
 
 SE-REVIEW-2 v1 – 13 claims
 

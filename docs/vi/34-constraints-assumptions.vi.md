@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/34-constraints-assumptions.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `34-constraints-assumptions.md` · sha256 `b3beac84db0b008aaccf60c586bdeee7d1f404b39ab54abac698e47716bbb511` |
+| Đồng bộ với | `34-constraints-assumptions.md` · sha256 `0da319f11d1b869803cf36c82ca4305d318721bb1d8eb8b69bc321423bb75987` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -60,7 +60,7 @@
 | 2 | **Mức trần của nhận định A1 và A2**: syllabus ghi `RetakeDefense2`, hướng dẫn Council 1.1 ghi `Redo` (**hiện đang `Redo`**) | **Chặn seed `SE-COMMITTEE-1.1`** |
 | 3 | **Thành phần điểm và ngưỡng đạt của `SE-DEFENSE-1.2`** | Chặn seed khung Council 1.2 và **chặn dùng thật `FR-TRI-13`** |
 | 4 | Ngưỡng quy đổi mức cho **TC2** và metric Industry; **dung sai B1, B2, C4**; **check key của C1a và C3** | **Chặn công bố `SE-COMMITTEE-1.1`** |
-| 5 | Duyệt bộ **11 + 13** nhận định Review, **ngưỡng `R2-05`**, nhận định đề xuất **`R1-12`** (repository đã khai kèm username) | **Chặn seed hai khung Review** |
+| 5 | Duyệt bộ **12 + 13** nhận định Review và **ngưỡng `R2-05`** | **Chặn seed hai khung Review** |
 | 6 | **Tag tài liệu bắt buộc của từng mốc** (đề xuất: Review 1 — Report 1–2; Review 2 — Report 3–4; Council 1.1 — Report 1–6, Slide, DemoScript; Council 1.2 — Slide; Council 2 — bộ đã niêm phong của mốc nguồn) | Seed tài liệu bắt buộc; **không ảnh hưởng code** |
 | 7 | **Council 2 chưa tự nhất quán**: hạng mục từ **hai** mốc nguồn, nhận định so với thành phần điểm, có chuyển việc theo dõi sửa bị trượt không, và **kết quả cuối khi trượt chính Council 2** | **API chi tiết của `FR-TRI-14`** |
 | 8 | Cần đánh giá **của TỪNG thành viên** để tính đồng thuận hội đồng (**Krippendorff α**) cho RQ2; mô hình hiện giữ **một** giá trị External cho mỗi nhận định | **Thêm một bảng** và sửa `FR-OBS-04`, `FR-OBS-10` nếu chấp nhận |

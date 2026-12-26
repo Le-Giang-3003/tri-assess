@@ -141,7 +141,7 @@ của LLM, token của GitHub App, file `.pfx` / `.key`, hay dữ liệu thật 
 | `docs/register/FA26SE121_TRIASSESS_Capstone-Project-Register_v1.2_EN.docx` | Phiếu đăng ký v1.2 — **căn cứ cao nhất về phạm vi**. §3.2 b chốt baseline là **98 FR trong 12 module đặc tả ở Report 3**, và đưa Committee 1.2 + Committee 2 **vào** scope | Khi tranh luận cái gì in/out of scope |
 | `docs/reports/old/Report3_Software_Requirement_Specification.md` | **SRS bản 29/10/2026 — nguồn của `docs/srs/` và của mọi số `SRS §…` trong file này**: 98 function, 28 NFR, 44 màn hình, Screen Authorization, 29 use case, Conceptual ERD, mô hình 5 mốc. 222 KB: **đọc qua `docs/srs/`** thay vì mở cả file | Trước mọi việc |
 | `docs/reports/Report3_Software_Requirement_Specification_v1.1.docx` | **SRS bản nộp hiện hành** (v1.1, 23/12/2026), viết lại từ code và xếp theo **màn hình của từng vai**. Không còn cột *Acceptance criteria*, mã `SCR-*`, §5.5 và §5.6 — nên khi code vẫn đọc `docs/srs/` | Khi đối chiếu với bản nộp |
-| `docs/srs/` — `00-index.md` + 26 file trích | SRS tách theo mục để nạp đúng phần cần (file lớn nhất 13 KB). `00-index.md` có bảng *việc đang làm → nạp file nào*. Trích từ Report 3 bản 29/10/2026; thành phần hội đồng đã cập nhật 2026-12-24. **Nhóm chưa chốt** bản nào thắng khi hai bản lệch — đã biết `BR-06`, `BR-18`, `BR-41`; gặp thì hỏi, đừng tự chọn | Mỗi lần bắt đầu một việc |
+| `docs/srs/` — `00-index.md` + 26 file trích | SRS tách theo mục để nạp đúng phần cần (file lớn nhất 13 KB). `00-index.md` có bảng *việc đang làm → nạp file nào*. Trích từ Report 3 bản 29/10/2026; thành phần hội đồng đã cập nhật 2026-12-24. **Report 3 v1.1 thắng khi hai bản lệch** (chốt 2026-12-26), trừ các chỗ liệt kê ở đầu `00-index.md` | Mỗi lần bắt đầu một việc |
 | `docs/vi/` — 26 digest `<base>.vi.md` | **Bản tóm tắt tiếng Việt của từng file `docs/srs/`**, mỗi digest đúng một nguồn cùng base name. **Để hiểu nhanh, KHÔNG dùng làm căn cứ** — nguồn tiếng Anh thắng khi lệch. Mỗi digest ghi `sha256` của nguồn; `./check-sync.sh` báo đỏ khi nguồn đổi mà digest chưa viết lại | Khi cần nắm nhanh một phần SRS bằng tiếng Việt |
 | `docs/api/` — `README.md` + một file mỗi module | Hợp đồng API cho frontend. **`README.md` §1.3 envelope thành công `{success, data, meta}`** — đọc trước khi viết controller đầu tiên; §2 quy tắc tăng phiên bản. **cả 12 module đã có file đầy đủ input/output**; `planned-endpoints.md` nay chỉ còn kênh realtime của `FR-OBS-11`. **`endpoint-notes.md` + `endpoint-notes/` là bản SINH RA** (`node docs/api/build-endpoint-notes.mjs`): ghi chú của mọi action trích từ XML doc comment — tra nó thay vì Swagger, vì từ 2026-12-02 `SwaggerNotesFilter` đã gỡ ghi chú khỏi OpenAPI (bật lại bằng `Swagger:ShowOperationNotes`). **Hai tầng**: `endpoint-notes.md` chỉ là mục lục (12 module · 40 controller class tra theo tên · bảng *Chỗ chưa chuẩn* của cả hệ thống), ghi chú thật ở `endpoint-notes/<module>.md` — mở file module của mình chứ đừng mở mục lục | Trước khi viết controller |
 | `docs/reports/Report4_Software_Design_Document_v1.1.docx` | **SDD** v1.1 — §1 system design, **§2 database design** (71 bảng, ERD, mô tả từng bảng, kiểu dữ liệu từng cột), §3 detailed design. Bảng cột trạng thái ↔ FR và checklist **47** quy tắc *(app)* chỉ còn ở bản trước: `docs/reports/old/Report4_Software_Design_Document.md` §2.4 | Trước khi thêm entity, EF configuration hay migration |
@@ -164,7 +164,7 @@ SRS. **Ngoại lệ** — chưa có bản mới nên vẫn phải đọc, và **
 
 | File trong `docs/archive/` | Chỉ đọc phần | Khi nào |
 | --- | --- | --- |
-| `triassess-committee-1-1.md`, `triassess-review-1-2.md` | Ngưỡng, dung sai, bảng dẫn xuất, rule key của 11 + 13 + 25 nhận định (`docs/srs/36-claim-catalogue.md` chỉ có danh mục) | Khi làm FWK seed, OBS, TRI |
+| `triassess-committee-1-1.md`, `triassess-review-1-2.md` | Ngưỡng, dung sai, bảng dẫn xuất, rule key của 12 + 13 + 25 nhận định (`docs/srs/36-claim-catalogue.md` chỉ có danh mục) | Khi làm FWK seed, OBS, TRI |
 | `triassess-use-cases-v2.2.md` | 8 use case specification `UC-01`…`UC-08` (luồng chính, luồng ngoại lệ) | Khi làm một luồng hoàn chỉnh |
 | `triassess-srs-v1.0.md` | **Chỉ hai thứ Report 3 không mang theo**: cột **Tầng** của 42 BR (§2.3) và bảng function → iteration TP3/TP4/TP5 (§5.1.5) | Khi cần đúng hai thứ đó |
 | `triassess-database-design-v3.8.md` | Các số `DB doc §x` mà file này còn trỏ tới, và §15 — chỗ lệch giữa tài liệu và migration tính tới 2026-11-03. Kiểu dữ liệu từng cột nay ở Report 4 v1.1 §2.4. **Đã đóng băng**: thêm cột thì cập nhật Report 4 v1.1, không sửa file này | Khi gặp một số `DB doc §x` |
@@ -221,7 +221,7 @@ theo số của Report 3 bản 29/10/2026** (= `docs/srs/`), không phải v1.1 
 | #2 | **#2** | Mức trần của A1 và A2 — syllabus `RetakeDefense2` vs hướng dẫn 1.1 `Redo` |
 | #3 | **#3** | `ScoreComponents` và ngưỡng đạt của `SE-DEFENSE-1.2` |
 | #4 + #5 | **#4** | Ngưỡng quy đổi TC2 và metric Industry, dung sai B1/B2/C4, `CheckKey` của C1a và C3 |
-| #6 | **#5** | Duyệt bộ 11 + 13 nhận định Review, ngưỡng `R2-05`, nhận định đề xuất `R1-12` |
+| #6 | **#5** | Duyệt bộ 12 + 13 nhận định Review, ngưỡng `R2-05` |
 | #22 | **#6** | Tag tài liệu bắt buộc của từng mốc |
 | #23 | **#7** | Council 2 chưa tự nhất quán — hai mốc nguồn, claim vs thành phần điểm, kết quả khi trượt |
 | #27 | **#8** | RQ2 cần đánh giá của **từng** thành viên hội đồng (Krippendorff α) |

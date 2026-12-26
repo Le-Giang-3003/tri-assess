@@ -24,6 +24,7 @@
 | B8 | 🟠 | `CheckKey` tra bằng hằng số, chưa tra bảng | FWK | Không |
 | B9 | 🟠 | Chưa có job dọn dữ liệu theo thời hạn lưu | Chung | Không |
 | B10 | 🟡 | Trích tài liệu cho AI: `.pptx`/`.xlsx`/`.zip` không đọc, chỉ phần đầu tài liệu | AI | Nhẹ — kết quả AI dựa trên phần đầu |
+| B11 | 🟠 | Council 2 mặc định `ScoreMatrix`, chưa lấy chế độ kết luận và tiêu chí từ mốc nguồn | ACD/TRI | **Có** — không ra được quyết định ở Council 2 |
 | C1 | 🟡 | Khung `SE-DEFENSE-1.2` chưa seed | FWK/TRI | **Có** — không demo được ma trận điểm |
 | C2 | 🟡 | Thay thành viên hội đồng khi lượt `InProgress` bị chặn | SCH | Có nếu kịch bản demo đụng vào |
 | C3 | 🟡 | 4 ngưỡng của khung chờ GVHD chốt (`A1`/`A2`, `TC2`, `C4`, `R2-05`) | FWK | Nhẹ |
@@ -182,6 +183,12 @@ giới hạn còn lại, **đều không phải lỗi**, nhưng phải biết kh
    không tự lấy được bản này, và nâng version thì phải chạy lại test trích `.pdf`.
 
 ---
+
+### B11 🟠 Council 2 chưa lấy chế độ kết luận từ mốc nguồn
+
+Report 3 v1.1 §3.4.15 (nguồn yêu cầu, chốt 2026-12-26): Council 2 dùng chế độ kết luận của mốc nguồn. Code mặc
+định `ScoreMatrix` (`MilestoneLifecycle.cs`) và Council 2 không có khung riêng, nên mọi quyết định bị chặn bằng
+`409 ROUND_CRITERIA_NOT_CONFIGURED`. Cần đọc chế độ và khung từ mốc nguồn rồi mới bỏ chặn.
 
 ## C. Chờ GVHD chốt (code chạy được với giá trị đề xuất)
 

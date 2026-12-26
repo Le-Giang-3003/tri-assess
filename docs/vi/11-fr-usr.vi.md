@@ -4,11 +4,11 @@
 | --- | --- |
 | Nguồn | `../srs/11-fr-usr.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `11-fr-usr.md` · sha256 `9add19ef82ab097161e03160668be6d804d7db1d2b4322b94bb7a46c93f16dfb` |
+| Đồng bộ với | `11-fr-usr.md` · sha256 `40968df4723503b185e0930c1c35b7cb0dc66d077c794873a043f11154d0827a` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
-**Mọi tài khoản đều đến từ import**: không tự đăng ký, không tạo tay (`BR-06`, `BR-20`). Module này của Administrator, nhưng `FR-USR-04` thuộc về sinh viên và `FR-USR-05` thuộc về **mọi** người dùng. Dữ liệu hồ sơ (tên, ngành, khoá, bộ môn) **chỉ đến từ file import**; **email, mã sinh viên và mã giảng viên là khoá khớp và không bao giờ đổi**.
+**Tài khoản sinh viên và giảng viên đến từ import**, không tự đăng ký. Chỉ tài khoản Administrator và Program Manager được tạo tay, do Administrator tạo (`BR-06`, `BR-20`). Module này của Administrator, nhưng `FR-USR-04` thuộc về sinh viên và `FR-USR-05` thuộc về **mọi** người dùng. Dữ liệu hồ sơ (tên, ngành, khoá, bộ môn) **chỉ đến từ file import**; **email, mã sinh viên và mã giảng viên là khoá khớp và không bao giờ đổi**.
 
 | ID | Function | Actor | Ưu tiên | Yêu cầu và tiêu chí chấp nhận |
 | --- | --- | --- | --- | --- |

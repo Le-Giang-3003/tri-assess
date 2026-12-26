@@ -7,7 +7,7 @@ Mỗi thư mục có **một** nhiệm vụ. File nằm thẳng ở `docs/` là 
 
 `guides/Syllabus_SEP490_FPT.md` → `register/` (phiếu đăng ký v1.2) →
 `guides/Capstone_Huong-dan-chuan-bi-Review-va-Hoi-dong_v1.3.md` →
-Report 3 (SRS — `srs/` và bản nộp v1.1; hai bản lệch thì nhóm chưa chốt bên nào thắng) → `api/` →
+Report 3 (SRS — `srs/` và bản nộp v1.1; hai bản lệch thì **v1.1 thắng**, trừ các chỗ ghi ở đầu `srs/00-index.md`) → `api/` →
 `reports/Report4_Software_Design_Document_v1.1.docx` §2 (SDD — thiết kế DB) → `design/` →
 `archive/` (không dùng làm căn cứ).
 
@@ -21,7 +21,7 @@ cập nhật *từ code* trong cùng PR, nhưng hai nguồn gần như không ch
 | Thư mục | Nội dung | Ai đọc, khi nào |
 | --- | --- | --- |
 | `api/` | **Hợp đồng API.** `README.md` (envelope, mã lỗi, phân trang) + một file mỗi module. **Code tham chiếu trực tiếp các đường dẫn này** — đừng đổi tên, đừng di chuyển | Trước khi viết controller hoặc gọi API |
-| `srs/` | **SRS tách nhỏ** — 26 file trích từ Report 3 bản 29/10/2026 (`reports/old/`), để nạp đúng phần cần vào context thay vì cả SRS. Bắt đầu ở `00-index.md`: nó có bảng "việc đang làm → nạp file nào" | Trước mọi việc liên quan tới yêu cầu |
+| `srs/` | **SRS tách nhỏ** — 26 file trích từ Report 3 bản 29/10/2026 (`reports/old/`), quy tắc đã sửa theo v1.1 ngày 26/12/2026, để nạp đúng phần cần vào context thay vì cả SRS. Bắt đầu ở `00-index.md`: nó có bảng "việc đang làm → nạp file nào" | Trước mọi việc liên quan tới yêu cầu |
 | `vi/` | **Digest tiếng Việt của `srs/`** — 26 file `<base>.vi.md`, mỗi file tóm tắt **đúng một** nguồn tiếng Anh cùng base name. **Để hiểu nhanh, KHÔNG phải căn cứ**: nguồn tiếng Anh thắng khi lệch. Mỗi digest ghi `sha256` của nguồn, và `/check-sync.sh` báo đỏ khi nguồn đổi mà digest chưa viết lại | Khi cần nắm nhanh một phần SRS bằng tiếng Việt |
 | `reports/` | **Báo cáo nộp trường** đang hiệu lực: Report 1 Project Introduction v1.5, Report 2 Project Management Plan v1.6.1, Report 3 SRS v1.1, Report 4 SDD v1.1 — **cả bốn chỉ có `.docx`**. `old/` giữ bản trước: Report 3 và 4 có bản `.md` để grep (nguồn của `srs/`, và Report 4 §2.4 với danh sách 47 quy tắc *(app)*), cùng Report 5 Test, Report 6 User Guides, Report 7 Final — **ba báo cáo này chưa có bản mới thay**. Link ảnh `media/…image*.png` trong `.md` **chết** vì thư mục `media/` không commit; hình xem ở `diagrams/`. `backend-audit-2026-12-11*` là báo cáo rà soát, không phải bản nộp | Report 3 = bản nộp của yêu cầu; Report 4 §2 = nguồn thiết kế DB |
 | `register/` | **Phiếu đăng ký đề tài v1.2** (`.docx` + `.pdf`) và annex **Functional Requirements v2.0** (98 FR) | Khi tranh luận cái gì in/out of scope |

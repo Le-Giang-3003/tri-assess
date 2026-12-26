@@ -1,6 +1,20 @@
 # TriAssess — SRS đã tách nhỏ để nạp context
 
-**Nguồn:** `../reports/Report3_Software_Requirement_Specification.docx` (bản `.md` cùng thư mục, để grep), Record of Changes **29/10/2026** (SRS không ghi số phiên bản bên trong). 26 file dưới đây là **bản trích nguyên văn tiếng Anh**, không dịch, không diễn giải, không bổ sung. Nếu một file lệch so với SRS thì SRS đúng và file phải sinh lại.
+**Nguồn yêu cầu: `../reports/Report3_Software_Requirement_Specification_v1.1.docx`** (Giang chốt 26/12/2026). Khi file ở đây lệch với bản đó thì Report 3 v1.1 đúng, trừ các chỗ ở bảng dưới.
+
+26 file dưới đây ban đầu trích từ bản 29/10/2026 (`../reports/old/Report3_Software_Requirement_Specification.md`) nên **giữ cách đánh số § và mã `SCR-*` của bản đó**. Ngày 26/12/2026 các quy tắc lệch đã được sửa theo v1.1. Phần v1.1 không có (tiêu chí chấp nhận, đặc tả use case, §5.5, §5.6) vẫn hiệu lực ở đây cho tới khi được đưa vào Report 3.
+
+**Chỗ cố ý chưa theo v1.1** — v1.1 đang cũ hơn code hoặc trái nguồn cao hơn, chờ sửa Report 3:
+
+| Yêu cầu | v1.1 ghi | Giữ ở đây | Vì sao |
+|---|---|---|---|
+| `FR-ACD-01` | Ngày kỳ học bắt buộc | Tuỳ chọn | Code đã đổi ngày 26/12 |
+| `FR-ACD-02` | Sai một dòng thì không ghi gì | Dòng hợp lệ vẫn được ghi | Code và Report 4 §3.4.4; chờ chốt |
+| `FR-OBS-08` | Sinh viên xem được dossier | Sinh viên không xem được | Code chặn 403 từ 25/12; chờ chốt |
+| `FR-OBS-11` | Biên bản còn sửa được sau `Approved` (ghi là hạn chế) | Khoá | Code đã khoá từ 25/12 |
+| `FR-TRI-12` | Thành viên hội đồng bất kỳ xác nhận | Reviewer ở mốc ràng buộc | Student Guide §VIII |
+| `BR-26` | Không nhắc actor | Phủ mọi actor chính | Guide v1.3 |
+| `NFR-20` | Access token | GitHub App | Phiếu đăng ký v1.2 |
 
 **Bản tiếng Việt:** mỗi file dưới đây có một digest tóm tắt ở `../vi/<cùng-tên>.vi.md`. Digest là để **hiểu nhanh**, **không phải căn cứ** — file tiếng Anh ở đây thắng khi lệch. Sửa một file ở thư mục này thì **viết lại digest của nó** rồi chạy `./check-sync.sh --write-hashes` ở gốc repo, nếu không script sẽ báo đỏ.
 
@@ -65,7 +79,7 @@ Mỗi file FR chứa bảng FR của module **và** các mục đặc tả chi t
 | `33-messages.md` | SRS §5.3 — **19 thông báo** MSG-* kèm loại và ngữ cảnh | 3 |
 | `34-constraints-assumptions.md` | SRS §5.4 — C-1…C-9, A-1…A-9, **ràng buộc xếp lịch H1–H9**, 11 open issue chờ GVHD | 5 |
 | `35-assessment-model.md` | SRS §5.5.1–5.5.4, 5.5.6 — loại mốc và **outcome mode**, quy trình chung 7 bước, chuỗi Fall 2026, kết quả chuyển giữa các mốc, **3 khoá** | 6 |
-| `36-claim-catalogue.md` | SRS §5.5.5 — `SE-REVIEW-1` 11 nhận định · `SE-REVIEW-2` 13 · `SE-COMMITTEE-1.1` 25 · `SE-DEFENSE-1.2` ma trận điểm | 6 |
+| `36-claim-catalogue.md` | SRS §5.5.5 — `SE-REVIEW-1` 12 nhận định · `SE-REVIEW-2` 13 · `SE-COMMITTEE-1.1` 25 · `SE-DEFENSE-1.2` ma trận điểm | 6 |
 | `37-traceability.md` | SRS §5.6 — mapping use case → FR, và 8 FR không thuộc use case nào | 3 |
 
 ## Lưu ý khi dùng
