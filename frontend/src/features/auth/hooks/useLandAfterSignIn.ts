@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
-import { landingFor } from '@/app/router/landing';
+import { landingFor, type LoginState } from '@/app/router/landing';
 import { ROUTES } from '@/constants/routes';
 import { useSession } from '@/stores/session';
 
@@ -12,16 +12,16 @@ import { useSession } from '@/stores/session';
 export function useLandAfterSignIn() {
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from;
+  const state = location.state as LoginState | null;
 
   return useCallback(() => {
     const session = useSession.getState().session;
     if (!session) return;
     const target = session.privacyNotice.acknowledgementRequired
       ? ROUTES.privacyNotice
-      : landingFor(from, session.user.roles);
+      : landingFor(state, session.user.roles);
     if (window.location.pathname !== target) {
       void navigate(target, { replace: true });
     }
-  }, [from, navigate]);
+  }, [state, navigate]);
 }

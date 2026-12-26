@@ -7,8 +7,11 @@ interface SessionState {
   session: AuthSession | null;
   /** Lý do phiên vừa bị xoá — trang đăng nhập hiện lại cho người dùng. */
   endedReason: string | null;
+  /** Lúc người dùng tự bấm Đăng xuất; không có khi phiên hết hạn hay bị thu hồi. */
+  signedOutAt?: number;
   setSession: (session: AuthSession) => void;
   clearSession: (reason?: string) => void;
+  signOut: () => void;
   consumeEndedReason: () => string | null;
 }
 
@@ -24,8 +27,9 @@ export const useSession = create<SessionState>()(
     (set, get) => ({
       session: null,
       endedReason: null,
-      setSession: (session) => set({ session, endedReason: null }),
+      setSession: (session) => set({ session, endedReason: null, signedOutAt: undefined }),
       clearSession: (reason) => set({ session: null, endedReason: reason ?? null }),
+      signOut: () => set({ session: null, endedReason: null, signedOutAt: Date.now() }),
       consumeEndedReason: () => {
         const reason = get().endedReason;
         if (reason) set({ endedReason: null });
