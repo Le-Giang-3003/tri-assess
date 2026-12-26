@@ -10,7 +10,7 @@ import { createSnowfield } from './snowfield';
 import { paintSprites } from './sprites';
 import { type Box, type Scene, spaceBelowCard, type Stage } from './stage';
 import { createSummerNight } from './summer-night';
-import { createTet } from './tet';
+import { createTet, createTetHangings } from './tet';
 
 export interface SeasonOptions {
   shell: HTMLElement;
@@ -69,7 +69,9 @@ interface Settled {
 function createScene(season: Season, stage: Stage): Scene {
   switch (season) {
     case 'spring':
-      return stage.dark ? createFireworks(stage) : createTet(stage);
+      return stage.dark
+        ? { ...createFireworks(stage), hanging: createTetHangings(stage) }
+        : createTet(stage);
     case 'summer':
       return stage.dark ? createSummerNight(stage) : createSchoolyard(stage);
     case 'autumn':
