@@ -648,6 +648,7 @@
   "Cập nhật từ GitHub {0}": "Updated from GitHub {0}",
   "Chưa cập nhật từ GitHub lần nào": "Never updated from GitHub",
   "Đồng bộ lại": "Sync again",
+  "Tiến độ đồng bộ (ước lượng)": "Sync progress (estimated)",
   "Đang lấy dữ liệu từ GitHub…": "Fetching data from GitHub…",
   "Mỗi bạn đóng góp bao nhiêu?": "How much did each member contribute?",
   "Nhóm chưa khai repository — chưa có số liệu commit.": "The team has not registered a repository — no commit data yet.",
