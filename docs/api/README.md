@@ -21,7 +21,7 @@
 | Module | File | Phiên bản | Trạng thái | Endpoint | Cập nhật |
 | --- | --- | --- | --- | --- | --- |
 | AUTH — Xác thực | [auth.md](auth.md) | 1.2.0 | ✅ Đã hiện thực | 10 | 2026-12-15 |
-| USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.3.1 | ✅ Đã hiện thực | 26 | 2026-12-24 |
+| USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.4.0 | ✅ Đã hiện thực | 28 | 2026-12-26 |
 | ACD — Thiết lập học vụ | [acd.md](acd.md) | 3.0.0 | ✅ Đã hiện thực | 28 | 2026-12-26 |
 | REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.4.1 | ✅ Đã hiện thực | 21 | 2026-12-26 |
 | FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.1.0 | ✅ Đã hiện thực | 17 | 2026-11-20 |

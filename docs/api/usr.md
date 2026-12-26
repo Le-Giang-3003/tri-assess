@@ -2,12 +2,15 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.3.1** · 2026-12-24 |
-| Trạng thái | ✅ Đã hiện thực — 26 endpoint cho `FR-USR-01`…`FR-USR-06` (đủ 6 FR) |
+| Phiên bản | **1.4.0** · 2026-12-26 |
+| Trạng thái | ✅ Đã hiện thực — 28 endpoint cho `FR-USR-01`…`FR-USR-06` (đủ 6 FR) |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
-**Không có API sửa hồ sơ hay xoá người dùng.** Hồ sơ sinh viên (ngành, khoá) và nhóm chỉ đến từ import ở
-module ACD. Email, mã sinh viên, mã giảng viên không bao giờ đổi.
+**Không có API xoá người dùng.** Hồ sơ sinh viên, hồ sơ giảng viên và nhóm chỉ do import ở module ACD **tạo**.
+
+**`PUT /users/{id}` cho Admin sửa mọi thông tin của một tài khoản đã có**, kể cả email và mã số, thêm ở bản
+1.4.0. Đây là phần **rộng hơn `FR-USR-01`** của `docs/srs/11-fr-usr.md` (*"hồ sơ chỉ đổi qua import; email và mã
+số không bao giờ đổi"*). ⚠️ Chưa được GVHD chốt.
 
 **`POST /users` là ngoại lệ HẸP của `BR-06`** (*"tài khoản chỉ sinh ra từ import"*), thêm ở bản 1.3.0. Lý
 do: import cần một kỳ, tạo kỳ cần `ProgramManager`, cấp `ProgramManager` cần hồ sơ giảng viên, và hồ sơ
@@ -26,10 +29,12 @@ Mọi endpoint ở đây đi qua màn chặn `PRIVACY_NOTICE_REQUIRED`, **trừ*
 | `GET` | `/users` | `Admin` | Tra cứu người dùng | `200` `UserListItem[]` *(phân trang)* | `SCR-10` |
 | `POST` | `/users` | `Admin` | Tạo tay một tài khoản vận hành | `201` `UserDetail` | `SCR-10` |
 | `GET` | `/users/{id}` | `Admin` | Chi tiết một người | `200` `UserDetail` | `SCR-11` |
+| `PUT` | `/users/{id}` | `Admin` | Sửa email, họ tên, hồ sơ | `200` `UserDetail` | `SCR-11` |
 | `PUT` | `/users/{id}/roles/{role}` | `Admin` | Cấp một role | `200` `UserRoles` | `SCR-11` |
 | `DELETE` | `/users/{id}/roles/{role}` | `Admin` | Thu hồi một role | `200` `UserRoles` | `SCR-11` |
 | `POST` | `/users/{id}/deactivate` | `Admin` | Vô hiệu hoá tài khoản | `200` `UserActivation` | `SCR-11` |
 | `POST` | `/users/{id}/activate` | `Admin` | Kích hoạt lại | `200` `UserActivation` | `SCR-11` |
+| `POST` | `/users/{id}/password/reset` | `Admin` | Cấp lại mật khẩu cho người quên | `200` `UserPasswordReset` | `SCR-11` |
 | `POST` | `/users/{id}/github-username/release` | `Admin` | Gỡ GitHub username bị chiếm | `200` | `SCR-11` |
 | `GET` | `/audit-logs` | `Admin` | Xem nhật ký thay đổi | `200` `AuditLogItem[]` *(phân trang)* | `SCR-13` |
 | `PUT` | `/me/github-username` | `Student +self` | Khai GitHub username | `200` | `SCR-04` |
@@ -141,7 +146,7 @@ Mọi endpoint ở đây đi qua màn chặn `PRIVACY_NOTICE_REQUIRED`, **trừ*
 
 | Field | Kiểu | Bắt buộc | Ghi chú |
 | --- | --- | --- | --- |
-| `email` | string ≤256 | ✔ | Khoá nghiệp vụ, không đổi được sau khi tạo |
+| `email` | string ≤256 | ✔ | Khoá nghiệp vụ; đổi sau bằng `PUT /users/{id}` |
 | `fullName` | string ≤150 | ✔ | |
 | `password` | string | — | Để trống thì tài khoản **chỉ** đăng nhập bằng Google. Khai thì phải đạt `NFR-06`: ≥10 ký tự, có cả chữ và số |
 | `role` | `"Admin"` \| `"ProgramManager"` | — | Để trống thì tài khoản **chưa có role nào** và chưa gọi được endpoint nào; cấp sau ở `SCR-11`. `Lecturer`, `Student` bị từ chối bằng `VALIDATION_FAILED` |
@@ -198,6 +203,53 @@ Tài khoản tạo ra luôn `isActive: true`, `googleLinked: false` (gắn ở l
 
 ---
 
+## `PUT /users/{id}`
+
+**Quyền** `Admin` · `FR-USR-01` · dùng được cho mọi tài khoản, kể cả tài khoản đang gọi
+
+Thay **toàn bộ**: field tuỳ chọn để trống hoặc `null` là **xoá** giá trị cũ. Role và trạng thái có endpoint riêng.
+
+**Request**
+
+| Field | Kiểu | Bắt buộc | Ghi chú |
+| --- | --- | --- | --- |
+| `email` | string ≤256 | ✔ | Đổi email thì gỡ liên kết Google, huỷ link đặt lại mật khẩu cũ và đăng xuất người đó. Đổi chữ hoa/thường không tính là đổi. Admin đổi email của **chính mình** thì không bị đăng xuất |
+| `fullName` | string ≤150 | ✔ | |
+| `studentCode` | string ≤20 | Khi có hồ sơ sinh viên | |
+| `major` | string ≤50 | | |
+| `cohort` | string ≤10 | | |
+| `gitHubUsername` | string ≤39 | | Lưu chữ thường. Đang có mà để trống thì bị từ chối: gỡ phải qua `POST …/github-username/release` để có lý do |
+| `lecturerCode` | string ≤20 | Khi có hồ sơ giảng viên | |
+| `department` | string ≤100 | | |
+
+Field sinh viên chỉ nhận cho tài khoản có hồ sơ sinh viên, field giảng viên tương tự. Endpoint không tạo hồ sơ mới.
+
+```json
+{
+  "email": "gianglse184279@fpt.edu.vn", "fullName": "Lê Giang",
+  "studentCode": "SE184279", "major": "SE", "cohort": "K18", "gitHubUsername": "legiang-se184279",
+  "lecturerCode": null, "department": null
+}
+```
+
+**Response `200`** — `UserDetail` sau khi sửa
+
+**Lỗi riêng**
+
+| HTTP | `code` | Khi nào | Frontend nên làm |
+| --- | --- | --- | --- |
+| `400` | `VALIDATION_FAILED` | Sai định dạng, thiếu mã của hồ sơ đang có, hoặc gửi field của hồ sơ không có | `errors` chỉ đúng field |
+| `409` | `USER_EMAIL_TAKEN` | Email đã thuộc tài khoản khác | Báo ở `email` |
+| `409` | `STUDENT_CODE_TAKEN` | Mã sinh viên đã thuộc tài khoản khác | Báo ở `studentCode` |
+| `409` | `LECTURER_CODE_TAKEN` | Mã giảng viên đã thuộc tài khoản khác | Báo ở `lecturerCode` |
+| `409` | `GITHUB_USERNAME_TAKEN` | Username đang do sinh viên khác giữ | Báo ở `gitHubUsername` |
+
+**Ảnh hưởng tới import** — import nhận người cũ bằng email và mã số. File còn email hoặc mã cũ sẽ báo
+`IDENTITY_MISMATCH`; nếu **cả hai** đã đổi thì file cũ tạo ra người thứ hai. Import lại cũng **ghi đè** họ tên,
+ngành, khoá, bộ môn đã sửa tay.
+
+---
+
 ## `PUT /users/{id}/roles/{role}` · `DELETE /users/{id}/roles/{role}`
 
 Cấp (`PUT`) hoặc thu hồi (`DELETE`) **một** role. **Quyền** `Admin` · `FR-USR-01` · **không có body**.
@@ -229,6 +281,32 @@ Cấp (`PUT`) hoặc thu hồi (`DELETE`) **một** role. **Quyền** `Admin` ·
 **Response `200`** — `UserActivation`.
 
 **Lỗi riêng:** `409 LAST_ACTIVE_ADMIN` — vô hiệu hoá Admin cuối cùng đang hoạt động.
+
+---
+
+## `POST /users/{id}/password/reset`
+
+Cấp mật khẩu mới cho người dùng **quên mật khẩu** và liên hệ Admin. **Quyền** `Admin` · `FR-USR-01`
+
+⚠️ SRS chưa có chức năng này: `FR-AUTH-05` chỉ đặt lại qua email. Chưa được GVHD chốt.
+
+Không có body. Máy chủ tự sinh mật khẩu ngẫu nhiên đạt `NFR-06`; dùng được cả cho tài khoản trước đó chỉ đăng nhập
+Google. Mật khẩu cũ hết hiệu lực, khoá tạm được gỡ, mọi phiên bị đăng xuất, link đặt lại trong email cũ bị huỷ.
+Hệ thống **không gửi email**: Admin tự chuyển mật khẩu cho người dùng, và người dùng nên đổi lại ở `SCR-04`.
+
+**Response `200`** — `UserPasswordReset`, header `Cache-Control: no-store`
+
+```json
+{ "userId": 17, "temporaryPassword": "<mật khẩu mới>", "revokedSessionCount": 1 }
+```
+
+`temporaryPassword` **chỉ trả đúng một lần**, không endpoint nào đọc lại được.
+
+**Lỗi riêng**
+
+| HTTP | `code` | Khi nào | Frontend nên làm |
+| --- | --- | --- | --- |
+| 400 | `OWN_PASSWORD_RESET_NOT_ALLOWED` | Admin cấp cho chính mình | Dẫn sang trang tài khoản, nơi bắt nhập mật khẩu hiện tại |
 
 ---
 
@@ -597,6 +675,18 @@ export interface CreateUserBody {
   role?: 'Admin' | 'ProgramManager'; lecturerCode?: string; department?: string;
 }
 
+/** Body của `PUT /users/{id}` — thay toàn bộ, `null` là xoá giá trị cũ. */
+export interface UpdateUserBody {
+  email: string;
+  fullName: string;
+  studentCode: string | null;
+  major: string | null;
+  cohort: string | null;
+  gitHubUsername: string | null;
+  lecturerCode: string | null;
+  department: string | null;
+}
+
 export interface UserDetail {
   id: number; email: string; fullName: string; isActive: boolean; lastLoginAt: string | null;
   roles: UserRole[];
@@ -609,6 +699,8 @@ export interface UserDetail {
 }
 
 export interface UserRoles { userId: number; roles: UserRole[]; }
+/** `temporaryPassword` chỉ trả đúng một lần. */
+export interface UserPasswordReset { userId: number; temporaryPassword: string; revokedSessionCount: number; }
 export interface UserActivation { userId: number; isActive: boolean; revokedSessionCount: number; activeAssignments: Assignments; }
 export interface GitHubUsernameRelease { userId: number; releasedGitHubUsername: string; }
 
@@ -747,6 +839,7 @@ export interface UpdateSystemSettingRequest {
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.4.0 | 2026-12-26 | **`PUT /users/{id}`** — Admin sửa email, họ tên, hồ sơ sinh viên / giảng viên của mọi tài khoản. **`POST /users/{id}/password/reset`** — Admin cấp lại mật khẩu cho người quên, object mới `UserPasswordReset`. Mã lỗi mới `STUDENT_CODE_TAKEN`, `OWN_PASSWORD_RESET_NOT_ALLOWED`. Cả hai rộng hơn SRS, chưa được GVHD chốt | Thêm form sửa và nút cấp lại mật khẩu ở `SCR-11` (đã làm) |
 | 1.3.1 | 2026-12-24 | `GET /audit-logs`: `entityId` nhận tới **500** ký tự (trước là 64), đủ cho khoá của `RepoCommitFile` có đường dẫn file | Không cần làm gì |
 | 1.3.0 | 2026-12-12 | **`POST /users`** — tạo tay một tài khoản vận hành, ngoại lệ HẸP của `BR-06` để database trống thoát khỏi vòng lặp kỳ ⇄ PM ⇄ hồ sơ giảng viên. Chỉ cấp `Admin`/`ProgramManager`, chỉ tạo kèm hồ sơ giảng viên. Mã lỗi mới `USER_EMAIL_TAKEN`, `LECTURER_CODE_TAKEN`; object mới `CreateUserBody`. ⚠️ Chưa được GVHD chốt | Thêm form tạo tài khoản ở `SCR-10` (đã làm: nút *Thêm người dùng*, có chặn thoát khi còn dữ liệu chưa lưu). Mục *Import giảng viên* đã được gỡ khỏi khu Admin của thanh bên — Admin vào import qua khu Program Manager hoặc URL `/pm/imports` |
 | 1.2.0 | 2026-11-20 | **`FR-USR-02` cấu hình hệ thống**: 3 endpoint `/settings` (danh mục khoá ĐÓNG, giá trị được chuẩn hoá theo dạng). Object mới `SystemSetting`; mã lỗi mới `SETTING_NOT_FOUND`, `SETTING_VALUE_INVALID`. USR nay đủ 6 FR | Thêm màn cấu hình cho Admin; chọn widget theo `valueType`. Lưu ý `ai.enabled` chỉ là MẶC ĐỊNH cho kỳ mới — công tắc thật ở [ai.md](ai.md) |

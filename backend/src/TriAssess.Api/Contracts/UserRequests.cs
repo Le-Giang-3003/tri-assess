@@ -29,6 +29,17 @@ public sealed record CreateUserRequest(
     string? LecturerCode,
     string? Department);
 
+/// <summary>Body của <c>PUT /users/{id}</c> — <c>docs/api/usr.md</c>. Field tuỳ chọn để trống là xoá giá trị cũ.</summary>
+public sealed record UpdateUserRequest(
+    string? Email,
+    string? FullName,
+    string? StudentCode,
+    string? Major,
+    string? Cohort,
+    string? GitHubUsername,
+    string? LecturerCode,
+    string? Department);
+
 /// <summary>Body của <c>POST /users/{id}/github-username/release</c> — api doc §4.1.6.</summary>
 public sealed record ReleaseGitHubUsernameRequest(string? Reason);
 

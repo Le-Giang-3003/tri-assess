@@ -78,6 +78,9 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
           </Button>
         </form>
       )}
+      <p className="text-muted-foreground text-sm">
+        Không nhận được email? Liên hệ Admin để được cấp lại mật khẩu.
+      </p>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react';
+import { Pencil, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 
@@ -9,6 +9,7 @@ import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { Button } from '@/components/ui/button';
 import { COUNCIL_ROLE_LABEL, ROLE_LABEL } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 import { formatDateTime } from '@/lib/format';
@@ -21,6 +22,8 @@ import {
   useSetUserRole,
   useUser,
 } from '../api/usr-api';
+import { EditAccountForm } from '../components/EditAccountForm';
+import { PasswordReset } from '../components/PasswordReset';
 import type { UserDetail } from '../types';
 
 const USR_MESSAGES = {
@@ -327,7 +330,50 @@ function Profile({ user }: { user: UserDetail }) {
   );
 }
 
-/** SCR-11 · Chi tiết người dùng — FR-USR-01 (role, trạng thái), FR-USR-04 (gỡ GitHub username). */
+/** Khu hồ sơ: đọc, hoặc bấm Sửa để đổi ngay tại chỗ. */
+function ProfileSection({ user }: { user: UserDetail }) {
+  const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
+  return (
+    <Section
+      id="profile"
+      title="Hồ sơ"
+      aside={
+        !editing && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setSaved(false);
+              setEditing(true);
+            }}
+          >
+            <Pencil aria-hidden="true" />
+            Sửa tài khoản
+          </Button>
+        )
+      }
+    >
+      {editing ? (
+        <EditAccountForm
+          user={user}
+          onSaved={() => {
+            setSaved(true);
+            setEditing(false);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      ) : (
+        <div className="space-y-4">
+          {saved && <ActionSuccess>Đã lưu thông tin tài khoản.</ActionSuccess>}
+          <Profile user={user} />
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** SCR-11 · Chi tiết người dùng — FR-USR-01 (hồ sơ, role, trạng thái), FR-USR-04 (gỡ GitHub username). */
 export default function UserDetailPage() {
   const id = Number(useParams().id);
   const user = useUser(id);
@@ -371,9 +417,7 @@ export default function UserDetailPage() {
         {(u) => (
           <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
             <div className="space-y-6 xl:col-span-7">
-              <Section id="profile" title="Hồ sơ">
-                <Profile user={u} />
-              </Section>
+              <ProfileSection key={u.id} user={u} />
               <Section id="assignments" title="Phân công" aside="chìa khoá từng phòng">
                 <AssignmentList assignments={u.assignments} />
               </Section>
@@ -384,6 +428,9 @@ export default function UserDetailPage() {
               </Section>
               <Section id="activation" title="Trạng thái tài khoản">
                 <Activation user={u} />
+              </Section>
+              <Section id="password" title="Mật khẩu">
+                <PasswordReset key={u.id} user={u} />
               </Section>
               <Section id="github" title="GitHub username">
                 <GitHubRelease user={u} />

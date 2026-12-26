@@ -38,11 +38,23 @@ public static class UserErrors
         ErrorCodes.UserEmailTaken,
         "Email đã có tài khoản");
 
+    /// <summary>409 · Mã sinh viên đã có người giữ.</summary>
+    public static ConflictException StudentCodeTaken(string studentCode) => new(
+        $"Mã sinh viên {studentCode} đã thuộc một tài khoản khác.",
+        ErrorCodes.StudentCodeTaken,
+        "Mã sinh viên đã tồn tại");
+
     /// <summary>409 · Mã giảng viên đã có người giữ.</summary>
     public static ConflictException LecturerCodeTaken(string lecturerCode) => new(
         $"Mã giảng viên {lecturerCode} đã thuộc một tài khoản khác.",
         ErrorCodes.LecturerCodeTaken,
         "Mã giảng viên đã tồn tại");
+
+    /// <summary>400 · Tự đổi mật khẩu phải nhập mật khẩu hiện tại (FR-AUTH-03), không đi đường này.</summary>
+    public static BusinessRuleException OwnPasswordResetNotAllowed() => new(
+        "Không cấp lại mật khẩu cho chính mình. Đổi mật khẩu ở trang tài khoản của bạn.",
+        ErrorCodes.OwnPasswordResetNotAllowed,
+        "Không cấp lại mật khẩu cho chính mình");
 
     // ── FR-USR-04 · GitHub username ──────────────────────────────────────────────
 

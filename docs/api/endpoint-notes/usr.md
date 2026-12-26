@@ -7,7 +7,7 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**7 controller class · 32 action.** Mục lục cả 225 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/usr.md`](../usr.md), và **nó đúng khi hai bên lệch**.
+**7 controller class · 34 action.** Mục lục cả 227 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/usr.md`](../usr.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
@@ -17,7 +17,7 @@
 | [`PrivacyNoticeController`](#privacynoticecontroller) | `/api/v1/privacy-notice` | 2 |
 | [`PermissionReportsController`](#permissionreportscontroller) | `/api/v1/reports/permission` | 5 |
 | [`SystemSettingsController`](#systemsettingscontroller) | `/api/v1/settings` | 3 |
-| [`UsersController`](#userscontroller) | `/api/v1/users` | 8 |
+| [`UsersController`](#userscontroller) | `/api/v1/users` | 10 |
 
 ---
 
@@ -279,11 +279,11 @@ Giá trị được KIỂM và CHUẨN HOÁ theo dạng của khoá trước khi
 
 ## UsersController
 
-`/api/v1/users` · `UsersController.cs` · 8 action · lớp 1: `Admin`
+`/api/v1/users` · `UsersController.cs` · 10 action · lớp 1: `Admin`
 
 USR · Quản trị người dùng (FR-USR-01, FR-USR-04 phần gỡ username) — api doc §4.1.2–4.1.6.
 
-Chỉ `Admin`. Không có endpoint sửa hồ sơ hay xoá: hồ sơ sinh viên và nhóm chỉ đến từ import (BR-06, BR-20). `POST /users` là ngoại lệ HẸP của BR-06 — chỉ hai role vận hành, để database trống thoát khỏi vòng lặp kỳ ⇄ PM ⇄ hồ sơ giảng viên; lý do đầy đủ ở `CreateUserCommandHandler`. Controller không có `if` nghiệp vụ nào — mọi luật nằm trong handler.
+Chỉ `Admin`. Không có endpoint xoá; hồ sơ sinh viên và nhóm chỉ do import TẠO (BR-06, BR-20), `PUT /users/{id}` chỉ sửa hồ sơ đã có. `POST /users` là ngoại lệ HẸP của BR-06 — chỉ hai role vận hành, để database trống thoát khỏi vòng lặp kỳ ⇄ PM ⇄ hồ sơ giảng viên; lý do đầy đủ ở `CreateUserCommandHandler`. Controller không có `if` nghiệp vụ nào — mọi luật nằm trong handler.
 
 ### `GET /api/v1/users`
 
@@ -308,6 +308,14 @@ Lỗi: FORBIDDEN_ROLE · NOT_FOUND.
 FR-USR-01 · Tạo tay một tài khoản vận hành (ngoại lệ hẹp của BR-06).
 
 Lỗi: VALIDATION_FAILED · USER_EMAIL_TAKEN · LECTURER_CODE_TAKEN · PROGRAM_MANAGER_REQUIRES_LECTURER · FORBIDDEN_ROLE.
+
+### `PUT /api/v1/users/{id:int}`
+
+*Action* `Update` · *Quyền* kế thừa lớp controller
+
+FR-USR-01 · Sửa email, họ tên và hồ sơ sinh viên / giảng viên của một tài khoản.
+
+Thay toàn bộ. Đổi email thì gỡ liên kết Google và đăng xuất người đó. Lỗi: VALIDATION_FAILED · USER_EMAIL_TAKEN · STUDENT_CODE_TAKEN · LECTURER_CODE_TAKEN · GITHUB_USERNAME_TAKEN · CONFLICT · FORBIDDEN_ROLE · NOT_FOUND.
 
 ### `PUT /api/v1/users/{id:int}/roles/{role}`
 
@@ -340,6 +348,14 @@ Lỗi: LAST_ACTIVE_ADMIN · CONFLICT · FORBIDDEN_ROLE · NOT_FOUND.
 FR-USR-01 · Kích hoạt lại tài khoản. Idempotent.
 
 Lỗi: FORBIDDEN_ROLE · NOT_FOUND.
+
+### `POST /api/v1/users/{id:int}/password/reset`
+
+*Action* `ResetPassword` · *Quyền* kế thừa lớp controller
+
+FR-USR-01 · Cấp lại mật khẩu cho người dùng quên mật khẩu; mật khẩu mới chỉ trả một lần.
+
+Lỗi: OWN_PASSWORD_RESET_NOT_ALLOWED · CONFLICT · FORBIDDEN_ROLE · NOT_FOUND.
 
 ### `POST /api/v1/users/{id:int}/github-username/release`
 
