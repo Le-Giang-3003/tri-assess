@@ -91,28 +91,36 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
     <div className="space-y-8">
       <div>
         <h3 className="text-sm font-semibold">Tính năng</h3>
-        <ul
-          className="record-scroll divide-border border-border mt-2 divide-y border-y"
-          aria-label="Tính năng của phiên bản"
-          tabIndex={0}
-        >
-          {detail.features.map((f) => (
-            <li
-              key={f.id}
-              className="grid gap-x-4 py-2 text-sm sm:grid-cols-[6rem_minmax(0,1fr)_auto]"
-            >
-              <span className="figures font-medium">{f.code}</span>
-              <span className="min-w-0">
-                {f.title}
-                <span className="text-muted-foreground block text-xs">{f.actorName}</span>
-              </span>
-              <span className="flex gap-2 text-xs">
-                <StatusTag>{PRIORITY_LABEL[f.priority]}</StatusTag>
-                {f.isOutOfScope && <StatusTag>Ngoài phạm vi</StatusTag>}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {detail.features.length === 0 ? (
+          <p className="text-muted-foreground mt-2 text-sm">
+            {detail.version.sequence === 1
+              ? 'Phiếu gốc chỉ có file. Trưởng nhóm khai tính năng ở phiên bản sau.'
+              : 'Chưa có tính năng nào.'}
+          </p>
+        ) : (
+          <ul
+            className="record-scroll divide-border border-border mt-2 divide-y border-y"
+            aria-label="Tính năng của phiên bản"
+            tabIndex={0}
+          >
+            {detail.features.map((f) => (
+              <li
+                key={f.id}
+                className="grid gap-x-4 py-2 text-sm sm:grid-cols-[6rem_minmax(0,1fr)_auto]"
+              >
+                <span className="figures font-medium">{f.code}</span>
+                <span className="min-w-0">
+                  {f.title}
+                  <span className="text-muted-foreground block text-xs">{f.actorName}</span>
+                </span>
+                <span className="flex gap-2 text-xs">
+                  <StatusTag>{PRIORITY_LABEL[f.priority]}</StatusTag>
+                  {f.isOutOfScope && <StatusTag>Ngoài phạm vi</StatusTag>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div>
         <h3 className="text-sm font-semibold">Record of Changes</h3>
@@ -159,14 +167,17 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
   const patch = usePatchVersion(detail.version.id);
   const submit = useSubmitVersion(detail.version.id);
   const [sent, trackUpload] = useUploadProgress();
+  // Phiếu gốc thường chưa có tính năng nào, nên bản đầu tiên của nhóm mở sẵn một dòng trống.
   const [features, setFeatures] = useState<FeatureInput[]>(
-    detail.features.map(({ code, title, actorName, priority, isOutOfScope }) => ({
-      code,
-      title,
-      actorName,
-      priority,
-      isOutOfScope,
-    })),
+    detail.features.length === 0
+      ? [emptyFeature()]
+      : detail.features.map(({ code, title, actorName, priority, isOutOfScope }) => ({
+          code,
+          title,
+          actorName,
+          priority,
+          isOutOfScope,
+        })),
   );
   const [changes, setChanges] = useState<ChangeRow[]>(
     detail.changes.map((c) => ({
@@ -319,7 +330,7 @@ function SupervisorActions({
             label="Chốt baseline"
             hold
             confirmLabel={`Giữ để chốt v${version.versionLabel} làm baseline`}
-            disabled={!baselineDeadline}
+            disabled={!baselineDeadline || version.featureCount === 0}
             consequence={
               <>
                 Mỗi nhóm một baseline. Sau khi chốt, phạm vi đóng: nhóm không tạo được phiên bản
@@ -340,6 +351,12 @@ function SupervisorActions({
       {version.status === 'Approved' && !baselineDeadline && (
         <p className="text-muted-foreground text-xs">
           Kỳ chưa đặt hạn chốt baseline — Program Manager đặt ở màn Kỳ học.
+        </p>
+      )}
+      {version.status === 'Approved' && version.featureCount === 0 && (
+        <p className="text-muted-foreground text-xs">
+          Bản này chưa có tính năng nào nên chưa chốt baseline được. Trưởng nhóm khai tính năng ở
+          phiên bản mới rồi gửi bạn duyệt.
         </p>
       )}
       {review.error && <ProblemNotice flash error={review.error} messages={REG_MESSAGES} />}
@@ -472,22 +489,16 @@ function InitialUpload({ teamId }: { teamId: number }) {
   const upload = useUploadInitialVersion(teamId);
   const [sent, trackUpload] = useUploadProgress();
   const [file, setFile] = useState<File | null>(null);
-  const [features, setFeatures] = useState<FeatureInput[]>([emptyFeature()]);
-  const valid =
-    !!file &&
-    features.length > 0 &&
-    features.every((f) => f.code.trim() && f.title.trim() && f.actorName.trim());
   return (
     <div className="space-y-4">
       <Note icon={Info}>
-        Nhóm chưa có phiếu gốc. Nạp file phiếu v1.0 đã đăng ký cùng danh sách tính năng trong một
-        lần — bản này vào thẳng Đã duyệt và không sửa được.
+        Nhóm chưa có phiếu gốc. Nạp file phiếu v1.0 đã đăng ký — bản này vào thẳng Đã duyệt và không
+        sửa được. Trưởng nhóm khai tính năng ở phiên bản sau.
       </Note>
       <label htmlFor="v1-file" className="block text-sm font-medium">
         File phiếu v1.0
       </label>
       <RegistrationFileInput id="v1-file" onChange={setFile} />
-      <FeatureEditor rows={features} onChange={setFeatures} />
       {upload.error && <ProblemNotice flash error={upload.error} messages={REG_MESSAGES} />}
       <InlineConfirm
         variant="create"
@@ -498,22 +509,11 @@ function InitialUpload({ teamId }: { teamId: number }) {
           </>
         }
         confirmLabel="Nạp phiếu"
-        disabled={!valid}
-        consequence={`Nạp ${file?.name ?? 'file'} với ${features.length} tính năng. Không có bước thứ hai để thêm tính năng vào v1.0.`}
+        disabled={!file}
+        consequence={`Nạp ${file?.name ?? 'file'} làm phiếu gốc v1.0. Mỗi nhóm chỉ nạp một lần, sau đó không thay file được.`}
         pending={upload.isPending}
         sent={sent}
-        onConfirm={() =>
-          upload.mutateAsync({
-            file: file!,
-            onUploadProgress: trackUpload(),
-            features: features.map((f) => ({
-              ...f,
-              code: f.code.trim(),
-              title: f.title.trim(),
-              actorName: f.actorName.trim(),
-            })),
-          })
-        }
+        onConfirm={() => upload.mutateAsync({ file: file!, onUploadProgress: trackUpload() })}
       />
     </div>
   );

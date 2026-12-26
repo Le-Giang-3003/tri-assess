@@ -10,14 +10,14 @@
   "endpoints": [
     {
       "id": "REG-01",
-      "name": "Nạp phiếu v1.0 kèm tính năng",
+      "name": "Nạp phiếu v1.0",
       "method": "POST",
       "path": "/teams/{{teamId}}/registration-versions/v1",
       "auth": "lecturer",
       "role": "ProgramManager | Lecturer +supervisor(team)",
       "fr": "FR-REG-01",
       "ok": 201,
-      "in": "`multipart/form-data`: `file` (`.docx`|`.pdf`, ≤ 50 MB) **và** `features[n].code` ≤ 20 / `.title` ≤ 300 / `.actorName` ≤ 100 (bắt buộc), `.priority` (`Must` mặc định), `.isOutOfScope`. Phải có ≥ 1 tính năng",
+      "in": "`multipart/form-data`: `file` (`.docx`|`.pdf`, ≤ 50 MB) **bắt buộc**. Tuỳ chọn: `features[n].code` ≤ 20 / `.title` ≤ 300 / `.actorName` ≤ 100, `.priority` (`Must` mặc định), `.isOutOfScope`",
       "out": "RegistrationVersionDetail { version (status `Approved`, `isEditable: false`, `sha256`), features[], changes: [] } + header `Location`",
       "err": "400 REGISTRATION_FILE_REQUIRED · 409 REGISTRATION_INITIAL_VERSION_EXISTS",
       "form": [
@@ -28,7 +28,7 @@
         { "key": "features[0].priority", "value": "Must" },
         { "key": "features[0].isOutOfScope", "value": "false" }
       ],
-      "note": "File **và** danh sách tính năng phải đi trong **cùng một lần gọi** — bản `1.0` vào thẳng `Approved` và không sửa được sau đó. Nhóm demo đã có phiếu gốc nên request này trả `409`; dùng nhóm mới tạo ở `ACD-12` để lấy `201`."
+      "note": "Chỉ gửi `file` cũng được `201` với `features: []`; khi đó chốt baseline bản này nhận `400 REGISTRATION_FEATURES_REQUIRED`. Bản `1.0` vào thẳng `Approved` và không sửa được sau đó. Nhóm demo đã có phiếu gốc nên request này trả `409`; dùng nhóm mới tạo ở `ACD-12` để lấy `201`."
     },
     {
       "id": "REG-02",
@@ -106,7 +106,7 @@
       "ok": 200,
       "in": "`multipart/form-data`: `file` (`.docx`|`.pdf`, ≤ 50 MB) **bắt buộc**",
       "out": "RegistrationVersion `status = Submitted`, có `sha256` của file",
-      "err": "400 REGISTRATION_FILE_REQUIRED · 423 REGISTRATION_INITIAL_VERSION_IMMUTABLE · 409 REGISTRATION_VERSION_NOT_DRAFT",
+      "err": "400 REGISTRATION_FILE_REQUIRED · 400 REGISTRATION_FEATURES_REQUIRED kèm `versionLabel` · 423 REGISTRATION_INITIAL_VERSION_IMMUTABLE · 409 REGISTRATION_VERSION_NOT_DRAFT",
       "form": [{ "key": "file", "type": "file" }],
       "note": "Hiện `sha256` cho nhóm để họ đối chiếu được bản mình đang giữ."
     },
@@ -150,7 +150,7 @@
       "ok": 200,
       "in": "**Không có body**",
       "out": "RegistrationVersion `status = Baseline`, `baselineAt` có giá trị. **Mọi thành viên nhóm** nhận thông báo",
-      "err": "409 REGISTRATION_VERSION_NOT_APPROVED · 409 BASELINE_DEADLINE_NOT_SET kèm `termCode` · 400 BASELINE_DEADLINE_PASSED kèm `baselineDeadline` · 409 REGISTRATION_BASELINE_EXISTS",
+      "err": "409 REGISTRATION_VERSION_NOT_APPROVED · 400 REGISTRATION_FEATURES_REQUIRED kèm `versionLabel` · 409 BASELINE_DEADLINE_NOT_SET kèm `termCode` · 400 BASELINE_DEADLINE_PASSED kèm `baselineDeadline` · 409 REGISTRATION_BASELINE_EXISTS",
       "note": "Mỗi nhóm **một** baseline, chỉ chốt được **trước** `Term.baselineDeadline`. Gỡ hạn bằng `ACD-04` (`clearBaselineDeadline: true`) để lấy `BASELINE_DEADLINE_NOT_SET`; đặt hạn về quá khứ để lấy `BASELINE_DEADLINE_PASSED`. Sau khi chốt, nhóm **không tạo được phiên bản nào nữa**."
     },
     {

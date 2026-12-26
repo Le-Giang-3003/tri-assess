@@ -660,7 +660,7 @@ Mục tiêu: vòng đời phiếu đăng ký và **ba khoá** của module.
 
 | # | Mục tiêu / Lý do | Request | Input | Expected output |
 | --- | --- | --- | --- | --- |
-| **R-01** | Nạp phiếu gốc v1 | `POST /teams/{id}/registration-versions/v1` (PM/Lecturer) · `multipart` | `file` = PDF phiếu + `features[]` | `201`. Đã có → `409 REGISTRATION_INITIAL_VERSION_EXISTS` |
+| **R-01** | Nạp phiếu gốc v1 | `POST /teams/{id}/registration-versions/v1` (PM/Lecturer) · `multipart` | `file` = PDF phiếu; `features[]` tuỳ chọn | `201`. Đã có → `409 REGISTRATION_INITIAL_VERSION_EXISTS` |
 | **R-02** | Phiếu gốc là bất biến | `PATCH /registration-versions/{v1Id}` | — | `400` · `REGISTRATION_INITIAL_VERSION_IMMUTABLE` |
 | **R-03** | Nhóm tạo phiên bản mới | `POST /teams/{id}/registration-versions` (Student leader) | — | `201` · `Draft`. Chưa có v1 → `400 REGISTRATION_INITIAL_VERSION_MISSING`. Đang có bản chờ duyệt → `409 REGISTRATION_VERSION_PENDING` |
 | **R-04** | Sửa nội dung | `PATCH /registration-versions/{id}` | `{"features":[{"code":"F01","title":"...","actorName":"Tài xế","priority":"Must","isOutOfScope":false}],"changes":[{"changeType":"Add","description":"Thêm tính năng F01","reference":"BM03 §2"}]}` | `200`. Không phải `Draft` → `400 REGISTRATION_VERSION_NOT_DRAFT` |
@@ -670,7 +670,7 @@ Mục tiêu: vòng đời phiếu đăng ký và **ba khoá** của module.
 | **R-07** | ⭐ Lớp 2 — GVHD **của nhóm khác** duyệt | `POST /registration-versions/{id}/approve` bằng Lecturer không hướng dẫn nhóm đó | — | `403` · `FORBIDDEN_ASSIGNMENT` |
 | **R-08** | GVHD đúng duyệt | Cùng endpoint, đúng GVHD | — | `200`. Chưa `Submitted` → `400 REGISTRATION_VERSION_NOT_SUBMITTED` |
 | **R-09** | Trả lại **phải có lý do** | `POST /registration-versions/{id}/return` | `{"comment":""}` | `400` · `REGISTRATION_RETURN_COMMENT_REQUIRED` |
-| **R-10** | ⭐ **Khoá 1 — chốt baseline** (`BR-25`) | `POST /registration-versions/{id}/baseline` (Lecturer) | — | `200`. Chưa `Approved` → `400 REGISTRATION_VERSION_NOT_APPROVED`; kỳ chưa đặt hạn → `400 BASELINE_DEADLINE_NOT_SET`; quá hạn → `400 BASELINE_DEADLINE_PASSED`; đã có → `409 REGISTRATION_BASELINE_EXISTS` |
+| **R-10** | ⭐ **Khoá 1 — chốt baseline** (`BR-25`) | `POST /registration-versions/{id}/baseline` (Lecturer) | — | `200`. Chưa `Approved` → `400 REGISTRATION_VERSION_NOT_APPROVED`; chưa có tính năng → `400 REGISTRATION_FEATURES_REQUIRED`; kỳ chưa đặt hạn → `400 BASELINE_DEADLINE_NOT_SET`; quá hạn → `400 BASELINE_DEADLINE_PASSED`; đã có → `409 REGISTRATION_BASELINE_EXISTS` |
 | **R-11** | Tạo use case | `POST /teams/{id}/use-cases` (Student) | `{"code":"UC-01","name":"Đặt chỗ trước","featureId":5,"registeredInReport3":true,"transactionCount":3,"teamStatus":"Planned"}` | `201`. Trùng mã → `409 USE_CASE_CODE_TAKEN` |
 | **R-12** | **Tính năng phải nằm trong baseline** | Cùng endpoint, `featureId` ngoài baseline | — | `400` · `USE_CASE_FEATURE_NOT_IN_BASELINE` |
 | **R-13** | ⭐ **Khoá 2 — GVHD xác nhận use case** | `POST /teams/{id}/use-cases/confirm` (Lecturer của nhóm) | `{"useCaseIds":[1,2,3]}` | `200` |

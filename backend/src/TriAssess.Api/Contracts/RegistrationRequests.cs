@@ -13,20 +13,17 @@ namespace TriAssess.Api.Contracts;
 /// (FR-REG-01).
 /// </summary>
 /// <remarks>
-/// <c>multipart</c> chứ không JSON vì FR-REG-01 là "tải phiếu v1.0 <b>kèm</b> danh sách tính
-/// năng": file và tính năng phải vào cùng một lần gọi, nếu không sẽ có lúc tồn tại một bản v1.0
-/// không có tính năng nào — và v1.0 thì không sửa được nữa (BR-25).
-/// <para>
-/// Client gửi tính năng theo cú pháp form lồng của ASP.NET: <c>features[0].code</c>,
+/// Chỉ <c>file</c> là bắt buộc. Danh sách tính năng do trưởng nhóm khai ở phiên bản sau
+/// (FR-REG-02). Client nào muốn gửi kèm thì gửi trong CÙNG lần gọi này, vì v1.0 không sửa được
+/// nữa (BR-25), theo cú pháp form lồng của ASP.NET: <c>features[0].code</c>,
 /// <c>features[0].title</c>, …
-/// </para>
 /// </remarks>
 public sealed record LoadInitialRegistrationVersionRequest
 {
     /// <summary>File phiếu đăng ký. Chỉ nhận <c>.docx</c> và <c>.pdf</c>.</summary>
     public IFormFile? File { get; init; }
 
-    /// <summary>Tính năng khai trong phiếu gốc. Phải có ít nhất một.</summary>
+    /// <summary>Tính năng của phiếu gốc. Bỏ trống được.</summary>
     public List<RegisteredFeatureItem>? Features { get; init; }
 }
 

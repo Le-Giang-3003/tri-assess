@@ -143,6 +143,23 @@ public sealed class RegistrationVersionTests : IDisposable
     }
 
     [Fact]
+    public async Task Nap_phieu_v1_chi_co_file_van_tao_ban_Approved_va_leader_tao_duoc_ban_sau()
+    {
+        var (teamId, leaderId, supervisorId, _) = Scenario();
+
+        var result = await LoadInitial(supervisorId, RoleNames.Lecturer)
+            .Handle(InitialCommand(teamId), default);
+
+        result.Version.Status.Should().Be(RegistrationVersionStatuses.Approved);
+        result.Features.Should().BeEmpty();
+
+        var draft = await CreateVersion(leaderId).Handle(
+            new CreateRegistrationVersionCommand(teamId), default);
+
+        draft.Version.IsEditable.Should().BeTrue("đây là nơi trưởng nhóm khai tính năng");
+    }
+
+    [Fact]
     public async Task Nap_phieu_v1_lan_hai_thi_bi_REGISTRATION_INITIAL_VERSION_EXISTS()
     {
         var (teamId, _, supervisorId, _) = Scenario();
@@ -439,6 +456,25 @@ public sealed class RegistrationVersionTests : IDisposable
             expected, "mã băm phải là băm THẬT của file đã gửi, nếu không thì NFR-12 vô nghĩa");
     }
 
+    [Fact]
+    public async Task Gui_phien_ban_chua_co_tinh_nang_thi_bi_REGISTRATION_FEATURES_REQUIRED()
+    {
+        var (teamId, leaderId, _, _) = Scenario();
+        _db.AddRegistrationVersion(teamId);
+        var draft = await CreateVersion(leaderId).Handle(new CreateRegistrationVersionCommand(teamId), default);
+
+        var act = () => Submit(leaderId).Handle(
+            new SubmitRegistrationVersionCommand(
+                draft.Version.Id, "phieu-v11.docx", new MemoryStream("noi dung v1.1"u8.ToArray())),
+            default);
+
+        (await act.Should().ThrowAsync<BusinessRuleException>())
+            .Which.Code.Should().Be(ErrorCodes.RegistrationFeaturesRequired);
+
+        (await _db.Context.RegistrationFormVersions.AsNoTracking().SingleAsync(v => v.Id == draft.Version.Id))
+            .Status.Should().Be(RegistrationVersionStatuses.Draft);
+    }
+
     // ── FR-REG-04 · Duyệt và trả lại ───────────────────────────────────────────
 
     [Fact]
@@ -481,7 +517,7 @@ public sealed class RegistrationVersionTests : IDisposable
         var (teamId, leaderId, supervisorId, _) = Scenario();
         _db.AddRegistrationVersion(teamId, featureCodes: "FR-01");
         var submitted = _db.AddRegistrationVersion(
-            teamId, sequence: 2, status: RegistrationVersionStatuses.Submitted);
+            teamId, sequence: 2, status: RegistrationVersionStatuses.Submitted, featureCodes: "FR-01");
 
         var returned = await Return(supervisorId).Handle(
             new ReturnRegistrationVersionCommand(submitted.Id, "Thiếu Record of Changes cho FR-02"),
@@ -551,6 +587,22 @@ public sealed class RegistrationVersionTests : IDisposable
             notice.ProjectCode.Should().Be("FA26SE121");
             notice.VersionLabel.Should().Be("1.0");
         });
+    }
+
+    [Fact]
+    public async Task Chot_baseline_ban_chua_co_tinh_nang_thi_bi_REGISTRATION_FEATURES_REQUIRED()
+    {
+        var (teamId, _, supervisorId, _) = Scenario();
+        var approved = _db.AddRegistrationVersion(teamId);
+
+        var act = () => SetBaseline(supervisorId).Handle(
+            new SetRegistrationBaselineCommand(approved.Id), default);
+
+        (await act.Should().ThrowAsync<BusinessRuleException>()).Which.Code.Should().Be(
+            ErrorCodes.RegistrationFeaturesRequired,
+            "sau baseline không tạo được phiên bản nào nữa, nên chốt v1.0 rỗng là khoá nhóm vĩnh viễn");
+
+        _emailSender.BaselineNotices.Should().BeEmpty("chốt thất bại thì không gửi thông báo");
     }
 
     [Fact]

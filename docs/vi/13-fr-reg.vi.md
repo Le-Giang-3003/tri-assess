@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/13-fr-reg.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `13-fr-reg.md` · sha256 `0f631562472a1d092216178761828b03d701f0e0d7e169ad1c0fa7f9140204b3` |
+| Đồng bộ với | `13-fr-reg.md` · sha256 `745842f44e927ffb77de286c7e5ad31f3e5dcfb2b3c246b66871394ac23efbed` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -12,11 +12,11 @@
 
 | ID | Function | Actor | Ưu tiên | Yêu cầu và tiêu chí chấp nhận |
 | --- | --- | --- | --- | --- |
-| `FR-REG-01` | Nạp phiên bản đăng ký 1.0 | PM, SUP | **Must** | Upload phiếu đăng ký bản 1.0 kèm danh sách feature.<br>• **Tạo thẳng ở trạng thái `Approved`; KHÔNG BAO GIỜ sửa được** (`BR-25`) |
+| `FR-REG-01` | Nạp phiên bản đăng ký 1.0 | PM, SUP | **Must** | Upload **file** phiếu đăng ký bản 1.0.<br>• **Tạo thẳng ở trạng thái `Approved`; KHÔNG BAO GIỜ sửa được** (`BR-25`).<br>• **Không bắt khai danh sách feature**; LDR khai ở bản sau (`FR-REG-02`) |
 | `FR-REG-02` | Tạo phiên bản và Record of Changes | LDR | **Must** | Tạo bản mới từ bản mới nhất, sửa feature, viết Record of Changes.<br>• Feature **được chép từ bản trước**.<br>• Mỗi dòng thay đổi là `Added`, `Modified` hoặc `Deleted` và **nối với một action item của Review 1** hoặc **nêu lý do khác**.<br>• **Bị chặn ngay khi đã có baseline** |
-| `FR-REG-03` | Nộp phiên bản đăng ký | LDR | **Must** | Nộp một bản cho GVHD.<br>• **File đính kèm là BẮT BUỘC**; lưu **SHA-256** của nó |
+| `FR-REG-03` | Nộp phiên bản đăng ký | LDR | **Must** | Nộp một bản cho GVHD.<br>• **File đính kèm là BẮT BUỘC**; lưu **SHA-256** của nó.<br>• Bản đó **có ít nhất một feature** |
 | `FR-REG-04` | Duyệt hoặc trả lại phiên bản | SUP | **Must** | Duyệt hoặc trả lại một bản đã nộp.<br>• **Trả lại bắt buộc có nhận xét** |
-| `FR-REG-05` | Đánh dấu baseline | SUP | **Must** | Đánh dấu một bản đã duyệt làm baseline.<br>• **Chỉ trước hạn baseline của kỳ**; **một baseline mỗi nhóm**; **nhóm được thông báo** |
+| `FR-REG-05` | Đánh dấu baseline | SUP | **Must** | Đánh dấu một bản đã duyệt làm baseline.<br>• Bản đó **có ít nhất một feature**.<br>• **Chỉ trước hạn baseline của kỳ**; **một baseline mỗi nhóm**; **nhóm được thông báo** |
 | `FR-REG-06` | Quản lý use case register | LDR | **Must** | Quản lý use case register (mã, tên, feature, có đăng ký trong Report 3 không, số transaction, trạng thái).<br>• **Đã có baseline thì feature phải thuộc về baseline đó**.<br>• Use case bị bỏ hoặc bị đổi **cần ghi chú**.<br>• **Sửa được tới khi bộ minh chứng của Council 1.1 bị niêm phong** — mốc ràng buộc đầu tiên của chuỗi, nơi nhận định `B1` và `B2` **đếm** use case |
 | `FR-REG-07` | Xác nhận trạng thái use case | SUP | **Must** | Xác nhận trạng thái use case của nhóm.<br>• Từng cái hoặc hàng loạt; **đổi trạng thái về sau XOÁ xác nhận** |
 | `FR-REG-08` | Đăng ký demo workflow | LDR | **Must** | Đăng ký demo workflow kèm use case được phủ, actor, tiền điều kiện, kết quả mong đợi, người trình bày và thời lượng.<br>• **4–7 workflow**; **ít nhất một có luồng ngoại lệ**; **mọi actor chính đều xuất hiện** (không thì cảnh báo) |
@@ -31,7 +31,7 @@
 
 **Trường dữ liệu:** số phiên bản; danh sách feature (mã, actor, ưu tiên, trong hay ngoài phạm vi); dòng Record of Changes (`Added` / `Modified` / `Deleted`, action item được nối hoặc lý do); file đính kèm kèm **SHA-256**; nhận xét khi trả lại.
 
-**Luật kiểm:** nộp thì **bắt buộc có file**. Trả lại **bắt buộc có nhận xét**. **Đã có baseline thì không tạo bản mới được.** Feature trong use case register **phải thuộc baseline**.
+**Luật kiểm:** nộp thì **bắt buộc có file và ít nhất một feature**. Bản không có feature nào **không chốt baseline được**. Trả lại **bắt buộc có nhận xét**. **Đã có baseline thì không tạo bản mới được.** Feature trong use case register **phải thuộc baseline**.
 
 **Luồng bình thường:** `Draft` → `Submitted` → `Approved` → `Baseline`. **Bản 1.0 tạo ra đã là `Approved` và bất biến** (`BR-25`). GVHD đánh dấu **một** bản đã duyệt làm baseline **trước hạn baseline**, và nhóm được thông báo.
 

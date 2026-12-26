@@ -160,7 +160,7 @@ public sealed class RegEndpointTests(ApiTestFixture fixture)
     }
 
     [Fact]
-    public async Task Nap_phieu_v1_khong_khai_tinh_nang_nao_thi_bi_400_VALIDATION_FAILED()
+    public async Task Nap_phieu_v1_chi_co_file_tra_201_nhung_chua_chot_baseline_duoc()
     {
         var scenario = await ScenarioAsync("N05");
 
@@ -168,11 +168,17 @@ public sealed class RegEndpointTests(ApiTestFixture fixture)
             $"/api/v1/teams/{scenario.TeamId}/registration-versions/v1",
             TriAssessApiFactory.RegistrationFormUpload());
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Created, "GVHD chỉ nạp file, nhóm khai tính năng sau");
 
-        var problem = await response.ReadProblemAsync();
-        problem.Code.Should().Be("VALIDATION_FAILED");
-        problem.Errors.Should().ContainKey("features");
+        var data = (await response.Content.ReadFromJsonAsync<JsonElement>(Json)).GetProperty("data");
+        data.GetProperty("features").GetArrayLength().Should().Be(0);
+
+        var baseline = await scenario.Supervisor.PostAsync(
+            $"/api/v1/registration-versions/{data.GetProperty("version").GetProperty("id").GetInt32()}/baseline",
+            content: null);
+
+        baseline.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await baseline.ReadProblemAsync()).Code.Should().Be("REGISTRATION_FEATURES_REQUIRED");
     }
 
     // ── FR-REG-02 · Phiên bản mới và Record of Changes ──────────────────────────

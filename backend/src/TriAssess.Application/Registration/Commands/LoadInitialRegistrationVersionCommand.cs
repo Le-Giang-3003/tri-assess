@@ -11,12 +11,12 @@ using TriAssess.Domain.Registration;
 namespace TriAssess.Application.Registration.Commands;
 
 /// <summary>
-/// FR-REG-01 · Nạp phiếu đăng ký v1.0 của một nhóm kèm danh sách tính năng — api doc §4.3.
+/// FR-REG-01 · Nạp file phiếu đăng ký v1.0 của một nhóm — <c>docs/api/reg.md</c>.
 /// </summary>
 /// <param name="TeamId">Nhóm được nạp phiếu.</param>
 /// <param name="FileName">Tên file gốc; quyết định phần mở rộng được phép.</param>
 /// <param name="Content">Nội dung file. Handler đọc hết rồi đóng.</param>
-/// <param name="Features">Tính năng khai trong phiếu gốc. Phải có ít nhất một.</param>
+/// <param name="Features">Tính năng của phiếu gốc. Thường RỖNG: trưởng nhóm khai ở bản sau (FR-REG-02).</param>
 public sealed record LoadInitialRegistrationVersionCommand(
     int TeamId,
     string FileName,
@@ -84,9 +84,6 @@ internal sealed class LoadInitialRegistrationVersionCommandValidator
             .MaximumLength(255).WithMessage("Tên file tối đa 255 ký tự.");
 
         RuleFor(x => x.Features)
-            .NotEmpty().WithMessage("Phiếu đăng ký phải khai ít nhất một tính năng (FR-REG-01).");
-
-        RuleFor(x => x.Features)
             .Must(RegisteredFeatureInputRules.HasDistinctCodes)
             .WithMessage(RegisteredFeatureInputRules.DuplicateCodeMessage);
 
@@ -95,8 +92,8 @@ internal sealed class LoadInitialRegistrationVersionCommandValidator
 }
 
 /// <summary>
-/// FR-REG-01 · Lưu file phiếu gốc, tạo bản v1.0 ở trạng thái <c>Approved</c> cùng cả tập tính
-/// năng, rồi trả về bản vừa tạo.
+/// FR-REG-01 · Lưu file phiếu gốc, tạo bản v1.0 ở trạng thái <c>Approved</c> cùng tính năng nếu
+/// người gọi có gửi, rồi trả về bản vừa tạo.
 /// </summary>
 /// <remarks>
 /// <para>Quy tắc: BR-25 (v1.0 bất biến) · NFR-12 (SHA-256 của file minh chứng).
@@ -107,6 +104,11 @@ internal sealed class LoadInitialRegistrationVersionCommandValidator
 /// <b>Vì sao v1.0 vào thẳng <c>Approved</c>.</b> Nó không phải thứ nhóm soạn trong hệ thống: nó
 /// là tờ phiếu đã đăng ký với Nhà trường. Cho nó đi qua <c>Draft → Submitted → Approved</c> sẽ
 /// giả vờ rằng GVHD đang duyệt nó lần đầu ở đây, trong khi việc đó đã xảy ra ngoài hệ thống.
+/// </para>
+/// <para>
+/// <b>Vì sao không bắt khai tính năng.</b> GVHD hướng dẫn nhiều nhóm, và phiếu gốc thường chưa có
+/// mã hay độ ưu tiên cho từng tính năng; chi tiết hoá danh sách đó là việc của nhóm ở bản v1.1.
+/// Bản rỗng bị chặn ở chỗ nó gây hại: gửi GVHD (FR-REG-03) và chốt baseline (FR-REG-05).
 /// </para>
 /// <para>
 /// <b>File được lưu TRƯỚC khi tạo bản ghi, và lưu ngoài transaction.</b> Ghi file là lời gọi ra

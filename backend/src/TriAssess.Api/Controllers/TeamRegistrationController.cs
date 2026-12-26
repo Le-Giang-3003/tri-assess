@@ -44,12 +44,12 @@ public sealed class TeamRegistrationController(ISender sender) : ApiControllerBa
     // ── FR-REG-01…05 · Phiên bản phiếu đăng ký ───────────────────────────────────
 
     /// <summary>
-    /// FR-REG-01 · Nạp phiếu đăng ký v1.0 của nhóm kèm danh sách tính năng.
-    /// <c>multipart/form-data</c>.
+    /// FR-REG-01 · Nạp file phiếu đăng ký v1.0 của nhóm. <c>multipart/form-data</c>.
     /// </summary>
     /// <remarks>
     /// Bản v1.0 được tạo thẳng ở trạng thái <c>Approved</c> và <b>không bao giờ sửa được</b>
     /// (BR-25): nó là tờ phiếu đã đăng ký với Nhà trường, không phải thứ nhóm soạn trong hệ thống.
+    /// Không bắt khai tính năng: trưởng nhóm khai ở phiên bản sau (FR-REG-02).
     /// <para>
     /// Người thực hiện: <c>ProgramManager</c> (nạp hàng loạt), hoặc GVHD của chính nhóm đó.
     /// </para>
