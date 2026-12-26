@@ -152,6 +152,10 @@ public sealed class RegisterTeamRepositoryCommandHandler(
 
                 if (sameRepository is not null)
                 {
+                    // Mốc đồng bộ thuộc về nhánh CŨ. Giữ nó thì commit của nhánh mới có trước mốc đó
+                    // không bao giờ được đọc (FR-ANL-01).
+                    if (sameRepository.DefaultBranch != defaultBranch) sameRepository.LastSyncedAt = null;
+
                     sameRepository.DefaultBranch = defaultBranch;
                     sameRepository.IsActive = true;
                     sameRepository.RegisteredByStudentId = studentId;

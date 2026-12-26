@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **2.0.0** · 2026-12-26 |
+| Phiên bản | **2.0.1** · 2026-12-26 |
 | Trạng thái | ✅ Đã hiện thực — 11 endpoint, `FR-EVD-01`…`FR-EVD-04`, `FR-EVD-06`…`FR-EVD-08` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -182,7 +182,7 @@ nhất — và chỗ chúng khác nhau chính là thông tin hội đồng cần
 | `fullName` | `string` | — | `owner/name` — dùng để hiển thị và dựng URL |
 | `defaultBranch` | `string` | — | Nhánh mà niêm phong lấy HEAD từ đó (BR-18) |
 | `isActive` | `bool` | — | Mỗi nhóm **một** repository đang hoạt động |
-| `lastSyncedAt` | `datetime` | ✔ | Mốc đồng bộ của `FR-ANL-01`; `null` = chưa đồng bộ lần nào |
+| `lastSyncedAt` | `datetime` | ✔ | Mốc đồng bộ của `FR-ANL-01`; `null` = chưa đồng bộ lần nào, hoặc nhóm vừa đổi nhánh |
 | `registeredByStudentId` | `int` | — | |
 | `createdAt` | `datetime` | — | |
 
@@ -536,3 +536,4 @@ export interface RegisterTeamRepositoryRequest { repository: string; defaultBran
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-02 | Hiện thực 11 endpoint đầu tiên của module (`FR-EVD-01`…`04`, `06`…`08`). `FR-EVD-05` là job nền, không có endpoint. Sổ use case của REG nay **bị khoá thật** khi bộ minh chứng Hội đồng 1.1 niêm phong — `USE_CASES_LOCKED` của [reg.md](reg.md) trước đây không bao giờ xảy ra | Dựng `SCR-16` *(phần tag)*, `SCR-53` và `SCR-54`. Xử lý `USE_CASES_LOCKED` ở màn hình sổ use case — nó nay xảy ra thật |
 | 2.0.0 | 2026-12-26 | **⚠ Phá vỡ tương thích** với `ProgramManager`, theo bảng quyền màn hình của SRS §3.1.3 (`SCR-53`) và Actor của `FR-EVD-02`, `03`: `GET …/submission`, `GET …/artifacts` và `GET /artifacts/{id}/file` trả `403 FORBIDDEN_ROLE` thay vì `200`. PM kiêm GVHD của nhóm vẫn đọc được. Các vai khác không đổi | Bỏ tab *Minh chứng* khỏi khu của PM (đã làm) |
+| 2.0.1 | 2026-12-26 | PATCH: đăng ký lại cùng repository với **nhánh khác** thì `lastSyncedAt` về `null`, để lần đồng bộ sau đọc nhánh mới từ đầu (`FR-EVD-07`, `FR-ANL-01`) | Không |
