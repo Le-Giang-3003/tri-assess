@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useSession } from '@/stores/session';
 import type { AccountRole, AuthSession } from '@/types/auth';
@@ -69,7 +69,34 @@ function renderAt(path: string) {
 }
 
 describe('route guard', () => {
-  afterEach(() => useSession.setState({ session: null, endedReason: null }));
+  afterEach(() => {
+    vi.restoreAllMocks();
+    useSession.setState({ session: null, endedReason: null, signedOutAt: undefined });
+  });
+
+  it.each([
+    ['trong 10 giây thì quay lại trang đang mở', 9_900, '/pm/terms/5'],
+    ['sau 10 giây thì về trang chủ', 10_100, '/'],
+  ])('tự đăng xuất rồi đăng nhập lại %s', (_, elapsed, landing) => {
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    useSession.setState({ session: session({}, ['ProgramManager']) });
+    const router = renderAt('/pm/terms/5');
+    act(() => useSession.getState().signOut());
+    expect(router.state.location.pathname).toBe('/login');
+    clock.mockReturnValue(now + elapsed);
+    act(() => useSession.getState().setSession(session({}, ['ProgramManager'])));
+    expect(router.state.location.pathname).toBe(landing);
+  });
+
+  it('phiên hết hạn giữa chừng thì đăng nhập lại vẫn quay về trang đang làm', () => {
+    useSession.setState({ session: session({}, ['ProgramManager']) });
+    const router = renderAt('/pm/terms/5');
+    act(() => useSession.getState().clearSession('Phiên đăng nhập đã hết hạn.'));
+    expect(router.state.location.pathname).toBe('/login');
+    act(() => useSession.getState().setSession(session({}, ['ProgramManager'])));
+    expect(router.state.location.pathname).toBe('/pm/terms/5');
+  });
 
   it('chưa đăng nhập thì mọi route về SCR-01 và nhớ trang định mở', () => {
     const router = renderAt('/');

@@ -146,7 +146,7 @@ export function useSignOut() {
       }
     },
     onSettled: () => {
-      useSession.getState().clearSession();
+      useSession.getState().signOut();
       queryClient.clear();
     },
   });

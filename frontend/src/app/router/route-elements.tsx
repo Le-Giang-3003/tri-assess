@@ -8,7 +8,7 @@ import PrivacyNoticePage from '@/features/usr/pages/PrivacyNoticePage';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
 
-import { landingFor } from './landing';
+import { landingFor, type LoginState } from './landing';
 
 /** Trang chỉ dành cho người chưa đăng nhập. */
 export function GuestOnly() {
@@ -16,10 +16,9 @@ export function GuestOnly() {
   const location = useLocation();
 
   if (session) {
-    const from = (location.state as { from?: string } | null)?.from;
     const target = session.privacyNotice?.acknowledgementRequired
       ? ROUTES.privacyNotice
-      : landingFor(from, session.user.roles);
+      : landingFor(location.state as LoginState | null, session.user.roles);
     return <Navigate to={target} replace />;
   }
 
@@ -34,9 +33,11 @@ export function RequireSession() {
   const session = useSession((s) => s.session);
   const location = useLocation();
   if (!session) {
-    return (
-      <Navigate to={ROUTES.login} replace state={{ from: location.pathname + location.search }} />
-    );
+    const state: LoginState = {
+      from: location.pathname + location.search,
+      signedOutAt: useSession.getState().signedOutAt,
+    };
+    return <Navigate to={ROUTES.login} replace state={state} />;
   }
   if (session.privacyNotice.acknowledgementRequired && location.pathname !== ROUTES.privacyNotice) {
     return <Navigate to={ROUTES.privacyNotice} replace />;
