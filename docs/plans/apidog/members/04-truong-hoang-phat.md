@@ -4,10 +4,10 @@
 > rồi chạy lại, đừng sửa tay. Quy ước đọc bảng ca, cách import và bảy tài khoản cần có ở
 > [`apidog-test-plan.md`](../../apidog-test-plan.md).
 
-**Trương Hoàng Phát** · `PhatTHSE180698` · Member · phần của bạn: **47 endpoint · 310 ca test**
-(trung bình cả nhóm 265 ca/người)
+**Trương Hoàng Phát** · `PhatTHSE180698` · Member · phần của bạn: **47 endpoint · 312 ca test**
+(trung bình cả nhóm 266 ca/người)
 
-Bạn giữ **phần nặng nhất của bộ: 310 ca** — và cũng là phần duy nhất chứa một bộ giải ràng buộc. SCH biến cấu hình của PM thành lượt review thật, nên `SCH-23` của bạn là request mở đường cho EVD, OBS và TRI.
+Bạn giữ **phần nặng nhất của bộ: 312 ca** — và cũng là phần duy nhất chứa một bộ giải ràng buộc. SCH biến cấu hình của PM thành lượt review thật, nên `SCH-23` của bạn là request mở đường cho EVD, OBS và TRI.
 
 ---
 
@@ -17,7 +17,7 @@ Bạn giữ **phần nặng nhất của bộ: 310 ca** — và cũng là phần
 
 | Module | Bảng ca đầy đủ của cả đợt | Endpoint | Ca | Allow | Deny |
 | --- | --- | --- | --- | --- | --- |
-| **REG** — Phạm vi và truy vết | [`waves/03-reg.md`](../waves/03-reg.md) | 20 | **139** | 20 | 54 |
+| **REG** — Phạm vi và truy vết | [`waves/03-reg.md`](../waves/03-reg.md) | 20 | **141** | 20 | 54 |
 | **SCH** — Xếp lịch | [`waves/05-sch.md`](../waves/05-sch.md) | 27 | **171** | 27 | 57 |
 
 **Bắt đầu được ngay:** REG (139 ca) chỉ cần nhóm và `baselineDeadline` — tức là chạy được ngay sau khi Duy xong `ACD-04` và `ACD-12`, **không** phải chờ khung hay mốc. Làm REG trong lúc chờ chuỗi mốc hình thành, đừng ngồi không.
@@ -29,7 +29,7 @@ Bạn giữ **phần nặng nhất của bộ: 310 ca** — và cũng là phần
 | Đỗ Hoàng Quốc Phong | **AUTH** · **USR** · **EVD** · **ANL** | 55 | **278** |
 | Lê Giang | **FWK** · **TRI** *(một phần)* | 36 | **226** |
 | Lê Trần Bảo Duy | **ACD** · **AI** · **TRI** *(một phần)* | 44 | **286** |
-| Trương Hoàng Phát | **REG** · **SCH** | 47 | **310** |
+| Trương Hoàng Phát | **REG** · **SCH** | 47 | **312** |
 | Trương Gia Kiệt | **OBS** · **RPT** | 40 | **227** |
 | | **`_SETUP`** (ai cũng chạy) | 14 | 67 |
 
@@ -116,7 +116,7 @@ Chạy các request dưới đây **chỉ để có id**, không soi ca test c�
 
 ### Phần của bạn là phần **nặng nhất** cả nhóm
 
-Bạn 310 ca, trung bình cả nhóm 265 ca/người. Chênh lệch này đến từ việc giữ nguyên ranh giới module của Report 2 §4 thay vì cắt module cho đều. Nếu cần san thì **chuyển cả REG** cho Kiệt (anh ấy là backup owner của REG ở cột `R`), đừng cắt đôi một module — `Điều kiện trước` của một module là của cả module.
+Bạn 312 ca, trung bình cả nhóm 266 ca/người. Chênh lệch này đến từ việc giữ nguyên ranh giới module của Report 2 §4 thay vì cắt module cho đều. Nếu cần san thì **chuyển cả REG** cho Kiệt (anh ấy là backup owner của REG ở cột `R`), đừng cắt đôi một module — `Điều kiện trước` của một module là của cả module.
 
 ### Gán phòng **không** là tiền điều kiện của công bố lịch
 
@@ -140,7 +140,7 @@ Bộ tag bắt buộc còn chờ GVHD chốt (Report 3 §5.4 #6), nên `ACD-22` 
 
 ### Không ca nào bị chặn trong phần của bạn
 
-Cả 310 ca đều chạy được ngay khi dữ liệu mồi đã có.
+Cả 312 ca đều chạy được ngay khi dữ liệu mồi đã có.
 
 ---
 
@@ -165,7 +165,7 @@ nghiệp vụ) vẫn phải tự nhìn.
 
 ---
 
-## 8. Bảng ca test của bạn — 310 ca
+## 8. Bảng ca test của bạn — 312 ca
 
 Cột **Data input** chỉ ghi *khác gì* so với ca `OK` của cùng endpoint; body đầy đủ nằm trong chính
 request của ApiDog. Tick ô **✔** khi đã chạy xong.
@@ -176,7 +176,7 @@ request của ApiDog. Tick ô **✔** khi đã chạy xong.
 | --- | --- |
 | Function | FR-REG-01…10 |
 | Endpoint | **20** |
-| Ca test | **139** — 20 Happy path · 20 401 — thiếu token · 14 403 — lớp 1 `NFR-05` (role) · 20 403 — lớp 2 `NFR-05` (phân công) · 20 404 — không tồn tại · 37 Mã lỗi riêng · 7 400 — validation · 1 Tham số query |
+| Ca test | **141** — 20 Happy path · 20 401 — thiếu token · 14 403 — lớp 1 `NFR-05` (role) · 20 403 — lớp 2 `NFR-05` (phân công) · 20 404 — không tồn tại · 39 Mã lỗi riêng · 7 400 — validation · 1 Tham số query |
 | Hợp đồng đầy đủ | [`docs/api/reg.md`](../../../api/reg.md) |
 | Điều kiện trước | `teamId` (ACD-11/13) và `tokenStudent` là leader của **chính nhóm đó**; `tokenLecturer` là GVHD của nhóm đó. `ACD-04` đã đặt `baselineDeadline` cho kỳ. |
 
@@ -193,10 +193,10 @@ request của ApiDog. Tick ô **✔** khi đã chạy xong.
 | `REG-03` | `GET /registration-versions/{{registrationVersionId}}` | đọc | 4 |
 | `REG-04` | `POST /teams/{{teamId}}/registration-versions` | Student +leader(team) | 8 |
 | `REG-05` | `PATCH /registration-versions/{{registrationVersionId}}` | Student +leader(team) — chỉ khi `isEditable = true` | 10 |
-| `REG-06` | `POST /registration-versions/{{registrationVersionId}}/submit` | Student +leader(team) | 8 |
+| `REG-06` | `POST /registration-versions/{{registrationVersionId}}/submit` | Student +leader(team) | 9 |
 | `REG-07` | `POST /registration-versions/{{registrationVersionId}}/approve` | Lecturer +supervisor(team) | 6 |
 | `REG-08` | `POST /registration-versions/{{registrationVersionId}}/return` | Lecturer +supervisor(team) | 8 |
-| `REG-09` | `POST /registration-versions/{{registrationVersionId}}/baseline` | Lecturer +supervisor(team) | 9 |
+| `REG-09` | `POST /registration-versions/{{registrationVersionId}}/baseline` | Lecturer +supervisor(team) | 10 |
 | `REG-10` | `GET /teams/{{teamId}}/use-cases` | đọc | 5 |
 | `REG-11` | `POST /teams/{{teamId}}/use-cases` | Student +leader(team) | 10 |
 | `REG-12` | `PATCH /use-cases/{{useCaseId}}` | Student +leader(team) | 9 |
@@ -213,7 +213,7 @@ request của ApiDog. Tick ô **✔** khi đã chạy xong.
 
 | Ca | Loại | Token | Data input | Expected output | Notes | ✔ |
 | --- | --- | --- | --- | --- | --- | --- |
-| `REG-01.OK` | Happy path | `{{tokenLecturer}}` | Body `multipart/form-data` — chọn file ở part `file`. `multipart/form-data`: `file` (`.docx`\|`.pdf`, ≤ 50 MB) **và** `features[n].code` ≤ 20 / `.title` ≤ 300 / `.actorName` ≤ 100 (bắt buộc), `.priority` (`Must` mặc định), `.isOutOfScope`. Phải có ≥ 1 tính năng | `201` · `data` = RegistrationVersionDetail { version (status `Approved`, `isEditable: false`, `sha256`), features[], changes: [] } + header `Location` | FR-REG-01 · File **và** danh sách tính năng phải đi trong **cùng một lần gọi** — bản `1.0` vào thẳng `Approved` và không sửa được sau đó. Nhóm demo đã có phiếu gốc nên request này trả `409`; dùng nhóm mới tạo ở `ACD-12` để lấy `201`. | ☐ |
+| `REG-01.OK` | Happy path | `{{tokenLecturer}}` | Body `multipart/form-data` — chọn file ở part `file`. `multipart/form-data`: `file` (`.docx`\|`.pdf`, ≤ 50 MB) **bắt buộc**. Tuỳ chọn: `features[n].code` ≤ 20 / `.title` ≤ 300 / `.actorName` ≤ 100, `.priority` (`Must` mặc định), `.isOutOfScope` | `201` · `data` = RegistrationVersionDetail { version (status `Approved`, `isEditable: false`, `sha256`), features[], changes: [] } + header `Location` | FR-REG-01 · Chỉ gửi `file` cũng được `201` với `features: []`; khi đó chốt baseline bản này nhận `400 REGISTRATION_FEATURES_REQUIRED`. Bản `1.0` vào thẳng `Approved` và không sửa được sau đó. Nhóm demo đã có phiếu gốc nên request này trả `409`; dùng nhóm mới tạo ở `ACD-12` để lấy `201`. | ☐ |
 | `REG-01.401` | 401 — thiếu token | `No Auth` | Y hệt ca `OK` nhưng **bỏ** header `Authorization` (ApiDog: tab *Auth* → `No Auth`). | `401` `UNAUTHENTICATED` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 0 của `NFR-05`. Token **hết hạn** cho mã `TOKEN_EXPIRED`, không phải mã này — hai mã khác nhau vì frontend xử lý khác nhau (`docs/api/README.md` §1.4). | ☐ |
 | `REG-01.403R` | 403 — lớp 1 `NFR-05` (role) | `{{tokenStudent}}` | Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint). | `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `ProgramManager` \| `Lecturer`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại. | ☐ |
 | `REG-01.403A` | 403 — lớp 2 `NFR-05` (phân công) | `{{tokenOtherLecturer}}` | Y hệt ca `OK` nhưng token là `{{tokenOtherLecturer}}` — giảng viên KHÔNG phải GVHD/phản biện của nhóm này, trong khi path vẫn trỏ chính nhóm của ca `OK`. | `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/reg.md` nói endpoint này thuộc loại nào. | ☐ |
@@ -252,8 +252,9 @@ request của ApiDog. Tick ô **✔** khi đã chạy xong.
 | `REG-06.403A` | 403 — lớp 2 `NFR-05` (phân công) | `{{tokenOtherStudent}}` | Y hệt ca `OK` nhưng token là `{{tokenOtherStudent}}` — sinh viên của một nhóm KHÁC, trong khi path vẫn trỏ chính nhóm của ca `OK`. | `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/reg.md` nói endpoint này thuộc loại nào. | ☐ |
 | `REG-06.404` | 404 — không tồn tại | `{{tokenStudent}}` | Đổi `{{registrationVersionId}}` trong path thành `999999`, giữ nguyên token và body ca `OK`. | `404` `NOT_FOUND` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã này còn là câu trả lời cho *"không được phép biết nó tồn tại"* — id là số tuần tự nên không ai được dò sự tồn tại của nhóm khác (`backend/CLAUDE.md` §3.5). | ☐ |
 | `REG-06.C1` | Mã lỗi riêng | `{{tokenStudent}}` | Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`. | `400` `REGISTRATION_FILE_REQUIRED`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03 | ☐ |
-| `REG-06.C2` | Mã lỗi riêng | `{{tokenStudent}}` | Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`. | `423` `REGISTRATION_INITIAL_VERSION_IMMUTABLE`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03 | ☐ |
-| `REG-06.C3` | Mã lỗi riêng | `{{tokenStudent}}` | Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`. | `409` `REGISTRATION_VERSION_NOT_DRAFT`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03 | ☐ |
+| `REG-06.C2` | Mã lỗi riêng | `{{tokenStudent}}` | Tạo điều kiện: kèm `versionLabel`. Giữ nguyên token và body ca `OK`. | `400` `REGISTRATION_FEATURES_REQUIRED` — kèm `versionLabel`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03 | ☐ |
+| `REG-06.C3` | Mã lỗi riêng | `{{tokenStudent}}` | Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`. | `423` `REGISTRATION_INITIAL_VERSION_IMMUTABLE`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03 | ☐ |
+| `REG-06.C4` | Mã lỗi riêng | `{{tokenStudent}}` | Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`. | `409` `REGISTRATION_VERSION_NOT_DRAFT`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03 | ☐ |
 | `REG-07.OK` | Happy path | `{{tokenLecturer}}` | **Không có body** | `200` · `data` = RegistrationVersion `status = Approved`, `approvedByLecturerId` = chính người gọi | FR-REG-04 · Gọi trên bản đang `Draft` để lấy `REGISTRATION_VERSION_NOT_SUBMITTED`. Gọi bằng `tokenCouncil` (giảng viên không phải GVHD của nhóm) → `403 FORBIDDEN_ASSIGNMENT`. | ☐ |
 | `REG-07.401` | 401 — thiếu token | `No Auth` | Y hệt ca `OK` nhưng **bỏ** header `Authorization` (ApiDog: tab *Auth* → `No Auth`). | `401` `UNAUTHENTICATED` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 0 của `NFR-05`. Token **hết hạn** cho mã `TOKEN_EXPIRED`, không phải mã này — hai mã khác nhau vì frontend xử lý khác nhau (`docs/api/README.md` §1.4). | ☐ |
 | `REG-07.403R` | 403 — lớp 1 `NFR-05` (role) | `{{tokenStudent}}` | Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint). | `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `Lecturer`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại. | ☐ |
@@ -274,9 +275,10 @@ request của ApiDog. Tick ô **✔** khi đã chạy xong.
 | `REG-09.403A` | 403 — lớp 2 `NFR-05` (phân công) | `{{tokenOtherLecturer}}` | Y hệt ca `OK` nhưng token là `{{tokenOtherLecturer}}` — giảng viên KHÔNG phải GVHD/phản biện của nhóm này, trong khi path vẫn trỏ chính nhóm của ca `OK`. | `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/reg.md` nói endpoint này thuộc loại nào. | ☐ |
 | `REG-09.404` | 404 — không tồn tại | `{{tokenLecturer}}` | Đổi `{{registrationVersionId}}` trong path thành `999999`, giữ nguyên token và body ca `OK`. | `404` `NOT_FOUND` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã này còn là câu trả lời cho *"không được phép biết nó tồn tại"* — id là số tuần tự nên không ai được dò sự tồn tại của nhóm khác (`backend/CLAUDE.md` §3.5). | ☐ |
 | `REG-09.C1` | Mã lỗi riêng | `{{tokenLecturer}}` | Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`. | `409` `REGISTRATION_VERSION_NOT_APPROVED`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05 | ☐ |
-| `REG-09.C2` | Mã lỗi riêng | `{{tokenLecturer}}` | Tạo điều kiện: kèm `termCode`. Giữ nguyên token và body ca `OK`. | `409` `BASELINE_DEADLINE_NOT_SET` — kèm `termCode`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05 | ☐ |
-| `REG-09.C3` | Mã lỗi riêng | `{{tokenLecturer}}` | Tạo điều kiện: kèm `baselineDeadline`. Giữ nguyên token và body ca `OK`. | `400` `BASELINE_DEADLINE_PASSED` — kèm `baselineDeadline`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05 | ☐ |
-| `REG-09.C4` | Mã lỗi riêng | `{{tokenLecturer}}` | Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`. | `409` `REGISTRATION_BASELINE_EXISTS`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05 | ☐ |
+| `REG-09.C2` | Mã lỗi riêng | `{{tokenLecturer}}` | Tạo điều kiện: kèm `versionLabel`. Giữ nguyên token và body ca `OK`. | `400` `REGISTRATION_FEATURES_REQUIRED` — kèm `versionLabel`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05 | ☐ |
+| `REG-09.C3` | Mã lỗi riêng | `{{tokenLecturer}}` | Tạo điều kiện: kèm `termCode`. Giữ nguyên token và body ca `OK`. | `409` `BASELINE_DEADLINE_NOT_SET` — kèm `termCode`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05 | ☐ |
+| `REG-09.C4` | Mã lỗi riêng | `{{tokenLecturer}}` | Tạo điều kiện: kèm `baselineDeadline`. Giữ nguyên token và body ca `OK`. | `400` `BASELINE_DEADLINE_PASSED` — kèm `baselineDeadline`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05 | ☐ |
+| `REG-09.C5` | Mã lỗi riêng | `{{tokenLecturer}}` | Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`. | `409` `REGISTRATION_BASELINE_EXISTS`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05 | ☐ |
 | `REG-10.OK` | Happy path | `{{tokenStudent}}` | query `teamStatus` (`NotStarted`\|`InProgress`\|`Completed`\|`Dropped`), `includeDropped` (mặc định `false`) | `200` · `data` = UseCase[] sắp theo `code`, không phân trang. Ba nguồn tách biệt: `teamStatus` (Internal) · `demoResult` (External) · `aiCodeEvidence` (Industry); `isCompleted` là **kết luận của server** | FR-REG-06 · ⚠ `isCompleted` chỉ `true` khi `demoResult = Passed` — **không** theo lời nhóm khai. Hồ sơ minh chứng gửi `includeDropped=true`. `teamStatus=Dropped` làm `includeDropped` bị bỏ qua. | ☐ |
 | `REG-10.401` | 401 — thiếu token | `No Auth` | Y hệt ca `OK` nhưng **bỏ** header `Authorization` (ApiDog: tab *Auth* → `No Auth`). | `401` `UNAUTHENTICATED` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 0 của `NFR-05`. Token **hết hạn** cho mã `TOKEN_EXPIRED`, không phải mã này — hai mã khác nhau vì frontend xử lý khác nhau (`docs/api/README.md` §1.4). | ☐ |
 | `REG-10.403A` | 403 — lớp 2 `NFR-05` (phân công) | `{{tokenOtherStudent}}` | Y hệt ca `OK` nhưng token là `{{tokenOtherStudent}}` — sinh viên của một nhóm KHÁC, trong khi path vẫn trỏ chính nhóm của ca `OK`. | `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4). | Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/reg.md` nói endpoint này thuộc loại nào. | ☐ |

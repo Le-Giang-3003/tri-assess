@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.3.0** · 2026-12-24 |
+| Phiên bản | **1.4.0** · 2026-12-26 |
 | Trạng thái | ✅ Đã hiện thực — 21/21 endpoint |
 | FR | `FR-REG-01`…`10` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
@@ -28,7 +28,7 @@ nhiên: vài phiên bản phiếu, vài chục use case, nhiều nhất 7 workfl
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
 | **Phiên bản phiếu đăng ký** | | | | | |
-| `POST` | `/teams/{id}/registration-versions/v1` | `ProgramManager \| Lecturer +supervisor(team)` | Nạp phiếu v1.0 kèm tính năng *(multipart)* | `201` `RegistrationVersionDetail` | `SCR-33` |
+| `POST` | `/teams/{id}/registration-versions/v1` | `ProgramManager \| Lecturer +supervisor(team)` | Nạp file phiếu v1.0 *(multipart)* | `201` `RegistrationVersionDetail` | `SCR-33` |
 | `GET` | `/teams/{id}/registration-versions` | `đọc` | Chuỗi phiên bản của nhóm, mới nhất trước | `200` `RegistrationVersion[]` | `SCR-33` `SCR-50` |
 | `GET` | `/registration-versions/{id}` | `đọc` | Một phiên bản kèm tính năng và Record of Changes | `200` `RegistrationVersionDetail` | `SCR-33` `SCR-50` |
 | `GET` | `/registration-versions/{id}/file` | `đọc` | Tải file phiếu của một phiên bản | `200` **file** | `SCR-33` `SCR-50` |
@@ -261,21 +261,23 @@ Ba luật ảnh hưởng trực tiếp tới giao diện:
 
 **Quyền** `ProgramManager` hoặc `Lecturer +supervisor(team)` · `FR-REG-01` · **`multipart/form-data`**
 
-File **và** danh sách tính năng phải đi trong **cùng một lần gọi**: bản `1.0` vào thẳng `Approved` và không
-sửa được sau đó, nên không có bước thứ hai để thêm tính năng.
+Chỉ `file` là bắt buộc. Danh sách tính năng do trưởng nhóm khai ở phiên bản sau
+(`POST /teams/{id}/registration-versions` rồi `PATCH`). Muốn gửi kèm tính năng thì phải gửi trong **cùng lần gọi
+này**, vì bản `1.0` vào thẳng `Approved` và không sửa được sau đó.
 
 **Form**
 
 | Field | Kiểu | Bắt buộc | Ràng buộc |
 | --- | --- | --- | --- |
 | `file` | file | ✔ | `.docx` hoặc `.pdf`; ≤ 50 MB |
-| `features[n].code` | `string` | ✔ | ≤ 20; duy nhất trong phiên bản; server đổi sang chữ hoa |
-| `features[n].title` | `string` | ✔ | ≤ 300 |
-| `features[n].actorName` | `string` | ✔ | ≤ 100 |
+| `features[n].code` | `string` | ✔ *(nếu gửi dòng `n`)* | ≤ 20; duy nhất trong phiên bản; server đổi sang chữ hoa |
+| `features[n].title` | `string` | ✔ *(nếu gửi dòng `n`)* | ≤ 300 |
+| `features[n].actorName` | `string` | ✔ *(nếu gửi dòng `n`)* | ≤ 100 |
 | `features[n].priority` | `FeaturePriority` | | Bỏ trống → `Must` |
 | `features[n].isOutOfScope` | `bool` | | Bỏ trống → `false` |
 
-Phải có **ít nhất một** tính năng.
+Không gửi tính năng nào thì `features` của response là `[]` và `featureCount` là `0`. Bản đó **chưa chốt baseline
+được** (`REGISTRATION_FEATURES_REQUIRED`).
 
 **Response `201`** — `RegistrationVersionDetail`, header `Location: /api/v1/registration-versions/{id}`
 
@@ -423,6 +425,7 @@ Server lưu `sha256` của file. Hiện nó cho nhóm để họ đối chiếu 
 | HTTP | `code` | Khi nào | Frontend nên làm gì |
 | --- | --- | --- | --- |
 | 400 | `REGISTRATION_FILE_REQUIRED` | Không có file | Nhắc chọn file |
+| 400 | `REGISTRATION_FEATURES_REQUIRED` | Bản chưa có tính năng nào; kèm `versionLabel` | Khoá nút gửi tới khi có ít nhất một tính năng đã lưu |
 | 423 | `REGISTRATION_INITIAL_VERSION_IMMUTABLE` | Đang gửi bản `1.0` | Ẩn nút |
 | 409 | `REGISTRATION_VERSION_NOT_DRAFT` | Bản không còn `Draft` | Tải lại |
 
@@ -483,6 +486,7 @@ bản phiếu nào nữa.
 | HTTP | `code` | Khi nào | Field phụ | Frontend nên làm gì |
 | --- | --- | --- | --- | --- |
 | 409 | `REGISTRATION_VERSION_NOT_APPROVED` | Bản chưa `Approved` | `currentStatus` | Duyệt trước đã |
+| 400 | `REGISTRATION_FEATURES_REQUIRED` | Bản chưa có tính năng nào, thường là `1.0` chỉ có file | `versionLabel` | Khoá nút khi `featureCount = 0`; nói rõ trưởng nhóm phải khai ở phiên bản mới |
 | 409 | `BASELINE_DEADLINE_NOT_SET` | Kỳ chưa đặt hạn chốt baseline | `termCode` | Nói rõ Program Manager phải đặt hạn ở màn hình kỳ |
 | 400 | `BASELINE_DEADLINE_PASSED` | Đã quá hạn của kỳ | `baselineDeadline` | Hiện hạn đã qua; gia hạn là việc của Program Manager |
 | 409 | `REGISTRATION_BASELINE_EXISTS` | Nhóm đã có baseline | `baselineVersionLabel` | Tải lại; ẩn nút |
@@ -921,7 +925,8 @@ export interface TraceabilityMatrix {
 }
 
 export type RegErrorCode =
-  | 'REGISTRATION_FILE_REQUIRED' | 'REGISTRATION_INITIAL_VERSION_EXISTS'
+  | 'REGISTRATION_FILE_REQUIRED' | 'REGISTRATION_FEATURES_REQUIRED'
+  | 'REGISTRATION_INITIAL_VERSION_EXISTS'
   | 'REGISTRATION_INITIAL_VERSION_MISSING' | 'REGISTRATION_INITIAL_VERSION_IMMUTABLE'
   | 'REGISTRATION_BASELINE_EXISTS' | 'REGISTRATION_VERSION_PENDING'
   | 'REGISTRATION_VERSION_NOT_DRAFT' | 'REGISTRATION_VERSION_NOT_SUBMITTED'
@@ -942,6 +947,7 @@ export type RegErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 1.4.0 | 2026-12-26 | `POST .../registration-versions/v1` **không còn bắt** `features`: GVHD chỉ nạp file, trưởng nhóm khai tính năng ở phiên bản sau. Thêm mã `REGISTRATION_FEATURES_REQUIRED` *(400)* ở `submit` và `baseline` khi phiên bản chưa có tính năng nào | Bỏ bảng tính năng khỏi form nạp `1.0`; khoá nút chốt baseline khi `featureCount = 0` |
 | 1.3.0 | 2026-12-24 | Thêm `GET /registration-versions/{id}/file` để tải file phiếu của một phiên bản, kèm hai mã *(409)* `REGISTRATION_VERSION_HAS_NO_FILE` và `REGISTRATION_FILE_CHECKSUM_MISMATCH`. Trước đó file được lưu nhưng không ai mở lại được | Hiện nút **Tải về** cạnh tên file khi `fileName` khác `null` |
 | 1.2.0 | 2026-11-23 | `PATCH /demo-workflows/{id}` sau khi chốt nay mở cho **phản biện của nhóm** chứ không chỉ GVHD — đúng `FR-REG-09` (*"a note from the supervisor **or a reviewer**"*, actor `SYS, SUP, REV`). Giảng viên không thuộc hai vai đó nhận `403 FORBIDDEN_ASSIGNMENT` với thông điệp riêng | Mở nút sửa (kèm ô ghi chú bắt buộc) cho giảng viên là phản biện của nhóm, không chỉ GVHD; bắt thêm mã 403 ở màn hình đó |
 | 1.1.0 | 2026-11-20 | `PATCH /registration-versions/{id}` thêm mã `REGISTRATION_CHANGE_REASON_NOT_FOUND` *(400)*: `reasonActionItemId` nay được kiểm có thật **và thuộc chính nhóm**, sau khi module TRI có bảng `ActionItems` *(khoá ngoại + migration `RegFormChangeActionItemFk`)* | Form Record of Changes nên cho **chọn** mục cần xử lý từ `GET /decisions/{id}/action-items` của nhóm thay vì gõ id; bắt thêm một mã 400 |

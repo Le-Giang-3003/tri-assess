@@ -49,6 +49,8 @@ export const AI_EVIDENCE_LABEL: Record<AiCodeEvidence, string> = {
 
 export const REG_MESSAGES = {
   REGISTRATION_FILE_REQUIRED: 'Chọn file phiếu (.docx hoặc .pdf).',
+  REGISTRATION_FEATURES_REQUIRED:
+    'Phiên bản chưa có tính năng nào — khai ít nhất một tính năng trước khi gửi hoặc chốt baseline.',
   REGISTRATION_INITIAL_VERSION_EXISTS: 'Nhóm đã có phiếu gốc v1.0.',
   REGISTRATION_INITIAL_VERSION_MISSING:
     'Nhóm chưa có phiếu gốc v1.0 — Program Manager hoặc GVHD phải nạp trước.',

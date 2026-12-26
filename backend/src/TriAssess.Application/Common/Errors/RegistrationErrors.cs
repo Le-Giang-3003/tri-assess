@@ -88,6 +88,16 @@ public static class RegistrationErrors
         + "buộc có file đính kèm: bản GVHD duyệt phải là một tài liệu cụ thể, không phải một dòng "
         + "dữ liệu.");
 
+    /// <summary>400 · Phiên bản chưa khai tính năng nào nên chưa gửi, chưa chốt baseline được.</summary>
+    public static BusinessRuleException FeaturesRequired(string versionLabel) => new(
+        $"Bản {versionLabel} chưa khai tính năng nào. Trưởng nhóm khai tính năng ở phiên bản của "
+        + "nhóm (FR-REG-02) trước khi gửi GVHD (FR-REG-03) và chốt baseline (FR-REG-05): sau "
+        + "baseline không tạo được phiên bản nào nữa (BR-25), nên chốt một bản rỗng là khoá nhóm "
+        + "ở một phạm vi không có gì.",
+        ErrorCodes.RegistrationFeaturesRequired,
+        "Phiên bản chưa có tính năng nào",
+        new Dictionary<string, object?> { ["versionLabel"] = versionLabel });
+
     /// <summary>413 · File vượt trần (NFR-07).</summary>
     public static AppException FileTooLarge(long maxBytes) =>
         new PayloadTooLargeException($"File vượt trần {maxBytes / (1024 * 1024)} MB (NFR-07).");

@@ -5,7 +5,7 @@
 > [`apidog-test-plan.md`](../../apidog-test-plan.md).
 
 **Lê Trần Bảo Duy** · `DuyLTBSE182424` · Member · phần của bạn: **44 endpoint · 286 ca test**
-(trung bình cả nhóm 265 ca/người)
+(trung bình cả nhóm 266 ca/người)
 
 Bạn dựng **cái sân** mà mọi module khác chơi trên đó: kỳ, nhóm, chuỗi mốc. 183 trong 286 ca của bạn là ACD, và nó là module được mồi lại nhiều nhất cả bộ — bốn người kia đều phải chạy `ACD-17`…`ACD-24` trước phần của họ.
 
@@ -30,7 +30,7 @@ Bạn dựng **cái sân** mà mọi module khác chơi trên đó: kỳ, nhóm,
 | Đỗ Hoàng Quốc Phong | **AUTH** · **USR** · **EVD** · **ANL** | 55 | **278** |
 | Lê Giang | **FWK** · **TRI** *(một phần)* | 36 | **226** |
 | Lê Trần Bảo Duy | **ACD** · **AI** · **TRI** *(một phần)* | 44 | **286** |
-| Trương Hoàng Phát | **REG** · **SCH** | 47 | **310** |
+| Trương Hoàng Phát | **REG** · **SCH** | 47 | **312** |
 | Trương Gia Kiệt | **OBS** · **RPT** | 40 | **227** |
 | | **`_SETUP`** (ai cũng chạy) | 14 | 67 |
 

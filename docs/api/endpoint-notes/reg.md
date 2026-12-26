@@ -94,7 +94,7 @@ FR-REG-03 · Leader gửi phiên bản cho GVHD. `multipart/form-data`.
 
 Bắt buộc có file; server lưu SHA-256 của nó (NFR-12) để về sau trả lời được câu "bản GVHD duyệt có đúng là bản nhóm gửi không".
 
-Lỗi: VALIDATION_FAILED · REGISTRATION_FILE_REQUIRED · PAYLOAD_TOO_LARGE · UNSUPPORTED_MEDIA_TYPE · REGISTRATION_INITIAL_VERSION_IMMUTABLE · REGISTRATION_VERSION_NOT_DRAFT · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND.
+Lỗi: VALIDATION_FAILED · REGISTRATION_FILE_REQUIRED · PAYLOAD_TOO_LARGE · UNSUPPORTED_MEDIA_TYPE · REGISTRATION_INITIAL_VERSION_IMMUTABLE · REGISTRATION_VERSION_NOT_DRAFT · REGISTRATION_FEATURES_REQUIRED · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND.
 
 ### `POST /api/v1/registration-versions/{id:int}/approve`
 
@@ -124,7 +124,7 @@ Chỉ TRƯỚC `Terms.BaselineDeadline`, và mỗi nhóm đúng một baseline (
 
 Sau khi chốt, nhóm được thông báo và KHÔNG tạo được phiên bản phiếu nào nữa.
 
-Lỗi: REGISTRATION_VERSION_NOT_APPROVED · BASELINE_DEADLINE_NOT_SET · BASELINE_DEADLINE_PASSED · REGISTRATION_BASELINE_EXISTS · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND · CONFLICT.
+Lỗi: REGISTRATION_VERSION_NOT_APPROVED · REGISTRATION_FEATURES_REQUIRED · BASELINE_DEADLINE_NOT_SET · BASELINE_DEADLINE_PASSED · REGISTRATION_BASELINE_EXISTS · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND · CONFLICT.
 
 ---
 
@@ -150,9 +150,9 @@ Mọi endpoint ở đây là LỚP 2 của NFR-05: role mở cửa, phân công 
 
 *Action* `LoadInitialVersion` · *Quyền* `ProgramManager, Lecturer`
 
-FR-REG-01 · Nạp phiếu đăng ký v1.0 của nhóm kèm danh sách tính năng. `multipart/form-data`.
+FR-REG-01 · Nạp file phiếu đăng ký v1.0 của nhóm. `multipart/form-data`.
 
-Bản v1.0 được tạo thẳng ở trạng thái `Approved` và **không bao giờ sửa được** (BR-25): nó là tờ phiếu đã đăng ký với Nhà trường, không phải thứ nhóm soạn trong hệ thống.
+Bản v1.0 được tạo thẳng ở trạng thái `Approved` và **không bao giờ sửa được** (BR-25): nó là tờ phiếu đã đăng ký với Nhà trường, không phải thứ nhóm soạn trong hệ thống. Không bắt khai tính năng: trưởng nhóm khai ở phiên bản sau (FR-REG-02).
 
 Người thực hiện: `ProgramManager` (nạp hàng loạt), hoặc GVHD của chính nhóm đó.
 

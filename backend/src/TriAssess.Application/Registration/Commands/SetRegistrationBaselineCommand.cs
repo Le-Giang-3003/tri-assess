@@ -14,13 +14,13 @@ namespace TriAssess.Application.Registration.Commands;
 public sealed record SetRegistrationBaselineCommand(int VersionId) : IRequest<RegistrationVersionDto>;
 
 /// <summary>
-/// FR-REG-05 · Đánh dấu phiên bản là <c>Baseline</c> sau khi kiểm ba điều kiện: bản đã
-/// <c>Approved</c>, kỳ đã đặt hạn chốt, và thời điểm hiện tại còn TRƯỚC hạn đó. Rồi thông báo
-/// cho nhóm.
+/// FR-REG-05 · Đánh dấu phiên bản là <c>Baseline</c> sau khi kiểm bốn điều kiện: bản đã
+/// <c>Approved</c>, bản có ít nhất một tính năng, kỳ đã đặt hạn chốt, và thời điểm hiện tại còn
+/// TRƯỚC hạn đó. Rồi thông báo cho nhóm.
 /// </summary>
 /// <remarks>
 /// <para>Quy tắc: BR-01 · BR-25 (mỗi nhóm một baseline, chốt trước hạn của kỳ).
-/// Lỗi: REGISTRATION_VERSION_NOT_APPROVED · BASELINE_DEADLINE_NOT_SET ·
+/// Lỗi: REGISTRATION_VERSION_NOT_APPROVED · REGISTRATION_FEATURES_REQUIRED · BASELINE_DEADLINE_NOT_SET ·
 /// BASELINE_DEADLINE_PASSED · REGISTRATION_BASELINE_EXISTS · FORBIDDEN_ROLE ·
 /// FORBIDDEN_ASSIGNMENT · NOT_FOUND · CONFLICT.</para>
 /// <para>
@@ -98,6 +98,12 @@ public sealed class SetRegistrationBaselineCommandHandler(
         }
 
         await db.EnsureNoBaselineAsync(teamId, cancellationToken);
+
+        // v1.0 vào thẳng Approved mà thường chưa có tính năng nào (FR-REG-01).
+        if (!await db.RegisteredFeatures.AnyAsync(f => f.FormVersionId == versionId, cancellationToken))
+        {
+            throw RegistrationErrors.FeaturesRequired(version.VersionLabel);
+        }
 
         var term = await db.Teams
             .Where(t => t.Id == teamId)

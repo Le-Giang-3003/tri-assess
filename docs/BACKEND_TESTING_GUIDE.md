@@ -1075,7 +1075,7 @@ mô tả **nội dung của `data`**. Mã lỗi ghi ở từng endpoint là **m�
 #### Nạp phiếu đăng ký bản đầu
 - **Method:** POST · **URL:** `/teams/{id}/registration-versions/v1` · **Status:** `Complete`
 
-**Input:** `multipart/form-data` — field `file` (phiếu đăng ký), và **mảng lồng theo cú pháp form của ASP.NET**: `features[0].code`, `features[0].title`, `features[0].actorName`, `features[0].priority` (`Must`|`Should`|`Nice`), `features[0].isOutOfScope`. Role `ProgramManager` | `Lecturer`.
+**Input:** `multipart/form-data` — field `file` (phiếu đăng ký) là đủ. Tuỳ chọn: **mảng lồng theo cú pháp form của ASP.NET**: `features[0].code`, `features[0].title`, `features[0].actorName`, `features[0].priority` (`Must`|`Should`|`Nice`), `features[0].isOutOfScope`. Role `ProgramManager` | `Lecturer`.
 **Output:** `201` · `RegistrationVersionDto`.
 **Notes:** Lỗi riêng `409 REGISTRATION_INITIAL_VERSION_EXISTS`, `400 REGISTRATION_FILE_REQUIRED`. ★ **Bản v1 là IMMUTABLE** (`409 REGISTRATION_INITIAL_VERSION_IMMUTABLE` nếu `PATCH`). Trên Swagger phần mảng lồng khó điền — dùng Postman/ApiDog cho endpoint này.
 
@@ -1133,7 +1133,7 @@ mô tả **nội dung của `data`**. Mã lỗi ghi ở từng endpoint là **m�
 
 **Input:** No request body. Role `Lecturer` + supervisor.
 **Output:** `200` · phiên bản là baseline.
-**Notes:** Lỗi riêng `409 REGISTRATION_VERSION_NOT_APPROVED`, `409 REGISTRATION_BASELINE_EXISTS`, `409 BASELINE_DEADLINE_NOT_SET` (**`Terms.BaselineDeadline` phải có** — khai ở `POST /terms`), `409 BASELINE_DEADLINE_PASSED`. ★ **Không có baseline thì mọi use case bị `409 USE_CASE_FEATURE_NOT_IN_BASELINE`.**
+**Notes:** Lỗi riêng `409 REGISTRATION_VERSION_NOT_APPROVED`, `400 REGISTRATION_FEATURES_REQUIRED` (bản chưa có tính năng nào), `409 REGISTRATION_BASELINE_EXISTS`, `409 BASELINE_DEADLINE_NOT_SET` (**`Terms.BaselineDeadline` phải có** — khai ở `POST /terms`), `409 BASELINE_DEADLINE_PASSED`. ★ **Không có baseline thì mọi use case bị `409 USE_CASE_FEATURE_NOT_IN_BASELINE`.**
 
 #### Danh sách use case
 - **Method:** GET · **URL:** `/teams/{id}/use-cases` · **Status:** `Complete`

@@ -301,6 +301,9 @@ public static class ErrorCodes
     /// <summary>400 · Request <c>multipart</c> gửi phiên bản phiếu không kèm file (FR-REG-03).</summary>
     public const string RegistrationFileRequired = "REGISTRATION_FILE_REQUIRED";
 
+    /// <summary>400 · Gửi hoặc chốt baseline một phiên bản chưa khai tính năng nào (FR-REG-03, FR-REG-05).</summary>
+    public const string RegistrationFeaturesRequired = "REGISTRATION_FEATURES_REQUIRED";
+
     /// <summary>409 · Tải file của một phiên bản chưa gửi lần nào nên chưa có file (FR-REG-04).</summary>
     public const string RegistrationVersionHasNoFile = "REGISTRATION_VERSION_HAS_NO_FILE";
 

@@ -19322,14 +19322,14 @@
     },
     {
       "name": "03 — REG · Phạm vi và truy vết",
-      "description": "**REG — Phạm vi và truy vết** · FR-REG-01…10 · 20 endpoint · **139 ca**\n\nĐiều kiện trước: `teamId` (ACD-11/13) và `tokenStudent` là leader của **chính nhóm đó**; `tokenLecturer` là GVHD của nhóm đó. `ACD-04` đã đặt `baselineDeadline` cho kỳ.\n\n**Ba luật phân quyền, đừng trộn.** Đọc: thành viên nhóm · GVHD · PM · Admin. Ghi của nhóm (tạo/sửa/gửi phiếu, use case, workflow): `Student` **và là leader**. Ghi của GVHD (duyệt, trả lại, baseline, xác nhận use case, chốt workflow): `Lecturer` **và là GVHD của nhóm**.\n\n**Danh sách của module này KHÔNG phân trang** — `meta.pagination` luôn `null`.",
+      "description": "**REG — Phạm vi và truy vết** · FR-REG-01…10 · 20 endpoint · **141 ca**\n\nĐiều kiện trước: `teamId` (ACD-11/13) và `tokenStudent` là leader của **chính nhóm đó**; `tokenLecturer` là GVHD của nhóm đó. `ACD-04` đã đặt `baselineDeadline` cho kỳ.\n\n**Ba luật phân quyền, đừng trộn.** Đọc: thành viên nhóm · GVHD · PM · Admin. Ghi của nhóm (tạo/sửa/gửi phiếu, use case, workflow): `Student` **và là leader**. Ghi của GVHD (duyệt, trả lại, baseline, xác nhận use case, chốt workflow): `Lecturer` **và là GVHD của nhóm**.\n\n**Danh sách của module này KHÔNG phân trang** — `meta.pagination` luôn `null`.",
       "item": [
         {
           "name": "REG-01 · POST /teams/{{teamId}}/registration-versions/v1",
-          "description": "**REG-01 — Nạp phiếu v1.0 kèm tính năng** · 7 ca\n\n- Quyền: ProgramManager | Lecturer +supervisor(team) · FR-REG-01\n- Gửi: `multipart/form-data`: `file` (`.docx`|`.pdf`, ≤ 50 MB) **và** `features[n].code` ≤ 20 / `.title` ≤ 300 / `.actorName` ≤ 100 (bắt buộc), `.priority` (`Must` mặc định), `.isOutOfScope`. Phải có ≥ 1 tính năng\n- Nhận `201`: RegistrationVersionDetail { version (status `Approved`, `isEditable: false`, `sha256`), features[], changes: [] } + header `Location`\n\n> File **và** danh sách tính năng phải đi trong **cùng một lần gọi** — bản `1.0` vào thẳng `Approved` và không sửa được sau đó. Nhóm demo đã có phiếu gốc nên request này trả `409`; dùng nhóm mới tạo ở `ACD-12` để lấy `201`.\n\nHợp đồng đầy đủ: `docs/api/reg.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**REG-01 — Nạp phiếu v1.0** · 7 ca\n\n- Quyền: ProgramManager | Lecturer +supervisor(team) · FR-REG-01\n- Gửi: `multipart/form-data`: `file` (`.docx`|`.pdf`, ≤ 50 MB) **bắt buộc**. Tuỳ chọn: `features[n].code` ≤ 20 / `.title` ≤ 300 / `.actorName` ≤ 100, `.priority` (`Must` mặc định), `.isOutOfScope`\n- Nhận `201`: RegistrationVersionDetail { version (status `Approved`, `isEditable: false`, `sha256`), features[], changes: [] } + header `Location`\n\n> Chỉ gửi `file` cũng được `201` với `features: []`; khi đó chốt baseline bản này nhận `400 REGISTRATION_FEATURES_REQUIRED`. Bản `1.0` vào thẳng `Approved` và không sửa được sau đó. Nhóm demo đã có phiếu gốc nên request này trả `409`; dùng nhóm mới tạo ở `ACD-12` để lấy `201`.\n\nHợp đồng đầy đủ: `docs/api/reg.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
-              "name": "REG-01.OK · 201 · Nạp phiếu v1.0 kèm tính năng",
+              "name": "REG-01.OK · 201 · Nạp phiếu v1.0",
               "event": [
                 {
                   "listen": "test",
@@ -19351,7 +19351,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/teams/{{teamId}}/registration-versions/v1",
-                "description": "**REG-01.OK** · Happy path · mong đợi `201` · token `{{tokenLecturer}}`\n\n**Data input.** Body `multipart/form-data` — chọn file ở part `file`. `multipart/form-data`: `file` (`.docx`|`.pdf`, ≤ 50 MB) **và** `features[n].code` ≤ 20 / `.title` ≤ 300 / `.actorName` ≤ 100 (bắt buộc), `.priority` (`Must` mặc định), `.isOutOfScope`. Phải có ≥ 1 tính năng\n\n**Expected output.** `201` · `data` = RegistrationVersionDetail { version (status `Approved`, `isEditable: false`, `sha256`), features[], changes: [] } + header `Location`\n\n**Notes.** FR-REG-01 · File **và** danh sách tính năng phải đi trong **cùng một lần gọi** — bản `1.0` vào thẳng `Approved` và không sửa được sau đó. Nhóm demo đã có phiếu gốc nên request này trả `409`; dùng nhóm mới tạo ở `ACD-12` để lấy `201`.",
+                "description": "**REG-01.OK** · Happy path · mong đợi `201` · token `{{tokenLecturer}}`\n\n**Data input.** Body `multipart/form-data` — chọn file ở part `file`. `multipart/form-data`: `file` (`.docx`|`.pdf`, ≤ 50 MB) **bắt buộc**. Tuỳ chọn: `features[n].code` ≤ 20 / `.title` ≤ 300 / `.actorName` ≤ 100, `.priority` (`Must` mặc định), `.isOutOfScope`\n\n**Expected output.** `201` · `data` = RegistrationVersionDetail { version (status `Approved`, `isEditable: false`, `sha256`), features[], changes: [] } + header `Location`\n\n**Notes.** FR-REG-01 · Chỉ gửi `file` cũng được `201` với `features: []`; khi đó chốt baseline bản này nhận `400 REGISTRATION_FEATURES_REQUIRED`. Bản `1.0` vào thẳng `Approved` và không sửa được sau đó. Nhóm demo đã có phiếu gốc nên request này trả `409`; dùng nhóm mới tạo ở `ACD-12` để lấy `201`.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -21019,7 +21019,7 @@
         },
         {
           "name": "REG-06 · POST /registration-versions/{{registrationVersionId}}/submit",
-          "description": "**REG-06 — Gửi phiếu cho GVHD** · 8 ca\n\n- Quyền: Student +leader(team) · FR-REG-03\n- Gửi: `multipart/form-data`: `file` (`.docx`|`.pdf`, ≤ 50 MB) **bắt buộc**\n- Nhận `200`: RegistrationVersion `status = Submitted`, có `sha256` của file\n\n> Hiện `sha256` cho nhóm để họ đối chiếu được bản mình đang giữ.\n\nHợp đồng đầy đủ: `docs/api/reg.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**REG-06 — Gửi phiếu cho GVHD** · 9 ca\n\n- Quyền: Student +leader(team) · FR-REG-03\n- Gửi: `multipart/form-data`: `file` (`.docx`|`.pdf`, ≤ 50 MB) **bắt buộc**\n- Nhận `200`: RegistrationVersion `status = Submitted`, có `sha256` của file\n\n> Hiện `sha256` cho nhóm để họ đối chiếu được bản mình đang giữ.\n\nHợp đồng đầy đủ: `docs/api/reg.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "REG-06.OK · 200 · Gửi phiếu cho GVHD",
@@ -21306,7 +21306,56 @@
               }
             },
             {
-              "name": "REG-06.C2 · 423 REGISTRATION_INITIAL_VERSION_IMMUTABLE",
+              "name": "REG-06.C2 · 400 REGISTRATION_FEATURES_REQUIRED",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"ProblemDetails RFC 9457\", function () {",
+                      "    const b = pm.response.json();",
+                      "    pm.expect(b).to.have.property(\"code\");",
+                      "    pm.expect(b).to.have.property(\"traceId\");",
+                      "    pm.expect(b.status).to.eql(pm.response.code);",
+                      "});",
+                      "pm.test(\"code = REGISTRATION_FEATURES_REQUIRED\", function () {",
+                      "    pm.expect(pm.response.json().code).to.eql(\"REGISTRATION_FEATURES_REQUIRED\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/registration-versions/{{registrationVersionId}}/submit",
+                "description": "**REG-06.C2** · Mã lỗi riêng · mong đợi `400` `REGISTRATION_FEATURES_REQUIRED` · token `{{tokenStudent}}`\n\n**Data input.** Tạo điều kiện: kèm `versionLabel`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `400` `REGISTRATION_FEATURES_REQUIRED` — kèm `versionLabel`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenStudent}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "REG-06.C3 · 423 REGISTRATION_INITIAL_VERSION_IMMUTABLE",
               "event": [
                 {
                   "listen": "test",
@@ -21331,7 +21380,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/registration-versions/{{registrationVersionId}}/submit",
-                "description": "**REG-06.C2** · Mã lỗi riêng · mong đợi `423` `REGISTRATION_INITIAL_VERSION_IMMUTABLE` · token `{{tokenStudent}}`\n\n**Data input.** Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `423` `REGISTRATION_INITIAL_VERSION_IMMUTABLE`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03",
+                "description": "**REG-06.C3** · Mã lỗi riêng · mong đợi `423` `REGISTRATION_INITIAL_VERSION_IMMUTABLE` · token `{{tokenStudent}}`\n\n**Data input.** Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `423` `REGISTRATION_INITIAL_VERSION_IMMUTABLE`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -21355,7 +21404,7 @@
               }
             },
             {
-              "name": "REG-06.C3 · 409 REGISTRATION_VERSION_NOT_DRAFT",
+              "name": "REG-06.C4 · 409 REGISTRATION_VERSION_NOT_DRAFT",
               "event": [
                 {
                   "listen": "test",
@@ -21380,7 +21429,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/registration-versions/{{registrationVersionId}}/submit",
-                "description": "**REG-06.C3** · Mã lỗi riêng · mong đợi `409` `REGISTRATION_VERSION_NOT_DRAFT` · token `{{tokenStudent}}`\n\n**Data input.** Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `409` `REGISTRATION_VERSION_NOT_DRAFT`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03",
+                "description": "**REG-06.C4** · Mã lỗi riêng · mong đợi `409` `REGISTRATION_VERSION_NOT_DRAFT` · token `{{tokenStudent}}`\n\n**Data input.** Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `409` `REGISTRATION_VERSION_NOT_DRAFT`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-03",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -22062,7 +22111,7 @@
         },
         {
           "name": "REG-09 · POST /registration-versions/{{registrationVersionId}}/baseline",
-          "description": "**REG-09 — GVHD chốt baseline** · 9 ca\n\n- Quyền: Lecturer +supervisor(team) · FR-REG-05\n- Gửi: **Không có body**\n- Nhận `200`: RegistrationVersion `status = Baseline`, `baselineAt` có giá trị. **Mọi thành viên nhóm** nhận thông báo\n\n> Mỗi nhóm **một** baseline, chỉ chốt được **trước** `Term.baselineDeadline`. Gỡ hạn bằng `ACD-04` (`clearBaselineDeadline: true`) để lấy `BASELINE_DEADLINE_NOT_SET`; đặt hạn về quá khứ để lấy `BASELINE_DEADLINE_PASSED`. Sau khi chốt, nhóm **không tạo được phiên bản nào nữa**.\n\nHợp đồng đầy đủ: `docs/api/reg.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**REG-09 — GVHD chốt baseline** · 10 ca\n\n- Quyền: Lecturer +supervisor(team) · FR-REG-05\n- Gửi: **Không có body**\n- Nhận `200`: RegistrationVersion `status = Baseline`, `baselineAt` có giá trị. **Mọi thành viên nhóm** nhận thông báo\n\n> Mỗi nhóm **một** baseline, chỉ chốt được **trước** `Term.baselineDeadline`. Gỡ hạn bằng `ACD-04` (`clearBaselineDeadline: true`) để lấy `BASELINE_DEADLINE_NOT_SET`; đặt hạn về quá khứ để lấy `BASELINE_DEADLINE_PASSED`. Sau khi chốt, nhóm **không tạo được phiên bản nào nữa**.\n\nHợp đồng đầy đủ: `docs/api/reg.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "REG-09.OK · 200 · GVHD chốt baseline",
@@ -22289,7 +22338,46 @@
               }
             },
             {
-              "name": "REG-09.C2 · 409 BASELINE_DEADLINE_NOT_SET",
+              "name": "REG-09.C2 · 400 REGISTRATION_FEATURES_REQUIRED",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"ProblemDetails RFC 9457\", function () {",
+                      "    const b = pm.response.json();",
+                      "    pm.expect(b).to.have.property(\"code\");",
+                      "    pm.expect(b).to.have.property(\"traceId\");",
+                      "    pm.expect(b.status).to.eql(pm.response.code);",
+                      "});",
+                      "pm.test(\"code = REGISTRATION_FEATURES_REQUIRED\", function () {",
+                      "    pm.expect(pm.response.json().code).to.eql(\"REGISTRATION_FEATURES_REQUIRED\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/registration-versions/{{registrationVersionId}}/baseline",
+                "description": "**REG-09.C2** · Mã lỗi riêng · mong đợi `400` `REGISTRATION_FEATURES_REQUIRED` · token `{{tokenLecturer}}`\n\n**Data input.** Tạo điều kiện: kèm `versionLabel`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `400` `REGISTRATION_FEATURES_REQUIRED` — kèm `versionLabel`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenLecturer}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "REG-09.C3 · 409 BASELINE_DEADLINE_NOT_SET",
               "event": [
                 {
                   "listen": "test",
@@ -22314,7 +22402,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/registration-versions/{{registrationVersionId}}/baseline",
-                "description": "**REG-09.C2** · Mã lỗi riêng · mong đợi `409` `BASELINE_DEADLINE_NOT_SET` · token `{{tokenLecturer}}`\n\n**Data input.** Tạo điều kiện: kèm `termCode`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `409` `BASELINE_DEADLINE_NOT_SET` — kèm `termCode`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05",
+                "description": "**REG-09.C3** · Mã lỗi riêng · mong đợi `409` `BASELINE_DEADLINE_NOT_SET` · token `{{tokenLecturer}}`\n\n**Data input.** Tạo điều kiện: kèm `termCode`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `409` `BASELINE_DEADLINE_NOT_SET` — kèm `termCode`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -22328,7 +22416,7 @@
               }
             },
             {
-              "name": "REG-09.C3 · 400 BASELINE_DEADLINE_PASSED",
+              "name": "REG-09.C4 · 400 BASELINE_DEADLINE_PASSED",
               "event": [
                 {
                   "listen": "test",
@@ -22353,7 +22441,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/registration-versions/{{registrationVersionId}}/baseline",
-                "description": "**REG-09.C3** · Mã lỗi riêng · mong đợi `400` `BASELINE_DEADLINE_PASSED` · token `{{tokenLecturer}}`\n\n**Data input.** Tạo điều kiện: kèm `baselineDeadline`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `400` `BASELINE_DEADLINE_PASSED` — kèm `baselineDeadline`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05",
+                "description": "**REG-09.C4** · Mã lỗi riêng · mong đợi `400` `BASELINE_DEADLINE_PASSED` · token `{{tokenLecturer}}`\n\n**Data input.** Tạo điều kiện: kèm `baselineDeadline`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `400` `BASELINE_DEADLINE_PASSED` — kèm `baselineDeadline`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -22367,7 +22455,7 @@
               }
             },
             {
-              "name": "REG-09.C4 · 409 REGISTRATION_BASELINE_EXISTS",
+              "name": "REG-09.C5 · 409 REGISTRATION_BASELINE_EXISTS",
               "event": [
                 {
                   "listen": "test",
@@ -22392,7 +22480,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/registration-versions/{{registrationVersionId}}/baseline",
-                "description": "**REG-09.C4** · Mã lỗi riêng · mong đợi `409` `REGISTRATION_BASELINE_EXISTS` · token `{{tokenLecturer}}`\n\n**Data input.** Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `409` `REGISTRATION_BASELINE_EXISTS`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05",
+                "description": "**REG-09.C5** · Mã lỗi riêng · mong đợi `409` `REGISTRATION_BASELINE_EXISTS` · token `{{tokenLecturer}}`\n\n**Data input.** Điều kiện gây ra mã này ở bảng lỗi của endpoint trong `docs/api/reg.md`. Giữ nguyên token và body ca `OK`.\n\n**Expected output.** `409` `REGISTRATION_BASELINE_EXISTS`. ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Mã **riêng** của endpoint, không phải mã dùng chung. FR-REG-05",
                 "auth": {
                   "type": "bearer",
                   "bearer": [

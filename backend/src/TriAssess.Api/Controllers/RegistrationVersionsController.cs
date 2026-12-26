@@ -99,7 +99,8 @@ public sealed class RegistrationVersionsController(ISender sender) : ApiControll
     /// <para>
     /// Lỗi: VALIDATION_FAILED · REGISTRATION_FILE_REQUIRED · PAYLOAD_TOO_LARGE ·
     /// UNSUPPORTED_MEDIA_TYPE · REGISTRATION_INITIAL_VERSION_IMMUTABLE ·
-    /// REGISTRATION_VERSION_NOT_DRAFT · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND.
+    /// REGISTRATION_VERSION_NOT_DRAFT · REGISTRATION_FEATURES_REQUIRED · FORBIDDEN_ROLE ·
+    /// FORBIDDEN_ASSIGNMENT · NOT_FOUND.
     /// </para>
     /// </remarks>
     [HttpPost("{id:int}/submit")]
@@ -180,7 +181,7 @@ public sealed class RegistrationVersionsController(ISender sender) : ApiControll
     /// là "lúc nào cũng được" sẽ bỏ hẳn một nửa của BR-25.
     /// <para>Sau khi chốt, nhóm được thông báo và KHÔNG tạo được phiên bản phiếu nào nữa.</para>
     /// <para>
-    /// Lỗi: REGISTRATION_VERSION_NOT_APPROVED · BASELINE_DEADLINE_NOT_SET ·
+    /// Lỗi: REGISTRATION_VERSION_NOT_APPROVED · REGISTRATION_FEATURES_REQUIRED · BASELINE_DEADLINE_NOT_SET ·
     /// BASELINE_DEADLINE_PASSED · REGISTRATION_BASELINE_EXISTS · FORBIDDEN_ROLE ·
     /// FORBIDDEN_ASSIGNMENT · NOT_FOUND · CONFLICT.
     /// </para>

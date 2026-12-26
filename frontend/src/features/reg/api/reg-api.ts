@@ -74,27 +74,12 @@ export interface ChangeInput {
   reference?: string;
 }
 
-/** FR-REG-01 · Nạp phiếu v1.0: file và tính năng trong cùng một lần gọi, cú pháp form `features[n].code`. */
+/** FR-REG-01 · Nạp phiếu v1.0: chỉ có file, trưởng nhóm khai tính năng ở phiên bản sau. */
 export const useUploadInitialVersion = (teamId: number) =>
   useRegMutation(
-    ({
-      file,
-      features,
-      onUploadProgress,
-    }: {
-      file: File;
-      features: FeatureInput[];
-      onUploadProgress: OnUploadProgress;
-    }) => {
+    ({ file, onUploadProgress }: { file: File; onUploadProgress: OnUploadProgress }) => {
       const form = new FormData();
       form.append('file', file);
-      features.forEach((f, i) => {
-        form.append(`features[${i}].code`, f.code);
-        form.append(`features[${i}].title`, f.title);
-        form.append(`features[${i}].actorName`, f.actorName);
-        form.append(`features[${i}].priority`, f.priority);
-        form.append(`features[${i}].isOutOfScope`, String(f.isOutOfScope));
-      });
       return apiRequest<RegistrationVersionDetail>({
         method: 'POST',
         url: `/teams/${teamId}/registration-versions/v1`,
