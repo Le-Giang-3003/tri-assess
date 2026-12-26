@@ -156,10 +156,62 @@ function drawEnvelope(g: Ctx) {
   g.restore();
 }
 
+/**
+ * Đồ treo ngày Tết, dùng cho cả nền sáng và nền tối: bao lì xì trên cành đào, dây pháo cạnh thẻ.
+ * `drawMore` vẽ thêm trong cùng vùng đã chừa thẻ đăng nhập ra.
+ */
+export function createTetHangings(stage: Stage, drawMore?: (g: Ctx, t: number) => void) {
+  const crackers = paintCrackers();
+
+  return (g: Ctx, t: number) => {
+    const { card, scale, branchScale: k, width, height, wide } = stage;
+    const z = clamp(scale, 0.7, 1.3);
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, width, height);
+    g.roundRect(card.x, card.y, card.w, card.h, 18);
+    g.clip('evenodd');
+    for (const [ex, ey, cord, phase] of ENVELOPES) {
+      const x = width + 4 - (BRANCH_W - ex) * k;
+      const y = (ey - 6) * k;
+      const drop = cord * k;
+      const size = Math.min(0.95 * z, (card.y - 14 - y - drop) / 46);
+      if (size < 0.4) continue;
+      g.save();
+      g.translate(x, y);
+      g.rotate(Math.sin(t * 1.3 + phase) * 0.11 + stage.wind * 0.003);
+      g.strokeStyle = '#d99a2b';
+      g.lineWidth = 1.1;
+      line(g, 0, 0, 0, drop);
+      g.translate(0, drop);
+      g.scale(size, size);
+      drawEnvelope(g);
+      g.restore();
+    }
+    const margin = width - card.x - card.w;
+    if (wide && margin > 78) {
+      const s = Math.min(z, (margin - 10) / STRING_W);
+      const top = Math.max(card.y - 26, 150 * k);
+      g.save();
+      g.translate(width - margin / 2, 0);
+      g.rotate(Math.sin(t * 0.8) * 0.014 + stage.wind * 0.0005);
+      g.strokeStyle = '#d99a2b';
+      g.lineWidth = 1.3;
+      line(g, 0, 40 * k, 0, top + 4);
+      g.translate(0, top);
+      g.scale(s, s);
+      g.drawImage(crackers, -STRING_W / 2, 0, STRING_W, STRING_H);
+      g.translate(-13, STRING_H - 6);
+      drawBurningEnd(g, t);
+      g.restore();
+    }
+    drawMore?.(g, t);
+    g.restore();
+  };
+}
+
 /** Sáng mùng Một: chim én lượn, bướm bay trên bãi cỏ, dây pháo đỏ và bao lì xì treo trên cành. */
 export function createTet(stage: Stage): Scene {
-  const crackers = paintCrackers();
-  const drawButterflies = createButterflies(stage);
   let grass: HTMLCanvasElement | null = null;
   let rise = (_x: number) => 0;
 
@@ -180,50 +232,6 @@ export function createTet(stage: Stage): Scene {
       const { width, height } = stage;
       if (grass) g.drawImage(grass, 0, height - GRASS_H, width, GRASS_H);
     },
-    hanging(g, t) {
-      const { card, scale, branchScale: k, width, height, wide } = stage;
-      const z = clamp(scale, 0.7, 1.3);
-      g.save();
-      g.beginPath();
-      g.rect(0, 0, width, height);
-      g.roundRect(card.x, card.y, card.w, card.h, 18);
-      g.clip('evenodd');
-      for (const [ex, ey, cord, phase] of ENVELOPES) {
-        const x = width + 4 - (BRANCH_W - ex) * k;
-        const y = (ey - 6) * k;
-        const drop = cord * k;
-        const size = Math.min(0.95 * z, (card.y - 14 - y - drop) / 46);
-        if (size < 0.4) continue;
-        g.save();
-        g.translate(x, y);
-        g.rotate(Math.sin(t * 1.3 + phase) * 0.11 + stage.wind * 0.003);
-        g.strokeStyle = '#d99a2b';
-        g.lineWidth = 1.1;
-        line(g, 0, 0, 0, drop);
-        g.translate(0, drop);
-        g.scale(size, size);
-        drawEnvelope(g);
-        g.restore();
-      }
-      const margin = width - card.x - card.w;
-      if (wide && margin > 78) {
-        const s = Math.min(z, (margin - 10) / STRING_W);
-        const top = Math.max(card.y - 26, 150 * k);
-        g.save();
-        g.translate(width - margin / 2, 0);
-        g.rotate(Math.sin(t * 0.8) * 0.014 + stage.wind * 0.0005);
-        g.strokeStyle = '#d99a2b';
-        g.lineWidth = 1.3;
-        line(g, 0, 40 * k, 0, top + 4);
-        g.translate(0, top);
-        g.scale(s, s);
-        g.drawImage(crackers, -STRING_W / 2, 0, STRING_W, STRING_H);
-        g.translate(-13, STRING_H - 6);
-        drawBurningEnd(g, t);
-        g.restore();
-      }
-      drawButterflies(g, t);
-      g.restore();
-    },
+    hanging: createTetHangings(stage, createButterflies(stage)),
   };
 }
