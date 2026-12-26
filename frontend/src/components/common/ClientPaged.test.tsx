@@ -28,6 +28,33 @@ describe('ClientPaged', () => {
     expect(rows()).toBe('1,2,3,4,5');
   });
 
+  it('scrolls the list back to the top on a new page or page size, not on other updates', () => {
+    const view = (rows: number[]) => (
+      <ClientPaged items={rows} initialPageSize={10}>
+        {(page) => (
+          <ul className="record-scroll" data-testid="list">
+            {page.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        )}
+      </ClientPaged>
+    );
+    const { rerender } = render(view(items));
+    const list = screen.getByTestId('list');
+
+    list.scrollTop = 120;
+    rerender(view([...items, 24]));
+    expect(list.scrollTop).toBe(120);
+
+    fireEvent.click(screen.getByRole('button', { name: /Trang sau/ }));
+    expect(list.scrollTop).toBe(0);
+
+    list.scrollTop = 120;
+    fireEvent.change(screen.getByLabelText('Số dòng'), { target: { value: '5' } });
+    expect(list.scrollTop).toBe(0);
+  });
+
   it('hides the pager when the list fits the smallest page size', () => {
     render(<ClientPaged items={[1, 2, 3]}>{(rows) => <p>{rows.length}</p>}</ClientPaged>);
     expect(screen.queryByRole('navigation', { name: 'Phân trang' })).toBeNull();
