@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/15-fr-sch.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `15-fr-sch.md` · sha256 `19ff83eb2b74fa77ca5b90d9d77e48f8e213289f481f22c905aad7a6d09a7a71` |
+| Đồng bộ với | `15-fr-sch.md` · sha256 `16c0b276c49248ed6a2d0ca4d7634029579fe1063300f354771dbbfc6526a70e` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -16,7 +16,7 @@ Xếp lịch có **hai pha**: **pha 1 giải ràng buộc cứng về CON NGƯ�
 | `FR-SCH-02` | Sinh slot cho ngày review | PM | **Must** | Sinh slot cho các ngày review đã chọn.<br>• **Năm slot mỗi ngày**; **không trùng** |
 | `FR-SCH-03` | Đăng ký lịch rảnh của giảng viên | LEC | **Must** | Giảng viên khai slot rảnh.<br>• **Không giới hạn số slot**; tới **hạn chung của mốc** |
 | `FR-SCH-04` | Đăng ký lịch rảnh của nhóm | LDR | **Must** | Nhóm khai slot rảnh.<br>• **ĐÚNG** số slot yêu cầu, lưu **trong MỘT transaction**, trước hạn chung |
-| `FR-SCH-05` | Chạy xếp lịch pha 1 | PM | **Must** | Lập hội đồng **đủ mọi vai** và xếp nhóm vào slot và vị trí.<br>• Ràng buộc cứng **`H1`…`H9`**; **mọi lượt chạy đều được ghi lại** và **lượt bất khả thi được GIẢI THÍCH**.<br>• **Xếp lịch KHÔNG phụ thuộc việc nộp bài**: mọi nhóm của mốc trừ nhóm bị đình chỉ **đều được xếp lịch, kể cả nhóm chưa upload gì**; lịch được áp và công bố **trước** cửa sổ nộp |
+| `FR-SCH-05` | Chạy xếp lịch pha 1 | PM | **Must** | Lập hội đồng **đủ mọi vai** và xếp nhóm vào slot và vị trí.<br>• Ràng buộc cứng **`H1`…`H9`**; **mọi lượt chạy đều được ghi lại** và **lượt bất khả thi được GIẢI THÍCH**.<br>• **Xếp lịch KHÔNG phụ thuộc việc nộp bài**: mọi nhóm **dự mốc đó** (Council 1.2: nhóm đạt 1.1 hoặc đã hoàn thành chỉnh sửa; Council 2: nhóm có hạng mục chuyển sang; mốc khác: mọi nhóm không bị đình chỉ) **đều được xếp lịch, kể cả nhóm chưa upload gì**; lịch được áp và công bố **trước** cửa sổ nộp |
 | `FR-SCH-06` | So sánh và áp một lượt chạy | PM | **Must** | So các lượt chạy và áp một lượt.<br>• **Chỉ một lượt được áp cho mỗi pha**; **áp thì tính `LockAt`**.<br>• **Áp KHÔNG đổi trạng thái mốc** — việc đó thuộc `FR-SCH-10` |
 | `FR-SCH-07` | Lập hội đồng và xếp lịch thủ công | PM | **Must** | Lập hội đồng và xếp nhóm bằng tay, hoặc chỉnh một lịch đã áp.<br>• **Dùng CÙNG constraint validator** với `FR-SCH-05`, `12` và `13`; **dời một nhóm thì tính lại `LockAt`** |
 | `FR-SCH-08` | Quản lý phòng | PM | *Should* | Quản lý phòng.<br>• **Vô hiệu hoá, không bao giờ xoá** |

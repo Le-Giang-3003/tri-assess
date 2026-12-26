@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/34-constraints-assumptions.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `34-constraints-assumptions.md` · sha256 `0da319f11d1b869803cf36c82ca4305d318721bb1d8eb8b69bc321423bb75987` |
+| Đồng bộ với | `34-constraints-assumptions.md` · sha256 `ee111abac7bbeabdcb971cbe125a3b3c3f5d75f39698f4c1aef0aa5577a0d7a1` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -17,7 +17,7 @@
 | `C-3` | Đổi schema **chỉ qua EF Core migration** |
 | `C-4` | Secret **không bao giờ** lưu trong database hay repository |
 | `C-5` | Hợp đồng **OpenAPI định nghĩa TRƯỚC khi hiện thực frontend** |
-| `C-6` | Nhãn UI **tiếng Việt**; thuật ngữ kỹ thuật **giữ tiếng Anh** |
+| `C-6` | Nhãn UI viết **tiếng Việt** và **dịch sang tiếng Anh**; thuật ngữ kỹ thuật **giữ tiếng Anh** |
 | `C-7` | **Mọi tài liệu học thuật và sơ đồ đã nộp đều bằng tiếng Anh** |
 | `C-8` | Prompt AI, tham số và phiên bản model **được quản lý phiên bản trong repository** |
 | `C-9` | Công nghệ: .NET 8 / ASP.NET Core · EF Core · SQL Server · **SignalR** cho biên bản thời gian thực · React 18 + TypeScript · GitHub App, SonarQube và LLM **sau interface** · xUnit, Playwright, k6 · GitHub Actions + Docker |
@@ -67,3 +67,5 @@
 | 9 | **Hạn nhập điểm OGA của Report 7** (đề xuất: tới khi buổi Council 1.2 bắt đầu) | Nhận định **A3, S1, B5** ở Council 1.2 |
 | 10 | **Ai kiểm action item khi reviewer không còn** sau buổi (đề xuất: Chair, hoặc người thay do PM chỉ định kèm lý do) | **Tránh một `Redo` tự động** gây ra bởi lỗ hổng vận hành |
 | 11 | **Ẩn danh định danh** trong bộ dữ liệu nghiên cứu; **thời hạn lưu dữ liệu**; **xác minh GitHub username thuộc về chính sinh viên** | `FR-RPT-05`, `FR-USR-05`, `FR-USR-04` |
+| 12 | Quyền **Administrator sửa tài khoản và cấp lại mật khẩu** (đang ghi đúng như code) | `FR-USR-01`, `FR-AUTH-05`, `BR-06` |
+| 13 | **Các kết luận có thể có ở Council 2**; chuyển hạng mục nào khi trượt 1.2 chỉ vì tổng điểm, khi 1.1 chọn bảo vệ lại mà không gắn nhận định, hoặc khi chỉ một sinh viên phải bảo vệ lại | `FR-TRI-14` |

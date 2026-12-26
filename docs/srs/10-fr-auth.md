@@ -12,6 +12,6 @@ The university uses Google accounts, so Google sign-in is the primary way to sig
 | FR-AUTH-02 | Issue and rotate tokens | SYS | Must | Short-lived access token and rotating refresh token.<br>• Access token 15 minutes; refresh token 7 days.<br>• Reuse of a revoked refresh token revokes the whole token chain. |
 | FR-AUTH-03 | Set and change fallback password | All | Should | Set or change a fallback password after signing in.<br>• Password policy of NFR-06; changing the password revokes the other sessions. |
 | FR-AUTH-04 | Sign in with password | All | Should | Sign in with email and password.<br>• Five failed attempts lock the account for 15 minutes.<br>• The error message never reveals whether the email exists. |
-| FR-AUTH-05 | Reset password by email | All | Should | Reset the password through a link sent by email.<br>• The link is valid for 30 minutes, single use, and only for an account that already has a password. |
+| FR-AUTH-05 | Reset password by email | All | Should | Reset the password through a link sent by email.<br>• The link is valid for 30 minutes, single use, and only for an account that already has a password.<br>• A user who cannot receive the email asks the Administrator, who creates a random password. It is shown once, unlocks the account and revokes its sessions; the Administrator cannot do this for the own account (pending supervisor confirmation). |
 | FR-AUTH-06 | Sign out | All | Must | Sign out.<br>• The current refresh token is revoked. |
 

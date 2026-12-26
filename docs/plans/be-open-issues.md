@@ -186,9 +186,19 @@ giới hạn còn lại, **đều không phải lỗi**, nhưng phải biết kh
 
 ### B11 🟠 Council 2 chưa lấy chế độ kết luận từ mốc nguồn
 
-Report 3 v1.2 §5.5.1 và §5.4.3 (nguồn yêu cầu, chốt 2026-12-26): Council 2 dùng chế độ kết luận của mốc nguồn. Code mặc
+Report 3 v1.3 §5.5.1 và §5.4.3 (nguồn yêu cầu, chốt 2026-12-26): Council 2 dùng chế độ kết luận của mốc nguồn. Code mặc
 định `ScoreMatrix` (`MilestoneLifecycle.cs`) và Council 2 không có khung riêng, nên mọi quyết định bị chặn bằng
 `409 ROUND_CRITERIA_NOT_CONFIGURED`. Cần đọc chế độ và khung từ mốc nguồn rồi mới bỏ chặn.
+
+### B12 🟠 Code còn khác Report 3 v1.3 §5.4.3
+
+SRS là chuẩn, nên các chỗ này sửa ở code:
+
+- `FR-ACD-08`: chưa có job chuyển `Submission → Reviewing` khi slot sớm nhất bắt đầu; PM đang chuyển tay.
+- §3.1.3: API vẫn cho `Admin` đọc bộ minh chứng, đánh giá Internal, OGA, hồ sơ minh chứng và ma trận nhận định
+  (`EvidenceAccess`, `ObservationAccess`, `TriangulationAccess`); SRS không cho.
+- `FR-FWK-02`: preflight publish chưa từ chối nguồn dựa vào công cụ ngoài mà khai bắt buộc.
+- `FR-TRI-12`: mọi thành viên hội đồng xác minh được; SRS chỉ cho Reviewer.
 
 ## C. Chờ GVHD chốt (code chạy được với giá trị đề xuất)
 

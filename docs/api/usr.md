@@ -9,8 +9,7 @@
 **Không có API xoá người dùng.** Hồ sơ sinh viên, hồ sơ giảng viên và nhóm chỉ do import ở module ACD **tạo**.
 
 **`PUT /users/{id}` cho Admin sửa mọi thông tin của một tài khoản đã có**, kể cả email và mã số, thêm ở bản
-1.4.0. Đây là phần **rộng hơn `FR-USR-01`** của `docs/srs/11-fr-usr.md` (*"hồ sơ chỉ đổi qua import; email và mã
-số không bao giờ đổi"*). ⚠️ Chưa được GVHD chốt.
+1.4.0. Report 3 v1.3 §3.3.3 đã đưa vào `FR-USR-01`. ⚠️ Chờ GVHD xác nhận (§5.4.3).
 
 **`POST /users` là ngoại lệ HẸP của `BR-06`** (*"tài khoản chỉ sinh ra từ import"*), thêm ở bản 1.3.0. Lý
 do: import cần một kỳ, tạo kỳ cần `ProgramManager`, cấp `ProgramManager` cần hồ sơ giảng viên, và hồ sơ
@@ -288,7 +287,7 @@ Cấp (`PUT`) hoặc thu hồi (`DELETE`) **một** role. **Quyền** `Admin` ·
 
 Cấp mật khẩu mới cho người dùng **quên mật khẩu** và liên hệ Admin. **Quyền** `Admin` · `FR-USR-01`
 
-⚠️ SRS chưa có chức năng này: `FR-AUTH-05` chỉ đặt lại qua email. Chưa được GVHD chốt.
+Report 3 v1.3 đã đưa vào `FR-AUTH-05`. ⚠️ Chờ GVHD xác nhận (§5.4.3).
 
 Không có body. Máy chủ tự sinh mật khẩu ngẫu nhiên đạt `NFR-06`; dùng được cả cho tài khoản trước đó chỉ đăng nhập
 Google. Mật khẩu cũ hết hiệu lực, khoá tạm được gỡ, mọi phiên bị đăng xuất, link đặt lại trong email cũ bị huỷ.

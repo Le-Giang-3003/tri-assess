@@ -1,8 +1,8 @@
 # TriAssess — SRS đã tách nhỏ để nạp context
 
-**Nguồn yêu cầu: `../reports/Report3_Software_Requirement_Specification_v1.2.docx`** (Giang chốt 26/12/2026: Report 3 là nguồn). Khi file ở đây lệch với bản đó thì Report 3 v1.2 đúng.
+**Nguồn yêu cầu: `../reports/Report3_Software_Requirement_Specification_v1.3.docx`** (Giang chốt 26/12/2026: Report 3 là nguồn). Khi file ở đây lệch với bản đó thì Report 3 v1.3 đúng.
 
-26 file dưới đây ban đầu trích từ bản 29/10/2026 (`../reports/old/Report3_Software_Requirement_Specification.md`) nên **giữ cách đánh số § và mã `SCR-*` của bản đó**; các quy tắc lệch đã được sửa theo Report 3 ngày 26/12/2026. Report 3 v1.2 đánh số khác: tiêu chí chấp nhận ở §5.7, đặc tả use case §5.6, mô hình đánh giá §5.5, bảng UC → FR §5.8, ràng buộc và giả định §5.9, vấn đề mở và hạn chế §5.4.3.
+26 file dưới đây ban đầu trích từ bản 29/10/2026 (`../reports/old/Report3_Software_Requirement_Specification.md`) nên **giữ cách đánh số § và mã `SCR-*` của bản đó**; các quy tắc lệch đã được sửa theo Report 3 ngày 26/12/2026. Report 3 v1.3 đánh số khác: tiêu chí chấp nhận ở §5.7, đặc tả use case §5.6, mô hình đánh giá §5.5, bảng UC → FR §5.8, ràng buộc và giả định §5.9, vấn đề mở và hạn chế §5.4.3.
 
 **Bản tiếng Việt:** mỗi file dưới đây có một digest tóm tắt ở `../vi/<cùng-tên>.vi.md`. Digest là để **hiểu nhanh**, **không phải căn cứ** — file tiếng Anh ở đây thắng khi lệch. Sửa một file ở thư mục này thì **viết lại digest của nó** rồi chạy `./check-sync.sh --write-hashes` ở gốc repo, nếu không script sẽ báo đỏ.
 

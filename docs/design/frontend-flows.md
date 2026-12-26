@@ -114,7 +114,7 @@ nào"*. Đây là thứ UI phải đọc để biết hiện cái gì ở bướ
 | Review 2 | `DesignReview` | `None` | Biên bản + mục cần xử lý + **chốt danh sách demo workflow** |
 | Council 1.1 | `EligibilityCommittee` | `ClaimCeiling` | Kết luận **gợi ý** = mức trần xấu nhất; hội đồng chọn bằng hoặc xấu hơn |
 | Council 1.2 | `DefenseCommittee` | `ScoreMatrix` | **Bảng điểm** từng sinh viên + kết quả cuối |
-| Council 2 | `SecondDefense` | `ScoreMatrix` | Kết quả cuối cho **các hạng mục đã chuyển** |
+| Council 2 | `SecondDefense` | Theo mốc nguồn: `ClaimCeiling` sau 1.1, `ScoreMatrix` sau 1.2 | Kết quả cuối cho **các hạng mục đã chuyển** |
 
 **Bốn kết luận, thứ tự từ tốt tới xấu:** `Pass` → `PassWithRevisions` → `RetakeDefense2` → `Redo`.
 

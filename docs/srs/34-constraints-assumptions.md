@@ -16,7 +16,7 @@ C-4: Secrets are never stored in the database or the repository.
 
 C-5: OpenAPI contracts are defined before the frontend implementation.
 
-C-6: User interface labels are in Vietnamese; technical terms remain in English.
+C-6: User interface labels are written in Vietnamese and translated into English; technical terms remain in English.
 
 C-7: All submitted academic documents and diagrams are in English.
 
@@ -81,4 +81,6 @@ Open Issues Pending Supervisor Decision:
 | 9 | Deadline for entering the Report 7 OGA score (proposed: until the Council 1.2 session starts). | Claims A3, S1 and B5 at Council 1.2. |
 | 10 | Who verifies action items when the reviewer is no longer available after the session (proposed: the Chair, or a replacement named by the Program Manager with a reason). | Avoids an automatic Redo caused by an operational gap. |
 | 11 | Anonymisation of identifiers in the research dataset; data retention period; verification that a GitHub username belongs to the student. | FR-RPT-05, FR-USR-05, FR-USR-04. |
+| 12 | Rights of the Administrator to edit an account and to reset a password (specified as built). | FR-USR-01, FR-AUTH-05, BR-06. |
+| 13 | Outcomes that Council 2 can give; items transferred when Council 1.2 is failed on the total only, when Council 1.1 chooses the second defense without a claim, or when one student gets it while the team passes. | FR-TRI-14. |
 
