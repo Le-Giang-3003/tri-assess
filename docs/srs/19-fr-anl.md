@@ -8,7 +8,7 @@ The Analytics Engine is deterministic and uses no AI, which is why it can stand 
 
 | ID | Function | Actor | Priority | Requirement and Acceptance Criteria |
 |---|---|---|---|---|
-| FR-ANL-01 | Synchronize commits and pull requests | SYS | Must | Synchronize commits and pull requests.<br>• Every 6 hours and on demand; incremental; aware of rate limits. |
+| FR-ANL-01 | Synchronize commits and pull requests | SYS | Must | Synchronize commits and pull requests.<br>• Every 6 hours and on demand; incremental; aware of rate limits.<br>• On demand by the supervisor, the Program Manager or the Student Leader, at most once every 10 minutes for each repository. |
 | FR-ANL-02 | Snapshot at sealing | SYS | Must | Take a snapshot at sealing (GitHub, SonarQube, coverage).<br>• Records the tool versions. |
 | FR-ANL-03 | Repository analytics dashboard | SUP, PM, LDR, MEM; CNC after lock | Must | Dashboard: weekly commit distribution per student, actual versus declared contribution, share of reviewed pull requests, quality and coverage trends.<br>• Merge commits are excluded.<br>• Council members cannot see the dashboard of the team they assess until the judgments are locked (BR-31); afterwards they see everything.<br>• Supervisors see it throughout the term on purpose (formative), because the Internal pillar is locked at sealing (BR-40).<br>• A team sees only its own dashboard. |
 | FR-ANL-04 | Early warnings before milestone | SYS | Should | Send early warnings to the supervisor and the team before each milestone.<br>• Rules: commits concentrated on one person; commits concentrated in the last weeks; fewer than 20 use cases with 3 to 7 transactions; gap between declared and committed share. |
@@ -16,7 +16,7 @@ The Analytics Engine is deterministic and uses no AI, which is why it can stand 
 
 ##### 3.11.1 Analytics Engine: Input, Processing and Output
 
-Function trigger: Scheduled synchronization every 6 hours, on-demand synchronization by a Supervisor or the Program Manager, and the snapshot at sealing.
+Function trigger: Scheduled synchronization every 6 hours, on-demand synchronization by a Supervisor, the Program Manager or the Student Leader, and the snapshot at sealing.
 
 Function description:
 

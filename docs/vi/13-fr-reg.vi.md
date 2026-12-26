@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/13-fr-reg.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `13-fr-reg.md` · sha256 `51aeb7499d6f33f0117d657135bcfaecdde177b1694dae9be111d2d0b4fd5bb8` |
+| Đồng bộ với | `13-fr-reg.md` · sha256 `443f83ff12f0ac68193a681aa78cd68b2b882f754527985ced20cc8f0743202b` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 

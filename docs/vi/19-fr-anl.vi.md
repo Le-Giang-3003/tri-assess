@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/19-fr-anl.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `19-fr-anl.md` · sha256 `de9b8ad97ca95101ffff46eab9856f6f7b1bc5e785025951549176b1e7eb8e07` |
+| Đồng bộ với | `19-fr-anl.md` · sha256 `6ce1933cb6abf8920b2ea45c42e1e8fd6a71e2478325398ba041854b6b8b6f39` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -12,7 +12,7 @@ Analytics Engine **tất định và KHÔNG dùng AI** — chính vì vậy nó 
 
 | ID | Function | Actor | Ưu tiên | Yêu cầu và tiêu chí chấp nhận |
 | --- | --- | --- | --- | --- |
-| `FR-ANL-01` | Đồng bộ commit và pull request | SYS | **Must** | Đồng bộ commit và pull request.<br>• **Mỗi 6 giờ và khi được gọi**; **incremental**; **biết tránh rate limit** |
+| `FR-ANL-01` | Đồng bộ commit và pull request | SYS | **Must** | Đồng bộ commit và pull request.<br>• **Mỗi 6 giờ và khi được gọi**; **incremental**; **biết tránh rate limit**.<br>• Gọi tay: GVHD, PM hoặc **trưởng nhóm**, tối đa một lần mỗi 10 phút cho mỗi repository |
 | `FR-ANL-02` | Chụp snapshot lúc niêm phong | SYS | **Must** | Chụp snapshot tại thời điểm niêm phong (GitHub, SonarQube, coverage).<br>• **Ghi lại phiên bản công cụ** |
 | `FR-ANL-03` | Dashboard analytics repository | SUP, PM, LDR, MEM; CNC sau khi khoá | **Must** | Dashboard: phân bố commit theo tuần **của từng sinh viên**, **đóng góp thực so với khai**, tỉ lệ pull request được review, xu hướng chất lượng và coverage.<br>• **Merge commit bị loại trừ**.<br>• **Thành viên hội đồng KHÔNG xem được dashboard của nhóm mình đang xét tới khi đánh giá bị khoá** (`BR-31`); sau đó **thấy hết**.<br>• **GVHD xem được suốt kỳ — CÓ CHỦ Ý** (mục đích *formative*), **vì trụ Internal đã khoá lúc niêm phong** (`BR-40`).<br>• **Một nhóm chỉ thấy dashboard của chính mình** |
 | `FR-ANL-04` | Cảnh báo sớm trước mốc | SYS | *Should* | Gửi cảnh báo sớm cho GVHD và nhóm trước mỗi mốc.<br>• **Bốn luật:** commit **dồn vào một người** · commit **dồn vào những tuần cuối** · **dưới 20 use case** có 3–7 transaction · **khoảng lệch giữa tỉ lệ khai và tỉ lệ commit** |

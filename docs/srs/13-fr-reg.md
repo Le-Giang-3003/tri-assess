@@ -2,7 +2,7 @@
 
 *Nguồn: trích nguyên văn từ `Report3_Software_Requirement_Specification.docx`, Record of Changes 29/10/2026 (tài liệu không ghi số phiên bản bên trong). Không dịch, không diễn giải. Nếu lệch so với SRS thì SRS đúng.*
 
-*Cập nhật 2026-12-26 (`FR-REG-01`, `03`, `05`): version 1.0 chỉ cần file, danh sách tính năng do trưởng nhóm khai ở phiên bản sau. Report 3 v1.2 §3.5.3 đã ghi.*
+*Cập nhật 2026-12-26 (`FR-REG-01`, `03`, `05`): version 1.0 chỉ cần file, danh sách tính năng do trưởng nhóm khai ở phiên bản sau. Report 3 v1.3 §3.5.3 đã ghi.*
 
 #### 3.5 Scope & Traceability Feature (REG)
 

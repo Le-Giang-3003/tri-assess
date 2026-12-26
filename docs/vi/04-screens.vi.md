@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/04-screens.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `04-screens.md` · sha256 `cd40874a4074cec10721b98f292a1f4e9207746df5a467fad53d5dcf8b3b7507` |
+| Đồng bộ với | `04-screens.md` · sha256 `124292698af09c3b5c4f5d8422f6d58d7356b42503a75d728325ad69e8f54842` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -29,7 +29,7 @@ Màn hình xếp theo **khu**. Sau đăng nhập, **mọi** người đi qua mà
 
 **Chung (5):** `SCR-01` đăng nhập Google cho tài khoản đã cấp, mật khẩu dự phòng và đặt lại (mở rộng) · `SCR-02` hiện thông báo hiện hành, ghi xác nhận **theo từng phiên bản**, kèm đồng ý nghiên cứu tuỳ chọn · `SCR-03` landing theo vai · `SCR-04` mật khẩu dự phòng, khai GitHub username, đổi đồng ý nghiên cứu · `SCR-05` thông báo trong ứng dụng.
 
-**Quản trị (6):** `SCR-10` tìm theo từ khoá, vai, trạng thái, GitHub username; cấp/thu Admin và ProgramManager · `SCR-11` vô hiệu hoá/kích hoạt lại, quản vai, **gỡ GitHub username bị chiếm**, liệt kê phân công đang hoạt động · `SCR-12` ai giữ vai và phân công nào, **kèm kiểm xung đột**, xuất Excel/CSV · `SCR-13` tra audit log theo người dùng, loại entity, bản ghi, hành động, khoảng thời gian (**tối đa 31 ngày**), có giá trị cũ/mới · `SCR-14` soạn phiên bản thông báo và **xem ai chưa xác nhận**, bật/tắt AI theo kỳ · `SCR-16` tag tài liệu (**chỉ vô hiệu hoá**) và mẫu slot ngày.
+**Quản trị (6):** `SCR-10` tìm theo từ khoá, vai, trạng thái, GitHub username; cấp/thu Admin và ProgramManager · `SCR-11` sửa hồ sơ, cấp lại mật khẩu, vô hiệu hoá/kích hoạt lại, quản vai, **gỡ GitHub username bị chiếm**, liệt kê phân công đang hoạt động · `SCR-12` ai giữ vai và phân công nào, **kèm kiểm xung đột**, xuất Excel/CSV · `SCR-13` tra audit log theo người dùng, loại entity, bản ghi, hành động, khoảng thời gian (**tối đa 31 ngày**), có giá trị cũ/mới · `SCR-14` soạn phiên bản thông báo và **xem ai chưa xác nhận**, bật/tắt AI theo kỳ · `SCR-16` tag tài liệu (**chỉ vô hiệu hoá**) và mẫu slot ngày.
 
 **Cấu hình chương trình (8):** `SCR-15` kỳ + hạn baseline, thành phần OGA kèm trọng số và sàn · `SCR-17` danh sách khung theo loại mốc và trạng thái, công bố, tạo phiên bản mới · `SCR-18` sửa nhận định, nguồn minh chứng, tham chiếu chuẩn, thành phần điểm **của bản nháp** · `SCR-19` lịch sử phiên bản **chỉ đọc**, so hai bản, mốc và quyết định đã dùng từng bản · `SCR-20` upload danh sách giảng viên và nhóm, **báo lỗi từng dòng** · `SCR-21` xem nhóm, tạo/sửa tay (mở rộng) · `SCR-22` xem và sắp thứ tự mốc, **nhân bản chuỗi từ kỳ trước** · `SCR-23` cấu hình một mốc và đẩy nó qua vòng đời.
 

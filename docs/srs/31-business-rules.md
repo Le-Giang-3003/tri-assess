@@ -14,7 +14,7 @@
 | BR-03 | Lecturers register their availability without any limit on the number of slots. |
 | BR-04 | Each team registers exactly the required number of team slots (10 by default) for each milestone, in one transaction, before the common deadline; only the Student Leader does this. |
 | BR-05 | Only the Student Leader performs the write actions of the team (slots, registration versions, use cases and workflows, contributions, documents, finalize and unfinalize, action item responses); members have read-only access. |
-| BR-06 | Accounts of students and lecturers are created only by import: teams, students, leaders and supervisors from the team file; lecturers from the lecturer file; there is no self-registration. As a narrow exception the Administrator can create Administrator and Program Manager accounts. |
+| BR-06 | Accounts of students and lecturers are created only by import: teams, students, leaders and supervisors from the team file; lecturers from the lecturer file; there is no self-registration. As a narrow exception the Administrator can create Administrator and Program Manager accounts. The Administrator can correct the email, name, code and profile fields of an existing account; every change is audited. |
 | BR-07 | The three assessment pillars are Internal (team declarations and supervisor judgments), External (council observations) and Industry (Analytics Engine, system rules and AI Assessment Service). |
 | BR-08 | People make every decision; tools (AI and analytics) only provide evidence. |
 | BR-09 | Council composition is configured per milestone (Fall 2026: Review 1 and Review 2 two reviewers; Council 1.1 three reviewers; Council 1.2 and Council 2 a chair, a secretary and three reviewers). A decision is Approved only when every council member approves. |
@@ -40,9 +40,9 @@
 | BR-29 | An approved decision is published within the configured publication hours (48 h by default). |
 | BR-30 | For PassWithRevisions, every mandatory action item must be Verified before the revision due date; otherwise the effective outcome becomes Redo automatically. |
 | BR-31 | Blind-then-reveal: Industry evidence is hidden from council members until the initial judgments of the session are locked, on all three paths (Industry observations, AI results and findings, analytics dashboard). |
-| BR-32 | At binding milestones a decision cannot be sent for approval while a mandatory claim is Pending or Conflict; at advisory milestones this is a warning. |
+| BR-32 | At binding milestones a decision cannot be sent for approval while a mandatory claim is Pending or Conflict; at advisory milestones this is a warning. Mandatory claims are the claims of the category Condition (groups A, B, C and S at Council 1.1). |
 | BR-33 | A use case counts as completed only if its live demo passes; when sources agree, the External value is the final value. |
-| BR-34 | If AI is disabled or fails, its observation is Unavailable, not a failure; the claim is triangulated with the remaining sources without penalising the team. |
+| BR-34 | If AI is disabled or fails, its observation is Unavailable, not a failure; the claim is triangulated with the remaining sources without penalising the team. A source that depends on an external tool is declared as not required, so the claim is never left waiting because of it. |
 | BR-35 | Claim consequences are scoped: team-scoped ceilings limit the whole team, student-scoped ceilings limit only that student; a student’s outcome is never better than the team outcome. |
 | BR-36 | OGA is computed per student as the weighted average of the graded components: Σ(weight × score) / Σ(weight); Report 1–7 weights 4, 8, 16, 18, 18, 4, 32; every component must be ≥ 2. |
 | BR-37 | A student must attend at least 80% of the meetings with the supervisor (claim S2). |

@@ -39,7 +39,7 @@ SCR-42 runs a whole 45-minute session on one page (NFR-16): attendance, demo, de
 | 4 | Common | SCR-04 My account | Set or change the fallback password, declare the GitHub username (students), change the research consent. |
 | 5 | Common | SCR-05 Notifications | In-application notifications for the main workflow events. |
 | 6 | Administration | SCR-10 Users & roles | Search users by keyword, role, status and GitHub username; grant or revoke Admin and ProgramManager. |
-| 7 | Administration | SCR-11 User detail | Deactivate or reactivate a user, manage account roles, release a GitHub username that is taken, list active assignments. |
+| 7 | Administration | SCR-11 User detail | Edit the profile, reset the password, deactivate or reactivate a user, manage account roles, release a GitHub username that is taken, list active assignments. |
 | 8 | Administration | SCR-12 Permission report | Who holds which role and assignment, with conflict checks; export to Excel and CSV. |
 | 9 | Administration | SCR-13 Audit log | Search the audit log by user, entity type or record, action and period (max. 31 days); old and new values. |
 | 10 | Administration | SCR-14 System settings | Author data-processing notice versions and see who has not acknowledged; switch AI per term; system settings (extension). |

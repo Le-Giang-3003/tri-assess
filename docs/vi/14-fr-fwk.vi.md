@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/14-fr-fwk.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `14-fr-fwk.md` · sha256 `58a91387fdd8eb98974894b34c2eed0c37d36abd7b1048c5b47352dc785eb927` |
+| Đồng bộ với | `14-fr-fwk.md` · sha256 `b68f7989949c8b8683595c3af699a57ed3c7092b839826376ab190f3e958f8e4` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -13,7 +13,7 @@ Module này là thứ làm nền tảng **dùng lại được qua nhiều kỳ*
 | ID | Function | Actor | Ưu tiên | Yêu cầu và tiêu chí chấp nhận |
 | --- | --- | --- | --- | --- |
 | `FR-FWK-01` | Tạo khung và định nghĩa nhận định | PM | **Must** | Tạo khung nháp cho **một loại mốc** và khai nhận định (nhóm, kiểu giá trị, phạm vi, toán tử, ngưỡng, dung sai, cờ critical, mức trần, hướng dẫn).<br>• **Mã nhận định duy nhất trong khung**.<br>• Khung cho loại mốc **bảo vệ** khai **thành phần điểm thay cho mức trần**: mã, tên, điểm tối đa, trọng số, phạm vi chấm (Nhóm hoặc Cá nhân), sàn; **tổng trọng số = 100** |
-| `FR-FWK-02` | Khai nguồn minh chứng của nhận định | PM | **Must** | Khai cho từng nhận định các nguồn (Internal, External, Industry), **từng nguồn có bắt buộc không**, **ghi tay hay dẫn xuất**, **check key** và **ngưỡng quy đổi mức** của nguồn dẫn xuất.<br>• **Nhận định phạm vi Cá nhân KHÔNG được có nguồn Industry kiểu AI** (`BR-22`).<br>• **Check key phải tồn tại** trong danh mục rule, metric hoặc AI check |
+| `FR-FWK-02` | Khai nguồn minh chứng của nhận định | PM | **Must** | Khai cho từng nhận định các nguồn (Internal, External, Industry), **từng nguồn có bắt buộc không**, **ghi tay hay dẫn xuất**, **check key** và **ngưỡng quy đổi mức** của nguồn dẫn xuất.<br>• **Nhận định phạm vi Cá nhân KHÔNG được có nguồn Industry kiểu AI** (`BR-22`).<br>• Nguồn dựa vào công cụ ngoài (GitHub, SonarQube, AI) phải khai **không bắt buộc** (`BR-34`).<br>• **Check key phải tồn tại** trong danh mục rule, metric hoặc AI check |
 | `FR-FWK-03` | Neo nhận định vào chuẩn | PM | *Should* | Neo một nhận định vào một chuẩn hoặc tài liệu chính thức.<br>• **Hiện trên màn ghi đánh giá** |
 | `FR-FWK-04` | Công bố khung | PM | **Must** | Công bố một khung **sau khi validate**.<br>• **Mọi nhận định có ít nhất một nguồn**; nhận định kiểu `Number` và `YesNo` **có toán tử và ngưỡng**; **mức trần CHỈ tồn tại trong khung eligibility**.<br>• Khung bảo vệ có **ít nhất một thành phần điểm và tổng trọng số = 100**; **mốc second-defense KHÔNG có khung riêng** và **dùng lại tiêu chí của mốc nguồn**.<br>• **Khung `Published` là chỉ đọc** (`BR-21`) |
 | `FR-FWK-05` | Tạo phiên bản khung mới | PM | **Must** | Tạo bản mới từ một khung đã có.<br>• **Deep copy**; **phiên bản + 1**; trạng thái **`Draft`** |
