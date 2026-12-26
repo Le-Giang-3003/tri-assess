@@ -5,7 +5,6 @@
   --login-secondary-hover: #e9d3f5;
   --login-secondary-pressed: #ddc0eb;
   --login-wash: #f0f2f6;
-  --login-illustration-glow: #e7ebf1;
   position: relative;
   min-height: 100svh;
   background: var(--canvas);
@@ -18,7 +17,6 @@
   --login-secondary-hover: #584b5e;
   --login-secondary-pressed: #65566b;
   --login-wash: #262d36;
-  --login-illustration-glow: #444b52;
 }
 /* Hiệu ứng theo mùa: một lớp sau nội dung, một lớp trước (cành cây, tuyết trên nóc thẻ). */
 .login-season,
@@ -210,97 +208,60 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
+  gap: min(4.6vh, 42px);
   padding: 20px 0 0;
-  /* Ambient wash stays inside branding; the second glow already sits behind the triangle. */
-  background: radial-gradient(
-    ellipse 50% 40% at 48% 35%,
-    color-mix(in srgb, var(--login-wash) 70%, transparent),
-    transparent 75%
-  );
 }
-.login-intro-copy,
-.login-highlights {
-  width: 100%;
-  max-width: max(500px, 34vw);
-}
-.login-eyebrow {
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-}
+/* Theo cả bề ngang lẫn chiều cao để tiêu đề, tam giác và ba dòng nhỏ luôn vừa một màn. */
 .login-intro-copy h2 {
-  margin-block: 12px;
-  font-family: Cambria, 'Times New Roman', serif;
-  font-size: clamp(40px, 3.7vw, 52px);
-  font-weight: 400;
-  line-height: 1.14;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+  font-size: min(3.75vw, 8.4vh);
+  font-weight: 680;
+  line-height: 1.06;
+  letter-spacing: -0.042em;
 }
 .login-intro-copy > p:last-child {
-  max-width: 43ch;
+  max-width: 36rem;
+  margin-top: 20px;
   color: var(--text-secondary);
-  font-size: 15px;
-  line-height: 24px;
+  font-size: 17px;
+  line-height: 28px;
+}
+/* 8em: "tốt nghiệp" xuống dòng cùng nhau, "Capstone project" ở lại một dòng. */
+.login-headline {
+  display: block;
+  max-width: 8em;
 }
 .login-discipline {
   display: block;
-  margin-top: 8px;
   color: var(--primary);
-  font-family: Cambria, 'Times New Roman', serif;
-  font-size: 24px;
-  line-height: 30px;
-  letter-spacing: normal;
 }
 .login-illustration {
-  position: relative;
-  isolation: isolate;
-  width: min(100%, clamp(268px, 20vw, 420px));
-  margin: 0 auto;
-  padding-top: 8px;
-}
-.login-illustration::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 -20px 32px;
-  background: radial-gradient(
-    ellipse at 50% 52%,
-    color-mix(in srgb, var(--login-illustration-glow) 55%, transparent),
-    color-mix(in srgb, var(--login-illustration-glow) 28%, transparent) 40%,
-    transparent 72%
-  );
-  pointer-events: none;
-}
-.login-illustration figcaption {
-  margin-top: 12px;
-  color: var(--text-secondary);
-  text-align: center;
-  font-size: 12px;
-  line-height: 18px;
+  width: min(17vw, 34vh);
 }
 .login-highlights {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  padding-top: 16px;
+  gap: 10px 32px;
+  width: fit-content;
+  padding-top: 20px;
   border-top: 1px solid var(--border-subtle);
 }
 .login-highlights li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 20px;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 24px;
+}
+.login-highlights svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
 }
 .login-panel {
   width: 100%;
   max-width: clamp(444px, 32vw, 800px);
-  padding: 24px clamp(28px, 2vw, 48px);
+  padding: 32px clamp(32px, 2.2vw, 48px) 24px;
   border: 1px solid var(--border-subtle);
   border-top: 2px solid var(--primary);
   border-radius: 14px;
@@ -316,15 +277,15 @@
 .login-panel-heading h1 {
   margin-block: 0;
   color: var(--heading);
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
-  line-height: 36px;
-  letter-spacing: -0.02em;
+  line-height: 40px;
+  letter-spacing: -0.025em;
 }
 .login-panel-heading > p:last-child {
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 22px;
 }
 .login-panel > .note {
@@ -347,7 +308,7 @@
   padding: 10px 16px;
   border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 22px;
   white-space: normal;
@@ -358,7 +319,8 @@
     box-shadow 180ms,
     translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.login-shell :is(.login-google-button, .login-primary-button, .login-secondary-button):hover:not(:disabled) {
+.login-shell
+  :is(.login-google-button, .login-primary-button, .login-secondary-button):hover:not(:disabled) {
   translate: 0 -2px;
 }
 .login-shell .login-google-button,
@@ -401,18 +363,12 @@
   background: #fff;
   color: #334155;
 }
-.login-google-hint {
-  color: var(--text-secondary);
-  text-align: center;
-  font-size: 12px;
-  line-height: 18px;
-}
 .login-divider {
   display: flex;
   align-items: center;
   gap: 12px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
   text-align: center;
 }
@@ -528,12 +484,6 @@
   background: var(--surface-subtle);
   color: var(--text);
 }
-.login-password-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 4px;
-}
 .login-shell .login-secondary-button {
   border-color: #dec1ec;
   background: var(--login-secondary-bg);
@@ -572,6 +522,16 @@
 .dark .login-shell .login-text-button {
   color: #cbbaff;
 }
+/* Nằm ngang hàng nhãn "Mật khẩu" nhưng đứng sau ô nhập trong DOM, để Tab từ ô tài khoản vào thẳng ô mật khẩu. */
+.login-shell .login-forgot {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  min-height: 32px;
+}
+.login-shell .login-forgot:not(:hover) {
+  text-decoration: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .login-shell :is(.login-google-button, .login-primary-button, .login-secondary-button) {
     translate: none !important;
@@ -596,7 +556,7 @@
   border-top: 1px solid var(--border-subtle);
   padding-top: 16px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 20px;
 }
 .login-privacy a {
@@ -631,13 +591,9 @@
 .login-skip:focus {
   transform: translateY(0);
 }
-/* Give the headline its natural width while preserving the form's comfortable size. */
 @media (min-width: 1366px) {
   .login-frame {
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  }
-  .login-intro-copy {
-    max-width: 100%;
   }
   .login-intro {
     padding-bottom: 24px;
@@ -662,15 +618,20 @@
   }
   .login-intro {
     grid-row: 3;
-    gap: 20px;
+    gap: 32px;
     padding: 24px 0 0;
     border-top: 1px solid var(--border-subtle);
   }
   .login-intro-copy h2 {
-    font-size: 36px;
+    font-size: clamp(33px, 9vw, 56px);
+  }
+  .login-illustration {
+    width: min(72%, 240px);
+    margin-inline: auto;
   }
   .login-highlights {
     justify-content: center;
+    width: 100%;
   }
 }
 /* Màn hẹp: nút chọn mùa chỉ còn hình để không che tên và mô tả của hệ thống. */
@@ -691,29 +652,6 @@
   .login-panel {
     padding: 24px 20px;
   }
-  .login-panel-heading h1 {
-    font-size: 24px;
-    line-height: 32px;
-  }
-  .login-intro-copy h2 {
-    font-size: 32px;
-  }
-  .login-intro-copy > p:last-child {
-    font-size: 15px;
-    line-height: 24px;
-  }
-  .login-illustration {
-    width: min(72%, 210px);
-  }
-  .login-illustration::before {
-    inset: 0 -16px 32px;
-  }
-  .login-illustration figcaption {
-    margin-inline: -24px;
-  }
-  .login-highlights {
-    gap: 12px;
-  }
 }
 @media (min-width: 1024px) and (max-height: 800px) {
   .login-frame {
@@ -722,6 +660,12 @@
   .login-main,
   .login-intro {
     padding-top: 16px;
+  }
+  .login-intro {
+    padding-bottom: 0;
+  }
+  .login-illustration {
+    width: min(17vw, 30vh);
   }
 }
 /* Entrance styles are opt-in: disabling CSS animation never leaves content hidden.

@@ -24,7 +24,7 @@ test('card remains interactive during entrance and does not replay on form/theme
   `);
   await page.goto('/login');
   await expect.poll(() => page.evaluate('window.loginPausedCard?.playState')).toBe('paused');
-  await page.getByText('Chọn đăng nhập bằng phương thức khác').click({ force: true });
+  await page.getByText('Hoặc dùng mật khẩu').click({ force: true });
   await page.getByLabel('Tài khoản', { exact: true }).click({ force: true });
   await expect(page.locator('#email')).toBeFocused();
   await page.locator('#email').fill('motion-check@example.test');
@@ -79,7 +79,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(page.locator(selector)).toHaveCSS('opacity', '1');
       await expect(page.locator(selector)).toHaveCSS('transform', 'none');
     }
-    await page.getByText('Chọn đăng nhập bằng phương thức khác').click();
+    await page.getByText('Hoặc dùng mật khẩu').click();
     await page.getByLabel('Tài khoản', { exact: true }).fill('motion-check@example.test');
     await expect(page.locator('#email')).toHaveValue('motion-check@example.test');
   });

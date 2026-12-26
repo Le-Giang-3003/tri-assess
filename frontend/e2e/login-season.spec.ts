@@ -37,7 +37,7 @@ for (const { season, month } of SEASONS) {
         await expect(page.locator(selector)).toHaveAttribute('aria-hidden', 'true');
         await expect(page.locator(selector)).toHaveCSS('pointer-events', 'none');
       }
-      await page.getByText('Chọn đăng nhập bằng phương thức khác').click();
+      await page.getByText('Hoặc dùng mật khẩu').click();
       await page.getByLabel('Tài khoản', { exact: true }).fill('season@example.test');
       expect(await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')).toBe(
         true,
