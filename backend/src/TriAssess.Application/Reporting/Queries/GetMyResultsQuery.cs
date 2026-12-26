@@ -181,6 +181,7 @@ public sealed class GetMyResultsQueryHandler(IApplicationDbContext db, ICurrentU
 
                 return new MyResultDto
                 {
+                    DecisionId = d.Id,
                     RoundId = d.RoundId,
                     RoundName = d.RoundName,
                     MilestoneType = d.MilestoneType,

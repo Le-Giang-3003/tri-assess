@@ -163,6 +163,7 @@ public static class DependencyInjection
         services.AddSingleton<IArtifactStore, Evidence.FileSystemArtifactStore>();
         services.AddSingleton<ITraceabilityMatrixExporter,
             Registration.ClosedXmlTraceabilityMatrixExporter>();
+        services.AddSingleton<IDecisionDocumentExporter, Reports.DecisionDocumentExporter>();
 
         // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────
         services.AddSingleton<IGeneratedReportStore, Reports.FileSystemGeneratedReportStore>();
@@ -211,7 +212,29 @@ public static class DependencyInjection
         // khoá API đọc từ configuration trong chính client, không qua options (NFR-08). Client
         // KHÔNG BAO GIỜ ném — một lần chạy lỗi là "thiếu bằng chứng", không phải lỗi hệ thống
         // (BR-34).
-        services.AddHttpClient<IAiAssessmentClient, Ai.ClaudeAiAssessmentClient>();
+        //
+        // Chọn hiện thực theo Ai:Provider, đọc thẳng từ configuration chứ không qua IOptions: ở
+        // đây container chưa dựng xong nên chưa resolve được IOptions, và dù resolve được thì
+        // đăng ký DI vẫn phải quyết định MỘT LẦN lúc khởi động. Mặc định là Claude, nên một cấu
+        // hình đã chạy không đổi hành vi khi nâng cấp.
+        var aiProvider = configuration[$"{AiOptions.SectionName}:Provider"];
+
+        if (string.Equals(aiProvider, AiProviders.OpenAiCompatible, StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHttpClient<IAiAssessmentClient, Ai.OpenAiCompatibleAiAssessmentClient>();
+        }
+        else if (string.IsNullOrWhiteSpace(aiProvider)
+            || string.Equals(aiProvider, AiProviders.Claude, StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHttpClient<IAiAssessmentClient, Ai.ClaudeAiAssessmentClient>();
+        }
+        else
+        {
+            // Rơi về Claude ở đây sẽ gửi khoá của nhà cung cấp khác sang Anthropic.
+            throw new InvalidOperationException(
+                $"Ai:Provider = \"{aiProvider}\" không hợp lệ. Chỉ nhận \"{AiProviders.Claude}\" hoặc "
+                + $"\"{AiProviders.OpenAiCompatible}\" — xem docs/plans/ai-enable-guide.md.");
+        }
 
         // AI · trích nội dung tài liệu đã niêm phong để gửi kèm prompt (FR-AI-02). Ở Infrastructure
         // vì nó cần package đọc .docx và .pdf; nó cũng KHÔNG BAO GIỜ ném — một file hỏng chỉ làm
@@ -228,6 +251,13 @@ public static class DependencyInjection
         // FR-TRI-01, FR-TRI-02 và FR-TRI-10 · hai job nền, cũng chỉ là bộ hẹn giờ.
         services.AddHostedService<Triangulation.ClaimResultRecomputeBackgroundService>();
         services.AddHostedService<Triangulation.RevisionFollowUpBackgroundService>();
+
+        // FR-RPT-04, FR-ANL-04 · job nhắc việc. Ngưỡng nghiệp vụ (nhắc trước bao lâu) nằm ở
+        // ReminderOptions của Application, cùng section cấu hình.
+        services.AddOptions<Reporting.ReminderJobOptions>()
+            .Bind(configuration.GetSection(ReminderOptions.SectionName))
+            .ValidateOnStart();
+        services.AddHostedService<Reporting.ReminderBackgroundService>();
 
         return services;
     }

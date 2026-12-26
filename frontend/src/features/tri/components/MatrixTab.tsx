@@ -8,6 +8,7 @@ import { Loaded } from '@/components/common/Page';
 import { PillarLabel } from '@/components/common/PillarLabel';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Input } from '@/components/ui/input';
+import { formatShortDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import { useResolveClaim, useTriangulationMatrix } from '../api/tri-api';
@@ -43,6 +44,38 @@ function cellValue(
   return cell.number == null ? { text: 'Chưa ghi', missing: true } : { text: String(cell.number) };
 }
 
+/** NFR-14: ai ghi, dựa vào đâu, AI lý giải thế nào, đo ở commit nào — một lần bấm ngay tại ô. */
+function CellOrigin({ cell }: { cell: TriangulationCell }) {
+  const p = cell.provenance;
+  if (!p) return null;
+  const lines: [string, string | null][] = [
+    ['Người ghi', p.recordedByName],
+    ['Lúc', cell.recordedAt && formatShortDateTime(cell.recordedAt)],
+    ['Ghi chú', cell.note],
+    ['Tham chiếu', cell.evidenceRefs],
+    ['Phép đo', p.checkKey],
+    ['Lý do của AI', p.aiRationale],
+    ['Bằng chứng của AI', p.aiEvidenceLocations.join(' · ')],
+    ['Commit', p.commitSha],
+  ];
+  return (
+    <details className="mt-1 text-xs">
+      <summary className="text-muted-foreground cursor-pointer">Nguồn gốc</summary>
+      <dl className="mt-1 space-y-1">
+        {lines.map(
+          ([label, value]) =>
+            value && (
+              <div key={label}>
+                <dt className="text-muted-foreground inline">{label}: </dt>
+                <dd className="inline wrap-anywhere">{value}</dd>
+              </div>
+            ),
+        )}
+      </dl>
+    </details>
+  );
+}
+
 /** Một ô nguồn — dùng chung cho bảng (desktop) và thẻ (màn hẹp), nên hai nơi không bao giờ lệch. */
 function SourceValue({ row, source }: { row: TriangulationRow; source: ClaimSource }) {
   const cell = row.cells.find((c) => c.source === source);
@@ -55,7 +88,7 @@ function SourceValue({ row, source }: { row: TriangulationRow; source: ClaimSour
   return (
     <>
       {v.masked ? (
-        <span className="text-muted-foreground inline-flex items-center gap-1.5">
+        <span className="text-muted-foreground inline-flex items-center gap-1.5 whitespace-nowrap">
           <EyeOff className="lucide size-3.5 shrink-0" aria-hidden="true" />
           {v.text}
         </span>
@@ -65,6 +98,7 @@ function SourceValue({ row, source }: { row: TriangulationRow; source: ClaimSour
         <span className="font-medium">{v.text}</span>
       )}
       {!needed && <span className="text-muted-foreground block text-xs">không bắt buộc</span>}
+      {cell && <CellOrigin cell={cell} />}
     </>
   );
 }
@@ -156,7 +190,7 @@ function ResolveForm({ row }: { row: TriangulationRow }) {
           </Field>
         </div>
       </InlineConfirm>
-      {resolve.error && <ProblemNotice error={resolve.error} messages={TRI_MESSAGES} />}
+      {resolve.error && <ProblemNotice flash error={resolve.error} messages={TRI_MESSAGES} />}
     </div>
   );
 }
@@ -234,7 +268,13 @@ function FilterChip({
  * không tự xếp loại lại nhận định nào. Dưới `md` bảng đổi sang danh sách thẻ, mỗi thẻ vẫn đặt ba
  * trụ cạnh nhau trên một hàng ba cột để việc đối chiếu không mất đi ở màn hẹp.
  */
-export function MatrixTab({ sessionId }: { sessionId: number }) {
+export function MatrixTab({
+  sessionId,
+  readOnly = false,
+}: {
+  sessionId: number;
+  readOnly?: boolean;
+}) {
   const query = useTriangulationMatrix(sessionId);
   const [filter, setFilter] = useState<Filter>('all');
   return (
@@ -323,7 +363,7 @@ export function MatrixTab({ sessionId }: { sessionId: number }) {
                           </tr>,
                           // Form chốt đi hết bề ngang bảng thay vì nhét vào ô "Kết quả" — ô hẹp
                           // nhất của bảng, nơi hai ô nhập bị ép thành hai dòng chữ xuống hàng.
-                          conflict && (
+                          conflict && !readOnly && (
                             <tr
                               key={`${row.claimDefinitionId}-${row.studentId}-resolve`}
                               className="is-conflict resolve"
@@ -371,7 +411,7 @@ export function MatrixTab({ sessionId }: { sessionId: number }) {
                           </div>
                         ))}
                       </div>
-                      {row.result?.status === 'Conflict' && <ResolveForm row={row} />}
+                      {row.result?.status === 'Conflict' && !readOnly && <ResolveForm row={row} />}
                     </li>
                   ))}
                 </ul>

@@ -151,7 +151,8 @@ public sealed class AuditLogInterceptor(IDateTimeProvider clock, ICurrentUser cu
 
     /// <summary>
     /// Khoá chính dưới dạng chuỗi. Khoá phức hợp được nối bằng <c>|</c> — đây là lý do cột
-    /// <c>EntityId</c> là <c>nvarchar(64)</c> chứ không phải <c>int</c>.
+    /// <c>EntityId</c> là chuỗi chứ không phải <c>int</c>. Khoá dài hơn cột thì cả lần lưu nghiệp vụ hỏng;
+    /// <c>AuditLogEntityIdLengthTests</c> chặn trước điều đó.
     /// </summary>
     private static string DescribePrimaryKey(EntityEntry entry)
     {

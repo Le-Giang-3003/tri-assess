@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { useSession } from '@/stores/session';
 import type { AccountRole } from '@/types/auth';
 
+import { SeasonalBackdrop } from './SeasonalBackdrop';
 import { UserMenu } from './UserMenu';
 
 const COLLAPSED_KEY = 'triassess.sidebar-collapsed';
@@ -336,7 +337,8 @@ export function AppShell() {
           Bỏ qua điều hướng
         </a>
 
-        <div className="app-shell flex min-h-svh flex-col">
+        <div className="app-shell relative isolate flex min-h-svh flex-col">
+          <SeasonalBackdrop />
           <div className="flex min-h-svh flex-1">
             <aside
               className={cn(
@@ -357,7 +359,7 @@ export function AppShell() {
               </div>
               {collapsed && <div className="flex justify-center pb-2">{toggleButton}</div>}
 
-              <div className="flex-1 overflow-y-auto py-4">
+              <div className="relative flex-1 overflow-y-auto py-4">
                 <SideNav roles={navRoles} collapsed={collapsed} />
               </div>
 
@@ -456,7 +458,7 @@ export function AppShell() {
                 Đóng
               </Dialog.Close>
             </div>
-            <div className="flex-1 overflow-y-auto py-4">
+            <div className="relative flex-1 overflow-y-auto py-4">
               <SideNav roles={navRoles} onNavigate={() => setNavOpen(false)} />
               <div className="border-border mx-3 mt-6 border-t px-3 pt-4">
                 <MilestoneTimeline onNavigate={() => setNavOpen(false)} />

@@ -7,12 +7,12 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**4 controller class · 20 action.** Mục lục cả 221 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/reg.md`](../reg.md), và **nó đúng khi hai bên lệch**.
+**4 controller class · 21 action.** Mục lục cả 225 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/reg.md`](../reg.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
 | [`DemoWorkflowsController`](#demoworkflowscontroller) | `/api/v1/demo-workflows` | 2 |
-| [`RegistrationVersionsController`](#registrationversionscontroller) | `/api/v1/registration-versions` | 6 |
+| [`RegistrationVersionsController`](#registrationversionscontroller) | `/api/v1/registration-versions` | 7 |
 | [`TeamRegistrationController`](#teamregistrationcontroller) | `/api/v1/teams` | 11 |
 | [`UseCasesController`](#usecasescontroller) | `/api/v1/use-cases` | 1 |
 
@@ -52,7 +52,7 @@ Lỗi: DEMO_WORKFLOWS_FROZEN · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FO
 
 ## RegistrationVersionsController
 
-`/api/v1/registration-versions` · `RegistrationVersionsController.cs` · 6 action · lớp 1: `đã đăng nhập`
+`/api/v1/registration-versions` · `RegistrationVersionsController.cs` · 7 action · lớp 1: `đã đăng nhập`
 
 REG · Một phiên bản phiếu đăng ký — api doc §4.3 (FR-REG-02…05).
 
@@ -65,6 +65,14 @@ Tách khỏi `TeamRegistrationController` vì api doc đặt bốn endpoint này
 FR-REG-01…05 · Một phiên bản kèm tính năng và Record of Changes.
 
 Lỗi: FORBIDDEN_ASSIGNMENT · NOT_FOUND.
+
+### `GET /api/v1/registration-versions/{id:int}/file`
+
+*Action* `DownloadFile` · *Quyền* kế thừa lớp controller
+
+FR-REG-04 · Tải file phiếu của một phiên bản, để GVHD đọc trước khi duyệt hoặc trả lại.
+
+Ai xem được phiên bản thì tải được file của nó. Trả CHÍNH file, không có envelope; tên file là tên gốc lúc gửi, và SHA-256 được kiểm lại trước khi phục vụ (NFR-12). Lỗi: REGISTRATION_VERSION_HAS_NO_FILE · REGISTRATION_FILE_CHECKSUM_MISMATCH · FORBIDDEN_ASSIGNMENT · NOT_FOUND.
 
 ### `PATCH /api/v1/registration-versions/{id:int}`
 
@@ -86,7 +94,7 @@ FR-REG-03 · Leader gửi phiên bản cho GVHD. `multipart/form-data`.
 
 Bắt buộc có file; server lưu SHA-256 của nó (NFR-12) để về sau trả lời được câu "bản GVHD duyệt có đúng là bản nhóm gửi không".
 
-Lỗi: VALIDATION_FAILED · REGISTRATION_FILE_REQUIRED · PAYLOAD_TOO_LARGE · UNSUPPORTED_MEDIA_TYPE · REGISTRATION_INITIAL_VERSION_IMMUTABLE · REGISTRATION_VERSION_NOT_DRAFT · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND.
+Lỗi: VALIDATION_FAILED · REGISTRATION_FILE_REQUIRED · PAYLOAD_TOO_LARGE · UNSUPPORTED_MEDIA_TYPE · REGISTRATION_INITIAL_VERSION_IMMUTABLE · REGISTRATION_VERSION_NOT_DRAFT · REGISTRATION_FEATURES_REQUIRED · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND.
 
 ### `POST /api/v1/registration-versions/{id:int}/approve`
 
@@ -116,7 +124,7 @@ Chỉ TRƯỚC `Terms.BaselineDeadline`, và mỗi nhóm đúng một baseline (
 
 Sau khi chốt, nhóm được thông báo và KHÔNG tạo được phiên bản phiếu nào nữa.
 
-Lỗi: REGISTRATION_VERSION_NOT_APPROVED · BASELINE_DEADLINE_NOT_SET · BASELINE_DEADLINE_PASSED · REGISTRATION_BASELINE_EXISTS · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND · CONFLICT.
+Lỗi: REGISTRATION_VERSION_NOT_APPROVED · REGISTRATION_FEATURES_REQUIRED · BASELINE_DEADLINE_NOT_SET · BASELINE_DEADLINE_PASSED · REGISTRATION_BASELINE_EXISTS · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND · CONFLICT.
 
 ---
 
@@ -142,9 +150,9 @@ Mọi endpoint ở đây là LỚP 2 của NFR-05: role mở cửa, phân công 
 
 *Action* `LoadInitialVersion` · *Quyền* `ProgramManager, Lecturer`
 
-FR-REG-01 · Nạp phiếu đăng ký v1.0 của nhóm kèm danh sách tính năng. `multipart/form-data`.
+FR-REG-01 · Nạp file phiếu đăng ký v1.0 của nhóm. `multipart/form-data`.
 
-Bản v1.0 được tạo thẳng ở trạng thái `Approved` và **không bao giờ sửa được** (BR-25): nó là tờ phiếu đã đăng ký với Nhà trường, không phải thứ nhóm soạn trong hệ thống.
+Bản v1.0 được tạo thẳng ở trạng thái `Approved` và **không bao giờ sửa được** (BR-25): nó là tờ phiếu đã đăng ký với Nhà trường, không phải thứ nhóm soạn trong hệ thống. Không bắt khai tính năng: trưởng nhóm khai ở phiên bản sau (FR-REG-02).
 
 Người thực hiện: `ProgramManager` (nạp hàng loạt), hoặc GVHD của chính nhóm đó.
 

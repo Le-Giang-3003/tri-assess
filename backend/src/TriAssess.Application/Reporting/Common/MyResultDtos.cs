@@ -26,6 +26,9 @@ namespace TriAssess.Application.Reporting.Common;
 /// </remarks>
 public sealed record MyResultDto
 {
+    /// <summary>Quyết định đã công bố — dùng cho hai đường tải biên bản và phiếu điểm (FR-TRI-09, FR-TRI-13).</summary>
+    public required int DecisionId { get; init; }
+
     public required int RoundId { get; init; }
 
     public required string RoundName { get; init; }

@@ -14,7 +14,7 @@ import { useSession } from '@/stores/session';
 import type { ApiProblem } from '@/types/api';
 import type { AuthSession } from '@/types/auth';
 
-import type { TeamAnalytics } from '../types';
+import type { StudentContribution, TeamAnalytics } from '../types';
 import { AnalyticsScreen } from './AnalyticsScreen';
 import { StudentAnalyticsPanel } from './DashboardPanels';
 
@@ -84,6 +84,22 @@ const analytics = (overrides: Partial<TeamAnalytics> = {}): TeamAnalytics => ({
   ...overrides,
 });
 
+const student = (overrides: Partial<StudentContribution> = {}): StudentContribution => ({
+  studentId: 1,
+  studentName: 'Trần Minh Khôi',
+  studentCode: 'SE183001',
+  gitHubUsername: null,
+  declaredSharePercent: null,
+  commitSharePercent: 0,
+  deltaPercent: null,
+  ownedPathCommitSharePercent: null,
+  commitCount: 0,
+  weeklyCommits: [],
+  ...overrides,
+});
+
+const team = { id: 7, termId: 2, projectCode: 'FA26SE101' };
+
 /** Trả đáp án theo URL: màn Analytics hỏi nhóm, chuỗi mốc, `/auth/me` và số liệu trong cùng một lần render. */
 function routeBy(answers: Array<[string, unknown]>) {
   vi.mocked(apiRequest)
@@ -112,7 +128,7 @@ describe('AnalyticsScreen', () => {
     routeBy([
       ['/auth/me', me()],
       ['/teams/7/analytics', problem({})],
-      ['/teams/7', { id: 7, termId: 2, projectCode: 'FA26SE101' }],
+      ['/teams/7', team],
     ]);
     show(<AnalyticsScreen teamId={7} />);
     expect(await screen.findByText(/mở cho hội đồng sau khi khoá đánh giá/)).toBeInTheDocument();
@@ -129,13 +145,126 @@ describe('AnalyticsScreen', () => {
         '/teams/7/analytics',
         problem({ code: 'INTERNAL_ERROR', status: 500, source: 'Unexpected' }),
       ],
-      ['/teams/7', { id: 7, termId: 2, projectCode: 'FA26SE101' }],
+      ['/teams/7', team],
     ]);
     show(<AnalyticsScreen teamId={7} />);
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
     // Mã nằm trong ô chi tiết của ProblemNotice, chỉ hiện khi người dùng mở nó ra.
     fireEvent.click(screen.getByRole('button', { name: 'Xem chi tiết lỗi' }));
     expect(await screen.findByText(/INTERNAL_ERROR/)).toBeInTheDocument();
+  });
+
+  it('commit không ghép được với ai thì nói rõ lý do, không để cả nhóm cùng 0%', async () => {
+    routeBy([
+      ['/auth/me', me()],
+      [
+        '/teams/7/analytics',
+        analytics({
+          contributingCommitCount: 292,
+          students: [student(), student({ studentId: 2, studentName: 'Lê Hoàng Phúc' })],
+        }),
+      ],
+      ['/teams/7', team],
+    ]);
+    show(<AnalyticsScreen teamId={7} />);
+    expect(await screen.findByText('Chưa biết 292 commit là của ai')).toBeInTheDocument();
+    expect(screen.getByText(/2\/2 sinh viên chưa khai GitHub username/)).toBeInTheDocument();
+    expect(screen.getAllByText('Chưa khai GitHub username nên chưa tính được')).toHaveLength(2);
+  });
+
+  it('chênh lệch theo deltaPercent của API: khai trừ làm, nên số âm là làm nhiều hơn khai', async () => {
+    routeBy([
+      ['/auth/me', me()],
+      [
+        '/teams/7/analytics',
+        analytics({
+          students: [
+            student({
+              gitHubUsername: 'sv301',
+              commitCount: 124,
+              commitSharePercent: 42.4658,
+              declaredSharePercent: 34,
+              deltaPercent: -8.4658,
+            }),
+            student({
+              studentId: 2,
+              gitHubUsername: 'sv303',
+              commitCount: 64,
+              commitSharePercent: 21.9178,
+              declaredSharePercent: 33,
+              deltaPercent: 11.0822,
+            }),
+          ],
+        }),
+      ],
+      ['/teams/7', team],
+    ]);
+    show(<AnalyticsScreen teamId={7} />);
+    expect(await screen.findByText('Làm 42,5% (124 commit), khai 34%')).toBeInTheDocument();
+    expect(screen.getByText('nhiều hơn phần đã khai 8,5 điểm %')).toBeInTheDocument();
+    expect(screen.getByText('ít hơn phần đã khai 11,1 điểm %')).toBeInTheDocument();
+  });
+
+  it('mở màn là mốc hiện tại, hỏi số liệu đúng một lần kèm mốc đó, cảnh báo có đơn vị', async () => {
+    routeBy([
+      ['/auth/me', me()],
+      ['/teams/7/analytics', analytics()],
+      [
+        '/teams/7/early-warnings',
+        {
+          evaluatedAgainstFrameworkCode: 'SE-COMMITTEE-1.1',
+          warnings: [
+            {
+              key: 'commits_concentrated_in_last_weeks',
+              value: 72.4138,
+              threshold: 60,
+              studentId: null,
+              studentName: null,
+            },
+            {
+              key: 'declared_share_gap',
+              value: 6.0606,
+              threshold: 0.05,
+              studentId: 4,
+              studentName: 'Ngô Phương Linh',
+            },
+          ],
+        },
+      ],
+      ['/teams/7', team],
+      [
+        '/terms/2/rounds',
+        [
+          { id: 33, name: 'Council 1.1', status: 'Reviewing', sequence: 3 },
+          { id: 32, name: 'Review 2', status: 'Closed', sequence: 2 },
+        ],
+      ],
+    ]);
+    show(<AnalyticsScreen teamId={7} />);
+    expect(await screen.findByRole('combobox', { name: 'Mốc đang xem' })).toHaveDisplayValue(
+      'Council 1.1 (mốc hiện tại)',
+    );
+    const warning = await screen.findByText('Commit dồn vào các tuần cuối');
+    expect(warning.closest('li')).toHaveTextContent(
+      'Commit dồn vào các tuần cuối: 72,4% (ngưỡng 60%)',
+    );
+    expect(screen.getByText(/Ngô Phương Linh: 6,1 điểm %/)).toHaveTextContent(
+      '(ngưỡng 0,05 điểm %)',
+    );
+    const asked = vi.mocked(apiRequest).mock.calls.filter(([c]) => c.url === '/teams/7/analytics');
+    expect(asked.map(([c]) => c.params as unknown)).toEqual([{ roundId: 33 }]);
+  });
+
+  it('đọc danh sách mốc hỏng thì báo lỗi, phần commit vẫn hiện', async () => {
+    routeBy([
+      ['/auth/me', me()],
+      ['/teams/7/analytics', analytics()],
+      ['/teams/7', team],
+      ['/terms/2/rounds', problem({ code: 'INTERNAL_ERROR', status: 500, source: 'Unexpected' })],
+    ]);
+    show(<AnalyticsScreen teamId={7} />);
+    expect(await screen.findByRole('list', { name: 'Số liệu chung của nhóm' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 });
 

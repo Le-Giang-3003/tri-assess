@@ -160,7 +160,7 @@ public sealed class RegEndpointTests(ApiTestFixture fixture)
     }
 
     [Fact]
-    public async Task Nap_phieu_v1_khong_khai_tinh_nang_nao_thi_bi_400_VALIDATION_FAILED()
+    public async Task Nap_phieu_v1_chi_co_file_tra_201_nhung_chua_chot_baseline_duoc()
     {
         var scenario = await ScenarioAsync("N05");
 
@@ -168,11 +168,17 @@ public sealed class RegEndpointTests(ApiTestFixture fixture)
             $"/api/v1/teams/{scenario.TeamId}/registration-versions/v1",
             TriAssessApiFactory.RegistrationFormUpload());
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Created, "GVHD chỉ nạp file, nhóm khai tính năng sau");
 
-        var problem = await response.ReadProblemAsync();
-        problem.Code.Should().Be("VALIDATION_FAILED");
-        problem.Errors.Should().ContainKey("features");
+        var data = (await response.Content.ReadFromJsonAsync<JsonElement>(Json)).GetProperty("data");
+        data.GetProperty("features").GetArrayLength().Should().Be(0);
+
+        var baseline = await scenario.Supervisor.PostAsync(
+            $"/api/v1/registration-versions/{data.GetProperty("version").GetProperty("id").GetInt32()}/baseline",
+            content: null);
+
+        baseline.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await baseline.ReadProblemAsync()).Code.Should().Be("REGISTRATION_FEATURES_REQUIRED");
     }
 
     // ── FR-REG-02 · Phiên bản mới và Record of Changes ──────────────────────────
@@ -527,6 +533,76 @@ public sealed class RegEndpointTests(ApiTestFixture fixture)
         denied.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         (await denied.ReadProblemAsync()).Code.Should().Be(
             "FORBIDDEN_ASSIGNMENT", "nội dung phiếu đăng ký là dữ liệu riêng của nhóm");
+    }
+
+    [Fact]
+    public async Task Nguoi_xem_duoc_phieu_thi_tai_duoc_dung_file_da_gui()
+    {
+        var scenario = await ScenarioAsync("T01");
+        await Factory.CreateRegistrationVersionAsync(
+            scenario.TeamId, scenario.SupervisorId, featureCodes: "FR-01");
+
+        var draft = await (await scenario.Leader.PostAsync(
+            $"/api/v1/teams/{scenario.TeamId}/registration-versions", content: null))
+            .ReadAsync<JsonElement>();
+        var path = $"/api/v1/registration-versions/{draft.GetProperty("version").GetProperty("id").GetInt32()}";
+
+        var tooEarly = await scenario.Supervisor.GetAsync($"{path}/file");
+        tooEarly.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await tooEarly.ReadProblemAsync()).Code.Should().Be(
+            "REGISTRATION_VERSION_HAS_NO_FILE", "bản nháp chưa gửi lần nào thì chưa có file");
+
+        (await scenario.Leader.PatchAsJsonAsync(path, new
+        {
+            changes = new[]
+            {
+                new { changeType = "Modified", description = "Thu hẹp FR-01", reference = "Review 1" },
+            },
+        })).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await scenario.Leader.PostAsync(
+            $"{path}/submit", FormFile("Phiếu đăng ký v1.1.docx", "noi dung v1.1")))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var (pm, _) = await ActorAsync("reg-pm-T01@fpt.edu.vn", RoleNames.Ids.ProgramManager);
+
+        foreach (var client in new[] { scenario.Supervisor, scenario.Leader, scenario.Member, pm })
+        {
+            var file = await client.GetAsync($"{path}/file");
+
+            file.StatusCode.Should().Be(HttpStatusCode.OK);
+            file.Content.Headers.ContentType!.MediaType.Should().Be(
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+            file.Content.Headers.ContentDisposition!.FileNameStar.Should().Be("Phiếu đăng ký v1.1.docx");
+            (await file.Content.ReadAsStringAsync()).Should().Be("noi dung v1.1");
+        }
+    }
+
+    [Fact]
+    public async Task Nguoi_ngoai_nhom_khong_tai_duoc_file_phieu()
+    {
+        var scenario = await ScenarioAsync("T02");
+        var version = await Factory.CreateRegistrationVersionAsync(
+            scenario.TeamId, scenario.SupervisorId, featureCodes: "FR-01");
+        var path = $"/api/v1/registration-versions/{version.Id}/file";
+
+        var (student, studentId) = await ActorAsync(
+            "reg-sv-ngoai-T02@fpt.edu.vn", RoleNames.Ids.Student);
+        await Factory.AddStudentProfileAsync(studentId);
+
+        var (lecturer, lecturerId) = await ActorAsync(
+            "reg-gv-ngoai-T02@fpt.edu.vn", RoleNames.Ids.Lecturer);
+        await Factory.AddLecturerProfileAsync(lecturerId);
+
+        foreach (var outsider in new[] { student, lecturer })
+        {
+            var denied = await outsider.GetAsync(path);
+            denied.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            (await denied.ReadProblemAsync()).Code.Should().Be("FORBIDDEN_ASSIGNMENT");
+        }
+
+        (await Factory.CreateClient().GetAsync(path)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await scenario.Supervisor.GetAsync("/api/v1/registration-versions/999999/file"))
+            .StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     // ── FR-REG-06, 07 · Sổ use case ────────────────────────────────────────────

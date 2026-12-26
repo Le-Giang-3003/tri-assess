@@ -5,7 +5,7 @@
 > [`apidog-test-plan.md`](../../apidog-test-plan.md).
 
 **Đỗ Hoàng Quốc Phong** · `PhongDHQSE182291` · Member · phần của bạn: **55 endpoint · 278 ca test**
-(trung bình cả nhóm 265 ca/người)
+(trung bình cả nhóm 266 ca/người)
 
 Bạn giữ **cửa vào** của hệ thống (token, tài khoản, quyền) và **cửa ra** của minh chứng (niêm phong, số liệu repository). Hai nửa đó nằm ở hai đầu đối diện của chuỗi: AUTH + USR chạy được ngay, EVD + ANL chạy cuối.
 
@@ -31,7 +31,7 @@ Bạn giữ **cửa vào** của hệ thống (token, tài khoản, quyền) và
 | Đỗ Hoàng Quốc Phong | **AUTH** · **USR** · **EVD** · **ANL** | 55 | **278** |
 | Lê Giang | **FWK** · **TRI** *(một phần)* | 36 | **226** |
 | Lê Trần Bảo Duy | **ACD** · **AI** · **TRI** *(một phần)* | 44 | **286** |
-| Trương Hoàng Phát | **REG** · **SCH** | 47 | **310** |
+| Trương Hoàng Phát | **REG** · **SCH** | 47 | **312** |
 | Trương Gia Kiệt | **OBS** · **RPT** | 40 | **227** |
 | | **`_SETUP`** (ai cũng chạy) | 14 | 67 |
 

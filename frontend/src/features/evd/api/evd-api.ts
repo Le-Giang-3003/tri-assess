@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { type OnUploadProgress } from '@/hooks/useUploadProgress';
 import { apiDownload, apiRequest } from '@/lib/api-client';
 
 import type {
@@ -71,7 +72,7 @@ export function useSubmission(roundId: number | undefined, teamId: number | unde
 }
 
 export const useUploadArtifact = (roundId: number, teamId: number) =>
-  useEvdMutation((form: UploadArtifactForm) => {
+  useEvdMutation((form: UploadArtifactForm & { onUploadProgress: OnUploadProgress }) => {
     const formData = new FormData();
     formData.append('artifactTypeCode', form.artifactTypeCode);
     if (form.file) formData.append('file', form.file);
@@ -82,6 +83,7 @@ export const useUploadArtifact = (roundId: number, teamId: number) =>
       method: 'POST',
       url: `/rounds/${roundId}/teams/${teamId}/submission/artifacts`,
       data: formData,
+      onUploadProgress: form.onUploadProgress,
     });
   });
 

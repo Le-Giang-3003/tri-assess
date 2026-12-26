@@ -8,9 +8,9 @@ namespace TriAssess.Domain.Academic;
 /// Khoá nghiệp vụ: <see cref="RoundId"/> + <see cref="CouncilRole"/> — Database Design §3.7.
 /// </summary>
 /// <remarks>
-/// Phục vụ: FR-ACD-04, FR-SCH-05, FR-SCH-13, BR-09. Chính bảng này làm cho "2 phản biện ở Review 1"
-/// và "Chair + Reviewer + Secretary ở Council 1.1" là DỮ LIỆU, không phải hai nhánh <c>if</c> trong
-/// code (NFR-21).
+/// Phục vụ: FR-ACD-04, FR-SCH-05, FR-SCH-13, BR-09. Chính bảng này làm cho "3 phản biện ở Council 1.1"
+/// và "1 Chair + 1 Secretary + 3 Reviewer ở Council 1.2" là DỮ LIỆU, không phải hai nhánh <c>if</c>
+/// trong code (NFR-21).
 /// </remarks>
 public class RoundCouncilRole
 {

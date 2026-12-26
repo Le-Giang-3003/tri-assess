@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Common;
+using TriAssess.Domain.Identity;
 using TriAssess.Domain.Scheduling;
 
 namespace TriAssess.Application.Observations.Queries;
@@ -12,7 +13,8 @@ namespace TriAssess.Application.Observations.Queries;
 /// </summary>
 /// <remarks>
 /// Hội đồng đọc nó TRƯỚC buổi để chuẩn bị. Phần Industry bị che tới khi họ khoá đánh giá ban đầu
-/// (BR-31); GVHD, nhóm và PM thấy đầy đủ.
+/// (BR-31); GVHD và PM thấy đầy đủ. Sinh viên bị chặn ở lớp role của controller: hồ sơ mang phát
+/// hiện của AI và quan sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (BR-23).
 /// </remarks>
 public sealed record GetEvidenceDossierQuery(int SubmissionId) : IRequest<EvidenceDossierDto>;
 
@@ -60,7 +62,7 @@ public sealed class GetEvidenceDossierQueryHandler(
     /// <remarks>
     /// Tra theo mốc chứ không theo một lượt cụ thể, vì hồ sơ gắn với bộ minh chứng chứ không gắn
     /// với lượt. Người gọi không ở hội đồng nào của nhóm thì không bị che — họ là GVHD, PM hoặc
-    /// chính nhóm, và cả ba đều được xem đầy đủ.
+    /// Admin, và cả ba đều được xem đầy đủ.
     /// </remarks>
     private async Task<bool> IsIndustryMaskedAsync(
         int teamId,
@@ -97,18 +99,21 @@ public sealed class GetEvidenceDossierQueryHandler(
 /// <b>Kết quả là CẢNH BÁO, không phải phán định</b> (BR-39): sinh viên không đạt vẫn dự Hội đồng
 /// 1.1, nơi điều kiện được xét chính thức. Mỗi điều kiện có ba kết quả — đạt, không đạt, và
 /// <c>null</c> khi chưa đủ dữ liệu — nên đừng hiển thị <c>null</c> thành "không đạt".
+/// <b>Sinh viên chỉ nhận dòng của CHÍNH MÌNH</b>, kể cả leader: mỗi dòng mang OGA hiện tại và tỉ lệ
+/// dự họp của một người.
 /// </remarks>
 public sealed record GetIndividualEligibilityQuery(int RoundId, int TeamId)
     : IRequest<IReadOnlyList<IndividualEligibilityDto>>;
 
-/// <summary>FR-OBS-09 · Tính ba điều kiện cá nhân cho mọi thành viên nhóm.</summary>
+/// <summary>FR-OBS-09 · Tính ba điều kiện cá nhân, rồi lọc theo người gọi.</summary>
 /// <remarks>
 /// Quy tắc: BR-35 · BR-36 · BR-37 · BR-39 · NFR-05 · NFR-21 (ngưỡng từ khung).
 /// Lỗi: NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 /// </remarks>
 public sealed class GetIndividualEligibilityQueryHandler(
     ObservationAccess access,
-    IndividualEligibilityCalculator calculator)
+    IndividualEligibilityCalculator calculator,
+    ICurrentUser currentUser)
     : IRequestHandler<GetIndividualEligibilityQuery, IReadOnlyList<IndividualEligibilityDto>>
 {
     public async Task<IReadOnlyList<IndividualEligibilityDto>> Handle(
@@ -120,6 +125,12 @@ public sealed class GetIndividualEligibilityQueryHandler(
         await access.EnsureCanReadTeamRecordsAsync(
             request.TeamId, request.RoundId, cancellationToken);
 
-        return await calculator.CalculateAsync(request.TeamId, request.RoundId, cancellationToken);
+        var rows = await calculator.CalculateAsync(
+            request.TeamId, request.RoundId, cancellationToken);
+
+        if (!currentUser.Roles.Contains(RoleNames.Student)) return rows;
+
+        var userId = currentUser.RequireUserId();
+        return rows.Where(r => r.StudentId == userId).ToList();
     }
 }

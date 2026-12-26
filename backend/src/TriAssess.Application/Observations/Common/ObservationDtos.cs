@@ -1,3 +1,4 @@
+using TriAssess.Application.Frameworks.Common;
 using TriAssess.Application.Registration.Common;
 
 namespace TriAssess.Application.Observations.Common;
@@ -35,6 +36,9 @@ public sealed record ClaimObservationSlotDto
 
     /// <summary>Người ghi nên nhìn vào đâu — <c>ClaimSources.InputHint</c> của trụ đang ghi.</summary>
     public required string? InputHint { get; init; }
+
+    /// <summary>Tiêu chuẩn mà nhận định neo vào — FR-FWK-03 đòi hiện trên màn ghi nhận. Rỗng khi không có.</summary>
+    public required IReadOnlyList<ClaimStandardRefDto> StandardRefs { get; init; }
 
     /// <summary><c>null</c> với nhận định <c>Team</c>.</summary>
     public required int? StudentId { get; init; }
@@ -360,7 +364,7 @@ public sealed record MinuteSetDto
 {
     public required int ReviewSessionId { get; init; }
 
-    /// <summary>Lượt đã đóng hoặc huỷ nên biên bản chỉ đọc.</summary>
+    /// <summary>Lượt đã đóng, đã huỷ, hoặc quyết định của mốc đã được duyệt nên biên bản chỉ đọc.</summary>
     public required bool IsReadOnly { get; init; }
 
     /// <summary>Vai hội đồng của người đang đọc — quyết định họ sửa được dòng nào.</summary>
@@ -460,8 +464,11 @@ public sealed record DossierIndustryDto(
     IReadOnlyList<DossierAiFindingDto>? AiFindings,
     string? UnavailableReason);
 
-/// <summary>Số commit của một tuần — nguồn của biểu đồ timeline (FR-ANL-03).</summary>
-public sealed record DossierCommitWeekDto(int IsoWeek, int CommitCount);
+/// <summary>
+/// Số commit của một tuần — nguồn của biểu đồ timeline (FR-ANL-03); <c>WeekStart</c> là thứ Hai của
+/// tuần đó.
+/// </summary>
+public sealed record DossierCommitWeekDto(int IsoWeek, DateOnly WeekStart, int CommitCount);
 
 /// <summary>Tỉ lệ đóng góp KHAI so với tỉ lệ commit THẬT — nuôi nhận định <c>C4</c>.</summary>
 public sealed record DossierCommitShareDto(

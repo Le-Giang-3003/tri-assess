@@ -171,7 +171,7 @@ function CreateUser({ onClose }: { onClose: () => void }) {
         </Field>
       </div>
 
-      {create.error && <ProblemNotice error={create.error} messages={CREATE_MESSAGES} />}
+      {create.error && <ProblemNotice flash error={create.error} messages={CREATE_MESSAGES} />}
 
       {blocker.state === 'blocked' && (
         <div
@@ -232,7 +232,7 @@ function LastLogin({ value }: { value: string | null }) {
  */
 export default function UsersPage() {
   const [params, setParams] = useSearchParams();
-  const wide = useMediaQuery('(min-width: 1280px)');
+  const wide = useMediaQuery('(min-width: 768px)');
   const query = readQuery(params);
   const users = useUsers(query);
   const [creating, setCreating] = useState(false);
@@ -284,41 +284,32 @@ export default function UsersPage() {
         onSubmit={apply}
         role="search"
         aria-label="Lọc người dùng"
-        className="usr-filter-panel"
+        className="usr-filter-panel @container"
       >
-        <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-start xl:gap-4">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-            <Field label="Tìm">
-              {(a) => (
-                <Input
-                  {...a}
-                  name="q"
-                  defaultValue={query.q}
-                  maxLength={100}
-                  placeholder="Email, tên hoặc mã"
-                  className="h-9"
-                />
-              )}
-            </Field>
-            <Button type="submit" variant="outline" className="h-11 px-4 xl:h-10">
-              <Search aria-hidden="true" />
-              Lọc
-            </Button>
-          </div>
-          <details
-            open={wide || undefined}
-            className="border-border min-w-0 border-t pt-2 xl:border-0 xl:pt-0"
-          >
-            <summary className="cursor-pointer py-3 text-sm font-medium xl:hidden">
+        {/* Đủ chỗ thì bốn ô chung một hàng: ô chọn rộng đúng bằng chữ dài nhất, ô tìm lấy phần còn lại. */}
+        <div className="grid items-start gap-4 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto]">
+          <Field label="Tìm">
+            {(a) => (
+              <Input
+                {...a}
+                name="q"
+                defaultValue={query.q}
+                maxLength={100}
+                placeholder="Email, tên hoặc mã"
+                className="h-9"
+              />
+            )}
+          </Field>
+          <details open={wide || undefined} className="min-w-0">
+            <summary className="cursor-pointer py-3 text-sm font-medium md:hidden">
               Bộ lọc mở rộng
               {(query.role ||
                 query.isActive !== undefined ||
-                query.gitHubUsername ||
                 (query.sort && query.sort !== 'email')) && (
                 <span className="text-muted-foreground ml-2 text-xs">Đang áp dụng</span>
               )}
             </summary>
-            <div className="grid gap-3 pt-3 sm:grid-cols-3 xl:pt-0">
+            <div className="grid gap-4 pt-2 md:grid-cols-[auto_auto_auto] md:pt-0">
               <Field label="Role">
                 {(a) => (
                   <Select {...a} name="role" defaultValue={query.role ?? ''}>
@@ -356,33 +347,40 @@ export default function UsersPage() {
                 )}
               </Field>
             </div>
-            <details className="usr-advanced" open={query.gitHubUsername ? true : undefined}>
-              <summary>Tra cứu GitHub username</summary>
-              <Field
-                label="Ai đang giữ GitHub username"
-                hint="Khớp chính xác — dùng khi sinh viên báo username của mình bị chiếm"
-                className="mt-4 max-w-xl"
-              >
-                {(a) => (
-                  <Input
-                    {...a}
-                    name="gitHubUsername"
-                    defaultValue={query.gitHubUsername}
-                    spellCheck={false}
-                    className="h-9"
-                  />
-                )}
-              </Field>
-            </details>
           </details>
         </div>
-        {params.size > 0 && (
-          <div className="usr-filter-actions">
+        <div className="usr-filter-actions justify-end">
+          <details
+            className="usr-advanced mr-auto basis-full open:basis-full md:basis-auto"
+            open={query.gitHubUsername ? true : undefined}
+          >
+            <summary className="py-3 md:py-2">Tra cứu GitHub username</summary>
+            <Field
+              label="Ai đang giữ GitHub username"
+              hint="Khớp chính xác — dùng khi sinh viên báo username của mình bị chiếm"
+              className="mt-2 mb-2 max-w-xl"
+            >
+              {(a) => (
+                <Input
+                  {...a}
+                  name="gitHubUsername"
+                  defaultValue={query.gitHubUsername}
+                  spellCheck={false}
+                  className="h-9"
+                />
+              )}
+            </Field>
+          </details>
+          {params.size > 0 && (
             <Button type="button" variant="ghost" className="h-10" onClick={() => setParams({})}>
-              Xóa bộ lọc và về trang đầu
+              Xóa bộ lọc
             </Button>
-          </div>
-        )}
+          )}
+          <Button type="submit" variant="outline" className="h-10 px-4">
+            <Search aria-hidden="true" />
+            Lọc
+          </Button>
+        </div>
       </form>
 
       <div className="usr-results mt-6">

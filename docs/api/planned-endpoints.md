@@ -37,7 +37,7 @@ chỉ lúc đó mới biết đủ bộ khoá.
 
 | `GET` | `/submissions/{id}/dossier` | `+council(session)` \| `+supervisor(team)` | `FR-OBS-08` | Must | Phần Industry **bị che** tới `JudgmentLockedAt` (`BR-31`) |
 
-`FR-OBS-09` (điều kiện cá nhân) **không có endpoint ghi** — job nền tính lại khi OGA hoặc điểm danh đổi.
+`FR-OBS-09` (điều kiện cá nhân) **không có endpoint ghi** — tính lại mỗi lần đọc, và cảnh báo ngay khi OGA hoặc tỉ lệ dự họp đổi ([obs.md](obs.md)).
 
 ## ANL — Analytics Engine (4 function)
 
@@ -108,7 +108,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 | `FR-AUTH-02` | Cơ chế kỹ thuật bên trong `/auth/google/callback` và `/auth/refresh` |
 | `FR-EVD-05` | Job nền niêm phong, mỗi 5 phút *(đã hiện thực — [evd.md](evd.md))* |
 | `FR-FWK-06` | Database seeder lúc deploy |
-| `FR-OBS-09` | Job nền tính điều kiện cá nhân |
+| `FR-OBS-09` | Tính lại và cảnh báo ngay trong lệnh ghi OGA hoặc tỉ lệ dự họp *(đã hiện thực — [obs.md](obs.md))* |
 | `FR-TRI-01`, `FR-TRI-02` *(phần tính lại)* | Job nền mỗi 5 phút *(đã hiện thực — [tri.md](tri.md))* |
 | `FR-TRI-10` | Job nền theo dõi hạn sửa, mỗi 15 phút *(đã hiện thực — [tri.md](tri.md))* |
 | `FR-ANL-01`, `FR-ANL-02` *(phần tự động)* | Job nền; chỉ có endpoint kích hoạt theo yêu cầu và endpoint đọc |
@@ -118,7 +118,7 @@ Client dùng **automatic reconnect** của SignalR. Sau khi nối lại, client 
 
 | # | Việc | Endpoint bị ảnh hưởng |
 | --- | --- | --- |
-| 1 | Thành phần hội đồng và `ReviewerPolicy` của Council 1.2, Council 2 | `PUT /rounds/{id}/council-roles` |
+| 1 | `ReviewerPolicy` của Council 1.2, Council 2 *(thành phần hội đồng đã chốt — `BR-09`)* | `PATCH /rounds/{id}` (`reviewerPolicy`, chỉ giá trị mặc định, không đổi hình dạng) |
 | 3 | Bộ `ScoreComponents` của `SE-DEFENSE-1.2` | `PUT /frameworks/{id}/score-components` *(đã hiện thực — [fwk.md](fwk.md))*, `PUT /review-sessions/{id}/defense-scores`, `GET /decisions/{id}/score-sheet` *(cả hai đã hiện thực — [tri.md](tri.md); khung chưa khai ngưỡng thì trả `PASS_THRESHOLD_NOT_CONFIGURED`)* |
 | 5 | `CheckKey` cho C1a và C3 | `PUT /claims/{claimId}/sources` *(đã hiện thực — [fwk.md](fwk.md); đang dùng tên key do nhóm đề xuất)* |
 | 9 | Điểm danh có bắt buộc để đóng lượt ở Review 1/2 | `POST /review-sessions/{id}/close` |

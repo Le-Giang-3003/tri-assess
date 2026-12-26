@@ -114,7 +114,10 @@ public static class NotificationTypes
     /// <summary>Hạng mục được chuyển sang Hội đồng 2 — <c>FR-TRI-14</c>.</summary>
     public const string CarriedOverToCouncil2 = "CarriedOverToCouncil2";
 
-    /// <summary>Cảnh báo sớm của bảng phân tích — <c>FR-ANL-04</c>.</summary>
+    /// <summary>
+    /// Cảnh báo trước buổi hội đồng: điều kiện cá nhân không đạt (<c>FR-OBS-09</c>) và cảnh báo sớm của
+    /// bảng phân tích (<c>FR-ANL-04</c>).
+    /// </summary>
     public const string EarlyWarning = "EarlyWarning";
 
     public static readonly IReadOnlyList<string> All =

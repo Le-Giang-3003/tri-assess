@@ -1,9 +1,10 @@
 import { CircleAlert, Clock, KeyRound, type LucideIcon, ShieldX } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { ApiError, toApiError } from '@/lib/problem-details';
 import { cn } from '@/lib/utils';
 
+import { FeedbackBox } from './ActionFeedback';
 import { Hint } from './Hint';
 
 /** Thông điệp riêng cho mã lỗi dùng chung — mỗi mã 403 nói một điều khác (README §4.3). */
@@ -32,20 +33,26 @@ const WAITING_CODES = ['FORBIDDEN_BEFORE_JUDGMENT_LOCK'];
  * đến từ phía hệ thống (5xx) — lúc đó không có việc gì người dùng tự làm được ngoài báo lại.
  * `waiting` liệt kê thêm mã mà ở chỗ gọi nghĩa là "chưa mở" (ví dụ `NOT_FOUND` của bộ minh chứng
  * trước khi PM công bố lịch) — hiện trung tính thay vì như lỗi.
+ * `flash` cho lỗi của một THAO TÁC (lưu, thêm, xoá…): khung đỏ nói rõ lý do, hết thanh thì thu về dấu đỏ.
+ * ĐỪNG đặt cho lỗi đọc dữ liệu — chỗ đó giữ dấu đỏ kèm "Thử lại".
  */
 export function ProblemNotice({
   error,
   messages,
   waiting,
+  flash,
   action,
   className,
 }: {
   error: unknown;
   messages?: Record<string, ReactNode>;
   waiting?: string[];
+  flash?: boolean;
   action?: ReactNode;
   className?: string;
 }) {
+  // Nhớ LỖI đã đóng chứ không nhớ cờ: lỗi mới đến cùng chỗ thì khung mở lại.
+  const [closedError, setClosedError] = useState<unknown>(null);
   const apiError = error instanceof ApiError ? error : toApiError(error);
   const { code, title, detail, traceId, status } = apiError.problem;
   const message = messages?.[code] ?? COMMON_MESSAGES[code] ?? detail ?? title;
@@ -63,20 +70,39 @@ export function ProblemNotice({
 
   const forbidden = FORBIDDEN[code];
   const Icon = forbidden?.icon ?? CircleAlert;
+  const body = (
+    <div className="space-y-1">
+      <p>{message}</p>
+      {forbidden?.next && <p>{forbidden.next}</p>}
+      {(status >= 500 || code === 'INTERNAL_ERROR') && (
+        <p className="figures break-all">
+          {code}
+          {traceId && <> · trace {traceId}</>}
+        </p>
+      )}
+    </div>
+  );
+
+  if (flash && closedError !== error) {
+    return (
+      <div role="alert" className={cn('flex flex-wrap items-center gap-2', className)}>
+        <FeedbackBox tone="error" icon={Icon} onClose={() => setClosedError(error)}>
+          {body}
+        </FeedbackBox>
+        {action}
+      </div>
+    );
+  }
+
   return (
-    <div role="alert" className={cn('inline-flex items-center gap-2', className)}>
+    // Khung đã đọc lỗi này rồi, thu gọn mà còn `alert` thì trình đọc màn hình đọc lại lần nữa.
+    <div
+      role={flash ? undefined : 'alert'}
+      className={cn('inline-flex items-center gap-2', className)}
+    >
       <span className="sr-only">{message}</span>
       <Hint icon={Icon} tone="error" ariaLabel="Xem chi tiết lỗi">
-        <div className="space-y-1">
-          <p>{message}</p>
-          {forbidden?.next && <p>{forbidden.next}</p>}
-          {(status >= 500 || code === 'INTERNAL_ERROR') && (
-            <p className="figures break-all">
-              {code}
-              {traceId && <> · trace {traceId}</>}
-            </p>
-          )}
-        </div>
+        {body}
       </Hint>
       {action}
     </div>

@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/03-use-cases.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `03-use-cases.md` · sha256 `2bbc46b163a0fe6d351ae0b7c0fb90f59f4c300b7c430959fbbf16b9a75275cb` |
+| Đồng bộ với | `03-use-cases.md` · sha256 `9fbcafcd2e3bde2d4b0d50b0719d6ff8a49069b89c556bc4061587b807aca8ef` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -64,7 +64,7 @@ Bốn luật vẽ áp cho mọi sơ đồ:
 | ID | Use case | Actor |
 | --- | --- | --- |
 | `UC-D23` | Đọc hồ sơ minh chứng trước buổi — tài liệu đã niêm phong, hồ sơ dựng sau niêm phong, traceability. **Phần Industry vẫn ẩn tới khi đánh giá bị khoá** | CNC |
-| `UC-D24` | Điều hành buổi — mở buổi, **viết biên bản đồng thời** với các thành viên khác, **khoá đánh giá ban đầu** (lộ minh chứng công cụ + tính kết quả nhận định), đóng buổi. Include `UC-D26`. Đặc tả `UC-05` | CNC (Chair ở Council 1.1 / 1.2 / 2) |
+| `UC-D24` | Điều hành buổi — mở buổi, **viết biên bản đồng thời** với các thành viên khác, **khoá đánh giá ban đầu** (lộ minh chứng công cụ + tính kết quả nhận định), đóng buổi. Include `UC-D26`. Đặc tả `UC-05` | CNC (Chair ở Council 1.2 / 2) |
 | `UC-D25` | Ghi quan sát của hội đồng — đánh giá External, kết quả demo theo từng workflow và use case (**kể cả ba use case bốc ngẫu nhiên**), lỗi kèm mức nghiêm trọng, điểm danh. Đặc tả `UC-05` | CNC (REV và SEC cho demo, lỗi, điểm danh) |
 | `UC-D26` | Xử lý xung đột nhận định — xem ma trận *nhận định × nguồn*, chốt giá trị cuối kèm ghi chú cho từng xung đột. Đặc tả `UC-05` | CNC |
 

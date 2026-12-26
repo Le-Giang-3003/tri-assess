@@ -4,8 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+import { i18nPlugin } from './i18n/plugin.ts';
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [i18nPlugin(), react(), tailwindcss()],
 
   optimizeDeps: {
     // Prebundle MỌI dependency ngay lần đầu. Vite phát hiện dep muộn thì tối ưu lại giữa chừng, và cache
@@ -68,7 +70,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     // `.env.local` không được nạp ở mode test; `config/env.ts` cần biến này lúc import.
     env: { VITE_API_BASE_URL: 'http://localhost:7001/api/v1' },
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'i18n/**/*.test.ts'],
 
     // `e2e/` là của Playwright, không phải Vitest. Để lẫn thì Vitest sẽ nạp
     // `@playwright/test` và chết với "Playwright Test did not expect test() to be called here".

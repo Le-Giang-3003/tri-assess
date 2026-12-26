@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { StatusTag } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
+import { HoldButton } from '@/components/common/HoldButton';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
@@ -12,14 +13,55 @@ import { statusTone } from '@/lib/status-tone';
 import {
   useAddActionItem,
   useDeleteActionItem,
+  useDownloadResponseArtifact,
   useReviewActionItem,
+  useTriangulationMatrix,
   useUpdateActionItem,
 } from '../api/tri-api';
 import { ACTION_STATUS_LABEL, PRIORITY_LABEL, TRI_MESSAGES } from '../labels';
 import type { ActionItem, ActionItemPriority, Decision } from '../types';
 
-function AddForm({ decisionId }: { decisionId: number }) {
+/** Nhận định mà mục này sửa (FR-TRI-07, không bắt buộc) — lấy từ ma trận của chính lượt đó. */
+function ClaimField({
+  sessionId,
+  value,
+  onChange,
+}: {
+  sessionId: number;
+  value: number | null;
+  onChange: (id: number | null) => void;
+}) {
+  const matrix = useTriangulationMatrix(sessionId);
+  // Nhận định cá nhân có một dòng cho mỗi sinh viên nên phải gộp lại.
+  const claims = new Map(
+    matrix.data?.rows.map((r) => [r.claimDefinitionId, `${r.claimCode} · ${r.title}`]),
+  );
+  return (
+    <Field label="Nhận định liên quan (không bắt buộc)">
+      {(p) => (
+        <Select
+          {...p}
+          className="max-w-full"
+          value={value ?? ''}
+          onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
+        >
+          <option value="">Không gắn</option>
+          {/* Ma trận chưa tải xong thì vẫn giữ lựa chọn đang có, không để ô nhảy về "Không gắn". */}
+          {value !== null && !claims.has(value) && <option value={value}>#{value}</option>}
+          {[...claims].map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      )}
+    </Field>
+  );
+}
+
+function AddForm({ decisionId, sessionId }: { decisionId: number; sessionId: number }) {
   const add = useAddActionItem(decisionId);
+  const [claimDefinitionId, setClaimDefinitionId] = useState<number | null>(null);
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<ActionItemPriority>('Mandatory');
   return (
@@ -27,7 +69,15 @@ function AddForm({ decisionId }: { decisionId: number }) {
       className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault();
-        add.mutate({ title, priority }, { onSuccess: () => setTitle('') });
+        add.mutate(
+          { title, priority, claimDefinitionId },
+          {
+            onSuccess: () => {
+              setTitle('');
+              setClaimDefinitionId(null);
+            },
+          },
+        );
       }}
     >
       <div className="flex flex-wrap items-end gap-3">
@@ -56,21 +106,35 @@ function AddForm({ decisionId }: { decisionId: number }) {
             </Select>
           )}
         </Field>
+        <ClaimField
+          sessionId={sessionId}
+          value={claimDefinitionId}
+          onChange={setClaimDefinitionId}
+        />
         <Button variant="create" type="submit" disabled={add.isPending || !title.trim()}>
           Thêm
         </Button>
       </div>
-      {add.error && <ProblemNotice error={add.error} messages={TRI_MESSAGES} />}
+      {add.error && <ProblemNotice flash error={add.error} messages={TRI_MESSAGES} />}
     </form>
   );
 }
 
 /** FR-TRI-07: sửa mục trong nháp. Không gửi `dueAt`: `item.dueAt` là hạn THỰC TẾ, gửi lại sẽ ghim hạn của quyết định vào mục. */
-function EditForm({ item, onDone }: { item: ActionItem; onDone: () => void }) {
+function EditForm({
+  item,
+  sessionId,
+  onDone,
+}: {
+  item: ActionItem;
+  sessionId: number;
+  onDone: () => void;
+}) {
   const update = useUpdateActionItem();
   const [title, setTitle] = useState(item.title);
   const [priority, setPriority] = useState<ActionItemPriority>(item.priority);
   const [description, setDescription] = useState(item.description ?? '');
+  const [claimDefinitionId, setClaimDefinitionId] = useState(item.claimDefinitionId);
   return (
     <form
       className="space-y-2"
@@ -82,7 +146,7 @@ function EditForm({ item, onDone }: { item: ActionItem; onDone: () => void }) {
             title,
             priority,
             description: description.trim() || null,
-            claimDefinitionId: item.claimDefinitionId,
+            claimDefinitionId,
           },
           { onSuccess: onDone },
         );
@@ -115,6 +179,7 @@ function EditForm({ item, onDone }: { item: ActionItem; onDone: () => void }) {
           )}
         </Field>
       </div>
+      <ClaimField sessionId={sessionId} value={claimDefinitionId} onChange={setClaimDefinitionId} />
       <Field label="Mô tả">
         {(p) => (
           <Textarea
@@ -133,7 +198,7 @@ function EditForm({ item, onDone }: { item: ActionItem; onDone: () => void }) {
           Huỷ
         </Button>
       </div>
-      {update.error && <ProblemNotice error={update.error} messages={TRI_MESSAGES} />}
+      {update.error && <ProblemNotice flash error={update.error} messages={TRI_MESSAGES} />}
     </form>
   );
 }
@@ -166,7 +231,7 @@ function ReviewControls({ item }: { item: ActionItem }) {
           </Field>
         </InlineConfirm>
       </div>
-      {review.error && <ProblemNotice error={review.error} messages={TRI_MESSAGES} />}
+      {review.error && <ProblemNotice flash error={review.error} messages={TRI_MESSAGES} />}
     </div>
   );
 }
@@ -175,8 +240,9 @@ function ReviewControls({ item }: { item: ActionItem }) {
  * Mục cần xử lý của một quyết định (FR-TRI-07, 11, 12). Nháp: thêm / sửa / xoá. Đã công bố: người duyệt
  * xác minh hoặc từ chối phản hồi đã gửi. Việc trả lời là của sinh viên, ở SCR-58.
  */
-export function ActionItems({ decision }: { decision: Decision }) {
+export function ActionItems({ decision, sessionId }: { decision: Decision; sessionId: number }) {
   const remove = useDeleteActionItem();
+  const download = useDownloadResponseArtifact();
   const [editing, setEditing] = useState<number | null>(null);
   const draft = decision.status === 'Draft';
   const published = decision.status === 'Published';
@@ -198,6 +264,7 @@ export function ActionItems({ decision }: { decision: Decision }) {
               <StatusTag tone={item.priority === 'Mandatory' ? 'warning' : 'neutral'}>
                 {PRIORITY_LABEL[item.priority]}
               </StatusTag>
+              {item.claimCode && <StatusTag>{item.claimCode}</StatusTag>}
               {published && <StatusTag tone={statusTone(item.status)}>{ACTION_STATUS_LABEL[item.status]}</StatusTag>}
               {item.dueAt && (
                 <span className="text-muted-foreground">hạn {formatShortDateTime(item.dueAt)}</span>
@@ -211,19 +278,20 @@ export function ActionItems({ decision }: { decision: Decision }) {
                   >
                     Sửa
                   </Button>
-                  <Button
+                  <HoldButton
                     variant="destructive"
                     className="h-8 px-2"
                     disabled={remove.isPending}
-                    onClick={() => remove.mutate(item.id)}
+                    onConfirm={() => remove.mutate(item.id)}
                   >
-                    Xoá
-                  </Button>
+                    Giữ để xoá
+                    <span className="sr-only"> {item.code}</span>
+                  </HoldButton>
                 </span>
               )}
             </div>
             {draft && editing === item.id ? (
-              <EditForm item={item} onDone={() => setEditing(null)} />
+              <EditForm item={item} sessionId={sessionId} onDone={() => setEditing(null)} />
             ) : (
               <>
                 <div>{item.title}</div>
@@ -235,6 +303,16 @@ export function ActionItems({ decision }: { decision: Decision }) {
             {item.response && (
               <p className="bg-muted/50 rounded-md p-2">Phản hồi: {item.response}</p>
             )}
+            {item.responseArtifactId && (
+              <Button
+                variant="outline"
+                className="h-8 px-2"
+                disabled={download.isPending}
+                onClick={() => download.mutate(item.id)}
+              >
+                Tải minh chứng đính kèm
+              </Button>
+            )}
             {item.verificationNote && (
               <p className="text-muted-foreground">Nhận xét: {item.verificationNote}</p>
             )}
@@ -242,8 +320,9 @@ export function ActionItems({ decision }: { decision: Decision }) {
           </li>
         ))}
       </ul>
-      {remove.error && <ProblemNotice error={remove.error} messages={TRI_MESSAGES} />}
-      {draft && <AddForm decisionId={decision.id} />}
+      {remove.error && <ProblemNotice flash error={remove.error} messages={TRI_MESSAGES} />}
+      {download.error && <ProblemNotice flash error={download.error} messages={TRI_MESSAGES} />}
+      {draft && <AddForm decisionId={decision.id} sessionId={sessionId} />}
     </section>
   );
 }

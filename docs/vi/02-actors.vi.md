@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/02-actors.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `02-actors.md` · sha256 `44566eaa56164044ce89203c78355be494af85b6b7647744e72070332923b3ac` |
+| Đồng bộ với | `02-actors.md` · sha256 `f04e0abf739f4e529a7a9d3454f4632ed7985d2339a5b867e0beb68ae6a5a02b` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -23,7 +23,7 @@ Supervisor, Reviewer, Chair, Secretary và Student Leader là **phân công theo
 | 3 | Lecturer | Lecturer | Giảng viên bất kỳ. **Không có phân công thì chỉ** đăng ký lịch rảnh và xem lịch của mình |
 | 4 | Supervisor | Phân công của Lecturer (**tối đa 2 mỗi nhóm**) | Trụ Internal: duyệt phiên bản đăng ký và đặt baseline; xác nhận use case register và bảng đóng góp; ghi đánh giá Internal, điểm danh họp, điểm OGA; chạy kiểm AI rồi xác nhận/bác phát hiện; kiểm phản hồi action item ở Review 1 và 2 |
 | 5 | Reviewer | Phân công của Lecturer (vai hội đồng) | Trụ External: đọc minh chứng đã niêm phong; ghi đánh giá External và kết quả demo; kiểm phản hồi action item ở mốc ràng buộc; chấm điểm sinh viên ở mốc bảo vệ |
-| 6 | Chair | Phân công của Lecturer (vai hội đồng) | Trụ External: ở Council 1.1 / 1.2 / 2 mở, khoá và đóng lượt; xử lý xung đột; soạn, ký và công bố quyết định cùng các thành viên |
+| 6 | Chair | Phân công của Lecturer (vai hội đồng) | Trụ External: ở Council 1.2 / 2 mở, khoá và đóng lượt; xử lý xung đột; soạn, ký và công bố quyết định cùng các thành viên |
 | 7 | Secretary | Phân công của Lecturer (vai hội đồng) | Trụ External: ghi điểm danh, kết quả demo và lỗi; sửa biên bản; ký quyết định cùng các thành viên |
 | 8 | Student Leader | Phân công của Student (**đúng một mỗi nhóm**) | Mọi thao tác **ghi** của nhóm: phiên bản đăng ký kèm Record of Changes, use case register, demo workflow, bảng đóng góp, repository, lịch rảnh, upload và finalize tài liệu, phản hồi action item. Thừa kế toàn bộ use case của Student Member |
 | 9 | Student Member | Student | Tự khai GitHub username; xem lịch, tài liệu, traceability, analytics của nhóm, quyết định đã công bố và kết quả của mình |

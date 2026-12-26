@@ -181,7 +181,7 @@ export function ChangeEditor({
               key={i}
               className={cn(
                 'border-border grid gap-2 rounded-md border p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto]',
-                missing && 'border-destructive/50',
+                missing && 'border-destructive/60',
               )}
             >
               <Select

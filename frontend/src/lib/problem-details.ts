@@ -2,6 +2,8 @@ import { isAxiosError } from 'axios';
 
 import type { ApiProblem } from '@/types/api';
 
+import { language } from './i18n';
+
 /**
  * Lỗi của API sau khi đã parse Problem Details (RFC 9457).
  * Bắt theo `code`, không theo `title` — `title` đổi theo `Accept-Language` (docs/api/README.md §1.4).
@@ -28,7 +30,15 @@ function isProblem(value: unknown): value is ApiProblem {
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
   if (isAxiosError(error) && isProblem(error.response?.data)) {
-    return new ApiError(error.response.data);
+    const problem = error.response.data;
+    // shortcut: backend chỉ có thông điệp tiếng Việt nên bản tiếng Anh đọc từ `code`
+    // (`TEAM_NOT_FOUND` → "Team not found") và mất chi tiết; bỏ khi backend đọc Accept-Language.
+    if (language === 'en') {
+      const words = problem.code.toLowerCase().replaceAll('_', ' ');
+      const title = words.charAt(0).toUpperCase() + words.slice(1);
+      return new ApiError({ ...problem, title, detail: null });
+    }
+    return new ApiError(problem);
   }
   const offline = isAxiosError(error) && !error.response;
   return new ApiError({

@@ -694,6 +694,7 @@ và ăn đĩa.
 | Job nền không chạy, báo cáo kẹt ở `Queued` | App pool đã ngủ sau 3 tiếng | §2.4 |
 | App tự restart, log nói *"private bytes memory limit"* | Vượt 512 MB | §2.5 |
 | Đăng nhập Admin không được ở lần đầu | `Seed__FirstAdminEmail` lúc khởi động đầu còn là placeholder | §3.3 |
+| Nộp file 30–50 MB bị từ chối (`404.13` hoặc `413`) dù app cho tới 50 MB | IIS có trần request riêng, mặc định 30.000.000 byte, chặn trước khi tới app | Thêm `web.config` có `requestLimits maxAllowedContentLength="53477376"`. **Chưa thử trên MonsterASP** — thử ở staging trước |
 | Đổi biến ở Vercel mà không thấy tác dụng | Biến chỉ áp cho deployment mới | Redeploy (§5.5) |
 
 ---

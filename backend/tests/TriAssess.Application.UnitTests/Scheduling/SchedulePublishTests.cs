@@ -65,9 +65,9 @@ public sealed class SchedulePublishTests : IDisposable
                 _fixture.Round.Id,
                 "C5-01",
                 [
-                    new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Chair),
+                    new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Reviewer),
                     new CouncilMemberInput(_fixture.Lecturers[1].UserId, CouncilRoles.Reviewer),
-                    new CouncilMemberInput(_fixture.Lecturers[2].UserId, CouncilRoles.Secretary),
+                    new CouncilMemberInput(_fixture.Lecturers[2].UserId, CouncilRoles.Reviewer),
                 ],
                 assignments),
             default);
@@ -155,9 +155,9 @@ public sealed class SchedulePublishTests : IDisposable
                 _fixture.Round.Id,
                 "C5-01",
                 [
-                    new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Chair),
+                    new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Reviewer),
                     new CouncilMemberInput(_fixture.Lecturers[1].UserId, CouncilRoles.Reviewer),
-                    new CouncilMemberInput(_fixture.Lecturers[2].UserId, CouncilRoles.Secretary),
+                    new CouncilMemberInput(_fixture.Lecturers[2].UserId, CouncilRoles.Reviewer),
                 ],
                 [new SlotAssignmentInput(_fixture.Slots[0].Id, [_fixture.Teams[0].Id])]),
             default);
@@ -180,9 +180,9 @@ public sealed class SchedulePublishTests : IDisposable
                 _fixture.Round.Id,
                 "C5-01",
                 [
-                    new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Chair),
+                    new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Reviewer),
                     new CouncilMemberInput(_fixture.Lecturers[1].UserId, CouncilRoles.Reviewer),
-                    new CouncilMemberInput(_fixture.Lecturers[2].UserId, CouncilRoles.Secretary),
+                    new CouncilMemberInput(_fixture.Lecturers[2].UserId, CouncilRoles.Reviewer),
                 ],
                 [
                     new SlotAssignmentInput(_fixture.Slots[1].Id, [_fixture.Teams[1].Id]),
@@ -267,9 +267,9 @@ public sealed class SchedulePublishTests : IDisposable
 
         // Hội đồng thứ hai ở CÙNG slot.
         var second = _fixture.Db.AddCouncil(_fixture.Round.Id, "C5-02", null,
-            (_fixture.Lecturers[3].UserId, CouncilRoles.Chair),
+            (_fixture.Lecturers[3].UserId, CouncilRoles.Reviewer),
             (_fixture.Lecturers[4].UserId, CouncilRoles.Reviewer),
-            (_fixture.Lecturers[5].UserId, CouncilRoles.Secretary));
+            (_fixture.Lecturers[5].UserId, CouncilRoles.Reviewer));
 
         var sameSlot = _fixture.Db.AddCouncilSlot(second.Id, first.Slots[0].TimeSlotId);
 
@@ -307,7 +307,7 @@ public sealed class SchedulePublishTests : IDisposable
         var items = await MySchedule().Handle(new GetMyScheduleQuery(), default);
 
         items.Should().HaveCount(_fixture.Teams.Count);
-        items.Should().OnlyContain(i => i.Role == CouncilRoles.Chair);
+        items.Should().OnlyContain(i => i.Role == CouncilRoles.Reviewer);
         items.Should().OnlyContain(i => i.CouncilMembers.Count == 3);
         items.Should().BeInAscendingOrder(i => i.StartAt);
     }
@@ -385,9 +385,9 @@ public sealed class SchedulePublishTests : IDisposable
                 _fixture.Round.Id,
                 "C5-01",
                 [
-                    new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Chair),
+                    new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Reviewer),
                     new CouncilMemberInput(_fixture.Lecturers[1].UserId, CouncilRoles.Reviewer),
-                    new CouncilMemberInput(_fixture.Lecturers[2].UserId, CouncilRoles.Secretary),
+                    new CouncilMemberInput(_fixture.Lecturers[2].UserId, CouncilRoles.Reviewer),
                 ],
                 [new SlotAssignmentInput(
                     _fixture.Slots[0].Id, [_fixture.Teams[0].Id, _fixture.Teams[1].Id])]),

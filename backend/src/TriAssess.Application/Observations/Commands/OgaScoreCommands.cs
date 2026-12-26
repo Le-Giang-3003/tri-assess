@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Common;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Domain.Observations;
 
 namespace TriAssess.Application.Observations.Commands;
@@ -72,11 +73,17 @@ internal sealed class ReplaceOgaScoresCommandValidator : AbstractValidator<Repla
 /// Kỳ chưa cấu hình phần OGA nào thì không nhập được: không có trọng số thì BR-36 không tính được
 /// OGA hiện tại, và một điểm không đi vào công thức nào chỉ là dữ liệu mồ côi (FR-ACD-07).
 /// </para>
+/// <para>
+/// Lưu xong thì tính lại điều kiện cá nhân và cảnh báo sinh viên cùng GVHD nếu có điều kiện mới
+/// không đạt (FR-OBS-09, BR-39).
+/// </para>
 /// </remarks>
 public sealed class ReplaceOgaScoresCommandHandler(
     IApplicationDbContext db,
     ObservationAccess access,
-    OgaReader ogaReader)
+    OgaReader ogaReader,
+    EligibilityWarningNotifier warnings,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<ReplaceOgaScoresCommand, OgaScoreSetDto>
 {
     public async Task<OgaScoreSetDto> Handle(
@@ -171,7 +178,12 @@ public sealed class ReplaceOgaScoresCommandHandler(
             });
         }
 
+        var baseline = await warnings.ReadBaselineAsync(request.TeamId, cancellationToken);
+
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(request.TeamId, roundId: null, cancellationToken);
+
+        await warnings.WarnNewFailuresAsync(baseline, cancellationToken);
 
         return await ogaReader.ReadAsync(request.TeamId, cancellationToken);
     }

@@ -28,13 +28,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       if (width >= 1366) {
         const headline = page.locator('.login-headline');
         await expect(headline).toHaveText('Đánh giá đồ án tốt nghiệp');
-        const lineCount = await headline.evaluate(
-          (el: { getClientRects: () => ArrayLike<{ width: number; height: number }> }) =>
-            Array.from(el.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0)
-              .length,
+        // "Đánh giá đồ án" / "tốt nghiệp": đúng hai dòng.
+        const lineHeight = await headline.evaluate(
+          (el: { computedStyleMap: () => { get: (name: string) => { value: number } } }) =>
+            el.computedStyleMap().get('font-size').value * 1.06,
         );
-        expect(lineCount).toBe(1);
         const title = await headline.boundingBox();
+        expect(Math.round(title!.height / lineHeight)).toBe(2);
         expect(title!.x + title!.width).toBeLessThan(panel!.x);
         expect(panel!.width).toBeGreaterThanOrEqual(440);
       }
@@ -86,9 +86,9 @@ test('Login keyboard navigation and reduced motion', async ({ page }) => {
   await page.keyboard.press('Space');
   await expect(page.locator('#password')).toHaveAttribute('type', 'text');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toBeFocused();
-  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Quên mật khẩu?' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'thông báo quyền riêng tư' })).toBeFocused();
 });
@@ -97,7 +97,7 @@ test('Login pending and error do not clip long API feedback', async ({ page }) =
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/login');
-  await page.getByText('Chọn đăng nhập bằng phương thức khác').click();
+  await page.getByText('Hoặc dùng mật khẩu').click();
   await page.getByLabel('Tài khoản').fill('presentation@example.test');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('presentation-only');
   let release!: () => void;

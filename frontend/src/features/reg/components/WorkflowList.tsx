@@ -223,7 +223,7 @@ function WorkflowForm({
           {(a) => <Textarea {...a} name="changeNote" required maxLength={1000} rows={2} />}
         </Field>
       )}
-      {mutation.error && <ProblemNotice error={mutation.error} messages={REG_MESSAGES} />}
+      {mutation.error && <ProblemNotice flash error={mutation.error} messages={REG_MESSAGES} />}
       <div className="flex gap-2">
         <Button variant={workflow ? 'default' : 'create'} type="submit" disabled={mutation.isPending || picked.size === 0}>
           {workflow ? 'Lưu workflow' : 'Thêm workflow'}
@@ -327,7 +327,7 @@ export function WorkflowList({
                 />
               )}
             </div>
-            {freeze.error && <ProblemNotice error={freeze.error} messages={REG_MESSAGES} />}
+            {freeze.error && <ProblemNotice flash error={freeze.error} messages={REG_MESSAGES} />}
             {freezeErrors.length > 0 && (
               <ul className="list-disc pl-5 text-sm">
                 {freezeErrors.map((b) => (
@@ -335,7 +335,7 @@ export function WorkflowList({
                 ))}
               </ul>
             )}
-            {remove.error && <ProblemNotice error={remove.error} messages={REG_MESSAGES} />}
+            {remove.error && <ProblemNotice flash error={remove.error} messages={REG_MESSAGES} />}
             {editing === 'new' && (
               <WorkflowForm teamId={teamId} frozen={false} onDone={() => setEditing(null)} />
             )}

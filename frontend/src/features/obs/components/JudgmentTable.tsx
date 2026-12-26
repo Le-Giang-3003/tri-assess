@@ -143,6 +143,16 @@ function JudgmentEditDialog({
           >
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
               {slot.inputHint && <Hint label="Cách nhập">{slot.inputHint}</Hint>}
+              {!!slot.standardRefs?.length && (
+                <ul className="text-muted-foreground space-y-1 text-xs" aria-label="Neo tiêu chuẩn">
+                  {slot.standardRefs.map((r) => (
+                    <li key={r.id}>
+                      {r.standard} · {r.reference}
+                      {r.note && ` — ${r.note}`}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               <div className="flex flex-wrap items-end gap-4">
                 <div className="min-w-44 flex-1">
@@ -349,7 +359,7 @@ export function JudgmentTable({
             type="button"
             aria-label={`Chỉnh sửa ${s.claimCode}${s.studentName ? ` — ${s.studentName}` : ''}`}
             onClick={() => setEditingKey(slotKey(s))}
-            className="group border-border/60 hover:bg-surface-subtle hover:border-border focus-visible:ring-ring flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-dashed px-2 py-1 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            className="group border-border hover:bg-surface-subtle hover:border-input focus-visible:ring-ring flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-dashed px-2 py-1 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
           >
             {value}
             <Pencil
@@ -379,7 +389,7 @@ export function JudgmentTable({
           Đã ghi {recordedCount} / {slots.length} ô nhận định
         </p>
         {pendingCount > 0 && recordedCount > 0 && (
-          <div className="border-border inline-flex rounded-md border p-0.5 text-xs">
+          <div className="pill-glide border-border before:bg-selected-bg inline-flex rounded-md border p-0.5 text-xs before:rounded">
             <button
               type="button"
               aria-pressed={filter === 'all'}
@@ -408,7 +418,7 @@ export function JudgmentTable({
         )}
       </div>
 
-      {!!error && <ProblemNotice error={error} messages={OBS_MESSAGES} className="mb-3" />}
+      {!!error && <ProblemNotice flash error={error} messages={OBS_MESSAGES} className="mb-3" />}
 
       {visibleSlots.length === 0 ? (
         <p className="text-muted-foreground text-sm">Mọi nhận định đã được ghi.</p>

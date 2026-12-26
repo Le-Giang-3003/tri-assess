@@ -61,14 +61,17 @@ export function Field({
     <div className={cn('min-w-0 space-y-1.5', className)}>
       <div className="flex items-center gap-1.5">
         <Label htmlFor={id}>{label}</Label>
-        {hint && <Hint>{hint}</Hint>}
+        {hint && (
+          <>
+            <Hint>{hint}</Hint>
+            {/* Không đặt sau ô nhập: `space-y` sẽ chừa 6px dưới ô, nút cùng hàng bị tụt xuống. */}
+            <span id={`${id}-hint`} className="sr-only">
+              {hint}
+            </span>
+          </>
+        )}
       </div>
       {children({ id, 'aria-invalid': !!error, 'aria-describedby': describedBy })}
-      {hint && (
-        <span id={`${id}-hint`} className="sr-only">
-          {hint}
-        </span>
-      )}
       {error && (
         <p id={`${id}-error`} className="text-destructive text-xs">
           {error}

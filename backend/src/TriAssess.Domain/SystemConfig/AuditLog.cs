@@ -11,6 +11,12 @@ namespace TriAssess.Domain.SystemConfig;
 /// </remarks>
 public class AuditLog
 {
+    /// <summary>
+    /// Đủ cho khoá dài nhất (<c>RepoCommitFiles</c>: id repository, SHA và đường dẫn 400 ký tự), và vẫn
+    /// dưới trần 1700 byte của chỉ mục <c>IX_AuditLogs_Entity</c>.
+    /// </summary>
+    public const int EntityIdMaxLength = 500;
+
     public long Id { get; set; }
 
     /// <summary><c>null</c> nghĩa là hành động của HỆ THỐNG (job nền, Analytics, AI).</summary>

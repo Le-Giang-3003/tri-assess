@@ -1,15 +1,17 @@
-import { CircleCheck, FilePlus2, Info, Lock, MessageSquareWarning } from 'lucide-react';
+import { Download, FilePlus2, Info, Lock, MessageSquareWarning } from 'lucide-react';
 import { useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { MAX_UPLOAD_MB } from '@/constants/limits';
 import { useTeam, useTerms } from '@/features/acd/api/acd-api';
+import { useUploadProgress } from '@/hooks/useUploadProgress';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
 import { statusTone } from '@/lib/status-tone';
@@ -18,6 +20,7 @@ import { cn } from '@/lib/utils';
 import {
   type FeatureInput,
   useCreateVersion,
+  useDownloadRegistrationForm,
   usePatchVersion,
   useRegistrationVersion,
   useRegistrationVersions,
@@ -88,28 +91,36 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
     <div className="space-y-8">
       <div>
         <h3 className="text-sm font-semibold">Tính năng</h3>
-        <ul
-          className="record-scroll divide-border border-border mt-2 divide-y border-y"
-          aria-label="Tính năng của phiên bản"
-          tabIndex={0}
-        >
-          {detail.features.map((f) => (
-            <li
-              key={f.id}
-              className="grid gap-x-4 py-2 text-sm sm:grid-cols-[6rem_minmax(0,1fr)_auto]"
-            >
-              <span className="figures font-medium">{f.code}</span>
-              <span className="min-w-0">
-                {f.title}
-                <span className="text-muted-foreground block text-xs">{f.actorName}</span>
-              </span>
-              <span className="flex gap-2 text-xs">
-                <StatusTag>{PRIORITY_LABEL[f.priority]}</StatusTag>
-                {f.isOutOfScope && <StatusTag>Ngoài phạm vi</StatusTag>}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {detail.features.length === 0 ? (
+          <p className="text-muted-foreground mt-2 text-sm">
+            {detail.version.sequence === 1
+              ? 'Phiếu gốc chỉ có file. Trưởng nhóm khai tính năng ở phiên bản sau.'
+              : 'Chưa có tính năng nào.'}
+          </p>
+        ) : (
+          <ul
+            className="record-scroll divide-border border-border mt-2 divide-y border-y"
+            aria-label="Tính năng của phiên bản"
+            tabIndex={0}
+          >
+            {detail.features.map((f) => (
+              <li
+                key={f.id}
+                className="grid gap-x-4 py-2 text-sm sm:grid-cols-[6rem_minmax(0,1fr)_auto]"
+              >
+                <span className="figures font-medium">{f.code}</span>
+                <span className="min-w-0">
+                  {f.title}
+                  <span className="text-muted-foreground block text-xs">{f.actorName}</span>
+                </span>
+                <span className="flex gap-2 text-xs">
+                  <StatusTag>{PRIORITY_LABEL[f.priority]}</StatusTag>
+                  {f.isOutOfScope && <StatusTag>Ngoài phạm vi</StatusTag>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div>
         <h3 className="text-sm font-semibold">Record of Changes</h3>
@@ -155,14 +166,18 @@ function ReadOnlyDetail({ detail }: { detail: RegistrationVersionDetail }) {
 function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
   const patch = usePatchVersion(detail.version.id);
   const submit = useSubmitVersion(detail.version.id);
+  const [sent, trackUpload] = useUploadProgress();
+  // Phiếu gốc thường chưa có tính năng nào, nên bản đầu tiên của nhóm mở sẵn một dòng trống.
   const [features, setFeatures] = useState<FeatureInput[]>(
-    detail.features.map(({ code, title, actorName, priority, isOutOfScope }) => ({
-      code,
-      title,
-      actorName,
-      priority,
-      isOutOfScope,
-    })),
+    detail.features.length === 0
+      ? [emptyFeature()]
+      : detail.features.map(({ code, title, actorName, priority, isOutOfScope }) => ({
+          code,
+          title,
+          actorName,
+          priority,
+          isOutOfScope,
+        })),
   );
   const [changes, setChanges] = useState<ChangeRow[]>(
     detail.changes.map((c) => ({
@@ -199,12 +214,8 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
         <h3 className="mb-3 text-sm font-semibold">Record of Changes</h3>
         <ChangeEditor rows={changes} onChange={setChanges} badRow={badRow} />
       </div>
-      {patch.error && <ProblemNotice error={patch.error} messages={REG_MESSAGES} />}
-      {patch.isSuccess && (
-        <Note dismissible icon={CircleCheck}>
-          Đã lưu bản nháp.
-        </Note>
-      )}
+      {patch.error && <ProblemNotice flash error={patch.error} messages={REG_MESSAGES} />}
+      {patch.isSuccess && <ActionSuccess>Đã lưu bản nháp.</ActionSuccess>}
       <Button
         type="button"
         disabled={invalid || patch.isPending}
@@ -245,14 +256,15 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
           disabled={!file || invalid || unsaved || patch.isPending}
           consequence={`Gửi v${detail.version.versionLabel} kèm ${file?.name ?? 'file'}. Trong lúc GVHD xem, nhóm không sửa được; bị trả lại thì sửa tiếp.`}
           pending={submit.isPending}
-          onConfirm={() => submit.mutateAsync(file!)}
+          sent={sent}
+          onConfirm={() => submit.mutateAsync({ file: file!, onUploadProgress: trackUpload() })}
         />
         {unsaved && (
           <p role="status" className="text-muted-foreground text-sm">
             Có thay đổi chưa lưu. Lưu bản nháp trước khi gửi GVHD.
           </p>
         )}
-        {submit.error && <ProblemNotice error={submit.error} messages={REG_MESSAGES} />}
+        {submit.error && <ProblemNotice flash error={submit.error} messages={REG_MESSAGES} />}
       </div>
     </div>
   );
@@ -316,8 +328,9 @@ function SupervisorActions({
           <InlineConfirm
             variant="default"
             label="Chốt baseline"
-            confirmLabel={`Chốt v${version.versionLabel} làm baseline`}
-            disabled={!baselineDeadline}
+            hold
+            confirmLabel={`Giữ để chốt v${version.versionLabel} làm baseline`}
+            disabled={!baselineDeadline || version.featureCount === 0}
             consequence={
               <>
                 Mỗi nhóm một baseline. Sau khi chốt, phạm vi đóng: nhóm không tạo được phiên bản
@@ -340,7 +353,37 @@ function SupervisorActions({
           Kỳ chưa đặt hạn chốt baseline — Program Manager đặt ở màn Kỳ học.
         </p>
       )}
-      {review.error && <ProblemNotice error={review.error} messages={REG_MESSAGES} />}
+      {version.status === 'Approved' && version.featureCount === 0 && (
+        <p className="text-muted-foreground text-xs">
+          Bản này chưa có tính năng nào nên chưa chốt baseline được. Trưởng nhóm khai tính năng ở
+          phiên bản mới rồi gửi bạn duyệt.
+        </p>
+      )}
+      {review.error && <ProblemNotice flash error={review.error} messages={REG_MESSAGES} />}
+    </div>
+  );
+}
+
+/** Tên file phiếu kèm nút tải — GVHD đọc file gốc trước khi duyệt (FR-REG-04). */
+function FormFile({ id, fileName }: { id: number; fileName: string }) {
+  const download = useDownloadRegistrationForm();
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="min-w-0 break-all">{fileName}</span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={download.isPending}
+          onClick={() => download.mutate({ id, fileName })}
+          className="h-8 gap-1.5 text-xs pointer-coarse:h-11"
+        >
+          <Download className="size-3.5" aria-hidden="true" />
+          Tải về
+        </Button>
+      </div>
+      {download.error && <ProblemNotice flash error={download.error} />}
     </div>
   );
 }
@@ -370,7 +413,13 @@ function VersionPanel({
                 <StatusTag tone={statusTone(v.status)}>{VERSION_STATUS_LABEL[v.status]}</StatusTag>
                 {isReturned(v) && ' · bị trả lại'}
               </Row>
-              <Row label="File">{v.fileName ?? <Missing>Chưa gửi lần nào</Missing>}</Row>
+              <Row label="File">
+                {v.fileName ? (
+                  <FormFile key={v.id} id={v.id} fileName={v.fileName} />
+                ) : (
+                  <Missing>Chưa gửi lần nào</Missing>
+                )}
+              </Row>
               <Row label="SHA-256">
                 {v.sha256 ? (
                   <details className="text-xs">
@@ -438,24 +487,19 @@ function VersionPanel({
 /** FR-REG-01 · PM hoặc GVHD nạp phiếu gốc v1.0 — vào thẳng Đã duyệt, không sửa được sau đó. */
 function InitialUpload({ teamId }: { teamId: number }) {
   const upload = useUploadInitialVersion(teamId);
+  const [sent, trackUpload] = useUploadProgress();
   const [file, setFile] = useState<File | null>(null);
-  const [features, setFeatures] = useState<FeatureInput[]>([emptyFeature()]);
-  const valid =
-    !!file &&
-    features.length > 0 &&
-    features.every((f) => f.code.trim() && f.title.trim() && f.actorName.trim());
   return (
     <div className="space-y-4">
       <Note icon={Info}>
-        Nhóm chưa có phiếu gốc. Nạp file phiếu v1.0 đã đăng ký cùng danh sách tính năng trong một
-        lần — bản này vào thẳng Đã duyệt và không sửa được.
+        Nhóm chưa có phiếu gốc. Nạp file phiếu v1.0 đã đăng ký — bản này vào thẳng Đã duyệt và không
+        sửa được. Trưởng nhóm khai tính năng ở phiên bản sau.
       </Note>
       <label htmlFor="v1-file" className="block text-sm font-medium">
         File phiếu v1.0
       </label>
       <RegistrationFileInput id="v1-file" onChange={setFile} />
-      <FeatureEditor rows={features} onChange={setFeatures} />
-      {upload.error && <ProblemNotice error={upload.error} messages={REG_MESSAGES} />}
+      {upload.error && <ProblemNotice flash error={upload.error} messages={REG_MESSAGES} />}
       <InlineConfirm
         variant="create"
         label={
@@ -465,20 +509,11 @@ function InitialUpload({ teamId }: { teamId: number }) {
           </>
         }
         confirmLabel="Nạp phiếu"
-        disabled={!valid}
-        consequence={`Nạp ${file?.name ?? 'file'} với ${features.length} tính năng. Không có bước thứ hai để thêm tính năng vào v1.0.`}
+        disabled={!file}
+        consequence={`Nạp ${file?.name ?? 'file'} làm phiếu gốc v1.0. Mỗi nhóm chỉ nạp một lần, sau đó không thay file được.`}
         pending={upload.isPending}
-        onConfirm={() =>
-          upload.mutateAsync({
-            file: file!,
-            features: features.map((f) => ({
-              ...f,
-              code: f.code.trim(),
-              title: f.title.trim(),
-              actorName: f.actorName.trim(),
-            })),
-          })
-        }
+        sent={sent}
+        onConfirm={() => upload.mutateAsync({ file: file!, onUploadProgress: trackUpload() })}
       />
     </div>
   );
@@ -519,7 +554,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 </p>
               </div>
             )}
-            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(15rem,1fr)_minmax(0,3fr)]">
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(21.5rem,1fr)_minmax(0,3fr)]">
               <Section
                 id="versions"
                 title="Phiên bản"
@@ -538,22 +573,37 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                 ) : (
                   <Timeline versions={list} selected={current} onSelect={setSelected} />
                 )}
-                {access.isLeader && list.length > 0 && (
-                  <div className="mt-4 space-y-2">
-                    <Button
-                      type="button"
-                      variant="create"
-                      disabled={!!pending || !!baseline || create.isPending}
-                      onClick={() =>
-                        void create.mutateAsync().then(
-                          (d) => setSelected(d.version.id),
-                          () => undefined,
-                        )
-                      }
+                {(access.isLeader || access.isMember) && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {access.isLeader && list.length > 0 && (
+                      <Button
+                        type="button"
+                        variant="create"
+                        size="sm"
+                        disabled={!!pending || !!baseline || create.isPending}
+                        onClick={() =>
+                          void create.mutateAsync().then(
+                            (d) => setSelected(d.version.id),
+                            () => undefined,
+                          )
+                        }
+                      >
+                        <FilePlus2 aria-hidden="true" />
+                        Tạo phiên bản mới
+                      </Button>
+                    )}
+                    <a
+                      href={`${import.meta.env.BASE_URL}templates/mau-phieu-dang-ky.docx`}
+                      download="mau-phieu-dang-ky.docx"
+                      className={buttonVariants({ variant: 'outline', size: 'sm' })}
                     >
-                      <FilePlus2 aria-hidden="true" />
-                      Tạo phiên bản mới
-                    </Button>
+                      <Download aria-hidden="true" />
+                      Tải phiếu mẫu
+                    </a>
+                  </div>
+                )}
+                {access.isLeader && list.length > 0 && (
+                  <div className="mt-2 space-y-2">
                     <p className="text-muted-foreground text-xs">
                       {baseline
                         ? `Đã chốt baseline v${baseline.versionLabel} — phạm vi đã đóng.`
@@ -561,7 +611,9 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                           ? `v${pending.versionLabel} đang ${pending.status === 'Draft' ? 'là nháp' : 'chờ GVHD'} — mỗi lúc chỉ một bản chưa chốt.`
                           : 'Tính năng được chép từ bản gần nhất; Record of Changes bắt đầu rỗng.'}
                     </p>
-                    {create.error && <ProblemNotice error={create.error} messages={REG_MESSAGES} />}
+                    {create.error && (
+                      <ProblemNotice flash error={create.error} messages={REG_MESSAGES} />
+                    )}
                   </div>
                 )}
               </Section>

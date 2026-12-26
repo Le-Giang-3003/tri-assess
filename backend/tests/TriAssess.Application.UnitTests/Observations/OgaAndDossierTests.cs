@@ -237,6 +237,28 @@ public sealed class OgaAndDossierTests
     }
 
     [Fact]
+    public async Task Sinh_vien_chi_thay_dieu_kien_ca_nhan_cua_CHINH_MINH()
+    {
+        using var f = new ObservationFixture();
+        var query = new GetIndividualEligibilityQuery(f.Round.Id, f.Team.Id);
+
+        // Leader cũng chỉ thấy dòng của mình: quyền của leader là GHI hộ nhóm (BR-05), không phải
+        // xem điểm của bạn cùng nhóm.
+        var leaderRows = await f.AsLeader().GetEligibility().Handle(query, default);
+        leaderRows.Select(r => r.StudentId).Should().Equal(f.Leader.UserId);
+
+        var memberRows = await f.AsMember().GetEligibility().Handle(query, default);
+        memberRows.Select(r => r.StudentId).Should().Equal(f.Member.UserId);
+
+        var supervisorRows = await f.AsSupervisor().GetEligibility().Handle(query, default);
+        supervisorRows.Should().HaveCount(3, "GVHD vẫn thấy cả nhóm");
+
+        f.WithSession();
+        var councilRows = await f.AsReviewer().GetEligibility().Handle(query, default);
+        councilRows.Should().HaveCount(3, "hội đồng của lượt vẫn thấy cả nhóm");
+    }
+
+    [Fact]
     public async Task Phan_OGA_duoi_san_lam_dieu_kien_A3_khong_dat()
     {
         using var f = new ObservationFixture();

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.1.0** · 2026-11-23 |
+| Phiên bản | **2.1.0** · 2026-12-25 |
 | Trạng thái | ✅ **Đã hiện thực** — 20 endpoint, `FR-OBS-01`…`FR-OBS-11` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -24,8 +24,17 @@ lập, và mọi con số đồng thuận của TRI-2 chỉ còn là hai ngườ
 
 **Ba chủ sở hữu khác nhau, đừng gộp.** Đánh giá Internal và điểm OGA là của `Lecturer +supervisor(team)`;
 bảng đóng góp là của `Student +leader(team)` (`BR-05`); mọi thứ trong một buổi là của
-`Lecturer +council(session)`. Đường **đọc** rộng hơn đường ghi — sinh viên phải thấy điểm và bảng đóng góp
-của chính mình.
+`Lecturer +council(session)`. Đường **đọc** rộng hơn đường ghi, nhưng không như nhau với sinh viên:
+
+| `GET` | Sinh viên của nhóm | GVHD của nhóm | Hội đồng của lượt | `ProgramManager`, `Admin` |
+| --- | --- | --- | --- | --- |
+| `…/internal-judgments` | ✗ `403 FORBIDDEN_ROLE` | ✓ | ✓ | ✓ |
+| `…/oga-scores` | ✗ `403 FORBIDDEN_ROLE` | ✓ | ✗ `404` — đọc qua hồ sơ minh chứng | ✓ |
+| `…/dossier` | ✗ `403 FORBIDDEN_ROLE` | ✓ | ✓ phần `industry` bị che tới khi khoá đánh giá | ✓ |
+| `…/individual-eligibility` | ✓ **chỉ dòng của chính mình**, kể cả leader | ✓ cả nhóm | ✓ cả nhóm | ✓ cả nhóm |
+| `…/contributions` | ✓ cả nhóm | ✓ | ✓ | ✓ |
+
+Giảng viên không có phân công nào với nhóm nhận `404`, không phải `403`.
 
 > ⚠ **Kênh realtime (SignalR) chưa hiện thực.** Mọi đường ghi biên bản đi qua REST như mô tả dưới đây —
 > đó là thiết kế, không phải thiếu sót ([planned-endpoints.md](planned-endpoints.md): hub chỉ *phát lại*
@@ -36,12 +45,12 @@ của chính mình.
 
 | Method | Path | Quyền | Việc | Response | Màn hình |
 | --- | --- | --- | --- | --- | --- |
-| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/internal-judgments` | đọc: nhiều vai · ghi: `Lecturer +supervisor(team)` | Đánh giá trụ Internal | `200` `InternalJudgmentSet` | `SCR-35` |
+| `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/internal-judgments` | đọc: nhiều vai, **trừ sinh viên** · ghi: `Lecturer +supervisor(team)` | Đánh giá trụ Internal | `200` `InternalJudgmentSet` | `SCR-35` |
 | `GET` · `PUT` | `/rounds/{roundId}/teams/{teamId}/contributions` | đọc: nhiều vai · ghi: `Student +leader(team)` | Bảng đóng góp | `200` `ContributionSet` | `SCR-51` |
 | `POST` | `/rounds/{roundId}/teams/{teamId}/contributions/confirm` | `Lecturer +supervisor(team)` | GVHD xác nhận bảng | `200` `ContributionSet` | `SCR-34` |
-| `GET` · `PUT` | `/teams/{teamId}/oga-scores` | đọc: nhiều vai · ghi: `Lecturer +supervisor(team)` | Điểm OGA | `200` `OgaScoreSet` | `SCR-35` |
-| `GET` | `/rounds/{roundId}/teams/{teamId}/individual-eligibility` | nhiều vai | Điều kiện cá nhân `A3`, `S1`, `S2` | `200` `IndividualEligibility[]` | `SCR-35` |
-| `GET` | `/submissions/{submissionId}/dossier` | nhiều vai | Hồ sơ minh chứng | `200` `EvidenceDossier` | `SCR-42` |
+| `GET` · `PUT` | `/teams/{teamId}/oga-scores` | đọc: `+supervisor(team)` \| `ProgramManager` \| `Admin` · ghi: `Lecturer +supervisor(team)` | Điểm OGA | `200` `OgaScoreSet` | `SCR-35` |
+| `GET` | `/rounds/{roundId}/teams/{teamId}/individual-eligibility` | nhiều vai; sinh viên chỉ nhận dòng của mình | Điều kiện cá nhân `A3`, `S1`, `S2` | `200` `IndividualEligibility[]` | `SCR-35` |
+| `GET` | `/submissions/{submissionId}/dossier` | nhiều vai, **trừ sinh viên** | Hồ sơ minh chứng | `200` `EvidenceDossier` | `SCR-42` |
 | `GET` · `PUT` | `/review-sessions/{id}/external-judgments` | đọc: nhiều vai · ghi: `+council(session)` | Đánh giá trụ External | `200` `ExternalJudgmentSet` | `SCR-42` |
 | `GET` · `PUT` | `/review-sessions/{id}/demo-results` | đọc: nhiều vai · ghi: `+council(session)` | Kết quả demo | `200` `DemoResultSet` | `SCR-42` |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/review-sessions/{id}/demo-issues` | đọc: nhiều vai · ghi: `+council(session)` | Lỗi demo | `200`/`201`/`204` | `SCR-42` |
@@ -54,6 +63,11 @@ của chính mình.
 
 `FR-OBS-09` (điều kiện cá nhân) **không có endpoint ghi**: nó được tính lại mỗi lần đọc từ điểm OGA và tỉ
 lệ dự họp mà GVHD đã nhập.
+
+Hai lệnh ghi nuôi nó — `PUT …/oga-scores` và `PUT …/internal-judgments` — còn **gửi cảnh báo** (`BR-39`): lưu xong mà
+một sinh viên có điều kiện **mới** thành `false` thì chính sinh viên đó và mọi GVHD của nhóm nhận một thông báo
+`EarlyWarning` ([rpt.md](rpt.md)). Lưu lại khi lý do không đổi thì không báo lặp; `null` (chưa đủ dữ liệu) không cảnh
+báo; buổi Hội đồng 1.1 của nhóm đã bắt đầu thì thôi. Response của hai lệnh không đổi.
 
 ## Giá trị enum
 
@@ -89,6 +103,7 @@ lệ dự họp mà GVHD đã nhập.
 | `scope` | `string` | | `Individual` thì ô này gắn một sinh viên |
 | `comparator`, `threshold` | `string`, `number` | ✓ | Ngưỡng của nhận định; hiện cạnh ô để người ghi biết mức đạt |
 | `inputHint` | `string` | ✓ | **Người ghi nên nhìn vào đâu** — hiện làm placeholder |
+| `standardRefs` | `array` | | Tiêu chuẩn nhận định neo vào: `{ id, standard, reference, note }` (`FR-FWK-03`). Rỗng khi không có |
 | `studentId`, `studentName` | `number`, `string` | ✓ | `null` với nhận định cấp nhóm |
 | `status` | `string` | ✓ | **`null` = chưa ghi gì** |
 | `value` | `number` | ✓ | Giá trị đã mã hoá; dùng `level`/`yesNo`/`number` thay vì đọc nó |
@@ -168,6 +183,8 @@ mức), `S2` (dự đủ buổi họp với GVHD — `BR-37`).
 > chưa nhập xong. Và theo `BR-39`, sinh viên không đạt **vẫn dự Hội đồng 1.1**, nơi điều kiện được xét
 > chính thức: đây là **cảnh báo**, không phải phán định.
 
+**Sinh viên nhận mảng chỉ có dòng của chính mình**; các vai khác nhận một dòng cho mỗi thành viên nhóm.
+
 | Field | Kiểu | Null | Ý nghĩa |
 | --- | --- | --- | --- |
 | `studentId`, `studentName`, `studentCode` | | ✓ | |
@@ -229,7 +246,7 @@ mức), `S2` (dự đủ buổi họp với GVHD — `BR-37`).
 
 | Field | Kiểu | Null | Ý nghĩa |
 | --- | --- | --- | --- |
-| `isReadOnly` | `boolean` | | Lượt đã `Completed` hoặc `Cancelled` |
+| `isReadOnly` | `boolean` | | Lượt đã `Completed` hoặc `Cancelled`, **hoặc** quyết định của nhóm ở mốc đã `Approved` hay `Published` |
 | `myCouncilRole` | `string` | | Vai của người đang đọc |
 | `entries[].sequence` | `number` | | Thứ tự; **có thể có khoảng trống** (dòng đã xoá mềm) — hiển thị theo thứ tự mảng, đừng hiện số |
 | `entries[].authorUserId`, `authorName` | | | Tác giả — `FR-TRI-06` nạp vào quyết định kèm tên |
@@ -260,7 +277,7 @@ mức), `S2` (dự đủ buổi họp với GVHD — `BR-37`).
 | Field | Kiểu | Null | Ý nghĩa |
 | --- | --- | --- | --- |
 | `observations` | `DossierObservation[]` | | Quan sát trụ Industry |
-| `commitTimeline` | `{isoWeek, commitCount}[]` | ✓ | Tính tới `sealedAt`, **không tới hiện tại** (`BR-19`) |
+| `commitTimeline` | `{isoWeek, weekStart, commitCount}[]` | ✓ | Tính tới `sealedAt`, **không tới hiện tại** (`BR-19`). `weekStart` là `date` của thứ Hai đầu tuần — dùng nó để ghi nhãn |
 | `commitShares` | `{studentId, declaredSharePercent, commitSharePercent, deltaPercent}[]` | ✓ | `deltaPercent` `null` khi thiếu một trong hai phía |
 | `aiFindings` | `{checkKey, severity, summary}[]` | ✓ | Phát hiện của **lần chạy AI `Succeeded` gần nhất** của bộ (`FR-AI-03`), bỏ phát hiện đã `Dismissed`. **Mảng rỗng ≠ `null`**: rỗng = AI chạy xong và không nêu gì; `null` = chưa có lần chạy nào thành công, lý do ở `unavailableReason` (`BR-34`) |
 | `unavailableReason` | `string` | ✓ | Nói rõ vì sao phần nào trống. Hiện như **ghi chú**, không như lỗi |
@@ -465,7 +482,7 @@ Không có body. **Thứ tự không đảo được**: mở → khoá đánh gi
 | `lock-judgments` | Lượt `InProgress`; chưa khoá lần nào | Ghi mốc khoá → **chụp `initialValue`** → **mới** mở bằng chứng Industry |
 | `close` | Đã khoá **và** đã điểm danh đủ | → `Completed`. **Không mở lại được** |
 
-Ở Review 1 và Review 2 — hai mốc không khai vai `Chair` — thì **mọi thành viên hội đồng** điều khiển được,
+Ở mốc không khai vai `Chair` (mặc định: Review 1, Review 2, Council 1.1) thì **mọi thành viên hội đồng** điều khiển được,
 và hành động được quy cho chính người đó qua `actedByCouncilRole`.
 
 **Lỗi riêng**
@@ -510,11 +527,16 @@ trong buổi không được biến mất khỏi dấu vết.
 | `428` | `PRECONDITION_REQUIRED` | Thiếu `If-Match` | Lỗi lập trình phía client — luôn gửi `rowVersion` nhận được từ `GET` |
 | `409` | `MINUTE_ENTRY_CONFLICT` | Dòng đã bị người khác sửa | **Không ghi đè.** `extensions.currentContent` và `currentRowVersion` có nội dung hiện hành — hiện cạnh bản của người dùng để họ đối chiếu rồi gửi lại |
 | `409` | `MINUTES_READ_ONLY` | Lượt đã `Completed` hoặc `Cancelled` | Chuyển biên bản sang chỉ đọc |
+| `423` | `MINUTES_LOCKED_BY_DECISION` | Quyết định của nhóm ở mốc đã `Approved` hoặc `Published`, kể cả khi lượt còn `InProgress` | Chuyển biên bản sang chỉ đọc và nói rõ quyết định đã được duyệt |
 | `403` | `FORBIDDEN_ASSIGNMENT` | Sửa dòng của người khác mà không phải Chủ tịch/Thư ký | Dùng `canEdit` của từng dòng để ẩn nút trước |
 
 ## `GET /submissions/{submissionId}/dossier`
 
-**Quyền** `+member(team)` \| `+supervisor(team)` \| `+council(session)` \| `ProgramManager` · `FR-OBS-08`
+**Quyền** `+supervisor(team)` \| `+council(session)` \| `ProgramManager` \| `Admin` · `FR-OBS-08`
+
+**Sinh viên nhận `403 FORBIDDEN_ROLE`, kể cả với bộ của chính nhóm mình**: hồ sơ mang phát hiện của AI và quan
+sát đã chốt, thứ họ chỉ được thấy sau khi quyết định công bố (`BR-23`). Màn của họ là `GET /me/results`
+([rpt.md](rpt.md)).
 
 **Lỗi riêng**
 
@@ -554,6 +576,7 @@ export interface ClaimObservationSlot {
   comparator: string | null;
   threshold: number | null;
   inputHint: string | null;
+  standardRefs: { id: number; standard: string; reference: string; note: string | null }[];
   studentId: number | null;
   studentName: string | null;
   status: ObservationStatus | null;
@@ -803,7 +826,7 @@ export interface DossierObservation {
 
 export interface DossierIndustry {
   observations: DossierObservation[];
-  commitTimeline: { isoWeek: number; commitCount: number }[] | null;
+  commitTimeline: { isoWeek: number; weekStart: string; commitCount: number }[] | null;
   commitShares: {
     studentId: number;
     declaredSharePercent: number;
@@ -849,3 +872,7 @@ export interface EvidenceDossier {
 | 1.0.0 | 2026-11-19 | Hiện thực 20 endpoint đầu tiên của module (`FR-OBS-01`…`11`). Kênh realtime của `FR-OBS-11` chưa có — client tự nạp lại biên bản | Không |
 | 1.0.1 | 2026-11-19 | PATCH: sửa cột *Màn hình* của bảng Tóm tắt cho khớp SRS §3.1.2 (trước đó lệch mã SCR) | Không — chỉ đổi mã màn trong tài liệu |
 | 1.1.0 | 2026-11-23 | `aiFindings` của hồ sơ minh chứng (`FR-OBS-08`) **không còn luôn `null`**: nó đọc phát hiện của lần chạy AI `Succeeded` gần nhất của bộ (`FR-AI-03`), bỏ phát hiện đã `Dismissed`. `unavailableReason` nay tách hai phần — số liệu commit và kết quả AI có lý do riêng, vì AI chạy được cả khi nhóm chưa khai repository. `BR-31` không đổi: cả phần `industry` vẫn bị che với hội đồng trước khi khoá đánh giá | Hiện danh sách `aiFindings` ở phần Industry, và phân biệt **mảng rỗng** (*"AI đã chạy, không nêu vấn đề"*) với **`null`** (*hiện `unavailableReason`*). Gộp hai thứ đó là nói sai với hội đồng |
+| 1.1.1 | 2026-12-24 | PATCH: Council 1.1 nay mặc định không có vai `Chair` (`BR-09`), nên mọi thành viên hội đồng mở, khoá và đóng được buổi — như Review 1 và Review 2. Luật không đổi: vẫn đọc `councilRoles` của mốc | Không, nếu nút điều khiển đã ẩn hiện theo `councilRoles` |
+| 1.2.0 | 2026-12-24 | `commitTimeline` của hồ sơ minh chứng (`FR-OBS-08`) có thêm `weekStart`, thứ Hai đầu tuần | Ghi nhãn biểu đồ bằng `weekStart` thay cho `isoWeek` |
+| 2.0.0 | 2026-12-25 | **⚠ Phá vỡ tương thích** với tài khoản sinh viên, theo bảng quyền màn hình của SRS §3.1.3 (`SCR-35`, `SCR-41`): `GET …/internal-judgments`, `GET …/oga-scores` và `GET …/dossier` trả `403 FORBIDDEN_ROLE` thay vì `200`; `GET …/individual-eligibility` chỉ còn dòng của chính người gọi thay vì cả nhóm. Các vai khác không đổi. Thêm mã `423 MINUTES_LOCKED_BY_DECISION` cho `POST` · `PATCH` · `DELETE` biên bản, và `isReadOnly` của `MinuteSet` tính cả quyết định đã duyệt (`FR-OBS-11`). Ghi điểm OGA hoặc tỉ lệ dự họp nay gửi thông báo `EarlyWarning` khi điều kiện cá nhân mới không đạt (`FR-OBS-09`) | Màn của sinh viên đừng gọi ba endpoint đầu (tính tới bản này chưa màn nào gọi). Màn biên bản: xử lý `423` như `MINUTES_READ_ONLY` nhưng hiện lý do riêng |
+| 2.1.0 | 2026-12-25 | Ô ghi nhận Internal và External thêm `standardRefs` (`FR-FWK-03`) | Hiện ở hộp thoại ghi nhận |

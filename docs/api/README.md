@@ -4,7 +4,7 @@
 | --- | --- |
 | Mã đề tài | FA26SE121 |
 | Tài liệu | API Document — **quy ước chung** (file này) + **một file cho mỗi module** |
-| Phiên bản quy ước chung | **1.0.0** · 2026-10-25 |
+| Phiên bản quy ước chung | **1.0.1** · 2026-12-24 |
 | API version | `v1` — nằm trong path |
 | Base URL | Local `https://localhost:7001/api/v1` · Staging *(đặt khi deploy)* · OpenAPI tại `/swagger/v1/swagger.json` |
 
@@ -21,17 +21,17 @@
 | Module | File | Phiên bản | Trạng thái | Endpoint | Cập nhật |
 | --- | --- | --- | --- | --- | --- |
 | AUTH — Xác thực | [auth.md](auth.md) | 1.2.0 | ✅ Đã hiện thực | 10 | 2026-12-15 |
-| USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.3.0 | ✅ Đã hiện thực | 26 | 2026-12-12 |
-| ACD — Thiết lập học vụ | [acd.md](acd.md) | 2.0.0 | ✅ Đã hiện thực | 28 | 2026-12-11 |
-| REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.2.0 | ✅ Đã hiện thực | 20 | 2026-11-23 |
+| USR — Người dùng và hệ thống | [usr.md](usr.md) | 1.3.1 | ✅ Đã hiện thực | 26 | 2026-12-24 |
+| ACD — Thiết lập học vụ | [acd.md](acd.md) | 2.1.0 | ✅ Đã hiện thực | 28 | 2026-12-24 |
+| REG — Phạm vi và truy vết | [reg.md](reg.md) | 1.4.0 | ✅ Đã hiện thực | 21 | 2026-12-26 |
 | FWK — Khung đánh giá | [fwk.md](fwk.md) | 1.1.0 | ✅ Đã hiện thực | 17 | 2026-11-20 |
-| SCH — Xếp lịch | [sch.md](sch.md) | 1.1.0 | ✅ Đã hiện thực | 27 | 2026-11-20 |
+| SCH — Xếp lịch | [sch.md](sch.md) | 1.1.2 | ✅ Đã hiện thực | 27 | 2026-12-25 |
 | EVD — Minh chứng | [evd.md](evd.md) | 1.0.0 | ✅ Đã hiện thực (7/8 FR) | 11 | 2026-11-02 |
-| OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 1.1.0 | ✅ Đã hiện thực | 20 | 2026-11-23 |
+| OBS — Ghi nhận của các nguồn | [obs.md](obs.md) | 2.1.0 | ✅ Đã hiện thực | 20 | 2026-12-25 |
 | AI — AI Assessment Service | [ai.md](ai.md) | 1.1.0 | ✅ Đã hiện thực | 10 | 2026-12-16 |
-| ANL — Analytics Engine | [anl.md](anl.md) | 1.0.1 | ✅ Đã hiện thực | 5 | 2026-11-19 |
-| TRI — Triangulation và quyết định | [tri.md](tri.md) | 1.0.0 | ✅ Đã hiện thực | 22 | 2026-11-20 |
-| RPT — Báo cáo | [rpt.md](rpt.md) | 1.0.0 | ✅ Đã hiện thực | 13 | 2026-11-22 |
+| ANL — Analytics Engine | [anl.md](anl.md) | 1.1.0 | ✅ Đã hiện thực | 5 | 2026-12-24 |
+| TRI — Triangulation và quyết định | [tri.md](tri.md) | 1.3.0 | ✅ Đã hiện thực | 24 | 2026-12-25 |
+| RPT — Báo cáo | [rpt.md](rpt.md) | 1.1.0 | ✅ Đã hiện thực | 13 | 2026-12-25 |
 
 **Chỉ endpoint đã hiện thực mới có trong tài liệu này** — đó là hợp đồng frontend gọi được ngay. Module
 chưa có thì file để trống. Danh sách endpoint *dự kiến* (để backend lên kế hoạch, **không phải hợp đồng**)
@@ -90,7 +90,7 @@ Response `429` có header `Retry-After` (giây).
 | `string` | string | | `"Lê Giang"` |
 | `bool` | boolean | | `true` |
 | `datetime` | string | ISO 8601 **UTC**, luôn có `Z`; tên field thường kết thúc bằng `At` | `"2026-10-19T03:00:00Z"` |
-| `date` | string | `yyyy-MM-dd` — chỉ dùng cho ngày của kỳ học | `"2026-09-08"` |
+| `date` | string | `yyyy-MM-dd` — ngày của kỳ học, và `weekStart` của số liệu theo tuần | `"2026-09-08"` |
 | `enum` | string | **PascalCase**, không bao giờ là số | `"Draft"` |
 
 - **Giờ:** API luôn trả UTC; frontend đổi sang **UTC+7** khi hiển thị. Gửi lên `datetime` có offset
@@ -301,6 +301,7 @@ Code và tài liệu khác còn ghi `api doc §x` theo bản một-file cũ (`tr
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| **1.0.1** | 2026-12-24 | PATCH: kiểu `date` dùng thêm cho `weekStart` của số liệu theo tuần (ANL, OBS), không chỉ cho ngày của kỳ học |
 | **1.0.0** | 2026-10-25 | **Tách tài liệu theo module.** Thay thế `docs/triassess-api-v1.0.md` bản 1.5. Quy ước chung còn ở file này; mỗi module một file với phiên bản riêng; endpoint chưa hiện thực chuyển sang `planned-endpoints.md`. Bỏ khỏi quy ước những thứ server **chưa** hiện thực: header `Accept-Language`, `X-Request-Id`, `If-Match`, `Idempotency-Key` — sẽ thêm lại khi module dùng chúng được hiện thực. Bỏ phần chỉ dành cho backend (code mẫu C#, checklist, biến cấu hình — nay ở `AGENTS.md` và `appsettings.Example.json`). |
 
 <details>

@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.1** · 2026-12-09 |
-| Trạng thái | ✅ **Đã hiện thực** — 22 mục tài liệu (25 action), `FR-TRI-01`…`FR-TRI-14` |
+| Phiên bản | **1.3.0** · 2026-12-25 |
+| Trạng thái | ✅ **Đã hiện thực** — 24 mục tài liệu (28 action), `FR-TRI-01`…`FR-TRI-14` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
 Đây là lõi của hệ thống; mười một module kia tồn tại để cấp dữ liệu cho nó. **Ba luật của module,
@@ -26,7 +26,9 @@ và cả ba được ép ở backend** (SRS §3.12):
   phần thông tin về kết quả.
 
 `FR-TRI-01`, `FR-TRI-02` phần tính lại và `FR-TRI-10` **không có endpoint**: chúng là hai job nền
-(tính lại mỗi 5 phút; theo dõi hạn sửa mỗi 15 phút).
+(tính lại mỗi 5 phút; theo dõi hạn sửa mỗi 15 phút). Kết quả nhận định
+còn được tính **ngay** (`NFR-03`) sau khi khoá đánh giá, ghi đánh giá External / Internal, kết quả và lỗi demo, điểm
+danh, điểm OGA, và sau một lần chạy AI thành công — nạp lại ma trận sau các thao tác đó là thấy số mới.
 
 ## Tóm tắt
 
@@ -233,8 +235,11 @@ Chủ tịch thấy cả ma trận (`FR-TRI-13`). `seesAllScorers` nói rõ ngư
 
 **Quyền** `+council(session)` \| `+supervisor(team)` \| `ProgramManager` \| `+member(team)` · `FR-TRI-03`
 
-Mỗi ô mang sẵn `evidenceRefs`, `aiRunId` và `snapshotId` để mở minh chứng trong **tối đa ba lần
-bấm** (`NFR-14`) — đừng gọi thêm một endpoint cho mỗi ô.
+Mỗi ô mang sẵn `evidenceRefs`, `aiRunId`, `snapshotId` và `provenance` để mở minh chứng trong **tối đa
+ba lần bấm** (`NFR-14`) — đừng gọi thêm một endpoint cho mỗi ô.
+
+`provenance` = `{ recordedByName, checkKey, aiRationale, aiEvidenceLocations, commitSha }`. Nó là `null`
+khi ô bị che (`BR-31`), khi chưa ai ghi, và với **mọi ô** khi người gọi là sinh viên (`BR-23`).
 
 Endpoint này **không** tính lại: kết quả do job `FR-TRI-02` cập nhật khi dữ liệu gốc đổi.
 
@@ -327,6 +332,7 @@ Gửi duyệt lại sau một lần từ chối **bắt đầu từ bảng chữ
 | 400 | `STUDENT_OUTCOMES_INCOMPLETE` | Thiếu kết luận của một sinh viên; `extensions.missingStudentIds` | Tô sáng các dòng còn trống |
 | 400 | `DEFENSE_SCORES_INCOMPLETE` | Mốc ma trận điểm còn ô thiếu; `extensions.missingCellCount` | Dẫn sang tab *Điểm* |
 | 409 | `PASS_THRESHOLD_NOT_CONFIGURED` | Khung chưa khai ngưỡng đạt ⚠ Report 3 §5.4 #3 | Nói rõ đây là việc của Program Manager |
+| 409 | `ROUND_CRITERIA_NOT_CONFIGURED` | Mốc ra kết luận nhưng không có khung riêng để chấm; `extensions.roundId`. **Hiện mọi quyết định ở Council 2 đều rơi vào đây** ⚠ Report 3 §5.4 #7 | Nói rõ mốc chưa có tiêu chí để chấm. Người dùng không tự xử lý được, nên đừng mời thử lại |
 
 ## `POST /decisions/{id}/approve` · `POST /decisions/{id}/reject`
 
@@ -360,13 +366,25 @@ Công bố muộn hơn hạn của mốc **vẫn thành công** nhưng đặt `p
 Program Manager (`BR-29`) — chặn nó sẽ để nhóm vĩnh viễn không biết kết luận của mình.
 
 **Lỗi riêng**: `409 DECISION_STATUS_INVALID` (chưa `Approved`) ·
-`409 PASS_THRESHOLD_NOT_CONFIGURED`.
+`409 PASS_THRESHOLD_NOT_CONFIGURED` · `409 ROUND_CRITERIA_NOT_CONFIGURED` (như ở `submit-for-approval`;
+kiểm lại vì công bố không hoàn lại).
 
 ## `GET /decisions/{id}/minutes-document`
 
 **Quyền** `+council(session)` \| `+supervisor(team)` \| `ProgramManager` \| `+member(team) +published` · `FR-TRI-09`
 
 Trả `DecisionDocument`. `revisionSheet` là `null` khi quyết định không có mục cần xử lý nào.
+
+## `GET /decisions/{id}/minutes-document/file` · `GET /decisions/{id}/score-sheet/file`
+
+**Quyền** như `minutes-document` · `FR-TRI-09`, `FR-TRI-13`
+
+Trả **tệp**, không có envelope: biên bản kèm bảng yêu cầu chỉnh sửa là `.docx`, phiếu điểm là `.xlsx`.
+Nội dung đúng bằng hai endpoint JSON cùng tên, nên tệp phiếu điểm của sinh viên chỉ có dòng của chính
+họ (`BR-23`). Tên tệp ở `Content-Disposition`. Mọi giờ trong tệp là giờ Việt Nam. Biên bản tải trước khi
+công bố ghi rõ là chưa có hiệu lực.
+
+**Lỗi riêng** (chỉ `score-sheet/file`): `409 DECISION_STATUS_INVALID` — chưa công bố.
 
 ## `POST /decisions/{id}/action-items` · `PATCH` / `DELETE /action-items/{id}`
 
@@ -395,7 +413,8 @@ Chỉ **leader** (`BR-05`), chỉ khi quyết định đã `Published`, và ch�
 `Rejected` nhận trả lời **lại** được nếu còn hạn — và lần gửi lại xoá dấu vết của lần xác minh
 trước.
 
-**Body**: `response` (≤ 4000, bắt buộc) · `responseArtifactId` (tuỳ chọn).
+**Body**: `response` (≤ 4000, bắt buộc) · `responseArtifactId` (tuỳ chọn) — một tài liệu nhóm đã nộp ở
+**bất kỳ mốc nào**; tài liệu của nhóm khác trả `404 NOT_FOUND`.
 
 **Lỗi riêng**
 
@@ -403,6 +422,15 @@ trước.
 | --- | --- | --- | --- |
 | 409 | `ACTION_ITEM_NOT_OPEN_FOR_RESPONSE` | Mục đang `Submitted` hoặc `Verified` | Khoá form của dòng đó |
 | 400 | `ACTION_ITEM_PAST_DUE` | Đã qua hạn; `extensions.dueAt` | Hiện hạn đã qua; khoá form |
+
+## `GET /action-items/{id}/response-artifact/file`
+
+**Quyền** như `GET /decisions/{id}/minutes-document` · `FR-TRI-11`, `FR-TRI-12`
+
+Trả **tệp** minh chứng nhóm đính kèm, không có envelope. Dùng đường này thay cho `GET /artifacts/{id}/file`:
+tài liệu thường nằm ở bộ của mốc sau, nơi hội đồng của quyết định này không có quyền đọc.
+
+**Lỗi riêng**: `404 NOT_FOUND` (mục chưa có tài liệu đính kèm) · `409 ARTIFACT_HAS_NO_FILE` (tài liệu là link).
 
 ## `POST /action-items/{id}/verify` · `POST /action-items/{id}/reject`
 
@@ -778,3 +806,7 @@ export interface DecisionDocument {
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-20 | Hiện thực 22 mục tài liệu (25 action) của `FR-TRI-01`…`FR-TRI-14` | Dựng `SCR-41`…`SCR-45`. Ba điều bắt buộc: giới hạn lựa chọn kết luận theo `suggestedOutcome` (`BR-28`) và theo kết luận nhóm (`BR-35`); hiện ô `masked` như *"mở sau khi khoá"* chứ không bỏ hẳn (`BR-31`); đếm chữ ký theo `councilMemberCount` chứ không theo `approvals.length` (`BR-09`) |
 | 1.0.1 | 2026-12-09 | Dòng `Rejected` của `approvals[]` không còn bị xoá khi gửi duyệt lại; người từng từ chối ký duyệt được. Không đổi field | Nếu đang đếm chữ ký bằng `approvals.length` thì đổi sang đếm `decision === 'Approved'` (đã là yêu cầu của `BR-09`). Hiện `comment` của dòng `Rejected` cả khi quyết định đã `PendingApproval` |
+| 1.1.0 | 2026-12-25 | Thêm mã `409 ROUND_CRITERIA_NOT_CONFIGURED` ở `submit-for-approval` và `publish`: mốc ra kết luận mà không có khung riêng (Council 2) thì không gửi duyệt hay công bố được. Trước đó một quyết định không có gì để chấm vẫn đi qua. Phép chặn này là **tạm**, chờ chốt cách chấm Council 2 (Report 3 §5.4 #7) | Hiện thông điệp riêng cho mã này; đừng mời người dùng thử lại |
+| 1.1.1 | 2026-12-25 | PATCH: kết quả nhận định được tính ngay sau khi khoá đánh giá và sau mỗi lần ghi quan sát, không còn chờ job 5 phút (`FR-OBS-10`, `NFR-03`) | Nạp lại ma trận sau khi khoá |
+| 1.2.0 | 2026-12-25 | Thêm `GET /decisions/{id}/minutes-document/file` (`.docx`) và `GET /decisions/{id}/score-sheet/file` (`.xlsx`). Hai endpoint JSON giữ nguyên | Gọi bằng hàm tải tệp, không đọc envelope |
+| 1.3.0 | 2026-12-25 | Ô ma trận thêm `provenance` (người ghi, phép đo, lý do và bằng chứng AI, commit). Thêm `GET /action-items/{id}/response-artifact/file`. `responseArtifactId` phải là tài liệu của chính nhóm, nếu không trả `404` | Hiện nguồn gốc ngay tại ô; cho nhóm trưởng chọn tài liệu đính kèm |

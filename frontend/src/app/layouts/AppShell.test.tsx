@@ -125,4 +125,21 @@ describe('AppShell', () => {
     expect(within(nav).getByText('Admin')).toBeInTheDocument();
     expect(within(nav).queryByText('Program Manager')).not.toBeInTheDocument();
   });
+
+  it('chọn mùa trong menu tài khoản đổi hiệu ứng của trang, chọn Tắt thì gỡ hẳn', async () => {
+    const user = userEvent.setup();
+    renderShell();
+    const effect = () => document.querySelector('.app-shell > [data-season]');
+    const choose = async (label: string) => {
+      await user.click(screen.getByRole('button', { name: /Quản trị/ }));
+      await user.click(screen.getByRole('menuitemradio', { name: label }));
+    };
+
+    await choose('Thu');
+    expect(effect()).toHaveAttribute('data-season', 'autumn');
+    await choose('Tắt');
+    expect(effect()).toBeNull();
+    await choose('Theo lịch');
+    expect(effect()).not.toBeNull();
+  });
 });

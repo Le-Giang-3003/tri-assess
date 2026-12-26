@@ -132,8 +132,14 @@ test('chưa khoá: có nút Khoá đánh giá, Industry bị che, 403 hiện ngu
   await expect(page.getByText('Đang được che đến khi hội đồng khoá đánh giá')).toBeVisible();
 
   await page.getByRole('button', { name: 'Khoá đánh giá' }).click();
-  await page.getByRole('button', { name: 'Khoá', exact: true }).click();
+  const confirm = page.getByRole('button', { name: 'Giữ để khoá' });
+  let sent = 0;
+  page.on('request', (r) => (sent += r.url().endsWith('/lock-judgments') ? 1 : 0));
+  await confirm.click(); // bấm nhanh thì chưa gửi gì
+  expect(sent).toBe(0);
+  await confirm.click({ delay: 1100 });
   await expect(page.getByText(/không|quyền|FORBIDDEN/i).first()).toBeVisible();
+  expect(sent).toBe(1);
 });
 
 test('chưa khoá: tab Số đo hiện lời chờ, không phải lỗi', async ({ page }) => {
@@ -158,4 +164,43 @@ test('ghi chú thu gọn: Tab tới thì hiện, rời đi thì ẩn', async ({ 
   await page.screenshot({ path: 'test-results/hint.png' });
   await page.keyboard.press('Escape');
   await expect(page.getByRole('tooltip')).toHaveCount(0);
+});
+
+test('nền tab trượt sang tab vừa chọn rồi khớp đúng tab đó', async ({ page }) => {
+  await setup(page, { locked: false });
+  await page.goto('/cnc/sessions/5');
+  await expect(page.getByRole('navigation', { name: 'Các phần của phiên' })).toBeVisible();
+
+  await page.evaluate(`document.querySelector('.pill-glide').addEventListener('transitionrun', (e) => {
+    if (e.pseudoElement === '::before' && e.propertyName === 'left') window.pillSlid = true;
+  })`);
+  await page.getByRole('button', { name: /^Biên bản/ }).click();
+  await page.waitForFunction('window.pillSlid');
+
+  await expect
+    .poll(() =>
+      page.evaluate(`(() => {
+        const nav = document.querySelector('.pill-glide');
+        const active = nav.querySelector('[aria-current="page"]');
+        const pill = getComputedStyle(nav, '::before');
+        return Math.max(
+          Math.abs(parseFloat(pill.left) - active.offsetLeft),
+          Math.abs(parseFloat(pill.width) - active.getBoundingClientRect().width),
+        );
+      })()`),
+    )
+    .toBeLessThan(1);
+});
+
+test('menu tài khoản bung ra từ phía nút mở', async ({ page }) => {
+  await setup(page, { locked: false });
+  await page.goto('/cnc/sessions/5');
+  await page.getByRole('button', { name: /GV Test/ }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  // Nút nằm ở đáy thanh bên nên menu mở lên trên: gốc phóng to phải ở mép dưới của menu.
+  const gap = await page.evaluate(`(() => {
+    const menu = document.querySelector('[role="menu"]');
+    return menu.offsetHeight - parseFloat(getComputedStyle(menu).transformOrigin.split(' ')[1]);
+  })()`);
+  expect(gap).toBeLessThanOrEqual(1);
 });

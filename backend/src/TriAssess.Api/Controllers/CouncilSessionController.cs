@@ -253,7 +253,7 @@ public sealed class CouncilSessionController(ISender sender) : ApiControllerBase
     /// <summary>FR-OBS-10 · Mở buổi review.</summary>
     /// <remarks>
     /// Yêu cầu bộ minh chứng đã NIÊM PHONG (BR-19). Ở mốc có vai Chủ tịch thì chỉ Chủ tịch mở
-    /// được; ở Review 1 và Review 2 thì mọi thành viên hội đồng.
+    /// được; ở mốc không có (Review 1, Review 2, Council 1.1) thì mọi thành viên hội đồng.
     /// Lỗi: REVIEW_SESSION_NOT_OPENABLE · SUBMISSION_NOT_SEALED · NOT_FOUND · FORBIDDEN_ROLE ·
     /// FORBIDDEN_ASSIGNMENT.
     /// </remarks>
@@ -321,8 +321,8 @@ public sealed class CouncilSessionController(ISender sender) : ApiControllerBase
 
     /// <summary>FR-OBS-11 · Thêm một dòng biên bản.</summary>
     /// <remarks>
-    /// Lỗi: VALIDATION_FAILED · MINUTES_READ_ONLY · NOT_FOUND · FORBIDDEN_ROLE ·
-    /// FORBIDDEN_ASSIGNMENT · CONFLICT.
+    /// Lỗi: VALIDATION_FAILED · MINUTES_READ_ONLY · MINUTES_LOCKED_BY_DECISION · NOT_FOUND ·
+    /// FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · CONFLICT.
     /// </remarks>
     [HttpPost("minutes")]
     [ProducesResponseType<ApiResponse<MinuteEntryDto>>(StatusCodes.Status201Created)]
@@ -330,6 +330,7 @@ public sealed class CouncilSessionController(ISender sender) : ApiControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status423Locked)]
     public async Task<ActionResult<ApiResponse<MinuteEntryDto>>> AddMinuteEntry(
         int reviewSessionId,
         [FromBody] MinuteEntryRequest request,

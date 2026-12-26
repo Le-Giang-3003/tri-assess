@@ -255,6 +255,26 @@ public sealed class ContributionMetricsTests
     }
 
     [Fact]
+    public void Timeline_ghi_thu_hai_dau_tuan_dung_nam_khi_ky_bac_qua_tet_duong_lich()
+    {
+        // 03/01/2027 vẫn thuộc tuần 53 của 2026: lấy năm dương lịch của commit là ghi sai ngày.
+        var commits = new[]
+        {
+            Commit("a1", Alice, new DateTime(2026, 12, 31, 9, 0, 0, DateTimeKind.Utc)),
+            Commit("a2", Alice, new DateTime(2027, 1, 3, 9, 0, 0, DateTimeKind.Utc)),
+            Commit("a3", Alice, new DateTime(2027, 1, 4, 9, 0, 0, DateTimeKind.Utc)),
+        };
+
+        ContributionMetrics.WeeklyCommitCounts(commits).Should().Equal(
+            (53, new DateOnly(2026, 12, 28), 2),
+            (1, new DateOnly(2027, 1, 4), 1));
+
+        ContributionMetrics.WeeklyCommitCountsByStudent(commits).Should().Equal(
+            (Alice, 53, new DateOnly(2026, 12, 28), 2),
+            (Alice, 1, new DateOnly(2027, 1, 4), 1));
+    }
+
+    [Fact]
     public void Timeline_theo_sinh_vien_bo_commit_khong_ghep_duoc()
     {
         // Dòng của một người không xác định không vẽ được lên biểu đồ "theo từng sinh viên", nên

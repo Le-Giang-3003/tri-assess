@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleCheck, Info, Search } from 'lucide-react';
+import { Info, Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
@@ -112,7 +113,7 @@ function Versions({
           ))}
         </ul>
       </ScrollRegion>
-      {withdraw.error && <ProblemNotice error={withdraw.error} messages={NOTICE_MESSAGES} />}
+      {withdraw.error && <ProblemNotice flash error={withdraw.error} messages={NOTICE_MESSAGES} />}
     </div>
   );
 }
@@ -236,14 +237,14 @@ function PublishForm({
           </Field>
         ))}
       </div>
-      {publish.error && <ProblemNotice error={publish.error} messages={NOTICE_MESSAGES} />}
+      {publish.error && <ProblemNotice flash error={publish.error} messages={NOTICE_MESSAGES} />}
       {publish.isSuccess && (
-        <Note dismissible icon={CircleCheck}>
+        <ActionSuccess>
           Đã đăng <span className="figures font-semibold">v{publish.data.version}</span> —{' '}
           {publish.data.status === 'Current'
             ? 'hiệu lực ngay.'
             : `chờ hiệu lực từ ${formatDateTime(publish.data.effectiveAt)}.`}
-        </Note>
+        </ActionSuccess>
       )}
       {/* Mốc hiệu lực là một lựa chọn của việc đăng, không phải một mục nội dung: để cạnh nút thay
           vì ghép vào lưới ô văn bản, nơi nó lọt giữa những ô cao gấp ba. */}
@@ -433,7 +434,7 @@ function SystemSettings() {
           <ScrollRegion label="Danh sách cấu hình hệ thống">
             <ul className="divide-border divide-y">
               {list.map((s) => (
-                <SettingRow key={`${s.key}:${s.value}`} setting={s} />
+                <SettingRow key={s.key} setting={s} />
               ))}
             </ul>
           </ScrollRegion>
@@ -445,6 +446,22 @@ function SystemSettings() {
 
 function SettingRow({ setting }: { setting: SystemSetting }) {
   const update = useUpdateSystemSetting();
+  return (
+    <li className="py-3">
+      {/* key theo giá trị để form nhận bản server vừa chuẩn hoá; mutation ở ngoài nên báo "đã lưu" không mất. */}
+      <SettingForm key={setting.value} setting={setting} update={update} />
+      {update.isSuccess && <ActionSuccess className="mt-2">Đã lưu cấu hình.</ActionSuccess>}
+    </li>
+  );
+}
+
+function SettingForm({
+  setting,
+  update,
+}: {
+  setting: SystemSetting;
+  update: ReturnType<typeof useUpdateSystemSetting>;
+}) {
   const [value, setValue] = useState(setting.value);
   const dirty = value !== setting.value;
 
@@ -454,55 +471,54 @@ function SettingRow({ setting }: { setting: SystemSetting }) {
   };
 
   return (
-    <li className="py-3">
-      <form
-        noValidate
-        onSubmit={submit}
-        className="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_16rem_auto] sm:items-start"
-      >
-        <div className="min-w-0 space-y-1">
-          <p className="figures text-sm font-medium">{setting.key}</p>
-          <p className="text-muted-foreground text-xs">{setting.description}</p>
-          <p className="text-muted-foreground text-xs">
-            {setting.isStored && setting.updatedAt
-              ? `Sửa lần cuối ${formatDateTime(setting.updatedAt)}`
-              : 'Đang dùng giá trị mặc định'}
-          </p>
+    <form
+      noValidate
+      onSubmit={submit}
+      className="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_16rem_auto] sm:items-start"
+    >
+      <div className="min-w-0 space-y-1">
+        <p className="figures text-sm font-medium">{setting.key}</p>
+        <p className="text-muted-foreground text-xs">{setting.description}</p>
+        <p className="text-muted-foreground text-xs">
+          {setting.isStored && setting.updatedAt
+            ? `Sửa lần cuối ${formatDateTime(setting.updatedAt)}`
+            : 'Đang dùng giá trị mặc định'}
+        </p>
+      </div>
+      {setting.valueType === 'Boolean' ? (
+        <Checkbox
+          label="Bật"
+          checked={value.toLowerCase() === 'true'}
+          onChange={(e) => setValue(e.target.checked ? 'true' : 'false')}
+          className="sm:pt-1"
+        />
+      ) : (
+        <Input
+          aria-label={`Giá trị ${setting.key}`}
+          type={setting.valueType === 'Integer' ? 'number' : 'text'}
+          step={setting.valueType === 'Integer' ? 1 : undefined}
+          value={value}
+          required={setting.isRequired}
+          onChange={(e) => setValue(e.target.value)}
+          className={setting.valueType === 'Integer' ? 'figures' : undefined}
+        />
+      )}
+      <Button type="submit" variant="default" disabled={!dirty || update.isPending}>
+        {update.isPending ? 'Đang lưu…' : 'Lưu'}
+      </Button>
+      {update.error && (
+        <div className="sm:col-span-3">
+          <ProblemNotice
+            flash
+            error={update.error}
+            messages={{
+              SETTING_VALUE_INVALID: `Giá trị không đúng dạng ${setting.valueType}.`,
+              SETTING_NOT_FOUND: 'Khoá này không còn trong danh mục — tải lại trang.',
+            }}
+          />
         </div>
-        {setting.valueType === 'Boolean' ? (
-          <Checkbox
-            label="Bật"
-            checked={value.toLowerCase() === 'true'}
-            onChange={(e) => setValue(e.target.checked ? 'true' : 'false')}
-            className="sm:pt-1"
-          />
-        ) : (
-          <Input
-            aria-label={`Giá trị ${setting.key}`}
-            type={setting.valueType === 'Integer' ? 'number' : 'text'}
-            step={setting.valueType === 'Integer' ? 1 : undefined}
-            value={value}
-            required={setting.isRequired}
-            onChange={(e) => setValue(e.target.value)}
-            className={setting.valueType === 'Integer' ? 'figures' : undefined}
-          />
-        )}
-        <Button type="submit" variant="default" disabled={!dirty || update.isPending}>
-          {update.isPending ? 'Đang lưu…' : 'Lưu'}
-        </Button>
-        {update.error && (
-          <div className="sm:col-span-3">
-            <ProblemNotice
-              error={update.error}
-              messages={{
-                SETTING_VALUE_INVALID: `Giá trị không đúng dạng ${setting.valueType}.`,
-                SETTING_NOT_FOUND: 'Khoá này không còn trong danh mục — tải lại trang.',
-              }}
-            />
-          </div>
-        )}
-      </form>
-    </li>
+      )}
+    </form>
   );
 }
 

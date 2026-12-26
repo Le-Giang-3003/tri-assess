@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Errors;
+using TriAssess.Application.Evidence.Queries;
 using TriAssess.Application.Triangulation.Commands;
 using TriAssess.Application.Triangulation.Queries;
+using TriAssess.Application.UnitTests.TestKit;
 using TriAssess.Domain.Academic;
 using TriAssess.Domain.Framework;
 using TriAssess.Domain.Triangulation;
@@ -517,6 +519,89 @@ public sealed class DecisionLifecycleTests
         Assert.All(notices, n => Assert.Equal("/team/results", n.LinkUrl));
     }
 
+    /// <summary>
+    /// Nháp Pass của một mốc Council 2: mốc đó không có khung riêng, nên không ai chấm được gì.
+    /// </summary>
+    private static async Task<(TriangulationFixture Fixture, int DecisionId)> SecondDefenseDraftAsync(
+        string outcomeMode)
+    {
+        var fixture = new TriangulationFixture(MilestoneTypes.DefenseCommittee, OutcomeModes.ScoreMatrix);
+        fixture.WithScoreComponent("P1");
+
+        var round = fixture.Db.AddRound(
+            fixture.Term.Id,
+            MilestoneTypes.SecondDefense,
+            sequence: 4,
+            sourceRoundId: fixture.Round.Id,
+            status: RoundStatuses.Reviewing);
+        round.OutcomeMode = outcomeMode;
+
+        var council = fixture.Db.AddCouncil(
+            round.Id,
+            "C-TRI-02",
+            null,
+            (fixture.Chair.UserId, CouncilRoles.Chair),
+            (fixture.Reviewer.UserId, CouncilRoles.Reviewer));
+        var slot = fixture.Db.AddTimeSlots(round.Id, dayCount: 1, slotsPerDay: 1)[0];
+        var session = fixture.Db.AddReviewSession(
+            round.Id, fixture.Db.AddCouncilSlot(council.Id, slot.Id).Id, fixture.Team.Id);
+        await fixture.Db.Context.SaveChangesAsync();
+
+        fixture.AsChair();
+
+        var draft = await fixture.CreateDraft().Handle(
+            new CreateDecisionDraftCommand(session.Id), CancellationToken.None);
+
+        await fixture.UpdateDraft().Handle(
+            new UpdateDecisionDraftCommand(
+                draft.Id,
+                MilestoneOutcomes.Pass,
+                null,
+                null,
+                [
+                    new StudentOutcomeInput(fixture.Leader.UserId, MilestoneOutcomes.Pass, null),
+                    new StudentOutcomeInput(fixture.Member.UserId, MilestoneOutcomes.Pass, null),
+                ]),
+            CancellationToken.None);
+
+        return (fixture, draft.Id);
+    }
+
+    [Theory]
+    [InlineData(OutcomeModes.ScoreMatrix)]
+    [InlineData(OutcomeModes.ClaimCeiling)]
+    public async Task Council_2_khong_co_tieu_chi_thi_khong_gui_duyet_duoc(string outcomeMode)
+    {
+        var (fixture, decisionId) = await SecondDefenseDraftAsync(outcomeMode);
+        using var _ = fixture;
+
+        // Trước đây "không có ô nào để thiếu" được đọc thành "đã chấm đủ", nên Council 2 công bố
+        // được Pass mà chưa ai chấm điểm.
+        var error = await Assert.ThrowsAsync<ConflictException>(() =>
+            fixture.Submit().Handle(
+                new SubmitDecisionForApprovalCommand(decisionId), CancellationToken.None));
+
+        Assert.Equal(ErrorCodes.RoundCriteriaNotConfigured, error.Code);
+    }
+
+    [Fact]
+    public async Task Council_2_da_duyet_tu_truoc_cung_khong_cong_bo_duoc_khi_khong_co_tieu_chi()
+    {
+        var (fixture, decisionId) = await SecondDefenseDraftAsync(OutcomeModes.ScoreMatrix);
+        using var _ = fixture;
+
+        // Quyết định đã qua bước gửi duyệt trước khi có phép chặn ở đó.
+        var decision = await fixture.Db.Context.MilestoneDecisions.SingleAsync(d => d.Id == decisionId);
+        decision.Status = DecisionStatuses.Approved;
+        await fixture.Db.Context.SaveChangesAsync();
+
+        var error = await Assert.ThrowsAsync<ConflictException>(() =>
+            fixture.PublishDecision().Handle(
+                new PublishDecisionCommand(decisionId), CancellationToken.None));
+
+        Assert.Equal(ErrorCodes.RoundCriteriaNotConfigured, error.Code);
+    }
+
     [Fact]
     public async Task Cong_bo_khi_chua_duoc_duyet_bi_chan()
     {
@@ -780,6 +865,66 @@ public sealed class DecisionLifecycleTests
 
         Assert.Equal(ActionItemStatuses.Submitted, responded.Status);
         Assert.Equal(fixture.Leader.UserId, responded.RespondedByUserId);
+    }
+
+    [Fact]
+    public async Task Minh_chung_dinh_kem_phai_la_tai_lieu_cua_chinh_nhom()
+    {
+        var (fixture, _, actionItemId) = await PublishedWithRevisionsAsync();
+        using var _2 = fixture;
+
+        var otherTeam = fixture.Db.AddTeam(fixture.Term.Id, "TRI-KHAC");
+        var foreign = fixture.Db.AddArtifact(
+            fixture.Db.AddSubmission(otherTeam.Id, fixture.Round.Id).Id, fixture.Leader.UserId);
+
+        // Id tuần tự, đoán được: đính được tài liệu của nhóm khác là đọc được nó qua đường tải của mục.
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            fixture.AsLeader().RespondToActionItem().Handle(
+                new RespondToActionItemCommand(actionItemId, "xem file", foreign.Id),
+                CancellationToken.None));
+
+        var own = fixture.Db.AddArtifact(fixture.Submission!.Id, fixture.Leader.UserId);
+
+        var responded = await fixture.AsLeader().RespondToActionItem().Handle(
+            new RespondToActionItemCommand(actionItemId, "xem file", own.Id), CancellationToken.None);
+
+        Assert.Equal(own.Id, responded.ResponseArtifactId);
+    }
+
+    [Fact]
+    public async Task Hoi_dong_mo_duoc_minh_chung_dinh_kem_nam_o_bo_nhap_cua_moc_sau()
+    {
+        var (fixture, _, actionItemId) = await PublishedWithRevisionsAsync();
+        using var _2 = fixture;
+
+        var nextRound = fixture.Db.AddRound(
+            fixture.Term.Id, MilestoneTypes.DefenseCommittee, sequence: 9, frameworkId: fixture.Framework.Id);
+        var artifact = fixture.Db.AddArtifact(
+            fixture.Db.AddSubmission(fixture.Team.Id, nextRound.Id).Id, fixture.Leader.UserId);
+
+        var store = new FakeArtifactStore();
+        artifact.StorageKey = (await store.SaveAsync(
+            new MemoryStream("%PDF-1.7"u8.ToArray()), ".pdf", CancellationToken.None)).StorageKey;
+        artifact.Sha256 = null;
+        await fixture.Db.Context.SaveChangesAsync();
+
+        DownloadResponseArtifactQueryHandler Download() => new(
+            fixture.Db.Context, fixture.Access(), new ArtifactFileReader(fixture.Db.Context, store));
+        var query = new DownloadResponseArtifactQuery(actionItemId);
+
+        // Chưa ai trả lời thì chưa có gì để mở.
+        fixture.AsReviewer();
+        await Assert.ThrowsAsync<NotFoundException>(() => Download().Handle(query, default));
+
+        await fixture.AsLeader().RespondToActionItem().Handle(
+            new RespondToActionItemCommand(actionItemId, "bản sửa", artifact.Id), CancellationToken.None);
+
+        fixture.AsReviewer();
+        await using var opened = (await Download().Handle(query, default)).Content;
+        Assert.NotEqual(-1, opened.ReadByte());
+
+        fixture.AsOutsider();
+        await Assert.ThrowsAsync<NotFoundException>(() => Download().Handle(query, default));
     }
 
     [Fact]

@@ -303,7 +303,7 @@ public sealed class EvidenceDossierBuilder(
         return new DossierIndustryDto(
             observations,
             ContributionMetrics.WeeklyCommitCounts(commits)
-                .Select(w => new DossierCommitWeekDto(w.IsoWeek, w.CommitCount))
+                .Select(w => new DossierCommitWeekDto(w.IsoWeek, w.WeekStart, w.CommitCount))
                 .ToList(),
             shares,
             aiFindings,

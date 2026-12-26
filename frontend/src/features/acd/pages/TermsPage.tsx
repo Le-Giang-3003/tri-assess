@@ -30,7 +30,7 @@ function CreateTerm() {
     <form onSubmit={submit} className="border-border space-y-4 rounded-md border p-4">
       <p className="text-sm font-medium">Kỳ mới — tạo sẵn 7 phần OGA theo syllabus</p>
       <TermFields />
-      {create.error && <ProblemNotice error={create.error} messages={TERM_MESSAGES} />}
+      {create.error && <ProblemNotice flash error={create.error} messages={TERM_MESSAGES} />}
       <Button variant="create" type="submit" disabled={create.isPending}>
         Tạo kỳ
       </Button>

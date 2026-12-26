@@ -110,7 +110,7 @@ public static class AiRunMapper
     /// đọc trả <c>500</c>. Mảng rỗng hiện ra như <i>"không có vị trí minh chứng"</i>, và đó là
     /// đúng thứ người đọc cần thấy để báo lại.
     /// </remarks>
-    private static IReadOnlyList<string> DeserialiseEvidence(string? json)
+    internal static IReadOnlyList<string> DeserialiseEvidence(string? json)
     {
         if (string.IsNullOrWhiteSpace(json)) return [];
 

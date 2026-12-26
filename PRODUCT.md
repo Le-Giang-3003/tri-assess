@@ -32,11 +32,11 @@ Mọi thứ cần kiểm là một **claim** (nhận định), được xác min
 
 ## Capabilities and Constraints
 
-- Nguồn sự thật: `docs/reports/Report3_Software_Requirement_Specification.md` (98 function, 44 màn hình, Screen Authorization) — đọc qua `docs/srs/` — và `docs/api/`.
+- Nguồn sự thật: `docs/srs/` (98 function, 44 màn hình, Screen Authorization) — trích từ Report 3, bản nộp hiện hành là `docs/reports/Report3_Software_Requirement_Specification_v1.1.docx` — và `docs/api/`.
 - Backend đã có **đủ 12/12 module** (AUTH, USR, ACD, REG, FWK, SCH, EVD, OBS, ANL, AI, TRI, RPT) — số action hiện tại xem `docs/api/endpoint-notes.md`, `docs/api/<module>.md` đầy đủ. Phần còn khuyết là kênh realtime của `FR-OBS-11`. Trạng thái chi tiết ở `/AGENTS.md` §6.
 - Stack frontend: React 18, TypeScript, Vite, Tailwind v4, shadcn/ui (radix), TanStack Query, Zustand, react-hook-form + zod, lucide.
 - Ba mã 403 (`FORBIDDEN_ROLE`, `FORBIDDEN_ASSIGNMENT`, `FORBIDDEN_BEFORE_JUDGMENT_LOCK`) phải hiển thị khác nhau. Lỗi bắt theo `code`, không theo `title`.
-- Ngôn ngữ giao diện: tiếng Việt.
+- Ngôn ngữ giao diện: tiếng Việt (mặc định), người dùng đổi được sang tiếng Anh — `frontend/README.md` §11.
 
 ## Brand Commitments
 

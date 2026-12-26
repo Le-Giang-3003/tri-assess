@@ -108,6 +108,19 @@ describe('SCR-30 · lịch rảnh giảng viên', () => {
     expect(save).toBeEnabled();
   });
 
+  it('ngày ngoài khoảng đăng ký vẫn đủ ô nhưng không bấm được', () => {
+    renderAt('/me/availability', 'Lecturer', (c) => {
+      c.setQueryData(['acd', 'terms'], [term]);
+      c.setQueryData(['acd', 'rounds', 1], [round]);
+      c.setQueryData(['sch', 'my-availability', 5], lecturerAvailability);
+    });
+    // Hai slot cùng nằm ở thứ Ba 10/11: 2 hàng × 7 ngày = 14 ô, 12 ô ngoài khoảng.
+    expect(screen.getAllByText('Ngoài khoảng đăng ký')).toHaveLength(12);
+    expect(screen.getAllByRole('button', { name: /^Slot \d,/ })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /cả ngày.*09\/11/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /cả ngày.*10\/11/ })).toBeEnabled();
+  });
+
   it('mốc trải nhiều tuần: lưới lật theo tuần chứ không cuộn hết ngày ra một hàng', () => {
     const acrossWeeks: LecturerAvailability = {
       ...lecturerAvailability,

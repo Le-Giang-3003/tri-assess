@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **1.0.0** · 2026-11-22 |
+| Phiên bản | **1.1.0** · 2026-12-25 |
 | Trạng thái | ✅ Đã hiện thực — 13 mục / 14 action, `FR-RPT-01`…`05` |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang |
 
@@ -52,12 +52,24 @@ nó trả `409 REPORT_NOT_READY`.
 | `ReportJob.status` | `Queued` · `Running` · `Succeeded` · `Failed` |
 | `ReportJob.format` | `Xlsx` (mặc định) · `Csv` |
 | `ReportJob.reportType` | `RoundSummary` · `ResearchDataset` |
-| `Notification.type` | `RegistrationOpened` · `SchedulePublished` · `LockAtApproaching` · `SubmissionSealed` · `DecisionPublished` · `ActionItemDue` · `RevisionFollowUp` · `SessionCancelled` · `SessionRescheduled` · `CouncilMemberReplaced` · `CarriedOverToCouncil2` · `EarlyWarning` |
+| `Notification.type` | `RegistrationOpened` · `SchedulePublished` · `LockAtApproaching` · `SubmissionSealed` · `DecisionPublished` · `ActionItemDue` · `RevisionFollowUp` · `SessionCancelled` · `SessionRescheduled` · `CouncilMemberReplaced` · `CarriedOverToCouncil2` · `EarlyWarning` *(điều kiện cá nhân mới không đạt, `FR-OBS-09` — xem [obs.md](obs.md); và hai lúc ở bảng dưới)* |
 | kết luận (`outcome`) | `Pass` · `PassWithRevisions` · `RetakeDefense2` · `Redo` — thứ tự này là thứ tự **mức trần**, tốt → xấu |
 | `MyClaimResult.verdict` | `Met` · `NeedsRevision` · `NotMet` |
 | `MyActionItem.status` | `Open` · `Submitted` · `Verified` · `Rejected` |
 | `MyActionItem.priority` | `Mandatory` · `Recommended` — chỉ `Mandatory` ảnh hưởng kết quả theo dõi |
 | `agreementStatus` | `Pending` · `SingleSource` · `Consistent` · `Conflict` · `Resolved` |
+
+**Khi nào thông báo theo thời gian được gửi.** Một job quét mỗi 15 phút (cảnh báo sớm: mỗi 6 giờ), ngưỡng ở
+section `Reminders` của `appsettings.json`. Mỗi người nhận mỗi thông báo đúng một lần.
+
+| `type` | Gửi khi | Người nhận |
+| --- | --- | --- |
+| `RegistrationOpened` | Mốc đang ở `SlotRegistration` | Thành viên các nhóm `Active` của kỳ, mọi giảng viên |
+| `LockAtApproaching` | Còn dưới 24 giờ tới `LockAt`; lượt bị dời thì nhắc lại với hạn mới | Nhóm, GVHD |
+| `SubmissionSealed` | Bộ minh chứng vừa niêm phong | Nhóm, GVHD |
+| `ActionItemDue` | Mục `Open` / `Rejected` của quyết định đã công bố còn dưới 24 giờ tới hạn | Nhóm |
+| `EarlyWarning` | Còn dưới 7 ngày tới `LockAt` và nhóm chạm ít nhất một cảnh báo của `FR-ANL-04` | Nhóm, GVHD — hội đồng không nhận (`BR-31`) |
+| `EarlyWarning` | Quyết định đã gửi duyệt quá `decisionPublishHours` mà chưa công bố (`BR-29`), kèm email | Program Manager |
 
 ## Object
 
@@ -327,6 +339,7 @@ dữ liệu của người đã ký đồng ý đã rời hệ thống bao nhiê
   "success": true,
   "data": [
     {
+      "decisionId": 41,
       "roundId": 12,
       "roundName": "Hội đồng 1.1 — Fall 2026",
       "milestoneType": "EligibilityCommittee",
@@ -540,6 +553,8 @@ export interface MyScoreComponent {
 }
 
 export interface MyResult {
+  /** Dùng cho hai đường tải tệp của tri.md: `/decisions/{id}/minutes-document/file` và `/score-sheet/file`. */
+  decisionId: number;
   roundId: number;
   roundName: string;
   milestoneType: string;
@@ -588,3 +603,6 @@ export interface MarkAllNotificationsReadResult {
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-11-22 | Hiện thực 13 mục / 14 action đầu tiên: `FR-RPT-01`…`05` | Không — module mới |
+| 1.0.1 | 2026-12-25 | PATCH: ghi rõ `EarlyWarning` phát khi nào. Loại này có từ 1.0.0 nhưng tới nay mới có chỗ gửi (`FR-OBS-09`) | Không |
+| 1.0.2 | 2026-12-25 | PATCH: bốn loại `RegistrationOpened`, `LockAtApproaching`, `SubmissionSealed`, `ActionItemDue` nay có job gửi (trước đó chỉ có tên trong danh mục); `EarlyWarning` thêm hai lúc phát: trước mốc (`FR-ANL-04`) và khi quyết định quá hạn công bố (`BR-29`). Bảng *Khi nào thông báo theo thời gian được gửi* | Không |
+| 1.1.0 | 2026-12-25 | Thêm field `decisionId` vào mỗi dòng của `GET /me/results` để tải biên bản và phiếu điểm (`tri.md` 1.2.0) | Tuỳ chọn: hiện nút tải |

@@ -220,7 +220,10 @@ public sealed class AnalyticsFixture : IDisposable
         new(Db.Context, Access(), Calculator(), Commits(), Clock);
 
     public GetEarlyWarningsQueryHandler GetWarnings() =>
-        new(Db.Context, Access(), Calculator(), Thresholds(), Clock);
+        new(Access(), WarningReader());
+
+    public EarlyWarningReader WarningReader() =>
+        new(Db.Context, Calculator(), Thresholds(), Clock);
 
     public void Dispose() => Db.Dispose();
 }

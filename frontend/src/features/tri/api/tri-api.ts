@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiRequest } from '@/lib/api-client';
+import { apiDownload, apiRequest } from '@/lib/api-client';
 
 import type {
   ActionItem,
@@ -37,7 +37,7 @@ function useTriMutation<TVars, TData>(fn: (vars: TVars) => Promise<TData>) {
   });
 }
 
-/** FR-TRI-03. Job tính lại chạy mỗi 5 phút nên màn tự làm mới theo chu kỳ, không chờ ai bấm. */
+/** FR-TRI-03. Người khác cũng ghi đánh giá của lượt này, nên màn tự làm mới theo chu kỳ. */
 export function useTriangulationMatrix(sessionId: number) {
   return useQuery({
     queryKey: [...TRI, 'matrix', sessionId],
@@ -204,16 +204,29 @@ export function useScoreSheet(decisionId: number, enabled: boolean) {
   });
 }
 
+/** Tệp của quyết định — endpoint trả tệp, không dùng envelope. */
+export const useDownloadDecisionFile = (decisionId: number, kind: 'minutes' | 'scores') =>
+  useMutation({
+    mutationFn: () =>
+      kind === 'minutes'
+        ? apiDownload(`/decisions/${decisionId}/minutes-document/file`, `bien-ban-${decisionId}.docx`)
+        : apiDownload(`/decisions/${decisionId}/score-sheet/file`, `phieu-diem-${decisionId}.xlsx`),
+  });
+
 /** FR-TRI-11: leader trả lời một mục cần xử lý của quyết định đã công bố. */
 export function useRespondActionItem() {
-  return useTriMutation(({ id, response }: { id: number; response: string }) =>
-    apiRequest<ActionItem>({
-      method: 'POST',
-      url: `/action-items/${id}/responses`,
-      data: { response },
-    }),
+  return useTriMutation(
+    ({ id, ...data }: { id: number; response: string; responseArtifactId: number | null }) =>
+      apiRequest<ActionItem>({ method: 'POST', url: `/action-items/${id}/responses`, data }),
   );
 }
+
+/** Minh chứng nhóm đính kèm khi trả lời — trả tệp, không dùng envelope. */
+export const useDownloadResponseArtifact = () =>
+  useMutation({
+    mutationFn: (itemId: number) =>
+      apiDownload(`/action-items/${itemId}/response-artifact/file`, `minh-chung-${itemId}`),
+  });
 
 /** FR-TRI-12: xác minh hoặc từ chối; `note` bắt buộc khi từ chối. */
 export function useReviewActionItem() {

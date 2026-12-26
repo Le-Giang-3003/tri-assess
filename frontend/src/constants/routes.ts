@@ -29,6 +29,8 @@ export const ROUTES = {
   pmCarryOver: '/pm/carry-over',
   pmSchedule: (roundId: number) => `/pm/schedule/${roundId}`,
   pmScheduleBoard: (roundId: number) => `/pm/schedule/${roundId}/board`,
+  // SCR-42 của PM: chỉ đọc ma trận.
+  pmSessionMatrix: (sessionId: number) => `/pm/sessions/${sessionId}/matrix`,
   // SCR-19 dùng chung PM, GVHD, hội đồng (chỉ đọc) nên không nằm dưới /pm.
   frameworkHistory: (id: number) => `/frameworks/${id}/history`,
   supTeams: '/sup/teams',

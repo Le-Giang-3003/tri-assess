@@ -78,7 +78,7 @@ Sign-in is a precondition, not an «include» relationship from every use case t
 | UC-D21 | Run AI checks | Supervisor, Council Member; LLM Provider | Trigger an AI run on a sealed evidence set, read claim results and findings, and confirm or dismiss findings. Council members read results only after the judgments of the session are locked. Specification UC-06. |
 | Group E – Council Session |  |  |  |
 | UC-D23 | Review evidence dossier | Council Member | Read the sealed documents, the evidence dossier generated after sealing and the traceability matrix before the session; the Industry part stays hidden until the judgments are locked. |
-| UC-D24 | Conduct council session | Council Member (Chair at Council 1.1, 1.2 and 2) | Open the session, write the minutes concurrently with the other members, lock the initial judgments (which reveals tool evidence and computes claim results) and close the session. Includes UC-D26. Specification UC-05. |
+| UC-D24 | Conduct council session | Council Member (Chair at Council 1.2 and 2) | Open the session, write the minutes concurrently with the other members, lock the initial judgments (which reveals tool evidence and computes claim results) and close the session. Includes UC-D26. Specification UC-05. |
 | UC-D25 | Record council observations | Council Member (Reviewer and Secretary for demo, defects and attendance) | Record External judgments, demo results per workflow and use case (including the three random use cases), defects with severity and attendance. Specification UC-05. |
 | UC-D26 | Resolve claim conflicts | Council Member | Review the claim-by-source triangulation matrix and resolve each conflict by setting a final value with a note. Specification UC-05. |
 | Group F – Decision & Follow-up |  |  |  |

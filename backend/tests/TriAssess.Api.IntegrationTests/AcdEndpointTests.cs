@@ -294,7 +294,12 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
         round.GetProperty("outcomeMode").GetString().Should().Be(OutcomeModes.ClaimCeiling);
         round.GetProperty("reviewerPolicy").GetString().Should().Be(ReviewerPolicies.AllNew);
         round.GetProperty("status").GetString().Should().Be(RoundStatuses.Draft);
-        round.GetProperty("councilRoles").GetArrayLength().Should().Be(3);
+
+        // BR-09 · Council 1.1: ba phản biện, không Chủ tịch, không Thư ký.
+        var councilRole = round.GetProperty("councilRoles").EnumerateArray().Should().ContainSingle().Subject;
+        councilRole.GetProperty("councilRole").GetString().Should().Be(CouncilRoles.Reviewer);
+        councilRole.GetProperty("memberCount").GetInt32().Should().Be(3);
+
         round.GetProperty("requiredArtifactTypes").GetArrayLength().Should().Be(2);
         round.GetProperty("framework").GetProperty("status").GetString().Should().Be(FrameworkStatuses.Published);
         round.GetProperty("isConfigurable").GetBoolean().Should().BeTrue();

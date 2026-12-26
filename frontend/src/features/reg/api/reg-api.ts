@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useMe } from '@/features/auth/api/auth-api';
 import { pickMyTeam, useMyTeam } from '@/hooks/useMyTeam';
+import { type OnUploadProgress } from '@/hooks/useUploadProgress';
 import { apiDownload, apiRequest } from '@/lib/api-client';
 
 export { pickMyTeam, useMyTeam };
@@ -51,6 +52,13 @@ export function useRegistrationVersion(id: number | null) {
   });
 }
 
+/** File phiếu của một phiên bản — endpoint không dùng envelope. */
+export const useDownloadRegistrationForm = () =>
+  useMutation({
+    mutationFn: (v: { id: number; fileName: string }) =>
+      apiDownload(`/registration-versions/${v.id}/file`, v.fileName),
+  });
+
 export interface FeatureInput {
   code: string;
   title: string;
@@ -66,24 +74,20 @@ export interface ChangeInput {
   reference?: string;
 }
 
-/** FR-REG-01 · Nạp phiếu v1.0: file và tính năng trong cùng một lần gọi, cú pháp form `features[n].code`. */
+/** FR-REG-01 · Nạp phiếu v1.0: chỉ có file, trưởng nhóm khai tính năng ở phiên bản sau. */
 export const useUploadInitialVersion = (teamId: number) =>
-  useRegMutation(({ file, features }: { file: File; features: FeatureInput[] }) => {
-    const form = new FormData();
-    form.append('file', file);
-    features.forEach((f, i) => {
-      form.append(`features[${i}].code`, f.code);
-      form.append(`features[${i}].title`, f.title);
-      form.append(`features[${i}].actorName`, f.actorName);
-      form.append(`features[${i}].priority`, f.priority);
-      form.append(`features[${i}].isOutOfScope`, String(f.isOutOfScope));
-    });
-    return apiRequest<RegistrationVersionDetail>({
-      method: 'POST',
-      url: `/teams/${teamId}/registration-versions/v1`,
-      data: form,
-    });
-  });
+  useRegMutation(
+    ({ file, onUploadProgress }: { file: File; onUploadProgress: OnUploadProgress }) => {
+      const form = new FormData();
+      form.append('file', file);
+      return apiRequest<RegistrationVersionDetail>({
+        method: 'POST',
+        url: `/teams/${teamId}/registration-versions/v1`,
+        data: form,
+        onUploadProgress,
+      });
+    },
+  );
 
 export const useCreateVersion = (teamId: number) =>
   useRegMutation(() =>
@@ -103,15 +107,18 @@ export const usePatchVersion = (id: number) =>
   );
 
 export const useSubmitVersion = (id: number) =>
-  useRegMutation((file: File) => {
-    const form = new FormData();
-    form.append('file', file);
-    return apiRequest<RegistrationVersion>({
-      method: 'POST',
-      url: `/registration-versions/${id}/submit`,
-      data: form,
-    });
-  });
+  useRegMutation(
+    ({ file, onUploadProgress }: { file: File; onUploadProgress: OnUploadProgress }) => {
+      const form = new FormData();
+      form.append('file', file);
+      return apiRequest<RegistrationVersion>({
+        method: 'POST',
+        url: `/registration-versions/${id}/submit`,
+        data: form,
+        onUploadProgress,
+      });
+    },
+  );
 
 /** FR-REG-04, 05 · Việc của GVHD trên một phiên bản. */
 export const useReviewVersion = (id: number) =>

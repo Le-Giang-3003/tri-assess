@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TriAssess.Application.Common.Abstractions;
 using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Observations.Common;
+using TriAssess.Application.Triangulation.Common;
 using TriAssess.Domain.Observations;
 using TriAssess.Domain.Registration;
 using TriAssess.Domain.Scheduling;
@@ -76,7 +77,8 @@ internal sealed class ReplaceDemoResultsCommandValidator : AbstractValidator<Rep
 public sealed class ReplaceDemoResultsCommandHandler(
     IApplicationDbContext db,
     ObservationAccess access,
-    DemoResultReader reader)
+    DemoResultReader reader,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<ReplaceDemoResultsCommand, DemoResultSetDto>
 {
     public async Task<DemoResultSetDto> Handle(
@@ -100,6 +102,7 @@ public sealed class ReplaceDemoResultsCommandHandler(
         await ApplyUseCasesAsync(request, session.TeamId, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(session.TeamId, session.RoundId, cancellationToken);
 
         return await reader.ReadAsync(session, cancellationToken);
     }
@@ -202,7 +205,8 @@ public sealed class ReplaceAttendanceCommandHandler(
     IApplicationDbContext db,
     ObservationAccess access,
     OgaReader ogaReader,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    ClaimResultRecomputeService claimResults)
     : IRequestHandler<ReplaceAttendanceCommand, AttendanceSetDto>
 {
     public async Task<AttendanceSetDto> Handle(
@@ -264,6 +268,7 @@ public sealed class ReplaceAttendanceCommandHandler(
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await claimResults.RecomputeTeamAsync(session.TeamId, session.RoundId, cancellationToken);
 
         return await AttendanceReader.ReadAsync(db, ogaReader, session, cancellationToken);
     }

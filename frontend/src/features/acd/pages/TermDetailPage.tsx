@@ -1,7 +1,8 @@
-import { CircleCheck, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, Row, StatusTag } from '@/components/common/DataList';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page } from '@/components/common/Page';
@@ -38,12 +39,8 @@ function EditTerm({ term }: { term: Term }) {
   return (
     <form onSubmit={submit} className="space-y-4">
       <TermFields term={term} />
-      {update.error && <ProblemNotice error={update.error} messages={TERM_MESSAGES} />}
-      {update.isSuccess && (
-        <Note dismissible icon={CircleCheck}>
-          Đã lưu kỳ {update.data.code}.
-        </Note>
-      )}
+      {update.error && <ProblemNotice flash error={update.error} messages={TERM_MESSAGES} />}
+      {update.isSuccess && <ActionSuccess>Đã lưu kỳ {update.data.code}.</ActionSuccess>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={update.isPending}>
           Lưu kỳ
@@ -52,7 +49,8 @@ function EditTerm({ term }: { term: Term }) {
           <InlineConfirm
             variant="destructive"
             label="Xoá kỳ"
-            confirmLabel={`Xoá ${term.code}`}
+            hold
+            confirmLabel={`Giữ để xoá ${term.code}`}
             consequence={`Xoá kỳ ${term.code} cùng chuỗi mốc và phần OGA của nó. Kỳ chưa có nhóm nào nên không mất dữ liệu sinh viên.`}
             pending={remove.isPending}
             onConfirm={() =>
@@ -61,7 +59,7 @@ function EditTerm({ term }: { term: Term }) {
           />
         )}
       </div>
-      {remove.error && <ProblemNotice error={remove.error} messages={TERM_MESSAGES} />}
+      {remove.error && <ProblemNotice flash error={remove.error} messages={TERM_MESSAGES} />}
     </form>
   );
 }
@@ -178,6 +176,7 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
       )}
       {save.error && (
         <ProblemNotice
+          flash
           error={save.error}
           messages={{
             OGA_WEIGHT_SUM_INVALID: 'Tổng trọng số khác 100.',
@@ -185,11 +184,7 @@ function OgaEditor({ set, termId }: { set: OgaComponentSet; termId: number }) {
           }}
         />
       )}
-      {save.isSuccess && (
-        <Note dismissible icon={CircleCheck}>
-          Đã lưu bộ phần OGA.
-        </Note>
-      )}
+      {save.isSuccess && <ActionSuccess>Đã lưu bộ phần OGA.</ActionSuccess>}
       {!set.isLocked && (
         <Button
           type="button"

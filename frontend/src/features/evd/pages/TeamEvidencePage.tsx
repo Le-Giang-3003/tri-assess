@@ -1,7 +1,8 @@
-import { AlertTriangle, CheckCircle2, Lock, Plus, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Lock, Plus, ShieldAlert } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Note } from '@/components/common/DataList';
 import { Field, Select, Textarea } from '@/components/common/Field';
 import { FileField } from '@/components/common/FileField';
@@ -9,12 +10,14 @@ import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded, Page, Skeleton } from '@/components/common/Page';
 import { ProblemNotice, RetryButton } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { UploadButton } from '@/components/common/UploadButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@/constants/limits';
 import { ROUTES } from '@/constants/routes';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useMyTeam } from '@/hooks/useMyTeam';
+import { useUploadProgress } from '@/hooks/useUploadProgress';
 import { formatDateTime } from '@/lib/format';
 import { formText } from '@/lib/utils';
 
@@ -42,6 +45,7 @@ export default function TeamEvidencePage() {
   const artifactTypes = useArtifactTypes(false);
 
   const upload = useUploadArtifact(roundId, team?.teamId ?? 0);
+  const [sent, trackUpload] = useUploadProgress();
   const finalize = useFinalizeSubmission(submission.data?.id ?? 0);
   const unfinalize = useUnfinalizeSubmission(submission.data?.id ?? 0);
 
@@ -105,6 +109,7 @@ export default function TeamEvidencePage() {
         file: hasFile ? file : undefined,
         externalUrl: externalUrl || undefined,
         changeNote: changeNote || undefined,
+        onUploadProgress: trackUpload(),
       },
       {
         onSuccess: () => {
@@ -269,13 +274,13 @@ export default function TeamEvidencePage() {
 
                 {finalize.error && (
                   <div className="mt-4">
-                    <ProblemNotice error={finalize.error} messages={EVD_MESSAGES} />
+                    <ProblemNotice flash error={finalize.error} messages={EVD_MESSAGES} />
                   </div>
                 )}
 
                 {unfinalize.error && (
                   <div className="mt-4">
-                    <ProblemNotice error={unfinalize.error} messages={EVD_MESSAGES} />
+                    <ProblemNotice flash error={unfinalize.error} messages={EVD_MESSAGES} />
                   </div>
                 )}
               </Section>
@@ -368,18 +373,19 @@ export default function TeamEvidencePage() {
                       )}
 
                       {upload.error && (
-                        <ProblemNotice error={upload.error} messages={EVD_MESSAGES} />
+                        <ProblemNotice flash error={upload.error} messages={EVD_MESSAGES} />
                       )}
 
                       <div className="flex items-center gap-2 pt-2">
-                        <Button
+                        <UploadButton
                           variant="create"
                           type="submit"
-                          disabled={upload.isPending}
+                          pending={upload.isPending}
+                          sent={sent}
                           className="h-9 px-4 font-medium"
                         >
-                          {upload.isPending ? 'Đang tải lên…' : 'Tải lên tài liệu'}
-                        </Button>
+                          Tải lên tài liệu
+                        </UploadButton>
                         <Button
                           type="button"
                           variant="outline"
@@ -394,11 +400,9 @@ export default function TeamEvidencePage() {
               )}
 
               {uploadSuccess && (
-                <div role="status">
-                  <Note dismissible icon={CheckCircle2}>
-                    Đã tải lên tài liệu mới thành công. Phiên bản mới nhất đã được cập nhật.
-                  </Note>
-                </div>
+                <ActionSuccess>
+                  Đã tải lên tài liệu mới thành công. Phiên bản mới nhất đã được cập nhật.
+                </ActionSuccess>
               )}
             </div>
 

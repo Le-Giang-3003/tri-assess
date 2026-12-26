@@ -106,7 +106,7 @@ export function ScheduleGrid<T extends TimeRange>({
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <button
               type="button"
-              className="rounded border px-3 py-1 disabled:opacity-50"
+              className="disabled:bg-surface-subtle disabled:border-border disabled:text-text-disabled rounded border px-3 py-1"
               disabled={!page}
               onClick={() => setOffset(page - 1)}
             >
@@ -119,7 +119,7 @@ export function ScheduleGrid<T extends TimeRange>({
             </span>
             <button
               type="button"
-              className="rounded border px-3 py-1 disabled:opacity-50"
+              className="disabled:bg-surface-subtle disabled:border-border disabled:text-text-disabled rounded border px-3 py-1"
               disabled={page + 1 >= pageCount}
               onClick={() => setOffset(page + 1)}
             >

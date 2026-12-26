@@ -1,7 +1,8 @@
-import { CircleCheck, TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { ActiveTag,Missing, Note, Row } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
@@ -155,7 +156,7 @@ function Roles({ user }: { user: UserDetail }) {
           );
         })}
       </ul>
-      {setRole.error && <ProblemNotice error={setRole.error} messages={USR_MESSAGES} />}
+      {setRole.error && <ProblemNotice flash error={setRole.error} messages={USR_MESSAGES} />}
     </div>
   );
 }
@@ -173,7 +174,7 @@ function Activation({ user }: { user: UserDetail }) {
         <InlineConfirm
           variant="destructive"
           label="Vô hiệu hoá tài khoản"
-          confirmLabel="Vô hiệu hoá"
+          confirmLabel="Xác nhận vô hiệu hoá"
           consequence={`${user.fullName} bị đăng xuất khỏi mọi phiên ngay lập tức và không đăng nhập lại được tới khi kích hoạt lại. Phân công hiện có không tự gỡ — Program Manager phải thay người.`}
           pending={setActive.isPending}
           onConfirm={() => setActive.mutateAsync(false)}
@@ -187,23 +188,17 @@ function Activation({ user }: { user: UserDetail }) {
           onConfirm={() => setActive.mutateAsync(true)}
         />
       )}
-      {setActive.error && <ProblemNotice error={setActive.error} messages={USR_MESSAGES} />}
+      {setActive.error && <ProblemNotice flash error={setActive.error} messages={USR_MESSAGES} />}
       {result && !result.isActive && (
-        <Note
-          dismissible
-          icon={hasAssignments(result.activeAssignments) ? TriangleAlert : CircleCheck}
-        >
-          <p>
-            Đã vô hiệu hoá,{' '}
-            <span className="figures font-semibold">{result.revokedSessionCount}</span> phiên bị
-            đăng xuất.
-          </p>
-          {hasAssignments(result.activeAssignments) && (
-            <p className="mt-1">
-              Người này vẫn còn phân công bên dưới —{' '}
-              <span className="font-semibold">báo Program Manager thay người</span>.
-            </p>
-          )}
+        <ActionSuccess>
+          Đã vô hiệu hoá, <span className="figures font-semibold">{result.revokedSessionCount}</span>{' '}
+          phiên bị đăng xuất.
+        </ActionSuccess>
+      )}
+      {result && !result.isActive && hasAssignments(result.activeAssignments) && (
+        <Note dismissible icon={TriangleAlert}>
+          Người này vẫn còn phân công bên dưới —{' '}
+          <span className="font-semibold">báo Program Manager thay người</span>.
         </Note>
       )}
     </div>
@@ -257,11 +252,11 @@ function GitHubRelease({ user }: { user: UserDetail }) {
           </Field>
         </InlineConfirm>
       )}
-      {release.error && <ProblemNotice error={release.error} messages={USR_MESSAGES} />}
+      {release.error && <ProblemNotice flash error={release.error} messages={USR_MESSAGES} />}
       {release.data && (
-        <Note dismissible icon={CircleCheck}>
+        <ActionSuccess>
           Đã gỡ {release.data.releasedGitHubUsername}.
-        </Note>
+        </ActionSuccess>
       )}
     </div>
   );

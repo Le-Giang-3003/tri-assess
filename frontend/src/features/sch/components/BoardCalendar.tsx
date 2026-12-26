@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing, Note, StatusTag } from '@/components/common/DataList';
@@ -8,6 +9,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ROUTES } from '@/constants/routes';
 import { type PersonOption, PersonPicker } from '@/features/acd/components/PersonPicker';
 import { formatClock, formatShortDateTime } from '@/lib/format';
 
@@ -55,6 +57,11 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
         >
           {REVIEW_SESSION_STATUS_LABEL[session.status]}
         </StatusTag>
+        {session.status !== 'Cancelled' && (
+          <Link to={ROUTES.pmSessionMatrix(session.id)} className="text-xs underline">
+            Ma trận đối chiếu
+          </Link>
+        )}
         {session.cancellationReason && (
           <span className="text-muted-foreground text-xs">{session.cancellationReason}</span>
         )}
@@ -113,6 +120,7 @@ function SessionRow({ session, councils }: { session: ReviewSession; councils: C
       {cancel.isSuccess && <ActionSuccess>Đã huỷ lượt review.</ActionSuccess>}
       {(move.error || cancel.error) && (
         <ProblemNotice
+          flash
           error={move.error ?? cancel.error}
           messages={SCH_MESSAGES}
           action={<BlockerList error={move.error ?? cancel.error} />}
@@ -182,7 +190,7 @@ function SlotBlock({ slot, councils }: { slot: CouncilSlot; councils: Council[] 
         </Button>
       </div>
       {assign.isSuccess && <ActionSuccess>Đã lưu thông tin phòng.</ActionSuccess>}
-      {assign.error && <ProblemNotice error={assign.error} messages={SCH_MESSAGES} />}
+      {assign.error && <ProblemNotice flash error={assign.error} messages={SCH_MESSAGES} />}
       <ul className="record-scroll" aria-label="Các phiên trong slot" tabIndex={0}>
         {slot.sessions.map((s) => (
           <SessionRow key={s.id} session={s} councils={councils} />
@@ -248,6 +256,7 @@ function ReplaceMember({ council, lecturerId }: { council: Council; lecturerId: 
       {replace.isSuccess && <ActionSuccess>Đã thay thành viên hội đồng.</ActionSuccess>}
       {replace.error && (
         <ProblemNotice
+          flash
           error={replace.error}
           messages={SCH_MESSAGES}
           action={<BlockerList error={replace.error} />}
@@ -287,7 +296,7 @@ export function CouncilCard({ council }: { council: Council }) {
             onConfirm={() => del.mutateAsync(council.id)}
           />
           {del.error && (
-            <ProblemNotice error={del.error} messages={SCH_MESSAGES} className="mt-2" />
+            <ProblemNotice flash error={del.error} messages={SCH_MESSAGES} className="mt-2" />
           )}
         </div>
       )}
@@ -361,7 +370,7 @@ export function BoardCalendar({
               aria-pressed={active?.id === slot.id}
               aria-controls="slot-editor"
               onClick={() => setSlotId(slot.id)}
-              className="border-primary/30 bg-primary/10 text-foreground hover:bg-primary/15 aria-pressed:border-primary aria-pressed:bg-primary/20 aria-pressed:ring-primary flex min-h-16 w-full flex-col items-center justify-center rounded-lg border px-2 py-1 text-center aria-pressed:ring-1 md:h-16"
+              className="border-primary/60 bg-primary/10 text-foreground hover:bg-primary/15 aria-pressed:border-primary aria-pressed:bg-primary/20 aria-pressed:ring-primary flex min-h-16 w-full flex-col items-center justify-center rounded-lg border px-2 py-1 text-center aria-pressed:ring-1 md:h-16"
             >
               <span className="block font-semibold">{slot.council.code}</span>
               <span className="text-muted-foreground block text-xs">

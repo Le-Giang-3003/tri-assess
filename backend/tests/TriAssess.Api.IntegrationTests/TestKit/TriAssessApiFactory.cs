@@ -101,6 +101,9 @@ public sealed class TriAssessApiFactory : WebApplicationFactory<Program>
         // đồng hồ điều khiển được.
         builder.UseSetting("Triangulation:JobsEnabled", "false");
 
+        // RPT · job nhắc việc bị TẮT, cùng lý do. Nghiệp vụ được nghiệm thu ở ReminderServiceTests.
+        builder.UseSetting("Reminders:JobsEnabled", "false");
+
         foreach (var (key, value) in _settingOverrides)
         {
             builder.UseSetting(key, value);

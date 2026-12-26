@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleCheck, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router';
 import { z } from 'zod';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -51,10 +52,9 @@ export default function ResetPasswordPage() {
 
         {reset.isSuccess ? (
           <div className="space-y-4">
-            <div role="status" className="bg-muted flex gap-2.5 rounded-md px-3 py-3 text-sm">
-              <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <p>Đã đặt mật khẩu mới. Mọi phiên đăng nhập cũ đã bị đăng xuất.</p>
-            </div>
+            <ActionSuccess>
+              Đã đặt mật khẩu mới. Mọi phiên đăng nhập cũ đã bị đăng xuất.
+            </ActionSuccess>
             <Link
               to={ROUTES.login}
               replace
@@ -66,7 +66,7 @@ export default function ResetPasswordPage() {
         ) : !token ? (
           <div
             role="alert"
-            className="border-destructive/40 space-y-2 rounded-md border px-3 py-3 text-sm"
+            className="border-destructive/60 space-y-2 rounded-md border px-3 py-3 text-sm"
           >
             <p>Liên kết thiếu mã đặt lại. Hãy mở đúng liên kết trong email.</p>
             <Link to={ROUTES.login} className="underline">
@@ -120,6 +120,7 @@ export default function ResetPasswordPage() {
             </div>
             {reset.error && reset.error.code !== 'VALIDATION_FAILED' && (
               <ProblemNotice
+                flash
                 error={reset.error}
                 messages={{
                   // Cố ý không phân biệt sai / hết hạn / đã dùng (FR-AUTH-05).

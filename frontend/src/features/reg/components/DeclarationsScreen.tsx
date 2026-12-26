@@ -1,5 +1,6 @@
 import { type FormEvent } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { Missing } from '@/components/common/DataList';
 import { Field, Textarea } from '@/components/common/Field';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
@@ -48,7 +49,8 @@ function TeamDescription({ teamId, canWrite }: { teamId: number; canWrite: boole
           />
         )}
       </Field>
-      {update.error && <ProblemNotice error={update.error} messages={REG_MESSAGES} />}
+      {update.error && <ProblemNotice flash error={update.error} messages={REG_MESSAGES} />}
+      {update.isSuccess && <ActionSuccess>Đã lưu mô tả đề tài.</ActionSuccess>}
       <Button type="submit" variant="default" disabled={update.isPending || !team.data}>
         Lưu mô tả
       </Button>
@@ -113,6 +115,7 @@ export function DeclarationsScreen({ teamId }: { teamId: number }) {
                     <div className="space-y-6">
                       <RoundPicker round={round} />
                       <ContributionsSection
+                        key={round.roundId}
                         teamId={teamId}
                         roundId={round.roundId}
                         canEdit={access.isLeader}

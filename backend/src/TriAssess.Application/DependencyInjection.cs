@@ -48,6 +48,10 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(AcademicOptions.SectionName))
             .ValidateOnStart();
 
+        services.AddOptions<ReminderOptions>()
+            .Bind(configuration.GetSection(ReminderOptions.SectionName))
+            .ValidateOnStart();
+
         services.AddOptions<AuditLogsOptions>()
             .Bind(configuration.GetSection(AuditLogsOptions.SectionName))
             .ValidateOnStart();
@@ -129,6 +133,7 @@ public static class DependencyInjection
         // lý do với FrameworkEditGuard của FWK. SubmissionSealer là job nền (FR-EVD-05), đăng ký ở
         // đây để bộ hẽn giờ của Infrastructure lấy ra từ scope riêng của nó.
         services.AddScoped<Evidence.Common.EvidenceAccess>();
+        services.AddScoped<Evidence.Queries.ArtifactFileReader>();
         services.AddScoped<Evidence.Common.SubmissionWriteGuard>();
         services.AddScoped<Evidence.Common.SubmissionReader>();
         services.AddScoped<Evidence.Common.SubmissionSealer>();
@@ -144,6 +149,7 @@ public static class DependencyInjection
         services.AddScoped<Observations.Common.ManualJudgmentWriter>();
         services.AddScoped<Observations.Common.OgaReader>();
         services.AddScoped<Observations.Common.IndividualEligibilityCalculator>();
+        services.AddScoped<Observations.Common.EligibilityWarningNotifier>();
         services.AddScoped<Observations.Common.EvidenceDossierBuilder>();
         services.AddScoped<Observations.Commands.DemoResultReader>();
         services.AddScoped<Observations.Commands.DemoIssueReader>();
@@ -160,6 +166,7 @@ public static class DependencyInjection
         services.AddScoped<Analytics.Common.CommitFactReader>();
         services.AddScoped<Analytics.Common.MetricCalculator>();
         services.AddScoped<Analytics.Common.EarlyWarningThresholds>();
+        services.AddScoped<Analytics.Common.EarlyWarningReader>();
         services.AddScoped<Analytics.Common.RepositorySyncService>();
         services.AddScoped<Analytics.Common.AnalyticsSnapshotService>();
 
@@ -199,6 +206,8 @@ public static class DependencyInjection
         services.AddScoped<Triangulation.Common.ClaimResultRecomputeService>();
         services.AddScoped<Triangulation.Common.RevisionFollowUpService>();
         services.AddScoped<Triangulation.Queries.DecisionReader>();
+        services.AddScoped<Triangulation.Queries.DecisionDocumentReader>();
+        services.AddScoped<Triangulation.Queries.ScoreSheetReader>();
         services.AddScoped<Triangulation.Queries.CarryOverReader>();
 
         // ── USR · Báo cáo phân quyền (FR-USR-06) ─────────────────────────────
@@ -212,6 +221,7 @@ public static class DependencyInjection
         // ScheduleNotifier (SCH) cùng DecisionNotifier (TRI) dùng — nên nó phải đăng ký ở đây chứ
         // không ở một khối riêng của RPT: hai module kia nạp nó qua DI, không qua RPT.
         services.AddScoped<Reporting.Common.NotificationWriter>();
+        services.AddScoped<Reporting.Common.ReminderService>();
         services.AddScoped<Reporting.Common.RoundSummaryBuilder>();
         services.AddScoped<Reporting.Common.ResearchDatasetBuilder>();
         services.AddScoped<Reporting.Common.RoundSummaryExportProcessor>();

@@ -552,7 +552,7 @@ Submissions ──▶ AiAssessmentRuns ──▶ AiClaimResults ─┘
 
 ### Làm gì
 
-1. PM hoặc GVHD → `/team/analytics` của SE105 → **Đồng bộ repository**.
+1. PM hoặc GVHD → `/team/analytics` của SE105 → **Đồng bộ lại**.
    Bấm lần hai ngay: `429 REPOSITORY_SYNC_TOO_SOON` — **không phải lỗi**, màn hiện như ghi chú.
 2. `POST /submissions/{id}/ai-runs`. Máy bạn chưa khai `Ai:ApiKey` nên sẽ trả
    `409 AI_PROVIDER_NOT_CONFIGURED` — **đúng mặc định dev**, không phải bug.

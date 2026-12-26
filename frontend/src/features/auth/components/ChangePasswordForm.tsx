@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleCheck, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { type ComponentProps, forwardRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -141,13 +142,12 @@ export function ChangePasswordForm({
       {change.error &&
         change.error.code !== 'VALIDATION_FAILED' &&
         !(hasPassword && CURRENT_CODES.includes(change.error.code)) && (
-          <ProblemNotice error={change.error} />
+          <ProblemNotice flash error={change.error} />
         )}
       {change.isSuccess && (
-        <p role="status" className="bg-muted flex gap-2.5 rounded-md px-3 py-2.5 text-sm">
-          <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <ActionSuccess>
           Đã lưu mật khẩu dự phòng. Các phiên đăng nhập khác đã bị đăng xuất; phiên này giữ nguyên.
-        </p>
+        </ActionSuccess>
       )}
 
       <Button type="submit" disabled={change.isPending} className="h-10 px-4 font-medium">

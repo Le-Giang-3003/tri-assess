@@ -17,7 +17,7 @@
 | BR-06 | Accounts are created only by import: teams, students, leaders and supervisors from the team file; lecturers from the lecturer file. |
 | BR-07 | The three assessment pillars are Internal (team declarations and supervisor judgments), External (council observations) and Industry (Analytics Engine, system rules and AI Assessment Service). |
 | BR-08 | People make every decision; tools (AI and analytics) only provide evidence. |
-| BR-09 | Council composition is configured per milestone (Fall 2026: Review 1 and Review 2 two reviewers; Council 1.1 Chair, Reviewer and Secretary; Council 1.2 and Council 2 proposed the same, pending supervisor confirmation). A decision is Approved only when every council member approves. |
+| BR-09 | Council composition is configured per milestone (Fall 2026: Review 1 and Review 2 two reviewers; Council 1.1 three reviewers; Council 1.2 and Council 2 a chair, a secretary and three reviewers). A decision is Approved only when every council member approves. |
 | BR-10 | Daily slot templates: 07:00–09:15, 09:30–11:45, 12:30–14:45, 15:00–17:15, 18:15–20:30. |
 | BR-11 | Each council assesses at most 3 teams per slot (45 minutes per team) in one room; councils run in parallel. |
 | BR-12 | Reviewer continuity, applied to the Reviewer role only: Review 1 free; Review 2 keeps at least one reviewer of Review 1; Council 1.1 reviewers have not reviewed the team before. |

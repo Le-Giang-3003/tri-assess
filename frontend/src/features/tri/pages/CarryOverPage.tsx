@@ -190,7 +190,7 @@ function Candidates({ roundId, rows }: { roundId: number; rows: CarryOverCandida
             create.mutateAsync(selected.map(toInput)).then(() => setChosen(new Set()))
           }
         />
-        {create.error && <ProblemNotice error={create.error} messages={TRI_MESSAGES} />}
+        {create.error && <ProblemNotice flash error={create.error} messages={TRI_MESSAGES} />}
       </div>
     </div>
   );

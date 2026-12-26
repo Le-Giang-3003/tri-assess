@@ -269,6 +269,13 @@ public static class ObservationErrors
         "Biên bản chỉ đọc",
         new Dictionary<string, object?> { ["sessionStatus"] = sessionStatus });
 
+    /// <summary>423 · Quyết định của mốc đã được duyệt nên biên bản khoá theo nó.</summary>
+    public static LockedException MinutesLockedByDecision() => new(
+        ErrorCodes.MinutesLockedByDecision,
+        "Biên bản đã khoá",
+        "Quyết định của mốc này đã được mọi thành viên hội đồng duyệt, nên biên bản là chỉ đọc "
+        + "(FR-OBS-11): sửa nó lúc này là sửa căn cứ của một quyết định đã ký.");
+
     /// <summary>428 · Thiếu <c>If-Match</c>.</summary>
     public static PreconditionRequiredException IfMatchRequired() => new(
         "Sửa hoặc xoá một dòng biên bản phải kèm header `If-Match` mang `rowVersion` của dòng mà "

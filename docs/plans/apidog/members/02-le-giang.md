@@ -5,7 +5,7 @@
 > [`apidog-test-plan.md`](../../apidog-test-plan.md).
 
 **Lê Giang** · `GiangLSE184279` · Leader · phần của bạn: **36 endpoint · 226 ca test**
-(trung bình cả nhóm 265 ca/người)
+(trung bình cả nhóm 266 ca/người)
 
 Bạn giữ **hai đầu của sợi dây**: khung đánh giá định nghĩa mọi nhận định, và thuật toán đối chiếu dùng chúng để ra quyết định. Không có khung đã `Published` thì không ai tạo được mốc; không có quyết định đã `Published` thì RPT không có gì đọc.
 
@@ -29,7 +29,7 @@ Bạn giữ **hai đầu của sợi dây**: khung đánh giá định nghĩa m�
 | Đỗ Hoàng Quốc Phong | **AUTH** · **USR** · **EVD** · **ANL** | 55 | **278** |
 | Lê Giang | **FWK** · **TRI** *(một phần)* | 36 | **226** |
 | Lê Trần Bảo Duy | **ACD** · **AI** · **TRI** *(một phần)* | 44 | **286** |
-| Trương Hoàng Phát | **REG** · **SCH** | 47 | **310** |
+| Trương Hoàng Phát | **REG** · **SCH** | 47 | **312** |
 | Trương Gia Kiệt | **OBS** · **RPT** | 40 | **227** |
 | | **`_SETUP`** (ai cũng chạy) | 14 | 67 |
 

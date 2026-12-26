@@ -7,7 +7,7 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**5 controller class · 30 action.** Mục lục cả 221 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/acd.md`](../acd.md), và **nó đúng khi hai bên lệch**.
+**5 controller class · 30 action.** Mục lục cả 225 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/acd.md`](../acd.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
@@ -87,7 +87,7 @@ Mốc `SecondDefense` KHÔNG có `frameworkId` mà có `sourceRoundId` (SRS §5.
 
 FR-ACD-04 · Thay cả thành phần hội đồng của mốc — chỗ hiện thực *"hội đồng động"*.
 
-⚠ Thành phần hội đồng của Council 1.2 và Council 2 chưa được chốt (SRS §5.4 #1); mặc định hiện tại là đề xuất của nhóm, và vì nó là dữ liệu nên PM sửa được ở đây mà không cần redeploy (NFR-21). Lỗi: VALIDATION_FAILED · ROUND_NOT_CONFIGURABLE · ROUND_CLOSED · FORBIDDEN_ROLE · NOT_FOUND.
+Mốc mới nhận mặc định của BR-09: Review 1 và Review 2 hai phản biện, Council 1.1 ba phản biện, Council 1.2 và Council 2 một Chủ tịch, một Thư ký và ba phản biện. Đó là dữ liệu nên PM sửa được ở đây mà không cần redeploy (NFR-21). Lỗi: VALIDATION_FAILED · ROUND_NOT_CONFIGURABLE · ROUND_CLOSED · FORBIDDEN_ROLE · NOT_FOUND.
 
 ### `GET /api/v1/rounds/{id:int}/required-artifact-types`
 

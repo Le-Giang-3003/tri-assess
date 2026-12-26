@@ -124,8 +124,8 @@ export function AuditChangeDetail({ item }: { item: AuditLogItem }) {
                   <th scope="col" className="w-[28%]">
                     Trường
                   </th>
-                  {hasOld && <th scope="col">Trước</th>}
-                  <th scope="col">{hasOld ? 'Sau' : 'Giá trị'}</th>
+                  {hasOld && <th scope="col">Giá trị trước</th>}
+                  <th scope="col">{hasOld ? 'Giá trị sau' : 'Giá trị'}</th>
                 </tr>
               </thead>
               <tbody>

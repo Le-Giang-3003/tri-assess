@@ -18,6 +18,14 @@ export const WARNING_LABEL: Record<EarlyWarningKey, string> = {
   declared_share_gap: 'Tỉ lệ đóng góp khai báo lệch với commit',
 };
 
+/** Đơn vị của `value` và `threshold`: ba cảnh báo tính theo phần trăm, một cảnh báo đếm use case. */
+export const WARNING_UNIT: Record<EarlyWarningKey, string> = {
+  commits_concentrated_on_one_person: '%',
+  commits_concentrated_in_last_weeks: '%',
+  not_enough_medium_use_cases: ' use case',
+  declared_share_gap: ' điểm %',
+};
+
 export const ANL_MESSAGES: Record<string, string> = {
   REPOSITORY_NOT_REGISTERED:
     'Nhóm chưa khai repository đang hoạt động — nhóm trưởng khai ở màn Repository GitHub.',

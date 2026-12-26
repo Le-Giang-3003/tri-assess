@@ -95,9 +95,8 @@ function StudentSchedule() {
                       key={`${item.reviewSessionId}-${item.role}`}
                       className={cn(
                         'border-border bg-card space-y-2 rounded-lg border p-3 text-sm',
-                        cancelled && 'opacity-70',
-                        // Buổi đã xong là lịch sử, không phải việc phải làm: xám đi để không tranh mắt với buổi sắp tới.
-                        done && 'bg-muted/50 text-muted-foreground opacity-75',
+                        // Buổi đã xong hoặc đã huỷ không phải việc phải làm: xám đi để không tranh mắt với buổi sắp tới.
+                        (done || cancelled) && 'bg-muted/50 text-muted-foreground',
                       )}
                     >
                       <p className="font-semibold">{item.roundName}</p>

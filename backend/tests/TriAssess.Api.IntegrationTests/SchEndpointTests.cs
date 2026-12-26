@@ -345,7 +345,7 @@ public sealed class SchEndpointTests(ApiTestFixture fixture)
         var round = await RoundAsync("FL", RoundStatuses.Scheduling);
         var slots = await Factory.CreateTimeSlotsAsync(round.Id);
 
-        // Ba giảng viên đủ cho Chair + Reviewer + Secretary, tất cả rảnh mọi slot.
+        // Ba giảng viên đủ cho ba phản biện của Council 1.1, tất cả rảnh mọi slot.
         var lecturerIds = new List<int>();
 
         for (var i = 0; i < 3; i++)
@@ -492,9 +492,9 @@ public sealed class SchEndpointTests(ApiTestFixture fixture)
             code = "CMN-01",
             members = new[]
             {
-                new { lecturerId = lecturerIds[0], councilRole = CouncilRoles.Chair },
+                new { lecturerId = lecturerIds[0], councilRole = CouncilRoles.Reviewer },
                 new { lecturerId = lecturerIds[1], councilRole = CouncilRoles.Reviewer },
-                new { lecturerId = lecturerIds[2], councilRole = CouncilRoles.Secretary },
+                new { lecturerId = lecturerIds[2], councilRole = CouncilRoles.Reviewer },
             },
             assignments = new[]
             {
@@ -521,7 +521,7 @@ public sealed class SchEndpointTests(ApiTestFixture fixture)
 
         var response = await pm.PostAsJsonAsync($"/api/v1/rounds/{round.Id}/councils", new
         {
-            members = new[] { new { lecturerId = lecturer.Id, councilRole = CouncilRoles.Chair } },
+            members = new[] { new { lecturerId = lecturer.Id, councilRole = CouncilRoles.Reviewer } },
             assignments = Array.Empty<object>(),
         });
 
@@ -543,7 +543,7 @@ public sealed class SchEndpointTests(ApiTestFixture fixture)
 
         var response = await lecturer.PostAsJsonAsync($"/api/v1/rounds/{round.Id}/councils", new
         {
-            members = new[] { new { lecturerId = lecturerUser.Id, councilRole = CouncilRoles.Chair } },
+            members = new[] { new { lecturerId = lecturerUser.Id, councilRole = CouncilRoles.Reviewer } },
             assignments = Array.Empty<object>(),
         });
 
@@ -664,9 +664,9 @@ public sealed class SchEndpointTests(ApiTestFixture fixture)
             code = "CRI-01",
             members = new[]
             {
-                new { lecturerId = lecturerIds[0], councilRole = CouncilRoles.Chair },
+                new { lecturerId = lecturerIds[0], councilRole = CouncilRoles.Reviewer },
                 new { lecturerId = lecturerIds[1], councilRole = CouncilRoles.Reviewer },
-                new { lecturerId = lecturerIds[2], councilRole = CouncilRoles.Secretary },
+                new { lecturerId = lecturerIds[2], councilRole = CouncilRoles.Reviewer },
             },
             assignments = new[] { new { timeSlotId = slots[0].Id, teamIds = new[] { team.Id } } },
         })).ReadAsync<JsonElement>();

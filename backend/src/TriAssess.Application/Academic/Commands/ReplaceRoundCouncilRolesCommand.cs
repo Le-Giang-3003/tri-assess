@@ -13,12 +13,11 @@ namespace TriAssess.Application.Academic.Commands;
 /// <i>"hội đồng động"</i> mà Review 1 yêu cầu.
 /// </summary>
 /// <remarks>
-/// <c>PUT</c> vì thành phần hội đồng là MỘT TẬP: "2 phản biện" và "Chair + Reviewer + Secretary"
-/// là hai cấu hình khác nhau của cùng một thứ, không phải ba thao tác sửa lẻ.
+/// <c>PUT</c> vì thành phần hội đồng là MỘT TẬP: "3 phản biện" và "1 Chair + 1 Secretary +
+/// 3 Reviewer" là hai cấu hình khác nhau của cùng một thứ, không phải ba thao tác sửa lẻ.
 /// <para>
-/// ⚠ Thành phần hội đồng của Council 1.2 và Council 2 chưa được văn bản nào quy định
-/// (SRS §5.4 #1). Mặc định hiện tại là ĐỀ XUẤT của nhóm; chính vì nó là dữ liệu nên khi GVHD chốt
-/// khác thì PM sửa qua endpoint này, không ai phải sửa code (NFR-21).
+/// Mặc định theo loại mốc lấy từ BR-09 (<c>AcademicDefaults.ByMilestoneType</c>). Kỳ nào cần khác
+/// thì PM sửa qua endpoint này, không ai phải sửa code (NFR-21).
 /// </para>
 /// </remarks>
 public sealed record ReplaceRoundCouncilRolesCommand(

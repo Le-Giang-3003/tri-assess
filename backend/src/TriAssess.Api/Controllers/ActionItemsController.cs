@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using TriAssess.Api.Contracts;
 using TriAssess.Application.Triangulation.Commands;
 using TriAssess.Application.Triangulation.Common;
+using TriAssess.Application.Triangulation.Queries;
 using TriAssess.Domain.Identity;
 
 namespace TriAssess.Api.Controllers;
@@ -110,6 +111,26 @@ public sealed class ActionItemsController(ISender sender) : ApiControllerBase
         Payload(await sender.Send(
             new RespondToActionItemCommand(id, request.Response, request.ResponseArtifactId),
             cancellationToken));
+
+    /// <summary>FR-TRI-11, FR-TRI-12 · Tải minh chứng mà nhóm đính kèm khi trả lời.</summary>
+    /// <remarks>
+    /// Hội đồng của lượt, GVHD, Program Manager và thành viên nhóm. Quyền đi theo quyết định chứ không
+    /// theo bộ minh chứng chứa tài liệu, vì nhóm thường đính tài liệu của mốc sau. Trả TỆP nên không
+    /// có envelope.
+    /// Lỗi: ARTIFACT_HAS_NO_FILE · ARTIFACT_CHECKSUM_MISMATCH · NOT_FOUND.
+    /// </remarks>
+    /// <param name="id">Mục đã có trả lời kèm tài liệu.</param>
+    /// <param name="cancellationToken">Token huỷ.</param>
+    [HttpGet("{id:int}/response-artifact/file")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DownloadResponseArtifact(int id, CancellationToken cancellationToken)
+    {
+        var download = await sender.Send(new DownloadResponseArtifactQuery(id), cancellationToken);
+
+        return File(download.Content, download.ContentType, download.FileName);
+    }
 
     /// <summary>FR-TRI-12 · Xác minh một trả lời.</summary>
     /// <remarks>

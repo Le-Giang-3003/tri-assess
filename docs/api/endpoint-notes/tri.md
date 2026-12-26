@@ -7,13 +7,13 @@
 > node docs/api/build-endpoint-notes.mjs
 > ```
 
-**4 controller class · 25 action.** Mục lục cả 221 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/tri.md`](../tri.md), và **nó đúng khi hai bên lệch**.
+**4 controller class · 28 action.** Mục lục cả 225 action: [`endpoint-notes.md`](../endpoint-notes.md). Hợp đồng HTTP đầy đủ của module này — request body, response body, mã lỗi, TypeScript interface — ở [`docs/api/tri.md`](../tri.md), và **nó đúng khi hai bên lệch**.
 
 | Controller | Route gốc | Action |
 | --- | --- | ---: |
 | [`TriangulationController`](#triangulationcontroller) | `/api/v1` | 7 |
-| [`ActionItemsController`](#actionitemscontroller) | `/api/v1/action-items` | 5 |
-| [`DecisionsController`](#decisionscontroller) | `/api/v1/decisions` | 10 |
+| [`ActionItemsController`](#actionitemscontroller) | `/api/v1/action-items` | 6 |
+| [`DecisionsController`](#decisionscontroller) | `/api/v1/decisions` | 12 |
 | [`CarryOversController`](#carryoverscontroller) | `/api/v1/rounds/{roundId:int}` | 3 |
 
 ---
@@ -90,7 +90,7 @@ Hẹp hơn đường đọc ma trận: chỉ Chủ tịch và Program Manager, v
 
 ## ActionItemsController
 
-`/api/v1/action-items` · `ActionItemsController.cs` · 5 action · lớp 1: `đã đăng nhập`
+`/api/v1/action-items` · `ActionItemsController.cs` · 6 action · lớp 1: `đã đăng nhập`
 
 TRI · Mục cần xử lý sau quyết định (`docs/api/tri.md`, FR-TRI-07, FR-TRI-11, FR-TRI-12).
 
@@ -124,6 +124,14 @@ FR-TRI-11 · Leader của nhóm trả lời một mục cần xử lý.
 
 Chỉ leader (BR-05): một trả lời là lời của cả nhóm, nên nó phải có một người chịu trách nhiệm. Trước HẠN của mục — hạn riêng nếu có, nếu không thì hạn sửa của quyết định. Một mục bị từ chối nhận trả lời LẠI được nếu còn hạn. Lỗi: ACTION_ITEM_NOT_OPEN_FOR_RESPONSE · ACTION_ITEM_PAST_DUE · DECISION_STATUS_INVALID · VALIDATION_FAILED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
+### `GET /api/v1/action-items/{id:int}/response-artifact/file`
+
+*Action* `DownloadResponseArtifact` · *Quyền* kế thừa lớp controller
+
+FR-TRI-11, FR-TRI-12 · Tải minh chứng mà nhóm đính kèm khi trả lời.
+
+Hội đồng của lượt, GVHD, Program Manager và thành viên nhóm. Quyền đi theo quyết định chứ không theo bộ minh chứng chứa tài liệu, vì nhóm thường đính tài liệu của mốc sau. Trả TỆP nên không có envelope. Lỗi: ARTIFACT_HAS_NO_FILE · ARTIFACT_CHECKSUM_MISMATCH · NOT_FOUND.
+
 ### `POST /api/v1/action-items/{id:int}/verify`
 
 *Action* `Verify` · *Quyền* `Lecturer`
@@ -144,7 +152,7 @@ Ghi chú là BẮT BUỘC ⚠ SRS §5.4 #10: nhóm gửi lại được nếu c�
 
 ## DecisionsController
 
-`/api/v1/decisions` · `DecisionsController.cs` · 10 action · lớp 1: `đã đăng nhập`
+`/api/v1/decisions` · `DecisionsController.cs` · 12 action · lớp 1: `đã đăng nhập`
 
 TRI · Quyết định mốc, mục cần xử lý và bảng điểm (`docs/api/tri.md`, FR-TRI-06…09, FR-TRI-11…13).
 
@@ -186,7 +194,7 @@ FR-TRI-06 · Điền hoặc sửa nháp quyết định.
 
 FR-TRI-06 · Gửi quyết định cho hội đồng duyệt.
 
-**Chỗ BR-32 chặn**: ở mốc ràng buộc, còn nhận định bắt buộc ở `Pending` hoặc `Conflict` thì không gửi duyệt được; ở Review 1 và Review 2 đó chỉ là cảnh báo. Ở mốc ma trận điểm còn phải đủ điểm của MỌI thành viên hội đồng (MSG-TRI-05). Gửi duyệt lại sau một lần từ chối bắt đầu từ bảng chữ ký TRỐNG (BR-09). Lỗi: DECISION_NOT_EDITABLE · MANDATORY_CLAIMS_UNSETTLED · STUDENT_OUTCOMES_INCOMPLETE · REVISION_PLAN_REQUIRED · DEFENSE_SCORES_INCOMPLETE · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+**Chỗ BR-32 chặn**: ở mốc ràng buộc, còn nhận định bắt buộc ở `Pending` hoặc `Conflict` thì không gửi duyệt được; ở Review 1 và Review 2 đó chỉ là cảnh báo. Ở mốc ma trận điểm còn phải đủ điểm của MỌI thành viên hội đồng (MSG-TRI-05). Gửi duyệt lại sau một lần từ chối bắt đầu từ bảng chữ ký TRỐNG (BR-09). Lỗi: DECISION_NOT_EDITABLE · MANDATORY_CLAIMS_UNSETTLED · STUDENT_OUTCOMES_INCOMPLETE · REVISION_PLAN_REQUIRED · DEFENSE_SCORES_INCOMPLETE · PASS_THRESHOLD_NOT_CONFIGURED · ROUND_CRITERIA_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### `POST /api/v1/decisions/{id:int}/approve`
 
@@ -210,7 +218,7 @@ Một lần từ chối XOÁ SẠCH mọi chữ ký và trả quyết định v�
 
 FR-TRI-09 · Công bố quyết định.
 
-Thao tác KHÔNG hoàn lại. Nó đặt kết luận hiệu lực, (ở mốc ma trận điểm) chụp bảng điểm và kết quả từng sinh viên, (ở Review 2) chốt danh sách demo workflow (FR-REG-09), khép các hạng mục Council 2 đã xử lý, rồi thông báo cho nhóm. Công bố muộn hơn hạn của mốc vẫn thành công nhưng cảnh báo Program Manager (BR-29). Lỗi: DECISION_STATUS_INVALID · PASS_THRESHOLD_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
+Thao tác KHÔNG hoàn lại. Nó đặt kết luận hiệu lực, (ở mốc ma trận điểm) chụp bảng điểm và kết quả từng sinh viên, (ở Review 2) chốt danh sách demo workflow (FR-REG-09), khép các hạng mục Council 2 đã xử lý, rồi thông báo cho nhóm. Công bố muộn hơn hạn của mốc vẫn thành công nhưng cảnh báo Program Manager (BR-29). Lỗi: DECISION_STATUS_INVALID · PASS_THRESHOLD_NOT_CONFIGURED · ROUND_CRITERIA_NOT_CONFIGURED · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
 
 ### `GET /api/v1/decisions/{id:int}/minutes-document`
 
@@ -227,6 +235,22 @@ Trả văn bản đã dựng để frontend hiện và in; sinh viên chỉ đ�
 FR-TRI-13 · Bảng điểm của một quyết định đã công bố.
 
 Đọc từ bảng điểm ĐÃ CHỤP lúc công bố, không tính lại — nhờ vậy con số trên tay sinh viên và con số trong hệ thống là một. Sinh viên chỉ thấy điểm của CHÍNH MÌNH, và không thấy từng thành viên hội đồng đã cho bao nhiêu (BR-23). Lỗi: DECISION_STATUS_INVALID · NOT_FOUND · FORBIDDEN_ROLE.
+
+### `GET /api/v1/decisions/{id:int}/minutes-document/file`
+
+*Action* `DownloadMinutesDocument` · *Quyền* kế thừa lớp controller
+
+FR-TRI-09 · Tải biên bản và bảng yêu cầu chỉnh sửa ra tệp Word.
+
+Cùng dữ liệu và cùng quyền với `GET /decisions/{id}/minutes-document`. Trả TỆP nên không có envelope. Quyết định chưa công bố thì tệp ghi rõ là chưa có hiệu lực. Lỗi: NOT_FOUND · FORBIDDEN_ROLE.
+
+### `GET /api/v1/decisions/{id:int}/score-sheet/file`
+
+*Action* `DownloadScoreSheet` · *Quyền* kế thừa lớp controller
+
+FR-TRI-13 · Tải phiếu điểm của một quyết định đã công bố ra tệp Excel.
+
+Cùng dữ liệu và cùng quyền với `GET /decisions/{id}/score-sheet`: tệp của sinh viên chỉ có dòng của chính họ (BR-23). Trả TỆP nên không có envelope. Lỗi: DECISION_STATUS_INVALID · NOT_FOUND · FORBIDDEN_ROLE.
 
 ### `POST /api/v1/decisions/{id:int}/action-items`
 

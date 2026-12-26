@@ -53,11 +53,12 @@ public sealed class ManualSchedulingTests : IDisposable
 
     private GetCouncilQueryHandler GetCouncil() => new(_fixture.Db.Context);
 
-    private IReadOnlyList<CouncilMemberInput> FullCouncil(int chair = 0, int reviewer = 1, int secretary = 2) =>
+    /// <summary>Hội đồng đủ của Council 1.1: ba phản biện (BR-09).</summary>
+    private IReadOnlyList<CouncilMemberInput> FullCouncil(int first = 0, int second = 1, int third = 2) =>
     [
-        new(_fixture.Lecturers[chair].UserId, CouncilRoles.Chair),
-        new(_fixture.Lecturers[reviewer].UserId, CouncilRoles.Reviewer),
-        new(_fixture.Lecturers[secretary].UserId, CouncilRoles.Secretary),
+        new(_fixture.Lecturers[first].UserId, CouncilRoles.Reviewer),
+        new(_fixture.Lecturers[second].UserId, CouncilRoles.Reviewer),
+        new(_fixture.Lecturers[third].UserId, CouncilRoles.Reviewer),
     ];
 
     // ── FR-SCH-07 · lập hội đồng thủ công ────────────────────────────────────────
@@ -104,14 +105,14 @@ public sealed class ManualSchedulingTests : IDisposable
     }
 
     [Fact]
-    public async Task Lap_tay_van_bi_rang_buoc_cung_chan___thieu_vai()
+    public async Task Lap_tay_van_bi_rang_buoc_cung_chan___thieu_nguoi()
     {
         // Đường thủ công KHÔNG phải đường tránh H9.
         var act = () => CreateCouncil().Handle(
             new CreateCouncilCommand(
                 _fixture.Round.Id,
                 "C5-01",
-                [new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Chair)],
+                [new CouncilMemberInput(_fixture.Lecturers[0].UserId, CouncilRoles.Reviewer)],
                 []),
             default);
 
@@ -325,6 +326,39 @@ public sealed class ManualSchedulingTests : IDisposable
         result.LockAt.Should().Be(sealedLockAt);
     }
 
+    /// <summary>FR-SCH-12 · hội đồng cũ phải biết, nếu không họ vẫn tới buổi không còn của mình.</summary>
+    [Fact]
+    public async Task Chuyen_sang_hoi_dong_khac_thi_bao_ca_nguoi_KHONG_con_giu_luot()
+    {
+        var before = await CreateCouncil().Handle(
+            new CreateCouncilCommand(
+                _fixture.Round.Id,
+                "C5-01",
+                FullCouncil(),
+                [new SlotAssignmentInput(_fixture.Slots[0].Id, [_fixture.Teams[0].Id])]),
+            default);
+
+        // Lecturer 2 ngồi ở CẢ hai hội đồng; 0 và 1 mới là người bị nhả ra.
+        var after = await CreateCouncil().Handle(
+            new CreateCouncilCommand(_fixture.Round.Id, "C5-02", FullCouncil(2, 3, 4), []), default);
+
+        var targetSlot = _fixture.Slots.First(s => s.StartAt.Date > _fixture.Slots[0].StartAt.Date);
+        _emails.ScheduleNotices.Clear();
+
+        await MoveSession().Handle(
+            new MoveReviewSessionCommand(before.Slots[0].Sessions[0].Id, after.Id, targetSlot.Id), default);
+
+        var released = await _fixture.Db.Context.Notifications
+            .Where(n => n.Title.Contains("đã chuyển hội đồng"))
+            .Select(n => n.UserId)
+            .ToListAsync();
+
+        released.Should().BeEquivalentTo(
+            [_fixture.Lecturers[0].UserId, _fixture.Lecturers[1].UserId]);
+
+        _emails.ScheduleNotices.Count(n => n.ChangeNote!.Contains("không còn tham gia")).Should().Be(2);
+    }
+
     [Fact]
     public async Task Huy_mot_luot_BAT_BUOC_co_ly_do_va_ghi_lai_ly_do_do()
     {
@@ -350,9 +384,9 @@ public sealed class ManualSchedulingTests : IDisposable
     public async Task Luot_da_Completed_khong_huy_va_khong_xep_lai_duoc()
     {
         var council = _fixture.Db.AddCouncil(_fixture.Round.Id, "C5-01", null,
-            (_fixture.Lecturers[0].UserId, CouncilRoles.Chair),
+            (_fixture.Lecturers[0].UserId, CouncilRoles.Reviewer),
             (_fixture.Lecturers[1].UserId, CouncilRoles.Reviewer),
-            (_fixture.Lecturers[2].UserId, CouncilRoles.Secretary));
+            (_fixture.Lecturers[2].UserId, CouncilRoles.Reviewer));
 
         var councilSlot = _fixture.Db.AddCouncilSlot(council.Id, _fixture.Slots[0].Id);
 
@@ -377,9 +411,9 @@ public sealed class ManualSchedulingTests : IDisposable
     public async Task Luot_da_Cancelled_khong_huy_lan_hai()
     {
         var council = _fixture.Db.AddCouncil(_fixture.Round.Id, "C5-01", null,
-            (_fixture.Lecturers[0].UserId, CouncilRoles.Chair),
+            (_fixture.Lecturers[0].UserId, CouncilRoles.Reviewer),
             (_fixture.Lecturers[1].UserId, CouncilRoles.Reviewer),
-            (_fixture.Lecturers[2].UserId, CouncilRoles.Secretary));
+            (_fixture.Lecturers[2].UserId, CouncilRoles.Reviewer));
 
         var councilSlot = _fixture.Db.AddCouncilSlot(council.Id, _fixture.Slots[0].Id);
 
@@ -464,9 +498,9 @@ public sealed class ManualSchedulingTests : IDisposable
     public async Task Thay_thanh_vien_bi_chan_khi_hoi_dong_da_co_luot_khong_con_Scheduled()
     {
         var council = _fixture.Db.AddCouncil(_fixture.Round.Id, "C5-01", null,
-            (_fixture.Lecturers[0].UserId, CouncilRoles.Chair),
+            (_fixture.Lecturers[0].UserId, CouncilRoles.Reviewer),
             (_fixture.Lecturers[1].UserId, CouncilRoles.Reviewer),
-            (_fixture.Lecturers[2].UserId, CouncilRoles.Secretary));
+            (_fixture.Lecturers[2].UserId, CouncilRoles.Reviewer));
 
         var councilSlot = _fixture.Db.AddCouncilSlot(council.Id, _fixture.Slots[0].Id);
 

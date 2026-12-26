@@ -5,6 +5,7 @@ import { Checkbox, Field } from '@/components/common/Field';
 import { Loaded, Page } from '@/components/common/Page';
 import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
+import { Switch } from '@/components/common/Switch';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
@@ -61,22 +62,24 @@ function RoomRow({ room }: { room: Room }) {
               {room.isActive ? 'Đang dùng' : 'Đã vô hiệu hoá'}
             </StatusTag>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-4">
             <Button type="button" variant="outline" onClick={() => setEditing(true)}>
               Sửa
             </Button>
-            <Button
-              type="button"
-              variant={room.isActive ? 'destructive' : 'default'}
-              disabled={update.isPending}
-              onClick={() => update.mutate({ isActive: !room.isActive })}
-            >
-              {room.isActive ? 'Vô hiệu hoá' : 'Bật lại'}
-            </Button>
+            <Switch
+              label={
+                <>
+                  Cho dùng<span className="sr-only"> phòng {room.code}</span>
+                </>
+              }
+              checked={room.isActive}
+              pending={update.isPending}
+              onChange={(isActive) => update.mutate({ isActive })}
+            />
           </div>
         </div>
       )}
-      {update.error && <ProblemNotice error={update.error} messages={SCH_MESSAGES} />}
+      {update.error && <ProblemNotice flash error={update.error} messages={SCH_MESSAGES} />}
     </li>
   );
 }
@@ -139,7 +142,7 @@ export function RoomsManager() {
           </Button>
         </form>
         {create.error && (
-          <ProblemNotice error={create.error} messages={SCH_MESSAGES} className="mt-3" />
+          <ProblemNotice flash error={create.error} messages={SCH_MESSAGES} className="mt-3" />
         )}
       </Section>
 

@@ -95,7 +95,7 @@ function CreateTeam({ termId, onCancel }: { termId: number; onCancel: () => void
           max={MAX_SUPERVISORS_PER_TEAM}
         />
       </div>
-      {create.error && <ProblemNotice error={create.error} messages={TEAM_MESSAGES} />}
+      {create.error && <ProblemNotice flash error={create.error} messages={TEAM_MESSAGES} />}
       <div className="flex gap-2">
         <Button variant="create" type="submit" disabled={create.isPending || validRows(members).length === 0}>
           Tạo nhóm

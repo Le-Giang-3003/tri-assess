@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/35-assessment-model.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `35-assessment-model.md` · sha256 `71dd34d72aba5aa1f95adb1dd0deaf75c010e6649c5c137d310987b2a3811cab` |
+| Đồng bộ với | `35-assessment-model.md` · sha256 `91c2e5ab7834deee27bc2659d55cf5608bb71e980e546ae629c44614dbf9a129` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -38,9 +38,9 @@ Mỗi mốc tự khai **loại** (đánh giá cái gì) và **chế độ kết 
 | --- | --- | --- | --- | --- |
 | Review 1 | Phiếu đăng ký, Report 1–2, repository, GitHub username | Phạm vi rõ, khả thi, repository đã khai: `SE-REVIEW-1 v1` (`R1-01`…`R1-11`; `R1-12` đề xuất) | 2 Reviewer | `Free` |
 | Review 2 | SRS, SDD, use case register, phản hồi action item | Thiết kế khớp yêu cầu, hạng mục đã đóng, xác nhận sở hữu mã: `SE-REVIEW-2 v1` (`R2-01`…`R2-13`) | 2 Reviewer | `KeepAtLeastOne` |
-| Council 1.1 | Bộ minh chứng đã niêm phong kèm commit | **25 nhận định**: bắt buộc `A1`–`A3`, phạm vi `B1`–`B5`, bộ nộp `C1a`–`C5`, theo sinh viên `S1`–`S2`, kỹ thuật `TC1`–`TC9`: `SE-COMMITTEE-1.1 v1` | Chair, Reviewer, Secretary | `AllNew` |
-| Council 1.2 | Hồ sơ tổng hợp của nhóm | Ma trận điểm đã cấu hình; **từng thành viên chấm từng sinh viên**: `SE-DEFENSE-1.2 v1` | Chair, Reviewer, Secretary *(đề xuất)* | `Free` *(đề xuất)* |
-| Council 2 | Hạng mục trượt **kèm chuỗi minh chứng** | **Tiêu chí của mốc đã trượt** | Chair, Reviewer, Secretary *(đề xuất)* | `KeepAtLeastOne` *(đề xuất)* |
+| Council 1.1 | Bộ minh chứng đã niêm phong kèm commit | **25 nhận định**: bắt buộc `A1`–`A3`, phạm vi `B1`–`B5`, bộ nộp `C1a`–`C5`, theo sinh viên `S1`–`S2`, kỹ thuật `TC1`–`TC9`: `SE-COMMITTEE-1.1 v1` | 3 Reviewer | `AllNew` |
+| Council 1.2 | Hồ sơ tổng hợp của nhóm | Ma trận điểm đã cấu hình; **từng thành viên chấm từng sinh viên**: `SE-DEFENSE-1.2 v1` | 1 Chair, 1 Secretary, 3 Reviewer | `Free` *(đề xuất)* |
+| Council 2 | Hạng mục trượt **kèm chuỗi minh chứng** | **Tiêu chí của mốc đã trượt** | 1 Chair, 1 Secretary, 3 Reviewer | `KeepAtLeastOne` *(đề xuất)* |
 
 ## Kết quả mang giữa các mốc
 

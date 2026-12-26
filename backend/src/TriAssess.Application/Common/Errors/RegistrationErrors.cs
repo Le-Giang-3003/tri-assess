@@ -88,6 +88,16 @@ public static class RegistrationErrors
         + "buộc có file đính kèm: bản GVHD duyệt phải là một tài liệu cụ thể, không phải một dòng "
         + "dữ liệu.");
 
+    /// <summary>400 · Phiên bản chưa khai tính năng nào nên chưa gửi, chưa chốt baseline được.</summary>
+    public static BusinessRuleException FeaturesRequired(string versionLabel) => new(
+        $"Bản {versionLabel} chưa khai tính năng nào. Trưởng nhóm khai tính năng ở phiên bản của "
+        + "nhóm (FR-REG-02) trước khi gửi GVHD (FR-REG-03) và chốt baseline (FR-REG-05): sau "
+        + "baseline không tạo được phiên bản nào nữa (BR-25), nên chốt một bản rỗng là khoá nhóm "
+        + "ở một phạm vi không có gì.",
+        ErrorCodes.RegistrationFeaturesRequired,
+        "Phiên bản chưa có tính năng nào",
+        new Dictionary<string, object?> { ["versionLabel"] = versionLabel });
+
     /// <summary>413 · File vượt trần (NFR-07).</summary>
     public static AppException FileTooLarge(long maxBytes) =>
         new PayloadTooLargeException($"File vượt trần {maxBytes / (1024 * 1024)} MB (NFR-07).");
@@ -99,6 +109,21 @@ public static class RegistrationErrors
             + "được hỗ trợ. Phiếu đăng ký chỉ nhận .docx và .pdf (Database Design §4.1).");
 
     // ── FR-REG-04 · Duyệt hoặc trả lại ───────────────────────────────────────────
+
+    /// <summary>409 · Phiên bản chưa gửi lần nào nên chưa có file để tải.</summary>
+    public static ConflictException VersionHasNoFile() => new(
+        "Phiên bản này chưa được gửi lần nào nên chưa có file phiếu. File chỉ có sau khi trưởng "
+        + "nhóm gửi phiên bản cho GVHD (FR-REG-03).",
+        ErrorCodes.RegistrationVersionHasNoFile,
+        "Phiên bản chưa có file");
+
+    /// <summary>409 · File trên kho không còn khớp SHA-256 đã lưu lúc gửi (NFR-12).</summary>
+    public static ConflictException FileChecksumMismatch(int versionId) => new(
+        "Mã băm của file phiếu không còn khớp với mã băm đã lưu lúc gửi (NFR-12). Hệ thống từ "
+        + "chối phục vụ file này; hãy báo nhóm phát triển kèm traceId.",
+        ErrorCodes.RegistrationFileChecksumMismatch,
+        "File không còn nguyên vẹn",
+        new Dictionary<string, object?> { ["versionId"] = versionId });
 
     /// <summary>409 · Chỉ bản đã gửi mới duyệt hoặc trả lại được.</summary>
     public static ConflictException VersionNotSubmitted(string status) => new(

@@ -250,8 +250,9 @@ async function retakeDefense(round, team) {
   const session = council.slots.flatMap(sl => sl.sessions).find(x => x.teamId === team.id);
   if (session.status === 'Completed') return;
   console.log('== Council 1.1: FA26SE104 → Bảo vệ lại');
-  const keys = Object.fromEntries(council.members.map(m => [m.councilRole, `gv0${m.fullName.match(/(\d+)$/)[1]}`]));
-  const { Chair } = keys;
+  // API trả Chair trước, nên người đầu luôn điều khiển được phiên, kể cả ở database seed theo thành phần cũ.
+  const members = council.members.map(m => `gv0${m.fullName.match(/(\d+)$/)[1]}`);
+  const [first] = members;
   const sid = session.id, supervisor = 'gv07';
   const FAIL = ['TC1', 'TC3'];
   const judge = claims => rows(claims).map((row, i) => FAIL.includes(claims[i].claimCode ?? claims[i].code) ? { ...row, level: 'Fail' } : row);
@@ -277,41 +278,41 @@ async function retakeDefense(round, team) {
   }
   const { workflows, useCases } = await registration(R, team, supervisor);
   const students = (await call('GET', `/teams/${team.id}`, undefined, team.leader)).members.map(m => m.studentId ?? m.id);
-  if (session.status === 'Scheduled') await call('POST', `/review-sessions/${sid}/open`, undefined, Chair);
-  await call('PUT', `/review-sessions/${sid}/attendance`, { rows: students.map(id => ({ studentId: id, isPresent: true, absenceReason: null })) }, Chair);
+  if (session.status === 'Scheduled') await call('POST', `/review-sessions/${sid}/open`, undefined, first);
+  await call('PUT', `/review-sessions/${sid}/attendance`, { rows: students.map(id => ({ studentId: id, isPresent: true, absenceReason: null })) }, first);
   await call('PUT', `/review-sessions/${sid}/demo-results`, {
     demoBuildSha: '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d',
     workflows: workflows.map(w => ({ workflowId: w.id, demoResult: 'Passed', demoNote: 'ok' })),
     useCases: useCases.slice(0, 4).map(u => ({ useCaseId: u.id, demoResult: 'Passed', demoTransactionsVerified: true })),
-  }, Chair).catch(e => { if (e.status !== 423 && e.status !== 409) throw e; console.log('  (demo đã khoá)'); });
-  const external = await call('GET', `/review-sessions/${sid}/external-judgments`, undefined, Chair);
-  await call('PUT', `/review-sessions/${sid}/external-judgments`, { claims: judge(external.claims) }, keys.Reviewer);
-  await call('POST', `/review-sessions/${sid}/lock-judgments`, undefined, Chair).catch(e => { if (e.status !== 409 && e.status !== 423) throw e; });
+  }, first).catch(e => { if (e.status !== 423 && e.status !== 409) throw e; console.log('  (demo đã khoá)'); });
+  const external = await call('GET', `/review-sessions/${sid}/external-judgments`, undefined, first);
+  await call('PUT', `/review-sessions/${sid}/external-judgments`, { claims: judge(external.claims) }, members.at(-1));
+  await call('POST', `/review-sessions/${sid}/lock-judgments`, undefined, first).catch(e => { if (e.status !== 409 && e.status !== 423) throw e; });
   await waitFor('ma trận chốt hết', async () => {
-    const matrix = await call('GET', `/review-sessions/${sid}/triangulation-matrix`, undefined, Chair);
+    const matrix = await call('GET', `/review-sessions/${sid}/triangulation-matrix`, undefined, first);
     // Pending = mọi nguồn của nhận định đều không có (nhóm này không khai use case, đóng góp) — hội đồng chốt tay.
     for (const r of matrix.rows.filter(r => r.result?.status === 'Conflict')) {
       const value = r.valueType === 'Level' ? { level: FAIL.includes(r.claimCode) ? 'Fail' : 'Pass' }
         : (c => r.valueType === 'YesNo' ? { yesNo: c?.yesNo ?? true } : { number: c?.number ?? rows([r])[0].number ?? 1 })(r.cells.find(c => c.status === 'Recorded'));
-      await call('POST', `/claim-results/${r.result.id}/resolve`, { rowVersion: r.result.rowVersion, ...value, note: 'Hội đồng chốt (seed).' }, Chair);
+      await call('POST', `/claim-results/${r.result.id}/resolve`, { rowVersion: r.result.rowVersion, ...value, note: 'Hội đồng chốt (seed).' }, first);
     }
     return matrix.rows.every(r => !['Pending', 'Conflict'].includes(r.result?.status));
   });
-  let decision = await call('GET', `/review-sessions/${sid}/decision`, undefined, Chair).catch(() => null);
-  decision ??= await call('POST', `/review-sessions/${sid}/decision`, {}, Chair);
+  let decision = await call('GET', `/review-sessions/${sid}/decision`, undefined, first).catch(() => null);
+  decision ??= await call('POST', `/review-sessions/${sid}/decision`, {}, first);
   const D = decision.id;
   if (decision.status === 'Draft') {
     await call('PATCH', `/decisions/${D}`, {
       finalOutcome: 'RetakeDefense2', outcomeNote: 'Chưa đạt TC1, TC3 — bảo vệ lại ở Council 2.',
       studentOutcomes: students.map(id => ({ studentId: id, finalOutcome: 'RetakeDefense2', outcomeNote: 'Theo kết luận của nhóm' })),
-    }, Chair);
-    await call('POST', `/decisions/${D}/submit-for-approval`, undefined, Chair);
+    }, first);
+    await call('POST', `/decisions/${D}/submit-for-approval`, undefined, first);
   }
   if (decision.status !== 'Published') {
-    if (decision.status !== 'Approved') for (const k of Object.values(keys)) await call('POST', `/decisions/${D}/approve`, undefined, k);
-    await call('POST', `/decisions/${D}/publish`, undefined, Chair);
+    if (decision.status !== 'Approved') for (const m of members) await call('POST', `/decisions/${D}/approve`, undefined, m);
+    await call('POST', `/decisions/${D}/publish`, undefined, first);
   }
-  await call('POST', `/review-sessions/${sid}/close`, undefined, Chair);
+  await call('POST', `/review-sessions/${sid}/close`, undefined, first);
 }
 await retakeDefense(of('EligibilityCommittee'), teams[3]);
 

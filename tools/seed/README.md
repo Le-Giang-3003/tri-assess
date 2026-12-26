@@ -53,11 +53,11 @@ bật AI cho kỳ và chạy từ tài khoản GVHD trên bộ đã niêm phong.
 
 ### WF-02 · FA26SE102
 
-1. gv05 đã nhập Internal. Dùng Chair trong log mở phiên Scheduled. Kiểm tra Industry bị ẩn trước khóa.
-2. Secretary điểm danh, Reviewer ghi demo 4 workflow và kiểm tra 3 use case được chọn từ 20 UC Completed.
+1. gv05 đã nhập Internal. Dùng một trong ba Reviewer trong log mở phiên Scheduled. Kiểm tra Industry bị ẩn trước khóa.
+2. Một Reviewer điểm danh, Reviewer khác ghi demo 4 workflow và kiểm tra 3 use case được chọn từ 20 UC Completed.
    Ghi lỗi và thêm biên bản từ hai tài khoản khác nhau.
 3. Nhập External. Để thử Conflict, ghi B1 = 0.5 trong khi nhóm khai hoàn tất 20/20.
-   Chair khóa, kiểm tra Industry và ma trận sau khi job chạy. Xử lý Conflict kèm ghi chú.
+   Một Reviewer khóa, kiểm tra Industry và ma trận sau khi job chạy. Xử lý Conflict kèm ghi chú.
    Thử sửa External sau khóa, kiểm tra initial value rồi đóng phiên.
 
 ### WF-03 · FA26SE101

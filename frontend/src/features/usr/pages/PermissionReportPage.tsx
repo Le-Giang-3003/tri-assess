@@ -46,40 +46,49 @@ function ExportRow({ report: initial, terms }: { report: PermissionReportExport;
   ].filter(Boolean);
 
   return (
-    <tr className="border-border border-b align-top">
-      <td className="figures">#{report.id}</td>
-      <td>
-        <StatusTag
-          key={report.status}
-          className="pop-in"
-          tone={report.status === 'Failed' ? 'alert' : report.status === 'Succeeded' ? 'success' : 'info'}
-        >
-          {REPORT_STATUS_LABEL[report.status]}
-        </StatusTag>
-        {report.errorMessage && (
-          <p className="text-destructive mt-1 text-xs">{report.errorMessage}</p>
-        )}
-      </td>
-      <td>{report.format === 'Csv' ? 'CSV' : 'Excel'}</td>
-      <td>{scope.length ? scope.join(' · ') : 'Toàn hệ thống'}</td>
-      <td className="figures whitespace-nowrap">{formatDateTime(report.createdAt)}</td>
-      <td className="text-muted-foreground">{report.generatedByEmail ?? '—'}</td>
-      <td>
-        {report.status === 'Succeeded' && (
-          <Button
-            size="sm"
-            variant="outline"
+    <>
+      <tr className="border-border border-b align-top">
+        <td className="figures">#{report.id}</td>
+        <td>
+          <StatusTag
+            key={report.status}
             className="pop-in"
-            disabled={download.isPending}
-            onClick={() => download.mutate(report)}
+            tone={report.status === 'Failed' ? 'alert' : report.status === 'Succeeded' ? 'success' : 'info'}
           >
-            <Download aria-hidden="true" />
-            Tải
-          </Button>
-        )}
-        {download.error && <ProblemNotice error={download.error} className="mt-2" />}
-      </td>
-    </tr>
+            {REPORT_STATUS_LABEL[report.status]}
+          </StatusTag>
+          {report.errorMessage && (
+            <p className="text-destructive mt-1 text-xs">{report.errorMessage}</p>
+          )}
+        </td>
+        <td>{report.format === 'Csv' ? 'CSV' : 'Excel'}</td>
+        <td>{scope.length ? scope.join(' · ') : 'Toàn hệ thống'}</td>
+        <td className="figures whitespace-nowrap">{formatDateTime(report.createdAt)}</td>
+        <td className="text-muted-foreground">{report.generatedByEmail ?? '—'}</td>
+        <td>
+          {report.status === 'Succeeded' && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="pop-in"
+              disabled={download.isPending}
+              onClick={() => download.mutate(report)}
+            >
+              <Download aria-hidden="true" />
+              Tải
+            </Button>
+          )}
+        </td>
+      </tr>
+      {/* Dòng riêng: ô "Tải" quá hẹp cho khung lỗi. */}
+      {download.error && (
+        <tr className="border-border border-b">
+          <td colSpan={7}>
+            <ProblemNotice flash error={download.error} />
+          </td>
+        </tr>
+      )}
+    </>
   );
 }
 
@@ -197,7 +206,7 @@ export default function PermissionReportPage() {
             Xuất CSV
           </Button>
         </div>
-        {start.error && <ProblemNotice error={start.error} className="mt-3" />}
+        {start.error && <ProblemNotice flash error={start.error} className="mt-3" />}
 
         <Loaded query={exports} rows={3}>
           {({ items, pagination }) =>

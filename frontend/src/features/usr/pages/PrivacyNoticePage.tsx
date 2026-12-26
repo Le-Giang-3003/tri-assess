@@ -143,6 +143,7 @@ export default function PrivacyNoticePage({ onSignOut }: { onSignOut: () => void
 
               {acknowledge.error && (
                 <ProblemNotice
+                  flash
                   error={acknowledge.error}
                   messages={{
                     NOTICE_VERSION_MISMATCH:

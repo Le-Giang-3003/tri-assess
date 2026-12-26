@@ -1,8 +1,9 @@
-import { CircleCheck, Pencil, Plus } from 'lucide-react';
+import { Pencil, Plus } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
+import { ActionSuccess } from '@/components/common/ActionFeedback';
 import { ClientPaged } from '@/components/common/ClientPaged';
-import { Missing, Note, StatusTag } from '@/components/common/DataList';
+import { Missing, StatusTag } from '@/components/common/DataList';
 import { Checkbox, Field, Select, Textarea } from '@/components/common/Field';
 import { InlineConfirm } from '@/components/common/InlineConfirm';
 import { Loaded } from '@/components/common/Page';
@@ -161,7 +162,7 @@ function UseCaseForm({
           Đổi trạng thái sẽ xoá xác nhận hiện có — GVHD phải xác nhận lại.
         </p>
       )}
-      {mutation.error && <ProblemNotice error={mutation.error} messages={REG_MESSAGES} />}
+      {mutation.error && <ProblemNotice flash error={mutation.error} messages={REG_MESSAGES} />}
       <div className="flex gap-2">
         <Button
           variant={useCase ? 'default' : 'create'}
@@ -269,11 +270,9 @@ export function UseCaseLedger({
         </div>
       </div>
       {editing === 'new' && <UseCaseForm teamId={teamId} onDone={() => setEditing(null)} />}
-      {confirm.error && <ProblemNotice error={confirm.error} messages={REG_MESSAGES} />}
+      {confirm.error && <ProblemNotice flash error={confirm.error} messages={REG_MESSAGES} />}
       {confirm.data && (
-        <Note dismissible icon={CircleCheck}>
-          Đã xác nhận {formatCount(confirm.data.length)} use case.
-        </Note>
+        <ActionSuccess>Đã xác nhận {formatCount(confirm.data.length)} use case.</ActionSuccess>
       )}
       <Loaded query={useCases} rows={6}>
         {(list) =>

@@ -1,4 +1,5 @@
 import { formatDateTime } from '@/lib/format';
+import { locale } from '@/lib/i18n';
 
 import { AUDIT_FIELD_LABEL, AUDIT_VALUE_LABEL } from './labels';
 import type { AuditLogItem } from './types';
@@ -29,7 +30,7 @@ export function readable(input: unknown, field = ''): string | null {
   if (value === null || value === undefined || value === '') return null;
   if (typeof value === 'boolean') return value ? 'Có' : 'Không';
   if (typeof value === 'number') {
-    if (!field.endsWith('Id')) return value.toLocaleString('vi-VN');
+    if (!field.endsWith('Id')) return value.toLocaleString(locale);
     // Khoá ngoại âm là id tạm của EF bị ghi trước khi lưu (lỗi phía backend) — không trỏ tới đâu.
     return value < 0 ? '(chưa có id)' : `#${value}`;
   }

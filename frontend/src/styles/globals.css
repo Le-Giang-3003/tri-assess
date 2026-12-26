@@ -107,9 +107,9 @@
   --surface-raised: #fefefe;
   --text: #222428;
   --heading: #18181b;
-  --text-secondary: #4a4f59;
+  --text-secondary: #3b404a;
   --text-disabled: #676d78;
-  --border-subtle: #e2e5ea;
+  --border-subtle: #b8bec9;
   --control-border: #7d838e;
   --primary: #4f46e5;
   --on-primary: #ffffff;
@@ -199,9 +199,9 @@
   --surface-raised: #373f4b;
   --text: #e4e8ec;
   --heading: #eef1f3;
-  --text-secondary: #bac3cd;
-  --text-disabled: #929ba7;
-  --border-subtle: #4b5664;
+  --text-secondary: #c8d0d9;
+  --text-disabled: #a3acb8;
+  --border-subtle: #667385;
   --control-border: #8995a3;
   --primary: #a5b4fc;
   --on-primary: #1e1b4b;
@@ -322,7 +322,7 @@
   box-shadow: none;
 }
 [data-slot='button'][data-variant='secondary'] {
-  border-color: var(--border-subtle);
+  border-color: #a3abb9;
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 1px 2px rgb(24 24 27 / 0.05);
@@ -340,7 +340,7 @@
   background: #584b5e;
 }
 [data-slot='button'][data-variant='outline'] {
-  border-color: #cfd3da;
+  border-color: #a3abb9;
   background: #eceef2;
   color: #26282e;
   box-shadow: 0 1px 2px rgb(24 24 27 / 0.05);
@@ -374,7 +374,7 @@
   color: #c4dcd6;
 }
 [data-slot='button'][data-variant='destructive'] {
-  border-color: #efc4c7;
+  border-color: color-mix(in oklab, var(--destructive) 55%, transparent);
   background: #fff0f0;
   color: #a3262c;
   box-shadow: 0 1px 2px rgb(24 24 27 / 0.06);
@@ -384,7 +384,7 @@
   box-shadow: 0 4px 10px rgb(163 38 44 / 0.12);
 }
 .dark [data-slot='button'][data-variant='destructive'] {
-  border-color: #8b6268;
+  border-color: color-mix(in oklab, var(--destructive) 55%, transparent);
   background: #493439;
   color: #eab7bc;
 }
@@ -397,6 +397,34 @@
 [data-slot='button'][data-variant='link']:hover:not(:disabled) {
   color: var(--primary-hover);
   text-decoration: underline;
+}
+/* Nút đang khoá: nền nhạt đi nhưng chữ vẫn đọc được, thay cho làm mờ cả nút. Riêng 'default' giữ
+   nền và chữ mờ 50% của button.tsx — nhóm đã chọn giữ nguyên nút tím đó. */
+[data-slot='button']:not([data-variant='default']):disabled {
+  opacity: 1;
+  box-shadow: none;
+  color: var(--text-disabled);
+}
+[data-slot='button']:is([data-variant='secondary'], [data-variant='outline']):disabled {
+  border-color: var(--border-subtle);
+  background: var(--surface-subtle);
+}
+[data-slot='button'][data-variant='create']:disabled {
+  background: color-mix(in srgb, #187a48 50%, var(--surface));
+  color: #052e16;
+}
+.dark [data-slot='button'][data-variant='create']:disabled {
+  background: color-mix(in srgb, #9fc9af 50%, var(--surface));
+  color: #ffffff;
+}
+[data-slot='button'][data-variant='destructive']:disabled {
+  border-color: color-mix(in oklab, var(--destructive) 30%, transparent);
+  background: color-mix(in srgb, #fff0f0 50%, var(--surface));
+  color: color-mix(in srgb, #a3262c 80%, var(--surface));
+}
+.dark [data-slot='button'][data-variant='destructive']:disabled {
+  background: color-mix(in srgb, #493439 50%, var(--surface));
+  color: color-mix(in srgb, #eab7bc 80%, var(--surface));
 }
 .dark [data-slot='button'][data-variant='link'] {
   color: #c7b9e5;
@@ -525,6 +553,7 @@
    bằng bảng và tiêu đề trôi mất từ dòng thứ năm. Đặt trần là cách duy nhất giữ được cả tên cột lẫn
    cột nhận định khi đối chiếu 16 dòng, mà không phải đoán chiều cao thanh tab dính ở trên. */
 .tri-matrix {
+  position: relative;
   max-height: 65vh;
 }
 /* Bảng nhận định của phiên hội đồng (SCR-42). Cột "Nhận định" là `th` nên thừa `white-space: nowrap`
@@ -661,6 +690,26 @@
     box-shadow: 0 0 0 10px transparent;
   }
 }
+/* Đèn tín hiệu ở mốc đang diễn ra: chấm sáng rồi tắt. Có mặt ở mọi màn nên chỉ đổi opacity cho nhẹ. */
+.signal-light::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--primary);
+  box-shadow: 0 0 10px 2px var(--primary);
+  animation: signal-light 1.6s ease-in-out infinite;
+}
+@keyframes signal-light {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  60%,
+  80% {
+    opacity: 0;
+  }
+}
 /* Lưới lịch (slot × ngày): ô hiện theo sóng chéo `--d` = hàng + cột, rê chuột thì sáng cả hàng lẫn
    cột để lần ra khung giờ và ngày, ô đang chọn toả sóng. */
 .mesh td > * {
@@ -726,7 +775,8 @@
   .avail-saved {
     animation: none !important;
   }
-  .flow-line::after {
+  .flow-line::after,
+  .signal-light::after {
     display: none;
   }
 }
@@ -791,9 +841,65 @@
     opacity: 0.35;
   }
 }
-/* Menu thả và popover bung ra từ phía nút mở. */
+/* Menu thả và tooltip bung ra từ đúng nút mở, dù Radix đặt nó ở phía nào: gốc phóng to là điểm chạm
+   nút do Radix tính. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
 [data-radix-popper-content-wrapper] > * {
-  animation: rise 180ms var(--ease);
+  transform-origin: var(--radix-popper-transform-origin);
+  animation: popover-in 180ms var(--ease);
+}
+
+/* Nền của mục đang chọn trượt sang mục mới. Gắn `.pill-glide` vào khung bọc và khai hình của nền bằng
+   lớp `before:*` ở đó; mục đang chọn vẫn giữ nền riêng để trình duyệt chưa có anchor positioning thấy
+   y như cũ, chỉ không trượt. */
+.pill-glide::before {
+  content: none;
+}
+@supports (anchor-scope: --pill) {
+  .pill-glide {
+    position: relative;
+    isolation: isolate;
+    anchor-scope: --pill;
+  }
+  .pill-glide > :is([aria-current='page'], [aria-pressed='true'], [data-state='active']) {
+    anchor-name: --pill;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+  .pill-glide::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    position-anchor: --pill;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    transition:
+      top 240ms var(--ease),
+      left 240ms var(--ease),
+      width 240ms var(--ease),
+      height 240ms var(--ease);
+  }
+}
+
+/* Khung chờ nhường chỗ cho nội dung (`Loaded`). `handoff-in` nằm ở layer base để phần nào đã có hoạt
+   cảnh vào riêng (`rise`, `settle`…) giữ của nó, không phát chồng hai lần. */
+@layer base {
+  .handoff-in {
+    animation: fade 240ms ease-out;
+  }
+}
+.handoff-out {
+  position: absolute;
+  pointer-events: none;
+  animation: fade 240ms ease-out reverse forwards;
 }
 
 /* Thứ vừa xuất hiện hoặc vừa đổi trạng thái (nút Tải, nhãn trạng thái) — gắn kèm `key` để phát lại. */
@@ -1005,11 +1111,6 @@
   padding-top: 1rem;
   border-top: 1px solid var(--border);
 }
-.usr-advanced {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
 .usr-advanced > summary {
   width: fit-content;
   cursor: pointer;
@@ -1092,12 +1193,13 @@
   --chip: #3f6212;
 }
 .usr-role-chip[data-role] {
-  border-color: color-mix(in oklab, var(--chip) 35%, transparent);
+  border-color: color-mix(in oklab, var(--chip) 60%, transparent);
   background: color-mix(in oklab, var(--chip) 10%, var(--surface));
   color: var(--chip);
   font-weight: 600;
 }
 .dark .usr-role-chip[data-role] {
+  border-color: color-mix(in oklab, var(--chip) 45%, white);
   background: color-mix(in oklab, var(--chip) 30%, var(--surface));
   color: color-mix(in oklab, var(--chip) 30%, white);
 }
@@ -1120,9 +1222,12 @@
   border-radius: 0.5rem;
 }
 .record-scroll {
+  /* relative: chữ sr-only trong danh sách dài phải nằm trong khung cuộn, không kéo dài cả trang. */
+  position: relative;
   max-height: min(32rem, 65svh);
   overflow: auto;
-  overscroll-behavior: contain;
+  /* Chỉ chặn chiều ngang: chặn cả chiều dọc thì lăn chuột trên danh sách ngắn trang đứng yên. */
+  overscroll-behavior-x: contain;
   scrollbar-gutter: stable;
 }
 @media (max-width: 639px) {

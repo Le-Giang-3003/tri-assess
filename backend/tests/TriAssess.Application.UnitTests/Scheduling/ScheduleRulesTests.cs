@@ -30,8 +30,8 @@ public sealed class ScheduleRulesTests : IDisposable
         _term = _db.AddTerm();
         var framework = _db.AddFramework(MilestoneTypes.EligibilityCommittee);
 
-        // Mốc EligibilityCommittee khai đủ ba vai (Chair + Reviewer + Secretary) nên nó là mốc tốt
-        // nhất để test H9; ReviewerPolicy mặc định của nó là AllNew.
+        // EligibilityCommittee vì ReviewerPolicy mặc định của nó là AllNew (H7). Các luật ngoài H9
+        // không đọc thành phần hội đồng của mốc, nên test của chúng dùng cả ba vai.
         _round = _db.AddRound(
             _term.Id,
             MilestoneTypes.EligibilityCommittee,
@@ -89,31 +89,40 @@ public sealed class ScheduleRulesTests : IDisposable
     // ── H9 · thành phần hội đồng khớp RoundCouncilRoles ──────────────────────────
 
     [Fact]
-    public async Task H9_hoi_dong_du_ba_vai_la_hop_le()
+    public async Task H9_ba_phan_bien_o_Council_1_1_la_hop_le()
     {
         var data = await LoadDataAsync();
-        var (chair, reviewer, secretary) = FullCouncilMembers();
 
-        var members = new List<PlannedMember>
-        {
-            new(chair, CouncilRoles.Chair),
-            new(reviewer, CouncilRoles.Reviewer),
-            new(secretary, CouncilRoles.Secretary),
-        };
-
-        ScheduleRules.CheckComposition(data, members).Should().BeEmpty();
+        ScheduleRules.CheckComposition(data,
+        [
+            new PlannedMember(_lecturers[0].UserId, CouncilRoles.Reviewer),
+            new PlannedMember(_lecturers[1].UserId, CouncilRoles.Reviewer),
+            new PlannedMember(_lecturers[2].UserId, CouncilRoles.Reviewer),
+        ]).Should().BeEmpty();
     }
 
     [Fact]
     public async Task H9_thieu_mot_vai_bi_chan_va_thong_diep_noi_dung_vai_nao()
     {
-        var data = await LoadDataAsync();
-        var (chair, reviewer, _) = FullCouncilMembers();
+        // Council 1.2 cần 1 Chair, 1 Secretary, 3 Reviewer.
+        var defenseRound = _db.AddRound(
+            _term.Id,
+            MilestoneTypes.DefenseCommittee,
+            sequence: 6,
+            frameworkId: _db.AddFramework(MilestoneTypes.DefenseCommittee).Id,
+            status: RoundStatuses.Scheduling);
+
+        var data = await SchedulingData.LoadAsync(
+            _db.Context,
+            _db.Context.AssessmentRounds.Include(r => r.CouncilRoles).First(r => r.Id == defenseRound.Id),
+            default);
 
         var blockers = ScheduleRules.CheckComposition(data,
         [
-            new PlannedMember(chair, CouncilRoles.Chair),
-            new PlannedMember(reviewer, CouncilRoles.Reviewer),
+            new PlannedMember(_lecturers[0].UserId, CouncilRoles.Chair),
+            new PlannedMember(_lecturers[1].UserId, CouncilRoles.Reviewer),
+            new PlannedMember(_lecturers[2].UserId, CouncilRoles.Reviewer),
+            new PlannedMember(_lecturers[3].UserId, CouncilRoles.Reviewer),
         ]);
 
         blockers.Should().ContainSingle()
@@ -159,10 +168,9 @@ public sealed class ScheduleRulesTests : IDisposable
         [
             new PlannedMember(_lecturers[0].UserId, CouncilRoles.Chair),
             new PlannedMember(_lecturers[0].UserId, CouncilRoles.Reviewer),
-            new PlannedMember(_lecturers[1].UserId, CouncilRoles.Secretary),
+            new PlannedMember(_lecturers[1].UserId, CouncilRoles.Reviewer),
         ]);
 
-        blockers.Should().NotBeEmpty();
         blockers.Should().Contain(b => b.Message.Contains("hai lần"));
     }
 

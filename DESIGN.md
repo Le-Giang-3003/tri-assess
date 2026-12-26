@@ -43,9 +43,9 @@ Semantic token đích theo theme; HEX màu đặc. Không giảm opacity tùy ti
 | surface-raised | #FEFEFE | #373F4B | Menu/dialog/drawer |
 | text | #222428 | #E4E8EC | Chữ chính, dịu hơn trắng thuần |
 | heading | #18181B | #EEF1F3 | Tiêu đề trang/khu |
-| text-secondary | #4A4F59 | #BAC3CD | Hint/metadata/planned |
-| text-disabled | #676D78 | #929BA7 | Chỉ control inactive |
-| border-subtle | #E2E5EA | #4B5664 | Divider trang trí |
+| text-secondary | #3B404A | #C8D0D9 | Hint/metadata/planned |
+| text-disabled | #676D78 | #A3ACB8 | Chỉ control inactive |
+| border-subtle | #B8BEC9 | #667385 | Divider trang trí |
 | control-border | #7D838E | #8995A3 | Ranh giới input/control |
 | primary | #4F46E5 | #A5B4FC | Action chính xanh chàm (indigo), độc lập với nguồn |
 | on-primary | #FFFFFF | #1E1B4B | Chữ/icon trên primary |
@@ -66,11 +66,13 @@ Focus trên nút nền màu có khoảng ngăn surface trung tính; kiểm tra m
 | create | #187A48 / #FFFFFF | #9FC9AF / #1C382B | Tạo/thêm mới, xanh lá dịu trong theme tối |
 | secondary | #FCFCFD / #222428 | #4A4050 / #DED0E4 | Hành động phụ, trung tính ở theme sáng |
 | outline | #ECEEF2 / #26282E | #363D49 / #E4E8EC | Lọc, xem, huỷ, quay lại; xám than nhạt |
-| ghost | trong suốt / #4A4F59 | trong suốt / #9FC8C0 | Control nhỏ, nền chỉ xuất hiện khi hover |
+| ghost | trong suốt / #3B404A | trong suốt / #9FC8C0 | Control nhỏ, nền chỉ xuất hiện khi hover |
 | destructive | #FFF0F0 / #A3262C | #493439 / #EAB7BC | Xóa/gỡ/vô hiệu/từ chối, nền đỏ nhạt có viền |
 | link | trong suốt / #4338CA | trong suốt / #C7B9E5 | Hành động dạng chữ, gạch chân khi hover |
 
 Màu nút biểu thị ý nghĩa thao tác, không biểu thị Internal/External/Industry hoặc kết quả nghiệp vụ. Hover của nút nền/viền nhấc 2px rồi hạ 1px khi nhấn; reduced motion bỏ dịch chuyển.
+
+Nút đang khoá: `default` giữ nền và chữ mờ 50%; các variant còn lại nhạt nền nhưng chữ vẫn đạt 4.5:1, không giảm opacity cả nút.
 
 ### Trạng thái
 
@@ -166,18 +168,18 @@ Mọi nhóm kế thừa default/hover/pressed/focus/disabled/pending khi thích 
 | Button | Default, create, outline/secondary, ghost, link, destructive; 40px, compact36px, auth44–48px, icon16/20px | Button cho action, Link cho nav; pending text/spinner, icon-only có tên; hover token đặc | Actions wrap, touch44px; variant thay override |
 | Input/Select/Textarea | Surface/control-border, error semantic; 40px, textarea min96px resize dọc | Giữ forwardRef/RHF/name/type/autocomplete; native options theme; không chặn paste | Full width, mobile font16px; primitive hiện có |
 | Field/Label | Label→control→hint/error; 14px label, 12px hint | htmlFor/id, aria-invalid/describedby; focus/error theo validation hiện hữu, không đổi rule | 1 cột mobile, 2 khi đủ chỗ; giữ render prop ARIA |
-| Checkbox/radio hiện có | Label/control chung hit area; radio lựa chọn loại trừ | Native checked/disabled/keyboard; legend/group name phù hợp | Label wrap; không thêm Switch chưa xác minh cần trong app |
+| Checkbox/radio/Switch | Label/control chung hit area; radio lựa chọn loại trừ | Native checked/disabled/keyboard; legend/group name phù hợp | Label wrap; Switch chỉ cho bật/tắt có hiệu lực ngay (AI của kỳ, phòng, tag tài liệu, lọc thông báo), tên không đổi theo trạng thái; ô trong form có nút Lưu vẫn là Checkbox |
 | Table/DataList/NamePlate | Bảng đối chiếu, dl/list thuộc tính; subtle header, divider, số căn phải | Caption/th scope; selection có tên; giữ sort; đọc đủ tên/meta | List mobile hoặc scroll cục bộ; không thêm sort/selection/export |
 | Search/filter/Pager | Giữ search form/filter/sort/page hiện có; toolbar nhãn rõ | Giữ submit/URL state; pagination nav có tên, disabled đúng | Filter/action wrap; Field/Pager, không thêm query/action |
 | TeamTabs/role switcher | Underline+selected text cho route | Link/NavLink/aria-current; không ép role=tab lên nav | Scroll ngang có focus; giữ paths/view |
 | StatusTag/Note | Neutral/strong/alert; chữ+icon phù hợp | Không color-only, strong không là success; static badge không live liên tục | Nhãn wrap; không thêm enum |
-| ProblemNotice/RetryButton | Inline icon/message/code/trace/action; Note cho info | Alert lỗi động phù hợp; retry có context; giữ ba loại403 riêng | Trace wrap; không toast-only hoặc notification service mới |
-| InlineConfirm/Radix Dialog | Giữ inline consequence/reason/confirm/cancel; dialog hiện có cho navigation | Focus mở/trả focus, Escape theo pending; lỗi giữ mở | Nút wrap; không tự đổi inline sang modal |
+| ProblemNotice/RetryButton | Inline icon/message/code/trace/action; Note cho info. Lỗi của thao tác (lưu, thêm, xoá) dùng `flash`: khung đỏ, hết thanh 6 giây thu về icon; lỗi tải trang giữ icon + Thử lại. Thao tác xong dùng ActionSuccess: khung xanh, hết thanh thì tắt; việc còn phải làm tiếp để ở Note, không để trong khung tự tắt | Alert lỗi động phù hợp; retry có context; giữ ba loại403 riêng | Trace wrap; không toast-only hoặc notification service mới |
+| InlineConfirm/Radix Dialog | Giữ inline consequence/reason/confirm/cancel; thao tác một chiều (khoá, đóng phiên, công bố, chốt baseline, xoá kỳ/mốc) đặt `hold`: phải giữ nút xác nhận, nhãn viết “Giữ để …”; dialog hiện có cho navigation | Focus mở/trả focus, Escape theo pending; lỗi giữ mở; HoldButton giữ được bằng chuột, chạm, Enter, phím cách, còn click của trình đọc màn hình thì chạy ngay | Nút wrap; không tự đổi inline sang modal |
 | UserMenu/ThemeMenu/Tooltip | Raised surface, border, shadow; radio/check khi có | Giữ Radix keyboard/focus/Escape; tooltip không chứa thông tin bắt buộc duy nhất | Không vượt viewport, touch không hover-only; reuse |
 | Page/Section/panel | Plain hoặc border panel; title/context/action | Heading/region name; không cả card clickable khi có link con | Grid theo nội dung; tránh card lồng, không card library |
-| Loaded/Skeleton/empty/error | Skeleton gần layout đích; empty giải thích, error retry có sẵn | aria-busy+tên tải, role=status ngắn, không đọc từng thanh | Error không thành empty; đổi refetch-cache behavior cần duyệt riêng |
+| Loaded/Skeleton/empty/error | Skeleton gần layout đích; `Loaded` tự cho skeleton mờ đi trong lúc nội dung hiện lên, 240ms, không bọc thêm thẻ; empty giải thích, error retry có sẵn | aria-busy+tên tải, role=status ngắn, không đọc từng thanh | Error không thành empty; đổi refetch-cache behavior cần duyệt riêng |
 | Read-only/disabled/locked | Readonly copy được, disabled không khả dụng, locked có nhãn/lý do thật | Không chỉ opacity; giữ guards/fieldset, không mở khóa quyền | Lý do đọc được trên touch; không giấu action vì thẩm mỹ |
-| Progress/lifecycle | Part/whole hợp lệ, lifecycle trạng thái có chữ | Tên/value/text; processing không có% dùng indeterminate | Tử/mẫu rõ, reflow/scroll; HTML/CSS/SVG dạng đơn giản |
+| Progress/lifecycle | Part/whole hợp lệ, lifecycle trạng thái có chữ; ở dải mốc thời gian, mốc đang diễn ra nháy như đèn tín hiệu (`signal-light`, 1,6 giây một nhịp, đứng yên khi giảm chuyển động); nút gửi file (UploadButton) hiện % byte đã gửi thật, gửi đủ thì đổi sang “Đang xử lý…” | Tên/value/text; processing không có% dùng indeterminate | Tử/mẫu rõ, reflow/scroll; HTML/CSS/SVG dạng đơn giản |
 
 Reuse PillarLabel, TeamTabs, TeamTraceabilityLine, TermPicker và feature editor/ledger. Không tạo abstraction chỉ đổi tên hoặc ép mẫu composition; không cần component mới nếu mã hiện có đáp ứng.
 

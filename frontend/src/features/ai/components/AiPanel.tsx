@@ -82,7 +82,7 @@ function FindingRow({ f }: { f: AiFinding }) {
               Bỏ qua
             </Button>
           </div>
-          {review.error && <ProblemNotice error={review.error} messages={AI_MESSAGES} />}
+          {review.error && <ProblemNotice flash error={review.error} messages={AI_MESSAGES} />}
         </div>
       )}
     </li>
@@ -173,7 +173,7 @@ export function AiPanel({
       {!noticeClosed && (
         <div
           role="note"
-          className="border-status-info/25 bg-status-info-bg text-status-info flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm"
+          className="border-status-info/60 bg-status-info-bg text-status-info flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm"
         >
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <div className="min-w-0">
@@ -203,7 +203,7 @@ export function AiPanel({
           </Button>
         )}
       </div>
-      {trigger.error && <ProblemNotice error={trigger.error} messages={AI_MESSAGES} />}
+      {trigger.error && <ProblemNotice flash error={trigger.error} messages={AI_MESSAGES} />}
       <Loaded query={runs} messages={AI_MESSAGES}>
         {(list) =>
           !latest ? (

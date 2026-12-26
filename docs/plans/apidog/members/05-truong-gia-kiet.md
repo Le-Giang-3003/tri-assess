@@ -5,7 +5,7 @@
 > [`apidog-test-plan.md`](../../apidog-test-plan.md).
 
 **Trương Gia Kiệt** · `KietTGSE182356` · Member · phần của bạn: **40 endpoint · 227 ca test**
-(trung bình cả nhóm 265 ca/người)
+(trung bình cả nhóm 266 ca/người)
 
 Bạn ở **cuối chuỗi dữ liệu nhưng giữa chuỗi phụ thuộc**: OBS cần gần như mọi module trước nó, và `OBS-20` của bạn mở đường cho TRI, AI và dashboard của ANL. Bạn cũng là chủ sở hữu Software Test Document, nên kết quả của bốn người kia gom về bạn.
 
@@ -29,7 +29,7 @@ Bạn ở **cuối chuỗi dữ liệu nhưng giữa chuỗi phụ thuộc**: OB
 | Đỗ Hoàng Quốc Phong | **AUTH** · **USR** · **EVD** · **ANL** | 55 | **278** |
 | Lê Giang | **FWK** · **TRI** *(một phần)* | 36 | **226** |
 | Lê Trần Bảo Duy | **ACD** · **AI** · **TRI** *(một phần)* | 44 | **286** |
-| Trương Hoàng Phát | **REG** · **SCH** | 47 | **310** |
+| Trương Hoàng Phát | **REG** · **SCH** | 47 | **312** |
 | Trương Gia Kiệt | **OBS** · **RPT** | 40 | **227** |
 | | **`_SETUP`** (ai cũng chạy) | 14 | 67 |
 

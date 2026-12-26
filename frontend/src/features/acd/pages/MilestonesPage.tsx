@@ -133,7 +133,7 @@ function AddRound({
           <FrameworkSelect key={type} milestoneType={type} required />
         )}
       </div>
-      {create.error && <ProblemNotice error={create.error} messages={ROUND_MESSAGES} />}
+      {create.error && <ProblemNotice flash error={create.error} messages={ROUND_MESSAGES} />}
       <div className="flex gap-2">
         <Button variant="create" type="submit" disabled={create.isPending}>
           Thêm mốc
@@ -401,6 +401,7 @@ function CloneChain({ target, terms }: { target: Term; terms: Term[] }) {
             </ol>
             {clone.error && (
               <ProblemNotice
+                flash
                 error={clone.error}
                 messages={{
                   TARGET_TERM_HAS_ROUNDS: 'Kỳ đích đã có mốc.',
@@ -557,7 +558,8 @@ export default function MilestonesPage() {
                       <InlineConfirm
                         variant="destructive"
                         label={`Xóa ${selectedIds.length} mốc`}
-                        confirmLabel="Xóa mốc đã chọn"
+                        hold
+                        confirmLabel="Giữ để xóa mốc đã chọn"
                         disabled={selectedIds.length === 0}
                         canConfirm={selectedIds.length > 0}
                         consequence={
@@ -578,7 +580,7 @@ export default function MilestonesPage() {
                           })
                         }
                       />
-                      {remove.error && <ProblemNotice error={remove.error} />}
+                      {remove.error && <ProblemNotice flash error={remove.error} />}
                     </div>
                   )}
                   {list.length === 0 ? (

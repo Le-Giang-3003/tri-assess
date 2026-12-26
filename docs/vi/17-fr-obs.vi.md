@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/17-fr-obs.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `17-fr-obs.md` · sha256 `f5ae46e10966fa6f36a912b4f4c6cb4eea872e902ab5adccb5475f475d9a3e8c` |
+| Đồng bộ với | `17-fr-obs.md` · sha256 `223f9e5fa5de8dd50f0bf987a224c24f58927310fdb0dec8f7a4bb6bb1d4ac81` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -21,12 +21,12 @@
 | `FR-OBS-07` | Ghi điểm danh | SEC | **Must** | Ghi điểm danh.<br>• **Lý do vắng là tuỳ chọn**; **nuôi nhận định `C5`** |
 | `FR-OBS-08` | Dựng hồ sơ minh chứng | SYS | **Must** | Dựng hồ sơ minh chứng cho hội đồng **sau khi niêm phong**.<br>• Ma trận truy vết, tỉ lệ use case, **tỉ lệ đóng góp so với tỉ lệ commit**, timeline commit, quan sát dẫn xuất; **kết quả AI chỉ có nếu đã có một lượt chạy**.<br>• **Hội đồng đọc được TRƯỚC buổi**; **phần Industry vẫn ẩn tới khi khoá** (`BR-31`) |
 | `FR-OBS-09` | Tính đủ điều kiện cá nhân | SYS | **Must** | Tính các điều kiện cá nhân (`A3`, `S1`, `S2`) **ngay khi có dữ liệu** và **cảnh báo GVHD lẫn sinh viên**.<br>• **Tính lại mỗi khi OGA hoặc điểm danh đổi**.<br>• Cảnh báo khi một điều kiện không đạt; **hiện trong hồ sơ minh chứng** (`BR-39`) |
-| `FR-OBS-10` | Mở, khoá và đóng buổi | CNC | **Must** | Mở và đóng một buổi review, và **khoá đánh giá ban đầu** của hội đồng.<br>• **Mở đòi bộ minh chứng đã `Sealed`** và người mở **là thành viên hội đồng của chính buổi đó**; trạng thái thành `InProgress`.<br>• **Ở mốc có Chair** (eligibility, defense, second defense) **CHỈ Chair mở, khoá và đóng**; ở **Review 1 và 2 thì thành viên hội đồng bất kỳ**, và **hành động được quy cho chính người đó**.<br>• **Khoá** ghi lại thời điểm khoá, **chụp giá trị ban đầu của MỌI quan sát External ghi tay**, rồi **mới lộ minh chứng Industry và tính kết quả nhận định** (`BR-31`, `FR-TRI-02`).<br>• **Đóng đòi đã ghi điểm danh và đã khoá đánh giá**; **buổi `Completed` KHÔNG mở lại được**; **buổi `Cancelled` KHÔNG mở được** |
+| `FR-OBS-10` | Mở, khoá và đóng buổi | CNC | **Must** | Mở và đóng một buổi review, và **khoá đánh giá ban đầu** của hội đồng.<br>• **Mở đòi bộ minh chứng đã `Sealed`** và người mở **là thành viên hội đồng của chính buổi đó**; trạng thái thành `InProgress`.<br>• **Ở mốc có Chair** (defense, second defense) **CHỈ Chair mở, khoá và đóng**; ở **Review 1, Review 2 và Council 1.1 thì thành viên hội đồng bất kỳ**, và **hành động được quy cho chính người đó**.<br>• **Khoá** ghi lại thời điểm khoá, **chụp giá trị ban đầu của MỌI quan sát External ghi tay**, rồi **mới lộ minh chứng Industry và tính kết quả nhận định** (`BR-31`, `FR-TRI-02`).<br>• **Đóng đòi đã ghi điểm danh và đã khoá đánh giá**; **buổi `Completed` KHÔNG mở lại được**; **buổi `Cancelled` KHÔNG mở được** |
 | `FR-OBS-11` | Biên bản đồng thời | CNC | **Must** | **Nhiều thành viên hội đồng viết biên bản của một buổi trên một màn CÙNG LÚC**, **mỗi dòng gắn với tác giả của nó**.<br>• Biên bản là **danh sách dòng có thứ tự**, mỗi dòng có tác giả, thời điểm tạo và thời điểm sửa cuối.<br>• **Mọi thành viên hội đồng của buổi thêm, sửa, xoá DÒNG CỦA MÌNH**; **Chair và Secretary sửa và xoá được MỌI dòng**, và **mỗi lần sửa như vậy ghi lại ai đã làm**.<br>• **Một thay đổi hiện trên màn các thành viên khác trong 2 giây**; **hiện ai đang ở trong buổi**.<br>• **Hai người sửa cùng một dòng: người sau BỊ TỪ CHỐI kèm nội dung hiện tại, KHÔNG BAO GIỜ bị ghi đè im lặng**.<br>• **Mất kết nối thì client giữ bản nháp cục bộ và gửi lại**; **không mất dòng nào server đã nhận**.<br>• **Biên bản thành chỉ đọc khi buổi `Completed` HOẶC quyết định của nó `Approved`**; **được nạp vào quyết định kèm TÊN từng tác giả** (`FR-TRI-06`) |
 
 ## `UC-05` chi tiết — Điều hành buổi hội đồng
 
-**Kích hoạt:** Chair (hoặc, ở Review 1 và 2, thành viên hội đồng bất kỳ) mở buổi của một nhóm từ *Council session workspace* (`SCR-42`).
+**Kích hoạt:** Chair (hoặc, ở Review 1, Review 2 và Council 1.1, thành viên hội đồng bất kỳ) mở buổi của một nhóm từ *Council session workspace* (`SCR-42`).
 
 **Mục đích:** chạy phần đánh giá **trực tiếp**: ghi điểm danh, kết quả demo, lỗi, biên bản và **đánh giá độc lập của con người TRƯỚC KHI** tam giác hoá với minh chứng công cụ.
 
@@ -38,7 +38,7 @@
 
 ## `FR-OBS-11` chi tiết — Biên bản đồng thời
 
-**Mục đích:** để nhiều thành viên ghi chép **thời gian thực mà không chặn nhau**; **ở Review 1 và 2 KHÔNG có Secretary** nên **cả hai reviewer cùng viết biên bản**.
+**Mục đích:** để nhiều thành viên ghi chép **thời gian thực mà không chặn nhau**; **ở Review 1, Review 2 và Council 1.1 KHÔNG có Secretary** nên **mọi reviewer cùng viết biên bản**.
 
 **Trường dữ liệu:** thứ tự dòng, nội dung, tác giả, thời điểm tạo, thời điểm sửa cuối, người sửa cuối.
 

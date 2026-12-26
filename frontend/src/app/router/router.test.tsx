@@ -13,6 +13,7 @@ describe('routes retained from develop after merge', () => {
     '/notifications',
     '/pm/progress',
     '/pm/carry-over',
+    '/pm/sessions/5/matrix',
     '/pm/research-export',
     '/cnc/sessions/5/dossier',
     '/cnc/sessions/5',
@@ -98,9 +99,9 @@ describe('route guard', () => {
 
   it('SCR-01 mở ra chỉ có Google; form mật khẩu nằm trong phần sổ xuống', () => {
     renderAt('/login');
-    const more = screen.getByText('Chọn đăng nhập bằng phương thức khác').closest('details')!;
+    const more = screen.getByText('Hoặc dùng mật khẩu').closest('details')!;
     expect(more).not.toHaveAttribute('open');
-    act(() => screen.getByText('Chọn đăng nhập bằng phương thức khác').click());
+    act(() => screen.getByText('Hoặc dùng mật khẩu').click());
     expect(more).toHaveAttribute('open');
   });
 

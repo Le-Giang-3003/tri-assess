@@ -301,6 +301,15 @@ public static class ErrorCodes
     /// <summary>400 · Request <c>multipart</c> gửi phiên bản phiếu không kèm file (FR-REG-03).</summary>
     public const string RegistrationFileRequired = "REGISTRATION_FILE_REQUIRED";
 
+    /// <summary>400 · Gửi hoặc chốt baseline một phiên bản chưa khai tính năng nào (FR-REG-03, FR-REG-05).</summary>
+    public const string RegistrationFeaturesRequired = "REGISTRATION_FEATURES_REQUIRED";
+
+    /// <summary>409 · Tải file của một phiên bản chưa gửi lần nào nên chưa có file (FR-REG-04).</summary>
+    public const string RegistrationVersionHasNoFile = "REGISTRATION_VERSION_HAS_NO_FILE";
+
+    /// <summary>409 · File phiếu trên kho không còn khớp SHA-256 đã lưu (NFR-12).</summary>
+    public const string RegistrationFileChecksumMismatch = "REGISTRATION_FILE_CHECKSUM_MISMATCH";
+
     /// <summary>409 · Duyệt hoặc trả lại một bản không ở <c>Submitted</c> (FR-REG-04).</summary>
     public const string RegistrationVersionNotSubmitted = "REGISTRATION_VERSION_NOT_SUBMITTED";
 
@@ -640,6 +649,9 @@ public static class ErrorCodes
     /// <summary>409 · Biên bản thành chỉ đọc khi lượt đã <c>Completed</c> hoặc <c>Cancelled</c>.</summary>
     public const string MinutesReadOnly = "MINUTES_READ_ONLY";
 
+    /// <summary>423 · Biên bản khoá vì quyết định của mốc đã <c>Approved</c> (FR-OBS-11).</summary>
+    public const string MinutesLockedByDecision = "MINUTES_LOCKED_BY_DECISION";
+
     /// <summary>
     /// 428 · Thiếu header <c>If-Match</c> ở một thao tác sửa bắt buộc có nó.
     /// </summary>
@@ -856,6 +868,9 @@ public static class ErrorCodes
 
     /// <summary>409 · Khung chưa khai ngưỡng đạt nên không kết luận được (FR-TRI-13).</summary>
     public const string PassThresholdNotConfigured = "PASS_THRESHOLD_NOT_CONFIGURED";
+
+    /// <summary>409 · Mốc ra kết luận nhưng không có khung riêng để chấm (Council 2).</summary>
+    public const string RoundCriteriaNotConfigured = "ROUND_CRITERIA_NOT_CONFIGURED";
 
     // ── TRI · Chuyển sang Council 2 (FR-TRI-14) ───────────────────────────────
 

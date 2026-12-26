@@ -34,6 +34,27 @@ public sealed class RegistrationVersionsController(ISender sender) : ApiControll
         CancellationToken cancellationToken) =>
         Payload(await sender.Send(new GetRegistrationVersionQuery(id), cancellationToken));
 
+    /// <summary>
+    /// FR-REG-04 · Tải file phiếu của một phiên bản, để GVHD đọc trước khi duyệt hoặc trả lại.
+    /// </summary>
+    /// <remarks>
+    /// Ai xem được phiên bản thì tải được file của nó. Trả CHÍNH file, không có envelope; tên file
+    /// là tên gốc lúc gửi, và SHA-256 được kiểm lại trước khi phục vụ (NFR-12).
+    /// Lỗi: REGISTRATION_VERSION_HAS_NO_FILE · REGISTRATION_FILE_CHECKSUM_MISMATCH ·
+    /// FORBIDDEN_ASSIGNMENT · NOT_FOUND.
+    /// </remarks>
+    [HttpGet("{id:int}/file")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DownloadFile(int id, CancellationToken cancellationToken)
+    {
+        var download = await sender.Send(new DownloadRegistrationFormQuery(id), cancellationToken);
+
+        return File(download.Content, download.ContentType, download.FileName);
+    }
+
     /// <summary>FR-REG-02 · Leader sửa tính năng và Record of Changes của một bản <c>Draft</c>.</summary>
     /// <remarks>
     /// Mỗi dòng Record of Changes phải gắn với một action item của Review 1
@@ -78,10 +99,12 @@ public sealed class RegistrationVersionsController(ISender sender) : ApiControll
     /// <para>
     /// Lỗi: VALIDATION_FAILED · REGISTRATION_FILE_REQUIRED · PAYLOAD_TOO_LARGE ·
     /// UNSUPPORTED_MEDIA_TYPE · REGISTRATION_INITIAL_VERSION_IMMUTABLE ·
-    /// REGISTRATION_VERSION_NOT_DRAFT · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND.
+    /// REGISTRATION_VERSION_NOT_DRAFT · REGISTRATION_FEATURES_REQUIRED · FORBIDDEN_ROLE ·
+    /// FORBIDDEN_ASSIGNMENT · NOT_FOUND.
     /// </para>
     /// </remarks>
     [HttpPost("{id:int}/submit")]
+    [RequestSizeLimit(UploadLimits.MaxRequestBytes)]
     [Authorize(Roles = RoleNames.Student)]
     [Consumes("multipart/form-data")]
     [ProducesResponseType<ApiResponse<RegistrationVersionDto>>(StatusCodes.Status200OK)]
@@ -158,7 +181,7 @@ public sealed class RegistrationVersionsController(ISender sender) : ApiControll
     /// là "lúc nào cũng được" sẽ bỏ hẳn một nửa của BR-25.
     /// <para>Sau khi chốt, nhóm được thông báo và KHÔNG tạo được phiên bản phiếu nào nữa.</para>
     /// <para>
-    /// Lỗi: REGISTRATION_VERSION_NOT_APPROVED · BASELINE_DEADLINE_NOT_SET ·
+    /// Lỗi: REGISTRATION_VERSION_NOT_APPROVED · REGISTRATION_FEATURES_REQUIRED · BASELINE_DEADLINE_NOT_SET ·
     /// BASELINE_DEADLINE_PASSED · REGISTRATION_BASELINE_EXISTS · FORBIDDEN_ROLE ·
     /// FORBIDDEN_ASSIGNMENT · NOT_FOUND · CONFLICT.
     /// </para>

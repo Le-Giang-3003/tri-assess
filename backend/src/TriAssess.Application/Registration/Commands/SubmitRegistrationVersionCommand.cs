@@ -1,6 +1,7 @@
 using FluentValidation;
 using MediatR;
 using TriAssess.Application.Common.Abstractions;
+using TriAssess.Application.Common.Errors;
 using TriAssess.Application.Registration.Common;
 using TriAssess.Domain.Registration;
 
@@ -35,7 +36,8 @@ internal sealed class SubmitRegistrationVersionCommandValidator
 /// <para>Quy tắc: BR-05 (chỉ leader) · NFR-12 (toàn vẹn file minh chứng).
 /// Lỗi: VALIDATION_FAILED · REGISTRATION_FILE_REQUIRED · PAYLOAD_TOO_LARGE ·
 /// UNSUPPORTED_MEDIA_TYPE · REGISTRATION_INITIAL_VERSION_IMMUTABLE ·
-/// REGISTRATION_VERSION_NOT_DRAFT · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT · NOT_FOUND.</para>
+/// REGISTRATION_VERSION_NOT_DRAFT · REGISTRATION_FEATURES_REQUIRED · FORBIDDEN_ROLE ·
+/// FORBIDDEN_ASSIGNMENT · NOT_FOUND.</para>
 /// <para>
 /// <b>Vì sao bắt buộc có file và lưu SHA-256.</b> GVHD duyệt một TÀI LIỆU, không duyệt một hàng
 /// dữ liệu; và nhiều tháng sau, câu hỏi <i>"bản GVHD duyệt có đúng là bản nhóm gửi không"</i>
@@ -70,6 +72,9 @@ public sealed class SubmitRegistrationVersionCommandHandler(
         await assignmentGuard.EnsureTeamLeaderAsync(userId, version.TeamId, cancellationToken);
 
         UpdateRegistrationVersionCommandHandler.EnsureEditable(version);
+
+        if (version.Features.Count == 0) throw RegistrationErrors.FeaturesRequired(version.VersionLabel);
+
         RegistrationFormUpload.EnsureSupported(request.FileName);
 
         // ACID tradeoff: file ghi ngoài transaction — cùng lý do và cùng hậu quả chấp nhận được
