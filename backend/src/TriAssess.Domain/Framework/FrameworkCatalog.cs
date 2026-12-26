@@ -153,7 +153,7 @@ public static class FrameworkCatalog
                         hint: "Dẫn xuất: có đúng một bản Baseline và thời điểm chốt ≤ hạn baseline của kỳ."),
                     Manual(ClaimSourcePillars.External),
                 ],
-                standardRefs: [Ref(GuidanceV13, "§02", "Chốt chậm nhất cuối tuần 6 (BR-25)")]),
+                standardRefs: [Ref(GuidanceV13, "§02", "Chốt trước hạn baseline của kỳ (BR-25)")]),
 
             Criterion("R2-02", "Report 1–4 đã cập nhật theo biên bản góp ý Review 1",
                 [

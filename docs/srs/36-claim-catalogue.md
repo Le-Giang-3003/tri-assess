@@ -25,7 +25,7 @@ SE-REVIEW-2 v1 – 13 claims
 
 | Code | Claim | Type · Scope | Sources |
 |---|---|---|---|
-| R2-01 | Registration form baselined before the baseline deadline | YesNo · Team | Internal (derived) · External |
+| R2-01 | Registration form baselined before the baseline deadline (not concluded while there is no baseline and the deadline has not passed) | YesNo · Team | Internal (derived) · External |
 | R2-02 | Reports 1–4 updated according to the Review 1 minutes | Level · Team | Internal · External · Industry |
 | R2-03 | Architecture component diagram, each block explained | Level · Team | Internal · External |
 | R2-04 | ERD at all three levels (conceptual, logical, physical) | Level · Team | Internal · External |

@@ -120,7 +120,7 @@
       "role": "ProgramManager",
       "fr": "FR-ACD-01",
       "ok": 201,
-      "in": "`code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100, `startDate`, `endDate` (sau `startDate`) — bắt buộc; `baselineDeadline` (phải nằm trong khoảng kỳ), `status` (mặc định `Upcoming`)",
+      "in": "`code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100 — bắt buộc; `startDate`, `endDate` (sau `startDate`) — tuỳ chọn; `baselineDeadline` (nằm trong khoảng kỳ nếu kỳ có khai ngày), `status` (mặc định `Upcoming`)",
       "out": "Term mới, **đã tự tạo 7 phần OGA** theo syllabus (FR-ACD-07)",
       "err": "409 TERM_CODE_TAKEN · 400 BASELINE_DEADLINE_OUTSIDE_TERM · 403 FORBIDDEN_ROLE (token chưa có PM — chạy SET-07)",
       "body": {
@@ -132,7 +132,7 @@
         "status": "Active"
       },
       "capture": { "termId": "data.id" },
-      "note": "Đặt `status: \"Active\"` ngay — nhiều điều kiện của SCH, EVD và TRI chỉ chạy trên kỳ đang hoạt động. `baselineDeadline` là hạn chốt phiếu đăng ký của REG (`FR-REG-04`), bắt buộc phải nằm trong khoảng kỳ.\n\n**Tạo kỳ KHÔNG tự tạo mốc.** Chuỗi mốc dựng ở `ACD-16`…`ACD-24`, và mỗi mốc cần một khung đã `Published` — tức phải qua đợt 4 (FWK) trước."
+      "note": "Đặt `status: \"Active\"` ngay — nhiều điều kiện của SCH, EVD và TRI chỉ chạy trên kỳ đang hoạt động. `baselineDeadline` là hạn chốt phiếu đăng ký của REG (`FR-REG-04`), phải nằm trong khoảng kỳ vì body này có khai ngày.\n\n**Tạo kỳ KHÔNG tự tạo mốc.** Chuỗi mốc dựng ở `ACD-16`…`ACD-24`, và mỗi mốc cần một khung đã `Published` — tức phải qua đợt 4 (FWK) trước."
     },
     {
       "id": "SET-09",

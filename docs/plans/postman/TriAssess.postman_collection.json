@@ -433,7 +433,7 @@
               }
             ],
             "url": "{{baseUrl}}/terms",
-            "description": "**SET-08 — Tạo kỳ đầu tiên**\n\n- Quyền: ProgramManager · FR-ACD-01\n- Token: thừa hưởng collection — `Bearer {{token}}`\n- Gửi: `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100, `startDate`, `endDate` (sau `startDate`) — bắt buộc; `baselineDeadline` (phải nằm trong khoảng kỳ), `status` (mặc định `Upcoming`)\n- Nhận `201`: Term mới, **đã tự tạo 7 phần OGA** theo syllabus (FR-ACD-07)\n- Lỗi cần thử: 409 TERM_CODE_TAKEN · 400 BASELINE_DEADLINE_OUTSIDE_TERM · 403 FORBIDDEN_ROLE (token chưa có PM — chạy SET-07)\n\n> Đặt `status: \"Active\"` ngay — nhiều điều kiện của SCH, EVD và TRI chỉ chạy trên kỳ đang hoạt động. `baselineDeadline` là hạn chốt phiếu đăng ký của REG (`FR-REG-04`), bắt buộc phải nằm trong khoảng kỳ.\n\n**Tạo kỳ KHÔNG tự tạo mốc.** Chuỗi mốc dựng ở `ACD-16`…`ACD-24`, và mỗi mốc cần một khung đã `Published` — tức phải qua đợt 4 (FWK) trước.\n\nHợp đồng đầy đủ: `docs/api/acd.md`",
+            "description": "**SET-08 — Tạo kỳ đầu tiên**\n\n- Quyền: ProgramManager · FR-ACD-01\n- Token: thừa hưởng collection — `Bearer {{token}}`\n- Gửi: `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100 — bắt buộc; `startDate`, `endDate` (sau `startDate`) — tuỳ chọn; `baselineDeadline` (nằm trong khoảng kỳ nếu kỳ có khai ngày), `status` (mặc định `Upcoming`)\n- Nhận `201`: Term mới, **đã tự tạo 7 phần OGA** theo syllabus (FR-ACD-07)\n- Lỗi cần thử: 409 TERM_CODE_TAKEN · 400 BASELINE_DEADLINE_OUTSIDE_TERM · 403 FORBIDDEN_ROLE (token chưa có PM — chạy SET-07)\n\n> Đặt `status: \"Active\"` ngay — nhiều điều kiện của SCH, EVD và TRI chỉ chạy trên kỳ đang hoạt động. `baselineDeadline` là hạn chốt phiếu đăng ký của REG (`FR-REG-04`), phải nằm trong khoảng kỳ vì body này có khai ngày.\n\n**Tạo kỳ KHÔNG tự tạo mốc.** Chuỗi mốc dựng ở `ACD-16`…`ACD-24`, và mỗi mốc cần một khung đã `Published` — tức phải qua đợt 4 (FWK) trước.\n\nHợp đồng đầy đủ: `docs/api/acd.md`",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"code\": \"FA26\",\n  \"name\": \"Fall 2026\",\n  \"startDate\": \"2026-09-07\",\n  \"endDate\": \"2026-12-27\",\n  \"baselineDeadline\": \"2026-10-05T17:00:00Z\",\n  \"status\": \"Active\"\n}",
@@ -2160,10 +2160,10 @@
               }
             ],
             "url": "{{baseUrl}}/terms",
-            "description": "**ACD-03 — Tạo kỳ**\n\n- Quyền: ProgramManager · FR-ACD-01\n- Token: thừa hưởng collection — `Bearer {{token}}`\n- Gửi: `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100, `startDate`, `endDate` (sau `startDate`) — bắt buộc; `baselineDeadline` (phải nằm trong khoảng kỳ), `status` (mặc định `Upcoming`)\n- Nhận `201`: Term mới, **đã tự tạo 7 phần OGA** theo syllabus\n- Lỗi cần thử: 409 TERM_CODE_TAKEN · 400 BASELINE_DEADLINE_OUTSIDE_TERM\n\n> Kỳ này dùng làm **kỳ đích** cho ACD-25/26 (clone) và làm vật thử cho ACD-05 (xoá). Gửi lại `code` của kỳ đã tạo ở `SET-08` để lấy `TERM_CODE_TAKEN`.\n\nHợp đồng đầy đủ: `docs/api/acd.md`",
+            "description": "**ACD-03 — Tạo kỳ**\n\n- Quyền: ProgramManager · FR-ACD-01\n- Token: thừa hưởng collection — `Bearer {{token}}`\n- Gửi: `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100 — bắt buộc; `startDate`, `endDate` (sau `startDate`) — tuỳ chọn; `baselineDeadline` (nằm trong khoảng kỳ nếu kỳ có khai ngày), `status` (mặc định `Upcoming`)\n- Nhận `201`: Term mới, **đã tự tạo 7 phần OGA** theo syllabus\n- Lỗi cần thử: 409 TERM_CODE_TAKEN · 400 BASELINE_DEADLINE_OUTSIDE_TERM\n\n> Kỳ này dùng làm **kỳ đích** cho ACD-25/26 (clone) và làm vật thử cho ACD-05 (xoá). Gửi lại `code` của kỳ đã tạo ở `SET-08` để lấy `TERM_CODE_TAKEN`.\n\nHợp đồng đầy đủ: `docs/api/acd.md`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\",\n  \"startDate\": \"2027-05-10\",\n  \"endDate\": \"2027-08-29\"\n}",
+              "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2200,7 +2200,7 @@
               }
             ],
             "url": "{{baseUrl}}/terms/{{termId}}",
-            "description": "**ACD-04 — Sửa kỳ · đặt/gia hạn hạn baseline**\n\n- Quyền: ProgramManager · FR-ACD-01\n- Token: thừa hưởng collection — `Bearer {{token}}`\n- Gửi: Field không gửi hoặc `null` = **không đổi**: `name`, `startDate`, `endDate`, `baselineDeadline`, `clearBaselineDeadline` (không gửi cùng `baselineDeadline`), `status`\n- Nhận `200`: Term đã cập nhật\n- Lỗi cần thử: 400 BASELINE_DEADLINE_OUTSIDE_TERM\n\n> Đây là đường **gia hạn hạn chốt baseline** mà `REG-09` cần. Gửi `baselineDeadline` ngoài khoảng kỳ để lấy mã lỗi.\n\nHợp đồng đầy đủ: `docs/api/acd.md`",
+            "description": "**ACD-04 — Sửa kỳ · đặt/gia hạn hạn baseline**\n\n- Quyền: ProgramManager · FR-ACD-01\n- Token: thừa hưởng collection — `Bearer {{token}}`\n- Gửi: Field không gửi hoặc `null` = **không đổi**: `name`, `startDate`, `endDate`, `baselineDeadline`, `clearBaselineDeadline` (không gửi cùng `baselineDeadline`), `status`\n- Nhận `200`: Term đã cập nhật\n- Lỗi cần thử: 400 BASELINE_DEADLINE_OUTSIDE_TERM\n\n> Đây là đường **gia hạn hạn chốt baseline** mà `REG-09` cần. Gửi `baselineDeadline` ngoài khoảng kỳ để lấy mã lỗi (kỳ của `SET-08` có khai ngày).\n\nHợp đồng đầy đủ: `docs/api/acd.md`",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"baselineDeadline\": \"2026-12-15T17:00:00Z\"\n}",

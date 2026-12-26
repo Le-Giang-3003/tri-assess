@@ -18,8 +18,9 @@ export interface Term {
   id: number;
   code: string;
   name: string;
-  startDate: string;
-  endDate: string;
+  /** Tuỳ chọn ở API; giao diện không nhập và không hiện (docs/api/acd.md 3.0.0). */
+  startDate: string | null;
+  endDate: string | null;
   baselineDeadline: string | null;
   aiEnabled: boolean;
   status: TermStatus;
