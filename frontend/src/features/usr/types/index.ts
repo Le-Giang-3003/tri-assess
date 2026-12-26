@@ -39,6 +39,18 @@ export interface CreateUserBody {
   department?: string;
 }
 
+/** Body của `PUT /users/{id}` — thay toàn bộ, `null` là xoá giá trị cũ. */
+export interface UpdateUserBody {
+  email: string;
+  fullName: string;
+  studentCode: string | null;
+  major: string | null;
+  cohort: string | null;
+  gitHubUsername: string | null;
+  lecturerCode: string | null;
+  department: string | null;
+}
+
 export interface UserDetail {
   id: number;
   email: string;
@@ -71,6 +83,13 @@ export interface UserActivation {
   isActive: boolean;
   revokedSessionCount: number;
   activeAssignments: Assignments;
+}
+
+/** `temporaryPassword` là bản rõ, máy chủ chỉ trả đúng một lần. */
+export interface UserPasswordReset {
+  userId: number;
+  temporaryPassword: string;
+  revokedSessionCount: number;
 }
 
 export interface AuditLogItem {

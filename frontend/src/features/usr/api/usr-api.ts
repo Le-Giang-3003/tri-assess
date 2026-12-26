@@ -18,9 +18,11 @@ import type {
   PrivacyNoticeVersionSummary,
   StartPermissionReportRequest,
   SystemSetting,
+  UpdateUserBody,
   UserActivation,
   UserDetail,
   UserListItem,
+  UserPasswordReset,
   UserRoles,
 } from '../types';
 
@@ -286,6 +288,26 @@ export function useCreateUser() {
   });
 }
 
+/** SCR-11 · Sửa thông tin một tài khoản — FR-USR-01. */
+export function useUpdateUser(userId: number) {
+  const invalidate = useInvalidateUsers();
+  return useMutation({
+    mutationFn: (body: UpdateUserBody) =>
+      apiRequest<UserDetail>({ method: 'PUT', url: `/users/${userId}`, data: body }),
+    onSuccess: (user) => {
+      // Sửa chính mình thì tên trên thanh đầu trang đọc từ phiên, phải đổi theo.
+      const { session, setSession } = useSession.getState();
+      if (session?.user.id === user.id) {
+        setSession({
+          ...session,
+          user: { ...session.user, email: user.email, fullName: user.fullName },
+        });
+      }
+      return invalidate();
+    },
+  });
+}
+
 /** Cấp / thu hồi một role Admin hoặc ProgramManager — Lecturer, Student chỉ đến từ import. */
 export function useSetUserRole(userId: number) {
   const invalidate = useInvalidateUsers();
@@ -308,6 +330,18 @@ export function useSetUserActive(userId: number) {
         method: 'POST',
         url: `/users/${userId}/${active ? 'activate' : 'deactivate'}`,
       }),
+    onSuccess: invalidate,
+  });
+}
+
+/** SCR-11 · Cấp lại mật khẩu cho người dùng quên mật khẩu — FR-USR-01. */
+export function useResetUserPassword(userId: number) {
+  const invalidate = useInvalidateUsers();
+  return useMutation({
+    mutationFn: () =>
+      apiRequest<UserPasswordReset>({ method: 'POST', url: `/users/${userId}/password/reset` }),
+    // Không giữ mật khẩu bản rõ trong bộ nhớ đệm sau khi rời trang.
+    gcTime: 0,
     onSuccess: invalidate,
   });
 }

@@ -16,7 +16,7 @@ code (IDE tooltip, và checklist PR §5 #2 vẫn bắt mọi handler nêu mã FR
 interface vẫn ở `docs/api/<module>.md`; khi hai bên lệch thì file module đúng, vì nó được cập nhật
 từ code trong cùng PR (checklist §5 #12). Ở đây chỉ có ghi chú ngắn kèm ràng buộc phân quyền.
 
-Tính tới 2026-12-26 (commit cuối chạm vào `Controllers/`): **225 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
+Tính tới 2026-12-26 (commit cuối chạm vào `Controllers/`): **227 action** trên **40 controller class** trong 40 file có action (`ApiControllerBase.cs` không khai action nào nên không được đếm).
 
 **Ghi chú của từng module nằm ở file riêng** — `docs/api/endpoint-notes/<module>.md`. File này chỉ còn
 mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ cũng đang làm đúng một module, nên 11 phần còn lại chỉ làm trôi thanh cuộn.
@@ -26,7 +26,7 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 | Module | Ghi chú | Hợp đồng HTTP | Class | Action | Chỗ chưa chuẩn |
 | --- | --- | --- | ---: | ---: | ---: |
 | **AUTH** | [`endpoint-notes/auth.md`](endpoint-notes/auth.md) | [`auth.md`](auth.md) | 1 | 10 | — |
-| **USR** | [`endpoint-notes/usr.md`](endpoint-notes/usr.md) | [`usr.md`](usr.md) | 7 | 32 | — |
+| **USR** | [`endpoint-notes/usr.md`](endpoint-notes/usr.md) | [`usr.md`](usr.md) | 7 | 34 | — |
 | **ACD** | [`endpoint-notes/acd.md`](endpoint-notes/acd.md) | [`acd.md`](acd.md) | 5 | 30 | — |
 | **REG** | [`endpoint-notes/reg.md`](endpoint-notes/reg.md) | [`reg.md`](reg.md) | 4 | 21 | — |
 | **FWK** | [`endpoint-notes/fwk.md`](endpoint-notes/fwk.md) | [`fwk.md`](fwk.md) | 2 | 18 | — |
@@ -37,7 +37,7 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 | **AI** | [`endpoint-notes/ai.md`](endpoint-notes/ai.md) | [`ai.md`](ai.md) | 1 | 10 | — |
 | **TRI** | [`endpoint-notes/tri.md`](endpoint-notes/tri.md) | [`tri.md`](tri.md) | 4 | 28 | — |
 | **RPT** | [`endpoint-notes/rpt.md`](endpoint-notes/rpt.md) | [`rpt.md`](rpt.md) | 2 | 8 | — |
-| | | | **40** | **225** | **0** |
+| | | | **40** | **227** | **0** |
 
 ### 40 controller class, tra theo tên
 
@@ -50,7 +50,7 @@ mục lục và bảng *Chỗ chưa chuẩn*: người đọc ghi chú bao giờ
 |  | [`PrivacyNoticeController`](endpoint-notes/usr.md#privacynoticecontroller) | `/api/v1/privacy-notice` | 2 |
 |  | [`PermissionReportsController`](endpoint-notes/usr.md#permissionreportscontroller) | `/api/v1/reports/permission` | 5 |
 |  | [`SystemSettingsController`](endpoint-notes/usr.md#systemsettingscontroller) | `/api/v1/settings` | 3 |
-|  | [`UsersController`](endpoint-notes/usr.md#userscontroller) | `/api/v1/users` | 8 |
+|  | [`UsersController`](endpoint-notes/usr.md#userscontroller) | `/api/v1/users` | 10 |
 | **ACD** | [`ImportBatchesController`](endpoint-notes/acd.md#importbatchescontroller) | `/api/v1/import-batches` | 1 |
 |  | [`PeopleLookupController`](endpoint-notes/acd.md#peoplelookupcontroller) | `/api/v1/people-lookup` | 1 |
 |  | [`RoundsController`](endpoint-notes/acd.md#roundscontroller) | `/api/v1/rounds` | 8 |

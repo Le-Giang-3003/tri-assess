@@ -33,8 +33,10 @@ public sealed class UsrEndpointTests(ApiTestFixture fixture)
     [InlineData("GET", "/api/v1/users")]
     [InlineData("POST", "/api/v1/users")]
     [InlineData("GET", "/api/v1/users/1")]
+    [InlineData("PUT", "/api/v1/users/1")]
     [InlineData("PUT", "/api/v1/users/1/roles/ProgramManager")]
     [InlineData("POST", "/api/v1/users/1/deactivate")]
+    [InlineData("POST", "/api/v1/users/1/password/reset")]
     [InlineData("GET", "/api/v1/audit-logs?fromAt=2026-10-01T00:00:00Z&toAt=2026-10-02T00:00:00Z")]
     [InlineData("GET", "/api/v1/privacy-notice/versions")]
     [InlineData("GET", "/api/v1/privacy-notice/acknowledgements")]
@@ -63,6 +65,56 @@ public sealed class UsrEndpointTests(ApiTestFixture fixture)
         item.GetProperty("roles")[0].GetString().Should().Be("Admin");
         item.TryGetProperty("studentCode", out var code).Should().BeTrue("field rỗng trả null chứ không bị bỏ (§1.3)");
         code.ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    // ── PUT /users/{id} · Admin sửa thông tin tài khoản (FR-USR-01) ─────────────
+
+    [Fact]
+    public async Task Admin_sua_email_va_ho_ten_cua_nguoi_khac_nhan_200()
+    {
+        var admin = await ClientFor("usr-edit-admin@fpt.edu.vn", RoleNames.Ids.Admin);
+        var target = await Factory.CreateUserAsync("usr-edit-old@fpt.edu.vn", roleId: RoleNames.Ids.Admin);
+
+        var response = await admin.PutAsJsonAsync($"/api/v1/users/{target.Id}", new
+        {
+            email = "usr-edit-new@fpt.edu.vn",
+            fullName = "Tên Mới",
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var updated = await response.ReadAsync<JsonElement>();
+        updated.GetProperty("email").GetString().Should().Be("usr-edit-new@fpt.edu.vn");
+        updated.GetProperty("fullName").GetString().Should().Be("Tên Mới");
+    }
+
+    [Fact]
+    public async Task Sua_tai_khoan_thieu_ho_ten_thi_tra_VALIDATION_FAILED()
+    {
+        var admin = await ClientFor("usr-edit-invalid@fpt.edu.vn", RoleNames.Ids.Admin);
+
+        var response = await admin.PutAsJsonAsync("/api/v1/users/1", new { email = "a@fpt.edu.vn" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Code.Should().Be("VALIDATION_FAILED");
+    }
+
+    // ── POST /users/{id}/password/reset · Admin cấp lại mật khẩu (FR-USR-01) ────
+
+    [Fact]
+    public async Task Admin_cap_lai_mat_khau_thi_nguoi_dung_dang_nhap_duoc_bang_mat_khau_moi()
+    {
+        var admin = await ClientFor("usr-pwreset-admin@fpt.edu.vn", RoleNames.Ids.Admin);
+        var target = await Factory.CreateUserAsync("usr-pwreset@fpt.edu.vn", roleId: RoleNames.Ids.Student);
+
+        var response = await admin.PostAsync($"/api/v1/users/{target.Id}/password/reset", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Headers.CacheControl!.NoStore.Should().BeTrue();
+        var password = (await response.ReadAsync<JsonElement>()).GetProperty("temporaryPassword").GetString();
+
+        var login = await Factory.CreateClient().PostAsJsonAsync(
+            "/api/v1/auth/login", new { email = "usr-pwreset@fpt.edu.vn", password });
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     // ── POST /users · ngoại lệ hẹp của BR-06 (FR-USR-01) ────────────────────────
