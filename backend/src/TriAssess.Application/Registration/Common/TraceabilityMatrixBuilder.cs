@@ -27,6 +27,10 @@ namespace TriAssess.Application.Registration.Common;
 /// trong lúc đang chuẩn bị baseline; nhưng nói rằng đó là baseline thì sai, nên hai field được
 /// tách ra và frontend hiển thị rõ ma trận đang dựa trên bản nào.
 /// </para>
+/// <para>
+/// <b>Use case nối với tính năng theo MÃ, không theo id.</b> Mỗi phiên bản phiếu chép tính năng
+/// thành dòng mới (FR-REG-02), nên <c>UseCase.FeatureId</c> có thể còn trỏ dòng của bản cũ.
+/// </para>
 /// </remarks>
 public sealed class TraceabilityMatrixBuilder(IApplicationDbContext db, IDateTimeProvider clock)
 {
@@ -61,6 +65,7 @@ public sealed class TraceabilityMatrixBuilder(IApplicationDbContext db, IDateTim
         var useCases = await db.UseCases
             .AsNoTracking()
             .Where(u => u.TeamId == teamId)
+            .Include(u => u.Feature)
             .Include(u => u.WorkflowLinks)
             .ThenInclude(l => l.Workflow)
             .OrderBy(u => u.Code)
@@ -72,19 +77,15 @@ public sealed class TraceabilityMatrixBuilder(IApplicationDbContext db, IDateTim
         var frozenWorkflowCount = await db.DemoWorkflows
             .CountAsync(w => w.TeamId == teamId && w.FrozenAt != null, cancellationToken);
 
-        var byFeature = useCases
-            .Where(u => u.FeatureId is not null)
-            .GroupBy(u => u.FeatureId!.Value)
-            .ToDictionary(group => group.Key, group => group.ToList());
+        var byFeatureCode = useCases.ToLookup(u => u.Feature?.Code);
 
         var featureRows = features
-            .Select(feature => BuildFeatureRow(
-                feature,
-                byFeature.TryGetValue(feature.Id, out var linked) ? linked : []))
+            .Select(feature => BuildFeatureRow(feature, byFeatureCode[feature.Code].ToList()))
             .ToList();
 
+        // Gồm cả use case của tính năng đã bị bỏ khỏi phiếu: nó phải hiện ra để nhóm gắn lại.
         var unlinked = useCases
-            .Where(u => u.FeatureId is null)
+            .Where(u => features.All(f => f.Code != u.Feature?.Code))
             .Select(ToUseCaseRow)
             .ToList();
 

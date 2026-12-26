@@ -92,6 +92,26 @@ public sealed class TraceabilityMatrixTests : IDisposable
     }
 
     [Fact]
+    public async Task Co_phien_ban_phieu_moi_thi_use_case_van_theo_ma_tinh_nang()
+    {
+        var (teamId, leaderId, _, _) = Scenario();
+
+        var old = _db.AddRegistrationVersion(teamId, featureCodes: ["FR-01", "FR-02"]);
+        _db.AddUseCase(teamId, "UC-01", featureId: old.Features.Single(f => f.Code == "FR-01").Id);
+        _db.AddUseCase(teamId, "UC-02", featureId: old.Features.Single(f => f.Code == "FR-02").Id);
+
+        // Bản mới chép tính năng thành dòng MỚI (id khác) và bỏ FR-02.
+        _db.AddRegistrationVersion(teamId, sequence: 2, featureCodes: "FR-01");
+
+        var matrix = await Get(leaderId).Handle(new GetTraceabilityMatrixQuery(teamId), default);
+
+        matrix.Features.Should().ContainSingle()
+            .Which.UseCases.Select(u => u.Code).Should().Equal("UC-01");
+        matrix.UnlinkedUseCases.Select(u => u.Code).Should().Equal(
+            ["UC-02"], "tính năng của nó không còn trong phiếu, không được biến mất khỏi ma trận");
+    }
+
+    [Fact]
     public async Task Tinh_nang_co_use_case_nhom_khai_xong_nhung_demo_chua_dat_van_la_chua_hoan_thanh()
     {
         var (teamId, leaderId, _, _) = Scenario();

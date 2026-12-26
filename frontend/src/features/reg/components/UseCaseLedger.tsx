@@ -44,6 +44,10 @@ function UseCaseForm({
   const features = useTraceability(teamId);
   const [status, setStatus] = useState<UseCaseTeamStatus>(useCase?.teamStatus ?? 'NotStarted');
   const mutation = useCase ? patch : create;
+  // Theo mã, không theo id: phiên bản phiếu mới chép tính năng thành dòng có id khác.
+  const linkedId = features.data?.features.find(
+    (ft) => ft.code === useCase?.featureCode,
+  )?.featureId;
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -52,7 +56,9 @@ function UseCaseForm({
     const body: UseCaseBody = {
       name: formText(f, 'name'),
       featureId,
-      clearFeature: useCase && !featureId && useCase.featureId !== null ? true : undefined,
+      // Danh sách tính năng chưa tải xong thì ô trống không có nghĩa là "gỡ".
+      clearFeature:
+        features.data && useCase && !featureId && useCase.featureId !== null ? true : undefined,
       registeredInReport3: f.get('registeredInReport3') === 'on',
       transactionCount: Number(f.get('transactionCount')) || 1,
       teamStatus: status,
@@ -97,7 +103,13 @@ function UseCaseForm({
           className="lg:col-span-2"
         >
           {(a) => (
-            <Select {...a} name="featureId" defaultValue={useCase?.featureId ?? ''}>
+            // key: defaultValue chỉ áp lúc mount, mà các option tới sau khi tải xong.
+            <Select
+              {...a}
+              key={String(features.isSuccess)}
+              name="featureId"
+              defaultValue={linkedId ?? ''}
+            >
               <option value="">Chưa gắn</option>
               {features.data?.features.map((ft) => (
                 <option key={ft.featureId} value={ft.featureId}>
