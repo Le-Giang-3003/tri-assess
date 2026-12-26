@@ -1,20 +1,8 @@
 # TriAssess — SRS đã tách nhỏ để nạp context
 
-**Nguồn yêu cầu: `../reports/Report3_Software_Requirement_Specification_v1.1.docx`** (Giang chốt 26/12/2026). Khi file ở đây lệch với bản đó thì Report 3 v1.1 đúng, trừ các chỗ ở bảng dưới.
+**Nguồn yêu cầu: `../reports/Report3_Software_Requirement_Specification_v1.2.docx`** (Giang chốt 26/12/2026: Report 3 là nguồn). Khi file ở đây lệch với bản đó thì Report 3 v1.2 đúng.
 
-26 file dưới đây ban đầu trích từ bản 29/10/2026 (`../reports/old/Report3_Software_Requirement_Specification.md`) nên **giữ cách đánh số § và mã `SCR-*` của bản đó**. Ngày 26/12/2026 các quy tắc lệch đã được sửa theo v1.1. Phần v1.1 không có (tiêu chí chấp nhận, đặc tả use case, §5.5, §5.6) vẫn hiệu lực ở đây cho tới khi được đưa vào Report 3.
-
-**Chỗ cố ý chưa theo v1.1** — v1.1 đang cũ hơn code hoặc trái nguồn cao hơn, chờ sửa Report 3:
-
-| Yêu cầu | v1.1 ghi | Giữ ở đây | Vì sao |
-|---|---|---|---|
-| `FR-ACD-01` | Ngày kỳ học bắt buộc | Tuỳ chọn | Code đã đổi ngày 26/12 |
-| `FR-ACD-02` | Sai một dòng thì không ghi gì | Dòng hợp lệ vẫn được ghi | Code và Report 4 §3.4.4; chờ chốt |
-| `FR-OBS-08` | Sinh viên xem được dossier | Sinh viên không xem được | Code chặn 403 từ 25/12; chờ chốt |
-| `FR-OBS-11` | Biên bản còn sửa được sau `Approved` (ghi là hạn chế) | Khoá | Code đã khoá từ 25/12 |
-| `FR-TRI-12` | Thành viên hội đồng bất kỳ xác nhận | Reviewer ở mốc ràng buộc | Student Guide §VIII |
-| `BR-26` | Không nhắc actor | Phủ mọi actor chính | Guide v1.3 |
-| `NFR-20` | Access token | GitHub App | Phiếu đăng ký v1.2 |
+26 file dưới đây ban đầu trích từ bản 29/10/2026 (`../reports/old/Report3_Software_Requirement_Specification.md`) nên **giữ cách đánh số § và mã `SCR-*` của bản đó**; các quy tắc lệch đã được sửa theo Report 3 ngày 26/12/2026. Report 3 v1.2 đánh số khác: tiêu chí chấp nhận ở §5.7, đặc tả use case §5.6, mô hình đánh giá §5.5, bảng UC → FR §5.8, ràng buộc và giả định §5.9, vấn đề mở và hạn chế §5.4.3.
 
 **Bản tiếng Việt:** mỗi file dưới đây có một digest tóm tắt ở `../vi/<cùng-tên>.vi.md`. Digest là để **hiểu nhanh**, **không phải căn cứ** — file tiếng Anh ở đây thắng khi lệch. Sửa một file ở thư mục này thì **viết lại digest của nó** rồi chạy `./check-sync.sh --write-hashes` ở gốc repo, nếu không script sẽ báo đỏ.
 

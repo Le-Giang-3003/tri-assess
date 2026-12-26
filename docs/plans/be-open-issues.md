@@ -186,7 +186,7 @@ giới hạn còn lại, **đều không phải lỗi**, nhưng phải biết kh
 
 ### B11 🟠 Council 2 chưa lấy chế độ kết luận từ mốc nguồn
 
-Report 3 v1.1 §3.4.15 (nguồn yêu cầu, chốt 2026-12-26): Council 2 dùng chế độ kết luận của mốc nguồn. Code mặc
+Report 3 v1.2 §5.5.1 và §5.4.3 (nguồn yêu cầu, chốt 2026-12-26): Council 2 dùng chế độ kết luận của mốc nguồn. Code mặc
 định `ScoreMatrix` (`MilestoneLifecycle.cs`) và Council 2 không có khung riêng, nên mọi quyết định bị chặn bằng
 `409 ROUND_CRITERIA_NOT_CONFIGURED`. Cần đọc chế độ và khung từ mốc nguồn rồi mới bỏ chặn.
 

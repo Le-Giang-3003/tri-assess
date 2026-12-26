@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/20-fr-tri.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `20-fr-tri.md` · sha256 `a9b25c729978a9ed6dfc46b315d37ac9938c7d3b7cdd758cf678d232ab5a1522` |
+| Đồng bộ với | `20-fr-tri.md` · sha256 `af01f2dbd067e4242f99cc76c64db2869062cda7a3ef4031709ee976b6897605` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -18,7 +18,7 @@
 | --- | --- | --- | --- | --- |
 | `FR-TRI-01` | Suy ra quan sát | SYS | **Must** | Suy ra quan sát từ dữ liệu có cấu trúc và đầu ra của công cụ.<br>• **Theo bảng dẫn xuất của khung**; **tính lại khi dữ liệu nguồn đổi** |
 | `FR-TRI-02` | Tính kết quả nhận định (**TRI-2**) | SYS | **Must** | Tính kết quả nhận định bằng thuật toán **TRI-2**.<br>• **Lưu phiên bản thuật toán**.<br>• **Tính lại cho một nhóm trong 2 giây** (`NFR-03`) |
-| `FR-TRI-03` | Ma trận tam giác hoá | SUP, CNC, PM | **Must** | Hiện ma trận **nhận định × nguồn** kèm minh chứng và kết luận.<br>• **Ô xung đột được tô sáng**; **mỗi ô mở được minh chứng của nó trong tối đa ba cú nhấp** (`NFR-14`).<br>• **Cột Industry ẩn với thành viên hội đồng tới khi đánh giá bị khoá** (`BR-31`) |
+| `FR-TRI-03` | Ma trận tam giác hoá | SUP, CNC, PM | **Must** | Hiện ma trận **nhận định × nguồn** kèm minh chứng và kết luận.<br>• **Ô xung đột được tô sáng**; **mỗi ô mở được minh chứng của nó trong tối đa ba cú nhấp** (`NFR-14`).<br>• **Cột Industry ẩn với thành viên hội đồng tới khi đánh giá bị khoá** (`BR-31`).<br>• **Cột Internal ẩn với PM** không có phân công với nhóm hay lượt review; sinh viên bị từ chối |
 | `FR-TRI-04` | Xử lý xung đột nguồn | CNC | **Must** | Xử lý một xung đột bằng cách **chốt giá trị cuối kèm ghi chú**.<br>• **BẮT BUỘC trước khi gửi quyết định đi duyệt ở mốc ràng buộc** (`BR-32`); ở Review 1 và 2 **chỉ là cảnh báo cần xác nhận**.<br>• Giá trị cuối nằm **giữa giá trị thấp nhất và cao nhất các trụ đã ghi** (`BR-41`) |
 | `FR-TRI-05` | Tính kết luận gợi ý | SYS | **Must** | Tính kết luận gợi ý **cho nhóm và cho từng sinh viên**.<br>• **Nhóm:** mức trần **xấu nhất** trong các nhận định phạm vi nhóm (`BR-28`).<br>• **Sinh viên:** cái **xấu hơn** giữa kết luận của nhóm và mức trần của chính sinh viên đó (`BR-35`).<br>• **Liệt kê các nhận định gây ra từng mức trần**.<br>• **CHỈ chạy ở mốc có chế độ kết luận là claim ceiling** (`BR-27`) |
 | `FR-TRI-06` | Soạn quyết định của mốc | CNC | **Must** | Soạn quyết định: biên bản, kết luận của nhóm và của từng sinh viên, hạn sửa, action item.<br>• **KHÔNG BAO GIỜ tốt hơn gợi ý**; **xấu hơn thì cần ghi chú**; **kết luận của sinh viên không bao giờ tốt hơn kết luận của nhóm**.<br>• **`PassWithRevisions` đòi một hạn VÀ ít nhất một hạng mục bắt buộc**.<br>• **Ở mốc tư vấn (Review 1 và 2), bản ghi quyết định được tạo với ô kết luận TRỐNG và KHÔNG có kết luận của sinh viên**; **`BR-28` không áp dụng**.<br>• **Ở mốc bảo vệ, kết quả đến từ `FR-TRI-13`, KHÔNG từ `FR-TRI-05`**.<br>• Quyết định **lưu định danh và phiên bản khung NGAY LÚC SOẠN** (`FR-FWK-07`) và **nạp biên bản kèm TÊN từng tác giả** (`FR-OBS-11`) |
