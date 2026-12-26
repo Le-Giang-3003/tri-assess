@@ -11,7 +11,7 @@ import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ROUTES } from '@/constants/routes';
-import { formatCount, formatDate, formatDateTime } from '@/lib/format';
+import { formatCount, formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import {
@@ -246,11 +246,6 @@ export default function TermDetailPage() {
                   <StatusTag tone={t.status === 'Active' ? 'success' : 'neutral'}>
                     {TERM_STATUS_LABEL[t.status]}
                   </StatusTag>
-                </Row>
-                <Row label="Thời gian">
-                  <span className="figures">
-                    {formatDate(t.startDate)} – {formatDate(t.endDate)}
-                  </span>
                 </Row>
                 <Row label="Hạn chốt baseline">
                   {t.baselineDeadline ? (

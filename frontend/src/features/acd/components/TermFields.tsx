@@ -37,33 +37,9 @@ export function TermFields({ term }: { term?: Term }) {
           />
         )}
       </Field>
-      <Field label="Bắt đầu">
-        {(a) => (
-          <Input
-            {...a}
-            type="date"
-            name="startDate"
-            required={!term}
-            defaultValue={term?.startDate}
-            className="figures h-9"
-          />
-        )}
-      </Field>
-      <Field label="Kết thúc">
-        {(a) => (
-          <Input
-            {...a}
-            type="date"
-            name="endDate"
-            required={!term}
-            defaultValue={term?.endDate}
-            className="figures h-9"
-          />
-        )}
-      </Field>
       <Field
         label="Hạn chốt baseline (giờ Việt Nam)"
-        hint="GVHD chỉ chốt baseline phiếu đăng ký trước hạn này"
+        hint="GVHD chỉ chốt baseline phiếu đăng ký trước hạn này. Nên đặt sau Review 2, trước Hội đồng 1.1; chưa có lịch thì để trống"
       >
         {(a) => (
           <Input

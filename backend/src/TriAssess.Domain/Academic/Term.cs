@@ -24,13 +24,18 @@ public class Term : IAuditable
 
     public string Name { get; set; } = null!;
 
-    public DateOnly StartDate { get; set; }
-
-    /// <summary>Ràng buộc database: phải <c>&gt; StartDate</c> (FR-ACD-01).</summary>
-    public DateOnly EndDate { get; set; }
+    /// <summary>
+    /// Tuỳ chọn: kỳ đồ án kéo tới Hội đồng 2 ở học kỳ kế tiếp nên không khớp ngày của một học kỳ.
+    /// </summary>
+    public DateOnly? StartDate { get; set; }
 
     /// <summary>
-    /// Hạn chốt baseline phiếu đăng ký (cuối tuần 6, BR-25). <c>null</c> = PM chưa đặt, và khi
+    /// Tuỳ chọn. Ràng buộc database: có đủ hai ngày thì phải <c>&gt; StartDate</c> (FR-ACD-01).
+    /// </summary>
+    public DateOnly? EndDate { get; set; }
+
+    /// <summary>
+    /// Hạn chốt baseline phiếu đăng ký (BR-25). <c>null</c> = PM chưa đặt, và khi
     /// chưa đặt thì FR-REG-05 không có mốc nào để so — nó phải tự từ chối chốt baseline.
     /// </summary>
     public DateTime? BaselineDeadline { get; set; }

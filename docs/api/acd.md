@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Phiên bản | **2.1.0** · 2026-12-24 |
+| Phiên bản | **3.0.0** · 2026-12-26 |
 | Trạng thái | ✅ Đã hiện thực — 28 endpoint, `FR-ACD-01`…`09` và tra cứu người để phân công |
 | Quy ước chung | [README.md](README.md) — envelope, lỗi dùng chung, phân trang, việc chạy nền |
 
@@ -86,7 +86,7 @@ Endpoint này phục vụ chọn thành viên, GVHD và người thay thế tron
 | `id` | `int` | | |
 | `code` | `string` | | Ví dụ `"FA26"`, luôn chữ hoa |
 | `name` | `string` | | |
-| `startDate`, `endDate` | `date` | | |
+| `startDate`, `endDate` | `date` | ✔ | Tuỳ chọn, giao diện không dùng; `null` = kỳ không khai ngày |
 | `baselineDeadline` | `datetime` | ✔ | Hạn chốt baseline phiếu đăng ký; `null` = chưa đặt |
 | `aiEnabled` | `bool` | | Công tắc AI của kỳ (Admin sửa ở module AI) |
 | `status` | `TermStatus` | | |
@@ -197,7 +197,7 @@ Một điều kiện của một bước chuyển trạng thái.
 | --- | --- | --- | --- |
 | `q` | `string` | | Tìm trong mã và tên kỳ |
 | `status` | `TermStatus` | | |
-| `sort` | `string` | | `code` · `name` · `startDate`, thêm `-` để giảm dần. Mặc định: **kỳ mới nhất trước** |
+| `sort` | `string` | | `code` · `name` · `startDate`, thêm `-` để giảm dần. Mặc định: **kỳ mới tạo trước** |
 
 **Response `200`** — `data: Term[]`
 
@@ -205,8 +205,8 @@ Một điều kiện của một bước chuyển trạng thái.
 [
   {
     "id": 2, "code": "FA26", "name": "Fall 2026",
-    "startDate": "2026-09-08", "endDate": "2026-12-20",
-    "baselineDeadline": "2026-10-04T17:00:00Z", "aiEnabled": true, "status": "Active",
+    "startDate": null, "endDate": null,
+    "baselineDeadline": "2026-11-16T16:59:00Z", "aiEnabled": true, "status": "Active",
     "teamCount": 42, "roundCount": 5, "createdAt": "2026-08-20T02:00:00Z"
   }
 ]
@@ -226,13 +226,13 @@ Một điều kiện của một bước chuyển trạng thái.
 | --- | --- | --- | --- |
 | `code` | `string` | ✔ | ≤ 10, chỉ chữ và số; server đổi sang chữ hoa |
 | `name` | `string` | ✔ | ≤ 100 |
-| `startDate` | `date` | ✔ | |
-| `endDate` | `date` | ✔ | Sau `startDate` |
-| `baselineDeadline` | `datetime` | | Nằm trong khoảng của kỳ; đặt sau cũng được |
+| `startDate` | `date` | | |
+| `endDate` | `date` | | Gửi cả hai thì phải sau `startDate` |
+| `baselineDeadline` | `datetime` | | Đặt sau cũng được. Kỳ có khai ngày thì phải nằm trong khoảng đó |
 | `status` | `TermStatus` | | Mặc định `Upcoming` |
 
 ```json
-{ "code": "SP27", "name": "Spring 2027", "startDate": "2027-01-05", "endDate": "2027-04-25" }
+{ "code": "SP27", "name": "Spring 2027" }
 ```
 
 **Response `201`** — `Term`.
@@ -242,7 +242,7 @@ Một điều kiện của một bước chuyển trạng thái.
 | HTTP | `code` | Khi nào | Frontend nên làm gì |
 | --- | --- | --- | --- |
 | 409 | `TERM_CODE_TAKEN` | Mã kỳ đã có | Báo lỗi ở ô `code` |
-| 400 | `BASELINE_DEADLINE_OUTSIDE_TERM` | `baselineDeadline` ngoài khoảng của kỳ | Báo lỗi ở ô hạn baseline |
+| 400 | `BASELINE_DEADLINE_OUTSIDE_TERM` | Kỳ có khai ngày và `baselineDeadline` nằm ngoài khoảng đó | Báo lỗi ở ô hạn baseline |
 
 ### `PATCH /terms/{id}`
 
@@ -253,7 +253,7 @@ Một điều kiện của một bước chuyển trạng thái.
 | Field | Kiểu | Ràng buộc |
 | --- | --- | --- |
 | `name` | `string` | ≤ 100, không rỗng |
-| `startDate`, `endDate` | `date` | Sau khi áp, `endDate` vẫn phải sau `startDate` |
+| `startDate`, `endDate` | `date` | Sau khi áp mà có đủ hai ngày thì `endDate` phải sau `startDate` |
 | `baselineDeadline` | `datetime` | Đặt hoặc gia hạn |
 | `clearBaselineDeadline` | `bool` | `true` = **gỡ** hạn baseline. Không gửi cùng `baselineDeadline` |
 | `status` | `TermStatus` | |
@@ -885,7 +885,7 @@ export type FrameworkStrategy = 'KeepVersion' | 'LatestPublished';
 export type CheckStatus = 'Passed' | 'Failed' | 'Warning' | 'Deferred';
 
 export interface Term {
-  id: number; code: string; name: string; startDate: string; endDate: string;
+  id: number; code: string; name: string; startDate: string | null; endDate: string | null;
   baselineDeadline: string | null; aiEnabled: boolean; status: TermStatus;
   teamCount: number; roundCount: number; createdAt: string;
 }
@@ -983,6 +983,7 @@ export type AcdErrorCode =
 
 | Phiên bản | Ngày | Thay đổi | Frontend cần làm |
 | --- | --- | --- | --- |
+| 3.0.0 | 2026-12-26 | **⚠ Phá vỡ tương thích** — `startDate` và `endDate` của `Term` đổi kiểu thành **nullable**, và là tuỳ chọn ở `POST /terms`: kỳ đồ án kéo tới Hội đồng 2 (khoảng tuần 19) nên không khớp ngày của một học kỳ. Hai phép kiểm theo ngày chỉ chạy khi kỳ có khai ngày. `GET /terms` mặc định xếp kỳ mới tạo trước | Đổi kiểu hai field sang `string \| null`; bỏ ô nhập và chỗ hiện ngày kỳ |
 | 2.1.0 | 2026-12-24 | **Thành phần hội đồng mặc định của mốc mới theo `BR-09`**: `EligibilityCommittee` có 3 `Reviewer` (không còn `Chair`, `Secretary`); `DefenseCommittee` và `SecondDefense` có 1 `Chair`, 1 `Secretary`, 3 `Reviewer`. Hình dạng request và response không đổi; mốc đã tạo giữ nguyên thành phần đang lưu | Không phải sửa kiểu dữ liệu. Đừng giả định Hội đồng 1.1 có Chủ tịch hay Thư ký: đọc `councilRoles` của mốc |
 | 2.0.0 | 2026-12-11 | **⚠ Phá vỡ tương thích** — `members[].studentCode`, `members[].email`, `supervisors[].lecturerCode` và `supervisors[].email` của `TeamDetail` đổi kiểu thành **nullable**. Ở `GET /teams/{id}` chúng là `null` với người không có quan hệ với nhóm (không phải PM/Admin, không phải thành viên, không phải GVHD của nhóm, không ngồi hội đồng của một lượt còn hiệu lực của nhóm) — trước đây endpoint trả email và mã của mọi sinh viên cho **bất kỳ** tài khoản đã đăng nhập, mà `id` nhóm là số tuần tự (`NFR-05` lớp 2). Quyền vẫn là `any`, không thêm mã lỗi, không thêm `403`; `fullName` **không** bị che. `PATCH /teams/{id}` và `PATCH /teams/{id}/description` không đổi hành vi | Khai lại bốn field là `string \| null` ở `TeamMember` / `TeamSupervisor`. Màn `SCR-21` phải chịu được `null`: ẩn ô mã và email, hoặc hiện `—`. Chỗ nào dùng `email` để dựng link `mailto:` phải kiểm `null` trước |
 | 1.2.0 | 2026-11-24 | Thêm `GET /people-lookup` — tra cứu người để phân công, chỉ `ProgramManager` *(endpoint này vào `develop` ở PR #33 mà **không** tăng phiên bản; dòng này ghi lại nó khi merge)* | Dùng được cho picker chọn thành viên, GVHD và người thay thế trong hội đồng |

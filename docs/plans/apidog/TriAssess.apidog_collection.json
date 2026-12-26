@@ -1318,7 +1318,7 @@
         },
         {
           "name": "SET-08 · POST /terms",
-          "description": "**SET-08 — Tạo kỳ đầu tiên** · 6 ca\n\n- Quyền: ProgramManager · FR-ACD-01\n- Gửi: `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100, `startDate`, `endDate` (sau `startDate`) — bắt buộc; `baselineDeadline` (phải nằm trong khoảng kỳ), `status` (mặc định `Upcoming`)\n- Nhận `201`: Term mới, **đã tự tạo 7 phần OGA** theo syllabus (FR-ACD-07)\n\n> Đặt `status: \"Active\"` ngay — nhiều điều kiện của SCH, EVD và TRI chỉ chạy trên kỳ đang hoạt động. `baselineDeadline` là hạn chốt phiếu đăng ký của REG (`FR-REG-04`), bắt buộc phải nằm trong khoảng kỳ.\n\n**Tạo kỳ KHÔNG tự tạo mốc.** Chuỗi mốc dựng ở `ACD-16`…`ACD-24`, và mỗi mốc cần một khung đã `Published` — tức phải qua đợt 4 (FWK) trước.\n\nHợp đồng đầy đủ: `docs/api/acd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**SET-08 — Tạo kỳ đầu tiên** · 6 ca\n\n- Quyền: ProgramManager · FR-ACD-01\n- Gửi: `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100 — bắt buộc; `startDate`, `endDate` (sau `startDate`) — tuỳ chọn; `baselineDeadline` (nằm trong khoảng kỳ nếu kỳ có khai ngày), `status` (mặc định `Upcoming`)\n- Nhận `201`: Term mới, **đã tự tạo 7 phần OGA** theo syllabus (FR-ACD-07)\n\n> Đặt `status: \"Active\"` ngay — nhiều điều kiện của SCH, EVD và TRI chỉ chạy trên kỳ đang hoạt động. `baselineDeadline` là hạn chốt phiếu đăng ký của REG (`FR-REG-04`), phải nằm trong khoảng kỳ vì body này có khai ngày.\n\n**Tạo kỳ KHÔNG tự tạo mốc.** Chuỗi mốc dựng ở `ACD-16`…`ACD-24`, và mỗi mốc cần một khung đã `Published` — tức phải qua đợt 4 (FWK) trước.\n\nHợp đồng đầy đủ: `docs/api/acd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "SET-08.OK · 201 · Tạo kỳ đầu tiên",
@@ -1366,7 +1366,7 @@
                   }
                 ],
                 "url": "{{baseUrl}}/terms",
-                "description": "**SET-08.OK** · Happy path · mong đợi `201` · token *Inherit* — `Bearer {{token}}` của tài khoản vừa đăng nhập\n\n**Data input.** Body JSON mẫu đã có trong request. `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100, `startDate`, `endDate` (sau `startDate`) — bắt buộc; `baselineDeadline` (phải nằm trong khoảng kỳ), `status` (mặc định `Upcoming`)\n\n**Expected output.** `201` · `data` = Term mới, **đã tự tạo 7 phần OGA** theo syllabus (FR-ACD-07)\n\n**Notes.** FR-ACD-01 · Đặt `status: \"Active\"` ngay — nhiều điều kiện của SCH, EVD và TRI chỉ chạy trên kỳ đang hoạt động. `baselineDeadline` là hạn chốt phiếu đăng ký của REG (`FR-REG-04`), bắt buộc phải nằm trong khoảng kỳ.\n\n**Tạo kỳ KHÔNG tự tạo mốc.** Chuỗi mốc dựng ở `ACD-16`…`ACD-24`, và mỗi mốc cần một khung đã `Published` — tức phải qua đợt 4 (FWK) trước.",
+                "description": "**SET-08.OK** · Happy path · mong đợi `201` · token *Inherit* — `Bearer {{token}}` của tài khoản vừa đăng nhập\n\n**Data input.** Body JSON mẫu đã có trong request. `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100 — bắt buộc; `startDate`, `endDate` (sau `startDate`) — tuỳ chọn; `baselineDeadline` (nằm trong khoảng kỳ nếu kỳ có khai ngày), `status` (mặc định `Upcoming`)\n\n**Expected output.** `201` · `data` = Term mới, **đã tự tạo 7 phần OGA** theo syllabus (FR-ACD-07)\n\n**Notes.** FR-ACD-01 · Đặt `status: \"Active\"` ngay — nhiều điều kiện của SCH, EVD và TRI chỉ chạy trên kỳ đang hoạt động. `baselineDeadline` là hạn chốt phiếu đăng ký của REG (`FR-REG-04`), phải nằm trong khoảng kỳ vì body này có khai ngày.\n\n**Tạo kỳ KHÔNG tự tạo mốc.** Chuỗi mốc dựng ở `ACD-16`…`ACD-24`, và mỗi mốc cần một khung đã `Published` — tức phải qua đợt 4 (FWK) trước.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"code\": \"FA26\",\n  \"name\": \"Fall 2026\",\n  \"startDate\": \"2026-09-07\",\n  \"endDate\": \"2026-12-27\",\n  \"baselineDeadline\": \"2026-10-05T17:00:00Z\",\n  \"status\": \"Active\"\n}",
@@ -10889,7 +10889,7 @@
         },
         {
           "name": "ACD-03 · POST /terms",
-          "description": "**ACD-03 — Tạo kỳ** · 6 ca\n\n- Quyền: ProgramManager · FR-ACD-01\n- Gửi: `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100, `startDate`, `endDate` (sau `startDate`) — bắt buộc; `baselineDeadline` (phải nằm trong khoảng kỳ), `status` (mặc định `Upcoming`)\n- Nhận `201`: Term mới, **đã tự tạo 7 phần OGA** theo syllabus\n\n> Kỳ này dùng làm **kỳ đích** cho ACD-25/26 (clone) và làm vật thử cho ACD-05 (xoá). Gửi lại `code` của kỳ đã tạo ở `SET-08` để lấy `TERM_CODE_TAKEN`.\n\nHợp đồng đầy đủ: `docs/api/acd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**ACD-03 — Tạo kỳ** · 6 ca\n\n- Quyền: ProgramManager · FR-ACD-01\n- Gửi: `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100 — bắt buộc; `startDate`, `endDate` (sau `startDate`) — tuỳ chọn; `baselineDeadline` (nằm trong khoảng kỳ nếu kỳ có khai ngày), `status` (mặc định `Upcoming`)\n- Nhận `201`: Term mới, **đã tự tạo 7 phần OGA** theo syllabus\n\n> Kỳ này dùng làm **kỳ đích** cho ACD-25/26 (clone) và làm vật thử cho ACD-05 (xoá). Gửi lại `code` của kỳ đã tạo ở `SET-08` để lấy `TERM_CODE_TAKEN`.\n\nHợp đồng đầy đủ: `docs/api/acd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "ACD-03.OK · 201 · Tạo kỳ",
@@ -10937,7 +10937,7 @@
                   }
                 ],
                 "url": "{{baseUrl}}/terms",
-                "description": "**ACD-03.OK** · Happy path · mong đợi `201` · token `{{tokenPm}}`\n\n**Data input.** Body JSON mẫu đã có trong request. `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100, `startDate`, `endDate` (sau `startDate`) — bắt buộc; `baselineDeadline` (phải nằm trong khoảng kỳ), `status` (mặc định `Upcoming`)\n\n**Expected output.** `201` · `data` = Term mới, **đã tự tạo 7 phần OGA** theo syllabus\n\n**Notes.** FR-ACD-01 · Kỳ này dùng làm **kỳ đích** cho ACD-25/26 (clone) và làm vật thử cho ACD-05 (xoá). Gửi lại `code` của kỳ đã tạo ở `SET-08` để lấy `TERM_CODE_TAKEN`.",
+                "description": "**ACD-03.OK** · Happy path · mong đợi `201` · token `{{tokenPm}}`\n\n**Data input.** Body JSON mẫu đã có trong request. `code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100 — bắt buộc; `startDate`, `endDate` (sau `startDate`) — tuỳ chọn; `baselineDeadline` (nằm trong khoảng kỳ nếu kỳ có khai ngày), `status` (mặc định `Upcoming`)\n\n**Expected output.** `201` · `data` = Term mới, **đã tự tạo 7 phần OGA** theo syllabus\n\n**Notes.** FR-ACD-01 · Kỳ này dùng làm **kỳ đích** cho ACD-25/26 (clone) và làm vật thử cho ACD-05 (xoá). Gửi lại `code` của kỳ đã tạo ở `SET-08` để lấy `TERM_CODE_TAKEN`.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -10950,7 +10950,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\",\n  \"startDate\": \"2027-05-10\",\n  \"endDate\": \"2027-08-29\"\n}",
+                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -10996,7 +10996,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\",\n  \"startDate\": \"2027-05-10\",\n  \"endDate\": \"2027-08-29\"\n}",
+                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11049,7 +11049,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\",\n  \"startDate\": \"2027-05-10\",\n  \"endDate\": \"2027-08-29\"\n}",
+                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11107,7 +11107,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": 123456,\n  \"name\": \"Summer 2027\",\n  \"startDate\": \"2027-05-10\",\n  \"endDate\": \"2027-08-29\"\n}",
+                  "raw": "{\n  \"code\": 123456,\n  \"name\": \"Summer 2027\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11160,7 +11160,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\",\n  \"startDate\": \"2027-05-10\",\n  \"endDate\": \"2027-08-29\"\n}",
+                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11213,7 +11213,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\",\n  \"startDate\": \"2027-05-10\",\n  \"endDate\": \"2027-08-29\"\n}",
+                  "raw": "{\n  \"code\": \"SU27\",\n  \"name\": \"Summer 2027\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11226,7 +11226,7 @@
         },
         {
           "name": "ACD-04 · PATCH /terms/{{termId}}",
-          "description": "**ACD-04 — Sửa kỳ · đặt/gia hạn hạn baseline** · 6 ca\n\n- Quyền: ProgramManager · FR-ACD-01\n- Gửi: Field không gửi hoặc `null` = **không đổi**: `name`, `startDate`, `endDate`, `baselineDeadline`, `clearBaselineDeadline` (không gửi cùng `baselineDeadline`), `status`\n- Nhận `200`: Term đã cập nhật\n\n> Đây là đường **gia hạn hạn chốt baseline** mà `REG-09` cần. Gửi `baselineDeadline` ngoài khoảng kỳ để lấy mã lỗi.\n\nHợp đồng đầy đủ: `docs/api/acd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**ACD-04 — Sửa kỳ · đặt/gia hạn hạn baseline** · 6 ca\n\n- Quyền: ProgramManager · FR-ACD-01\n- Gửi: Field không gửi hoặc `null` = **không đổi**: `name`, `startDate`, `endDate`, `baselineDeadline`, `clearBaselineDeadline` (không gửi cùng `baselineDeadline`), `status`\n- Nhận `200`: Term đã cập nhật\n\n> Đây là đường **gia hạn hạn chốt baseline** mà `REG-09` cần. Gửi `baselineDeadline` ngoài khoảng kỳ để lấy mã lỗi (kỳ của `SET-08` có khai ngày).\n\nHợp đồng đầy đủ: `docs/api/acd.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "ACD-04.OK · 200 · Sửa kỳ · đặt/gia hạn hạn baseline",
@@ -11256,7 +11256,7 @@
                   }
                 ],
                 "url": "{{baseUrl}}/terms/{{termId}}",
-                "description": "**ACD-04.OK** · Happy path · mong đợi `200` · token `{{tokenPm}}`\n\n**Data input.** Body JSON mẫu đã có trong request. Field không gửi hoặc `null` = **không đổi**: `name`, `startDate`, `endDate`, `baselineDeadline`, `clearBaselineDeadline` (không gửi cùng `baselineDeadline`), `status`\n\n**Expected output.** `200` · `data` = Term đã cập nhật\n\n**Notes.** FR-ACD-01 · Đây là đường **gia hạn hạn chốt baseline** mà `REG-09` cần. Gửi `baselineDeadline` ngoài khoảng kỳ để lấy mã lỗi.",
+                "description": "**ACD-04.OK** · Happy path · mong đợi `200` · token `{{tokenPm}}`\n\n**Data input.** Body JSON mẫu đã có trong request. Field không gửi hoặc `null` = **không đổi**: `name`, `startDate`, `endDate`, `baselineDeadline`, `clearBaselineDeadline` (không gửi cùng `baselineDeadline`), `status`\n\n**Expected output.** `200` · `data` = Term đã cập nhật\n\n**Notes.** FR-ACD-01 · Đây là đường **gia hạn hạn chốt baseline** mà `REG-09` cần. Gửi `baselineDeadline` ngoài khoảng kỳ để lấy mã lỗi (kỳ của `SET-08` có khai ngày).",
                 "auth": {
                   "type": "bearer",
                   "bearer": [

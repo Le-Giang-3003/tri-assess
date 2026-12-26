@@ -9,7 +9,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
-import { formatCount, formatDate, formatDateTime } from '@/lib/format';
+import { formatCount, formatDateTime } from '@/lib/format';
 
 import { useCreateTerm, useTerms } from '../api/acd-api';
 import { TermFields } from '../components/TermFields';
@@ -81,14 +81,13 @@ export default function TermsPage() {
                     aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"
                     tabIndex={0}
                   >
-                    <table className="ledger min-w-[720px]">
+                    <table className="ledger min-w-[600px]">
                       <caption className="sr-only">
                         Các kỳ học; mở một kỳ để sửa kỳ và phần OGA
                       </caption>
                       <thead>
                         <tr className="border-border text-muted-foreground border-b text-left text-xs">
                           <th scope="col">Kỳ</th>
-                          <th scope="col">Thời gian</th>
                           <th scope="col">Hạn baseline</th>
                           <th scope="col">Trạng thái</th>
                           <th scope="col" className="num">
@@ -109,9 +108,6 @@ export default function TermsPage() {
                               >
                                 <span className="figures">{t.code}</span> · {t.name}
                               </Link>
-                            </td>
-                            <td className="figures whitespace-nowrap">
-                              {formatDate(t.startDate)} – {formatDate(t.endDate)}
                             </td>
                             <td className="figures whitespace-nowrap">
                               {t.baselineDeadline ? (
