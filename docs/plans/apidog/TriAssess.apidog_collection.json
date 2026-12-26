@@ -24950,13 +24950,13 @@
                   }
                 ],
                 "url": "{{baseUrl}}/demo-workflows/{{demoWorkflowId}}",
-                "description": "**REG-16.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint).\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `Lecturer` | `Student`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
+                "description": "**REG-16.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenAdmin}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenAdmin}}` — Admin (không có role của endpoint).\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `Lecturer` | `Student`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{tokenStudent}}",
+                      "value": "{{tokenAdmin}}",
                       "type": "string"
                     }
                   ]
@@ -50925,7 +50925,7 @@
         },
         {
           "name": "ANL-02 · POST /teams/{{teamId}}/repository/sync",
-          "description": "**ANL-02 — Đồng bộ ngay commit và pull request** · 8 ca\n\n- Quyền: ProgramManager | Lecturer +supervisor(team) · FR-ANL-01\n- Gửi: Không có body\n- Nhận `200`: RepositorySyncResult { repositoryId, fullName, newCommitCount, newCommitFileCount, pullRequestCount, syncedAt, unavailableReason: **luôn `null` ở endpoint này** }\n\n> **Hẹp hơn đường đọc có chủ ý**: mỗi lần bấm tiêu hạn mức API GitHub dùng chung cho cả hệ thống — **sinh viên không gọi được**. `newCommitCount: 0` là kết quả bình thường, không phải lỗi. Chạy hai lần liên tiếp để lấy `429`; gọi trên một nhóm chưa chạy `EVD-11` để lấy `REPOSITORY_NOT_REGISTERED`.\n\nHợp đồng đầy đủ: `docs/api/anl.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
+          "description": "**ANL-02 — Đồng bộ ngay commit và pull request** · 8 ca\n\n- Quyền: ProgramManager | Lecturer +supervisor(team) | Student +leader(team) · FR-ANL-01\n- Gửi: Không có body\n- Nhận `200`: RepositorySyncResult { repositoryId, fullName, newCommitCount, newCommitFileCount, pullRequestCount, syncedAt, unavailableReason: **luôn `null` ở endpoint này** }\n\n> **Hẹp hơn đường đọc có chủ ý**: mỗi lần bấm tiêu hạn mức API GitHub dùng chung cho cả hệ thống — trong nhóm **chỉ leader** gọi được. `newCommitCount: 0` là kết quả bình thường, không phải lỗi. Chạy hai lần liên tiếp để lấy `429`; gọi trên một nhóm chưa chạy `EVD-11` để lấy `REPOSITORY_NOT_REGISTERED`.\n\nHợp đồng đầy đủ: `docs/api/anl.md` · ghi chú từ code: `docs/api/endpoint-notes.md`",
           "item": [
             {
               "name": "ANL-02.OK · 200 · Đồng bộ ngay commit và pull request",
@@ -50950,7 +50950,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/teams/{{teamId}}/repository/sync",
-                "description": "**ANL-02.OK** · Happy path · mong đợi `200` · token `{{tokenPm}}`\n\n**Data input.** Không có body\n\n**Expected output.** `200` · `data` = RepositorySyncResult { repositoryId, fullName, newCommitCount, newCommitFileCount, pullRequestCount, syncedAt, unavailableReason: **luôn `null` ở endpoint này** }\n\n**Notes.** FR-ANL-01 · **Hẹp hơn đường đọc có chủ ý**: mỗi lần bấm tiêu hạn mức API GitHub dùng chung cho cả hệ thống — **sinh viên không gọi được**. `newCommitCount: 0` là kết quả bình thường, không phải lỗi. Chạy hai lần liên tiếp để lấy `429`; gọi trên một nhóm chưa chạy `EVD-11` để lấy `REPOSITORY_NOT_REGISTERED`.",
+                "description": "**ANL-02.OK** · Happy path · mong đợi `200` · token `{{tokenPm}}`\n\n**Data input.** Không có body\n\n**Expected output.** `200` · `data` = RepositorySyncResult { repositoryId, fullName, newCommitCount, newCommitFileCount, pullRequestCount, syncedAt, unavailableReason: **luôn `null` ở endpoint này** }\n\n**Notes.** FR-ANL-01 · **Hẹp hơn đường đọc có chủ ý**: mỗi lần bấm tiêu hạn mức API GitHub dùng chung cho cả hệ thống — trong nhóm **chỉ leader** gọi được. `newCommitCount: 0` là kết quả bình thường, không phải lỗi. Chạy hai lần liên tiếp để lấy `429`; gọi trên một nhóm chưa chạy `EVD-11` để lấy `REPOSITORY_NOT_REGISTERED`.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -51021,13 +51021,13 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/teams/{{teamId}}/repository/sync",
-                "description": "**ANL-02.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenStudent}}` — sinh viên (không có role của endpoint).\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `ProgramManager` | `Lecturer`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
+                "description": "**ANL-02.403R** · 403 — lớp 1 `NFR-05` (role) · mong đợi `403` `FORBIDDEN_ROLE` · token `{{tokenAdmin}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenAdmin}}` — Admin (không có role của endpoint).\n\n**Expected output.** `403` `FORBIDDEN_ROLE` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 1 của `NFR-05` — role tài khoản. Endpoint đòi `ProgramManager` | `Lecturer` | `Student`. Trả `404` ở đây là **sai**: sai role thì người gọi vẫn được biết endpoint tồn tại.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{tokenStudent}}",
+                      "value": "{{tokenAdmin}}",
                       "type": "string"
                     }
                   ]
@@ -51060,13 +51060,13 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/teams/{{teamId}}/repository/sync",
-                "description": "**ANL-02.403A** · 403 — lớp 2 `NFR-05` (phân công) · mong đợi `403` `FORBIDDEN_ASSIGNMENT` · token `{{tokenOtherLecturer}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenOtherLecturer}}` — giảng viên KHÔNG phải GVHD/phản biện của nhóm này, trong khi path vẫn trỏ chính nhóm của ca `OK`.\n\n**Expected output.** `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/anl.md` nói endpoint này thuộc loại nào.",
+                "description": "**ANL-02.403A** · 403 — lớp 2 `NFR-05` (phân công) · mong đợi `403` `FORBIDDEN_ASSIGNMENT` · token `{{tokenOtherStudent}}`\n\n**Data input.** Y hệt ca `OK` nhưng token là `{{tokenOtherStudent}}` — sinh viên của một nhóm KHÁC, trong khi path vẫn trỏ chính nhóm của ca `OK`.\n\n**Expected output.** `403` `FORBIDDEN_ASSIGNMENT` · ProblemDetails RFC 9457 — bắt theo field `code`, KHÔNG theo `title` (§1.4).\n\n**Notes.** Lớp 2 của `NFR-05` — phân công (`IAssignmentGuard`). **Mã này khác `FORBIDDEN_ROLE`, đừng gộp.** Endpoint nào cố ý che sự tồn tại của tài nguyên thì `404 NOT_FOUND` mới đúng; bảng lỗi ở `docs/api/anl.md` nói endpoint này thuộc loại nào.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{tokenOtherLecturer}}",
+                      "value": "{{tokenOtherStudent}}",
                       "type": "string"
                     }
                   ]

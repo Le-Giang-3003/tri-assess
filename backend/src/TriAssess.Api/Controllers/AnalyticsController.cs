@@ -63,13 +63,13 @@ public sealed class AnalyticsController(ISender sender) : ApiControllerBase
     /// FR-ANL-01 · Đồng bộ ngay commit và pull request của một nhóm.
     /// </summary>
     /// <remarks>
-    /// Chỉ <c>ProgramManager</c> hoặc GVHD của nhóm — hẹp hơn đường đọc vì mỗi lần bấm tiêu hạn
-    /// mức API của GitHub dùng chung cho cả hệ thống.
+    /// Chỉ <c>ProgramManager</c>, GVHD hoặc leader của nhóm — hẹp hơn đường đọc vì mỗi lần bấm
+    /// tiêu hạn mức API của GitHub dùng chung cho cả hệ thống.
     /// Lỗi: REPOSITORY_NOT_REGISTERED · REPOSITORY_SYNC_TOO_SOON ·
     /// ANALYTICS_PROVIDER_UNAVAILABLE · NOT_FOUND · FORBIDDEN_ROLE · FORBIDDEN_ASSIGNMENT.
     /// </remarks>
     [HttpPost("teams/{teamId:int}/repository/sync")]
-    [Authorize(Roles = $"{RoleNames.ProgramManager},{RoleNames.Lecturer}")]
+    [Authorize(Roles = $"{RoleNames.ProgramManager},{RoleNames.Lecturer},{RoleNames.Student}")]
     [ProducesResponseType<ApiResponse<RepositorySyncResultDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

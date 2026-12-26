@@ -392,6 +392,10 @@ function denyRoleToken(facts) {
   if (facts.required.length === 1 && facts.required[0] === 'Student') {
     return { variable: 'tokenLecturer', who: 'giảng viên (không có role `Student`)' };
   }
+  // Sinh viên cũng gọi được thì token sinh viên không cho ra ca bị chặn.
+  if (facts.required.includes('Student') && !facts.required.includes('Admin')) {
+    return { variable: 'tokenAdmin', who: 'Admin (không có role của endpoint)' };
+  }
   if (facts.required.length) return { variable: 'tokenStudent', who: 'sinh viên (không có role của endpoint)' };
   return null;
 }

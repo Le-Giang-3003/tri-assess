@@ -43,7 +43,7 @@ chỉ lúc đó mới biết đủ bộ khoá.
 
 | Method | Path | Auth | FR | Pri | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| `POST` | `/teams/{id}/repository/sync` | `ProgramManager` \| `+supervisor(team)` | `FR-ANL-01` | Must | Theo yêu cầu; job nền mỗi 6 giờ; **tăng dần**, biết rate limit |
+| `POST` | `/teams/{id}/repository/sync` | `ProgramManager` \| `+supervisor(team)` \| `+leader(team)` | `FR-ANL-01` | Must | Theo yêu cầu; job nền mỗi 6 giờ; **tăng dần**, biết rate limit |
 | `GET` | `/submissions/{id}/analytics-snapshot` | `+supervisor(team)` \| `ProgramManager`; `+council(session) +judgment-locked` | `FR-ANL-02` | Must | Ghi lại **phiên bản công cụ** |
 | `GET` | `/teams/{id}/analytics` | `+supervisor(team)` \| `ProgramManager` \| `+member(team)`; `+council(session) +judgment-locked` | `FR-ANL-03` | Must | **Loại trừ commit merge**; nhóm chỉ xem nhóm mình. **`403 FORBIDDEN_BEFORE_JUDGMENT_LOCK`** cho hội đồng của nhóm chưa khoá (`BR-31`) |
 | `GET` | `/metric-definitions` | `any` | `FR-ANL-03` | Must | Công thức, đơn vị, hướng tốt, nhận định được nuôi (ISO/IEC/IEEE 15939) |

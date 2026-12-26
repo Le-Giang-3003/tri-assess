@@ -390,14 +390,25 @@ public sealed class RepositorySyncTests
     }
 
     [Fact]
-    public async Task Sinh_vien_khong_dong_bo_duoc_du_la_leader()
+    public async Task Leader_dong_bo_duoc_nhom_minh()
     {
-        // Hẹp hơn đường đọc có chủ ý: đồng bộ tiêu hạn mức API dùng chung, và nhóm không cần nó —
-        // job nền chạy mỗi 6 giờ và dashboard của họ đọc dữ liệu đã đồng bộ.
         using var f = new AnalyticsFixture().AsLeader();
+
+        var result = await f.SyncCommand().Handle(new SyncRepositoryCommand(f.Team.Id), default);
+
+        result.RepositoryId.Should().Be(f.Repository.Id);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Thanh_vien_thuong_va_sinh_vien_nhom_khac_khong_dong_bo_duoc(bool isMember)
+    {
+        using var f = isMember ? new AnalyticsFixture().AsMember() : new AnalyticsFixture().AsOutsider();
 
         var act = () => f.SyncCommand().Handle(new SyncRepositoryCommand(f.Team.Id), default);
 
-        await act.Should().ThrowAsync<ForbiddenException>();
+        var error = (await act.Should().ThrowAsync<ForbiddenException>()).Which;
+        error.Code.Should().Be(ErrorCodes.ForbiddenAssignment);
     }
 }
