@@ -1,5 +1,4 @@
 import { BRANCH_W } from './branch';
-import { createFireworks } from './fireworks';
 import { GRASS_H, type Meadow, paintGrass } from './grass';
 import {
   clamp,
@@ -9,15 +8,14 @@ import {
   linear,
   PEACH,
   peachPetal,
-  type Point,
   radial,
   settle,
   sheet,
   smooth,
   TAU,
 } from './paint';
-import { drawPupil, type Pose } from './pupil';
 import { type Scene, spaceBelowCard, type Stage } from './stage';
+import { createButterflies, createSwallows } from './wings';
 
 const MEADOW: Meadow = {
   layers: [
@@ -28,9 +26,27 @@ const MEADOW: Meadow = {
   petal: peachPetal,
   petals: PEACH,
 };
-const WISH = 'Chúc Mừng Năm Mới';
-const SCROLL_W = 74;
-const SCROLL_H = 316;
+const STRING_W = 126;
+const STRING_H = 336;
+/** Từng quả trong dây pháo, từ trên xuống: tâm x, tâm y, góc nghiêng (độ). */
+const CRACKERS: readonly (readonly [number, number, number])[] = [
+  [-19, 24, 44],
+  [31, 29, -39],
+  [-9, 52, 27],
+  [18, 57, -13],
+  [-37, 84, 33],
+  [1, 98, 2],
+  [-23, 127, 9],
+  [24, 124, -16],
+  [-6, 157, 28],
+  [19, 178, -17],
+  [2, 195, -1],
+  [-23, 221, 20],
+  [21, 235, -29],
+  [-18, 259, 33],
+  [9, 256, -17],
+  [-10, 303, 7],
+];
 /** Bao lì xì treo ở đầu các nhánh đào: vị trí theo toạ độ tờ vẽ cành, độ dài dây, lệch nhịp. */
 const ENVELOPES: readonly (readonly [number, number, number, number])[] = [
   [124, 154, 20, 0],
@@ -38,59 +54,80 @@ const ENVELOPES: readonly (readonly [number, number, number, number])[] = [
   [372, 224, 6, 3.1],
 ];
 
-/** Liễn đỏ viết chữ thư pháp, mỗi từ một dòng, hai đầu có trục gỗ. */
-function paintScroll(): HTMLCanvasElement {
-  const [canvas, g] = sheet(SCROLL_W + 16, SCROLL_H + 60, 3);
-  g.translate(8, 6);
-  g.save();
-  g.shadowColor = 'rgba(120,20,20,.35)';
-  g.shadowBlur = 18;
-  g.shadowOffsetY = 9;
-  g.fillStyle = linear(g, [0, 0, SCROLL_W, 0], [0, '#b81420'], [0.5, '#e0262f'], [1, '#b81420']);
-  g.fillRect(4, 6, SCROLL_W - 8, SCROLL_H - 12);
-  g.restore();
-  g.strokeStyle = '#ffd766';
-  g.lineWidth = 1.4;
-  g.strokeRect(9, 15, SCROLL_W - 18, SCROLL_H - 30);
-  g.lineWidth = 0.7;
-  g.strokeRect(12, 18, SCROLL_W - 24, SCROLL_H - 36);
-  for (const y of [0, SCROLL_H - 9]) {
-    g.fillStyle = linear(g, [0, y, 0, y + 9], [0, '#ffe08a'], [0.5, '#d99a2b'], [1, '#8f5a12']);
+/** Dây pháo đỏ: các quả xếp so le quanh một sợi ngòi. */
+function paintCrackers(): HTMLCanvasElement {
+  const [canvas, g] = sheet(STRING_W, STRING_H, 3);
+  g.translate(STRING_W / 2, 0);
+  g.lineCap = 'round';
+  g.strokeStyle = '#b9791f';
+  g.lineWidth = 1.6;
+  line(g, 0, 0, 2, 100, 0, 200, -8, 282);
+  for (const [x, y, angle] of CRACKERS) {
+    g.save();
+    g.translate(x, y);
+    g.rotate((angle * Math.PI) / 180);
+    g.save();
+    g.shadowColor = 'rgba(110,10,16,.35)';
+    g.shadowBlur = 9;
+    g.shadowOffsetY = 5;
+    g.fillStyle = linear(
+      g,
+      [-10, 0, 10, 0],
+      [0, '#c4121c'],
+      [0.35, '#f5333a'],
+      [0.6, '#e8202a'],
+      [1, '#ad0f19'],
+    );
     g.beginPath();
-    g.roundRect(-3, y, SCROLL_W + 6, 9, 4);
+    g.roundRect(-10, -26, 20, 52, 4);
     g.fill();
+    g.restore();
+    disc(g, 0, -21.5, 7.6, 2.8, '#ff8a3d');
+    disc(g, 0, -21.5, 4.6, 1.3, '#ffc078');
+    g.fillStyle = '#ffd766';
+    g.fillRect(-10, 16, 20, 2);
+    g.restore();
   }
-  // Hoa đào ở đầu và cuối liễn.
-  for (const y of [36, SCROLL_H - 36]) {
-    for (let i = 0; i < 5; i++) {
-      g.save();
-      g.translate(SCROLL_W / 2, y);
-      g.rotate((i * TAU) / 5);
-      g.scale(10, 10);
-      peachPetal(g, ['#ffd766', '#ffe9a8', '#fff6d6', '#e0a020']);
-      g.restore();
-    }
-  }
-  const words = WISH.split(' ');
-  g.fillStyle = '#ffe08a';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.shadowColor = 'rgba(90,0,0,.5)';
-  g.shadowBlur = 3;
-  g.shadowOffsetY = 2;
-  const step = (SCROLL_H - 116) / words.length;
-  words.forEach((word, i) => {
-    g.font = `italic 700 ${word.length > 3 ? 18 : 22}px Cambria, 'Times New Roman', serif`;
-    g.fillText(word, SCROLL_W / 2, 58 + step * (i + 0.5));
-  });
-  g.shadowColor = 'transparent';
-  for (let i = -4; i <= 4; i++) {
-    g.strokeStyle = i % 2 ? '#e0262f' : '#ffd766';
-    g.lineWidth = 1.5;
-    line(g, SCROLL_W / 2, SCROLL_H, SCROLL_W / 2 + i * 1.6, SCROLL_H + 40 - Math.abs(i) * 2);
-  }
-  disc(g, SCROLL_W / 2, SCROLL_H + 4, 5, 5, '#ffd766');
   return settle(canvas);
+}
+
+/** Đầu ngòi đang cháy: hoa lửa toé quanh và xác pháo đỏ rơi lả tả. */
+function drawBurningEnd(g: Ctx, t: number) {
+  for (let i = 0; i < 11; i++) {
+    const k = (t * 0.42 + i / 11) % 1;
+    const side = Math.sin(i * 2.4);
+    g.save();
+    g.globalAlpha = 1 - k ** 3;
+    g.translate(side * (8 + 34 * k) + Math.sin(t * 2.6 + i) * 4, 8 - 16 * k + 118 * k * k);
+    g.rotate(t * (2 + (i % 3)) + i);
+    g.scale(1, Math.cos(t * 5 + i * 1.7));
+    g.fillStyle = i % 4 ? '#e8202a' : '#ffc23d';
+    g.fillRect(-3, -2, 6, 4);
+    g.restore();
+  }
+  const glow = 0.75 + 0.25 * Math.sin(t * 23);
+  disc(
+    g,
+    0,
+    0,
+    20,
+    20,
+    radial(
+      g,
+      [0, 0, 0, 0, 0, 20],
+      [0, `rgba(255,196,70,${0.85 * glow})`],
+      [1, 'rgba(255,140,30,0)'],
+    ),
+  );
+  g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const a = (i * TAU) / 9 + Math.sin(t * 17 + i * 4) * 0.35;
+    const r = 8 + 9 * Math.abs(Math.sin(t * 19 + i * 2.3));
+    g.strokeStyle = i % 2 ? '#ff9f1c' : '#ffcf3f';
+    g.lineWidth = 1.5;
+    line(g, Math.cos(a) * 3, Math.sin(a) * 3, Math.cos(a) * r, Math.sin(a) * r);
+  }
+  disc(g, 0, 0, 3, 3, '#fff6cf');
 }
 
 /** Bao lì xì đỏ có nắp và đồng tiền vàng, cao 44, gốc toạ độ ở giữa mép trên. */
@@ -119,163 +156,12 @@ function drawEnvelope(g: Ctx) {
   g.restore();
 }
 
-/** Sáng mùng Một: hai bạn nhỏ mặc áo dài đốt pháo hoa, liễn chúc Tết và bao lì xì treo trên cành. */
+/** Sáng mùng Một: chim én lượn, bướm bay trên bãi cỏ, dây pháo đỏ và bao lì xì treo trên cành. */
 export function createTet(stage: Stage): Scene {
-  const scroll = paintScroll();
+  const crackers = paintCrackers();
+  const drawButterflies = createButterflies(stage);
   let grass: HTMLCanvasElement | null = null;
   let rise = (_x: number) => 0;
-
-  /** Chỗ đặt giàn pháo và cỡ hai bạn; `null` khi khoảng giữa chữ và thẻ quá hẹp. */
-  const spot = () => {
-    const from = stage.textRight + 22;
-    const to = stage.card.x - 6;
-    if (!stage.wide || to - from <= 150) return null;
-    const size = Math.min(1.3 * clamp(stage.scale, 0.72, 1.35), (to - from) / 178);
-    const x = (from + to) / 2;
-    return { x, y: stage.height - rise(x) + 3, size };
-  };
-  const fireworks = createFireworks(stage, () => {
-    const s = spot();
-    return s && ([s.x, s.y - 34 * s.size] as Point);
-  });
-
-  const drawLauncher = (g: Ctx, t: number, x: number, y: number, size: number) => {
-    g.save();
-    g.translate(x, y);
-    g.scale(size, size);
-    disc(g, 0, 0, 27, 4.5, 'rgba(50,60,30,.25)');
-    // Khói mỏng bay lên từ miệng ống.
-    for (let i = 0; i < 4; i++) {
-      const k = (t * 0.35 + i / 4) % 1;
-      const r = 5 + k * 17;
-      const sx = Math.sin(k * 5 + i) * 7 * k;
-      const sy = -36 - k * 62;
-      disc(
-        g,
-        sx,
-        sy,
-        r,
-        r,
-        radial(
-          g,
-          [sx, sy, 0, sx, sy, r],
-          [0, `rgba(170,160,175,${0.32 * (1 - k)})`],
-          [1, 'rgba(170,160,175,0)'],
-        ),
-      );
-    }
-    for (const [bx, h, color] of [
-      [-13, 27, '#f59f00'],
-      [13, 27, '#4f46e5'],
-      [0, 34, '#e03131'],
-    ] as const) {
-      g.fillStyle = linear(
-        g,
-        [bx - 6.5, 0, bx + 6.5, 0],
-        [0, color],
-        [0.4, '#ffd8c2'],
-        [0.55, color],
-        [1, color],
-      );
-      g.fillRect(bx - 6.5, -h, 13, h);
-      disc(g, bx, -h, 6.5, 2, '#5b2333');
-      g.fillStyle = '#ffd43b';
-      g.fillRect(bx - 6.5, -h + 6, 13, 2.4);
-      g.fillRect(bx - 6.5, -7, 13, 2.4);
-    }
-    g.restore();
-  };
-
-  /** Bạn nam cầm nén hương châm pháo, bạn nữ giơ bao lì xì reo mừng. */
-  const drawChildren = (g: Ctx, t: number, x: number, size: number) => {
-    const boy: Pose = {
-      time: t,
-      lean: 0.06 + 0.03 * Math.sin(t * 1.7),
-      hop: 0,
-      head: -0.16 + 0.1 * Math.sin(t * 1.1),
-      happy: Math.sin(t * 0.9) > 0,
-      legs: [
-        [0.2, 0.06],
-        [-0.2, -0.24],
-      ],
-      arms: [
-        [1.05, 1.42 + 0.05 * Math.sin(t * 3)],
-        [-0.35, 0.1],
-      ],
-    };
-    const bx = x - 62 * size;
-    const by = stage.height - rise(bx) + 3;
-    drawPupil(g, bx, by, size, 1, boy, {
-      hair: '#1f1712',
-      shoes: '#3b2a4a',
-      aoDai: ['#3b5bdb', '#27409f'],
-    });
-    // Nén hương nối từ bàn tay phải tới miệng ống.
-    g.save();
-    g.translate(bx, by);
-    g.scale(size, size);
-    g.strokeStyle = '#9c4a2f';
-    g.lineWidth = 1.6;
-    line(g, 25, -59, 43, -47);
-    const glow = 0.7 + 0.3 * Math.sin(t * 9);
-    disc(
-      g,
-      43,
-      -47,
-      7,
-      7,
-      radial(
-        g,
-        [43, -47, 0, 43, -47, 7],
-        [0, `rgba(255,150,40,${glow})`],
-        [1, 'rgba(255,120,30,0)'],
-      ),
-    );
-    disc(g, 43, -47, 1.7, 1.7, '#ffef9f');
-    g.restore();
-
-    const gx = x + 62 * size;
-    const gy = stage.height - rise(gx) + 3;
-    const hop = 9 * Math.max(0, Math.sin(t * 4.6)) ** 1.2;
-    const wave = 0.16 * Math.sin(t * 6);
-    drawPupil(
-      g,
-      gx,
-      gy,
-      size,
-      1,
-      {
-        time: t,
-        lean: 0,
-        hop,
-        head: 0.07 * Math.sin(t * 2.3),
-        happy: true,
-        facing: true,
-        legs: [
-          [0.1, 0.03],
-          [-0.1, -0.03],
-        ],
-        arms: [
-          [2.1 + wave, 2.75 + wave],
-          [-2.1 + wave, -2.75 + wave],
-        ],
-      },
-      { girl: true, hair: '#3a241a', shoes: '#c2182b', aoDai: ['#e8323f', '#a8142a'] },
-    );
-    g.save();
-    g.translate(gx, gy);
-    g.scale(size, size);
-    // Bao lì xì trong bàn tay đang vẫy.
-    g.translate(
-      -7.5 - Math.sin(2.1 - wave) * 13 - Math.sin(2.75 - wave) * 13,
-      -65 - hop + Math.cos(2.1 - wave) * 13 + Math.cos(2.75 - wave) * 13,
-    );
-    g.rotate(wave - 0.3);
-    g.scale(0.42, 0.42);
-    g.translate(0, -34);
-    drawEnvelope(g);
-    g.restore();
-  };
 
   return {
     layout() {
@@ -289,14 +175,10 @@ export function createTet(stage: Stage): Scene {
         (1 + 0.1 * Math.sin(x * 0.012));
       grass = wide ? paintGrass(stage, rise, MEADOW) : null;
     },
-    sky: fireworks.sky,
-    ground(g, t) {
+    sky: createSwallows(stage),
+    ground(g) {
       const { width, height } = stage;
       if (grass) g.drawImage(grass, 0, height - GRASS_H, width, GRASS_H);
-      const s = spot();
-      if (!s) return;
-      drawLauncher(g, t, s.x, s.y, s.size);
-      drawChildren(g, t, s.x, s.size);
     },
     hanging(g, t) {
       const { card, scale, branchScale: k, width, height, wide } = stage;
@@ -325,20 +207,22 @@ export function createTet(stage: Stage): Scene {
       }
       const margin = width - card.x - card.w;
       if (wide && margin > 78) {
-        const s = Math.min(z, (margin - 22) / SCROLL_W);
+        const s = Math.min(z, (margin - 10) / STRING_W);
         const top = Math.max(card.y - 26, 150 * k);
         g.save();
         g.translate(width - margin / 2, 0);
-        g.rotate(Math.sin(t * 0.8) * 0.012 + stage.wind * 0.0004);
+        g.rotate(Math.sin(t * 0.8) * 0.014 + stage.wind * 0.0005);
         g.strokeStyle = '#d99a2b';
         g.lineWidth = 1.3;
-        line(g, 0, 40 * k, 0, top - 20 * s);
-        line(g, -SCROLL_W * 0.44 * s, top + 3, 0, top - 20 * s, SCROLL_W * 0.44 * s, top + 3);
+        line(g, 0, 40 * k, 0, top + 4);
         g.translate(0, top);
         g.scale(s, s);
-        g.drawImage(scroll, -SCROLL_W / 2 - 8, -6, SCROLL_W + 16, SCROLL_H + 60);
+        g.drawImage(crackers, -STRING_W / 2, 0, STRING_W, STRING_H);
+        g.translate(-13, STRING_H - 6);
+        drawBurningEnd(g, t);
         g.restore();
       }
+      drawButterflies(g, t);
       g.restore();
     },
   };
