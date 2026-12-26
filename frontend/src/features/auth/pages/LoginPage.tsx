@@ -47,7 +47,11 @@ export default function LoginPage() {
       <div className="login-panel">
         <div className="login-panel-heading">
           <h1>{mode === 'forgot' ? 'Quên mật khẩu?' : 'Đăng nhập'}</h1>
-          {mode === 'forgot' && <p>Khôi phục quyền truy cập tài khoản của bạn.</p>}
+          <p>
+            {mode === 'forgot'
+              ? 'Khôi phục quyền truy cập tài khoản của bạn.'
+              : 'Dùng tài khoản Google Workspace của trường.'}
+          </p>
         </div>
 
         {endedReason && (
@@ -68,8 +72,6 @@ export default function LoginPage() {
           <div className="login-options">
             <div className="space-y-2">
               <GoogleSignInButton pending={googlePending} onClick={() => void signInWithGoogle()} />
-              <p className="login-google-hint">Sử dụng tài khoản Google Workspace của bạn.</p>
-
               {googleError && (
                 <ProblemNotice
                   error={googleError}
@@ -91,7 +93,7 @@ export default function LoginPage() {
             >
               <summary className="login-divider">
                 <span className="login-more-label">
-                  Chọn đăng nhập bằng phương thức khác
+                  Hoặc dùng mật khẩu
                   <ChevronDown className="login-more-chevron" aria-hidden="true" />
                 </span>
               </summary>

@@ -128,6 +128,9 @@ export function PasswordSignInForm({
               <Eye className="size-4" aria-hidden="true" />
             )}
           </button>
+          <button type="button" onClick={onForgot} className="login-text-button login-forgot">
+            Quên mật khẩu?
+          </button>
         </div>
         {form.formState.errors.password && (
           <p id="password-error" className="text-destructive text-xs">
@@ -152,22 +155,16 @@ export function PasswordSignInForm({
         />
       )}
 
-      <div className="login-password-actions">
-        <Button
-          type="submit"
-          disabled={signIn.isPending || locked}
-          className="login-secondary-button"
-          aria-busy={signIn.isPending}
-        >
-          {signIn.isPending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
-          <span>{signIn.isPending ? 'Đang đăng nhập…' : 'Đăng nhập'}</span>
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Button>
-
-        <button type="button" onClick={onForgot} className="login-text-button">
-          Quên mật khẩu?
-        </button>
-      </div>
+      <Button
+        type="submit"
+        disabled={signIn.isPending || locked}
+        className="login-secondary-button"
+        aria-busy={signIn.isPending}
+      >
+        {signIn.isPending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+        <span>{signIn.isPending ? 'Đang đăng nhập…' : 'Đăng nhập'}</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Button>
     </form>
   );
 }

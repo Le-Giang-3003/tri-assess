@@ -27,7 +27,6 @@ export function AuthLayout({ children, backdrop }: { children: ReactNode; backdr
         </main>
         <aside className="login-intro" aria-labelledby="login-intro-title">
           <div className="login-intro-copy">
-            <p className="login-eyebrow">Đánh giá học thuật · Đối chiếu bằng chứng</p>
             <h2 id="login-intro-title">
               <span className="login-headline">Đánh giá đồ án tốt nghiệp</span>{' '}
               <span className="login-discipline">Kỹ thuật Phần mềm</span>
@@ -39,7 +38,6 @@ export function AuthLayout({ children, backdrop }: { children: ReactNode; backdr
           </div>
           <figure className="login-illustration">
             <AssessmentTriangle compact />
-            <figcaption>Ba nguồn tham chiếu trong khung đánh giá</figcaption>
           </figure>
           <ul className="login-highlights">
             <li>
