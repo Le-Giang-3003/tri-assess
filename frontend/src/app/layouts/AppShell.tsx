@@ -359,7 +359,7 @@ export function AppShell() {
               </div>
               {collapsed && <div className="flex justify-center pb-2">{toggleButton}</div>}
 
-              <div className="flex-1 overflow-y-auto py-4">
+              <div className="relative flex-1 overflow-y-auto py-4">
                 <SideNav roles={navRoles} collapsed={collapsed} />
               </div>
 
@@ -458,7 +458,7 @@ export function AppShell() {
                 Đóng
               </Dialog.Close>
             </div>
-            <div className="flex-1 overflow-y-auto py-4">
+            <div className="relative flex-1 overflow-y-auto py-4">
               <SideNav roles={navRoles} onNavigate={() => setNavOpen(false)} />
               <div className="border-border mx-3 mt-6 border-t px-3 pt-4">
                 <MilestoneTimeline onNavigate={() => setNavOpen(false)} />
