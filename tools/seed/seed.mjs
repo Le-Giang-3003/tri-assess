@@ -143,7 +143,7 @@ await login('admin', ADMIN_EMAIL); // vai nằm trong claim
 
 stage('3. Kỳ học + import giảng viên, nhóm');
 const termId = (await must('term', 'admin', 'POST', '/terms', {
-  code: 'FA26', name: practice ? practiceTerm : 'Fall 2026', startDate: ymd(day(-70)), endDate: ymd(day(90)), baselineDeadline: iso(day(30)), status: 'Active',
+  code: 'FA26', name: practice ? practiceTerm : 'Fall 2026', baselineDeadline: iso(day(30)), status: 'Active',
 })).data.id;
 const lecCsv = ['email,lecturerCode,fullName,department', ...LECTURERS.map(l => `${l.email},${l.code},${l.name},SE`), 'pm@fpt.edu.vn,PM001,Program Manager,SE'].join('\n');
 const teamCsv = ['projectCode,nameEn,nameVi,studentEmail,studentCode,studentFullName,isLeader,major,cohort,supervisorEmail,secondSupervisorEmail'];

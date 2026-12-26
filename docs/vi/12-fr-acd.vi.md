@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/12-fr-acd.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `12-fr-acd.md` · sha256 `5d21ae94ee923a02c47763b2f931668e8655c31fb9c10142c170bbefd970cbe4` |
+| Đồng bộ với | `12-fr-acd.md` · sha256 `51fce5c9cca9727a3a7ace353a7a0d6f5d2e3ab62dbfa705eef81d0d7e4773c3` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -12,7 +12,7 @@ Module này **khai quy trình của kỳ**. Đổi mốc, thành phần hội đ
 
 | ID | Function | Actor | Ưu tiên | Yêu cầu và tiêu chí chấp nhận |
 | --- | --- | --- | --- | --- |
-| `FR-ACD-01` | Quản lý kỳ | PM | **Must** | Quản lý kỳ, kể cả **hạn baseline**.<br>• Ngày kết thúc **sau** ngày bắt đầu.<br>• **PM đặt và gia hạn** hạn baseline.<br>• **Bật/tắt AI theo kỳ vẫn thuộc về ADM** (`FR-AI-05`) |
+| `FR-ACD-01` | Quản lý kỳ | PM | **Must** | Quản lý kỳ, kể cả **hạn baseline**.<br>• Ngày bắt đầu và kết thúc **tuỳ chọn**; có đủ hai ngày thì ngày kết thúc **sau** ngày bắt đầu.<br>• **PM đặt và gia hạn** hạn baseline.<br>• **Bật/tắt AI theo kỳ vẫn thuộc về ADM** (`FR-AI-05`) |
 | `FR-ACD-02` | Import danh sách nhóm | PM | **Must** | Import danh sách nhóm của kỳ (nhóm, sinh viên, leader, GVHD).<br>• **Idempotent**, khớp theo email, mã SV và mã đề tài; **lỗi báo theo từng dòng và dòng hợp lệ vẫn được import**; giảng viên đã có thì **dùng lại**.<br>• Import lại **cập nhật** tên, ngành, khoá của sinh viên đã có nhưng **không bao giờ đổi email hay mã sinh viên** |
 | `FR-ACD-03` | Tạo và sửa nhóm thủ công | PM | *Should* | Tạo và sửa nhóm bằng tay.<br>• **Đúng một leader**; **tối đa hai GVHD** |
 | `FR-ACD-04` | Cấu hình mốc | PM | **Must** | Tạo và cấu hình một mốc: loại, chế độ kết luận, khung đánh giá, vai hội đồng, hạn, reviewer policy, luật slot.<br>• Khung **phải `Published` và CÙNG LOẠI MỐC**; mặc định theo cấu hình Fall 2026.<br>• **Chỉ sửa được khi mốc ở `Draft` hoặc `SlotRegistration`**.<br>• Loại mốc có **năm giá trị** (scope review, design review, eligibility, defense, second defense); mốc **second-defense khai MỐC NGUỒN thay cho một khung**.<br>• Mốc khai **thứ tự của nó trong chuỗi** và danh sách tài liệu bắt buộc (**chỉ tag đang hoạt động**) |

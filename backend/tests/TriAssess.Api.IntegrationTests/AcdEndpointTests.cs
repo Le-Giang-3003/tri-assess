@@ -179,6 +179,21 @@ public sealed class AcdEndpointTests(ApiTestFixture fixture)
         deleted.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
+    [Theory]
+    [InlineData("NOD26", null)]
+    [InlineData("END26", "2026-12-31")]
+    public async Task Tao_ky_thieu_ngay_bat_dau_thi_van_201(string code, string? endDate)
+    {
+        var pm = await ProgramManagerAsync(code.ToLowerInvariant());
+
+        var response = await pm.PostAsJsonAsync("/api/v1/terms", new { code, name = "Không ngày", endDate });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var data = (await response.Content.ReadFromJsonAsync<JsonElement>(Json)).GetProperty("data");
+        data.GetProperty("startDate").ValueKind.Should().Be(JsonValueKind.Null);
+        data.GetProperty("endDate").GetString().Should().Be(endDate);
+    }
+
     [Fact]
     public async Task Tao_ky_voi_ngay_ket_thuc_truoc_ngay_bat_dau_thi_VALIDATION_FAILED_theo_field()
     {

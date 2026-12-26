@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/36-claim-catalogue.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `36-claim-catalogue.md` · sha256 `68132bfbc651fd5be550685308aff036e6fc8690b4e71d49309b8e33909d1490` |
+| Đồng bộ với | `36-claim-catalogue.md` · sha256 `71edafb65259230dee686949fd9a32d3c09d1a5f2b965fc901837520d346f662` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -29,7 +29,7 @@
 
 | Mã | Nhận định | Kiểu · Phạm vi | Nguồn |
 | --- | --- | --- | --- |
-| `R2-01` | Phiếu đăng ký đã **baseline trước hạn baseline** | YesNo · Nhóm | Internal *(dẫn xuất)* · External |
+| `R2-01` | Phiếu đăng ký đã **baseline trước hạn baseline** *(chưa chốt mà chưa tới hạn thì chưa kết luận)* | YesNo · Nhóm | Internal *(dẫn xuất)* · External |
 | `R2-02` | Report 1–4 đã cập nhật **theo biên bản Review 1** | Level · Nhóm | Internal · External · **Industry** |
 | `R2-03` | Có sơ đồ component kiến trúc, **giải thích từng khối** | Level · Nhóm | Internal · External |
 | `R2-04` | ERD **đủ ba mức** (conceptual, logical, physical) | Level · Nhóm | Internal · External |

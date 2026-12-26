@@ -10,10 +10,10 @@ public sealed record TermDto
     public required string Code { get; init; }
     public required string Name { get; init; }
 
-    /// <summary><c>yyyy-MM-dd</c> (api doc §1.3).</summary>
-    public required DateOnly StartDate { get; init; }
+    /// <summary><c>yyyy-MM-dd</c> (api doc §1.3). <c>null</c> = kỳ không khai ngày.</summary>
+    public required DateOnly? StartDate { get; init; }
 
-    public required DateOnly EndDate { get; init; }
+    public required DateOnly? EndDate { get; init; }
 
     /// <summary><c>null</c> = PM chưa đặt hạn chốt baseline (BR-25).</summary>
     public required DateTime? BaselineDeadline { get; init; }

@@ -103,6 +103,25 @@ public sealed class TermManagementTests : IDisposable
     }
 
     [Fact]
+    public async Task Ky_khong_khai_ngay_van_dat_duoc_han_baseline_va_dung_dau_danh_sach()
+    {
+        _db.AddTerm("FA28", startDate: new DateOnly(2028, 9, 1), endDate: new DateOnly(2028, 12, 31));
+        var deadline = new DateTime(2027, 3, 11, 0, 0, 0, DateTimeKind.Utc);
+
+        var term = await Create().Handle(
+            new CreateTermCommand("SP27", "Spring 2027", null, null, null, null), default);
+        var updated = await Update().Handle(
+            new UpdateTermCommand(term.Id, null, null, null, deadline, false, null), default);
+
+        updated.StartDate.Should().BeNull();
+        updated.EndDate.Should().BeNull();
+        updated.BaselineDeadline.Should().Be(deadline);
+
+        var all = await List().Handle(new ListTermsQuery(null, null), default);
+        all.Items.Select(t => t.Code).Should().Equal(["SP27", "FA28"], "mặc định là kỳ mới tạo trước");
+    }
+
+    [Fact]
     public async Task PM_gia_han_duoc_han_chot_baseline()
     {
         var term = await Create().Handle(

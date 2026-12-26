@@ -45,10 +45,10 @@
       "role": "ProgramManager",
       "fr": "FR-ACD-01",
       "ok": 201,
-      "in": "`code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100, `startDate`, `endDate` (sau `startDate`) — bắt buộc; `baselineDeadline` (phải nằm trong khoảng kỳ), `status` (mặc định `Upcoming`)",
+      "in": "`code` ≤ 10 chỉ chữ+số (server đổi chữ hoa), `name` ≤ 100 — bắt buộc; `startDate`, `endDate` (sau `startDate`) — tuỳ chọn; `baselineDeadline` (nằm trong khoảng kỳ nếu kỳ có khai ngày), `status` (mặc định `Upcoming`)",
       "out": "Term mới, **đã tự tạo 7 phần OGA** theo syllabus",
       "err": "409 TERM_CODE_TAKEN · 400 BASELINE_DEADLINE_OUTSIDE_TERM",
-      "body": { "code": "SU27", "name": "Summer 2027", "startDate": "2027-05-10", "endDate": "2027-08-29" },
+      "body": { "code": "SU27", "name": "Summer 2027" },
       "capture": { "targetTermId": "data.id" },
       "note": "Kỳ này dùng làm **kỳ đích** cho ACD-25/26 (clone) và làm vật thử cho ACD-05 (xoá). Gửi lại `code` của kỳ đã tạo ở `SET-08` để lấy `TERM_CODE_TAKEN`."
     },
@@ -65,7 +65,7 @@
       "out": "Term đã cập nhật",
       "err": "400 BASELINE_DEADLINE_OUTSIDE_TERM",
       "body": { "baselineDeadline": "2026-12-15T17:00:00Z" },
-      "note": "Đây là đường **gia hạn hạn chốt baseline** mà `REG-09` cần. Gửi `baselineDeadline` ngoài khoảng kỳ để lấy mã lỗi."
+      "note": "Đây là đường **gia hạn hạn chốt baseline** mà `REG-09` cần. Gửi `baselineDeadline` ngoài khoảng kỳ để lấy mã lỗi (kỳ của `SET-08` có khai ngày)."
     },
     {
       "id": "ACD-05",

@@ -50,7 +50,7 @@ public static class FrameworkCheckKeys
     /// <summary>R1-10 Internal: có bản phiếu nhãn <c>1.1</c> ≥ <c>Submitted</c> và ≥ 1 dòng Record of Changes.</summary>
     public const string RegistrationVersionReviewed = "registration.version_reviewed";
 
-    /// <summary>R2-01 Internal: có đúng một bản <c>Baseline</c> và <c>BaselineAt</c> ≤ hạn của kỳ.</summary>
+    /// <summary>R2-01 Internal: có đúng một bản <c>Baseline</c> và <c>BaselineAt</c> ≤ hạn của kỳ; chưa chốt mà chưa tới hạn thì không kết luận.</summary>
     public const string RegistrationBaselineBeforeDeadline = "registration.baseline_before_deadline";
 
     /// <summary>R2-09 Internal: danh sách demo workflow thoả BR-26.</summary>

@@ -99,20 +99,21 @@ public sealed class DerivedObservationTests
     }
 
     [Fact]
-    public void Chua_co_baseline_thi_No_chu_khong_phai_Unavailable()
+    public void Chua_co_baseline_thi_qua_han_moi_ket_luan_No()
     {
-        // Kỳ ĐÃ có hạn, nhóm chưa chốt baseline → câu trả lời là "không", không phải "chưa đo
-        // được": dữ liệu đã đủ để kết luận.
-        var facts = new DerivationFacts
-        {
-            BaselineAt = null,
-            BaselineDeadline = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc),
-        };
+        var deadline = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+        var source = Source(FrameworkCheckKeys.RegistrationBaselineBeforeDeadline);
+
+        // Đúng hạn vẫn còn chốt được (SetRegistrationBaselineCommand chỉ chặn khi ĐÃ QUA hạn).
+        Assert.Null(DerivedObservationEngine.Evaluate(
+            source, null, new DerivationFacts { BaselineDeadline = deadline, Now = deadline }));
 
         Assert.Equal(
             ClaimValueCoding.No,
             DerivedObservationEngine.Evaluate(
-                Source(FrameworkCheckKeys.RegistrationBaselineBeforeDeadline), null, facts));
+                source,
+                null,
+                new DerivationFacts { BaselineDeadline = deadline, Now = deadline.AddSeconds(1) }));
     }
 
     [Fact]

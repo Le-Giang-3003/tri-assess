@@ -10,7 +10,7 @@ import { ProblemNotice } from '@/components/common/ProblemNotice';
 import { Section } from '@/components/common/Section';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { MAX_UPLOAD_MB } from '@/constants/limits';
-import { useTeam, useTerms } from '@/features/acd/api/acd-api';
+import { useRounds, useTeam, useTerms } from '@/features/acd/api/acd-api';
 import { useUploadProgress } from '@/hooks/useUploadProgress';
 import { formatCount, formatDateTime } from '@/lib/format';
 import { ApiError } from '@/lib/problem-details';
@@ -271,14 +271,16 @@ function DraftEditor({ detail }: { detail: RegistrationVersionDetail }) {
 }
 
 /** FR-REG-04, 05 · GVHD duyệt / trả lại (kèm nhận xét) / chốt baseline. */
-function SupervisorActions({
+export function SupervisorActions({
   version,
   baselineDeadline,
   hasBaseline,
+  review2Open,
 }: {
   version: RegistrationVersion;
   baselineDeadline: string | null | undefined;
   hasBaseline: boolean;
+  review2Open: boolean;
 }) {
   const review = useReviewVersion(version.id);
   const [comment, setComment] = useState('');
@@ -345,7 +347,14 @@ function SupervisorActions({
             }
             pending={review.isPending}
             onConfirm={() => review.mutateAsync({ action: 'baseline' })}
-          />
+          >
+            {review2Open && (
+              <Note icon={MessageSquareWarning}>
+                Review 2 chưa đóng. Chốt bây giờ thì nhóm không sửa được phiếu theo góp ý của Review
+                2 nữa, và không có cách mở lại.
+              </Note>
+            )}
+          </InlineConfirm>
         )}
       </div>
       {version.status === 'Approved' && !baselineDeadline && (
@@ -394,12 +403,14 @@ function VersionPanel({
   canReview,
   baselineDeadline,
   hasBaseline,
+  review2Open,
 }: {
   id: number;
   canWrite: boolean;
   canReview: boolean;
   baselineDeadline: string | null | undefined;
   hasBaseline: boolean;
+  review2Open: boolean;
 }) {
   const detail = useRegistrationVersion(id);
   return (
@@ -475,6 +486,7 @@ function VersionPanel({
                 version={v}
                 baselineDeadline={baselineDeadline}
                 hasBaseline={hasBaseline}
+                review2Open={review2Open}
               />
             )}
           </div>
@@ -530,6 +542,10 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
   const team = useTeam(teamId);
   const terms = useTerms();
   const baselineDeadline = terms.data?.find((t) => t.id === team.data?.termId)?.baselineDeadline;
+  const rounds = useRounds(team.data?.termId);
+  const review2Open = !!rounds.data?.some(
+    (r) => r.milestoneType === 'DesignReview' && r.status !== 'Closed',
+  );
   const [selected, setSelected] = useState<number | null>(null);
 
   return (
@@ -631,6 +647,7 @@ export function RegistrationScreen({ teamId }: { teamId: number }) {
                     canReview={access.isSupervisor}
                     baselineDeadline={baselineDeadline}
                     hasBaseline={!!baseline}
+                    review2Open={review2Open}
                   />
                 ) : access.isPm || access.isSupervisor ? (
                   <InitialUpload teamId={teamId} />
