@@ -4,11 +4,11 @@
 | --- | --- |
 | Nguồn | `../srs/36-claim-catalogue.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `36-claim-catalogue.md` · sha256 `71edafb65259230dee686949fd9a32d3c09d1a5f2b965fc901837520d346f662` |
+| Đồng bộ với | `36-claim-catalogue.md` · sha256 `59be8026a2a5c51f7670d50d284144c60834069454ee50cedf39846f34420008` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
-## `SE-REVIEW-1 v1` — 11 nhận định (+ `R1-12` đề xuất)
+## `SE-REVIEW-1 v1` — 12 nhận định
 
 | Mã | Nhận định | Kiểu · Phạm vi | Nguồn |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@
 | `R1-09` | Report 1 và 2 theo template của trường | YesNo · Nhóm | External · **Industry** *(luật hệ thống: tag trong bộ đã niêm phong)* |
 | `R1-10` | Phiếu đăng ký có Record of Changes (A/M/D) **đã được GVHD rà** | YesNo · Nhóm | Internal *(dẫn xuất)* · External |
 | `R1-11` | **Mọi thành viên hiểu nội dung slide** | Level · **Cá nhân** | External |
-| `R1-12` *(đề xuất)* | Repository đã khai và **mọi thành viên đã khai GitHub username** | YesNo · Nhóm | **Industry** *(luật hệ thống)* |
+| `R1-12` | Repository đã khai và **mọi thành viên đã khai GitHub username** | YesNo · Nhóm | **Industry** *(luật hệ thống)* |
 
 ## `SE-REVIEW-2 v1` — 13 nhận định
 

@@ -1,6 +1,8 @@
 # TriAssess — SRS đã tách nhỏ để nạp context
 
-**Nguồn:** `../reports/Report3_Software_Requirement_Specification.docx` (bản `.md` cùng thư mục, để grep), Record of Changes **29/10/2026** (SRS không ghi số phiên bản bên trong). 26 file dưới đây là **bản trích nguyên văn tiếng Anh**, không dịch, không diễn giải, không bổ sung. Nếu một file lệch so với SRS thì SRS đúng và file phải sinh lại.
+**Nguồn yêu cầu: `../reports/Report3_Software_Requirement_Specification_v1.2.docx`** (Giang chốt 26/12/2026: Report 3 là nguồn). Khi file ở đây lệch với bản đó thì Report 3 v1.2 đúng.
+
+26 file dưới đây ban đầu trích từ bản 29/10/2026 (`../reports/old/Report3_Software_Requirement_Specification.md`) nên **giữ cách đánh số § và mã `SCR-*` của bản đó**; các quy tắc lệch đã được sửa theo Report 3 ngày 26/12/2026. Report 3 v1.2 đánh số khác: tiêu chí chấp nhận ở §5.7, đặc tả use case §5.6, mô hình đánh giá §5.5, bảng UC → FR §5.8, ràng buộc và giả định §5.9, vấn đề mở và hạn chế §5.4.3.
 
 **Bản tiếng Việt:** mỗi file dưới đây có một digest tóm tắt ở `../vi/<cùng-tên>.vi.md`. Digest là để **hiểu nhanh**, **không phải căn cứ** — file tiếng Anh ở đây thắng khi lệch. Sửa một file ở thư mục này thì **viết lại digest của nó** rồi chạy `./check-sync.sh --write-hashes` ở gốc repo, nếu không script sẽ báo đỏ.
 
@@ -65,7 +67,7 @@ Mỗi file FR chứa bảng FR của module **và** các mục đặc tả chi t
 | `33-messages.md` | SRS §5.3 — **19 thông báo** MSG-* kèm loại và ngữ cảnh | 3 |
 | `34-constraints-assumptions.md` | SRS §5.4 — C-1…C-9, A-1…A-9, **ràng buộc xếp lịch H1–H9**, 11 open issue chờ GVHD | 5 |
 | `35-assessment-model.md` | SRS §5.5.1–5.5.4, 5.5.6 — loại mốc và **outcome mode**, quy trình chung 7 bước, chuỗi Fall 2026, kết quả chuyển giữa các mốc, **3 khoá** | 6 |
-| `36-claim-catalogue.md` | SRS §5.5.5 — `SE-REVIEW-1` 11 nhận định · `SE-REVIEW-2` 13 · `SE-COMMITTEE-1.1` 25 · `SE-DEFENSE-1.2` ma trận điểm | 6 |
+| `36-claim-catalogue.md` | SRS §5.5.5 — `SE-REVIEW-1` 12 nhận định · `SE-REVIEW-2` 13 · `SE-COMMITTEE-1.1` 25 · `SE-DEFENSE-1.2` ma trận điểm | 6 |
 | `37-traceability.md` | SRS §5.6 — mapping use case → FR, và 8 FR không thuộc use case nào | 3 |
 
 ## Lưu ý khi dùng

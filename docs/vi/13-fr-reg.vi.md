@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/13-fr-reg.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `13-fr-reg.md` · sha256 `745842f44e927ffb77de286c7e5ad31f3e5dcfb2b3c246b66871394ac23efbed` |
+| Đồng bộ với | `13-fr-reg.md` · sha256 `51aeb7499d6f33f0117d657135bcfaecdde177b1694dae9be111d2d0b4fd5bb8` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -20,7 +20,7 @@
 | `FR-REG-06` | Quản lý use case register | LDR | **Must** | Quản lý use case register (mã, tên, feature, có đăng ký trong Report 3 không, số transaction, trạng thái).<br>• **Đã có baseline thì feature phải thuộc về baseline đó**.<br>• Use case bị bỏ hoặc bị đổi **cần ghi chú**.<br>• **Sửa được tới khi bộ minh chứng của Council 1.1 bị niêm phong** — mốc ràng buộc đầu tiên của chuỗi, nơi nhận định `B1` và `B2` **đếm** use case |
 | `FR-REG-07` | Xác nhận trạng thái use case | SUP | **Must** | Xác nhận trạng thái use case của nhóm.<br>• Từng cái hoặc hàng loạt; **đổi trạng thái về sau XOÁ xác nhận** |
 | `FR-REG-08` | Đăng ký demo workflow | LDR | **Must** | Đăng ký demo workflow kèm use case được phủ, actor, tiền điều kiện, kết quả mong đợi, người trình bày và thời lượng.<br>• **4–7 workflow**; **ít nhất một có luồng ngoại lệ**; **mọi actor chính đều xuất hiện** (không thì cảnh báo) |
-| `FR-REG-09` | Đóng băng danh sách demo workflow | SYS, SUP, REV | **Must** | Đóng băng danh sách **khi quyết định Review 2 được công bố**; sau đó sửa **cần ghi chú của GVHD hoặc một reviewer**.<br>• Thay đổi sau đóng băng **được ghi vào audit log** |
+| `FR-REG-09` | Đóng băng danh sách demo workflow | SYS, SUP, REV | **Must** | Đóng băng danh sách: **GVHD đóng băng khi danh sách đạt `BR-26`**, và **công bố quyết định Review 2 sẽ đóng băng nếu còn mở**; sau đó sửa **cần ghi chú của GVHD hoặc một reviewer**.<br>• Thay đổi sau đóng băng **được ghi vào audit log** |
 | `FR-REG-10` | Ma trận truy vết | Người có phân công | **Must** | Ma trận: **feature baseline → use case → workflow → kết quả demo**, và **feature baseline chưa có use case hoàn thành**.<br>• **Xuất được**; **dùng trong hồ sơ minh chứng** |
 
 ## `UC-03` chi tiết — Phiên bản đăng ký và baseline

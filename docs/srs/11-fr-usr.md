@@ -4,7 +4,7 @@
 
 #### 3.3 Users & System Administration Feature (USR)
 
-Every account comes from import; there is no self-registration and no manual account creation (BR-06, BR-20). The module is used by the Administrator, but FR-USR-04 belongs to students and FR-USR-05 to every user. Profile data (name, major, cohort, department) come only from the import files; email, student code and lecturer code are the matching keys and never change.
+Accounts of students and lecturers come from import; there is no self-registration. The only accounts created by hand are Administrator and Program Manager accounts, by the Administrator (BR-06, BR-20). The module is used by the Administrator, but FR-USR-04 belongs to students and FR-USR-05 to every user. Profile data (name, major, cohort, department) come only from the import files; email, student code and lecturer code are the matching keys and never change.
 
 | ID | Function | Actor | Priority | Requirement and Acceptance Criteria |
 |---|---|---|---|---|

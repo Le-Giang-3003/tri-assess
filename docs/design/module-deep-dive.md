@@ -61,7 +61,7 @@ Fall 2026 ánh xạ như sau (`docs/srs/35-assessment-model.md` §5.5.1):
 | Review 2 | `DesignReview` | `None` | Biên bản + action item + **đóng băng** danh sách demo workflow |
 | Hội đồng 1.1 | `EligibilityCommittee` | `ClaimCeiling` | Kết luận = mức trần xấu nhất của 25 nhận định |
 | Hội đồng 1.2 | `DefenseCommittee` | `ScoreMatrix` | Bảng điểm + kết quả từng sinh viên |
-| Hội đồng 2 | `SecondDefense` | `ScoreMatrix` | Kết quả cho **các hạng mục được chuyển sang**; **không có khung riêng** |
+| Hội đồng 2 | `SecondDefense` | Theo mốc nguồn *(code còn mặc định `ScoreMatrix`)* | Kết quả cho **các hạng mục được chuyển sang**; **không có khung riêng** |
 
 **Hệ quả phải thuộc:** handler đọc `OutcomeMode`, **không** đọc tên mốc. Thêm một mốc tư vấn ở kỳ sau
 là **sửa dữ liệu**, không sửa code (`NFR-21`). Mọi chỗ bạn thấy `if (round.Name == "Review 1")` là bug.
@@ -554,7 +554,7 @@ không bao giờ lệch.
 
 | Khung | Trạng thái | Chặn bởi |
 | --- | --- | --- |
-| `SE-REVIEW-1` v1 (11 nhận định + `R1-12` đề xuất) | **`Draft`**, chưa publish | SRS §5.4 #5 (duyệt bộ nhận định) |
+| `SE-REVIEW-1` v1 (12 nhận định) | **`Draft`**, chưa publish | SRS §5.4 #5 (duyệt bộ nhận định) |
 | `SE-REVIEW-2` v1 (13 nhận định) | **`Draft`** | SRS §5.4 #4, #5 (ngưỡng `R2-05`, dung sai) |
 | `SE-COMMITTEE-1.1` v1 (25 nhận định) | **`Draft`** | SRS §5.4 #2, #4 (mức trần A1/A2, ngưỡng TC2, tên `CheckKey` của C1a và C3) |
 | `SE-DEFENSE-1.2` v1 | **chưa seed dòng nào** | SRS §5.4 #3 (bộ thành phần điểm) |
@@ -1162,7 +1162,7 @@ sequenceDiagram
     CNC->>SYS: GET .../triangulation-matrix
     Note over CNC: Ô Conflict được tô đậm.<br/>Mỗi ô mở được bằng chứng trong ≤3 click (NFR-14)
     CNC->>SYS: POST /claim-results/{id}/resolve (giá trị cuối + ghi chú)
-    Note over SYS: Dùng LẠI TriangulationAlgorithm.Verdict<br/>BR-41: chỉ hạng mục ĐÃ XÁC MINH mới đổi giá trị External
+    Note over SYS: Dùng LẠI TriangulationAlgorithm.Verdict<br/>BR-41: giá trị cuối nằm giữa giá trị thấp nhất và cao nhất các trụ đã ghi
 
     CHR->>SYS: POST /review-sessions/{id}/decision
     Note over SYS: CHÉP FrameworkId + FrameworkVersion<br/>NẠP biên bản kèm tên tác giả
@@ -1222,9 +1222,8 @@ bảo vệ*, **không phải** một điểm tổng hợp từ ba trụ.
    nghĩa ngược lại. **Đây là chỗ dễ viết sai nhất của module.**
 3. **Mốc tư vấn (`OutcomeMode = None`) vẫn CÓ bản ghi quyết định** — nhưng các cột kết luận **để trống**,
    **không có** `DecisionStudentOutcomes`, và `BR-28` **không áp** (`BR-27`).
-4. **`BR-41` (xác minh một phần):** khi chốt một xung đột bằng cách kiểm lại các hạng mục lệch, **chỉ
-   hạng mục đã xác minh mới đổi giá trị External**; một verdict dựa vào hạng mục chưa xác minh **đòi xác
-   minh hoặc một lời giải trình**.
+4. **`BR-41`:** giá trị chốt một xung đột phải nằm **giữa giá trị thấp nhất và cao nhất các trụ đã
+   ghi**; hội đồng chọn giữa các bằng chứng đã có, không đưa thêm giá trị mới.
 
 ---
 
@@ -1248,7 +1247,7 @@ Bảy bước này **giống nhau cho cả năm loại mốc**; chỉ bước 6 
 
 ```mermaid
 flowchart TD
-    R1["<b>Review 1</b> — ScopeReview<br/>Khung SE-REVIEW-1 v1 · 11 nhận định<br/>Hội đồng: 2 Reviewer · policy Free<br/>OutcomeMode = None"]
+    R1["<b>Review 1</b> — ScopeReview<br/>Khung SE-REVIEW-1 v1 · 12 nhận định<br/>Hội đồng: 2 Reviewer · policy Free<br/>OutcomeMode = None"]
     R2["<b>Review 2</b> — DesignReview<br/>Khung SE-REVIEW-2 v1 · 13 nhận định<br/>Hội đồng: 2 Reviewer · policy KeepAtLeastOne<br/>OutcomeMode = None"]
     C11["<b>Hội đồng 1.1</b> — EligibilityCommittee<br/>Khung SE-COMMITTEE-1.1 v1 · 25 nhận định<br/>Chair + Reviewer + Secretary · policy AllNew<br/>OutcomeMode = ClaimCeiling"]
     C12["<b>Hội đồng 1.2</b> — DefenseCommittee<br/>Khung SE-DEFENSE-1.2 v1 · ma trận điểm<br/>OutcomeMode = ScoreMatrix"]

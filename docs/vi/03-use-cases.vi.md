@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/03-use-cases.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `03-use-cases.md` · sha256 `9fbcafcd2e3bde2d4b0d50b0719d6ff8a49069b89c556bc4061587b807aca8ef` |
+| Đồng bộ với | `03-use-cases.md` · sha256 `f51969cc16cea984863a08a553d8a2d38a5a74254a3e76ec55f42ba5f49f5541` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -46,7 +46,7 @@ Bốn luật vẽ áp cho mọi sơ đồ:
 | --- | --- | --- |
 | `UC-D12` | Soạn và nộp phiên bản đăng ký — tạo bản mới từ bản trước, sửa feature, viết Record of Changes **nối với action item**, nộp kèm file. Đặc tả `UC-03` | LDR |
 | `UC-D13` | Duyệt phiên bản đăng ký và baseline — nạp bản 1.0, duyệt/trả lại kèm nhận xét, đánh dấu **một** bản đã duyệt làm baseline trước hạn | SUP; PM (chỉ bản 1.0) |
-| `UC-D14` | Duy trì khai báo của nhóm — mô tả đề tài, use case register, demo workflow, bảng đóng góp. Danh sách demo workflow **đóng băng khi quyết định Review 2 được công bố**; sửa sau đó cần ghi chú của SUP hoặc REV | LDR; SUP, REV (sau đóng băng) |
+| `UC-D14` | Duy trì khai báo của nhóm — mô tả đề tài, use case register, demo workflow, bảng đóng góp. Danh sách demo workflow **do GVHD đóng băng, chậm nhất là khi quyết định Review 2 được công bố**; sửa sau đó cần ghi chú của SUP hoặc REV | LDR; SUP, REV (sau đóng băng) |
 | `UC-D15` | Quản lý minh chứng của nhóm — đăng ký repository qua GitHub App, upload tài liệu có tag, finalize/bỏ finalize trước `LockAt`. Tại `LockAt` nền tảng **niêm phong cùng commit được đánh giá**. Đặc tả `UC-04` | LDR; GitHub |
 
 ## Nhóm D — Theo dõi & minh chứng Industry
@@ -65,7 +65,7 @@ Bốn luật vẽ áp cho mọi sơ đồ:
 | --- | --- | --- |
 | `UC-D23` | Đọc hồ sơ minh chứng trước buổi — tài liệu đã niêm phong, hồ sơ dựng sau niêm phong, traceability. **Phần Industry vẫn ẩn tới khi đánh giá bị khoá** | CNC |
 | `UC-D24` | Điều hành buổi — mở buổi, **viết biên bản đồng thời** với các thành viên khác, **khoá đánh giá ban đầu** (lộ minh chứng công cụ + tính kết quả nhận định), đóng buổi. Include `UC-D26`. Đặc tả `UC-05` | CNC (Chair ở Council 1.2 / 2) |
-| `UC-D25` | Ghi quan sát của hội đồng — đánh giá External, kết quả demo theo từng workflow và use case (**kể cả ba use case bốc ngẫu nhiên**), lỗi kèm mức nghiêm trọng, điểm danh. Đặc tả `UC-05` | CNC (REV và SEC cho demo, lỗi, điểm danh) |
+| `UC-D25` | Ghi quan sát của hội đồng — đánh giá External, kết quả demo theo từng workflow và use case (**kể cả ba use case bốc ngẫu nhiên**), lỗi kèm mức nghiêm trọng, điểm danh. Đặc tả `UC-05` | CNC |
 | `UC-D26` | Xử lý xung đột nhận định — xem ma trận *nhận định × nguồn*, chốt giá trị cuối kèm ghi chú cho từng xung đột. Đặc tả `UC-05` | CNC |
 
 ## Nhóm F — Quyết định & theo dõi sau

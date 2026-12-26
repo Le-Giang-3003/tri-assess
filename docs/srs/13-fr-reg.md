@@ -2,7 +2,7 @@
 
 *Nguồn: trích nguyên văn từ `Report3_Software_Requirement_Specification.docx`, Record of Changes 29/10/2026 (tài liệu không ghi số phiên bản bên trong). Không dịch, không diễn giải. Nếu lệch so với SRS thì SRS đúng.*
 
-*Cập nhật 2026-12-26 (`FR-REG-01`, `03`, `05`): version 1.0 chỉ cần file, danh sách tính năng do trưởng nhóm khai ở phiên bản sau. Report 3 v1.1 chưa ghi thay đổi này.*
+*Cập nhật 2026-12-26 (`FR-REG-01`, `03`, `05`): version 1.0 chỉ cần file, danh sách tính năng do trưởng nhóm khai ở phiên bản sau. Report 3 v1.2 §3.5.3 đã ghi.*
 
 #### 3.5 Scope & Traceability Feature (REG)
 
@@ -18,7 +18,7 @@ Assessment follows the chain feature → use case → design → test case → d
 | FR-REG-06 | Manage use case register | LDR | Must | Manage the use case register (code, name, feature, registered in Report 3, transaction count, status).<br>• Once a baseline exists, the feature must belong to it.<br>• A dropped or changed use case needs a note.<br>• Editable until the evidence set of Council 1.1, the first binding milestone of the chain where claims B1 and B2 count use cases, is sealed. |
 | FR-REG-07 | Confirm use case status | SUP | Must | Confirm the use case statuses of the team.<br>• One by one or in bulk; a later status change clears the confirmation. |
 | FR-REG-08 | Register demo workflows | LDR | Must | Register demo workflows with covered use cases, actor, precondition, expected result, presenter and duration.<br>• 4 to 7 workflows; at least one with an exception path; every main actor appears (warning otherwise). |
-| FR-REG-09 | Freeze demo workflow list | SYS, SUP, REV | Must | Freeze the workflow list when the Review 2 decision is published; afterwards changes need a note from the supervisor or a reviewer.<br>• Changes after the freeze are recorded in the audit log. |
+| FR-REG-09 | Freeze demo workflow list | SYS, SUP, REV | Must | Freeze the workflow list: the supervisor freezes it once it satisfies BR-26, and publishing the Review 2 decision freezes it if it is still open; afterwards changes need a note from the supervisor or a reviewer.<br>• Changes after the freeze are recorded in the audit log. |
 | FR-REG-10 | Traceability matrix | Assigned users | Must | Traceability matrix: baseline feature → use case → workflow → demo result, and baseline features without a completed use case.<br>• Exportable; used in the evidence dossier. |
 
 

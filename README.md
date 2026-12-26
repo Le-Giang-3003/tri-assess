@@ -267,6 +267,6 @@ Chi tiết từng FR chưa làm và lý do: [`AGENTS.md`](AGENTS.md) §6 ·
 
 Đồ án tốt nghiệp **SEP490 — FA26SE121**, chương trình Kỹ thuật phần mềm, Đại học FPT.
 Phạm vi được chốt ở phiếu đăng ký v1.2: 98 yêu cầu chức năng trong 12 module, đặc tả tại
-`docs/reports/Report3_Software_Requirement_Specification_v1.1.docx`.
+`docs/reports/Report3_Software_Requirement_Specification_v1.2.docx`.
 
 Đây là sản phẩm học thuật, chưa có giấy phép mã nguồn mở và chưa chạy trên dữ liệu thật của sinh viên.

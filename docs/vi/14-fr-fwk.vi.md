@@ -4,7 +4,7 @@
 | --- | --- |
 | Nguồn | `../srs/14-fr-fwk.md` |
 | Phiên bản nguồn | — (tài liệu không ghi số phiên bản bên trong) |
-| Đồng bộ với | `14-fr-fwk.md` · sha256 `b8fbd977bb7b3e8fe66a447e9365ff6bde1e30c71e72a906c65064105ecb8e96` |
+| Đồng bộ với | `14-fr-fwk.md` · sha256 `58a91387fdd8eb98974894b34c2eed0c37d36abd7b1048c5b47352dc785eb927` |
 
 > **Bản tóm tắt tiếng Việt — KHÔNG phải căn cứ.** Nguồn tiếng Anh thắng khi lệch. Nguồn đổi một byte thì `check-sync.sh` báo đỏ và digest này phải viết lại.
 
@@ -17,7 +17,7 @@ Module này là thứ làm nền tảng **dùng lại được qua nhiều kỳ*
 | `FR-FWK-03` | Neo nhận định vào chuẩn | PM | *Should* | Neo một nhận định vào một chuẩn hoặc tài liệu chính thức.<br>• **Hiện trên màn ghi đánh giá** |
 | `FR-FWK-04` | Công bố khung | PM | **Must** | Công bố một khung **sau khi validate**.<br>• **Mọi nhận định có ít nhất một nguồn**; nhận định kiểu `Number` và `YesNo` **có toán tử và ngưỡng**; **mức trần CHỈ tồn tại trong khung eligibility**.<br>• Khung bảo vệ có **ít nhất một thành phần điểm và tổng trọng số = 100**; **mốc second-defense KHÔNG có khung riêng** và **dùng lại tiêu chí của mốc nguồn**.<br>• **Khung `Published` là chỉ đọc** (`BR-21`) |
 | `FR-FWK-05` | Tạo phiên bản khung mới | PM | **Must** | Tạo bản mới từ một khung đã có.<br>• **Deep copy**; **phiên bản + 1**; trạng thái **`Draft`** |
-| `FR-FWK-06` | Seed khung đánh giá | SYS | **Must** | Cấp các khung seed của các mốc Fall 2026.<br>• Nạp bằng **seeder database idempotent, khoá theo business key**.<br>• `SE-REVIEW-1 v1` (**11 nhận định**) · `SE-REVIEW-2 v1` (**13**) · `SE-COMMITTEE-1.1 v1` (**25**).<br>• `SE-DEFENSE-1.2 v1` (ma trận điểm) **chỉ seed sau khi GVHD xác nhận bộ thành phần điểm** |
+| `FR-FWK-06` | Seed khung đánh giá | SYS | **Must** | Cấp các khung seed của các mốc Fall 2026.<br>• Nạp bằng **seeder database idempotent, khoá theo business key**.<br>• `SE-REVIEW-1 v1` (**12 nhận định**) · `SE-REVIEW-2 v1` (**13**) · `SE-COMMITTEE-1.1 v1` (**25**).<br>• `SE-DEFENSE-1.2 v1` (ma trận điểm) **chỉ seed sau khi GVHD xác nhận bộ thành phần điểm** |
 | `FR-FWK-07` | Lịch sử tiêu chí | PM, SUP, CNC | **Must** | Hiện lịch sử phiên bản của một khung, **khác biệt giữa hai bản**, và **bản nào đã dùng cho quyết định nào**.<br>• Liệt kê **mọi phiên bản của một mã khung theo thứ tự** kèm trạng thái, người công bố, thời điểm và **bản mà nó thay thế**.<br>• So hai bản: nhận định **thêm, bớt, đổi**, và với mỗi nhận định đổi thì **thuộc tính nào đã đổi** (ngưỡng, dung sai, mức trần, cờ critical, nguồn, check key).<br>• **Từ một phiên bản:** các mốc đã dùng nó và các quyết định đã công bố dựa trên nó. **Từ một quyết định đã công bố:** **ĐÚNG phiên bản khung đã dùng, lưu lúc soạn quyết định, KHÔNG đọc lại từ mốc**.<br>• **Chỉ đọc**; mọi thay đổi vẫn đi qua `FR-FWK-05`. **Kết quả của kỳ trước vẫn giải thích được sau khi ngưỡng đổi** (`BR-21`) |
 
 ## `FR-FWK-01`…`05` chi tiết — Quản lý khung

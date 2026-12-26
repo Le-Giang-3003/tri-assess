@@ -15,7 +15,7 @@ Each milestone declares a type (what is assessed) and an outcome mode (how the r
 | Design review | Review 2 | None | Minutes, action items and the frozen demo workflow list |
 | Eligibility committee | Council 1.1 | Claim ceiling | Suggested outcome = worst ceiling of the claims (BR-28); the council chooses the same or worse |
 | Defense committee | Council 1.2 | Score matrix | Score sheet and final result (FR-TRI-13) |
-| Second defense | Council 2 | Score matrix | Final result for the transferred items, on the criteria of the source milestone (FR-TRI-14); no framework of its own |
+| Second defense | Council 2 | Taken from the source milestone (claim ceiling after Council 1.1, score matrix after Council 1.2) | Final result for the transferred items, on the criteria of the source milestone (FR-TRI-14); no framework of its own |
 
 
 ##### 5.5.2 Common Procedure of Every Milestone
@@ -35,7 +35,7 @@ Each milestone declares a type (what is assessed) and an outcome mode (how the r
 
 | Milestone | Inputs | Criteria (framework) | Council | Reviewer policy |
 |---|---|---|---|---|
-| Review 1 | Registration form, Reports 1–2, repository, GitHub usernames | Scope clear, feasible, repository declared: SE-REVIEW-1 v1 (R1-01 to R1-11; R1-12 proposed) | 2 Reviewers | Free |
+| Review 1 | Registration form, Reports 1–2, repository, GitHub usernames | Scope clear, feasible, repository declared: SE-REVIEW-1 v1 (R1-01 to R1-12) | 2 Reviewers | Free |
 | Review 2 | SRS, SDD, use case register, action item responses | Design matches requirements, items closed, code ownership confirmed: SE-REVIEW-2 v1 (R2-01 to R2-13) | 2 Reviewers | KeepAtLeastOne |
 | Council 1.1 | Sealed evidence set with commit | 25 claims: mandatory A1–A3, scope B1–B5, submission C1a–C5, per-student S1–S2, technical TC1–TC9: SE-COMMITTEE-1.1 v1 | 3 Reviewers | AllNew |
 | Council 1.2 | Consolidated record of the team | Configured scoring matrix; each member scores each student: SE-DEFENSE-1.2 v1 | 1 Chair, 1 Secretary, 3 Reviewers | Free (proposed) |
@@ -47,7 +47,7 @@ Each milestone declares a type (what is assessed) and an outcome mode (how the r
 | From | To | What is carried |
 |---|---|---|
 | Review 1 | Review 2 | Action items with team responses and verification; each Record of Changes line is linked to the action item that caused it; at least one Review 1 reviewer is kept. |
-| Review 2 | Council 1.1 | The demo workflow list frozen at publication of the Review 2 decision; mandatory features are those of the use cases in the frozen workflows. |
+| Review 2 | Council 1.1 | The demo workflow list, frozen at the latest at publication of the Review 2 decision; mandatory features are those of the use cases in the frozen workflows. |
 | Review 1–2 | Council 1.1 | Use case register, contribution tables, OGA scores of Reports 1–6. |
 | Council 1.1 | Council 1.2 | Teams with Pass, or PassWithRevisions whose follow-up is Completed; each student’s outcome (a student with Redo does not enter Council 1.2). |
 | Council 1.1, 1.2 | Council 2 | Failed items with their evidence chain and the framework version used. |
